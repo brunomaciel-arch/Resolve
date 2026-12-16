@@ -181,4 +181,9 @@ XCVAR_DEF( sv_fps,						"40",			NULL,						CVAR_ARCHIVE|CVAR_SERVERINFO,					qtr
 XCVAR_DEF( sv_maxclients,				"8",			NULL,						CVAR_SERVERINFO|CVAR_LATCH|CVAR_ARCHIVE,		qfalse )
 XCVAR_DEF( timelimit,					"0",			NULL,						CVAR_SERVERINFO|CVAR_ARCHIVE|CVAR_NORESTART,	qtrue )
 
+// CADENCE: cvars do mod. A lista completa, com descrições, fica em cad_cvars.h
+#define CAD_CVAR( name, defVal, flags, desc ) XCVAR_DEF( name, defVal, NULL, flags, qfalse )
+	#include "cad_cvars.h"
+#undef CAD_CVAR
+
 #undef XCVAR_DEF

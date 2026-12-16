@@ -28,6 +28,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "cg_local.h"
 #include "game/bg_saga.h"
 #include "ui/ui_shared.h"
+#include "cg_cadence.h"	// CADENCE: comandos do mod
 
 /*
 =================
@@ -293,8 +294,11 @@ int cmdcmp( const void *a, const void *b ) {
 }
 
 static consoleCommand_t	commands[] = {
+	{ "+cad_block",					CG_CadBlockDown_f },	// CADENCE: segurar para bloquear
+	{ "-cad_block",					CG_CadBlockUp_f },		// CADENCE
 	{ "+scores",					CG_ScoresDown_f },
 	{ "-scores",					CG_ScoresUp_f },
+	{ "cad_info",					CG_CadInfo_f },			// CADENCE: versão e valores do mod
 	{ "briefing",					CG_SiegeBriefing_f },
 	{ "clientlist",					CG_ClientList_f },
 	{ "forcenext",					CG_NextForcePower_f },

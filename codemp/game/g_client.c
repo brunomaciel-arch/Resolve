@@ -3822,6 +3822,9 @@ void ClientSpawn(gentity_t *ent) {
 	*/
 	//Disabled. At least for now. Not sure if I'll want to do it or not eventually.
 
+	// CADENCE: stamina cheia e guarda solta ao nascer
+	CAD_ClientSpawn( ent );
+
 	// run a client frame to drop exactly to the floor,
 	// initialize animations and other things
 	client->ps.commandTime = level.time - 100;

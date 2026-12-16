@@ -1523,4 +1523,6 @@ void Svcmd_ToggleAllowVote_f( void );
 void G_RegisterCvars( void );
 void G_UpdateCvars( void );
 
+#include "cad_main.h"	// CADENCE: funções do mod usadas pelo jogo base
+
 extern gameImport_t *trap;

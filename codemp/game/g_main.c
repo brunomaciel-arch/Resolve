@@ -208,6 +208,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	trap->SetConfigstring(CS_LEGACY_FIXES, "0");
 
 	G_RegisterCvars();
+	CAD_Init();	// CADENCE: anuncia o mod no console do servidor
 
 	G_ProcessIPBans();
 

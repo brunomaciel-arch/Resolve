@@ -1,0 +1,68 @@
+/*
+===========================================================================
+CADENCE — lista de cvars do servidor (regras de combate e bots)
+
+Formato: CAD_CVAR( nome, valor padrão, flags, descrição em português )
+
+Esta lista é a fonte única: ela é expandida em g_xcvar.h (registro das
+cvars) e em cad_main.c (tabela do /cad_info com as descrições).
+
+Flags usadas:
+  CAD_RULE = CVAR_ARCHIVE|CVAR_SYSTEMINFO
+             salva no config e é enviada aos clientes, para que a previsão
+             de movimento e a HUD usem os mesmos números do servidor.
+  CAD_BOT  = CVAR_ARCHIVE
+             só o servidor precisa saber.
+===========================================================================
+*/
+
+// CADENCE: sem include guard de propósito — este arquivo é expandido várias vezes.
+
+#ifndef CAD_CVAR
+	#error "defina CAD_CVAR antes de incluir cad_cvars.h"
+#endif
+
+#define CAD_RULE	(CVAR_ARCHIVE|CVAR_SYSTEMINFO)
+#define CAD_BOT		(CVAR_ARCHIVE)
+
+// --- Geral -------------------------------------------------------------------
+CAD_CVAR( cad_version,				CAD_VERSION,	CVAR_ROM|CVAR_SERVERINFO,	"Versão do CADENCE carregada no servidor (somente leitura)" )
+CAD_CVAR( cad_enable,				"1",			CAD_RULE,	"Liga (1) ou desliga (0) o combate do CADENCE. Com 0, o jogo volta ao bloqueio automático do JKA" )
+CAD_CVAR( cad_debug,				"0",			CVAR_NONE,	"Mostra no console o resultado de cada bloqueio e o tempo de guarda em ms (1 = ligado)" )
+
+// --- Bloqueio perfeito -------------------------------------------------------
+CAD_CVAR( cad_pbWindow,				"150",			CAD_RULE,	"Janela do bloqueio perfeito, em ms: tempo de guarda até este valor conta como perfeito" )
+CAD_CVAR( cad_pbGain,				"20",			CAD_RULE,	"Stamina que o defensor GANHA com um bloqueio perfeito" )
+CAD_CVAR( cad_pbDrain,				"20",			CAD_RULE,	"Stamina que o ATACANTE perde quando o golpe dele é bloqueado no perfeito" )
+CAD_CVAR( cad_pbStagger,			"400",			CAD_RULE,	"Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito" )
+CAD_CVAR( cad_pbMashLock,			"400",			CAD_RULE,	"Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito" )
+
+// --- Bloqueio normal e ruim --------------------------------------------------
+CAD_CVAR( cad_blockNormalMax,		"2000",			CAD_RULE,	"Tempo de guarda máximo, em ms, para o bloqueio normal. Acima disso o bloqueio é ruim" )
+CAD_CVAR( cad_blockNormalCost,		"15",			CAD_RULE,	"Stamina gasta pelo defensor num bloqueio normal" )
+CAD_CVAR( cad_blockPoorDamage,		"50",			CAD_RULE,	"Porcentagem do dano que passa num bloqueio ruim (0 a 100)" )
+CAD_CVAR( cad_blockPoorCost,		"40",			CAD_RULE,	"Stamina gasta pelo defensor num bloqueio ruim" )
+CAD_CVAR( cad_blockEnterCost,		"5",			CAD_RULE,	"Stamina gasta toda vez que o jogador aperta a tecla de bloqueio" )
+CAD_CVAR( cad_blockArc,				"180",			CAD_RULE,	"Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre" )
+
+// --- Stamina -----------------------------------------------------------------
+CAD_CVAR( cad_staminaMax,			"100",			CAD_RULE,	"Stamina máxima. O jogador nasce com a barra cheia" )
+CAD_CVAR( cad_staminaRegen,			"3",			CAD_RULE,	"Pontos de stamina recuperados a cada intervalo de regeneração" )
+CAD_CVAR( cad_staminaRegenInterval,	"1500",			CAD_RULE,	"Intervalo da regeneração de stamina, em ms" )
+CAD_CVAR( cad_attackCost,			"3",			CAD_RULE,	"Stamina gasta a cada golpe de sabre iniciado" )
+CAD_CVAR( cad_guardBreakTime,		"600",			CAD_RULE,	"Guarda quebrada: com stamina zerada, o jogador fica estes ms sem poder bloquear" )
+
+// --- Bots --------------------------------------------------------------------
+CAD_CVAR( cad_botSkill,				"2",			CAD_BOT,	"Dificuldade dos bots no bloqueio: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre" )
+CAD_CVAR( cad_botErrMean1,			"400",			CAD_BOT,	"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )
+CAD_CVAR( cad_botErrVar1,			"300",			CAD_BOT,	"Aprendiz: variação do erro, em ms (mais ou menos)" )
+CAD_CVAR( cad_botErrMean2,			"150",			CAD_BOT,	"Cavaleiro: erro médio, em ms, no momento de apertar o bloqueio" )
+CAD_CVAR( cad_botErrVar2,			"150",			CAD_BOT,	"Cavaleiro: variação do erro, em ms" )
+CAD_CVAR( cad_botErrMean3,			"60",			CAD_BOT,	"Mestre: erro médio, em ms, no momento de apertar o bloqueio" )
+CAD_CVAR( cad_botErrVar3,			"70",			CAD_BOT,	"Mestre: variação do erro, em ms" )
+CAD_CVAR( cad_botEarlyChance,		"5",			CAD_BOT,	"Em 1 a cada N golpes o bot segura o bloqueio cedo de propósito (0 = nunca)" )
+CAD_CVAR( cad_botLowStamina,		"30",			CAD_BOT,	"Abaixo desta stamina o bot recua e ataca menos" )
+CAD_CVAR( cad_botReactRange,		"128",			CAD_BOT,	"Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo" )
+
+#undef CAD_RULE
+#undef CAD_BOT

@@ -31,6 +31,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "bg_weapons.h"
 #include "anims.h"
 #include "bg_vehicles.h"
+#include "cad_public.h"		// CADENCE: versão, botão de bloqueio e constantes compartilhadas
 
 //these two defs are shared now because we do clientside ent parsing
 #define	MAX_SPAWN_VARS			64
@@ -594,7 +595,10 @@ typedef enum {
 	STAT_ARMOR,
 	STAT_DEAD_YAW,					// look this direction when dead (FIXME: get rid of?)
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
-	STAT_MAX_HEALTH					// health / armor limit, changable by handicap
+	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
+	// CADENCE: slots do mod (índices 9 e 10; o limite é 16 — ver MAX_STATS)
+	STAT_CAD_STAMINA,				// CADENCE: stamina atual, 0 a cad_staminaMax
+	STAT_CAD_GUARD					// CADENCE: tempo de guarda em ms enquanto o bloqueio está pressionado (0 = solto)
 } statIndex_t;
 
 

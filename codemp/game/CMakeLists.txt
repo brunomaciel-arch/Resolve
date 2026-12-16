@@ -46,6 +46,8 @@ set(MPGameGameFiles
 	"${MPDir}/game/bg_slidemove.c"
 	"${MPDir}/game/bg_vehicleLoad.c"
 	"${MPDir}/game/bg_weapons.c"
+	"${MPDir}/game/cad_main.c" # CADENCE
+	"${MPDir}/game/cad_shared.c" # CADENCE
 	"${MPDir}/game/FighterNPC.c"
 	"${MPDir}/game/g_active.c"
 	"${MPDir}/game/g_bot.c"
