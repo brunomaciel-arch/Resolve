@@ -1,0 +1,69 @@
+CADENCE 0.1.0-fase1 - mod de combate de sabre para OpenJK (um projeto SDG)
+==========================================================================
+
+ESTA E A VERSAO DA FASE 1 (FUNDACAO). O COMBATE AINDA E O DO JKA ORIGINAL.
+Ela serve para confirmar que o mod carrega e que os comandos respondem.
+
+
+O QUE PRECISA
+-------------
+- Jedi Academy da Steam (Jedi Knight: Jedi Academy).
+- OpenJK, versao mais recente, de 64 bits:
+  https://github.com/JACoders/OpenJK/releases
+  No Windows, baixe o arquivo que tem "windows" e "x86_64" no nome.
+  A versao de 32 bits (x86) NAO carrega este mod.
+
+
+INSTALACAO (WINDOWS)
+--------------------
+1. Ache a pasta GameData do jogo. Na Steam: clique com o botao direito no
+   jogo > Gerenciar > Explorar arquivos locais > abra GameData.
+2. Extraia o OpenJK dentro de GameData (o arquivo openjk.x86_64.exe deve
+   ficar ao lado do jamp.exe original).
+3. Copie a pasta "cadence" inteira para dentro de GameData.
+   Fica assim: GameData\cadence\jampgamex86_64.dll (e os outros arquivos).
+4. Crie um atalho para openjk.x86_64.exe. Clique com o botao direito no
+   atalho > Propriedades > no campo Destino, depois das aspas, acrescente:
+       +set fs_game cadence
+   Exemplo: "C:\...\GameData\openjk.x86_64.exe" +set fs_game cadence
+5. Abra o jogo pelo atalho.
+
+Os arquivos .so sao a versao Linux e podem ficar na pasta; o Windows ignora.
+
+
+INSTALACAO (LINUX)
+------------------
+Mesma ideia: pasta "cadence" ao lado da pasta "base" do OpenJK e o
+executavel aberto com +set fs_game cadence. Os .dll podem ficar; o Linux
+ignora.
+
+
+PRIMEIRO TESTE
+--------------
+1. No jogo, abra o console com a tecla ~ (ou Shift+~).
+2. Digite:  exec cadence_teclas
+   Isso poe o bloqueio no botao direito do mouse e passa o ataque
+   alternativo (arremesso do sabre) para o clique da rodinha.
+3. Abra um duelo com bot:
+       /g_gametype 3
+       /map mp/duel1
+       /addbot desann 2
+4. Digite:  /cad_info
+   Deve aparecer "CADENCE 0.1.0-fase1 - cliente", a lista de opcoes visuais
+   e, logo abaixo, "CADENCE 0.1.0-fase1 - servidor" com as regras.
+
+
+COMANDOS
+--------
+/cad_info          versao e valores atuais
+/cad_info tudo     o mesmo, com a explicacao de cada valor
+/cad_info <nome>   explica um valor, ex.: /cad_info cad_pbWindow
++cad_block         segurar para bloquear (ligue a uma tecla com bind)
+
+
+PARA DESINSTALAR
+----------------
+Apague a pasta "cadence". O jogo original e o OpenJK nao sao alterados.
+
+
+Codigo-fonte: pasta "fonte" deste pacote (licenca GPLv2, a mesma do OpenJK).
