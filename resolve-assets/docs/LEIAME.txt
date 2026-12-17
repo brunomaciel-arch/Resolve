@@ -1,10 +1,10 @@
-CADENCE 0.2.2-fase2 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.2.2-fase2 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
 ESTA E A VERSAO DA FASE 2 (NUCLEO DO BLOQUEIO).
 O bloqueio agora e manual e depende do tempo. Ainda nao ha barra de stamina
 nem efeitos na tela: o resultado de cada golpe aparece no console com
-/cad_debug 1. Os bots ainda NAO sabem bloquear (isso e a Fase 4).
+/rs_debug 1. Os bots ainda NAO sabem bloquear (isso e a Fase 4).
 
 
 O QUE PRECISA
@@ -22,12 +22,12 @@ INSTALACAO (WINDOWS)
    jogo > Gerenciar > Explorar arquivos locais > abra GameData.
 2. Extraia o OpenJK dentro de GameData (o arquivo openjk.x86_64.exe deve
    ficar ao lado do jamp.exe original).
-3. Copie a pasta "cadence" inteira para dentro de GameData.
-   Fica assim: GameData\cadence\jampgamex86_64.dll (e os outros arquivos).
+3. Copie a pasta "resolve" inteira para dentro de GameData.
+   Fica assim: GameData\resolve\jampgamex86_64.dll (e os outros arquivos).
 4. Crie um atalho para openjk.x86_64.exe. Clique com o botao direito no
    atalho > Propriedades > no campo Destino, depois das aspas, acrescente:
-       +set fs_game cadence
-   Exemplo: "C:\...\GameData\openjk.x86_64.exe" +set fs_game cadence
+       +set fs_game resolve
+   Exemplo: "C:\...\GameData\openjk.x86_64.exe" +set fs_game resolve
 5. Abra o jogo pelo atalho.
 
 Os arquivos .so sao a versao Linux e podem ficar na pasta; o Windows ignora.
@@ -35,8 +35,8 @@ Os arquivos .so sao a versao Linux e podem ficar na pasta; o Windows ignora.
 
 INSTALACAO (LINUX)
 ------------------
-Mesma ideia: pasta "cadence" ao lado da pasta "base" do OpenJK e o
-executavel aberto com +set fs_game cadence. Os .dll podem ficar; o Linux
+Mesma ideia: pasta "resolve" ao lado da pasta "base" do OpenJK e o
+executavel aberto com +set fs_game resolve. Os .dll podem ficar; o Linux
 ignora.
 
 
@@ -81,46 +81,46 @@ COMO O COMBATE FUNCIONA AGORA
 TESTE DA FASE 2
 ---------------
 1. Abra o console (~) e digite:
-       exec cadence_teclas
-       /cad_debug 1
+       exec resolve_teclas
+       /rs_debug 1
 2. Abra um duelo com bot:
        /g_gametype 3
        /map mp/duel1
        /addbot desann 2
 3. Cada golpe que acerta voce (ou o bot) escreve uma linha no console, por
    exemplo:
-       CADENCE PERFEITO | guarda 112 ms | dano 0% | Voce stamina 60 -> 80 |
+       RESOLVE PERFEITO | guarda 112 ms | dano 0% | Voce stamina 60 -> 80 |
        Desann stamina 100 -> 80, atraso 400 ms
-4. Para ver as regras e os valores: /cad_info  (ou /cad_info tudo)
+4. Para ver as regras e os valores: /rs_info  (ou /rs_info tudo)
 
 
 COMANDOS
 --------
-/cad_info          versao e valores atuais
-/cad_info tudo     o mesmo, com a explicacao de cada valor
-/cad_info <nome>   explica um valor, ex.: /cad_info cad_pbWindow
-/cad_debug 1       console: resultado de cada golpe, anti-spam, guarda
+/rs_info          versao e valores atuais
+/rs_info tudo     o mesmo, com a explicacao de cada valor
+/rs_info <nome>   explica um valor, ex.: /rs_info rs_pbWindow
+/rs_debug 1       console: resultado de cada golpe, anti-spam, guarda
                    quebrada, abertura e finta (0 desliga)
-/cad_debug 2       o mesmo e tambem cada aperto do bloqueio e cada golpe,
+/rs_debug 2       o mesmo e tambem cada aperto do bloqueio e cada golpe,
                    com a sua stamina (enquanto nao ha barra na tela)
-+cad_block         segurar para bloquear (ligue a uma tecla com bind)
++rs_block         segurar para bloquear (ligue a uma tecla com bind)
 
 Todos os numeros acima sao ajustaveis pelo console. Exemplos:
-/cad_pbWindow 200        janela do perfeito maior (treino)
-/cad_idleStance 0        volta a pose de luta parada do JKA
-/cad_idleMove 0          volta a corrida com sabre do JKA
-/cad_readyHold 600       pose de luta fica mais tempo depois do golpe
-/cad_pbReaction 0        perfeito volta ao quique curto do JKA
-/cad_disarmStamina 0     desliga o desarme
-/cad_counterBonus 50     contra-ataque mais forte
-/cad_interrupt 0         desliga a interrupcao e o choque de golpes
-/cad_specialsBlockable 1 especiais passam a ser bloqueaveis
-/cad_enable 0            desliga o mod (combate do JKA original)
+/rs_pbWindow 200        janela do perfeito maior (treino)
+/rs_idleStance 0        volta a pose de luta parada do JKA
+/rs_idleMove 0          volta a corrida com sabre do JKA
+/rs_readyHold 600       pose de luta fica mais tempo depois do golpe
+/rs_pbReaction 0        perfeito volta ao quique curto do JKA
+/rs_disarmStamina 0     desliga o desarme
+/rs_counterBonus 50     contra-ataque mais forte
+/rs_interrupt 0         desliga a interrupcao e o choque de golpes
+/rs_specialsBlockable 1 especiais passam a ser bloqueaveis
+/rs_enable 0            desliga o mod (combate do JKA original)
 
 
 PARA DESINSTALAR
 ----------------
-Apague a pasta "cadence". O jogo original e o OpenJK nao sao alterados.
+Apague a pasta "resolve". O jogo original e o OpenJK nao sao alterados.
 
 
 Codigo-fonte: pasta "fonte" deste pacote (licenca GPLv2, a mesma do OpenJK).

@@ -28,7 +28,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "bg_public.h"
 #include "bg_local.h"
 #include "ghoul2/G2.h"
-#include "bg_cadence.h"	// CADENCE: ganchos do mod no pmove
+#include "bg_resolve.h"	// RESOLVE: ganchos do mod no pmove
 
 #ifdef _GAME
 	#include "g_local.h"
@@ -290,8 +290,8 @@ int PM_GetSaberStance(void)
 		return BOTH_STAND1;
 	}
 
-	// CADENCE: fora do golpe e da guarda, o sabre fica abaixado (pose de desarmado)
-	if ( CAD_UseRelaxedStance() )
+	// RESOLVE: fora do golpe e da guarda, o sabre fica abaixado (pose de desarmado)
+	if ( RS_UseRelaxedStance() )
 	{
 		return BOTH_STAND1;
 	}
@@ -5668,7 +5668,7 @@ static void PM_Footsteps( void ) {
 		{
 			int ires;
 
-			desiredAnim = CAD_RelaxedLocomotion( desiredAnim );	// CADENCE: andar/correr de desarmado fora da guarda
+			desiredAnim = RS_RelaxedLocomotion( desiredAnim );	// RESOLVE: andar/correr de desarmado fora da guarda
 			ires = PM_LegsSlopeBackTransition(desiredAnim);
 
 			if ((pm->ps->legsAnim) != desiredAnim && ires == desiredAnim)
@@ -11114,8 +11114,8 @@ void PmoveSingle (pmove_t *pmove) {
 		}
 	}
 
-	// CADENCE: guarda, stamina, golpe e finta (antes do código de armas)
-	CAD_PmoveFrame();
+	// RESOLVE: guarda, stamina, golpe e finta (antes do código de armas)
+	RS_PmoveFrame();
 
 	if (!pm->ps->m_iVehicleNum //not a vehicle and not riding one
 		|| pm_entSelf->s.NPC_class==CLASS_VEHICLE //you are a vehicle NPC

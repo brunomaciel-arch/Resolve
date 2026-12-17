@@ -794,14 +794,14 @@ struct gclient_s {
 		int		lightningDebounce;
 	} force;
 
-	// CADENCE: estado só do servidor (gclient_t não viaja pela rede)
-	struct cadClient {
+	// RESOLVE: estado só do servidor (gclient_t não viaja pela rede)
+	struct rsClient {
 		int		nextRegen;		// level.time da próxima regeneração de stamina
-		int		prevGuard;		// valores do quadro anterior, para o cad_debug
+		int		prevGuard;		// valores do quadro anterior, para o rs_debug
 		int		prevBreak;		//   perceber quando algo começa ou termina
 		int		prevSwing;
 		int		counterUntil;	// level.time até quando vale o contra-ataque depois de um perfeito
-	} cad;
+	} rs;
 };
 
 //Interest points
@@ -1532,6 +1532,6 @@ void Svcmd_ToggleAllowVote_f( void );
 void G_RegisterCvars( void );
 void G_UpdateCvars( void );
 
-#include "cad_main.h"	// CADENCE: funções do mod usadas pelo jogo base
+#include "rs_main.h"	// RESOLVE: funções do mod usadas pelo jogo base
 
 extern gameImport_t *trap;

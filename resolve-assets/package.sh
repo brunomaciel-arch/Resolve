@@ -1,15 +1,15 @@
 #!/bin/sh
-# CADENCE — monta o pacote pronto para copiar para GameData.
+# RESOLVE — monta o pacote pronto para copiar para GameData.
 # Uso (na raiz do OpenJK, depois de compilar build-linux e build-win):
-#   sh cadence-assets/package.sh <versao>
+#   sh resolve-assets/package.sh <versao>
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VER="${1:?informe a versao, ex.: 0.1.0-fase1}"
 OUT="$ROOT/dist"
-PKG="$OUT/CADENCE-$VER"
-MOD="$PKG/cadence"
+PKG="$OUT/RESOLVE-$VER"
+MOD="$PKG/resolve"
 
-rm -rf "$PKG" "$OUT/CADENCE-$VER.zip"
+rm -rf "$PKG" "$OUT/RESOLVE-$VER.zip"
 mkdir -p "$MOD" "$PKG/fonte"
 
 # módulos
@@ -19,18 +19,18 @@ x86_64-w64-mingw32-strip "$MOD"/*.dll
 strip "$MOD"/*.so
 
 # pk3 (zip renomeado; zz_ faz carregar por último)
-( cd "$ROOT/cadence-assets/pk3" && zip -q -X -r "$MOD/zz_cadence.pk3" . )
+( cd "$ROOT/resolve-assets/pk3" && zip -q -X -r "$MOD/zz_resolve.pk3" . )
 
 # documentos (CRLF para abrir bem no Bloco de Notas)
 for f in LEIAME.txt CHANGELOG.md description.txt; do
-	sed 's/$/\r/' "$ROOT/cadence-assets/docs/$f" > "$MOD/$f"
+	sed 's/$/\r/' "$ROOT/resolve-assets/docs/$f" > "$MOD/$f"
 done
 cp "$MOD/LEIAME.txt" "$PKG/LEIAME.txt"
 
 # código-fonte das mudanças (GPLv2): patch sobre o OpenJK original
-( cd "$ROOT" && git format-patch -q --stdout "$(git merge-base HEAD origin/HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)"..HEAD > "$PKG/fonte/cadence.patch" )
+( cd "$ROOT" && git format-patch -q --stdout "$(git merge-base HEAD origin/HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)"..HEAD > "$PKG/fonte/resolve.patch" )
 ( cd "$ROOT" && git log -1 --format='Base OpenJK: %H' "$(git merge-base HEAD origin/HEAD 2>/dev/null || echo HEAD~0)" > "$PKG/fonte/BASE.txt" )
 
-( cd "$OUT" && zip -q -X -r "CADENCE-$VER.zip" "CADENCE-$VER" )
-echo "Pacote: $OUT/CADENCE-$VER.zip"
-( cd "$OUT" && unzip -l "CADENCE-$VER.zip" )
+( cd "$OUT" && zip -q -X -r "RESOLVE-$VER.zip" "RESOLVE-$VER" )
+echo "Pacote: $OUT/RESOLVE-$VER.zip"
+( cd "$OUT" && unzip -l "RESOLVE-$VER.zip" )

@@ -1,0 +1,87 @@
+/*
+===========================================================================
+RESOLVE — lista de cvars do servidor (regras de combate e bots)
+
+Formato: RS_CVAR( nome, valor padrão, flags, descrição em português )
+
+Esta lista é a fonte única: ela é expandida em g_xcvar.h (registro das
+cvars) e em rs_main.c (tabela do /rs_info com as descrições).
+
+Flags usadas:
+  RS_RULE = CVAR_ARCHIVE|CVAR_SYSTEMINFO
+             salva no config e é enviada aos clientes, para que a previsão
+             de movimento e a HUD usem os mesmos números do servidor.
+  RS_BOT  = CVAR_ARCHIVE
+             só o servidor precisa saber.
+===========================================================================
+*/
+
+// RESOLVE: sem include guard de propósito — este arquivo é expandido várias vezes.
+
+#ifndef RS_CVAR
+	#error "defina RS_CVAR antes de incluir rs_cvars.h"
+#endif
+
+#define RS_RULE	(CVAR_ARCHIVE|CVAR_SYSTEMINFO)
+#define RS_BOT		(CVAR_ARCHIVE)
+
+// --- Geral -------------------------------------------------------------------
+RS_CVAR( rs_version,				RS_VERSION,	CVAR_ROM|CVAR_SERVERINFO,	"Versão do RESOLVE carregada no servidor (somente leitura)" )
+RS_CVAR( rs_enable,				"1",			RS_RULE,	"Liga (1) ou desliga (0) o combate do RESOLVE. Com 0, o jogo volta ao bloqueio automático do JKA" )
+RS_CVAR( rs_debug,				"0",			CVAR_NONE,	"Console: 1 = resultado de cada golpe, anti-spam, guarda quebrada, finta; 2 = também cada aperto do bloqueio e cada golpe, com a stamina" )
+
+// --- Bloqueio perfeito -------------------------------------------------------
+RS_CVAR( rs_pbWindow,				"150",			RS_RULE,	"Janela do bloqueio perfeito, em ms: tempo de guarda até este valor conta como perfeito" )
+RS_CVAR( rs_pbGain,				"20",			RS_RULE,	"Stamina que o defensor GANHA com um bloqueio perfeito" )
+RS_CVAR( rs_pbDrain,				"20",			RS_RULE,	"Stamina que o ATACANTE perde quando o golpe dele é bloqueado no perfeito" )
+RS_CVAR( rs_pbStagger,			"400",			RS_RULE,	"Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito" )
+RS_CVAR( rs_pbMashLock,			"400",			RS_RULE,	"Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito" )
+RS_CVAR( rs_counterWindow,		"600",			RS_RULE,	"Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano" )
+RS_CVAR( rs_counterBonus,			"25",			RS_RULE,	"Contra-ataque: porcentagem de dano a mais no golpe dentro da janela" )
+RS_CVAR( rs_disarmStamina,		"20",			RS_RULE,	"Desarme: um bloqueio perfeito contra quem tem menos que esta stamina arranca o sabre dele (0 = sem desarme)" )
+RS_CVAR( rs_pbReaction,			"1",			RS_RULE,	"Reação de quem leva um bloqueio perfeito: 1 = desequilíbrio (braço jogado para trás, bem visível), 0 = quique curto do JKA" )
+
+// --- Bloqueio normal e ruim --------------------------------------------------
+RS_CVAR( rs_blockNormalMax,		"2000",			RS_RULE,	"Tempo de guarda máximo, em ms, para o bloqueio normal. Acima disso o bloqueio é ruim" )
+RS_CVAR( rs_blockNormalCost,		"15",			RS_RULE,	"Stamina gasta pelo defensor num bloqueio normal" )
+RS_CVAR( rs_blockPoorDamage,		"50",			RS_RULE,	"Porcentagem do dano que passa num bloqueio ruim (0 a 100)" )
+RS_CVAR( rs_blockPoorCost,		"40",			RS_RULE,	"Stamina gasta pelo defensor num bloqueio ruim" )
+RS_CVAR( rs_blockEnterCost,		"5",			RS_RULE,	"Stamina gasta toda vez que o jogador aperta a tecla de bloqueio" )
+RS_CVAR( rs_heavyGuardCost,		"50",			RS_RULE,	"Guarda pesada (andando devagar ou parado na guarda): porcentagem dos custos de stamina do bloqueio que ainda é cobrada" )
+RS_CVAR( rs_heavyNormalMax,		"3000",			RS_RULE,	"Guarda pesada: tempo de guarda máximo, em ms, para o bloqueio ainda ser normal (em vez de ruim)" )
+RS_CVAR( rs_heavyPoorDamage,		"25",			RS_RULE,	"Guarda pesada: porcentagem do dano que passa num bloqueio ruim" )
+RS_CVAR( rs_blockArc,				"180",			RS_RULE,	"Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre" )
+
+// --- Stamina -----------------------------------------------------------------
+RS_CVAR( rs_staminaMax,			"100",			RS_RULE,	"Stamina máxima. O jogador nasce com a barra cheia" )
+RS_CVAR( rs_staminaRegen,			"3",			RS_RULE,	"Pontos de stamina recuperados a cada intervalo de regeneração" )
+RS_CVAR( rs_staminaRegenInterval,	"1500",			RS_RULE,	"Intervalo da regeneração de stamina, em ms" )
+RS_CVAR( rs_attackCost,			"3",			RS_RULE,	"Stamina gasta a cada golpe de sabre iniciado" )
+RS_CVAR( rs_guardBreakTime,		"600",			RS_RULE,	"Guarda quebrada: com stamina zerada, o jogador fica estes ms sem poder bloquear" )
+RS_CVAR( rs_breakStumble,			"1",			RS_RULE,	"Guarda quebrada por um golpe: o defensor tropeça (animação curta) (1 = ligado)" )
+RS_CVAR( rs_interrupt,			"1",			RS_RULE,	"Interrupção: golpe que acerta alguém no meio do próprio golpe cancela o golpe dele, e dois golpes que se chocam se cancelam (1 = ligado)" )
+
+// --- Especiais, finta e postura ---------------------------------------------
+RS_CVAR( rs_specialsBlockable,	"0",			RS_RULE,	"Golpes especiais (estocada, kata, salto) podem ser bloqueados pela guarda (1) ou são imbloqueáveis como no JKA (0)" )
+RS_CVAR( rs_specialCost,			"20",			RS_RULE,	"Stamina gasta para começar um golpe especial (estocada, kata, salto)" )
+RS_CVAR( rs_specialOpening,		"1000",			RS_RULE,	"Abertura depois de um golpe especial: por estes ms quem golpeou não pode bloquear nem atacar" )
+RS_CVAR( rs_feintWindow,			"600",			RS_RULE,	"Finta: até quantos ms depois do início do golpe a tecla de ligar o sabre ainda cancela o ataque" )
+RS_CVAR( rs_feintRecover,			"100",			RS_RULE,	"Finta: tempo, em ms, até poder atacar de novo depois de cancelar um golpe" )
+RS_CVAR( rs_idleStance,			"1",			RS_RULE,	"Parado com o sabre ligado, o personagem fica na pose de desarmado (1) ou na pose de prontidão do JKA (0)" )
+RS_CVAR( rs_idleMove,				"1",			RS_RULE,	"Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0)" )
+RS_CVAR( rs_readyHold,			"300",			RS_RULE,	"Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar" )
+
+// --- Bots --------------------------------------------------------------------
+RS_CVAR( rs_botSkill,				"2",			RS_BOT,	"Dificuldade dos bots no bloqueio: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre" )
+RS_CVAR( rs_botErrMean1,			"400",			RS_BOT,	"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )
+RS_CVAR( rs_botErrVar1,			"300",			RS_BOT,	"Aprendiz: variação do erro, em ms (mais ou menos)" )
+RS_CVAR( rs_botErrMean2,			"150",			RS_BOT,	"Cavaleiro: erro médio, em ms, no momento de apertar o bloqueio" )
+RS_CVAR( rs_botErrVar2,			"150",			RS_BOT,	"Cavaleiro: variação do erro, em ms" )
+RS_CVAR( rs_botErrMean3,			"60",			RS_BOT,	"Mestre: erro médio, em ms, no momento de apertar o bloqueio" )
+RS_CVAR( rs_botErrVar3,			"70",			RS_BOT,	"Mestre: variação do erro, em ms" )
+RS_CVAR( rs_botEarlyChance,		"5",			RS_BOT,	"Em 1 a cada N golpes o bot segura o bloqueio cedo de propósito (0 = nunca)" )
+RS_CVAR( rs_botLowStamina,		"30",			RS_BOT,	"Abaixo desta stamina o bot recua e ataca menos" )
+RS_CVAR( rs_botReactRange,		"128",			RS_BOT,	"Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo" )
+
+#undef RS_RULE
+#undef RS_BOT

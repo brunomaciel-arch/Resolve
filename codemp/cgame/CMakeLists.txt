@@ -43,8 +43,8 @@ set(MPCGameGameFiles
 	"${MPDir}/game/bg_slidemove.c"
 	"${MPDir}/game/bg_vehicleLoad.c"
 	"${MPDir}/game/bg_weapons.c"
-	"${MPDir}/game/bg_cadence.c" # CADENCE
-	"${MPDir}/game/cad_shared.c" # CADENCE
+	"${MPDir}/game/bg_resolve.c" # RESOLVE
+	"${MPDir}/game/rs_shared.c" # RESOLVE
 	"${MPDir}/game/FighterNPC.c"
 	"${MPDir}/game/SpeederNPC.c"
 	"${MPDir}/game/WalkerNPC.c"
@@ -59,7 +59,7 @@ source_group("game" FILES ${MPCGameGameFiles})
 set(MPCGameFiles ${MPCGameFiles} ${MPCGameGameFiles})
 
 set(MPCGameCgameFiles
-	"${MPDir}/cgame/cg_cadence.c" # CADENCE
+	"${MPDir}/cgame/cg_resolve.c" # RESOLVE
 	"${MPDir}/cgame/cg_consolecmds.c"
 	"${MPDir}/cgame/cg_cvar.c"
 	"${MPDir}/cgame/cg_draw.c"

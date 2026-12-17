@@ -1,22 +1,22 @@
 /*
 ===========================================================================
-CADENCE — regra do bloqueio por tempo de guarda (funções puras)
+RESOLVE — regra do bloqueio por tempo de guarda (funções puras)
 
 Nada aqui toca no jogo: recebe números e devolve números. Por isso dá
-para testar fora do jogo (tests/cadence/cad_block_test.c).
+para testar fora do jogo (tests/resolve/rs_block_test.c).
 
 Licença: GPLv2, a mesma do OpenJK.
 ===========================================================================
 */
 
-// CADENCE: cabeçalho da regra de bloqueio
+// RESOLVE: cabeçalho da regra de bloqueio
 #pragma once
 
-#include "cad_public.h"
+#include "rs_public.h"
 
 // O que acontece com cada lado depois de um golpe resolvido.
-typedef struct cadBlockOutcome_s {
-	cadBlockResult_t	result;
+typedef struct rsBlockOutcome_s {
+	rsBlockResult_t	result;
 	int					damagePercent;		// quanto do dano passa (0 a 100)
 	int					defenderStamina;	// soma à stamina do defensor (negativo = gasta)
 	int					attackerStamina;	// soma à stamina do atacante (negativo = perde)
@@ -24,15 +24,15 @@ typedef struct cadBlockOutcome_s {
 	qboolean			attackerBounce;		// o golpe do atacante quica no sabre
 	qboolean			defenderParry;		// o defensor faz a animação de aparar
 	qboolean			guardBreak;			// começa a guarda quebrada
-} cadBlockOutcome_t;
+} rsBlockOutcome_t;
 
 /*
-CAD_ResolveBlock
+RS_ResolveBlock
 
 guardMs     ms desde que o defensor apertou o bloqueio; negativo = tecla solta
 stamina     stamina atual do defensor
 mashLocked  qtrue se esta pressão veio rápido demais depois de soltar (anti-spam)
-p           parâmetros (cvars cad_*)
+p           parâmetros (cvars rs_*)
 
 Regras (padrões):
   tecla solta                      -> NONE
@@ -43,10 +43,10 @@ Regras (padrões):
   t > 2000                         -> POOR
   NORMAL ou POOR que zeram a stamina viram BROKEN
 */
-cadBlockResult_t	CAD_ResolveBlock( int guardMs, int stamina, qboolean mashLocked, const cadParams_t *p );
+rsBlockResult_t	RS_ResolveBlock( int guardMs, int stamina, qboolean mashLocked, const rsParams_t *p );
 
 // Transforma o resultado nos efeitos para cada lado.
-cadBlockOutcome_t	CAD_BlockOutcome( cadBlockResult_t result, const cadParams_t *p );
+rsBlockOutcome_t	RS_BlockOutcome( rsBlockResult_t result, const rsParams_t *p );
 
 // Limita um valor de porcentagem a 0..100.
-int					CAD_ClampPercent( int v );
+int					RS_ClampPercent( int v );

@@ -1,10 +1,10 @@
 /*
-CADENCE — teste do /cad_info do servidor com o código real do mod
-(cad_main.c + g_cvar.c), usando um "motor falso" mínimo no lugar do jogo.
+RESOLVE — teste do /rs_info do servidor com o código real do mod
+(rs_main.c + g_cvar.c), usando um "motor falso" mínimo no lugar do jogo.
 
 Verifica que:
-  - todas as cvars cad_* são registradas com o padrão certo;
-  - /cad_info, /cad_info tudo e /cad_info <cvar> geram texto;
+  - todas as cvars rs_* são registradas com o padrão certo;
+  - /rs_info, /rs_info tudo e /rs_info <cvar> geram texto;
   - cada "print" enviado ao cliente cabe no limite do motor (1022 chars)
     e não tem aspas soltas que quebrariam o comando;
   - não sai nenhum byte fora do ASCII (acentos convertidos).
@@ -87,55 +87,55 @@ int main( int argc, char **argv ) {
 	trap = &fakeImport;
 
 	G_RegisterCvars();
-	CAD_UpdateParams();
+	RS_UpdateParams();
 
-	CHECK( cad_enable.integer == 1, "cad_enable deveria nascer 1" );
-	CHECK( cad_pbWindow.integer == 150, "cad_pbWindow deveria nascer 150" );
-	CHECK( !strcmp( cad_version.string, CAD_VERSION ), "cad_version errada: %s", cad_version.string );
+	CHECK( rs_enable.integer == 1, "rs_enable deveria nascer 1" );
+	CHECK( rs_pbWindow.integer == 150, "rs_pbWindow deveria nascer 150" );
+	CHECK( !strcmp( rs_version.string, RS_VERSION ), "rs_version errada: %s", rs_version.string );
 
 	/* console do servidor */
-	reset(); fakeArgs[0] = "cad_info"; fakeArgc = 1;
-	Svcmd_CadInfo_f();
-	CHECK( strstr( captured, "CADENCE" ) && strstr( captured, CAD_VERSION ), "cabeçalho sem nome/versão" );
-	CHECK( strstr( captured, "cad_pbWindow" ) && strstr( captured, "150" ), "lista sem cad_pbWindow 150" );
+	reset(); fakeArgs[0] = "rs_info"; fakeArgc = 1;
+	Svcmd_RsInfo_f();
+	CHECK( strstr( captured, "Resolve" ) && strstr( captured, RS_VERSION ), "cabeçalho sem nome/versão" );
+	CHECK( strstr( captured, "rs_pbWindow" ) && strstr( captured, "150" ), "lista sem rs_pbWindow 150" );
 	CHECK( strstr( captured, "LIGADO" ) != NULL, "não mostra o estado do combate" );
 	check_ascii( "console" );
-	if ( verbose ) printf( "---- /cad_info (servidor) ----\n%s", captured );
+	if ( verbose ) printf( "---- /rs_info (servidor) ----\n%s", captured );
 
 	/* cliente número 3, modo tudo */
-	reset(); fakeArgs[0] = "cad_info"; fakeArgs[1] = "tudo"; fakeArgc = 2;
-	Cmd_CadInfo_f( &g_entities[3] );
+	reset(); fakeArgs[0] = "rs_info"; fakeArgs[1] = "tudo"; fakeArgc = 2;
+	Cmd_RsInfo_f( &g_entities[3] );
 	CHECK( sentCommands >= 2, "esperava a saída dividida em blocos (veio %d)", sentCommands );
 	CHECK( strstr( captured, "Janela do bloqueio perfeito" ) != NULL, "modo tudo sem descrições" );
 	check_ascii( "cliente tudo" );
-	if ( verbose ) printf( "---- /cad_info tudo (cliente, %d prints) ----\n%s", sentCommands, captured );
+	if ( verbose ) printf( "---- /rs_info tudo (cliente, %d prints) ----\n%s", sentCommands, captured );
 
 	/* cvar específica, com valor alterado */
-	cad_pbWindow.integer = 120; Q_strncpyz( cad_pbWindow.string, "120", sizeof( cad_pbWindow.string ) );
-	reset(); fakeArgs[1] = "CAD_PBWINDOW"; fakeArgc = 2;
-	Cmd_CadInfo_f( &g_entities[3] );
+	rs_pbWindow.integer = 120; Q_strncpyz( rs_pbWindow.string, "120", sizeof( rs_pbWindow.string ) );
+	reset(); fakeArgs[1] = "RS_PBWINDOW"; fakeArgc = 2;
+	Cmd_RsInfo_f( &g_entities[3] );
 	CHECK( strstr( captured, "120" ) && strstr( captured, "padrao 150" ), "detalhe da cvar errado: %s", captured );
-	if ( verbose ) printf( "---- /cad_info cad_pbWindow ----\n%s", captured );
+	if ( verbose ) printf( "---- /rs_info rs_pbWindow ----\n%s", captured );
 
 	/* lista marca a alterada */
 	reset(); fakeArgc = 1;
-	Svcmd_CadInfo_f();
+	Svcmd_RsInfo_f();
 	CHECK( strstr( captured, "(padrao 150)" ) != NULL, "lista não marca cvar alterada" );
 
 	/* cvar inexistente */
-	reset(); fakeArgs[1] = "cad_naoexiste"; fakeArgc = 2;
-	Svcmd_CadInfo_f();
+	reset(); fakeArgs[1] = "rs_naoexiste"; fakeArgc = 2;
+	Svcmd_RsInfo_f();
 	CHECK( strstr( captured, "nao existe" ) != NULL, "não avisou cvar inexistente" );
 
 	/* nascimento */
 	g_entities[3].client = (gclient_t *)calloc( 1, sizeof( gclient_t ) );
-	g_entities[3].client->ps.stats[STAT_CAD_STAMINA] = 7;
-	g_entities[3].client->ps.stats[STAT_CAD_GUARD] = 99;
-	CAD_ClientSpawn( &g_entities[3] );
-	CHECK( g_entities[3].client->ps.stats[STAT_CAD_STAMINA] == 100, "stamina ao nascer deveria ser 100" );
-	CHECK( g_entities[3].client->ps.stats[STAT_CAD_GUARD] == -CAD_STAT_MAXVALUE, "guarda ao nascer: solta há muito tempo" );
-	CHECK( g_entities[3].client->ps.stats[STAT_CAD_BREAK] == 0 && g_entities[3].client->ps.stats[STAT_CAD_SWING] == 0, "nasce sem guarda quebrada e sem golpe" );
-	CAD_ClientSpawn( NULL ); /* não pode travar */
+	g_entities[3].client->ps.stats[STAT_RS_STAMINA] = 7;
+	g_entities[3].client->ps.stats[STAT_RS_GUARD] = 99;
+	RS_ClientSpawn( &g_entities[3] );
+	CHECK( g_entities[3].client->ps.stats[STAT_RS_STAMINA] == 100, "stamina ao nascer deveria ser 100" );
+	CHECK( g_entities[3].client->ps.stats[STAT_RS_GUARD] == -RS_STAT_MAXVALUE, "guarda ao nascer: solta há muito tempo" );
+	CHECK( g_entities[3].client->ps.stats[STAT_RS_BREAK] == 0 && g_entities[3].client->ps.stats[STAT_RS_SWING] == 0, "nasce sem guarda quebrada e sem golpe" );
+	RS_ClientSpawn( NULL ); /* não pode travar */
 
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;

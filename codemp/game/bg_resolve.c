@@ -1,0 +1,258 @@
+/*
+===========================================================================
+RESOLVE — parte do mod que roda dentro do movimento do jogador (pmove).
+
+Este código roda no servidor e, igualzinho, na previsão do cliente. Por
+isso só mexe em ps.stats[] e em campos que já viajam pela rede, e só lê
+os parâmetros de rsParams (que os dois lados conhecem).
+
+Licença: GPLv2, a mesma do OpenJK.
+===========================================================================
+*/
+
+// RESOLVE: arquivo novo do mod
+
+#include "qcommon/q_shared.h"
+#include "bg_public.h"
+#include "bg_local.h"
+#include "bg_resolve.h"
+
+void PM_SetSaberMove( short newMove );
+qboolean BG_SabersOff( playerState_t *ps );
+
+static int RS_Clamp( int v, int lo, int hi ) {
+	if ( v < lo )
+		return lo;
+	if ( v > hi )
+		return hi;
+	return v;
+}
+
+// O jogador tem um sabre ligado na mão e pode usar a guarda?
+static qboolean RS_CanUseGuard( playerState_t *ps ) {
+	if ( ps->weapon != WP_SABER )
+		return qfalse;
+	if ( ps->stats[STAT_HEALTH] <= 0 )
+		return qfalse;
+	if ( ps->saberInFlight || !ps->saberEntityNum )
+		return qfalse;
+	if ( BG_SabersOff( ps ) )
+		return qfalse;
+	if ( ps->saberLockTime > pm->cmd.serverTime )
+		return qfalse;
+	if ( PM_InKnockDown( ps ) )
+		return qfalse;	// caído não segura a guarda
+	if ( ps->forceHandExtend != HANDEXTEND_NONE )
+		return qfalse;	// mão ocupada com a Força ou um puxão
+	return qtrue;
+}
+
+static void RS_ReleaseGuard( playerState_t *ps ) {
+	if ( ps->stats[STAT_RS_GUARD] > 0 )
+		ps->stats[STAT_RS_GUARD] = -1;
+}
+
+/*
+Finta: troca o golpe pela pose de prontidão. Os pontos de stamina do
+golpe já foram gastos e não voltam.
+*/
+static void RS_DoFeint( playerState_t *ps ) {
+	ps->saberBlocked = BLOCKED_NONE;
+	ps->torsoTimer = 0;
+	if ( PM_InSaberAnim( ps->legsAnim ) )
+		ps->legsTimer = 0;	// pernas paradas no golpe voltam a andar/ficar em pé
+
+	PM_SetSaberMove( LS_READY );
+
+	ps->weaponTime = RS_Clamp( rsParams.rs_feintRecover, 0, RS_STAT_MAXVALUE );
+	ps->weaponstate = WEAPON_READY;
+	ps->stats[STAT_RS_SWING] = rsParams.rs_readyHold > 0 ? -RS_Clamp( rsParams.rs_readyHold, 0, RS_STAT_MAXVALUE ) : 0;
+	ps->stats[STAT_RS_FLAGS] |= RS_FLAG_FEINTED;
+}
+
+/*
+RS_PmoveFrame
+
+Chamado uma vez por comando do jogador, antes do código de armas.
+Atualiza o tempo de guarda, o anti-spam, a guarda quebrada, o relógio do
+golpe, a finta e o atraso pendente do bloqueio perfeito.
+*/
+void RS_PmoveFrame( void ) {
+	playerState_t	*ps = pm->ps;
+	int				msec = pml.msec;
+	int				*flags = &ps->stats[STAT_RS_FLAGS];
+	qboolean		blockBtn, feintBtn, blockPressed, feintPressed, canGuard;
+
+	if ( !rsParams.rs_enable ) {
+		ps->stats[STAT_RS_GUARD] = 0;
+		ps->stats[STAT_RS_BREAK] = 0;
+		ps->stats[STAT_RS_SWING] = 0;
+		*flags = 0;
+		return;
+	}
+
+	if ( msec < 0 )
+		msec = 0;
+
+	// --- guarda quebrada (ou abertura de especial): conta para baixo
+	if ( ps->stats[STAT_RS_BREAK] > 0 ) {
+		ps->stats[STAT_RS_BREAK] = RS_Clamp( ps->stats[STAT_RS_BREAK] - msec, 0, RS_STAT_MAXVALUE );
+		if ( ps->stats[STAT_RS_BREAK] == 0 )
+			*flags &= ~RS_FLAG_EXPOSED;
+	}
+
+	// --- abertura depois de um golpe especial: sem guarda e sem atacar
+	if ( *flags & RS_FLAG_OPENING ) {
+		int opening = RS_Clamp( rsParams.rs_specialOpening, 0, RS_STAT_MAXVALUE );
+
+		*flags &= ~RS_FLAG_OPENING;
+		if ( opening > 0 ) {
+			if ( ps->stats[STAT_RS_BREAK] < opening ) {
+				ps->stats[STAT_RS_BREAK] = opening;
+				*flags |= RS_FLAG_EXPOSED;
+			}
+			if ( ps->weaponTime < opening )
+				ps->weaponTime = opening;
+			RS_ReleaseGuard( ps );
+		}
+	}
+
+	// --- relógio do golpe
+	if ( ps->stats[STAT_RS_SWING] > 0 ) {
+		if ( RS_InSwingMove( ps->saberMove ) )
+			ps->stats[STAT_RS_SWING] = RS_Clamp( ps->stats[STAT_RS_SWING] + msec, 1, RS_STAT_MAXVALUE );
+		else	// golpe acabou: segura a postura pronta mais um pouco
+			ps->stats[STAT_RS_SWING] = rsParams.rs_readyHold > 0 ? -RS_Clamp( rsParams.rs_readyHold, 1, RS_STAT_MAXVALUE ) : 0;
+	}
+	else if ( ps->stats[STAT_RS_SWING] < 0 ) {
+		ps->stats[STAT_RS_SWING] = RS_Clamp( ps->stats[STAT_RS_SWING] + msec, -RS_STAT_MAXVALUE, 0 );
+	}
+
+	// --- botões (com memória do quadro anterior para achar o momento do aperto)
+	blockBtn = ( pm->cmd.buttons & BUTTON_RS_BLOCK ) ? qtrue : qfalse;
+	feintBtn = ( pm->cmd.buttons & BUTTON_RS_FEINT ) ? qtrue : qfalse;
+	blockPressed = ( blockBtn && !( *flags & RS_FLAG_BTN_BLOCK ) ) ? qtrue : qfalse;
+	feintPressed = ( feintBtn && !( *flags & RS_FLAG_BTN_FEINT ) ) ? qtrue : qfalse;
+	*flags = blockBtn ? ( *flags | RS_FLAG_BTN_BLOCK ) : ( *flags & ~RS_FLAG_BTN_BLOCK );
+	*flags = feintBtn ? ( *flags | RS_FLAG_BTN_FEINT ) : ( *flags & ~RS_FLAG_BTN_FEINT );
+
+	canGuard = RS_CanUseGuard( ps );
+
+	// --- guarda pesada: andando devagar (tecla de andar) ou parado, no chão
+	if ( ( ( pm->cmd.buttons & BUTTON_WALKING ) || ( !pm->cmd.forwardmove && !pm->cmd.rightmove ) )
+		&& ps->groundEntityNum != ENTITYNUM_NONE )
+		*flags |= RS_FLAG_HEAVY;
+	else
+		*flags &= ~RS_FLAG_HEAVY;
+
+	// --- guarda
+	if ( ps->stats[STAT_RS_GUARD] > 0 ) {
+		// soltou, perdeu o sabre, quebrou a guarda ou começou a atacar: a guarda cai
+		if ( !blockBtn || !canGuard || ps->stats[STAT_RS_BREAK] > 0 || ps->stats[STAT_RS_SWING] > 0 )
+			RS_ReleaseGuard( ps );
+		else
+			ps->stats[STAT_RS_GUARD] = RS_Clamp( ps->stats[STAT_RS_GUARD] + msec, 1, RS_STAT_MAXVALUE );
+	}
+	else {
+		// tempo desde que soltou (para o anti-spam)
+		if ( ps->stats[STAT_RS_GUARD] < 0 )
+			ps->stats[STAT_RS_GUARD] = RS_Clamp( ps->stats[STAT_RS_GUARD] - msec, -RS_STAT_MAXVALUE, -1 );
+
+		// a guarda só começa num aperto novo: segurar a tecla durante a
+		// guarda quebrada ou durante o golpe não conta
+		if ( blockPressed && canGuard
+			&& ps->stats[STAT_RS_BREAK] <= 0
+			&& ps->stats[STAT_RS_SWING] <= 0
+			&& !BG_SaberInAttack( ps->saberMove ) )
+		{
+			if ( RS_MsSinceRelease( ps ) < rsParams.rs_pbMashLock )
+				*flags |= RS_FLAG_MASHLOCK;
+			else
+				*flags &= ~RS_FLAG_MASHLOCK;
+
+			ps->stats[STAT_RS_GUARD] = 1;
+			RS_AddStamina( ps, -RS_ScaleCost( rsParams.rs_blockEnterCost, ( *flags & RS_FLAG_HEAVY ) ? qtrue : qfalse ) );
+
+			if ( ps->stats[STAT_RS_BREAK] > 0 )	// o custo de entrar zerou a stamina
+				RS_ReleaseGuard( ps );
+		}
+	}
+
+	// --- finta
+	if ( feintPressed && RS_CanFeint( ps ) )
+		RS_DoFeint( ps );
+
+	// --- atraso do bloqueio perfeito: aplica depois que o rebote já começou
+	if ( ( *flags & RS_FLAG_STAGGER ) && ps->saberBlocked == BLOCKED_NONE ) {
+		ps->weaponTime = RS_Clamp( ps->weaponTime + rsParams.rs_pbStagger, 0, RS_STAT_MAXVALUE );
+		*flags &= ~RS_FLAG_STAGGER;
+	}
+}
+
+/*
+RS_OnSaberMove
+
+Chamado por PM_SetSaberMove quando o movimento do sabre muda de verdade.
+Um golpe novo gasta stamina e zera o relógio do golpe.
+*/
+void RS_OnSaberMove( int oldMove, int newMove ) {
+	playerState_t	*ps = pm->ps;
+	qboolean		newSwing = qfalse;
+
+	if ( !rsParams.rs_enable || oldMove == newMove )
+		return;
+
+	if ( PM_SaberInStart( newMove ) )
+		newSwing = qtrue;					// saindo da prontidão para um golpe
+	else if ( BG_SaberInAttack( newMove ) || BG_SaberInSpecial( newMove ) )
+		newSwing = PM_SaberInStart( oldMove ) ? qfalse : qtrue;	// o início já pagou
+
+	// um especial que termina deixa uma abertura (aplicada no próximo quadro,
+	// depois que o código do sabre terminar de ajustar o weaponTime)
+	if ( RS_IsSpecialMove( oldMove ) && !RS_IsSpecialMove( newMove ) && rsParams.rs_specialOpening > 0 )
+		ps->stats[STAT_RS_FLAGS] |= RS_FLAG_OPENING;
+
+	if ( !newSwing )
+		return;
+
+	ps->stats[STAT_RS_SWING] = 1;
+	RS_ReleaseGuard( ps );
+	RS_AddStamina( ps, RS_IsSpecialMove( newMove ) ? -rsParams.rs_specialCost : -rsParams.rs_attackCost );
+}
+
+/*
+RS_RelaxedLocomotion
+
+Fora da guarda e do golpe, troca as animações de andar e correr com
+sabre pelas de desarmado (rs_idleMove).
+*/
+int RS_RelaxedLocomotion( int anim ) {
+	if ( !rsParams.rs_idleMove || !RS_SaberRelaxed( pm->ps ) )
+		return anim;
+
+	switch ( anim ) {
+	case BOTH_RUN2:
+	case BOTH_RUN_STAFF:
+	case BOTH_RUN_DUAL:
+		return BOTH_RUN1;
+	case BOTH_RUNBACK2:
+	case BOTH_RUNBACK_STAFF:
+	case BOTH_RUNBACK_DUAL:
+		return BOTH_RUNBACK1;
+	case BOTH_WALK2:
+	case BOTH_WALK_STAFF:
+	case BOTH_WALK_DUAL:
+		return BOTH_WALK1;
+	case BOTH_WALKBACK2:
+	case BOTH_WALKBACK_STAFF:
+	case BOTH_WALKBACK_DUAL:
+		return BOTH_WALKBACK1;
+	default:
+		return anim;
+	}
+}
+
+// Pose parada: BOTH_STAND1 (desarmado) quando o sabre está relaxado.
+qboolean RS_UseRelaxedStance( void ) {
+	return ( rsParams.rs_idleStance && RS_SaberRelaxed( pm->ps ) ) ? qtrue : qfalse;
+}

@@ -1,5 +1,5 @@
 /*
-CADENCE — teste de CAD_SaberHit (cad_main.c): o que acontece com o
+RESOLVE — teste de RS_SaberHit (rs_main.c): o que acontece com o
 defensor e o atacante em cada resultado, com o código real do servidor e
 um motor falso.
 
@@ -13,7 +13,7 @@ anti-spam, condições que derrubam a guarda e a espera entre resoluções.
 #include <string.h>
 #include <math.h>
 #include "game/g_local.h"
-#include "game/cad_block.h"
+#include "game/rs_block.h"
 
 level_locals_t	level;
 gentity_t		g_entities[MAX_GENTITIES];
@@ -23,7 +23,7 @@ static gameImport_t fakeImport;
 static int failures = 0, checks = 0;
 #define CHECK( cond, ... ) do { checks++; if ( !( cond ) ) { failures++; printf( "FALHOU (linha %d): ", __LINE__ ); printf( __VA_ARGS__ ); printf( "\n" ); } } while ( 0 )
 
-/* --- motor falso e funções do jogo base que CAD_SaberHit usa -------------- */
+/* --- motor falso e funções do jogo base que RS_SaberHit usa -------------- */
 
 static int parryCalls;
 static char lastPrint[2048];
@@ -83,7 +83,7 @@ static void scene( int guardMs, int defStamina ) {
 	memset( def, 0, sizeof( *def ) ); memset( atk, 0, sizeof( *atk ) );
 	def->client = &clients[0]; atk->client = &clients[1];
 	def->s.number = 0; atk->s.number = 1;
-	def->r.svFlags = atk->r.svFlags = SVF_BOT;	/* sem humanos: cad_debug vai para o console */
+	def->r.svFlags = atk->r.svFlags = SVF_BOT;	/* sem humanos: rs_debug vai para o console */
 	Q_strncpyz( def->client->pers.netname, "Defensor", sizeof( def->client->pers.netname ) );
 	Q_strncpyz( atk->client->pers.netname, "Atacante", sizeof( atk->client->pers.netname ) );
 
@@ -95,9 +95,9 @@ static void scene( int guardMs, int defStamina ) {
 	VectorSet( def->client->ps.viewangles, 0, 0, 0 );	/* olhando +X */
 	VectorSet( atk->client->ps.origin, 40, 0, 0 );		/* à frente */
 
-	def->client->ps.stats[STAT_CAD_STAMINA] = defStamina;
-	atk->client->ps.stats[STAT_CAD_STAMINA] = 100;
-	def->client->ps.stats[STAT_CAD_GUARD] = guardMs >= 0 ? guardMs + 1 : -5000;
+	def->client->ps.stats[STAT_RS_STAMINA] = defStamina;
+	atk->client->ps.stats[STAT_RS_STAMINA] = 100;
+	def->client->ps.stats[STAT_RS_GUARD] = guardMs >= 0 ? guardMs + 1 : -5000;
 	parryCalls = 0;
 	disarmCalls = 0;
 	disarmWorks = qtrue;
@@ -106,7 +106,7 @@ static void scene( int guardMs, int defStamina ) {
 
 static int hit( int baseDmg, qboolean unblockable, int *outDmg ) {
 	int dmg = baseDmg;
-	int r = CAD_SaberHit( atk, def, hitPoint, &dmg, unblockable );
+	int r = RS_SaberHit( atk, def, hitPoint, &dmg, unblockable );
 	if ( outDmg ) *outDmg = dmg;
 	return r;
 }
@@ -121,136 +121,136 @@ int main( void ) {
 	fakeImport.SendServerCommand = Fake_SendServerCommand;
 	trap = &fakeImport;
 	G_RegisterCvars();
-	CAD_UpdateParams();
+	RS_UpdateParams();
 
 	/* perfeito */
 	scene( 100, 50 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_PERFECT && dmg == 0, "perfeito sem dano (r %d, dano %d)", r, dmg );
-	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 70, "defensor +20 (veio %d)", def->client->ps.stats[STAT_CAD_STAMINA] );
-	CHECK( atk->client->ps.stats[STAT_CAD_STAMINA] == 80, "atacante -20 (veio %d)", atk->client->ps.stats[STAT_CAD_STAMINA] );
-	CHECK( atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && atk->client->ps.saberMove == LS_V1_BR, "perfeito: atacante em desequilíbrio (cad_pbReaction 1)" );
-	CHECK( atk->client->ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_STAGGER, "atacante recebe o atraso" );
+	CHECK( r == RS_BLOCK_PERFECT && dmg == 0, "perfeito sem dano (r %d, dano %d)", r, dmg );
+	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 70, "defensor +20 (veio %d)", def->client->ps.stats[STAT_RS_STAMINA] );
+	CHECK( atk->client->ps.stats[STAT_RS_STAMINA] == 80, "atacante -20 (veio %d)", atk->client->ps.stats[STAT_RS_STAMINA] );
+	CHECK( atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && atk->client->ps.saberMove == LS_V1_BR, "perfeito: atacante em desequilíbrio (rs_pbReaction 1)" );
+	CHECK( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER, "atacante recebe o atraso" );
 	CHECK( parryCalls == 1, "defensor apara" );
 	CHECK( atk->client->ps.saberAttackWound == level.time + 300, "mesmo golpe espera 300 ms" );
 
 	/* perfeito com a reação curta do JKA */
-	cadParams.cad_pbReaction = 0;
+	rsParams.rs_pbReaction = 0;
 	scene( 100, 50 );
 	hit( 60, qfalse, NULL );
-	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && atk->client->ps.saberMove == LS_A_TL2BR, "cad_pbReaction 0: quique curto" );
-	CAD_UpdateParams();
+	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && atk->client->ps.saberMove == LS_A_TL2BR, "rs_pbReaction 0: quique curto" );
+	RS_UpdateParams();
 
 	/* normal */
 	scene( 1000, 50 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_NORMAL && dmg == 0, "normal sem dano" );
-	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 35 && atk->client->ps.stats[STAT_CAD_STAMINA] == 100, "normal: defensor -15, atacante igual" );
-	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && !( atk->client->ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_STAGGER ), "normal: quica sem atraso" );
+	CHECK( r == RS_BLOCK_NORMAL && dmg == 0, "normal sem dano" );
+	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 35 && atk->client->ps.stats[STAT_RS_STAMINA] == 100, "normal: defensor -15, atacante igual" );
+	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && !( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER ), "normal: quica sem atraso" );
 
 	/* ruim */
 	scene( 2500, 50 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_POOR && dmg == 30, "ruim: metade do dano (veio %d)", dmg );
-	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 10, "ruim: -40" );
+	CHECK( r == RS_BLOCK_POOR && dmg == 30, "ruim: metade do dano (veio %d)", dmg );
+	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 10, "ruim: -40" );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_NONE, "ruim: o golpe não quica" );
 	CHECK( parryCalls == 1, "ruim: defensor ainda apara" );
 
 	/* sem guarda */
 	scene( -1, 50 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_NONE && dmg == 60, "sem guarda: dano inteiro" );
-	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 50 && parryCalls == 0, "sem guarda: nada muda no defensor" );
+	CHECK( r == RS_BLOCK_NONE && dmg == 60, "sem guarda: dano inteiro" );
+	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 50 && parryCalls == 0, "sem guarda: nada muda no defensor" );
 	CHECK( atk->client->ps.saberAttackWound == 0, "sem guarda: a espera é a do JKA" );
 
 	/* guarda quebrada pelo custo */
 	scene( 1000, 10 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_BROKEN && dmg == 60, "custo zera: dano inteiro" );
-	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 0 && def->client->ps.stats[STAT_CAD_BREAK] == 600, "stamina 0 e 600 ms de quebra" );
-	CHECK( def->client->ps.stats[STAT_CAD_GUARD] < 0, "a guarda cai" );
-	CHECK( !CAD_IsGuarding( &def->client->ps ), "não pode bloquear durante a quebra" );
+	CHECK( r == RS_BLOCK_BROKEN && dmg == 60, "custo zera: dano inteiro" );
+	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 0 && def->client->ps.stats[STAT_RS_BREAK] == 600, "stamina 0 e 600 ms de quebra" );
+	CHECK( def->client->ps.stats[STAT_RS_GUARD] < 0, "a guarda cai" );
+	CHECK( !RS_IsGuarding( &def->client->ps ), "não pode bloquear durante a quebra" );
 
 	/* pelas costas */
 	scene( 100, 50 );
 	VectorSet( atk->client->ps.origin, -40, 0, 0 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_NONE && dmg == 60, "golpe pelas costas não é bloqueado" );
+	CHECK( r == RS_BLOCK_NONE && dmg == 60, "golpe pelas costas não é bloqueado" );
 	VectorSet( atk->client->ps.origin, 0, 40, 0 );	/* exatamente de lado (90 graus) */
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_NONE, "de lado (fora dos 180 graus) não bloqueia" );
+	CHECK( r == RS_BLOCK_NONE, "de lado (fora dos 180 graus) não bloqueia" );
 	VectorSet( atk->client->ps.origin, 10, 40, 0 );	/* lado, um pouco à frente */
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_PERFECT, "lado à frente bloqueia" );
-	cadParams.cad_blockArc = 360;
+	CHECK( r == RS_BLOCK_PERFECT, "lado à frente bloqueia" );
+	rsParams.rs_blockArc = 360;
 	VectorSet( atk->client->ps.origin, -40, 0, 0 );
 	scene( 100, 50 ); VectorSet( atk->client->ps.origin, -40, 0, 0 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_PERFECT, "cad_blockArc 360 bloqueia pelas costas" );
-	CAD_UpdateParams();
+	CHECK( r == RS_BLOCK_PERFECT, "rs_blockArc 360 bloqueia pelas costas" );
+	RS_UpdateParams();
 
 	/* especiais: imbloqueáveis por padrão */
 	scene( 100, 50 );
 	atk->client->ps.saberMove = LS_A_LUNGE;
 	r = hit( 90, qtrue, &dmg );
-	CHECK( r == CAD_BLOCK_NONE && dmg == 90, "especial passa pela guarda (padrão)" );
-	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 50, "especial não mexe na stamina do defensor" );
-	cadParams.cad_specialsBlockable = 1;
+	CHECK( r == RS_BLOCK_NONE && dmg == 90, "especial passa pela guarda (padrão)" );
+	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 50, "especial não mexe na stamina do defensor" );
+	rsParams.rs_specialsBlockable = 1;
 	scene( 100, 50 ); atk->client->ps.saberMove = LS_A_LUNGE;
 	r = hit( 90, qtrue, &dmg );
-	CHECK( r == CAD_BLOCK_PERFECT && dmg == 0, "cad_specialsBlockable 1: especial bloqueável" );
+	CHECK( r == RS_BLOCK_PERFECT && dmg == 0, "rs_specialsBlockable 1: especial bloqueável" );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_NONE, "especial não quica" );
-	CHECK( atk->client->ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_STAGGER, "especial perfeito ainda atrasa" );
-	CAD_UpdateParams();
+	CHECK( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER, "especial perfeito ainda atrasa" );
+	RS_UpdateParams();
 
 	/* anti-spam */
 	scene( 50, 50 );
-	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_MASHLOCK;
+	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK;
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_NORMAL, "anti-spam rebaixa o perfeito" );
+	CHECK( r == RS_BLOCK_NORMAL, "anti-spam rebaixa o perfeito" );
 
 	/* condições que derrubam a guarda */
 	scene( 100, 50 ); def->client->ps.saberHolstered = 2;
-	CHECK( hit( 60, qfalse, NULL ) == CAD_BLOCK_NONE, "sabre desligado" );
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "sabre desligado" );
 	scene( 100, 50 ); def->client->ps.legsAnim = BOTH_KNOCKDOWN1;
-	CHECK( hit( 60, qfalse, NULL ) == CAD_BLOCK_NONE, "caído" );
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "caído" );
 	scene( 100, 50 ); def->client->ps.forceHandExtend = HANDEXTEND_FORCEPUSH;
-	CHECK( hit( 60, qfalse, NULL ) == CAD_BLOCK_NONE, "usando a Força" );
-	scene( 100, 50 ); def->client->ps.stats[STAT_CAD_BREAK] = 100;
-	CHECK( hit( 60, qfalse, NULL ) == CAD_BLOCK_NONE, "guarda quebrada" );
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "usando a Força" );
+	scene( 100, 50 ); def->client->ps.stats[STAT_RS_BREAK] = 100;
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "guarda quebrada" );
 
 	/* não é do mod resolver */
 	scene( 100, 50 );
 	CHECK( hit( 1, qfalse, NULL ) == -1, "toque parado (dano 1) fica com o JKA" );
-	cadParams.cad_enable = 0;
-	CHECK( hit( 60, qfalse, NULL ) == -1, "cad_enable 0 fica com o JKA" );
-	CAD_UpdateParams();
+	rsParams.rs_enable = 0;
+	CHECK( hit( 60, qfalse, NULL ) == -1, "rs_enable 0 fica com o JKA" );
+	RS_UpdateParams();
 
-	/* cad_debug */
-	cad_debug.integer = 1;
+	/* rs_debug */
+	rs_debug.integer = 1;
 	scene( 112, 50 );
 	lastPrint[0] = 0;
 	hit( 60, qfalse, NULL );
-	CHECK( strstr( lastPrint, "PERFEITO" ) && strstr( lastPrint, "112 ms" ) && strstr( lastPrint, "atraso 400 ms" ), "cad_debug mostra resultado e tempo: %s", lastPrint );
-	scene( 50, 50 ); def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_MASHLOCK;
+	CHECK( strstr( lastPrint, "PERFEITO" ) && strstr( lastPrint, "112 ms" ) && strstr( lastPrint, "atraso 400 ms" ), "rs_debug mostra resultado e tempo: %s", lastPrint );
+	scene( 50, 50 ); def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK;
 	hit( 60, qfalse, NULL );
-	CHECK( strstr( lastPrint, "anti-spam" ) != NULL, "cad_debug explica o anti-spam: %s", lastPrint );
-	printf( "exemplo de cad_debug: %s", lastPrint );
+	CHECK( strstr( lastPrint, "anti-spam" ) != NULL, "rs_debug explica o anti-spam: %s", lastPrint );
+	printf( "exemplo de rs_debug: %s", lastPrint );
 
 	/* --- decisões de 17/12: contra-ataque, desarme, tropeço, interrupção, choque, guarda pesada */
-	cad_debug.integer = 0;
+	rs_debug.integer = 0;
 
 	/* contra-ataque: depois do perfeito, o golpe de quem defendeu tira +25% por 600 ms */
 	scene( 100, 50 );
 	hit( 60, qfalse, NULL );
-	CHECK( def->client->cad.counterUntil == level.time + 600, "perfeito abre 600 ms de contra-ataque" );
+	CHECK( def->client->rs.counterUntil == level.time + 600, "perfeito abre 600 ms de contra-ataque" );
 	{	/* agora o defensor golpeia o atacante, que não está na guarda */
 		gentity_t *t = def; def = atk; atk = t;
-		def->client->ps.stats[STAT_CAD_GUARD] = -5000;
+		def->client->ps.stats[STAT_RS_GUARD] = -5000;
 		level.time += 500;
 		r = hit( 40, qfalse, &dmg );
-		CHECK( r == CAD_BLOCK_NONE && dmg == 50, "contra-ataque: 40 + 25%% = 50 (veio %d)", dmg );
-		CHECK( atk->client->cad.counterUntil == 0, "contra-ataque vale um golpe só" );
+		CHECK( r == RS_BLOCK_NONE && dmg == 50, "contra-ataque: 40 + 25%% = 50 (veio %d)", dmg );
+		CHECK( atk->client->rs.counterUntil == 0, "contra-ataque vale um golpe só" );
 		r = hit( 40, qfalse, &dmg );
 		CHECK( dmg == 40, "segundo golpe sem bônus (veio %d)", dmg );
 		t = def; def = atk; atk = t;
@@ -259,7 +259,7 @@ int main( void ) {
 	hit( 60, qfalse, NULL );
 	{
 		gentity_t *t = def; def = atk; atk = t;
-		def->client->ps.stats[STAT_CAD_GUARD] = -5000;
+		def->client->ps.stats[STAT_RS_GUARD] = -5000;
 		level.time += 601;
 		hit( 40, qfalse, &dmg );
 		CHECK( dmg == 40, "depois de 600 ms não há bônus (veio %d)", dmg );
@@ -268,20 +268,20 @@ int main( void ) {
 
 	/* desarme: perfeito contra atacante com menos de 20 de stamina */
 	scene( 100, 50 );
-	atk->client->ps.stats[STAT_CAD_STAMINA] = 19;
+	atk->client->ps.stats[STAT_RS_STAMINA] = 19;
 	r = hit( 60, qfalse, NULL );
-	CHECK( r == CAD_BLOCK_PERFECT && disarmCalls == 1 && atk->client->ps.saberInFlight, "19 de stamina: desarmado" );
+	CHECK( r == RS_BLOCK_PERFECT && disarmCalls == 1 && atk->client->ps.saberInFlight, "19 de stamina: desarmado" );
 	CHECK( atk->client->ps.saberBlocked != BLOCKED_PARRY_BROKEN, "desarmado não entra também no desequilíbrio" );
 	scene( 100, 50 );
-	atk->client->ps.stats[STAT_CAD_STAMINA] = 20;
+	atk->client->ps.stats[STAT_RS_STAMINA] = 20;
 	hit( 60, qfalse, NULL );
 	CHECK( disarmCalls == 0 && atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN, "20 de stamina: só desequilíbrio" );
 	scene( 1000, 50 );
-	atk->client->ps.stats[STAT_CAD_STAMINA] = 5;
+	atk->client->ps.stats[STAT_RS_STAMINA] = 5;
 	hit( 60, qfalse, NULL );
 	CHECK( disarmCalls == 0, "bloqueio normal nunca desarma" );
 	scene( 100, 50 );
-	atk->client->ps.stats[STAT_CAD_STAMINA] = 5;
+	atk->client->ps.stats[STAT_RS_STAMINA] = 5;
 	disarmWorks = qfalse;	/* sabre que não pode ser desarmado */
 	hit( 60, qfalse, NULL );
 	CHECK( disarmCalls == 1 && atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN, "se o desarme falha, fica o desequilíbrio" );
@@ -289,87 +289,87 @@ int main( void ) {
 	/* tropeço na guarda quebrada */
 	scene( 1000, 10 );
 	r = hit( 60, qfalse, NULL );
-	CHECK( r == CAD_BLOCK_BROKEN && def->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && def->client->ps.saberMove == LS_H1_T_, "guarda quebrada: tropeço (move %d)", def->client->ps.saberMove );
-	cadParams.cad_breakStumble = 0;
+	CHECK( r == RS_BLOCK_BROKEN && def->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && def->client->ps.saberMove == LS_H1_T_, "guarda quebrada: tropeço (move %d)", def->client->ps.saberMove );
+	rsParams.rs_breakStumble = 0;
 	scene( 1000, 10 );
 	hit( 60, qfalse, NULL );
-	CHECK( def->client->ps.saberMove == LS_READY, "cad_breakStumble 0: sem tropeço" );
-	CAD_UpdateParams();
+	CHECK( def->client->ps.saberMove == LS_READY, "rs_breakStumble 0: sem tropeço" );
+	RS_UpdateParams();
 
 	/* interrupção: acertado no meio do próprio golpe */
 	scene( -1, 50 );
 	def->client->ps.saberMove = LS_A_TL2BR;
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_NONE && dmg == 60 && def->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE, "golpe do defensor interrompido" );
+	CHECK( r == RS_BLOCK_NONE && dmg == 60 && def->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE, "golpe do defensor interrompido" );
 	scene( -1, 50 );
 	def->client->ps.saberMove = LS_A_LUNGE;
 	hit( 60, qfalse, NULL );
 	CHECK( def->client->ps.saberBlocked == BLOCKED_NONE, "especial não é interrompido" );
-	cadParams.cad_interrupt = 0;
+	rsParams.rs_interrupt = 0;
 	scene( -1, 50 );
 	def->client->ps.saberMove = LS_A_TL2BR;
 	hit( 60, qfalse, NULL );
-	CHECK( def->client->ps.saberBlocked == BLOCKED_NONE, "cad_interrupt 0: sem interrupção" );
-	CAD_UpdateParams();
+	CHECK( def->client->ps.saberBlocked == BLOCKED_NONE, "rs_interrupt 0: sem interrupção" );
+	RS_UpdateParams();
 
 	/* choque de golpes */
 	scene( -1, 50 );
 	def->client->ps.saberMove = LS_A_BR2TL;
-	CHECK( CAD_SaberClash( atk, def ), "choque tratado" );
+	CHECK( RS_SaberClash( atk, def ), "choque tratado" );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && def->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE, "os dois golpes se cancelam" );
 	CHECK( atk->client->ps.saberAttackWound > level.time && def->client->ps.saberAttackWound > level.time, "o choque não se repete no mesmo golpe" );
 	scene( -1, 50 );
 	def->client->ps.saberMove = LS_A_LUNGE;
-	CHECK( !CAD_SaberClash( atk, def ), "choque com especial fica com o JKA" );
+	CHECK( !RS_SaberClash( atk, def ), "choque com especial fica com o JKA" );
 
 	/* guarda pesada */
 	scene( 1000, 50 );
-	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_HEAVY;
+	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	r = hit( 60, qfalse, NULL );
-	CHECK( r == CAD_BLOCK_NORMAL && def->client->ps.stats[STAT_CAD_STAMINA] == 50 - 7, "pesada: normal custa metade de 15 = 7 (veio %d)", def->client->ps.stats[STAT_CAD_STAMINA] );
+	CHECK( r == RS_BLOCK_NORMAL && def->client->ps.stats[STAT_RS_STAMINA] == 50 - 7, "pesada: normal custa metade de 15 = 7 (veio %d)", def->client->ps.stats[STAT_RS_STAMINA] );
 	scene( 2500, 50 );
-	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_HEAVY;
+	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_NORMAL && dmg == 0, "pesada: 2,5 s ainda é normal" );
+	CHECK( r == RS_BLOCK_NORMAL && dmg == 0, "pesada: 2,5 s ainda é normal" );
 	scene( 3500, 50 );
-	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_HEAVY;
+	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == CAD_BLOCK_POOR && dmg == 15 && def->client->ps.stats[STAT_CAD_STAMINA] == 30, "pesada: ruim passa 25%% e custa 20 (dano %d, stamina %d)", dmg, def->client->ps.stats[STAT_CAD_STAMINA] );
+	CHECK( r == RS_BLOCK_POOR && dmg == 15 && def->client->ps.stats[STAT_RS_STAMINA] == 30, "pesada: ruim passa 25%% e custa 20 (dano %d, stamina %d)", dmg, def->client->ps.stats[STAT_RS_STAMINA] );
 	scene( 100, 50 );
-	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_HEAVY;
-	CHECK( hit( 60, qfalse, NULL ) == CAD_BLOCK_PERFECT, "pesada não muda a janela do perfeito" );
+	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_PERFECT, "pesada não muda a janela do perfeito" );
 	scene( 2500, 50 );
-	CHECK( hit( 60, qfalse, NULL ) == CAD_BLOCK_POOR, "sem a pesada, 2,5 s é ruim" );
-	cad_debug.integer = 1;
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_POOR, "sem a pesada, 2,5 s é ruim" );
+	rs_debug.integer = 1;
 
-	/* eventos do cad_debug para o próprio jogador (humano) */
+	/* eventos do rs_debug para o próprio jogador (humano) */
 	scene( -1, 50 );
 	def->r.svFlags = 0;
 	def->client->ps.stats[STAT_HEALTH] = 100;
-	def->client->ps.stats[STAT_CAD_GUARD] = -50;
-	CAD_ClientThink( def );
+	def->client->ps.stats[STAT_RS_GUARD] = -50;
+	RS_ClientThink( def );
 	lastPrint[0] = 0;
-	def->client->ps.stats[STAT_CAD_GUARD] = 1;
-	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_MASHLOCK;
-	CAD_ClientThink( def );
+	def->client->ps.stats[STAT_RS_GUARD] = 1;
+	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK;
+	RS_ClientThink( def );
 	CHECK( strstr( lastPrint, "ANTI-SPAM" ) != NULL, "aperto rápido avisa o anti-spam: %s", lastPrint );
 	lastPrint[0] = 0;
-	def->client->ps.stats[STAT_CAD_BREAK] = 600;
-	CAD_ClientThink( def );
+	def->client->ps.stats[STAT_RS_BREAK] = 600;
+	RS_ClientThink( def );
 	CHECK( strstr( lastPrint, "GUARDA QUEBRADA" ) != NULL, "quebra por stamina avisa: %s", lastPrint );
 	lastPrint[0] = 0;
-	def->client->ps.stats[STAT_CAD_BREAK] = 0;
-	CAD_ClientThink( def );
+	def->client->ps.stats[STAT_RS_BREAK] = 0;
+	RS_ClientThink( def );
 	CHECK( strstr( lastPrint, "guarda livre" ) != NULL, "fim da quebra avisa: %s", lastPrint );
 	lastPrint[0] = 0;
-	def->client->ps.stats[STAT_CAD_BREAK] = 1000;
-	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_EXPOSED;
-	CAD_ClientThink( def );
+	def->client->ps.stats[STAT_RS_BREAK] = 1000;
+	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_EXPOSED;
+	RS_ClientThink( def );
 	CHECK( strstr( lastPrint, "ABERTURA" ) != NULL, "abertura de especial avisa: %s", lastPrint );
 	lastPrint[0] = 0;
 	def->r.svFlags = SVF_BOT;
-	def->client->ps.stats[STAT_CAD_BREAK] = 0;
-	CAD_ClientThink( def );
+	def->client->ps.stats[STAT_RS_BREAK] = 0;
+	RS_ClientThink( def );
 	CHECK( lastPrint[0] == 0, "eventos de bot não vão para o console" );
 
 	printf( "%d verificações, %d falhas\n", checks, failures );

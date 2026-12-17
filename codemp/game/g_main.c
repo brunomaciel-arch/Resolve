@@ -208,7 +208,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	trap->SetConfigstring(CS_LEGACY_FIXES, "0");
 
 	G_RegisterCvars();
-	CAD_Init();	// CADENCE: anuncia o mod no console do servidor
+	RS_Init();	// RESOLVE: anuncia o mod no console do servidor
 
 	G_ProcessIPBans();
 
@@ -3063,7 +3063,7 @@ void G_RunFrame( int levelTime ) {
 
 	// get any cvar changes
 	G_UpdateCvars();
-	CAD_UpdateParams();	// CADENCE: cvars -> parâmetros usados pelo pmove e pelo combate
+	RS_UpdateParams();	// RESOLVE: cvars -> parâmetros usados pelo pmove e pelo combate
 
 
 

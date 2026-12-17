@@ -2071,4 +2071,4 @@ Ghoul2 Insert End
 
 extern cgameImport_t *trap;
 
-#include "cg_cadence.h"	// CADENCE: funções do mod usadas pelo cgame base
+#include "cg_resolve.h"	// RESOLVE: funções do mod usadas pelo cgame base

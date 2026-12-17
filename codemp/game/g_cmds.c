@@ -3391,7 +3391,7 @@ int cmdcmp( const void *a, const void *b ) {
 
 command_t commands[] = {
 	{ "addbot",				Cmd_AddBot_f,				0 },
-	{ "cad_info",			Cmd_CadInfo_f,				0 },	// CADENCE: versão e valores do mod
+	{ "rs_info",			Cmd_RsInfo_f,				0 },	// RESOLVE: versão e valores do mod
 	{ "callteamvote",		Cmd_CallTeamVote_f,			CMD_NOINTERMISSION },
 	{ "callvote",			Cmd_CallVote_f,				CMD_NOINTERMISSION },
 	{ "debugBMove_Back",	Cmd_BotMoveBack_f,			CMD_CHEAT|CMD_ALIVE },

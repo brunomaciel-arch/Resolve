@@ -193,9 +193,9 @@ XCVAR_DEF( ui_tm2_c5_cnt,						"0",					NULL,					CVAR_ROM|CVAR_INTERNAL )
 XCVAR_DEF( ui_tm2_cnt,							"0",					NULL,					CVAR_ROM|CVAR_INTERNAL )
 XCVAR_DEF( ui_tm3_cnt,							"0",					NULL,					CVAR_ROM|CVAR_INTERNAL )
 
-// CADENCE: cvars visuais do mod. A lista completa, com descrições, fica em cad_cg_cvars.h
-#define CAD_CVAR( name, defVal, flags, desc ) XCVAR_DEF( name, defVal, NULL, flags )
-	#include "cad_cg_cvars.h"
-#undef CAD_CVAR
+// RESOLVE: cvars visuais do mod. A lista completa, com descrições, fica em rs_cg_cvars.h
+#define RS_CVAR( name, defVal, flags, desc ) XCVAR_DEF( name, defVal, NULL, flags )
+	#include "rs_cg_cvars.h"
+#undef RS_CVAR
 
 #undef XCVAR_DEF

@@ -31,7 +31,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "bg_weapons.h"
 #include "anims.h"
 #include "bg_vehicles.h"
-#include "cad_public.h"		// CADENCE: versão, botão de bloqueio e constantes compartilhadas
+#include "rs_public.h"		// RESOLVE: versão, botão de bloqueio e constantes compartilhadas
 
 //these two defs are shared now because we do clientside ent parsing
 #define	MAX_SPAWN_VARS			64
@@ -596,13 +596,13 @@ typedef enum {
 	STAT_DEAD_YAW,					// look this direction when dead (FIXME: get rid of?)
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
 	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
-	// CADENCE: slots do mod (índices 9 a 13; o limite é 16 — ver MAX_STATS).
-	// O significado exato de cada valor está em cad_public.h.
-	STAT_CAD_STAMINA,				// CADENCE: stamina atual, 0 a cad_staminaMax
-	STAT_CAD_GUARD,					// CADENCE: tempo de guarda (positivo) ou desde que soltou (negativo)
-	STAT_CAD_BREAK,					// CADENCE: ms restantes de guarda quebrada
-	STAT_CAD_FLAGS,					// CADENCE: bits CAD_FLAG_*
-	STAT_CAD_SWING					// CADENCE: tempo de golpe (positivo) ou de postura pronta restante (negativo)
+	// RESOLVE: slots do mod (índices 9 a 13; o limite é 16 — ver MAX_STATS).
+	// O significado exato de cada valor está em rs_public.h.
+	STAT_RS_STAMINA,				// RESOLVE: stamina atual, 0 a rs_staminaMax
+	STAT_RS_GUARD,					// RESOLVE: tempo de guarda (positivo) ou desde que soltou (negativo)
+	STAT_RS_BREAK,					// RESOLVE: ms restantes de guarda quebrada
+	STAT_RS_FLAGS,					// RESOLVE: bits RS_FLAG_*
+	STAT_RS_SWING					// RESOLVE: tempo de golpe (positivo) ou de postura pronta restante (negativo)
 } statIndex_t;
 
 
