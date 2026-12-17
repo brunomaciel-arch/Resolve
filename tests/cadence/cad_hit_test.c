@@ -47,7 +47,9 @@ qboolean PM_SaberInStart( int move ) { return ( move >= LS_S_TL2BR && move <= LS
 qboolean PM_SaberInTransition( int move ) { return ( move >= LS_T1_BR__R && move <= LS_T1_BL__L ) ? qtrue : qfalse; }
 qboolean BG_SaberInAttack( int move ) { return ( ( move >= LS_A_TL2BR && move <= LS_A_T2B ) || move == LS_A_LUNGE ) ? qtrue : qfalse; }
 qboolean BG_SaberInSpecial( int move ) { return ( move == LS_A_LUNGE ) ? qtrue : qfalse; }
+qboolean BG_KickMove( int move ) { return ( move >= LS_KICK_F && move <= LS_KICK_L_AIR ) ? qtrue : qfalse; }
 qboolean BG_SabersOff( playerState_t *ps ) { return ps->saberHolstered ? qtrue : qfalse; }
+int BG_BrokenParryForAttack( int move ) { (void)move; return LS_V1_BR; }
 qboolean PM_InKnockDown( playerState_t *ps ) { return ps->legsAnim == BOTH_KNOCKDOWN1 ? qtrue : qfalse; }
 /* cópia fiel de NPC_senses.c */
 qboolean InFront( vec3_t spot, vec3_t from, vec3_t fromAngles, float threshHold ) {
@@ -114,10 +116,17 @@ int main( void ) {
 	CHECK( r == CAD_BLOCK_PERFECT && dmg == 0, "perfeito sem dano (r %d, dano %d)", r, dmg );
 	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 70, "defensor +20 (veio %d)", def->client->ps.stats[STAT_CAD_STAMINA] );
 	CHECK( atk->client->ps.stats[STAT_CAD_STAMINA] == 80, "atacante -20 (veio %d)", atk->client->ps.stats[STAT_CAD_STAMINA] );
-	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE, "atacante quica" );
+	CHECK( atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && atk->client->ps.saberMove == LS_V1_BR, "perfeito: atacante em desequilíbrio (cad_pbReaction 1)" );
 	CHECK( atk->client->ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_STAGGER, "atacante recebe o atraso" );
 	CHECK( parryCalls == 1, "defensor apara" );
 	CHECK( atk->client->ps.saberAttackWound == level.time + 300, "mesmo golpe espera 300 ms" );
+
+	/* perfeito com a reação curta do JKA */
+	cadParams.cad_pbReaction = 0;
+	scene( 100, 50 );
+	hit( 60, qfalse, NULL );
+	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && atk->client->ps.saberMove == LS_A_TL2BR, "cad_pbReaction 0: quique curto" );
+	CAD_UpdateParams();
 
 	/* normal */
 	scene( 1000, 50 );
@@ -167,17 +176,18 @@ int main( void ) {
 	CHECK( r == CAD_BLOCK_PERFECT, "cad_blockArc 360 bloqueia pelas costas" );
 	CAD_UpdateParams();
 
-	/* especiais */
+	/* especiais: imbloqueáveis por padrão */
 	scene( 100, 50 );
 	atk->client->ps.saberMove = LS_A_LUNGE;
 	r = hit( 90, qtrue, &dmg );
-	CHECK( r == CAD_BLOCK_PERFECT && dmg == 0, "especial bloqueável por padrão" );
-	CHECK( atk->client->ps.saberBlocked == BLOCKED_NONE, "especial não quica" );
-	CHECK( atk->client->ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_STAGGER, "especial perfeito ainda atrasa" );
-	cadParams.cad_specialsBlockable = 0;
+	CHECK( r == CAD_BLOCK_NONE && dmg == 90, "especial passa pela guarda (padrão)" );
+	CHECK( def->client->ps.stats[STAT_CAD_STAMINA] == 50, "especial não mexe na stamina do defensor" );
+	cadParams.cad_specialsBlockable = 1;
 	scene( 100, 50 ); atk->client->ps.saberMove = LS_A_LUNGE;
 	r = hit( 90, qtrue, &dmg );
-	CHECK( r == CAD_BLOCK_NONE && dmg == 90, "cad_specialsBlockable 0: especial passa" );
+	CHECK( r == CAD_BLOCK_PERFECT && dmg == 0, "cad_specialsBlockable 1: especial bloqueável" );
+	CHECK( atk->client->ps.saberBlocked == BLOCKED_NONE, "especial não quica" );
+	CHECK( atk->client->ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_STAGGER, "especial perfeito ainda atrasa" );
 	CAD_UpdateParams();
 
 	/* anti-spam */
@@ -213,6 +223,36 @@ int main( void ) {
 	hit( 60, qfalse, NULL );
 	CHECK( strstr( lastPrint, "anti-spam" ) != NULL, "cad_debug explica o anti-spam: %s", lastPrint );
 	printf( "exemplo de cad_debug: %s", lastPrint );
+
+	/* eventos do cad_debug para o próprio jogador (humano) */
+	scene( -1, 50 );
+	def->r.svFlags = 0;
+	def->client->ps.stats[STAT_HEALTH] = 100;
+	def->client->ps.stats[STAT_CAD_GUARD] = -50;
+	CAD_ClientThink( def );
+	lastPrint[0] = 0;
+	def->client->ps.stats[STAT_CAD_GUARD] = 1;
+	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_MASHLOCK;
+	CAD_ClientThink( def );
+	CHECK( strstr( lastPrint, "ANTI-SPAM" ) != NULL, "aperto rápido avisa o anti-spam: %s", lastPrint );
+	lastPrint[0] = 0;
+	def->client->ps.stats[STAT_CAD_BREAK] = 600;
+	CAD_ClientThink( def );
+	CHECK( strstr( lastPrint, "GUARDA QUEBRADA" ) != NULL, "quebra por stamina avisa: %s", lastPrint );
+	lastPrint[0] = 0;
+	def->client->ps.stats[STAT_CAD_BREAK] = 0;
+	CAD_ClientThink( def );
+	CHECK( strstr( lastPrint, "guarda livre" ) != NULL, "fim da quebra avisa: %s", lastPrint );
+	lastPrint[0] = 0;
+	def->client->ps.stats[STAT_CAD_BREAK] = 1000;
+	def->client->ps.stats[STAT_CAD_FLAGS] |= CAD_FLAG_EXPOSED;
+	CAD_ClientThink( def );
+	CHECK( strstr( lastPrint, "ABERTURA" ) != NULL, "abertura de especial avisa: %s", lastPrint );
+	lastPrint[0] = 0;
+	def->r.svFlags = SVF_BOT;
+	def->client->ps.stats[STAT_CAD_BREAK] = 0;
+	CAD_ClientThink( def );
+	CHECK( lastPrint[0] == 0, "eventos de bot não vão para o console" );
 
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;

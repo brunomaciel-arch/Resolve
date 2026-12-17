@@ -167,6 +167,11 @@ qboolean CAD_InSwingMove( int saberMove ) {
 		|| BG_SaberInSpecial( saberMove ) ) ? qtrue : qfalse;
 }
 
+// Golpe especial de sabre: estocada, kata, salto... Chutes ficam de fora.
+qboolean CAD_IsSpecialMove( int saberMove ) {
+	return ( BG_SaberInSpecial( saberMove ) && !BG_KickMove( saberMove ) ) ? qtrue : qfalse;
+}
+
 /*
 Sabre relaxado: ligado, mas abaixado na pose de desarmado. Vale quando o
 jogador não ataca, não está na guarda e não está reagindo a outro sabre.

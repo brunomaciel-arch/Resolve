@@ -18,6 +18,7 @@ void WP_SaberBlockNonRandom( gentity_t *self, vec3_t hitloc, qboolean missileBlo
 float CAD_BlockArcDot( void );
 qboolean BG_SabersOff( playerState_t *ps );
 qboolean PM_InKnockDown( playerState_t *ps );
+int BG_BrokenParryForAttack( int move );
 
 // CADENCE: conferências em tempo de compilação. Se alguma falhar, o build
 // para com erro em vez de gerar um mod que quebra a rede.
@@ -211,6 +212,9 @@ void CAD_ClientSpawn( gentity_t *ent ) {
 	ps->stats[STAT_CAD_FLAGS] = 0;
 	ps->stats[STAT_CAD_SWING] = 0;
 	ent->client->cad.nextRegen = level.time + ( cadParams.cad_staminaRegenInterval > 0 ? cadParams.cad_staminaRegenInterval : 0 );
+	ent->client->cad.prevGuard = ps->stats[STAT_CAD_GUARD];
+	ent->client->cad.prevBreak = 0;
+	ent->client->cad.prevSwing = 0;
 }
 
 // Copia as cvars para cadParams. Chamado na inicialização e a cada quadro.
@@ -270,6 +274,76 @@ static void QDECL CAD_DebugPrint( gentity_t *a, gentity_t *b, const char *fmt, .
 	}
 	if ( !sent )
 		trap->Print( "%s\n", text );
+}
+
+/*
+Mensagem do cad_debug sobre o próprio jogador (aperto, quebra, golpe).
+Só vai para jogadores humanos: os bots não enchem o console.
+Nível 1 = eventos importantes; nível 2 = também cada aperto e cada golpe.
+*/
+static void QDECL CAD_DebugSelf( gentity_t *ent, int level, const char *fmt, ... ) {
+	char	text[512];
+	char	*p;
+	va_list	ap;
+
+	if ( cad_debug.integer < level || !CAD_IsHuman( ent ) )
+		return;
+
+	va_start( ap, fmt );
+	Q_vsnprintf( text, sizeof( text ), fmt, ap );
+	va_end( ap );
+
+	CAD_ToAscii( text );
+	for ( p = text; *p; p++ ) {
+		if ( *p == '"' )
+			*p = '\'';
+	}
+	trap->SendServerCommand( ent->s.number, va( "print \"%s\n\"", text ) );
+}
+
+/*
+Compara os valores do mod com os do quadro anterior e avisa no cad_debug
+o que começou ou terminou: guarda erguida, anti-spam, guarda quebrada,
+abertura de especial e golpes (com a stamina, já que ainda não há HUD).
+*/
+static void CAD_DebugEvents( gentity_t *ent ) {
+	gclient_t	*client = ent->client;
+	int			guard = client->ps.stats[STAT_CAD_GUARD];
+	int			brk = client->ps.stats[STAT_CAD_BREAK];
+	int			swing = client->ps.stats[STAT_CAD_SWING];
+	int			flags = client->ps.stats[STAT_CAD_FLAGS];
+	int			stamina = client->ps.stats[STAT_CAD_STAMINA];
+
+	if ( cad_debug.integer ) {
+		// guarda erguida agora
+		if ( guard > 0 && client->cad.prevGuard <= 0 ) {
+			if ( flags & CAD_FLAG_MASHLOCK )
+				CAD_DebugSelf( ent, 1, "^3CADENCE^7 ANTI-SPAM | soltou e apertou em menos de %d ms: este bloqueio não pode ser perfeito | stamina %d",
+					cadParams.cad_pbMashLock, stamina );
+			else
+				CAD_DebugSelf( ent, 2, "^3CADENCE^7 guarda erguida (-%d) | stamina %d", cadParams.cad_blockEnterCost, stamina );
+		}
+
+		// guarda quebrada ou abertura começou
+		if ( brk > 0 && client->cad.prevBreak <= 0 ) {
+			if ( flags & CAD_FLAG_EXPOSED )
+				CAD_DebugSelf( ent, 1, "^3CADENCE^7 ABERTURA | golpe especial: %d ms sem bloquear nem atacar | stamina %d", brk, stamina );
+			else
+				CAD_DebugSelf( ent, 1, "^3CADENCE^7 GUARDA QUEBRADA | stamina zerou: %d ms sem bloquear", brk );
+		}
+
+		// acabou
+		if ( brk <= 0 && client->cad.prevBreak > 0 )
+			CAD_DebugSelf( ent, 1, "^3CADENCE^7 guarda livre de novo (solte e aperte o bloqueio) | stamina %d", stamina );
+
+		// golpe novo
+		if ( swing > 0 && ( client->cad.prevSwing <= 0 || swing < client->cad.prevSwing ) )
+			CAD_DebugSelf( ent, 2, "^3CADENCE^7 golpe%s | stamina %d", CAD_IsSpecialMove( client->ps.saberMove ) ? " especial" : "", stamina );
+	}
+
+	client->cad.prevGuard = guard;
+	client->cad.prevBreak = brk;
+	client->cad.prevSwing = swing;
 }
 
 static const char *CAD_Name( gentity_t *ent ) {
@@ -377,6 +451,7 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 	if ( o.attackerStamina )
 		CAD_AddStamina( aps, o.attackerStamina );
 	if ( o.guardBreak ) {
+		defender->client->cad.prevBreak = 1;	// o cad_debug já conta a quebra aqui; não repetir no próximo quadro
 		dps->stats[STAT_CAD_STAMINA] = 0;
 		dps->stats[STAT_CAD_BREAK] = cadParams.cad_guardBreakTime > CAD_STAT_MAXVALUE ? CAD_STAT_MAXVALUE : ( cadParams.cad_guardBreakTime > 0 ? cadParams.cad_guardBreakTime : 0 );
 		if ( dps->stats[STAT_CAD_GUARD] > 0 )
@@ -384,8 +459,17 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 	}
 
 	// atacante: rebote e atraso (golpes especiais não quicam, só atrasam)
-	if ( o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) )
-		aps->saberBlocked = BLOCKED_ATK_BOUNCE;
+	if ( o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) ) {
+		if ( result == CAD_BLOCK_PERFECT && cadParams.cad_pbReaction == 1 ) {
+			// desequilíbrio: o braço do atacante é jogado para trás (animação BOTH_V*)
+			aps->saberMove = BG_BrokenParryForAttack( aps->saberMove );
+			aps->saberBlocked = BLOCKED_PARRY_BROKEN;
+			aps->weaponTime = 0;	// o pmove usa o tempo da animação de desequilíbrio
+		}
+		else {
+			aps->saberBlocked = BLOCKED_ATK_BOUNCE;
+		}
+	}
 	if ( o.attackerStaggerMs > 0 )
 		aps->stats[STAT_CAD_FLAGS] |= CAD_FLAG_STAGGER;
 
@@ -477,7 +561,8 @@ void CAD_ClientThink( gentity_t *ent ) {
 
 	if ( client->ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_FEINTED ) {
 		client->ps.stats[STAT_CAD_FLAGS] &= ~CAD_FLAG_FEINTED;
-		CAD_DebugPrint( ent, ent, "^3CADENCE^7 FINTA | %s ^7cancelou o golpe | stamina %d",
-			CAD_Name( ent ), client->ps.stats[STAT_CAD_STAMINA] );
+		CAD_DebugSelf( ent, 1, "^3CADENCE^7 FINTA | golpe cancelado | stamina %d", client->ps.stats[STAT_CAD_STAMINA] );
 	}
+
+	CAD_DebugEvents( ent );
 }

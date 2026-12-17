@@ -26,6 +26,7 @@ qboolean PM_SaberInStart( int move ) { return ( move >= LS_S_TL2BR && move <= LS
 qboolean PM_SaberInTransition( int move ) { return ( move >= LS_T1_BR__R && move <= LS_T1_BL__L ) ? qtrue : qfalse; }
 qboolean BG_SaberInAttack( int move ) { return ( ( move >= LS_A_TL2BR && move <= LS_A_T2B ) || move == LS_A_LUNGE ) ? qtrue : qfalse; }
 qboolean BG_SaberInSpecial( int move ) { return ( move == LS_A_LUNGE ) ? qtrue : qfalse; }
+qboolean BG_KickMove( int move ) { return ( move >= LS_KICK_F && move <= LS_KICK_L_AIR ) ? qtrue : qfalse; }
 qboolean BG_SabersOff( playerState_t *ps ) { return ps->saberHolstered ? qtrue : qfalse; }
 
 /* q_shared.c precisa destas duas (no jogo são ponteiros que o motor preenche) */
@@ -198,10 +199,10 @@ static void test_state( void ) {
 	ps.stats[STAT_CAD_SWING] = 1;
 	CHECK( CAD_CanFeint( &ps ), "início do golpe pode fintar" );
 	ps.saberMove = LS_A_TL2BR;
-	ps.stats[STAT_CAD_SWING] = 201;	/* 200 ms */
-	CHECK( CAD_CanFeint( &ps ), "200 ms ainda pode fintar" );
-	ps.stats[STAT_CAD_SWING] = 202;	/* 201 ms */
-	CHECK( !CAD_CanFeint( &ps ), "201 ms já não pode fintar" );
+	ps.stats[STAT_CAD_SWING] = 601;	/* 600 ms */
+	CHECK( CAD_CanFeint( &ps ), "600 ms ainda pode fintar" );
+	ps.stats[STAT_CAD_SWING] = 602;	/* 601 ms */
+	CHECK( !CAD_CanFeint( &ps ), "601 ms já não pode fintar" );
 	ps.stats[STAT_CAD_SWING] = 50;
 	ps.saberMove = LS_A_LUNGE;
 	CHECK( !CAD_CanFeint( &ps ), "golpe especial não pode fintar" );

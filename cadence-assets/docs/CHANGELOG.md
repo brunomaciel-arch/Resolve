@@ -1,5 +1,13 @@
 # CADENCE — histórico de versões
 
+## 0.2.1-fase2 — 17/12/2026
+Ajustes depois do primeiro teste da Fase 2.
+
+- `cad_debug 1` agora avisa também anti-spam, guarda quebrada (e quando ela acaba), abertura de especial e finta, mesmo sem um golpe acertar. `cad_debug 2` mostra cada aperto do bloqueio e cada golpe com a stamina.
+- Finta: janela de 200 ms para 600 ms (`cad_feintWindow`).
+- Bloqueio perfeito: o atacante agora entra em desequilíbrio (animação de braço jogado para trás do JKA) antes do atraso de 400 ms. `cad_pbReaction 0` volta ao quique curto.
+- Golpes especiais voltam a ser imbloqueáveis (`cad_specialsBlockable 0`), mas custam 20 de stamina (`cad_specialCost`) e deixam 1 s de abertura sem bloquear nem atacar (`cad_specialOpening`). Chutes não contam como especiais.
+
 ## 0.2.0-fase2 — 17/12/2026
 Núcleo do bloqueio. O feedback ainda é só texto no console (`cad_debug 1`).
 

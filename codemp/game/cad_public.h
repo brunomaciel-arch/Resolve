@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define CAD_NAME				"CADENCE"
-#define CAD_VERSION				"0.2.0-fase2"
+#define CAD_VERSION				"0.2.1-fase2"
 
 // CADENCE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).
@@ -51,6 +51,8 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define CAD_FLAG_BTN_FEINT		0x0004	// botão de finta estava apertado no quadro anterior
 #define CAD_FLAG_STAGGER		0x0008	// bloqueio perfeito pendente: somar cad_pbStagger ao weaponTime
 #define CAD_FLAG_FEINTED		0x0010	// acabou de fintar (o servidor lê e limpa, para o cad_debug)
+#define CAD_FLAG_OPENING		0x0020	// golpe especial acabou: aplicar a abertura no próximo quadro
+#define CAD_FLAG_EXPOSED		0x0040	// a guarda quebrada atual é a abertura de um especial (não falta de stamina)
 
 /*
 ===========================================================================
@@ -92,6 +94,7 @@ int			CAD_GuardMs( const playerState_t *ps );			// ms de guarda, ou -1 se solto
 int			CAD_MsSinceRelease( const playerState_t *ps );	// ms desde que soltou o bloqueio
 qboolean	CAD_IsGuarding( const playerState_t *ps );		// guarda erguida e não quebrada
 qboolean	CAD_InSwingMove( int saberMove );				// início, golpe, transição ou especial
+qboolean	CAD_IsSpecialMove( int saberMove );				// golpe especial de sabre (chute não conta)
 qboolean	CAD_SaberRelaxed( const playerState_t *ps );	// sabre abaixado (pose de desarmado)
 qboolean	CAD_CanFeint( const playerState_t *ps );		// pode cancelar o golpe agora
 void		CAD_AddStamina( playerState_t *ps, int delta );	// soma, limita e dispara a guarda quebrada

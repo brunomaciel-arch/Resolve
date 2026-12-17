@@ -28,7 +28,7 @@ Flags usadas:
 // --- Geral -------------------------------------------------------------------
 CAD_CVAR( cad_version,				CAD_VERSION,	CVAR_ROM|CVAR_SERVERINFO,	"Versão do CADENCE carregada no servidor (somente leitura)" )
 CAD_CVAR( cad_enable,				"1",			CAD_RULE,	"Liga (1) ou desliga (0) o combate do CADENCE. Com 0, o jogo volta ao bloqueio automático do JKA" )
-CAD_CVAR( cad_debug,				"0",			CVAR_NONE,	"Mostra no console o resultado de cada bloqueio e o tempo de guarda em ms (1 = ligado)" )
+CAD_CVAR( cad_debug,				"0",			CVAR_NONE,	"Console: 1 = resultado de cada golpe, anti-spam, guarda quebrada, finta; 2 = também cada aperto do bloqueio e cada golpe, com a stamina" )
 
 // --- Bloqueio perfeito -------------------------------------------------------
 CAD_CVAR( cad_pbWindow,				"150",			CAD_RULE,	"Janela do bloqueio perfeito, em ms: tempo de guarda até este valor conta como perfeito" )
@@ -36,6 +36,7 @@ CAD_CVAR( cad_pbGain,				"20",			CAD_RULE,	"Stamina que o defensor GANHA com um 
 CAD_CVAR( cad_pbDrain,				"20",			CAD_RULE,	"Stamina que o ATACANTE perde quando o golpe dele é bloqueado no perfeito" )
 CAD_CVAR( cad_pbStagger,			"400",			CAD_RULE,	"Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito" )
 CAD_CVAR( cad_pbMashLock,			"400",			CAD_RULE,	"Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito" )
+CAD_CVAR( cad_pbReaction,			"1",			CAD_RULE,	"Reação de quem leva um bloqueio perfeito: 1 = desequilíbrio (braço jogado para trás, bem visível), 0 = quique curto do JKA" )
 
 // --- Bloqueio normal e ruim --------------------------------------------------
 CAD_CVAR( cad_blockNormalMax,		"2000",			CAD_RULE,	"Tempo de guarda máximo, em ms, para o bloqueio normal. Acima disso o bloqueio é ruim" )
@@ -53,8 +54,10 @@ CAD_CVAR( cad_attackCost,			"3",			CAD_RULE,	"Stamina gasta a cada golpe de sabr
 CAD_CVAR( cad_guardBreakTime,		"600",			CAD_RULE,	"Guarda quebrada: com stamina zerada, o jogador fica estes ms sem poder bloquear" )
 
 // --- Especiais, finta e postura ---------------------------------------------
-CAD_CVAR( cad_specialsBlockable,	"1",			CAD_RULE,	"Golpes especiais (estocada, kata, salto) podem ser bloqueados pela guarda (1) ou continuam imbloqueáveis como no JKA (0)" )
-CAD_CVAR( cad_feintWindow,			"200",			CAD_RULE,	"Finta: até quantos ms depois do início do golpe a tecla de ligar o sabre ainda cancela o ataque" )
+CAD_CVAR( cad_specialsBlockable,	"0",			CAD_RULE,	"Golpes especiais (estocada, kata, salto) podem ser bloqueados pela guarda (1) ou são imbloqueáveis como no JKA (0)" )
+CAD_CVAR( cad_specialCost,			"20",			CAD_RULE,	"Stamina gasta para começar um golpe especial (estocada, kata, salto)" )
+CAD_CVAR( cad_specialOpening,		"1000",			CAD_RULE,	"Abertura depois de um golpe especial: por estes ms quem golpeou não pode bloquear nem atacar" )
+CAD_CVAR( cad_feintWindow,			"600",			CAD_RULE,	"Finta: até quantos ms depois do início do golpe a tecla de ligar o sabre ainda cancela o ataque" )
 CAD_CVAR( cad_feintRecover,			"100",			CAD_RULE,	"Finta: tempo, em ms, até poder atacar de novo depois de cancelar um golpe" )
 CAD_CVAR( cad_idleStance,			"1",			CAD_RULE,	"Parado com o sabre ligado, o personagem fica na pose de desarmado (1) ou na pose de prontidão do JKA (0)" )
 CAD_CVAR( cad_idleMove,				"1",			CAD_RULE,	"Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0)" )

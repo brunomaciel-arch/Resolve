@@ -40,6 +40,7 @@ qboolean PM_SaberInStart( int move ) { return ( move >= LS_S_TL2BR && move <= LS
 qboolean PM_SaberInTransition( int move ) { return ( move >= LS_T1_BR__R && move <= LS_T1_BL__L ) ? qtrue : qfalse; }
 qboolean BG_SaberInAttack( int move ) { return ( ( move >= LS_A_TL2BR && move <= LS_A_T2B ) || move == LS_A_LUNGE ) ? qtrue : qfalse; }
 qboolean BG_SaberInSpecial( int move ) { return ( move == LS_A_LUNGE ) ? qtrue : qfalse; }
+qboolean BG_KickMove( int move ) { return ( move >= LS_KICK_F && move <= LS_KICK_L_AIR ) ? qtrue : qfalse; }
 qboolean BG_SabersOff( playerState_t *p ) { return p->saberHolstered ? qtrue : qfalse; }
 qboolean PM_InKnockDown( playerState_t *p ) { (void)p; return qfalse; }
 qboolean PM_InSaberAnim( int anim ) { (void)anim; return qfalse; }
@@ -211,9 +212,17 @@ static void test_swing_and_feint( void ) {
 	reset();
 	PM_SetSaberMove( LS_S_T2B );
 	PM_SetSaberMove( LS_A_T2B );
-	hold( 250, 25, 0 );
+	hold( 600, 25, 0 );
 	frame( 16, BUTTON_CAD_FEINT );
-	CHECK( ps.saberMove == LS_A_T2B, "266 ms de golpe: a tecla não cancela mais" );
+	CHECK( ps.saberMove == LS_A_T2B, "616 ms de golpe: a tecla não cancela mais" );
+
+	/* 590 ms ainda cancela */
+	reset();
+	PM_SetSaberMove( LS_S_T2B );
+	PM_SetSaberMove( LS_A_T2B );
+	hold( 574, 41, 0 );
+	frame( 16, BUTTON_CAD_FEINT );
+	CHECK( ps.saberMove == LS_READY, "590 ms de golpe: ainda finta" );
 
 	/* segurar o botão de finta não repete a finta */
 	reset();
@@ -275,6 +284,33 @@ static void test_disabled_and_no_saber( void ) {
 	CHECK( !CAD_IsGuarding( &ps ), "desligar o sabre derruba a guarda" );
 }
 
+static void test_special( void ) {
+	reset();
+	frame( 16, 0 );
+	PM_SetSaberMove( LS_A_LUNGE );
+	CHECK( ps.stats[STAT_CAD_STAMINA] == 80, "especial custa 20 (veio %d)", ps.stats[STAT_CAD_STAMINA] );
+	CHECK( !CAD_CanFeint( &ps ), "especial não finta" );
+	hold( 500, 25, 0 );
+	PM_SetSaberMove( LS_READY );	/* o especial terminou */
+	ps.weaponTime = 0;
+	frame( 16, B );
+	CHECK( ps.stats[STAT_CAD_BREAK] > 900 && ( ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_EXPOSED ), "abertura de 1 s depois do especial (veio %d)", ps.stats[STAT_CAD_BREAK] );
+	CHECK( ps.weaponTime >= 1000 - 16, "não ataca durante a abertura (weaponTime %d)", ps.weaponTime );
+	CHECK( !CAD_IsGuarding( &ps ), "não bloqueia durante a abertura" );
+	hold( 1000, 25, B );
+	CHECK( ps.stats[STAT_CAD_BREAK] == 0 && !( ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_EXPOSED ), "abertura acabou" );
+	frame( 16, 0 ); frame( 16, B );
+	CHECK( CAD_IsGuarding( &ps ), "depois da abertura, aperto novo ergue a guarda" );
+
+	/* chute não é especial: custa 3 e não abre a guarda */
+	reset();
+	PM_SetSaberMove( LS_KICK_F );
+	CHECK( ps.stats[STAT_CAD_STAMINA] == 97 || ps.stats[STAT_CAD_STAMINA] == 100, "chute custa no máximo um golpe comum (veio %d)", ps.stats[STAT_CAD_STAMINA] );
+	PM_SetSaberMove( LS_READY );
+	frame( 16, 0 );
+	CHECK( ps.stats[STAT_CAD_BREAK] == 0, "chute não deixa abertura" );
+}
+
 static void test_locomotion( void ) {
 	reset();
 	frame( 16, 0 );
@@ -297,6 +333,7 @@ int main( void ) {
 	test_swing_and_feint();
 	test_stagger();
 	test_disabled_and_no_saber();
+	test_special();
 	test_locomotion();
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;

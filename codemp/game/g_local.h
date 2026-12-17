@@ -797,6 +797,9 @@ struct gclient_s {
 	// CADENCE: estado só do servidor (gclient_t não viaja pela rede)
 	struct cadClient {
 		int		nextRegen;		// level.time da próxima regeneração de stamina
+		int		prevGuard;		// valores do quadro anterior, para o cad_debug
+		int		prevBreak;		//   perceber quando algo começa ou termina
+		int		prevSwing;
 	} cad;
 };
 

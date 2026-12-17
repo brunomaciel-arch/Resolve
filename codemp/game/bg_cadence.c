@@ -94,9 +94,28 @@ void CAD_PmoveFrame( void ) {
 	if ( msec < 0 )
 		msec = 0;
 
-	// --- guarda quebrada: conta para baixo
-	if ( ps->stats[STAT_CAD_BREAK] > 0 )
+	// --- guarda quebrada (ou abertura de especial): conta para baixo
+	if ( ps->stats[STAT_CAD_BREAK] > 0 ) {
 		ps->stats[STAT_CAD_BREAK] = CAD_Clamp( ps->stats[STAT_CAD_BREAK] - msec, 0, CAD_STAT_MAXVALUE );
+		if ( ps->stats[STAT_CAD_BREAK] == 0 )
+			*flags &= ~CAD_FLAG_EXPOSED;
+	}
+
+	// --- abertura depois de um golpe especial: sem guarda e sem atacar
+	if ( *flags & CAD_FLAG_OPENING ) {
+		int opening = CAD_Clamp( cadParams.cad_specialOpening, 0, CAD_STAT_MAXVALUE );
+
+		*flags &= ~CAD_FLAG_OPENING;
+		if ( opening > 0 ) {
+			if ( ps->stats[STAT_CAD_BREAK] < opening ) {
+				ps->stats[STAT_CAD_BREAK] = opening;
+				*flags |= CAD_FLAG_EXPOSED;
+			}
+			if ( ps->weaponTime < opening )
+				ps->weaponTime = opening;
+			CAD_ReleaseGuard( ps );
+		}
+	}
 
 	// --- relógio do golpe
 	if ( ps->stats[STAT_CAD_SWING] > 0 ) {
@@ -181,12 +200,17 @@ void CAD_OnSaberMove( int oldMove, int newMove ) {
 	else if ( BG_SaberInAttack( newMove ) || BG_SaberInSpecial( newMove ) )
 		newSwing = PM_SaberInStart( oldMove ) ? qfalse : qtrue;	// o início já pagou
 
+	// um especial que termina deixa uma abertura (aplicada no próximo quadro,
+	// depois que o código do sabre terminar de ajustar o weaponTime)
+	if ( CAD_IsSpecialMove( oldMove ) && !CAD_IsSpecialMove( newMove ) && cadParams.cad_specialOpening > 0 )
+		ps->stats[STAT_CAD_FLAGS] |= CAD_FLAG_OPENING;
+
 	if ( !newSwing )
 		return;
 
 	ps->stats[STAT_CAD_SWING] = 1;
 	CAD_ReleaseGuard( ps );
-	CAD_AddStamina( ps, -cadParams.cad_attackCost );
+	CAD_AddStamina( ps, CAD_IsSpecialMove( newMove ) ? -cadParams.cad_specialCost : -cadParams.cad_attackCost );
 }
 
 /*
