@@ -1537,6 +1537,10 @@ void CG_Weapon_f( void ) {
 
 	if (num == 1 && cg.snap->ps.weapon == WP_SABER)
 	{
+		if ( CG_CadTryFeint() )
+		{ // CADENCE: no começo de um golpe, a tecla do sabre faz a finta
+			return;
+		}
 		if (cg.predictedPlayerState.weaponTime < 1)
 	//	if (cg.snap->ps.weaponTime < 1)
 		{
@@ -1661,6 +1665,10 @@ void CG_WeaponClean_f( void ) {
 
 	if (num == 1 && cg.snap->ps.weapon == WP_SABER)
 	{
+		if ( CG_CadTryFeint() )
+		{ // CADENCE: no começo de um golpe, a tecla do sabre faz a finta
+			return;
+		}
 		if (cg.snap->ps.weaponTime < 1)
 		{
 			trap->SendConsoleCommand("sv_saberswitch\n");

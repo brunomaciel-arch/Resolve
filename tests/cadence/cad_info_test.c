@@ -87,6 +87,7 @@ int main( int argc, char **argv ) {
 	trap = &fakeImport;
 
 	G_RegisterCvars();
+	CAD_UpdateParams();
 
 	CHECK( cad_enable.integer == 1, "cad_enable deveria nascer 1" );
 	CHECK( cad_pbWindow.integer == 150, "cad_pbWindow deveria nascer 150" );
@@ -132,7 +133,8 @@ int main( int argc, char **argv ) {
 	g_entities[3].client->ps.stats[STAT_CAD_GUARD] = 99;
 	CAD_ClientSpawn( &g_entities[3] );
 	CHECK( g_entities[3].client->ps.stats[STAT_CAD_STAMINA] == 100, "stamina ao nascer deveria ser 100" );
-	CHECK( g_entities[3].client->ps.stats[STAT_CAD_GUARD] == 0, "guarda ao nascer deveria ser 0" );
+	CHECK( g_entities[3].client->ps.stats[STAT_CAD_GUARD] == -CAD_STAT_MAXVALUE, "guarda ao nascer: solta há muito tempo" );
+	CHECK( g_entities[3].client->ps.stats[STAT_CAD_BREAK] == 0 && g_entities[3].client->ps.stats[STAT_CAD_SWING] == 0, "nasce sem guarda quebrada e sem golpe" );
 	CAD_ClientSpawn( NULL ); /* não pode travar */
 
 	printf( "%d verificações, %d falhas\n", checks, failures );

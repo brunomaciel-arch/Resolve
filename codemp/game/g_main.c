@@ -3063,6 +3063,7 @@ void G_RunFrame( int levelTime ) {
 
 	// get any cvar changes
 	G_UpdateCvars();
+	CAD_UpdateParams();	// CADENCE: cvars -> parâmetros usados pelo pmove e pelo combate
 
 
 

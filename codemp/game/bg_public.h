@@ -596,9 +596,13 @@ typedef enum {
 	STAT_DEAD_YAW,					// look this direction when dead (FIXME: get rid of?)
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
 	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
-	// CADENCE: slots do mod (índices 9 e 10; o limite é 16 — ver MAX_STATS)
+	// CADENCE: slots do mod (índices 9 a 13; o limite é 16 — ver MAX_STATS).
+	// O significado exato de cada valor está em cad_public.h.
 	STAT_CAD_STAMINA,				// CADENCE: stamina atual, 0 a cad_staminaMax
-	STAT_CAD_GUARD					// CADENCE: tempo de guarda em ms enquanto o bloqueio está pressionado (0 = solto)
+	STAT_CAD_GUARD,					// CADENCE: tempo de guarda (positivo) ou desde que soltou (negativo)
+	STAT_CAD_BREAK,					// CADENCE: ms restantes de guarda quebrada
+	STAT_CAD_FLAGS,					// CADENCE: bits CAD_FLAG_*
+	STAT_CAD_SWING					// CADENCE: tempo de golpe (positivo) ou de postura pronta restante (negativo)
 } statIndex_t;
 
 

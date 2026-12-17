@@ -10,3 +10,5 @@ CADENCE — funções do cliente usadas pelos arquivos do jogo base
 void CG_CadBlockDown_f( void );
 void CG_CadBlockUp_f( void );
 void CG_CadInfo_f( void );
+void CG_CadParseParams( void );
+qboolean CG_CadTryFeint( void );

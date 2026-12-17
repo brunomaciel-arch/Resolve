@@ -52,6 +52,14 @@ CAD_CVAR( cad_staminaRegenInterval,	"1500",			CAD_RULE,	"Intervalo da regeneraç
 CAD_CVAR( cad_attackCost,			"3",			CAD_RULE,	"Stamina gasta a cada golpe de sabre iniciado" )
 CAD_CVAR( cad_guardBreakTime,		"600",			CAD_RULE,	"Guarda quebrada: com stamina zerada, o jogador fica estes ms sem poder bloquear" )
 
+// --- Especiais, finta e postura ---------------------------------------------
+CAD_CVAR( cad_specialsBlockable,	"1",			CAD_RULE,	"Golpes especiais (estocada, kata, salto) podem ser bloqueados pela guarda (1) ou continuam imbloqueáveis como no JKA (0)" )
+CAD_CVAR( cad_feintWindow,			"200",			CAD_RULE,	"Finta: até quantos ms depois do início do golpe a tecla de ligar o sabre ainda cancela o ataque" )
+CAD_CVAR( cad_feintRecover,			"100",			CAD_RULE,	"Finta: tempo, em ms, até poder atacar de novo depois de cancelar um golpe" )
+CAD_CVAR( cad_idleStance,			"1",			CAD_RULE,	"Parado com o sabre ligado, o personagem fica na pose de desarmado (1) ou na pose de prontidão do JKA (0)" )
+CAD_CVAR( cad_idleMove,				"1",			CAD_RULE,	"Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0)" )
+CAD_CVAR( cad_readyHold,			"300",			CAD_RULE,	"Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar" )
+
 // --- Bots --------------------------------------------------------------------
 CAD_CVAR( cad_botSkill,				"2",			CAD_BOT,	"Dificuldade dos bots no bloqueio: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre" )
 CAD_CVAR( cad_botErrMean1,			"400",			CAD_BOT,	"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )

@@ -3051,6 +3051,8 @@ void ClientThink_real( gentity_t *ent ) {
 
 	Pmove (&pmove);
 
+	CAD_ClientThink( ent );	// CADENCE: regeneração de stamina e aviso de finta
+
 	if (ent->client->solidHack)
 	{
 		if (ent->client->solidHack > level.time)

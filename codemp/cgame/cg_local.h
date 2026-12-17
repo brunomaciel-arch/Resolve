@@ -2070,3 +2070,5 @@ Ghoul2 Insert End
 */
 
 extern cgameImport_t *trap;
+
+#include "cg_cadence.h"	// CADENCE: funções do mod usadas pelo cgame base

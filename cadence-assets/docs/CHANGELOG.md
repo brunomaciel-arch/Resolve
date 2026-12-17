@@ -1,5 +1,20 @@
 # CADENCE — histórico de versões
 
+## 0.2.0-fase2 — 17/12/2026
+Núcleo do bloqueio. O feedback ainda é só texto no console (`cad_debug 1`).
+
+- Bloqueio automático do JKA desligado: sem segurar o bloqueio, ninguém bloqueia (jogador, bot ou NPC), nem tiros de blaster.
+- Quatro resultados pelo tempo de guarda: perfeito (até 150 ms), normal (até 2000 ms), ruim (acima de 2000 ms, metade do dano) e sem bloqueio.
+- Perfeito: defensor +20 de stamina; atacante −20, quica e só ataca de novo 400 ms depois.
+- Stamina: regenera 3 a cada 1500 ms; entrar na guarda custa 5; cada golpe custa 3.
+- Guarda quebrada: um bloqueio que zera a stamina falha e deixa 600 ms sem poder bloquear. Para voltar a bloquear, é preciso soltar e apertar de novo.
+- Anti-spam: soltar e apertar em menos de 400 ms não dá perfeito.
+- Só defende pela frente (arco de 180°, `cad_blockArc`).
+- Finta: nos primeiros 200 ms de um golpe, a tecla de ligar/desligar o sabre cancela o ataque (`cad_feintWindow`, `cad_feintRecover`).
+- Postura: parado e andando, o sabre ligado fica abaixado como desarmado; a pose de luta só aparece no ataque e na guarda, e segue 300 ms depois do golpe (`cad_idleStance`, `cad_idleMove`, `cad_readyHold`).
+- Golpes especiais (estocada, kata, salto) podem ser bloqueados (`cad_specialsBlockable 1`).
+- Novos testes fora do jogo: regra de bloqueio, pmove do mod quadro a quadro e efeitos no servidor.
+
 ## 0.1.0-fase1 — 16/12/2026
 Fundação. O combate ainda é o do JKA original.
 

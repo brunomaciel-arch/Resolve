@@ -335,7 +335,8 @@ void SaberUpdateSelf(gentity_t *ent)
 		//RWW ADDED 7-19-03 END
 		g_entities[ent->r.ownerNum].health < 1 ||
 		BG_SabersOff( &g_entities[ent->r.ownerNum].client->ps ) ||
-		(!g_entities[ent->r.ownerNum].client->ps.fd.forcePowerLevel[FP_SABER_OFFENSE] && g_entities[ent->r.ownerNum].s.eType != ET_NPC))
+		(!g_entities[ent->r.ownerNum].client->ps.fd.forcePowerLevel[FP_SABER_OFFENSE] && g_entities[ent->r.ownerNum].s.eType != ET_NPC) ||
+		!CAD_SaberCollidable( &g_entities[ent->r.ownerNum] ))	// CADENCE: sabre relaxado não segura golpes
 	{ //owner is not using saber, spectating, dead, saber holstered, or has no attack level
 		ent->r.contents = 0;
 		ent->clipmask = 0;
@@ -3832,6 +3833,43 @@ static float saberHitFraction = 1.0f;
 //This is a large function. I feel sort of bad inlining it. But it does get called tons of times per frame.
 qboolean BG_SuperBreakWinAnim( int anim );
 
+/*
+CADENCE: dano no corpo quando o golpe passa pela guarda batendo no sabre.
+Usa os mesmos multiplicadores do acerto direto no corpo (mais abaixo em
+CheckSaberDamage), para o dano ser igual pelos dois caminhos.
+*/
+static int CAD_BodyDamage( gentity_t *self, gentity_t *victim, int dmg, qboolean unblockable )
+{
+	if ( dmg <= SABER_NONATTACK_DAMAGE || !victim->client )
+	{
+		return dmg;
+	}
+
+	dmg *= 1.5;
+
+	if ( !d_saberSPStyleDamage.integer
+		&& victim->client->ps.weapon == WP_SABER
+		&& level.gametype != GT_SIEGE
+		&& !unblockable )
+	{
+		if ( dmg == SABER_HITDAMAGE )
+		{ //level 1 attack
+			dmg *= 0.7;
+		}
+		else
+		{
+			dmg *= 0.5;
+		}
+	}
+
+	if ( self->s.eType == ET_NPC && self->client->playerTeam == victim->client->playerTeam )
+	{
+		dmg *= 0.2f;
+	}
+
+	return dmg;
+}
+
 static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBladeNum, vec3_t saberStart, vec3_t saberEnd, qboolean doInterpolate, int trMask, qboolean extrapolate )
 {
 	static trace_t tr;
@@ -3853,6 +3891,7 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 	qboolean saberTraceDone = qfalse;
 	qboolean otherUnblockable = qfalse;
 	qboolean tryDeflectAgain = qfalse;
+	int cadResult = -1;	// CADENCE: resultado do bloqueio por tempo de guarda (-1 = não resolvido pelo mod)
 
 	gentity_t *otherOwner;
 
@@ -4566,7 +4605,27 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 
 		didHit = qtrue;
 
-		if ( !d_saberSPStyleDamage.integer//let's trying making blocks have to be blocked by a saber
+		// CADENCE: o golpe acertou o corpo; o tempo de guarda decide o que passa
+		if ( !d_saberSPStyleDamage.integer
+			&& g_entities[tr.entityNum].client
+			&& dmg > SABER_NONATTACK_DAMAGE )
+		{
+			cadResult = CAD_SaberHit( self, &g_entities[tr.entityNum], tr.endpos, &dmg, unblockable );
+		}
+		if ( cadResult == CAD_BLOCK_PERFECT || cadResult == CAD_BLOCK_NORMAL || cadResult == CAD_BLOCK_POOR )
+		{ // faíscas de choque de sabres
+			saberDoClashEffect = qtrue;
+			VectorCopy( tr.endpos, saberClashPos );
+			VectorCopy( tr.plane.normal, saberClashNorm );
+			saberClashEventParm = 1;
+		}
+		if ( cadResult == CAD_BLOCK_PERFECT || cadResult == CAD_BLOCK_NORMAL )
+		{ // bloqueado: nenhum dano, e nada do bloqueio aleatório do JKA
+			return didHit;
+		}
+
+		if ( cadResult == -1	// CADENCE: o bloqueio do JKA só vale quando o mod não resolveu o golpe
+			&& !d_saberSPStyleDamage.integer//let's trying making blocks have to be blocked by a saber
 			&& g_entities[tr.entityNum].client
 			&& !unblockable
 			&& WP_SaberCanBlock(&g_entities[tr.entityNum], tr.endpos, 0, MOD_SABER, qfalse, attackStr))
@@ -4722,7 +4781,7 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 			if ( d_saberSPStyleDamage.integer )
 			{
 			}
-			else
+			else if ( cadResult != CAD_BLOCK_POOR )	// CADENCE: bloqueio ruim mantém a espera maior que CAD_SaberHit definiu
 			{
 				self->client->ps.saberAttackWound = level.time + 100;
 			}
@@ -4810,6 +4869,27 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 		sabersClashed = qtrue;
 		saberHitSaber = qtrue;
 		saberHitFraction = tr.fraction;
+
+		// CADENCE: a lâmina bateu no sabre de quem não está golpeando (está na guarda)
+		if ( cadParams.cad_enable
+			&& dmg > SABER_NONATTACK_DAMAGE
+			&& !SaberAttacking( otherOwner )
+			&& !otherOwner->client->ps.saberInFlight )
+		{
+			cadResult = CAD_SaberHit( self, otherOwner, tr.endpos, &dmg, unblockable );
+			if ( cadResult != -1 )
+			{
+				if ( cadResult != CAD_BLOCK_PERFECT && cadResult != CAD_BLOCK_NORMAL && dmg > 0 )
+				{ // ruim, guarda quebrada ou sem guarda: o dano passa para o corpo
+					WP_SaberDamageAdd( otherOwner->s.number, dir, tr.endpos, CAD_BodyDamage( self, otherOwner, dmg, unblockable ), qfalse, 0 );
+					if ( self->client->ps.saberAttackWound < level.time + 100 )
+					{
+						self->client->ps.saberAttackWound = level.time + 100;
+					}
+				}
+				return didHit;
+			}
+		}
 
 		if (saberCheckKnockdown_Smashed(&g_entities[tr.entityNum], otherOwner, self, dmg))
 		{ //smashed it out of the air
@@ -9295,6 +9375,12 @@ int WP_SaberCanBlock(gentity_t *self, vec3_t point, int dflags, int mod, qboolea
 		thrownSaber = qtrue;
 	}
 
+	// CADENCE: sem a tecla de bloqueio (ou com a guarda quebrada) ninguém bloqueia: jogador, bot ou NPC
+	if ( cadParams.cad_enable && !CAD_IsGuarding( &self->client->ps ) )
+	{
+		return 0;
+	}
+
 	if (BG_SaberInAttack(self->client->ps.saberMove))
 	{
 		return 0;
@@ -9410,7 +9496,11 @@ int WP_SaberCanBlock(gentity_t *self, vec3_t point, int dflags, int mod, qboolea
 		return 0;
 	}
 
-	if (self->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE] == FORCE_LEVEL_3)
+	if ( cadParams.cad_enable )
+	{ // CADENCE: o arco de defesa vem de cad_blockArc, não do nível de Defesa de Sabre
+		blockFactor = CAD_BlockArcDot();
+	}
+	else if (self->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE] == FORCE_LEVEL_3)
 	{
 		if (d_saberGhoul2Collision.integer)
 		{
@@ -9434,12 +9524,12 @@ int WP_SaberCanBlock(gentity_t *self, vec3_t point, int dflags, int mod, qboolea
 		return 0;
 	}
 
-	if (thrownSaber)
+	if (thrownSaber && !cadParams.cad_enable)	// CADENCE: com o mod, o arco é fixo
 	{
 		blockFactor -= 0.25f;
 	}
 
-	if (attackStr)
+	if (attackStr && !cadParams.cad_enable)	// CADENCE: com o mod, o arco é fixo
 	{ //blocking a saber, not a projectile.
 		blockFactor -= 0.25f;
 	}

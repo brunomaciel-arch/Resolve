@@ -67,6 +67,41 @@ void CG_CadBlockUp_f( void ) {
 
 /*
 ===========================================================================
+Parâmetros de combate vindos do servidor
+
+O servidor manda as regras na configstring de sistema. O cliente usa os
+mesmos números na previsão de movimento (bg_cadence.c), senão o jogador
+veria a guarda e o golpe "tremendo" na tela.
+===========================================================================
+*/
+
+void CG_CadParseParams( void ) {
+	CAD_ParamsFromInfo( &cadParams, CG_ConfigString( CS_SYSTEMINFO ) );
+}
+
+/*
+===========================================================================
+Finta
+
+A tecla de ligar/desligar o sabre (comando "weapon 1") só funciona fora
+de golpe. No começo de um golpe ela passa a cancelar o ataque: o cliente
+dá um toque no botão 13, que o pmove lê no servidor e na previsão.
+Devolve qtrue quando a tecla virou finta.
+===========================================================================
+*/
+
+qboolean CG_CadTryFeint( void ) {
+	if ( !cadParams.cad_enable )
+		return qfalse;
+	if ( !CAD_CanFeint( &cg.predictedPlayerState ) )
+		return qfalse;
+
+	trap->SendConsoleCommand( va( "+button%i\n-button%i\n", CAD_FEINT_BUTTON_INDEX, CAD_FEINT_BUTTON_INDEX ) );
+	return qtrue;
+}
+
+/*
+===========================================================================
 /cad_info no cliente
 
 Mostra a versão do cliente, avisa se a do servidor for diferente, lista

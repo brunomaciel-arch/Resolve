@@ -2573,6 +2573,7 @@ Ghoul2 Insert End
 	cgs.levelStartTime = atoi( s );
 
 	CG_ParseServerinfo();
+	CG_CadParseParams();	// CADENCE: regras de combate do servidor
 
 	// load the new map
 //	CG_LoadingString( "collision map" );

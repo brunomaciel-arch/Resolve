@@ -793,6 +793,11 @@ struct gclient_s {
 		int		drainDebounce;
 		int		lightningDebounce;
 	} force;
+
+	// CADENCE: estado só do servidor (gclient_t não viaja pela rede)
+	struct cadClient {
+		int		nextRegen;		// level.time da próxima regeneração de stamina
+	} cad;
 };
 
 //Interest points

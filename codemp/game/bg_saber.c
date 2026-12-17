@@ -25,6 +25,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "bg_public.h"
 #include "bg_local.h"
 #include "w_saber.h"
+#include "bg_cadence.h"	// CADENCE: ganchos do mod no sabre
 
 #if defined(_GAME)
 	#include "g_local.h" // for cvars
@@ -4023,6 +4024,8 @@ void PM_SetSaberMove(short newMove)
 		{ //rww 01-02-03 - I think this will solve the issue of special attacks being interruptable, hopefully without side effects
 			pm->ps->weaponTime = pm->ps->torsoTimer;
 		}
+
+		CAD_OnSaberMove( pm->ps->saberMove, newMove );	// CADENCE: golpe novo gasta stamina
 
 		pm->ps->saberMove = newMove;
 		pm->ps->saberBlocking = saberMoveData[newMove].blocking;
