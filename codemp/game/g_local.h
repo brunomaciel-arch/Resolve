@@ -800,6 +800,7 @@ struct gclient_s {
 		int		prevGuard;		// valores do quadro anterior, para o cad_debug
 		int		prevBreak;		//   perceber quando algo começa ou termina
 		int		prevSwing;
+		int		counterUntil;	// level.time até quando vale o contra-ataque depois de um perfeito
 	} cad;
 };
 

@@ -4890,6 +4890,14 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 				return didHit;
 			}
 		}
+		else if ( cadParams.cad_enable
+			&& dmg > SABER_NONATTACK_DAMAGE
+			&& SaberAttacking( otherOwner )
+			&& !otherOwner->client->ps.saberInFlight
+			&& CAD_SaberClash( self, otherOwner ) )
+		{ // CADENCE: dois golpes se chocaram e se cancelaram
+			return didHit;
+		}
 
 		if (saberCheckKnockdown_Smashed(&g_entities[tr.entityNum], otherOwner, self, dmg))
 		{ //smashed it out of the air

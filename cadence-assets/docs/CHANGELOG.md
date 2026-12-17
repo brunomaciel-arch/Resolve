@@ -1,5 +1,15 @@
 # CADENCE — histórico de versões
 
+## 0.2.2-fase2 — 17/12/2026
+Decisões do Bruno sobre a pesquisa MB2/Serenity.
+
+- Contra-ataque: depois de um perfeito, o próximo golpe que acerta em até 600 ms tira +25% (`cad_counterWindow`, `cad_counterBonus`).
+- Desarme: perfeito contra atacante com menos de 20 de stamina arranca o sabre (desarme do próprio JKA, 3 s para recuperar) (`cad_disarmStamina`).
+- Guarda quebrada por golpe: tropeço curto (animações LS_H1 do JKA) (`cad_breakStumble`).
+- Interrupção: golpe que acerta alguém no meio do próprio golpe cancela o golpe dele; dois golpes que se chocam se cancelam, sem trava de sabres (`cad_interrupt`). Especiais não são interrompidos.
+- Guarda pesada: andando devagar ou parado, custos do bloqueio pela metade, normal até 3000 ms e ruim passando 25% do dano (`cad_heavyGuardCost`, `cad_heavyNormalMax`, `cad_heavyPoorDamage`). A janela do perfeito não muda.
+- Mantidos: desequilíbrio no perfeito; especiais imbloqueáveis com custo 20 e abertura de 1 s, sem dano extra.
+
 ## 0.2.1-fase2 — 17/12/2026
 Ajustes depois do primeiro teste da Fase 2.
 

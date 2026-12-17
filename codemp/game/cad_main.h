@@ -15,6 +15,7 @@ void	CAD_UpdateParams( void );
 // combate (cad_main.c)
 int			CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable );
 qboolean	CAD_SaberCollidable( gentity_t *owner );
+qboolean	CAD_SaberClash( gentity_t *a, gentity_t *b );
 float		CAD_BlockArcDot( void );
 void		CAD_ClientThink( gentity_t *ent );
 

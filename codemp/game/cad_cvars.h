@@ -36,6 +36,9 @@ CAD_CVAR( cad_pbGain,				"20",			CAD_RULE,	"Stamina que o defensor GANHA com um 
 CAD_CVAR( cad_pbDrain,				"20",			CAD_RULE,	"Stamina que o ATACANTE perde quando o golpe dele é bloqueado no perfeito" )
 CAD_CVAR( cad_pbStagger,			"400",			CAD_RULE,	"Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito" )
 CAD_CVAR( cad_pbMashLock,			"400",			CAD_RULE,	"Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito" )
+CAD_CVAR( cad_counterWindow,		"600",			CAD_RULE,	"Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano" )
+CAD_CVAR( cad_counterBonus,			"25",			CAD_RULE,	"Contra-ataque: porcentagem de dano a mais no golpe dentro da janela" )
+CAD_CVAR( cad_disarmStamina,		"20",			CAD_RULE,	"Desarme: um bloqueio perfeito contra quem tem menos que esta stamina arranca o sabre dele (0 = sem desarme)" )
 CAD_CVAR( cad_pbReaction,			"1",			CAD_RULE,	"Reação de quem leva um bloqueio perfeito: 1 = desequilíbrio (braço jogado para trás, bem visível), 0 = quique curto do JKA" )
 
 // --- Bloqueio normal e ruim --------------------------------------------------
@@ -44,6 +47,9 @@ CAD_CVAR( cad_blockNormalCost,		"15",			CAD_RULE,	"Stamina gasta pelo defensor n
 CAD_CVAR( cad_blockPoorDamage,		"50",			CAD_RULE,	"Porcentagem do dano que passa num bloqueio ruim (0 a 100)" )
 CAD_CVAR( cad_blockPoorCost,		"40",			CAD_RULE,	"Stamina gasta pelo defensor num bloqueio ruim" )
 CAD_CVAR( cad_blockEnterCost,		"5",			CAD_RULE,	"Stamina gasta toda vez que o jogador aperta a tecla de bloqueio" )
+CAD_CVAR( cad_heavyGuardCost,		"50",			CAD_RULE,	"Guarda pesada (andando devagar ou parado na guarda): porcentagem dos custos de stamina do bloqueio que ainda é cobrada" )
+CAD_CVAR( cad_heavyNormalMax,		"3000",			CAD_RULE,	"Guarda pesada: tempo de guarda máximo, em ms, para o bloqueio ainda ser normal (em vez de ruim)" )
+CAD_CVAR( cad_heavyPoorDamage,		"25",			CAD_RULE,	"Guarda pesada: porcentagem do dano que passa num bloqueio ruim" )
 CAD_CVAR( cad_blockArc,				"180",			CAD_RULE,	"Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre" )
 
 // --- Stamina -----------------------------------------------------------------
@@ -52,6 +58,8 @@ CAD_CVAR( cad_staminaRegen,			"3",			CAD_RULE,	"Pontos de stamina recuperados a 
 CAD_CVAR( cad_staminaRegenInterval,	"1500",			CAD_RULE,	"Intervalo da regeneração de stamina, em ms" )
 CAD_CVAR( cad_attackCost,			"3",			CAD_RULE,	"Stamina gasta a cada golpe de sabre iniciado" )
 CAD_CVAR( cad_guardBreakTime,		"600",			CAD_RULE,	"Guarda quebrada: com stamina zerada, o jogador fica estes ms sem poder bloquear" )
+CAD_CVAR( cad_breakStumble,			"1",			CAD_RULE,	"Guarda quebrada por um golpe: o defensor tropeça (animação curta) (1 = ligado)" )
+CAD_CVAR( cad_interrupt,			"1",			CAD_RULE,	"Interrupção: golpe que acerta alguém no meio do próprio golpe cancela o golpe dele, e dois golpes que se chocam se cancelam (1 = ligado)" )
 
 // --- Especiais, finta e postura ---------------------------------------------
 CAD_CVAR( cad_specialsBlockable,	"0",			CAD_RULE,	"Golpes especiais (estocada, kata, salto) podem ser bloqueados pela guarda (1) ou são imbloqueáveis como no JKA (0)" )

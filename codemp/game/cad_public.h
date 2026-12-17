@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define CAD_NAME				"CADENCE"
-#define CAD_VERSION				"0.2.1-fase2"
+#define CAD_VERSION				"0.2.2-fase2"
 
 // CADENCE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).
@@ -53,6 +53,7 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define CAD_FLAG_FEINTED		0x0010	// acabou de fintar (o servidor lê e limpa, para o cad_debug)
 #define CAD_FLAG_OPENING		0x0020	// golpe especial acabou: aplicar a abertura no próximo quadro
 #define CAD_FLAG_EXPOSED		0x0040	// a guarda quebrada atual é a abertura de um especial (não falta de stamina)
+#define CAD_FLAG_HEAVY			0x0080	// guarda pesada: na guarda andando devagar ou parado
 
 /*
 ===========================================================================
@@ -98,3 +99,5 @@ qboolean	CAD_IsSpecialMove( int saberMove );				// golpe especial de sabre (chut
 qboolean	CAD_SaberRelaxed( const playerState_t *ps );	// sabre abaixado (pose de desarmado)
 qboolean	CAD_CanFeint( const playerState_t *ps );		// pode cancelar o golpe agora
 void		CAD_AddStamina( playerState_t *ps, int delta );	// soma, limita e dispara a guarda quebrada
+int			CAD_ScaleCost( int cost, qboolean heavy );		// custo com o desconto da guarda pesada
+void		CAD_HeavyParams( cadParams_t *p );				// troca os limites pelos da guarda pesada

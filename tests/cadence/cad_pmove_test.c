@@ -62,6 +62,7 @@ static void reset( void ) {
 	ps.stats[STAT_CAD_STAMINA] = 100;
 	ps.stats[STAT_CAD_GUARD] = -CAD_STAT_MAXVALUE;
 	fakePm.ps = &ps;
+	fakePm.cmd.forwardmove = 127;	/* correndo: guarda normal (a pesada tem teste próprio) */
 	pm = &fakePm;
 	serverTime = 1000;
 }
@@ -311,6 +312,24 @@ static void test_special( void ) {
 	CHECK( ps.stats[STAT_CAD_BREAK] == 0, "chute não deixa abertura" );
 }
 
+static void test_heavy( void ) {
+	reset();
+	pm->cmd.forwardmove = 0; pm->cmd.rightmove = 0;
+	ps.groundEntityNum = 0;
+	frame( 16, B );	/* parado: pesada */
+	CHECK( ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_HEAVY, "parado na guarda = pesada" );
+	CHECK( ps.stats[STAT_CAD_STAMINA] == 98, "entrar na pesada custa metade (5 -> 2) (veio %d)", ps.stats[STAT_CAD_STAMINA] );
+	pm->cmd.forwardmove = 127;
+	frame( 16, B );	/* correndo */
+	CHECK( !( ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_HEAVY ), "correndo na guarda = normal" );
+	frame( 16, B | BUTTON_WALKING );	/* andando com a tecla de andar */
+	CHECK( ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_HEAVY, "andando devagar = pesada" );
+	ps.groundEntityNum = ENTITYNUM_NONE;
+	frame( 16, B | BUTTON_WALKING );
+	CHECK( !( ps.stats[STAT_CAD_FLAGS] & CAD_FLAG_HEAVY ), "no ar não é pesada" );
+	pm->cmd.forwardmove = 0;
+}
+
 static void test_locomotion( void ) {
 	reset();
 	frame( 16, 0 );
@@ -334,6 +353,7 @@ int main( void ) {
 	test_stagger();
 	test_disabled_and_no_saber();
 	test_special();
+	test_heavy();
 	test_locomotion();
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;

@@ -1,4 +1,4 @@
-CADENCE 0.2.1-fase2 - mod de combate de sabre para OpenJK (um projeto SDG)
+CADENCE 0.2.2-fase2 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
 ESTA E A VERSAO DA FASE 2 (NUCLEO DO BLOQUEIO).
@@ -54,10 +54,20 @@ COMO O COMBATE FUNCIONA AGORA
       ate 2 s ............ BLOQUEIO: sem dano, voce gasta 15.
       mais de 2 s ........ RUIM: metade do dano passa, voce gasta 40.
       tecla solta ........ SEM BLOQUEIO: dano inteiro.
+- Depois de um PERFEITO voce tem 0,6 s de CONTRA-ATAQUE: o seu proximo
+  golpe que acertar tira 25% a mais.
+- DESARME: um PERFEITO contra quem esta com menos de 20 de stamina
+  arranca o sabre dele. Ele so pode puxar de volta (botao de ataque)
+  depois de 3 s.
+- GUARDA PESADA: na guarda andando devagar (tecla de andar) ou parado, o
+  bloqueio custa metade da stamina, continua "normal" ate 3 s de guarda e
+  o "ruim" deixa passar so 25% do dano. Correndo, a guarda e a comum.
+- INTERRUPCAO: levar um golpe no meio do seu proprio golpe cancela o seu.
+  Dois golpes que se chocam se cancelam (os dois quicam).
 - Stamina: comeca em 100 e volta 3 pontos a cada 1,5 s. Apertar o bloqueio
   gasta 5; cada golpe seu gasta 3.
-- Se um bloqueio zerar a stamina, ele falha (dano inteiro) e a guarda fica
-  QUEBRADA por 0,6 s: nesse tempo nao da para bloquear.
+- Se um bloqueio zerar a stamina, ele falha (dano inteiro), voce tropeca e
+  a guarda fica QUEBRADA por 0,6 s: nesse tempo nao da para bloquear.
 - Anti-spam: soltar e apertar de novo em menos de 0,4 s nao da perfeito.
 - Golpes pelas costas sempre acertam.
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
@@ -101,6 +111,9 @@ Todos os numeros acima sao ajustaveis pelo console. Exemplos:
 /cad_idleMove 0          volta a corrida com sabre do JKA
 /cad_readyHold 600       pose de luta fica mais tempo depois do golpe
 /cad_pbReaction 0        perfeito volta ao quique curto do JKA
+/cad_disarmStamina 0     desliga o desarme
+/cad_counterBonus 50     contra-ataque mais forte
+/cad_interrupt 0         desliga a interrupcao e o choque de golpes
 /cad_specialsBlockable 1 especiais passam a ser bloqueaveis
 /cad_enable 0            desliga o mod (combate do JKA original)
 

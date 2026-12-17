@@ -19,6 +19,8 @@ float CAD_BlockArcDot( void );
 qboolean BG_SabersOff( playerState_t *ps );
 qboolean PM_InKnockDown( playerState_t *ps );
 int BG_BrokenParryForAttack( int move );
+int BG_BrokenParryForParry( int move );
+qboolean saberKnockOutOfHand( gentity_t *saberent, gentity_t *saberOwner, vec3_t velocity );
 
 // CADENCE: conferências em tempo de compilação. Se alguma falhar, o build
 // para com erro em vez de gerar um mod que quebra a rede.
@@ -384,11 +386,63 @@ float CAD_BlockArcDot( void ) {
 }
 
 /*
+CAD_Disarm: arranca o sabre do atacante (o mesmo desarme do JKA: ele só
+pode puxar o sabre de volta depois de alguns segundos). Devolve qtrue se
+o sabre saiu da mão.
+*/
+static qboolean CAD_Disarm( gentity_t *attacker, gentity_t *defender ) {
+	gentity_t	*saberent;
+	vec3_t		dir;
+
+	if ( !attacker->client->ps.saberEntityNum || attacker->client->ps.saberInFlight )
+		return qfalse;
+
+	saberent = &g_entities[attacker->client->ps.saberEntityNum];
+
+	// o sabre voa para longe de quem defendeu, um pouco para cima
+	VectorSubtract( attacker->client->ps.origin, defender->client->ps.origin, dir );
+	dir[2] = 0;
+	if ( VectorNormalize( dir ) < 0.1f )
+		AngleVectors( defender->client->ps.viewangles, dir, NULL, NULL );
+	VectorScale( dir, 300.0f, dir );
+	dir[2] = 200.0f;
+
+	return saberKnockOutOfHand( saberent, attacker, dir );
+}
+
+/*
+CAD_Stumble: tropeço curto de quem teve a guarda quebrada por um golpe.
+Usa as animações de "golpe recebido no sabre" do JKA (LS_H1_*), na direção
+de onde veio o golpe.
+*/
+static void CAD_Stumble( gentity_t *defender, vec3_t point ) {
+	playerState_t	*ps = &defender->client->ps;
+	int				parry;
+
+	if ( ps->weapon != WP_SABER || ps->saberInFlight || BG_SabersOff( ps ) || PM_InKnockDown( ps ) )
+		return;
+
+	WP_SaberBlockNonRandom( defender, point, qfalse );	// só para saber o lado do golpe
+	switch ( ps->saberBlocked ) {
+	case BLOCKED_UPPER_RIGHT:	parry = LS_PARRY_UR; break;
+	case BLOCKED_UPPER_LEFT:	parry = LS_PARRY_UL; break;
+	case BLOCKED_LOWER_RIGHT:	parry = LS_PARRY_LR; break;
+	case BLOCKED_LOWER_LEFT:	parry = LS_PARRY_LL; break;
+	case BLOCKED_TOP:			parry = LS_PARRY_UP; break;
+	default:					parry = LS_READY; break;
+	}
+
+	ps->saberMove = BG_BrokenParryForParry( parry );
+	ps->saberBlocked = BLOCKED_PARRY_BROKEN;
+}
+
+/*
 CAD_SaberHit
 
 Um golpe de sabre (dmg > dano de toque) acertou o defensor ou o sabre dele.
-Decide o resultado pelo tempo de guarda e aplica stamina, rebote, atraso
-e a animação de aparar. Ajusta *dmg para o dano que passa.
+Decide o resultado pelo tempo de guarda e aplica stamina, desequilíbrio,
+desarme, contra-ataque, tropeço, interrupção e a animação de aparar.
+Ajusta *dmg para o dano que passa.
 
 Devolve -1 quando o golpe não é do CADENCE resolver (mod desligado, toque
 parado, sem cliente); senão devolve o cadBlockResult_t.
@@ -397,8 +451,9 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 	playerState_t		*dps, *aps;
 	cadBlockResult_t	result;
 	cadBlockOutcome_t	o;
+	cadParams_t			p;
 	int					guardMs, staminaBefore, atkStaminaBefore;
-	qboolean			mash;
+	qboolean			mash, heavy = qfalse, disarmed = qfalse, countered = qfalse, interrupted = qfalse;
 	const char			*note = "";
 
 	if ( !cadParams.cad_enable )
@@ -433,15 +488,30 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 		note = dps->stats[STAT_CAD_BREAK] > 0 ? " (guarda quebrada)" : " (tecla solta)";
 	}
 
-	result = CAD_ResolveBlock( guardMs, dps->stats[STAT_CAD_STAMINA], mash, &cadParams );
-	o = CAD_BlockOutcome( result, &cadParams );
+	// guarda pesada: andando devagar ou parado na guarda
+	p = cadParams;
+	if ( guardMs >= 0 && ( dps->stats[STAT_CAD_FLAGS] & CAD_FLAG_HEAVY ) ) {
+		heavy = qtrue;
+		CAD_HeavyParams( &p );
+	}
 
-	if ( result == CAD_BLOCK_NORMAL && mash && guardMs <= cadParams.cad_pbWindow )
+	result = CAD_ResolveBlock( guardMs, dps->stats[STAT_CAD_STAMINA], mash, &p );
+	o = CAD_BlockOutcome( result, &p );
+
+	if ( result == CAD_BLOCK_NORMAL && mash && guardMs <= p.cad_pbWindow )
 		note = " (anti-spam: soltou e apertou rápido demais)";
 
 	// dano que passa
 	if ( o.damagePercent < 100 )
 		*dmg = ( *dmg * o.damagePercent ) / 100;
+
+	// contra-ataque: golpe que passa logo depois de um perfeito do atacante tira mais dano
+	if ( *dmg > 0 && attacker->client->cad.counterUntil > level.time ) {
+		int bonus = cadParams.cad_counterBonus > 0 ? cadParams.cad_counterBonus : 0;
+		*dmg = ( *dmg * ( 100 + bonus ) ) / 100;
+		attacker->client->cad.counterUntil = 0;
+		countered = qtrue;
+	}
 
 	// stamina
 	staminaBefore = dps->stats[STAT_CAD_STAMINA];
@@ -456,10 +526,20 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 		dps->stats[STAT_CAD_BREAK] = cadParams.cad_guardBreakTime > CAD_STAT_MAXVALUE ? CAD_STAT_MAXVALUE : ( cadParams.cad_guardBreakTime > 0 ? cadParams.cad_guardBreakTime : 0 );
 		if ( dps->stats[STAT_CAD_GUARD] > 0 )
 			dps->stats[STAT_CAD_GUARD] = -1;
+		if ( cadParams.cad_breakStumble )
+			CAD_Stumble( defender, point );
 	}
 
-	// atacante: rebote e atraso (golpes especiais não quicam, só atrasam)
-	if ( o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) ) {
+	// perfeito: abre a janela de contra-ataque de quem defendeu
+	if ( result == CAD_BLOCK_PERFECT && cadParams.cad_counterWindow > 0 )
+		defender->client->cad.counterUntil = level.time + cadParams.cad_counterWindow;
+
+	// perfeito contra quem está quase sem stamina: desarme
+	if ( result == CAD_BLOCK_PERFECT && cadParams.cad_disarmStamina > 0 && atkStaminaBefore < cadParams.cad_disarmStamina )
+		disarmed = CAD_Disarm( attacker, defender );
+
+	// atacante: desequilíbrio ou rebote, e atraso (golpes especiais não quicam, só atrasam)
+	if ( !disarmed && o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) ) {
 		if ( result == CAD_BLOCK_PERFECT && cadParams.cad_pbReaction == 1 ) {
 			// desequilíbrio: o braço do atacante é jogado para trás (animação BOTH_V*)
 			aps->saberMove = BG_BrokenParryForAttack( aps->saberMove );
@@ -472,6 +552,14 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 	}
 	if ( o.attackerStaggerMs > 0 )
 		aps->stats[STAT_CAD_FLAGS] |= CAD_FLAG_STAGGER;
+
+	// interrupção: acertado no meio do próprio golpe, o golpe do defensor é cancelado
+	if ( *dmg > 0 && cadParams.cad_interrupt
+		&& BG_SaberInAttack( dps->saberMove ) && !CAD_IsSpecialMove( dps->saberMove ) )
+	{
+		dps->saberBlocked = BLOCKED_ATK_BOUNCE;
+		interrupted = qtrue;
+	}
 
 	// defensor: animação de aparar
 	if ( o.defenderParry && dps->weapon == WP_SABER ) {
@@ -486,14 +574,22 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 
 	// cad_debug
 	if ( cad_debug.integer ) {
-		char guardText[32];
-		char staggerText[32] = "";
+		char guardText[48];
+		char extraText[160] = "";
 
-		if ( o.attackerStaggerMs > 0 )
-			Com_sprintf( staggerText, sizeof( staggerText ), ", atraso %d ms", o.attackerStaggerMs );
+		if ( o.attackerStaggerMs > 0 && !disarmed )
+			Q_strcat( extraText, sizeof( extraText ), va( ", atraso %d ms", o.attackerStaggerMs ) );
+		if ( disarmed )
+			Q_strcat( extraText, sizeof( extraText ), " | ^1DESARMADO^7" );
+		if ( countered )
+			Q_strcat( extraText, sizeof( extraText ), va( " | CONTRA-ATAQUE +%d%%", cadParams.cad_counterBonus ) );
+		if ( interrupted )
+			Q_strcat( extraText, sizeof( extraText ), " | golpe do defensor interrompido" );
+		if ( o.guardBreak && cadParams.cad_breakStumble )
+			Q_strcat( extraText, sizeof( extraText ), " | tropeço" );
 
 		if ( guardMs >= 0 )
-			Com_sprintf( guardText, sizeof( guardText ), "guarda %d ms", guardMs );
+			Com_sprintf( guardText, sizeof( guardText ), "guarda %d ms%s", guardMs, heavy ? " (pesada)" : "" );
 		else
 			Q_strncpyz( guardText, "sem guarda", sizeof( guardText ) );
 
@@ -502,10 +598,40 @@ int CAD_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *d
 			CAD_ResultName( result ), note, guardText, o.damagePercent,
 			CAD_Name( defender ), staminaBefore, dps->stats[STAT_CAD_STAMINA],
 			CAD_Name( attacker ), atkStaminaBefore, aps->stats[STAT_CAD_STAMINA],
-			staggerText );
+			extraText );
 	}
 
 	return (int)result;
+}
+
+/*
+CAD_SaberClash
+
+Duas lâminas golpeando se chocaram. Com cad_interrupt, os dois golpes se
+cancelam (os dois quicam), sem dano e sem a trava de sabres do JKA.
+Golpes especiais ficam com o JKA. Devolve qtrue se o choque foi tratado.
+*/
+qboolean CAD_SaberClash( gentity_t *a, gentity_t *b ) {
+	if ( !cadParams.cad_enable || !cadParams.cad_interrupt )
+		return qfalse;
+	if ( !a || !a->client || !b || !b->client )
+		return qfalse;
+	if ( CAD_IsSpecialMove( a->client->ps.saberMove ) || CAD_IsSpecialMove( b->client->ps.saberMove ) )
+		return qfalse;
+
+	if ( BG_SaberInAttack( a->client->ps.saberMove ) )
+		a->client->ps.saberBlocked = BLOCKED_ATK_BOUNCE;
+	if ( BG_SaberInAttack( b->client->ps.saberMove ) )
+		b->client->ps.saberBlocked = BLOCKED_ATK_BOUNCE;
+	a->client->ps.saberAttackWound = level.time + CAD_HIT_DEBOUNCE;
+	b->client->ps.saberAttackWound = level.time + CAD_HIT_DEBOUNCE;
+
+	// o outro sabre detecta o mesmo choque no mesmo quadro, mas já com o dano
+	// de toque (saberAttackWound acima), então esta mensagem sai uma vez só
+	CAD_DebugPrint( a, b, "^3CADENCE^7 CHOQUE | %s ^7e %s ^7golpearam juntos: os dois golpes se cancelaram",
+			CAD_Name( a ), CAD_Name( b ) );
+
+	return qtrue;
 }
 
 /*

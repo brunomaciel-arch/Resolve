@@ -138,6 +138,13 @@ void CAD_PmoveFrame( void ) {
 
 	canGuard = CAD_CanUseGuard( ps );
 
+	// --- guarda pesada: andando devagar (tecla de andar) ou parado, no chão
+	if ( ( ( pm->cmd.buttons & BUTTON_WALKING ) || ( !pm->cmd.forwardmove && !pm->cmd.rightmove ) )
+		&& ps->groundEntityNum != ENTITYNUM_NONE )
+		*flags |= CAD_FLAG_HEAVY;
+	else
+		*flags &= ~CAD_FLAG_HEAVY;
+
 	// --- guarda
 	if ( ps->stats[STAT_CAD_GUARD] > 0 ) {
 		// soltou, perdeu o sabre, quebrou a guarda ou começou a atacar: a guarda cai
@@ -164,7 +171,7 @@ void CAD_PmoveFrame( void ) {
 				*flags &= ~CAD_FLAG_MASHLOCK;
 
 			ps->stats[STAT_CAD_GUARD] = 1;
-			CAD_AddStamina( ps, -cadParams.cad_blockEnterCost );
+			CAD_AddStamina( ps, -CAD_ScaleCost( cadParams.cad_blockEnterCost, ( *flags & CAD_FLAG_HEAVY ) ? qtrue : qfalse ) );
 
 			if ( ps->stats[STAT_CAD_BREAK] > 0 )	// o custo de entrar zerou a stamina
 				CAD_ReleaseGuard( ps );

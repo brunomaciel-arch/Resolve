@@ -214,6 +214,34 @@ qboolean CAD_CanFeint( const playerState_t *ps ) {
 	return qtrue;
 }
 
+int CAD_ScaleCost( int cost, qboolean heavy ) {
+	int pct = cadParams.cad_heavyGuardCost;
+
+	if ( !heavy || cost <= 0 )
+		return cost;
+	if ( pct < 0 )
+		pct = 0;
+	if ( pct > 100 )
+		pct = 100;
+	return ( cost * pct ) / 100;
+}
+
+// Guarda pesada: custos menores, normal por mais tempo, ruim deixa passar menos dano.
+void CAD_HeavyParams( cadParams_t *p ) {
+	int pct = p->cad_heavyGuardCost;
+
+	if ( pct < 0 )
+		pct = 0;
+	if ( pct > 100 )
+		pct = 100;
+	p->cad_blockNormalCost = ( p->cad_blockNormalCost * pct ) / 100;
+	p->cad_blockPoorCost = ( p->cad_blockPoorCost * pct ) / 100;
+	if ( p->cad_heavyNormalMax > p->cad_blockNormalMax )
+		p->cad_blockNormalMax = p->cad_heavyNormalMax;
+	if ( p->cad_heavyPoorDamage < p->cad_blockPoorDamage )
+		p->cad_blockPoorDamage = p->cad_heavyPoorDamage;
+}
+
 /*
 Soma (ou tira) stamina, sem passar dos limites. Se a stamina chega a zero
 agora, começa a guarda quebrada.
