@@ -203,7 +203,7 @@
 			rsStyle			17		// SEGMENT
 			rsAnchor			1
 			text		"EN"
-			rsSel			"ui_rsLang" "en"
+			rsSel			"ui_rsLang=en"
 			visible			1
 			action { play "sound/interface/button1.wav" ; setcvar ui_rsLang en ; }
 		}
@@ -215,7 +215,7 @@
 			rsStyle			17		// SEGMENT
 			rsAnchor			1
 			text		"PT"
-			rsSel			"ui_rsLang" "pt"
+			rsSel			"ui_rsLang=pt"
 			visible			1
 			action { play "sound/interface/button1.wav" ; setcvar ui_rsLang pt ; }
 		}

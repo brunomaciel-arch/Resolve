@@ -285,6 +285,7 @@ RS_K_WN_D	Selects the next weapon.	Escolhe a próxima arma.
 RS_K_WP	Previous weapon	Arma anterior
 RS_K_WP_D	Selects the previous weapon.	Escolhe a arma anterior.
 RS_LANGUAGE	Language	Idioma
+RS_LANG_EN	English	English
 RS_LANG_PT	Português	Português
 RS_LD_ATTEMPT	attempt %i	tentativa %i
 RS_LD_AWAIT_CHAL	Waiting for the challenge	Esperando o desafio

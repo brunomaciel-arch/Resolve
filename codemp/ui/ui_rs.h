@@ -81,6 +81,7 @@ const char	*RS_UI_MenuSet( const char *def, qboolean ingame );
 
 int			RS_UI_FontHandle( int iMenuFont, float *scale );
 void		RS_UI_MenuPostParse( struct menuDef_s *menu );
+void		RS_UI_DrawScrim( void );
 void		RS_UI_MenuActivated( struct menuDef_s *menu );
 qboolean	RS_UI_ItemPaint( struct itemDef_s *item );
 qboolean	RS_UI_SliderGeom( struct itemDef_s *item, float *x, float *w );

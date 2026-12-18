@@ -1,5 +1,14 @@
 # RESOLVE — histórico de versões
 
+## 0.7.1-correcoes — 18/12/2026
+Correções do teste da 0.7.0: erros vermelhos no console, marca dos menus antigos, telas antigas por cima do menu novo e os quadradinhos no meio da tela.
+
+- Erros "unknown menu item keyword" (main, servers, character, resolve): o leitor de menus do jogo junta duas strings seguidas numa só (`"ui_rsLang" "en"` vira `"ui_rsLangen"`), e o `rsSel` usava duas. Agora é um texto só, `rsSel "cvar=valor"`. Com isso voltam a funcionar: idioma marcado no menu principal, coluna de ordenação marcada nos servidores, abas e cores de lâmina marcadas no Personagem, regra e nível de bot marcados no menu Resolve. A lista de idiomas das Configurações tinha o mesmo defeito ("English" "en") e foi corrigida.
+- Aviso `could not find 'gfx/rs/wordmark.png'`: o leitor de PNG do motor recusa lados que não são potência de dois, e a marca tinha 1024x268. O gerador de arte agora estica toda PNG para a potência de dois mais próxima (a marca ficou 1024x256; o desenho na tela não muda).
+- Telas antigas do jogo (Personagem, Personalizar, Sabre, Força, Adicionar bot...) abertas por cima de uma tela nova: os textos se misturavam com o menu lateral. Agora as telas novas são desenhadas primeiro, depois um véu escuro, depois a tela antiga.
+- Os 10 quadradinhos no meio da tela eram o histórico de bloqueios do modo treino, vazio. Ele só aparece a partir do primeiro bloqueio e some `rs_hudTimingHold` segundos depois do último (padrão 8; 0 = sempre).
+- Testes: o simulador do leitor de menus junta strings seguidas como o jogo (pegou estes erros), há um teste de PNG em potência de dois e uma prévia de tela antiga por cima do menu lateral.
+
 ## 0.7.0-etapa2 — 18/12/2026
 Interface, etapa 2: personagem, criar partida, votação, equipe e demos; a marca do Resolve na abertura.
 

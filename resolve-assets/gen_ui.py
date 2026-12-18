@@ -248,7 +248,7 @@ def emit_item(kw):
 			for line in v:
 				o.append("\t\t" + line)
 		elif k == "rsSel":
-			o.append('\t\trsSel\t\t\t"%s" "%s"' % v)
+			o.append('\t\trsSel\t\t\t"%s=%s"' % v)	# um texto só: o leitor do jogo junta strings seguidas
 		elif k == "cvarFloat":
 			o.append('\t\tcvarFloat\t\t"%s" %g %g %g' % v)
 		elif k == "cvarFloatList":
@@ -783,7 +783,7 @@ def settings_menu(name, ingame, start):
 	# --- interface
 	rows("set_ui", 92, [
 		dict(kind="sec", text=tr("S_UI", "Interface", "Interface")),
-		dict(kind="multi", text=tr("O_LANG", "Language", "Idioma"), cvar="ui_rsLang", cvarStrList=[("English", "en"), (tr("LANG_PT", "Portugu\u00eas", "Portugu\u00eas"), "pt")],
+		dict(kind="multi", text=tr("O_LANG", "Language", "Idioma"), cvar="ui_rsLang", cvarStrList=[(tr("LANG_EN", "English", "English"), "en"), (tr("LANG_PT", "Portugu\u00eas", "Portugu\u00eas"), "pt")],
 			 descText=tr("O_LANG_D", "Language of the Resolve menus. Changes right away.", "Idioma dos menus do Resolve. Muda na hora.")),
 		dict(kind="multi", text=tr("O_THEME", "Menu style", "Estilo dos menus"), cvar="ui_rsTheme",
 			 cvarFloatList=[("Resolve", 1), (tr("V_CLASSIC", "Classic", "Clássico"), 0)],

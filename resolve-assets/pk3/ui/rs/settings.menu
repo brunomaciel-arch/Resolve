@@ -1570,7 +1570,7 @@
 			rsStyle			3		// ROW
 			text		@RS_O_LANG
 			cvar		"ui_rsLang"
-			cvarStrList		{ "English" "en" @RS_LANG_PT "pt" }
+			cvarStrList		{ @RS_LANG_EN "en" @RS_LANG_PT "pt" }
 			descText		@RS_O_LANG_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3232,7 +3232,7 @@
 			rsStyle			3		// ROW
 			text		@RS_O_LANG
 			cvar		"ui_rsLang"
-			cvarStrList		{ "English" "en" @RS_LANG_PT "pt" }
+			cvarStrList		{ @RS_LANG_EN "en" @RS_LANG_PT "pt" }
 			descText		@RS_O_LANG_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }

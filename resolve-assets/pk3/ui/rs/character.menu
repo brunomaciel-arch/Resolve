@@ -42,7 +42,7 @@
 			rect			40 62 110 22
 			rsStyle			17		// SEGMENT
 			text		@RS_CH_TAB_MODEL
-			rsSel			"" ""
+			rsSel			"="
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -267,7 +267,7 @@
 			rect			154 62 110 22
 			rsStyle			17		// SEGMENT
 			text		@RS_CH_TAB_CUSTOM
-			rsSel			"" ""
+			rsSel			"="
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -528,7 +528,7 @@
 			rect			268 62 110 22
 			rsStyle			17		// SEGMENT
 			text		@RS_CH_TAB_SABER
-			rsSel			"" ""
+			rsSel			"="
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -549,7 +549,7 @@
 			rect			40 114 96 22
 			rsStyle			17		// SEGMENT
 			text		@RS_SB2_SINGLE
-			rsSel			"ui_saber_type" "single"
+			rsSel			"ui_saber_type=single"
 			visible			1
 			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "single" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
 		}
@@ -560,7 +560,7 @@
 			rect			140 114 96 22
 			rsStyle			17		// SEGMENT
 			text		@RS_SB2_DUAL
-			rsSel			"ui_saber_type" "dual"
+			rsSel			"ui_saber_type=dual"
 			visible			1
 			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "dual" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "single_1" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
 		}
@@ -571,7 +571,7 @@
 			rect			240 114 96 22
 			rsStyle			17		// SEGMENT
 			text		@RS_SB2_STAFF
-			rsSel			"ui_saber_type" "staff"
+			rsSel			"ui_saber_type=staff"
 			visible			1
 			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "staff" ; uiScript "saber_type" ; setcvar ui_saber "dual_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
 		}
@@ -661,7 +661,7 @@
 			type			1
 			rect			40 326 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber_color" "blue"
+			rsSel			"ui_saber_color=blue"
 			rsColor			0.25 0.55 1 1
 			visible			1
 			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "blue" ; }
@@ -672,7 +672,7 @@
 			type			1
 			rect			76 326 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber_color" "green"
+			rsSel			"ui_saber_color=green"
 			rsColor			0.25 1 0.35 1
 			visible			1
 			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "green" ; }
@@ -683,7 +683,7 @@
 			type			1
 			rect			112 326 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber_color" "orange"
+			rsSel			"ui_saber_color=orange"
 			rsColor			1 0.55 0.1 1
 			visible			1
 			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "orange" ; }
@@ -694,7 +694,7 @@
 			type			1
 			rect			148 326 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber_color" "purple"
+			rsSel			"ui_saber_color=purple"
 			rsColor			0.75 0.3 1 1
 			visible			1
 			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "purple" ; }
@@ -705,7 +705,7 @@
 			type			1
 			rect			184 326 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber_color" "yellow"
+			rsSel			"ui_saber_color=yellow"
 			rsColor			1 0.92 0.2 1
 			visible			1
 			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "yellow" ; }
@@ -716,7 +716,7 @@
 			type			1
 			rect			220 326 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber_color" "red"
+			rsSel			"ui_saber_color=red"
 			rsColor			1 0.15 0.18 1
 			visible			1
 			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "red" ; }
@@ -727,7 +727,7 @@
 			type			1
 			rect			40 362 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber2_color" "blue"
+			rsSel			"ui_saber2_color=blue"
 			rsColor			0.25 0.55 1 1
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
@@ -740,7 +740,7 @@
 			type			1
 			rect			76 362 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber2_color" "green"
+			rsSel			"ui_saber2_color=green"
 			rsColor			0.25 1 0.35 1
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
@@ -753,7 +753,7 @@
 			type			1
 			rect			112 362 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber2_color" "orange"
+			rsSel			"ui_saber2_color=orange"
 			rsColor			1 0.55 0.1 1
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
@@ -766,7 +766,7 @@
 			type			1
 			rect			148 362 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber2_color" "purple"
+			rsSel			"ui_saber2_color=purple"
 			rsColor			0.75 0.3 1 1
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
@@ -779,7 +779,7 @@
 			type			1
 			rect			184 362 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber2_color" "yellow"
+			rsSel			"ui_saber2_color=yellow"
 			rsColor			1 0.92 0.2 1
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
@@ -792,7 +792,7 @@
 			type			1
 			rect			220 362 30 26
 			rsStyle			31		// SWATCH
-			rsSel			"ui_saber2_color" "red"
+			rsSel			"ui_saber2_color=red"
 			rsColor			1 0.15 0.18 1
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }

@@ -103,6 +103,15 @@ static qboolean PCRead( int h, pc_token_t *t ) {
 		while ( srcPos < srcLen && src[srcPos] != '"' && n < MAX_TOKENLENGTH - 1 ) t->string[n++] = src[srcPos++];
 		srcPos++;
 		t->type = TT_STRING;
+		{	// como o leitor do jogo (l_precomp.cpp): duas strings seguidas viram uma só
+			int save = srcPos;
+			pc_token_t nt;
+			if ( PCRead( h, &nt ) && nt.type == TT_STRING ) {
+				Q_strcat( t->string, MAX_TOKENLENGTH, nt.string );
+			} else {
+				srcPos = save;
+			}
+		}
 		return qtrue;
 	}
 	// como o leitor do jogo: o sinal de menos é um token separado
@@ -256,6 +265,7 @@ uiImport_t *trap;
 static displayContextDef_t dc;
 
 int main( int argc, char **argv ) {
+	const char *overlayName = NULL;
 	const char *menuFile, *menuName, *focus = NULL;
 	menuDef_t *menu;
 	pc_token_t tok;
@@ -415,6 +425,20 @@ int main( int argc, char **argv ) {
 	}
 	menu = Menus_FindByName( menuName );
 	if ( !menu ) { fprintf( stderr, "menu %s não achado\n", menuName ); return 1; }
+	{	// RS_OVERLAY="arquivo.menu:nome": uma tela antiga aberta por cima (véu de Menu_PaintAll)
+		const char *ov = getenv( "RS_OVERLAY" );
+		if ( ov && strchr( ov, ':' ) ) {
+			char of[1024];
+			Q_strncpyz( of, ov, sizeof( of ) );
+			*strchr( of, ':' ) = '\0';
+			overlayName = strchr( ov, ':' ) + 1;
+			if ( !PCLoad( of, NULL ) ) { fprintf( stderr, "sem %s\n", of ); return 1; }
+			while ( PCRead( 1, &tok ) ) {
+				if ( !Q_stricmp( tok.string, "menudef" ) )
+					Menu_New( 1 );
+			}
+		}
+	}
 	Controls_GetConfig();
 	Menus_Activate( menu );
 	for ( i = 0; i < menu->itemCount; i++ ) {	// prévia: um servidor escolhido
@@ -452,6 +476,10 @@ int main( int argc, char **argv ) {
 		dc.realTime += 33;
 		dc.frameTime = 33;
 		if ( frame < 59 ) dump = fopen( "/dev/null", "w" );
+		if ( overlayName ) {
+			if ( frame == 0 ) Menus_OpenByName( overlayName );
+			Menu_PaintAll();
+		} else
 		Menu_Paint( menu, qtrue );
 		if ( frame < 59 ) { fclose( dump ); dump = real; }
 	}

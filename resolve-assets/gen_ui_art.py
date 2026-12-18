@@ -62,9 +62,21 @@ def bleed(path):
 	Image.fromarray(im.round().astype(np.uint8), "RGBA").save(path)
 
 
+def pot(path):
+	from PIL import Image
+	"""o leitor de PNG do motor recusa lados que não são potência de dois ("could not find"):
+	estica para a potência de dois mais próxima; o retângulo onde a imagem é desenhada não muda"""
+	im = Image.open(path)
+	w, h = im.size
+	nw, nh = (1 << max(0, round(math.log2(v))) for v in (w, h))
+	if (nw, nh) != (w, h):
+		im.resize((nw, nh), Image.LANCZOS).save(path)
+
+
 def save(s, name, mip=True, clamp=True):
 	os.makedirs(OUT, exist_ok=True)
 	s.write_to_png(os.path.join(OUT, name + ".png"))  # cairo grava RGBA de 8 bits
+	pot(os.path.join(OUT, name + ".png"))
 	bleed(os.path.join(OUT, name + ".png"))
 	lines = ["gfx/rs/" + name, "{", "\tnopicmip", "\tnoTC"]
 	if not mip:

@@ -99,7 +99,7 @@
 			rsStyle			16		// CARD
 			text		@RS_PRESET_TRAIN
 			rsSub		@RS_PRESET_TRAIN_S
-			rsSel			"ui_rsPreset" "1"
+			rsSel			"ui_rsPreset=1"
 			descText		@RS_PRESET_TRAIN_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; exec "exec resolve_treino.cfg" ; }
@@ -113,7 +113,7 @@
 			rsStyle			16		// CARD
 			text		@RS_PRESET_STD
 			rsSub		@RS_PRESET_STD_S
-			rsSel			"ui_rsPreset" "2"
+			rsSel			"ui_rsPreset=2"
 			descText		@RS_PRESET_STD_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; exec "exec resolve_padrao.cfg" ; }
@@ -127,7 +127,7 @@
 			rsStyle			16		// CARD
 			text		@RS_PRESET_HARD
 			rsSub		@RS_PRESET_HARD_S
-			rsSel			"ui_rsPreset" "3"
+			rsSel			"ui_rsPreset=3"
 			descText		@RS_PRESET_HARD_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; exec "exec resolve_hardcore.cfg" ; }
@@ -150,7 +150,7 @@
 			rect			236 192 88.5 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_ADDBOT
-			rsSel			"rs_botSkill" "0"
+			rsSel			"rs_botSkill=0"
 			descText		@RS_BOTS_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 0 ; }
@@ -163,7 +163,7 @@
 			rect			330.5 192 88.5 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_1
-			rsSel			"rs_botSkill" "1"
+			rsSel			"rs_botSkill=1"
 			descText		@RS_BOTS_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 1 ; }
@@ -176,7 +176,7 @@
 			rect			425 192 88.5 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_2
-			rsSel			"rs_botSkill" "2"
+			rsSel			"rs_botSkill=2"
 			descText		@RS_BOTS_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 2 ; }
@@ -189,7 +189,7 @@
 			rect			519.5 192 88.5 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_3
-			rsSel			"rs_botSkill" "3"
+			rsSel			"rs_botSkill=3"
 			descText		@RS_BOTS_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 3 ; }

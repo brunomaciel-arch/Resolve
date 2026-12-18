@@ -73,6 +73,7 @@ static struct {
 	int			nextFloater;
 	rsHistory_t	history[RS_HISTORY_SIZE];
 	int			historyCount;
+	int			historyTime;	// RESOLVE: hora do último bloqueio do histórico
 	int			flashTime;
 	int			flashKind;		// 1 = perfeito, 2 = postura quebrada
 	float		shownPosture;	// valor desenhado (anda suave até o real)
@@ -395,6 +396,7 @@ static void RS_AddHistory( int kind, int guardMs ) {
 	rsHud.history[rsHud.historyCount].kind = kind;
 	rsHud.history[rsHud.historyCount].guardMs = guardMs;
 	rsHud.historyCount++;
+	rsHud.historyTime = cg.time;
 }
 
 void CG_RsCombatEvent( centity_t *cent ) {
@@ -1014,22 +1016,36 @@ static void RS_DrawHistory( void ) {
 	int		i;
 	vec4_t	c;
 
+	float	alpha = 1.0f;
+
 	if ( !rs_hudTiming.integer )
 		return;
+	// RESOLVE: sem nenhum bloqueio ainda, as 10 molduras vazias pareciam letras faltando;
+	// o histórico aparece no primeiro bloqueio e some rs_hudTimingHold segundos depois do último
+	if ( !rsHud.historyCount )
+		return;
+	if ( rs_hudTimingHold.value > 0 ) {
+		int hold = (int)( rs_hudTimingHold.value * 1000.0f );
+		int age = cg.time - rsHud.historyTime;
+		if ( age < 0 || age > hold )
+			return;
+		if ( age > hold - 600 )
+			alpha = (float)( hold - age ) / 600.0f;
+	}
 
 	rsAnchor = RS_CENTER;
 	for ( i = 0; i < RS_HISTORY_SIZE; i++ ) {
 		float bx = x + i * ( size + gap );
 
 		if ( i >= rsHud.historyCount ) {
-			RS_SetColor( c, rsDim, 0.6f );
+			RS_SetColor( c, rsDim, 0.6f * alpha );
 			RS_DFrame( bx, y, size, size, scale, c );
 			continue;
 		}
 
 		if ( rs_hudColorblind.integer ) {
 			// perfeito = cheio, normal = só a moldura, ruim = ponto pequeno
-			RS_SetColor( c, rsWhite, 1.0f );
+			RS_SetColor( c, rsWhite, alpha );
 			if ( rsHud.history[i].kind == RS_EV_PERFECT )
 				RS_DRect( bx, y, size, size, c );
 			else if ( rsHud.history[i].kind == RS_EV_NORMAL )
@@ -1038,7 +1054,7 @@ static void RS_DrawHistory( void ) {
 				RS_DRect( bx + size * 0.35f, y + size * 0.35f, size * 0.3f, size * 0.3f, c );
 		}
 		else {
-			RS_SetColor( c, RS_KindColor( rsHud.history[i].kind ), 1.0f );
+			RS_SetColor( c, RS_KindColor( rsHud.history[i].kind ), alpha );
 			RS_DRect( bx, y, size, size, c );
 		}
 	}

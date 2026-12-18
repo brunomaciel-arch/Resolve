@@ -90,6 +90,18 @@ done
 [ "$UIOK" = 0 ] && echo "18 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
 # 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa
+echo "== png_pot (o leitor de PNG do motor recusa lados que não são potência de dois)"
+python3 - "$ROOT/resolve-assets/pk3" <<'PYEOF' || FAIL=1
+import glob, struct, sys
+bad = 0
+for f in sorted(glob.glob(sys.argv[1] + "/**/*.png", recursive=True)):
+	w, h = struct.unpack(">II", open(f, "rb").read()[16:24])
+	if w & (w - 1) or h & (h - 1):
+		print("FALHOU: %s tem %dx%d" % (f, w, h)); bad = 1
+print("png: %s" % ("ok" if not bad else "falhas"))
+sys.exit(bad)
+PYEOF
+
 echo "== splash_check"
 sh "$ROOT/tests/resolve/splash_check.sh" "$OUT/rs_ui_preview" || FAIL=1
 

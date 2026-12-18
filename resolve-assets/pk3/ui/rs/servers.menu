@@ -120,7 +120,7 @@
 			rect			40 116 246 18
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_SERVER
-			rsSel			"" "0"
+			rsSel			"=0"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 0 ; }
 		}
@@ -131,7 +131,7 @@
 			rect			286 116 104 18
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_MAP
-			rsSel			"" "1"
+			rsSel			"=1"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 1 ; }
 		}
@@ -142,7 +142,7 @@
 			rect			390 116 72 18
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_PLAYERS
-			rsSel			"" "2"
+			rsSel			"=2"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 2 ; }
 		}
@@ -153,7 +153,7 @@
 			rect			462 116 64 18
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_MODE
-			rsSel			"" "3"
+			rsSel			"=3"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 3 ; }
 		}
@@ -164,7 +164,7 @@
 			rect			526 116 48 18
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_PING
-			rsSel			"" "4"
+			rsSel			"=4"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 4 ; }
 		}

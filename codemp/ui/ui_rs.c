@@ -673,6 +673,11 @@ static float RS_KeyCap( float x, float y, float h, const char *label, const vec4
 // ---------------------------------------------------------------------------
 // tema dos menus originais
 // ---------------------------------------------------------------------------
+// véu entre as telas novas e uma tela antiga aberta por cima delas (Menu_PaintAll)
+void RS_UI_DrawScrim( void ) {
+	RS_Fill( 0, 0, 640, 480, RS_INK, 0.9f );
+}
+
 void RS_UI_ThemeColor( float *c, qboolean text ) {
 	float r = c[0], g = c[1], b = c[2], a = c[3];
 	const float *to = NULL;

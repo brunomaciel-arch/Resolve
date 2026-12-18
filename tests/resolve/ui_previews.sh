@@ -20,6 +20,7 @@ shot 02_principal_en en main.menu main nav_resolve
 shot 03_teclas_resolve_pt pt settings.menu controlsMenu rs_defaultkeys -keys_move keys_resolve
 shot 04_tela_pt pt settings.menu setup_menu -
 shot 05_jogo_dentro_pt pt ingame.menu ingame resolve
+RS_OVERLAY="$ROOT/resolve-assets/orig/ui/jamp/ingame_player2.menu:ingame_player2" shot 25_tela_antiga_por_cima_pt pt ingame.menu ingame -
 shot 06_resolve_pt pt resolve.menu resolve card_hardcore
 shot 07_resolve_hud_en en resolve.menu resolve - -rs_rules rs_hud
 shot 08_sair_pt pt quit.menu quitMenu btn_0

@@ -8404,10 +8404,22 @@ qboolean ItemParse_rsAnchor( itemDef_t *item, int handle ) {
 qboolean ItemParse_rsSub( itemDef_t *item, int handle ) {
 	return PC_String_Parse( handle, &item->rsSub );
 }
+// RESOLVE: rsSel "cvar=valor" num texto só. O leitor de menus do jogo junta duas strings
+// seguidas numa só ("a" "b" vira "ab"), então cvar e valor não podem ir em strings separadas.
 qboolean ItemParse_rsSel( itemDef_t *item, int handle ) {
-	if ( !PC_String_Parse( handle, &item->rsSelCvar ) )
+	pc_token_t token;
+	char *eq;
+	if ( !trap->PC_ReadToken( handle, &token ) )
 		return qfalse;
-	return PC_String_Parse( handle, &item->rsSelValue );
+	eq = strchr( token.string, '=' );
+	if ( eq ) {
+		*eq = '\0';
+		item->rsSelValue = String_Alloc( eq + 1 );
+	} else {
+		item->rsSelValue = String_Alloc( "" );
+	}
+	item->rsSelCvar = String_Alloc( token.string );
+	return qtrue;
 }
 qboolean ItemParse_rsGroupSel( itemDef_t *item, int handle ) {
 	return PC_String_Parse( handle, &item->rsGroupSel );
@@ -9477,6 +9489,37 @@ void Menu_PaintAll() {
 		captureFunc(captureData);
 	}
 
+#ifdef UI_BUILD
+	// RESOLVE: uma tela antiga do jogo aberta por cima de uma tela nova (o menu lateral de
+	// dentro do jogo, Criar partida...) era desenhada sem nada entre as duas, e os textos se
+	// misturavam. Agora as telas novas vêm primeiro, depois um véu escuro, depois as antigas.
+	if ( RS_UI_ThemeOn() ) {
+		qboolean wide = qfalse, classic = qfalse;
+		for (i = 0; i < Menu_Count(); i++) {
+			if ( !( Menus[i].window.flags & WINDOW_VISIBLE ) )
+				continue;
+			if ( Menus[i].rsWide )
+				wide = qtrue;
+			else if ( Q_stricmp( Menus[i].window.name, "connect" ) )
+				classic = qtrue;
+		}
+		if ( wide && classic ) {
+			for (i = 0; i < Menu_Count(); i++) {
+				if ( Menus[i].rsWide )
+					Menu_Paint(&Menus[i], qfalse);
+			}
+			RS_UI_DrawScrim();
+			for (i = 0; i < Menu_Count(); i++) {
+				if ( !Menus[i].rsWide )
+					Menu_Paint(&Menus[i], qfalse);
+			}
+		} else {
+			for (i = 0; i < Menu_Count(); i++) {
+				Menu_Paint(&Menus[i], qfalse);
+			}
+		}
+	} else
+#endif
 	for (i = 0; i < Menu_Count(); i++) {
 		Menu_Paint(&Menus[i], qfalse);
 	}
