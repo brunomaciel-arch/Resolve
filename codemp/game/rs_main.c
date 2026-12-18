@@ -14,6 +14,10 @@ Licença: GPLv2, a mesma do OpenJK.
 #include "rs_block.h"
 #include "w_saber.h"
 
+qboolean PM_SaberInBrokenParry( int move );
+qboolean PM_SaberInKnockaway( int move );
+qboolean InFront( vec3_t spot, vec3_t from, vec3_t fromAngles, float threshHold );
+
 void WP_SaberBlockNonRandom( gentity_t *self, vec3_t hitloc, qboolean missileBlock );
 float RS_BlockArcDot( void );
 qboolean BG_SabersOff( playerState_t *ps );
@@ -370,16 +374,24 @@ static qboolean RS_Disarm( gentity_t *attacker, gentity_t *defender ) {
 	gentity_t	*saberent;
 	vec3_t		dir;
 
-	if ( !attacker->client->ps.saberEntityNum || attacker->client->ps.saberInFlight )
+	if ( attacker->client->ps.weapon != WP_SABER || !attacker->client->ps.saberEntityNum || attacker->client->ps.saberInFlight )
 		return qfalse;
 
 	saberent = &g_entities[attacker->client->ps.saberEntityNum];
 
 	// o sabre voa para longe de quem defendeu, um pouco para cima
-	VectorSubtract( attacker->client->ps.origin, defender->client->ps.origin, dir );
-	dir[2] = 0;
-	if ( VectorNormalize( dir ) < 0.1f )
-		AngleVectors( defender->client->ps.viewangles, dir, NULL, NULL );
+	if ( defender && defender->client ) {
+		VectorSubtract( attacker->client->ps.origin, defender->client->ps.origin, dir );
+		dir[2] = 0;
+		if ( VectorNormalize( dir ) < 0.1f )
+			AngleVectors( defender->client->ps.viewangles, dir, NULL, NULL );
+	}
+	else {	// sem culpado: para trás de quem perdeu
+		AngleVectors( attacker->client->ps.viewangles, dir, NULL, NULL );
+		VectorScale( dir, -1.0f, dir );
+		dir[2] = 0;
+		VectorNormalize( dir );
+	}
 	VectorScale( dir, 300.0f, dir );
 	dir[2] = 200.0f;
 
@@ -387,8 +399,8 @@ static qboolean RS_Disarm( gentity_t *attacker, gentity_t *defender ) {
 }
 
 /*
-RS_Stagger: desequilíbrio em pé de quem teve a postura quebrada
-(rs_breakAnim 0) ou não pode cair. Usa as animações de "golpe recebido no
+RS_Stagger: desequilíbrio em pé de quem teve a postura quebrada no modo
+de queda (rs_breakMode 2) mas não pode cair (em veículo, por exemplo). Usa as animações de "golpe recebido no
 sabre" do JKA (LS_H1_*), na direção de onde veio o golpe.
 */
 static void RS_Stagger( gentity_t *ent, gentity_t *from ) {
@@ -422,31 +434,51 @@ static void RS_Stagger( gentity_t *ent, gentity_t *from ) {
 }
 
 /*
-RS_ApplyBreak: a postura de "ent" acabou de quebrar. Cai no chão (queda
-do JKA) ou cambaleia em pé, avisa a HUD e o rs_debug. "from" é quem
-causou, se houver.
+RS_ApplyBreak: a postura de "ent" acabou de quebrar.
+  rs_breakMode 0: o pmove joga o sabre para cima e segura a pose aberta;
+  rs_breakMode 1: o mesmo, e o sabre voa da mão (desarme do JKA);
+  rs_breakMode 2: queda do JKA (ou desequilíbrio em pé, se não pode cair).
+Avisa a HUD e o rs_debug. "from" é quem causou, se houver.
 */
 static void RS_ApplyBreak( gentity_t *ent, gentity_t *from ) {
 	playerState_t	*ps = &ent->client->ps;
 	int				breakTime = ps->stats[STAT_RS_BREAK];
+	qboolean		disarmed = qfalse;
+	const char		*how;
 
 	ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_BREAKNEW;
 	ent->client->rs.prevBreak = breakTime;	// o aviso sai aqui; o RS_DebugEvents não repete
 
-	if ( rsParams.rs_breakAnim == 1 && BG_KnockDownable( ps ) && ps->forceHandExtend != HANDEXTEND_KNOCKDOWN ) {
-		// queda: mesmo caminho do Empurrão da Força nível 3
-		ps->forceHandExtend = HANDEXTEND_KNOCKDOWN;
-		ps->forceHandExtendTime = level.time + breakTime / 2;	// metade caído, o resto levantando
-		ps->forceDodgeAnim = 0;
-		ps->quickerGetup = qfalse;
-	}
-	else {
-		RS_Stagger( ent, from );
+	switch ( rsParams.rs_breakMode ) {
+	case RS_BREAK_KNOCKDOWN:
+		if ( BG_KnockDownable( ps ) && ps->forceHandExtend != HANDEXTEND_KNOCKDOWN ) {
+			// queda: mesmo caminho do Empurrão da Força nível 3
+			ps->forceHandExtend = HANDEXTEND_KNOCKDOWN;
+			ps->forceHandExtendTime = level.time + breakTime / 2;	// metade caído, o resto levantando
+			ps->forceDodgeAnim = 0;
+			ps->quickerGetup = qfalse;
+		}
+		else {
+			RS_Stagger( ent, from );
+		}
+		how = "cai";
+		break;
+
+	case RS_BREAK_DISARM:
+		disarmed = RS_Disarm( ent, from );
+		how = disarmed ? "perde o sabre e fica aberto" : "fica aberto";
+		break;
+
+	default:	// RS_BREAK_OPEN
+		how = "fica aberto, com o sabre jogado para cima";
+		break;
 	}
 
 	RS_SendEvent( RS_EV_BREAK, ent, from, 0, 0, 0, 0 );
-	RS_DebugPrint( ent, from ? from : ent, "^3RESOLVE^7 ^1POSTURA QUEBRADA^7 | %s ^7fica %d ms sem bloquear nem atacar; o próximo golpe que acertar tira +%d%%",
-		RS_Name( ent ), breakTime, rsParams.rs_breakDamageBonus );
+	if ( disarmed )
+		RS_SendEvent( RS_EV_DISARM, ent, from, 0, 0, 0, 0 );
+	RS_DebugPrint( ent, from ? from : ent, "^3RESOLVE^7 ^1POSTURA QUEBRADA^7 | %s ^7%s por %d ms, sem bloquear, atacar nem andar; o próximo golpe que acertar tira +%d%%",
+		RS_Name( ent ), how, breakTime, rsParams.rs_breakDamageBonus );
 }
 
 /*
@@ -645,10 +677,14 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 RS_SaberClash
 
 Duas lâminas golpeando se chocaram. Com rs_interrupt, os dois golpes se
-cancelam (os dois quicam), sem dano e sem a trava de sabres do JKA.
+cancelam (os dois quicam), sem dano e sem a trava de sabres do JKA, e cada
+um ganha rs_clashPosture de postura (pode quebrar).
 Golpes especiais ficam com o JKA. Devolve qtrue se o choque foi tratado.
 */
 qboolean RS_SaberClash( gentity_t *a, gentity_t *b ) {
+	int			aBefore, bBefore;
+	qboolean	aBroke = qfalse, bBroke = qfalse;
+
 	if ( !rsParams.rs_enable || !rsParams.rs_interrupt )
 		return qfalse;
 	if ( !a || !a->client || !b || !b->client )
@@ -663,12 +699,25 @@ qboolean RS_SaberClash( gentity_t *a, gentity_t *b ) {
 	a->client->ps.saberAttackWound = level.time + RS_HIT_DEBOUNCE;
 	b->client->ps.saberAttackWound = level.time + RS_HIT_DEBOUNCE;
 
-	RS_SendEvent( RS_EV_CLASH, b, a, 0, 0, 0, 0 );
+	// o choque custa postura aos dois
+	aBefore = a->client->ps.stats[STAT_RS_POSTURE];
+	bBefore = b->client->ps.stats[STAT_RS_POSTURE];
+	if ( rsParams.rs_clashPosture > 0 ) {
+		aBroke = RS_AddPosture( &a->client->ps, rsParams.rs_clashPosture );
+		bBroke = RS_AddPosture( &b->client->ps, rsParams.rs_clashPosture );
+	}
+
+	RS_SendEvent( RS_EV_CLASH, b, a, 0, b->client->ps.stats[STAT_RS_POSTURE] - bBefore, a->client->ps.stats[STAT_RS_POSTURE] - aBefore, 0 );
 
 	// o outro sabre detecta o mesmo choque no mesmo quadro, mas já com o dano
 	// de toque (saberAttackWound acima), então esta mensagem sai uma vez só
-	RS_DebugPrint( a, b, "^3RESOLVE^7 CHOQUE | %s ^7e %s ^7golpearam juntos: os dois golpes se cancelaram",
-		RS_Name( a ), RS_Name( b ) );
+	RS_DebugPrint( a, b, "^3RESOLVE^7 CHOQUE | %s ^7e %s ^7golpearam juntos: os dois golpes se cancelaram | postura %d -> %d e %d -> %d",
+		RS_Name( a ), RS_Name( b ), aBefore, a->client->ps.stats[STAT_RS_POSTURE], bBefore, b->client->ps.stats[STAT_RS_POSTURE] );
+
+	if ( aBroke )
+		RS_ApplyBreak( a, b );
+	if ( bBroke )
+		RS_ApplyBreak( b, a );
 
 	return qtrue;
 }
@@ -709,6 +758,115 @@ int RS_ForceCanKnockdown( gentity_t *target ) {
 	if ( target->client->ps.stats[STAT_RS_POSTURE] >= rsParams.rs_forceKnockPosture )
 		return 1;
 	return 0;
+}
+
+/*
+RS_AutoParry
+
+Na guarda, o sabre segue sozinho o golpe que está chegando: procura o
+adversário mais perto que está golpeando na sua direção e põe a aparada
+(LS_PARRY_*) do lado em que a lâmina dele está, antes do contato. Usa a
+mesma escolha de lado do JKA (WP_SaberBlockNonRandom).
+*/
+static int RS_ParryForBlocked( int blocked ) {
+	switch ( blocked ) {
+	case BLOCKED_UPPER_RIGHT:	return LS_PARRY_UR;
+	case BLOCKED_UPPER_LEFT:	return LS_PARRY_UL;
+	case BLOCKED_LOWER_RIGHT:	return LS_PARRY_LR;
+	case BLOCKED_LOWER_LEFT:	return LS_PARRY_LL;
+	case BLOCKED_TOP:			return LS_PARRY_UP;
+	default:					return LS_NONE;
+	}
+}
+
+// Ponto da lâmina do adversário mais perto do defensor (dois sabres e bastão inclusos).
+static float RS_NearestBladePoint( gentity_t *enemy, const vec3_t from, vec3_t out ) {
+	float best = -1.0f;
+	int i, j;
+
+	for ( i = 0; i < MAX_SABERS; i++ ) {
+		saberInfo_t *saber = &enemy->client->saber[i];
+
+		if ( !saber->model[0] )
+			continue;
+		for ( j = 0; j < saber->numBlades && j < MAX_BLADES; j++ ) {
+			bladeInfo_t	*blade = &saber->blade[j];
+			vec3_t		pt;
+			float		d;
+
+			if ( blade->length <= 0.0f )
+				continue;
+			VectorMA( blade->muzzlePoint, blade->length * 0.6f, blade->muzzleDir, pt );
+			d = DistanceSquared( pt, from );
+			if ( best < 0.0f || d < best ) {
+				best = d;
+				VectorCopy( pt, out );
+			}
+		}
+	}
+	return best;
+}
+
+static void RS_AutoParry( gentity_t *ent ) {
+	playerState_t	*ps = &ent->client->ps;
+	gentity_t		*threat = NULL;
+	float			bestDist = 0.0f, range = (float)rsParams.rs_autoParryRange;
+	vec3_t			bladePt;
+	int				i, saved, parry;
+
+	if ( !rsParams.rs_autoParry || range <= 0.0f || !RS_IsGuarding( ps ) )
+		return;
+	if ( ps->saberBlocked != BLOCKED_NONE || ps->weapon != WP_SABER || ps->saberInFlight || BG_SabersOff( ps ) )
+		return;
+	if ( ps->forceHandExtend != HANDEXTEND_NONE || PM_InKnockDown( ps ) )
+		return;
+	if ( PM_SaberInBrokenParry( ps->saberMove ) || PM_SaberInKnockaway( ps->saberMove ) )
+		return;
+	if ( ent->client->rs.nextAutoParry > level.time )
+		return;
+
+	for ( i = 0; i < level.num_entities; i++ ) {
+		gentity_t		*e = &g_entities[i];
+		playerState_t	*eps;
+		float			d;
+
+		if ( e == ent || !e->inuse || !e->client || e->health <= 0 )
+			continue;
+		eps = &e->client->ps;
+		if ( eps->weapon != WP_SABER || eps->saberInFlight || BG_SabersOff( eps ) )
+			continue;
+		if ( !RS_InSwingMove( eps->saberMove ) )
+			continue;
+		if ( RS_IsSpecialMove( eps->saberMove ) && !rsParams.rs_specialsBlockable )
+			continue;	// especial passa pela guarda: o sabre não finge que vai segurar
+		if ( OnSameTeam( ent, e ) )
+			continue;
+
+		d = Distance( eps->origin, ps->origin );
+		if ( d > range )
+			continue;
+		if ( !RS_InBlockArc( ent, e ) )
+			continue;
+		if ( !InFront( ps->origin, eps->origin, eps->viewangles, 0.0f ) )
+			continue;	// ele não está golpeando para o meu lado
+		if ( !threat || d < bestDist ) {
+			threat = e;
+			bestDist = d;
+		}
+	}
+
+	if ( !threat || RS_NearestBladePoint( threat, ps->origin, bladePt ) < 0.0f )
+		return;
+
+	// lado da aparada, como o JKA escolhe para um golpe que acerta ali
+	saved = ps->saberBlocked;
+	WP_SaberBlockNonRandom( ent, bladePt, qfalse );
+	parry = RS_ParryForBlocked( ps->saberBlocked );
+	if ( parry == LS_NONE || ( ps->saberMove == parry && ps->weaponTime > 0 ) ) {
+		ps->saberBlocked = saved;	// já está aparando desse lado
+		return;
+	}
+	ent->client->rs.nextAutoParry = level.time + 150;
 }
 
 /*
@@ -805,6 +963,8 @@ void RS_ClientThink( gentity_t *ent ) {
 		}
 	}
 	client->rs.prevPosture = ps->stats[STAT_RS_POSTURE];
+
+	RS_AutoParry( ent );
 
 	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_FEINTED ) {
 		ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_FEINTED;

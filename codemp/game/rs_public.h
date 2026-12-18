@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION				"0.3.0-fase3"
+#define RS_VERSION				"0.3.1-fase3"
 
 // RESOLVE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).
@@ -59,6 +59,16 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG_BROKEN		0x0100	// o STAT_RS_BREAK atual é uma postura quebrada
 #define RS_FLAG_BREAKNEW		0x0200	// a postura acabou de quebrar (o servidor aplica a queda e avisa)
 #define RS_FLAG_DECISIVE		0x0400	// o golpe decisivo desta quebra já foi usado
+#define RS_FLAG_BREAKPOSE		0x0800	// a pose de postura quebrada (sabre jogado para cima) já foi posta
+
+// modos da postura quebrada (rs_breakMode)
+#define RS_BREAK_OPEN			0	// sabre jogado para cima, braços abertos, parado
+#define RS_BREAK_DISARM		1	// o sabre voa da mão, e fica aberto do mesmo jeito
+#define RS_BREAK_KNOCKDOWN	2	// queda do JKA
+
+// animação da postura quebrada: o cgame a desacelera para durar rs_breakTime
+#define RS_BREAK_SABERMOVE	LS_H1_B_			// "sabre jogado para cima por cima da cabeça"
+#define RS_BREAK_ANIM			BOTH_H1_S1_B_
 
 /*
 ===========================================================================

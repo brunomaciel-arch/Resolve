@@ -2916,6 +2916,9 @@ static void CG_SetLerpFrameAnimation( centity_t *cent, clientInfo_t *ci, lerpFra
 
 		BG_SaberStartTransAnim(cent->currentState.number, cent->currentState.fireflag, cent->currentState.weapon, newAnimation, &animSpeed, cent->currentState.brokenLimbs);
 
+		// RESOLVE: postura quebrada: o sabre jogado para cima dura o tempo todo da quebra
+		animSpeed *= CG_RsBreakAnimSpeed( cent, newAnimation, anim );
+
 		if (torsoOnly)
 		{
 			if (lf->animationTorsoSpeed != animSpeedMult && newAnimation == oldAnim &&

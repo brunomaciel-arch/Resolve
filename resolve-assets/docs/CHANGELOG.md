@@ -1,5 +1,16 @@
 # RESOLVE — histórico de versões
 
+## 0.3.1-fase3 — 17/12/2026
+Ajustes depois do primeiro teste da Fase 3.
+
+- Defesa que segue o golpe: na guarda, o sabre vai sozinho para o lado da lâmina do adversário que está golpeando na sua direção, antes do contato (`rs_autoParry`, `rs_autoParryRange`). Arco da guarda de 180° para 240° (`rs_blockArc`). Soltar o bloqueio no meio de uma aparada libera o ataque na hora.
+- Recuperação da Postura mais lenta: começa 2 s depois de subir (`rs_postureDelay`) e cai 5 pontos por segundo (`rs_postureDecay`); guarda pesada 150% (`rs_postureDecayHeavy`).
+- Postura quebrada sem queda: o sabre é jogado para cima e o jogador fica 3 s parado e aberto, sem bloquear, atacar, andar nem usar a Força (`rs_breakTime`). `rs_breakMode`: 0 aberto (padrão), 1 desarme + aberto, 2 queda do JKA. A animação do próprio JKA é desacelerada para durar a quebra toda.
+- Choque de golpes custa 10 de Postura a cada um (`rs_clashPosture`) e pode quebrar.
+- HUD nova (`rs_hudStyle 1`, padrão): substitui a HUD do JKA. Canto esquerdo à moda do Jedi Fallen Order: cristal kyber na cor do estilo, Postura em linha fina sobre a vida (com a marca do ponto da Força), vida com rastro de dano, escudo e Força em gomos. Canto direito: placar e estilo do sabre ou munição. `rs_hudStyle 0` volta à HUD do JKA com a barra de Postura central redesenhada (duas lâminas saindo de um cristal).
+- HUD corrigida para telas largas: nada estica em 16:9 ou 21:9.
+- `/rs_tela`: usa a resolução da área de trabalho ou qualquer largura e altura (`/rs_tela 1920 1080`), liga a correção de proporção do campo de visão e das letras e reinicia o vídeo. Funciona no menu principal e no jogo.
+
 ## 0.3.0-fase3 — 17/12/2026
 HUD e feedback, Postura no lugar da stamina e o novo nome.
 

@@ -2871,6 +2871,9 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 	s->loopSound = ps->loopSound;
 	s->generic1 = ps->generic1;
 
+	// RESOLVE: 1 bit livre da rede para o cgame saber quem está com a postura quebrada
+	s->userInt1 = ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_BROKEN ) ? 1 : 0;
+
 	//NOT INCLUDED IN ENTITYSTATETOPLAYERSTATE:
 	s->modelindex2 = ps->weaponstate;
 	s->constantLight = ps->weaponChargeTime;
@@ -3022,6 +3025,9 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 
 	s->loopSound = ps->loopSound;
 	s->generic1 = ps->generic1;
+
+	// RESOLVE: 1 bit livre da rede para o cgame saber quem está com a postura quebrada
+	s->userInt1 = ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_BROKEN ) ? 1 : 0;
 
 	//NOT INCLUDED IN ENTITYSTATETOPLAYERSTATE:
 	s->modelindex2 = ps->weaponstate;

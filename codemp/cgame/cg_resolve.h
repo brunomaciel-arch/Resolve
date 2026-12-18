@@ -19,3 +19,5 @@ void CG_RsCombatEvent( centity_t *cent );
 void CG_RsDrawHUD( void );
 void CG_RsDrawFlash( void );
 void CG_RsResetHUD( void );
+qboolean CG_RsDrawFullHUD( centity_t *cent );
+float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData );

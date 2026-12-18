@@ -1,13 +1,19 @@
 /*
 ===========================================================================
-RESOLVE — HUD e feedback (Fase 3)
+RESOLVE — HUD e feedback
 
   1. Anel de guarda em volta da mira: aparece enquanto o bloqueio está
      pressionado e enche com o tempo. Branco na janela do perfeito, ciano
      no normal, vermelho no ruim.
-  2. Barra de Postura (embaixo, no centro): cresce do meio para as pontas,
-     como no Sekiro. Branca, âmbar acima de 50, vermelha acima de 80; na
-     postura quebrada pisca o texto POSTURA QUEBRADA.
+  2. Barra de Postura:
+       rs_hudStyle 1 (padrão): HUD completa do Resolve no lugar da do JKA.
+         Canto inferior esquerdo, como no Jedi Fallen Order: a Postura é a
+         linha fina em cima da vida, a vida, o escudo e a Força em gomos,
+         com um cristal kyber na cor do estilo de luta ao lado. Canto
+         inferior direito: estilo do sabre ou munição, e o placar.
+       rs_hudStyle 0: HUD do JKA, e a barra de Postura embaixo, no centro,
+         crescendo do cristal do meio para as pontas.
+     Nas duas, uma marca mostra o ponto em que a Força passa a derrubar.
   3. Etiqueta de resultado abaixo da mira (some em rs_hudTextTime ms).
   4. Números flutuando sobre o adversário: quanto a postura dele subiu.
   5. Flash de borda: perfeito (branco-ciano, 120 ms) e postura quebrada
@@ -17,7 +23,9 @@ RESOLVE — HUD e feedback (Fase 3)
   7. Sons do próprio JKA, um para cada resultado.
 
 Tudo desenhado com a imagem branca do jogo (cgs.media.whiteShader), sem
-arte nova. Coordenadas na tela virtual de 640x480.
+arte nova. Coordenadas na tela virtual de 640x480, corrigidas para a
+proporção da tela de verdade (16:9, 21:9...): círculos ficam redondos e
+nada estica para os lados.
 
 Licença: GPLv2, a mesma do OpenJK.
 ===========================================================================
@@ -30,6 +38,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #include "rs_hud.h"
 
 qboolean CG_WorldCoordToScreenCoordFloat( vec3_t worldCoord, float *x, float *y );
+qboolean BG_SabersOff( playerState_t *ps );
 
 /*
 ===========================================================================
@@ -66,6 +75,13 @@ static struct {
 	int			flashTime;
 	int			flashKind;		// 1 = perfeito, 2 = postura quebrada
 	float		shownPosture;	// valor desenhado (anda suave até o real)
+	float		gainFrom;		// onde a barra estava antes da última subida (realce do ganho)
+	int			gainTime;
+	int			lastPosture;
+	float		healthGhost;	// rastro vermelho do dano recebido
+	int			lastHealth;
+	int			healthHitTime;
+	int			lastActive;		// última vez que algo de combate aconteceu (barra apagada fora de combate)
 	int			lastDrawTime;
 	sfxHandle_t	sounds[RS_EV_NUM];
 	qboolean	mediaLoaded;
@@ -98,7 +114,44 @@ void CG_RsRegisterMedia( void ) {
 
 /*
 ===========================================================================
-Utilidades de desenho
+Proporção da tela
+
+O JKA desenha a HUD numa tela virtual de 640x480 que é esticada para a tela
+de verdade. Numa tela 16:9 tudo fica 33% mais largo. Aqui as medidas são
+pensadas em 4:3 e cada x é corrigido: a largura é multiplicada por rsF e a
+posição fica presa à esquerda, ao centro ou à direita.
+===========================================================================
+*/
+
+typedef enum { RS_LEFT, RS_CENTER, RS_RIGHT } rsAnchor_t;
+
+static float		rsF = 1.0f;
+static rsAnchor_t	rsAnchor = RS_CENTER;
+
+static void RS_UpdateAspect( void ) {
+	float w = (float)cgs.glconfig.vidWidth, h = (float)cgs.glconfig.vidHeight;
+
+	rsF = 1.0f;
+	if ( w > 0.0f && h > 0.0f )
+		rsF = ( (float)SCREEN_WIDTH / (float)SCREEN_HEIGHT ) / ( w / h );
+	if ( rsF < 0.3f )
+		rsF = 0.3f;
+	if ( rsF > 1.5f )
+		rsF = 1.5f;
+}
+
+// x do desenho (4:3) para x da tela virtual
+static float RS_AX( float x ) {
+	switch ( rsAnchor ) {
+	case RS_LEFT:	return x * rsF;
+	case RS_RIGHT:	return SCREEN_WIDTH - ( SCREEN_WIDTH - x ) * rsF;
+	default:		return SCREEN_WIDTH * 0.5f + ( x - SCREEN_WIDTH * 0.5f ) * rsF;
+	}
+}
+
+/*
+===========================================================================
+Desenho básico
 ===========================================================================
 */
 
@@ -119,26 +172,102 @@ static void RS_SetColor( vec4_t out, const vec4_t in, float alpha ) {
 	out[3] = in[3] * alpha;
 }
 
+// retângulo já na tela virtual
 static void RS_Rect( float x, float y, float w, float h, const vec4_t color ) {
+	if ( w <= 0.0f || h <= 0.0f || color[3] <= 0.0f )
+		return;
 	trap->R_SetColor( color );
 	CG_DrawPic( x, y, w, h, cgs.media.whiteShader );
 	trap->R_SetColor( NULL );
 }
 
-static void RS_Frame( float x, float y, float w, float h, float t, const vec4_t color ) {
-	RS_Rect( x, y, w, t, color );
-	RS_Rect( x, y + h - t, w, t, color );
-	RS_Rect( x, y, t, h, color );
-	RS_Rect( x + w - t, y, t, h, color );
+// retângulo em medidas de desenho (4:3)
+static void RS_DRect( float x, float y, float w, float h, const vec4_t color ) {
+	RS_Rect( RS_AX( x ), y, w * rsF, h, color );
 }
 
-static void RS_TextCentered( float x, float y, float scale, const vec4_t color, const char *text, qboolean blink ) {
-	vec4_t c;
-	int w;
+static void RS_DFrame( float x, float y, float w, float h, float t, const vec4_t color ) {
+	RS_DRect( x, y, w, t, color );
+	RS_DRect( x, y + h - t, w, t, color );
+	RS_DRect( x, y, t, h, color );
+	RS_DRect( x + w - t, y, t, h, color );
+}
+
+/*
+Paralelogramo inclinado: a borda de cima anda "slant" para a direita em
+relação à de baixo (negativo inclina para o outro lado). Feito em faixas
+finas, porque o JKA só desenha retângulos retos.
+*/
+static void RS_DPara( float x, float y, float w, float h, float slant, const vec4_t color ) {
+	int		rows, i;
+	float	step;
+
+	if ( w <= 0.0f || h <= 0.0f )
+		return;
+	if ( slant == 0.0f ) {
+		RS_DRect( x, y, w, h, color );
+		return;
+	}
+	rows = (int)( h * 2.0f + 0.5f );
+	if ( rows < 1 )
+		rows = 1;
+	if ( rows > 32 )
+		rows = 32;
+	step = h / rows;
+	for ( i = 0; i < rows; i++ ) {
+		float off = slant * ( 1.0f - ( i + 0.5f ) / rows );
+		RS_DRect( x + off, y + i * step, w, step, color );
+	}
+}
+
+// Losango (cristal kyber) centrado em cx, cy: meia largura rw, meia altura rh.
+static void RS_DDiamond( float cx, float cy, float rw, float rh, const vec4_t color ) {
+	int		rows, i;
+	float	step;
+
+	rows = (int)( rh * 4.0f + 0.5f );
+	if ( rows < 2 )
+		rows = 2;
+	if ( rows > 48 )
+		rows = 48;
+	step = rh * 2.0f / rows;
+	for ( i = 0; i < rows; i++ ) {
+		float yy = cy - rh + ( i + 0.5f ) * step;
+		float half = rw * ( 1.0f - fabsf( yy - cy ) / rh );
+		RS_DRect( cx - half, cy - rh + i * step, half * 2.0f, step, color );
+	}
+}
+
+static void RS_DDiamondOutline( float cx, float cy, float rw, float rh, float t, const vec4_t color ) {
+	int		rows, i;
+	float	step;
+
+	rows = (int)( rh * 4.0f + 0.5f );
+	if ( rows < 2 )
+		rows = 2;
+	if ( rows > 48 )
+		rows = 48;
+	step = rh * 2.0f / rows;
+	for ( i = 0; i < rows; i++ ) {
+		float yy = cy - rh + ( i + 0.5f ) * step;
+		float half = rw * ( 1.0f - fabsf( yy - cy ) / rh );
+		RS_DRect( cx - half, cy - rh + i * step, t, step, color );
+		RS_DRect( cx + half - t, cy - rh + i * step, t, step, color );
+	}
+}
+
+// Texto com x em medidas de desenho. align: 0 esquerda, 1 centro, 2 direita.
+static void RS_DText( float x, float y, float scale, const vec4_t color, const char *text, int align, qboolean blink ) {
+	vec4_t	c;
+	float	sx = RS_AX( x );
+	int		w = CG_Text_Width( text, scale, FONT_SMALL );
 
 	VectorCopy4( color, c );
-	w = CG_Text_Width( text, scale, FONT_SMALL );
-	CG_Text_Paint( x - w * 0.5f, y, scale, c, text, 0, 0, blink ? ITEM_TEXTSTYLE_BLINK : ITEM_TEXTSTYLE_SHADOWED, FONT_SMALL );
+	if ( align == 1 )
+		sx -= w * 0.5f;
+	else if ( align == 2 )
+		sx -= w;
+	CG_Text_Paint( sx, y, scale, c, text, 0, 0, blink ? ITEM_TEXTSTYLE_BLINK : ITEM_TEXTSTYLE_SHADOWED, FONT_SMALL );
 }
 
 static const float *RS_KindColor( int kind ) {
@@ -148,6 +277,14 @@ static const float *RS_KindColor( int kind ) {
 	case RS_EV_POOR:	return rsRed;
 	default:			return rsAmber;
 	}
+}
+
+static const float *RS_PostureColor( float frac, qboolean broken ) {
+	if ( broken || frac > 0.8f )
+		return rsRed;
+	if ( frac > 0.5f )
+		return rsAmber;
+	return rsWhite;
 }
 
 /*
@@ -211,6 +348,9 @@ void CG_RsCombatEvent( centity_t *cent ) {
 	if ( rsHud.sounds[kind] )
 		trap->S_StartSound( cent->lerpOrigin, ENTITYNUM_WORLD, CHAN_AUTO, rsHud.sounds[kind] );
 
+	if ( subject == me || other == me )
+		rsHud.lastActive = cg.time;
+
 	if ( rs_hudTiming.integer && guardMs >= 0 && kind <= RS_EV_POOR ) {
 		Com_sprintf( detail, sizeof( detail ), "%d ms%s%s", guardMs,
 			( flags & RS_EVF_HEAVY ) ? " - pesada" : "",
@@ -255,7 +395,7 @@ void CG_RsCombatEvent( centity_t *cent ) {
 	case RS_EV_BREAK:
 		if ( subject == me ) {
 			if ( rs_hudText.integer )
-				RS_SetLabel( "POSTURA QUEBRADA", NULL, rsRed, qtrue );
+				RS_SetLabel( "POSTURA QUEBRADA", "aberto: sem bloquear nem atacar", rsRed, qtrue );
 			rsHud.flashTime = cg.time;
 			rsHud.flashKind = 2;
 		}
@@ -275,8 +415,22 @@ void CG_RsCombatEvent( centity_t *cent ) {
 		break;
 
 	case RS_EV_CLASH:
-		if ( ( subject == me || other == me ) && rs_hudText.integer )
-			RS_SetLabel( "CHOQUE", NULL, rsWhite, qfalse );
+		if ( subject == me || other == me ) {
+			int mine = ( subject == me ) ? subjectGain : otherGain;
+			int theirs = ( subject == me ) ? otherGain : subjectGain;
+
+			if ( rs_hudText.integer ) {
+				if ( mine > 0 )
+					Com_sprintf( buf, sizeof( buf ), "CHOQUE +%d", mine );
+				else
+					Q_strncpyz( buf, "CHOQUE", sizeof( buf ) );
+				RS_SetLabel( buf, NULL, rsWhite, qfalse );
+			}
+			if ( theirs > 0 ) {
+				Com_sprintf( buf, sizeof( buf ), "+%d", theirs );
+				RS_AddFloater( subject == me ? other : subject, buf, rsAmber );
+			}
+		}
 		break;
 
 	case RS_EV_DECISIVE:
@@ -322,7 +476,7 @@ static void RS_DrawRing( const playerState_t *ps ) {
 	for ( i = 0; i < RS_RING_SEGMENTS; i++ ) {
 		int		t = ( i * span ) / RS_RING_SEGMENTS;
 		float	ang = ( (float)i / RS_RING_SEGMENTS ) * 2.0f * M_PI - M_PI * 0.5f;	// começa no topo
-		float	x = cx + cosf( ang ) * radius;
+		float	x = cx + cosf( ang ) * radius * rsF;	// rsF: redondo em qualquer tela
 		float	y = cy + sinf( ang ) * radius;
 		const float *zone = t < pb ? rsWhite : ( t <= nm ? rsCyan : rsRed );
 		qboolean filled = ( t <= guardMs ) ? qtrue : qfalse;
@@ -336,42 +490,36 @@ static void RS_DrawRing( const playerState_t *ps ) {
 		else
 			RS_SetColor( c, rsDim, 1.0f );
 
-		RS_Rect( x - dot * 0.5f, y - dot * 0.5f, dot, dot, c );
+		RS_Rect( x - dot * 0.5f * rsF, y - dot * 0.5f, dot * rsF, dot, c );
 		if ( colorblind && t < pb ) {
-			float x2 = cx + cosf( ang ) * ( radius + dot * 1.5f );
+			float x2 = cx + cosf( ang ) * ( radius + dot * 1.5f ) * rsF;
 			float y2 = cy + sinf( ang ) * ( radius + dot * 1.5f );
-			RS_Rect( x2 - dot * 0.5f, y2 - dot * 0.5f, dot, dot, c );
+			RS_Rect( x2 - dot * 0.5f * rsF, y2 - dot * 0.5f, dot * rsF, dot, c );
 		}
 	}
 }
 
 /*
 ===========================================================================
-2. Barra de Postura
+2. Postura
 ===========================================================================
 */
 
-static void RS_DrawPosture( const playerState_t *ps ) {
-	float	scale = RS_Scale();
-	float	w = RS_BAR_WIDTH * scale, h = RS_BAR_HEIGHT * scale;
-	float	cx = SCREEN_WIDTH * 0.5f + rs_hudX.value;
-	float	y = RS_BAR_Y + rs_hudY.value - ( h - RS_BAR_HEIGHT );
-	float	x = cx - w * 0.5f;
-	int		max = RS_PostureMax();
+// Anda o valor desenhado até o real (sobe rápido, desce devagar) e guarda o realce do ganho.
+static void RS_TrackPosture( const playerState_t *ps ) {
 	int		posture = ps->stats[STAT_RS_POSTURE];
-	qboolean broken = RS_PostureBroken( ps );
-	float	frac, fillW, dt;
-	vec4_t	c;
-	const float *col;
-	char	num[8];
+	float	dt = ( cg.time - rsHud.lastDrawTime ) * 0.001f;
 
-	if ( !rs_hudPosture.integer )
-		return;
-
-	// anda suave até o valor real (sobe rápido, desce devagar)
-	dt = ( cg.time - rsHud.lastDrawTime ) * 0.001f;
 	if ( dt < 0.0f || dt > 0.5f )
 		dt = 0.0f;
+
+	if ( posture > rsHud.lastPosture ) {
+		rsHud.gainFrom = rsHud.shownPosture < rsHud.lastPosture ? rsHud.shownPosture : rsHud.lastPosture;
+		rsHud.gainTime = cg.time;
+		rsHud.lastActive = cg.time;
+	}
+	rsHud.lastPosture = posture;
+
 	if ( posture > rsHud.shownPosture )
 		rsHud.shownPosture += ( posture - rsHud.shownPosture ) * ( dt * 20.0f > 1.0f ? 1.0f : dt * 20.0f );
 	else
@@ -379,42 +527,342 @@ static void RS_DrawPosture( const playerState_t *ps ) {
 	if ( fabsf( rsHud.shownPosture - posture ) < 0.2f )
 		rsHud.shownPosture = posture;
 
-	frac = rsHud.shownPosture / (float)max;
-	if ( frac < 0.0f )
-		frac = 0.0f;
-	if ( frac > 1.0f )
-		frac = 1.0f;
+	if ( posture > 0 || RS_IsGuarding( ps ) || RS_PostureBroken( ps ) )
+		rsHud.lastActive = cg.time;
+}
 
-	if ( broken )
-		col = rsRed;
-	else if ( frac * 100.0f > 80.0f )
-		col = rsRed;
-	else if ( frac * 100.0f > 50.0f )
-		col = rsAmber;
-	else
-		col = rsWhite;
+// Fora de combate a barra fica apagada ("menos é mais").
+static float RS_IdleAlpha( void ) {
+	int idle = cg.time - rsHud.lastActive;
 
-	// fundo e moldura
-	RS_Rect( x, y, w, h, rsBg );
-	RS_SetColor( c, rsDim, 1.0f );
-	RS_Frame( x - scale, y - scale, w + 2 * scale, h + 2 * scale, scale, c );
+	if ( idle < 3000 )
+		return 1.0f;
+	if ( idle > 4000 )
+		return 0.35f;
+	return 1.0f - 0.65f * ( idle - 3000 ) / 1000.0f;
+}
 
-	// cresce do centro para as pontas, como no Sekiro
-	fillW = w * frac;
-	RS_SetColor( c, col, broken ? ( ( cg.time / 150 ) & 1 ? 1.0f : 0.35f ) : 1.0f );
-	if ( fillW > 0.0f )
-		RS_Rect( cx - fillW * 0.5f, y, fillW, h, c );
+static float RS_Frac( float v ) {
+	float f = v / (float)RS_PostureMax();
 
-	// marca do meio
-	RS_SetColor( c, rsBg, 1.0f );
-	RS_Rect( cx - scale * 0.5f, y, scale, h, c );
+	if ( f < 0.0f )
+		return 0.0f;
+	if ( f > 1.0f )
+		return 1.0f;
+	return f;
+}
+
+/*
+Barra central (rs_hudStyle 0): duas lâminas finas que saem de um cristal
+kyber no meio e crescem para as pontas. Pontas chanfradas, realce branco
+do último ganho, marca no ponto em que a Força derruba.
+*/
+static void RS_DrawPostureCenter( const playerState_t *ps ) {
+	float		scale = RS_Scale();
+	float		half = RS_POSTURE_HALF * scale, h = RS_POSTURE_H * scale;
+	float		cx = SCREEN_WIDTH * 0.5f + rs_hudX.value;
+	float		y = RS_BAR_Y + rs_hudY.value - ( h - RS_POSTURE_H );
+	float		gap = 7.0f * scale;			// espaço do cristal
+	float		slant = h;					// chanfro das pontas
+	qboolean	broken = RS_PostureBroken( ps );
+	float		frac = broken ? 1.0f : RS_Frac( rsHud.shownPosture );
+	float		alpha = broken ? 1.0f : RS_IdleAlpha();
+	float		len = half - gap, fill, knock;
+	const float	*col = RS_PostureColor( frac, broken );
+	vec4_t		c, bg;
+	char		num[8];
+
+	rsAnchor = RS_CENTER;
+
+	// fundo das duas lâminas (chanfradas para fora)
+	RS_SetColor( bg, rsBg, alpha );
+	RS_DPara( cx - half, y, len, h, slant, bg );
+	RS_DPara( cx + gap, y, len, h, -slant, bg );
+	// fio de cima
+	RS_SetColor( c, rsDim, alpha );
+	RS_DRect( cx - half + slant, y - 2.0f * scale, half * 2.0f - slant * 2.0f, 0.6f * scale, c );
+
+	// enchimento do meio para fora
+	fill = len * frac;
+	RS_SetColor( c, col, alpha * ( broken ? ( ( cg.time / 150 ) & 1 ? 1.0f : 0.45f ) : 1.0f ) );
+	if ( fill > 0.0f ) {
+		RS_DPara( cx - gap - fill, y, fill, h, slant, c );
+		RS_DPara( cx + gap, y, fill, h, -slant, c );
+	}
+
+	// realce do último ganho (branco, some em 400 ms)
+	if ( !broken && cg.time - rsHud.gainTime < 400 ) {
+		float	from = len * RS_Frac( rsHud.gainFrom );
+		float	a = 1.0f - ( cg.time - rsHud.gainTime ) / 400.0f;
+
+		if ( fill > from ) {
+			RS_SetColor( c, rsWhite, a );
+			RS_DPara( cx - gap - fill, y, fill - from, h, slant, c );
+			RS_DPara( cx + gap + from, y, fill - from, h, -slant, c );
+		}
+	}
+
+	// marca da Força
+	if ( rsParams.rs_forceKnockPosture > 0 && rsParams.rs_forceKnockPosture < RS_PostureMax() ) {
+		knock = len * RS_Frac( (float)rsParams.rs_forceKnockPosture );
+		RS_SetColor( c, rsRed, alpha * 0.8f );
+		RS_DRect( cx - gap - knock - 0.5f * scale, y - 2.5f * scale, scale, h + 3.5f * scale, c );
+		RS_DRect( cx + gap + knock - 0.5f * scale, y - 2.5f * scale, scale, h + 3.5f * scale, c );
+	}
+
+	// cristal kyber no meio
+	if ( broken ) {
+		float pulse = 1.0f + 0.25f * sinf( cg.time * 0.02f );
+		RS_SetColor( c, rsRed, 1.0f );
+		RS_DDiamond( cx, y + h * 0.5f, 4.5f * scale * pulse, 7.0f * scale * pulse, c );
+	}
+	else {
+		RS_SetColor( c, frac > 0.0f ? col : rsDim, alpha );
+		RS_DDiamondOutline( cx, y + h * 0.5f, 4.0f * scale, 6.5f * scale, 0.8f * scale, c );
+		if ( frac > 0.0f )
+			RS_DDiamond( cx, y + h * 0.5f, 4.0f * scale * frac, 6.5f * scale * frac, c );
+	}
 
 	// número
-	Com_sprintf( num, sizeof( num ), "%d", posture );
-	RS_TextCentered( x + w + 14.0f * scale, y - 4.0f * scale, RS_FONT_SCALE_SMALL * scale, col, num, qfalse );
+	Com_sprintf( num, sizeof( num ), "%d", ps->stats[STAT_RS_POSTURE] );
+	RS_SetColor( c, col, alpha );
+	RS_DText( cx + half + 6.0f * scale, y - 4.0f * scale, RS_FONT_SCALE_SMALL * scale, c, num, 0, qfalse );
 
 	if ( broken )
-		RS_TextCentered( cx, y - 16.0f * scale, RS_FONT_SCALE * scale, rsRed, "POSTURA QUEBRADA", qtrue );
+		RS_DText( cx, y - 18.0f * scale, RS_FONT_SCALE * scale, rsRed, "POSTURA QUEBRADA", 1, qtrue );
+}
+
+/*
+===========================================================================
+HUD completa (rs_hudStyle 1): canto inferior esquerdo e direito
+===========================================================================
+*/
+
+static const char *RS_StyleName( int style ) {
+	switch ( style ) {
+	case SS_FAST:	return "RAPIDO";
+	case SS_MEDIUM:	return "MEDIO";
+	case SS_STRONG:	return "FORTE";
+	case SS_DESANN:	return "DESANN";
+	case SS_TAVION:	return "TAVION";
+	case SS_DUAL:	return "DUPLO";
+	case SS_STAFF:	return "BASTAO";
+	default:		return "SABRE";
+	}
+}
+
+static const float *RS_StyleColor( int style ) {
+	switch ( style ) {
+	case SS_FAST:
+	case SS_TAVION:	return rsCyan;
+	case SS_MEDIUM:
+	case SS_STAFF:	return rsAmber;
+	case SS_STRONG:
+	case SS_DESANN:	return rsRed;
+	default:		return rsWhite;
+	}
+}
+
+// Barra da esquerda para a direita, com a ponta direita chanfrada.
+static void RS_DrawLeftBar( float x, float y, float w, float h, float frac, const float *color, float alpha ) {
+	vec4_t	c;
+	float	slant = h * 0.8f;
+
+	RS_SetColor( c, rsBg, alpha );
+	RS_DPara( x, y, w, h, slant, c );
+	if ( frac > 0.0f ) {
+		if ( frac > 1.0f )
+			frac = 1.0f;
+		RS_SetColor( c, color, alpha );
+		RS_DPara( x, y, w * frac, h, slant, c );
+	}
+}
+
+static void RS_DrawLeftCluster( centity_t *cent ) {
+	const playerState_t	*ps = &cg.predictedPlayerState;
+	float		scale = RS_Scale();
+	float		ox = 16.0f + rs_hudX.value, oy = rs_hudY.value;
+	float		bx, w = RS_CLUSTER_W * scale;
+	int			health = cg.snap->ps.stats[STAT_HEALTH];
+	int			maxHealth = cg.snap->ps.stats[STAT_MAX_HEALTH] > 0 ? cg.snap->ps.stats[STAT_MAX_HEALTH] : 100;
+	int			armor = cg.snap->ps.stats[STAT_ARMOR];
+	int			force = cg.snap->ps.fd.forcePower;
+	int			forceMax = cg.snap->ps.fd.forcePowerMax > 0 ? cg.snap->ps.fd.forcePowerMax : 100;
+	int			style = cg.snap->ps.fd.saberAnimLevel;
+	qboolean	broken = RS_PostureBroken( ps );
+	float		pfrac = broken ? 1.0f : RS_Frac( rsHud.shownPosture ), y, hfrac, ghost;
+	const float	*pcol = RS_PostureColor( pfrac, broken );
+	vec4_t		c;
+	char		buf[16];
+	int			i;
+
+	rsAnchor = RS_LEFT;
+
+	// base das linhas (de baixo para cima a partir do canto)
+	y = RS_CLUSTER_Y + oy - ( scale - 1.0f ) * 40.0f;
+	bx = ox + 26.0f * scale;
+
+	// cristal kyber do estilo de luta
+	if ( cg.snap->ps.weapon == WP_SABER ) {
+		const float *sc = RS_StyleColor( style );
+		float dcx = ox + 10.0f * scale, dcy = y + 13.0f * scale;
+
+		RS_SetColor( c, rsBg, 1.0f );
+		RS_DDiamond( dcx, dcy, 9.0f * scale, 14.0f * scale, c );
+		RS_SetColor( c, sc, BG_SabersOff( &cg.snap->ps ) ? 0.35f : 1.0f );
+		RS_DDiamond( dcx, dcy, 5.5f * scale, 9.5f * scale, c );
+		RS_SetColor( c, rsWhite, 0.8f );
+		RS_DDiamondOutline( dcx, dcy, 9.0f * scale, 14.0f * scale, 0.7f * scale, c );
+	}
+	else {
+		RS_SetColor( c, rsDim, 1.0f );
+		RS_DDiamondOutline( ox + 10.0f * scale, y + 13.0f * scale, 9.0f * scale, 14.0f * scale, 0.7f * scale, c );
+	}
+
+	// 1) Postura: linha fina em cima da vida (como o block meter do Fallen Order)
+	if ( rs_hudPosture.integer ) {
+		float	ph = 3.0f * scale, py = y - 1.0f * scale;
+		float	alpha = broken ? 1.0f : RS_IdleAlpha();
+		float	knock;
+
+		RS_DrawLeftBar( bx, py, w, ph, pfrac, pcol, alpha * ( broken ? ( ( cg.time / 150 ) & 1 ? 1.0f : 0.45f ) : 1.0f ) );
+		if ( !broken && cg.time - rsHud.gainTime < 400 ) {
+			float from = RS_Frac( rsHud.gainFrom );
+			if ( pfrac > from ) {
+				RS_SetColor( c, rsWhite, 1.0f - ( cg.time - rsHud.gainTime ) / 400.0f );
+				RS_DPara( bx + w * from, py, w * ( pfrac - from ), ph, ph * 0.8f, c );
+			}
+		}
+		if ( rsParams.rs_forceKnockPosture > 0 && rsParams.rs_forceKnockPosture < RS_PostureMax() ) {
+			knock = RS_Frac( (float)rsParams.rs_forceKnockPosture );
+			RS_SetColor( c, rsRed, alpha * 0.8f );
+			RS_DRect( bx + w * knock - 0.5f * scale, py - 1.5f * scale, scale, ph + 3.0f * scale, c );
+		}
+		if ( broken )
+			RS_DText( bx, py - 14.0f * scale, RS_FONT_SCALE_SMALL * scale, rsRed, "POSTURA QUEBRADA", 0, qtrue );
+		else if ( ps->stats[STAT_RS_POSTURE] > 0 ) {
+			Com_sprintf( buf, sizeof( buf ), "%d", ps->stats[STAT_RS_POSTURE] );
+			RS_SetColor( c, pcol, alpha );
+			RS_DText( bx + w + 9.0f * scale, py - 4.5f * scale, RS_FONT_SCALE_TINY * scale, c, buf, 0, qfalse );
+		}
+	}
+
+	// 2) Vida, com o rastro vermelho do dano
+	{
+		float	hh = 8.0f * scale, hy = y + 5.0f * scale;
+		const float *hcol = health * 4 <= maxHealth ? rsRed : rsWhite;
+
+		hfrac = (float)health / maxHealth;
+		if ( hfrac < 0.0f )
+			hfrac = 0.0f;
+		ghost = rsHud.healthGhost / maxHealth;
+		RS_DrawLeftBar( bx, hy, w, hh, 0.0f, rsWhite, 1.0f );
+		if ( ghost > hfrac ) {
+			RS_SetColor( c, rsRed, 0.85f );
+			RS_DPara( bx + w * hfrac, hy, w * ( ( ghost > 1.0f ? 1.0f : ghost ) - hfrac ), hh, hh * 0.8f, c );
+		}
+		RS_DrawLeftBar( bx, hy, w, hh, hfrac, hcol, health * 4 <= maxHealth ? ( ( cg.time / 300 ) & 1 ? 1.0f : 0.6f ) : 1.0f );
+		Com_sprintf( buf, sizeof( buf ), "%d", health > 0 ? health : 0 );
+		RS_DText( bx + w + 9.0f * scale, hy - 2.5f * scale, RS_FONT_SCALE_SMALL * scale, hcol, buf, 0, qfalse );
+	}
+
+	// 3) Escudo: fio ciano embaixo da vida
+	if ( armor > 0 ) {
+		float af = (float)armor / maxHealth;
+		if ( af > 1.0f )
+			af = 1.0f;
+		RS_SetColor( c, rsCyan, 0.9f );
+		RS_DRect( bx, y + 14.5f * scale, ( w - 6.4f * scale ) * af, 1.6f * scale, c );
+	}
+
+	// 4) Força em gomos
+	if ( cg.snap->ps.fd.forcePowersKnown ) {
+		float	segs = RS_FORCE_SEGMENTS, gapw = 2.0f * scale, fh = 4.0f * scale, fy = y + 18.5f * scale;
+		float	segw = ( w - gapw * ( segs - 1 ) ) / segs;
+		float	ff = (float)force / forceMax;
+
+		for ( i = 0; i < RS_FORCE_SEGMENTS; i++ ) {
+			float sx = bx + i * ( segw + gapw );
+			float part = ff * segs - i;
+
+			if ( part > 1.0f )
+				part = 1.0f;
+			RS_SetColor( c, rsBg, 1.0f );
+			RS_DPara( sx, fy, segw, fh, fh * 0.6f, c );
+			if ( part > 0.0f ) {
+				RS_SetColor( c, rsCyan, part >= 1.0f ? 1.0f : 0.55f );
+				RS_DPara( sx, fy, segw * part, fh, fh * 0.6f, c );
+			}
+		}
+	}
+}
+
+static void RS_DrawRightCluster( centity_t *cent ) {
+	float	scale = RS_Scale();
+	float	rx = 624.0f, y = RS_CLUSTER_Y + rs_hudY.value - ( scale - 1.0f ) * 40.0f;
+	int		weapon = cg.snap->ps.weapon;
+	vec4_t	c;
+	char	buf[32];
+
+	rsAnchor = RS_RIGHT;
+
+	// placar
+	if ( cgs.gametype == GT_DUEL )
+		Com_sprintf( buf, sizeof( buf ), "PLACAR %d/%d", cg.snap->ps.persistant[PERS_SCORE], cgs.fraglimit );
+	else if ( cgs.gametype != GT_POWERDUEL )
+		Com_sprintf( buf, sizeof( buf ), "PONTOS %d", cg.snap->ps.persistant[PERS_SCORE] );
+	else
+		buf[0] = 0;
+	if ( buf[0] ) {
+		RS_SetColor( c, rsWhite, 0.7f );
+		RS_DText( rx, y - 4.0f * scale, RS_FONT_SCALE_TINY * scale, c, buf, 2, qfalse );
+	}
+
+	if ( weapon == WP_SABER ) {
+		int			style = cg.snap->ps.fd.saberAnimLevel;
+		qboolean	off = BG_SabersOff( &cg.snap->ps );
+
+		RS_SetColor( c, RS_StyleColor( style ), off ? 0.4f : 1.0f );
+		RS_DText( rx, y + 7.0f * scale, RS_FONT_SCALE * scale, c, RS_StyleName( style ), 2, qfalse );
+		RS_SetColor( c, rsWhite, 0.55f );
+		RS_DText( rx, y + 21.0f * scale, RS_FONT_SCALE_TINY * scale, c, off ? "sabre desligado" : "estilo de luta", 2, qfalse );
+	}
+	else if ( weapon > WP_NONE && weapon < WP_NUM_WEAPONS && weapon != WP_MELEE
+		&& weaponData[weapon].ammoIndex > AMMO_NONE && weaponData[weapon].ammoIndex < AMMO_MAX )
+	{
+		int		idx = weaponData[weapon].ammoIndex;
+		int		ammo = cg.snap->ps.ammo[idx];
+		int		max = ammoData[idx].max > 0 ? ammoData[idx].max : 1;
+		float	af = (float)ammo / max, bw = 70.0f * scale;
+
+		if ( af > 1.0f )
+			af = 1.0f;
+		Com_sprintf( buf, sizeof( buf ), "%d", ammo );
+		RS_DText( rx, y + 3.0f * scale, RS_FONT_SCALE_BIG * scale, ammo > 0 ? rsWhite : rsRed, buf, 2, qfalse );
+		RS_SetColor( c, rsBg, 1.0f );
+		RS_DRect( rx - bw, y + 24.0f * scale, bw, 2.0f * scale, c );
+		RS_SetColor( c, af < 0.2f ? rsRed : rsCyan, 1.0f );
+		RS_DRect( rx - bw * af, y + 24.0f * scale, bw * af, 2.0f * scale, c );
+	}
+}
+
+/*
+CG_RsDrawFullHUD
+
+Chamado no começo de CG_DrawHUD. Com rs_hudStyle 1 desenha a HUD do
+Resolve e devolve qtrue (o JKA não desenha a dele).
+*/
+qboolean CG_RsDrawFullHUD( centity_t *cent ) {
+	if ( !rsParams.rs_enable || rs_hudStyle.integer != 1 || !cg.snap )
+		return qfalse;
+	if ( cg.predictedPlayerState.pm_type == PM_SPECTATOR )
+		return qtrue;
+
+	RS_UpdateAspect();
+	RS_DrawLeftCluster( cent );
+	RS_DrawRightCluster( cent );
+	rsAnchor = RS_CENTER;
+	return qtrue;
 }
 
 /*
@@ -434,15 +882,16 @@ static void RS_DrawLabel( void ) {
 	if ( !rsHud.label.text[0] || age < 0 || age > life )
 		return;
 
+	rsAnchor = RS_CENTER;
 	// some no último terço
 	alpha = age < life * 2 / 3 ? 1.0f : 1.0f - (float)( age - life * 2 / 3 ) / (float)( life / 3 + 1 );
 	RS_SetColor( c, rsHud.label.color, alpha );
-	RS_TextCentered( SCREEN_WIDTH * 0.5f, y, RS_FONT_SCALE * scale, c, rsHud.label.text, rsHud.label.blink );
+	RS_DText( SCREEN_WIDTH * 0.5f, y, RS_FONT_SCALE * scale, c, rsHud.label.text, 1, rsHud.label.blink );
 
 	if ( rsHud.label.detail[0] ) {
 		vec4_t d;
 		RS_SetColor( d, rsWhite, alpha * 0.8f );
-		RS_TextCentered( SCREEN_WIDTH * 0.5f, y + 14.0f * scale, RS_FONT_SCALE_SMALL * scale, d, rsHud.label.detail, qfalse );
+		RS_DText( SCREEN_WIDTH * 0.5f, y + 14.0f * scale, RS_FONT_SCALE_SMALL * scale, d, rsHud.label.detail, 1, qfalse );
 	}
 }
 
@@ -457,6 +906,7 @@ static void RS_DrawFloaters( void ) {
 		vec3_t		org;
 		float		x, y, alpha;
 		vec4_t		c;
+		int			w;
 
 		if ( !f->text[0] || age < 0 || age > 900 )
 			continue;
@@ -469,7 +919,8 @@ static void RS_DrawFloaters( void ) {
 
 		alpha = age < 600 ? 1.0f : 1.0f - (float)( age - 600 ) / 300.0f;
 		RS_SetColor( c, f->color, alpha );
-		RS_TextCentered( x, y, RS_FONT_SCALE * scale, c, f->text, qfalse );
+		w = CG_Text_Width( f->text, RS_FONT_SCALE * scale, FONT_SMALL );
+		CG_Text_Paint( x - w * 0.5f, y, RS_FONT_SCALE * scale, c, f->text, 0, 0, ITEM_TEXTSTYLE_SHADOWED, FONT_SMALL );
 	}
 }
 
@@ -477,20 +928,21 @@ static void RS_DrawHistory( void ) {
 	float	scale = RS_Scale();
 	float	size = 7.0f * scale, gap = 3.0f * scale;
 	float	total = RS_HISTORY_SIZE * size + ( RS_HISTORY_SIZE - 1 ) * gap;
-	float	x = SCREEN_WIDTH * 0.5f - total * 0.5f + rs_hudX.value;
-	float	y = RS_BAR_Y + rs_hudY.value - 30.0f * scale;
+	float	x = SCREEN_WIDTH * 0.5f - total * 0.5f;
+	float	y = RS_HISTORY_Y;
 	int		i;
 	vec4_t	c;
 
 	if ( !rs_hudTiming.integer )
 		return;
 
+	rsAnchor = RS_CENTER;
 	for ( i = 0; i < RS_HISTORY_SIZE; i++ ) {
 		float bx = x + i * ( size + gap );
 
 		if ( i >= rsHud.historyCount ) {
 			RS_SetColor( c, rsDim, 0.6f );
-			RS_Frame( bx, y, size, size, scale, c );
+			RS_DFrame( bx, y, size, size, scale, c );
 			continue;
 		}
 
@@ -498,15 +950,15 @@ static void RS_DrawHistory( void ) {
 			// perfeito = cheio, normal = só a moldura, ruim = ponto pequeno
 			RS_SetColor( c, rsWhite, 1.0f );
 			if ( rsHud.history[i].kind == RS_EV_PERFECT )
-				RS_Rect( bx, y, size, size, c );
+				RS_DRect( bx, y, size, size, c );
 			else if ( rsHud.history[i].kind == RS_EV_NORMAL )
-				RS_Frame( bx, y, size, size, scale, c );
+				RS_DFrame( bx, y, size, size, scale, c );
 			else
-				RS_Rect( bx + size * 0.35f, y + size * 0.35f, size * 0.3f, size * 0.3f, c );
+				RS_DRect( bx + size * 0.35f, y + size * 0.35f, size * 0.3f, size * 0.3f, c );
 		}
 		else {
 			RS_SetColor( c, RS_KindColor( rsHud.history[i].kind ), 1.0f );
-			RS_Rect( bx, y, size, size, c );
+			RS_DRect( bx, y, size, size, c );
 		}
 	}
 }
@@ -541,9 +993,32 @@ void CG_RsDrawFlash( void ) {
 
 		RS_Rect( 0, 0, SCREEN_WIDTH, edge, c );
 		RS_Rect( 0, SCREEN_HEIGHT - edge, SCREEN_WIDTH, edge, c );
-		RS_Rect( 0, edge, edge, SCREEN_HEIGHT - 2 * edge, c );
-		RS_Rect( SCREEN_WIDTH - edge, edge, edge, SCREEN_HEIGHT - 2 * edge, c );
+		RS_Rect( 0, edge, edge * rsF, SCREEN_HEIGHT - 2 * edge, c );
+		RS_Rect( SCREEN_WIDTH - edge * rsF, edge, edge * rsF, SCREEN_HEIGHT - 2 * edge, c );
 	}
+}
+
+/*
+===========================================================================
+Postura quebrada: a animação do sabre jogado para cima dura a quebra toda
+===========================================================================
+*/
+
+float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData ) {
+	float lengthMs, target;
+
+	if ( !rsParams.rs_enable || !cent || !cent->currentState.userInt1 || !animData )
+		return 1.0f;
+	if ( anim != RS_BREAK_ANIM || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN )
+		return 1.0f;
+
+	lengthMs = animData->numFrames * fabsf( (float)animData->frameLerp );
+	target = rsParams.rs_breakTime * 0.9f;
+	if ( lengthMs <= 0.0f || target <= lengthMs )
+		return 1.0f;
+	if ( lengthMs / target < 0.1f )
+		return 0.1f;
+	return lengthMs / target;
 }
 
 /*
@@ -558,12 +1033,33 @@ void CG_RsDrawHUD( void ) {
 	if ( !rsParams.rs_enable )
 		return;
 
+	RS_UpdateAspect();
+	RS_TrackPosture( ps );
+
+	// rastro do dano na vida
+	if ( cg.snap ) {
+		int health = cg.snap->ps.stats[STAT_HEALTH];
+
+		if ( health < rsHud.lastHealth )
+			rsHud.healthHitTime = cg.time;
+		if ( health > rsHud.healthGhost || cg.time - rsHud.lastDrawTime > 500 )
+			rsHud.healthGhost = health;
+		else if ( cg.time - rsHud.healthHitTime > 400 ) {
+			rsHud.healthGhost -= ( cg.time - rsHud.lastDrawTime ) * 0.06f;
+			if ( rsHud.healthGhost < health )
+				rsHud.healthGhost = health;
+		}
+		rsHud.lastHealth = health;
+	}
+
 	RS_DrawRing( ps );
-	RS_DrawPosture( ps );
+	if ( rs_hudPosture.integer && rs_hudStyle.integer != 1 )
+		RS_DrawPostureCenter( ps );
 	RS_DrawHistory();
 	RS_DrawLabel();
 	RS_DrawFloaters();
 
+	rsAnchor = RS_CENTER;
 	rsHud.lastDrawTime = cg.time;
 }
 
@@ -576,4 +1072,5 @@ void CG_RsResetHUD( void ) {
 	memset( &rsHud, 0, sizeof( rsHud ) );
 	memcpy( rsHud.sounds, sounds, sizeof( sounds ) );
 	rsHud.mediaLoaded = loaded;
+	rsHud.lastActive = -100000;
 }

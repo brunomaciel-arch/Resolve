@@ -20,11 +20,17 @@ linhas finas, números em fonte monoespaçada, nada de brilho ou gradiente)
 #define RS_RING_RADIUS		20.0f	// raio do anel de guarda em volta da mira
 #define RS_RING_SEGMENTS	72		// pontos do anel
 #define RS_RING_DOT			2.0f	// espessura do anel
-#define RS_BAR_WIDTH		180.0f	// barra de postura
-#define RS_BAR_HEIGHT		6.0f
-#define RS_BAR_Y			418.0f	// altura da barra (embaixo, no centro)
+#define RS_POSTURE_HALF		100.0f	// barra central (rs_hudStyle 0): meia largura
+#define RS_POSTURE_H		5.0f	// altura das lâminas
+#define RS_BAR_Y			446.0f	// altura da barra central
+#define RS_CLUSTER_Y		440.0f	// HUD completa: linha de base dos cantos de baixo
+#define RS_CLUSTER_W		165.0f	// HUD completa: largura das barras da esquerda
+#define RS_FORCE_SEGMENTS	5		// gomos da Força
+#define RS_HISTORY_Y		306.0f	// modo treino: últimos 10 bloqueios, abaixo da etiqueta
 #define RS_LABEL_Y_OFFSET	34.0f	// etiqueta abaixo da mira
 #define RS_FONT_SCALE		0.55f	// etiqueta
 #define RS_FONT_SCALE_SMALL	0.40f	// números pequenos
+#define RS_FONT_SCALE_TINY	0.32f	// legendas
+#define RS_FONT_SCALE_BIG	0.80f	// munição
 #define RS_HISTORY_SIZE		10		// últimos bloqueios no modo treino
 #define RS_MAX_FLOATERS		8		// números flutuando sobre os personagens

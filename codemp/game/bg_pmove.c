@@ -10484,6 +10484,8 @@ void PmoveSingle (pmove_t *pmove) {
 		pm->cmd.buttons &= ~BUTTON_ALT_ATTACK;
 	}
 
+	RS_FilterCmd();	// RESOLVE: postura quebrada: parado e sem atacar
+
 	if ( BG_InRoll( pm->ps, pm->ps->legsAnim ) )
 	{ //can't roll unless you're able to move normally
 		BG_CmdForRoll( pm->ps, pm->ps->legsAnim, &pm->cmd );

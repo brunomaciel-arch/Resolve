@@ -136,16 +136,17 @@ static void test_decay( void ) {
 	rsParams_t p;
 	RS_ParamsDefault( &p );
 
-	/* 10 pontos por segundo, parado, vida cheia: 10000 milésimos */
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 10000, "parado: 10/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
-	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 20000, "guarda pesada: 2x" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 5000, "correndo ou atacando: metade" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 0, 100, &p ) == 3000, "sem vida: 30%%" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) == 6500, "meia vida: 65%% (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) );
-	CHECK( RS_PostureDecay( 50, qfalse, qfalse, 100, 100, &p ) == 500, "um quadro de 50 ms = 0,5 ponto" );
+	/* 5 pontos por segundo (um a cada 0,2 s), parado, vida cheia: 5000 milésimos */
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 5000, "parado: 5/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
+	CHECK( RS_PostureDecay( 200, qfalse, qfalse, 100, 100, &p ) == 1000, "um ponto a cada 0,2 s" );
+	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 7500, "guarda pesada: 150%%" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 2500, "correndo ou atacando: metade" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 0, 100, &p ) == 1500, "sem vida: 30%%" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) == 3250, "meia vida: 65%% (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) );
+	CHECK( RS_PostureDecay( 50, qfalse, qfalse, 100, 100, &p ) == 250, "um quadro de 50 ms = 0,25 ponto" );
 	CHECK( RS_PostureDecay( 0, qfalse, qfalse, 100, 100, &p ) == 0, "0 ms não cai nada" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 500, 100, &p ) == 10000, "vida acima do máximo conta como cheia" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 0, &p ) == 10000, "vida máxima 0 não divide por zero" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 500, 100, &p ) == 5000, "vida acima do máximo conta como cheia" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 0, &p ) == 5000, "vida máxima 0 não divide por zero" );
 	{
 		int a = RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p );
 		int b = RS_PostureDecay( 1000, qfalse, qfalse, 70, 100, &p );
@@ -202,10 +203,10 @@ static void test_state( void ) {
 	ps.stats[STAT_RS_GUARD] = 500;
 	ps.stats[STAT_RS_FLAGS] = RS_FLAG_EXPOSED;
 	CHECK( RS_AddPosture( &ps, 15 ), "99 + 15 quebra a postura" );
-	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && ps.stats[STAT_RS_BREAK] == 1500 && RS_PostureBroken( &ps ),
-		"quebrada: barra 100 e 1500 ms (veio %d, %d)", ps.stats[STAT_RS_POSTURE], ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && ps.stats[STAT_RS_BREAK] == 3000 && RS_PostureBroken( &ps ),
+		"quebrada: barra 100 e 3000 ms (veio %d, %d)", ps.stats[STAT_RS_POSTURE], ps.stats[STAT_RS_BREAK] );
 	CHECK( ( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKNEW ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ), "marca quebra nova e limpa a abertura" );
-	CHECK( !RS_IsGuarding( &ps ) && ps.weaponTime >= 1500, "quebrada: sem guarda e sem atacar" );
+	CHECK( !RS_IsGuarding( &ps ) && ps.weaponTime >= 3000, "quebrada: sem guarda e sem atacar" );
 	ps.stats[STAT_RS_BREAK] = 700;
 	CHECK( !RS_AddPosture( &ps, 40 ) && ps.stats[STAT_RS_BREAK] == 700, "já quebrada: encher mais não reinicia o tempo" );
 	RS_AddPosture( &ps, 500 );

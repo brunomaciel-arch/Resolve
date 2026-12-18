@@ -44,6 +44,15 @@ qboolean BG_KickMove( int move ) { return ( move >= LS_KICK_F && move <= LS_KICK
 qboolean BG_SabersOff( playerState_t *p ) { return p->saberHolstered ? qtrue : qfalse; }
 qboolean PM_InKnockDown( playerState_t *p ) { (void)p; return qfalse; }
 qboolean PM_InSaberAnim( int anim ) { (void)anim; return qfalse; }
+qboolean PM_SaberInParry( int move ) { return ( move >= LS_PARRY_UP && move <= LS_PARRY_LL ) ? qtrue : qfalse; }
+/* PM_SetAnim falso: troca a animação e põe um tempo curto (o real usa o tamanho da animação) */
+static int setAnimCalls;
+void PM_SetAnim( int parts, int anim, int flags ) {
+	(void)flags;
+	setAnimCalls++;
+	if ( parts & SETANIM_TORSO ) { pm->ps->torsoAnim = anim; pm->ps->torsoTimer = 500; }
+	if ( parts & SETANIM_LEGS ) { pm->ps->legsAnim = anim; pm->ps->legsTimer = 500; }
+}
 
 /* igual ao real no que importa: troca o movimento e avisa o mod */
 void PM_SetSaberMove( short newMove ) {
@@ -155,15 +164,15 @@ static void test_guard_break( void ) {
 	hold( 200, 20, B );
 	ps.stats[STAT_RS_POSTURE] = 90;
 	CHECK( RS_AddPosture( &ps, 15 ), "90 + 15 quebra" );
-	CHECK( ps.stats[STAT_RS_BREAK] == 1500 && !RS_IsGuarding( &ps ), "postura quebrada: 1500 ms sem guarda (veio %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_BREAK] == 3000 && !RS_IsGuarding( &ps ), "postura quebrada: 3000 ms sem guarda (veio %d)", ps.stats[STAT_RS_BREAK] );
 
 	hold( 700, 20, B );	/* segurando a tecla durante o cambaleio */
 	CHECK( !RS_IsGuarding( &ps ), "segurar não ergue a guarda durante a quebra" );
-	CHECK( ps.stats[STAT_RS_BREAK] == 800, "faltam 800 ms (veio %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_BREAK] == 2300, "faltam 2300 ms (veio %d)", ps.stats[STAT_RS_BREAK] );
 	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && RS_PostureBroken( &ps ), "barra cheia durante a quebra" );
 
 	frame( 16, 0 );		/* soltou durante a quebra */
-	hold( 800, 20, 0 );
+	hold( 2300, 20, 0 );
 	CHECK( ps.stats[STAT_RS_BREAK] == 0 && !RS_PostureBroken( &ps ), "quebra acabou" );
 	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "depois do cambaleio a barra volta a 0 (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	frame( 16, B );
@@ -174,7 +183,7 @@ static void test_guard_break( void ) {
 	frame( 16, B );
 	ps.stats[STAT_RS_POSTURE] = 99;
 	RS_AddPosture( &ps, 40 );
-	hold( 1600, 20, B );
+	hold( 3100, 20, B );
 	CHECK( ps.stats[STAT_RS_BREAK] == 0 && !RS_IsGuarding( &ps ), "segurando sem parar: não volta à guarda sozinho" );
 	frame( 16, 0 ); frame( 16, B );
 	CHECK( RS_IsGuarding( &ps ), "soltou e apertou: guarda" );
@@ -315,10 +324,10 @@ static void test_special( void ) {
 	reset();
 	ps.stats[STAT_RS_POSTURE] = 85;
 	PM_SetSaberMove( LS_A_LUNGE );
-	CHECK( RS_PostureBroken( &ps ) && ps.stats[STAT_RS_BREAK] == 1500, "85 + 20: quebrou (break %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( RS_PostureBroken( &ps ) && ps.stats[STAT_RS_BREAK] == 3000, "85 + 20: quebrou (break %d)", ps.stats[STAT_RS_BREAK] );
 	PM_SetSaberMove( LS_READY );
 	frame( 16, 0 );
-	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ) && ps.stats[STAT_RS_BREAK] == 1500 - 16, "a quebra manda, não a abertura (break %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ) && ps.stats[STAT_RS_BREAK] == 3000 - 16, "a quebra manda, não a abertura (break %d)", ps.stats[STAT_RS_BREAK] );
 
 	/* chute não é especial: de graça e não abre a guarda */
 	reset();
@@ -365,6 +374,90 @@ static void test_locomotion( void ) {
 	CHECK( RS_RelaxedLocomotion( BOTH_RUN2 ) == BOTH_RUN2 && !RS_UseRelaxedStance(), "cvars em 0 voltam ao JKA" );
 }
 
+static void test_break_pose( void ) {
+	/* modo 0: sabre jogado para cima, pose segurada até o fim, parado */
+	reset();
+	frame( 16, 0 );
+	ps.stats[STAT_RS_POSTURE] = 95;
+	RS_AddPosture( &ps, 15 );
+	setAnimCalls = 0;
+	frame( 16, 0 );
+	CHECK( ps.saberMove == RS_BREAK_SABERMOVE, "sabre jogado para cima (move %d)", ps.saberMove );
+	CHECK( ps.torsoAnim == RS_BREAK_ANIM && ps.legsAnim == RS_BREAK_ANIM, "pose do corpo todo" );
+	CHECK( ps.torsoTimer >= 3000 - 32 && ps.legsTimer >= 3000 - 32, "pose segurada a quebra toda (torso %d, pernas %d)", ps.torsoTimer, ps.legsTimer );
+	CHECK( ps.weaponTime >= 3000 - 32, "sem atacar a quebra toda (%d)", ps.weaponTime );
+	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKPOSE, "pose marcada" );
+	frame( 16, 0 );
+	CHECK( setAnimCalls == 1, "a pose é posta uma vez só (chamadas %d)", setAnimCalls );
+
+	/* parado: o comando de andar, pular, atacar e usar a Força é zerado */
+	pm->cmd.forwardmove = 127; pm->cmd.rightmove = -127; pm->cmd.upmove = 127;
+	pm->cmd.buttons = BUTTON_ATTACK | BUTTON_FORCEPOWER | BUTTON_RS_BLOCK;
+	RS_FilterCmd();
+	CHECK( !pm->cmd.forwardmove && !pm->cmd.rightmove && pm->cmd.upmove <= 0, "quebrado não anda nem pula" );
+	CHECK( !( pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_FORCEPOWER ) ), "quebrado não ataca nem usa a Força" );
+	pm->cmd.upmove = -127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.upmove == -127, "agachar continua valendo" );
+
+	/* acaba: pose some, barra a zero */
+	hold( 3000, 25, 0 );
+	CHECK( !RS_PostureBroken( &ps ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKPOSE ) && ps.stats[STAT_RS_POSTURE] == 0, "fim da quebra" );
+	pm->cmd.forwardmove = 127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 127, "depois da quebra anda de novo" );
+
+	/* modo 2 (queda): o pmove não mexe na animação nem no comando */
+	reset();
+	rsParams.rs_breakMode = RS_BREAK_KNOCKDOWN;
+	ps.stats[STAT_RS_POSTURE] = 99;
+	RS_AddPosture( &ps, 5 );
+	setAnimCalls = 0;
+	frame( 16, 0 );
+	CHECK( setAnimCalls == 0 && ps.saberMove != RS_BREAK_SABERMOVE, "modo de queda: sem a pose de braços para cima" );
+	pm->cmd.forwardmove = 127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 127, "modo de queda: o comando fica com o JKA" );
+
+	/* sem sabre na mão (desarmado): pose só no corpo */
+	reset();
+	ps.saberInFlight = qtrue;
+	ps.stats[STAT_RS_POSTURE] = 99;
+	RS_AddPosture( &ps, 5 );
+	frame( 16, 0 );
+	CHECK( ps.torsoAnim == RS_BREAK_ANIM && ps.saberMove != RS_BREAK_SABERMOVE, "desarmado: pose no corpo, sem mexer no sabre que voou" );
+}
+
+static void test_release_parry( void ) {
+	/* aparando na guarda e soltou: ataca na hora */
+	reset();
+	frame( 16, B );
+	ps.saberMove = LS_PARRY_UR;
+	ps.weaponTime = 500;
+	frame( 16, B );
+	CHECK( ps.weaponTime > 0, "segurando: a aparada segura o ataque" );
+	frame( 16, 0 );
+	CHECK( ps.weaponTime == 0, "soltou: pode atacar na hora (veio %d)", ps.weaponTime );
+
+	/* o atraso do perfeito sofrido não é apagado */
+	reset();
+	frame( 16, B );
+	ps.saberMove = LS_PARRY_UR;
+	ps.weaponTime = 500;
+	ps.stats[STAT_RS_FLAGS] |= RS_FLAG_STAGGER;
+	ps.saberBlocked = BLOCKED_ATK_BOUNCE;
+	frame( 16, 0 );
+	CHECK( ps.weaponTime > 0, "com atraso pendente, soltar não libera" );
+
+	/* fora de aparada nada muda */
+	reset();
+	frame( 16, B );
+	ps.weaponTime = 300;
+	ps.saberMove = LS_READY;
+	frame( 16, 0 );
+	CHECK( ps.weaponTime > 0, "sem aparada, o weaponTime segue" );
+}
+
 int main( void ) {
 	test_guard_timing();
 	test_mashlock();
@@ -375,6 +468,8 @@ int main( void ) {
 	test_special();
 	test_heavy();
 	test_locomotion();
+	test_break_pose();
+	test_release_parry();
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;
 }

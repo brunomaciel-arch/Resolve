@@ -19,6 +19,7 @@ Licença: GPLv2, a mesma do OpenJK.
 
 void PM_SetSaberMove( short newMove );
 qboolean BG_SabersOff( playerState_t *ps );
+qboolean PM_SaberInParry( int move );
 
 static int RS_Clamp( int v, int lo, int hi ) {
 	if ( v < lo )
@@ -45,6 +46,57 @@ static qboolean RS_CanUseGuard( playerState_t *ps ) {
 	if ( ps->forceHandExtend != HANDEXTEND_NONE )
 		return qfalse;	// mão ocupada com a Força ou um puxão
 	return qtrue;
+}
+
+/*
+Postura quebrada (rs_breakMode 0 e 1): o sabre é jogado para cima por cima
+da cabeça e o jogador fica assim, aberto, até a quebra acabar. A animação
+é a do próprio JKA; o cgame a desacelera para durar o tempo todo.
+*/
+static void RS_HoldBreakPose( playerState_t *ps ) {
+	int		remaining = ps->stats[STAT_RS_BREAK];
+	int		*flags = &ps->stats[STAT_RS_FLAGS];
+
+	if ( remaining <= 0 || ps->stats[STAT_HEALTH] <= 0 )
+		return;
+
+	if ( !( *flags & RS_FLAG_BREAKPOSE ) ) {
+		*flags |= RS_FLAG_BREAKPOSE;
+		ps->saberBlocked = BLOCKED_NONE;
+		ps->torsoTimer = 0;
+		ps->legsTimer = 0;
+		if ( ps->weapon == WP_SABER && !ps->saberInFlight && !BG_SabersOff( ps ) )
+			PM_SetSaberMove( RS_BREAK_SABERMOVE );
+		PM_SetAnim( SETANIM_BOTH, RS_BREAK_ANIM, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD | SETANIM_FLAG_RESTART );
+	}
+
+	// segura a pose e o braço até o fim
+	if ( ps->torsoAnim == RS_BREAK_ANIM && ps->torsoTimer < remaining )
+		ps->torsoTimer = remaining;
+	if ( ps->legsAnim == RS_BREAK_ANIM && ps->legsTimer < remaining )
+		ps->legsTimer = remaining;
+	if ( ps->weaponTime < remaining )
+		ps->weaponTime = remaining;
+}
+
+/*
+RS_FilterCmd
+
+Chamado em PmoveSingle antes do movimento. Com a postura quebrada (modos
+0 e 1) o jogador não anda, não pula e não usa a Força: fica aberto.
+*/
+void RS_FilterCmd( void ) {
+	playerState_t *ps = pm->ps;
+
+	if ( !rsParams.rs_enable || !RS_PostureBroken( ps ) || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN )
+		return;
+
+	pm->cmd.forwardmove = 0;
+	pm->cmd.rightmove = 0;
+	if ( pm->cmd.upmove > 0 )
+		pm->cmd.upmove = 0;
+	pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_FORCEPOWER | BUTTON_FORCEGRIP
+		| BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_USE );
 }
 
 static void RS_ReleaseGuard( playerState_t *ps ) {
@@ -100,9 +152,13 @@ void RS_PmoveFrame( void ) {
 		if ( ps->stats[STAT_RS_BREAK] == 0 ) {
 			if ( *flags & RS_FLAG_BROKEN )
 				ps->stats[STAT_RS_POSTURE] = 0;	// passou o cambaleio: postura volta ao calmo, como no Sekiro
-			*flags &= ~( RS_FLAG_EXPOSED | RS_FLAG_BROKEN | RS_FLAG_DECISIVE );
+			*flags &= ~( RS_FLAG_EXPOSED | RS_FLAG_BROKEN | RS_FLAG_DECISIVE | RS_FLAG_BREAKPOSE );
 		}
 	}
+
+	// --- postura quebrada: pose aberta (sabre jogado para cima), parado até acabar
+	if ( RS_PostureBroken( ps ) && rsParams.rs_breakMode != RS_BREAK_KNOCKDOWN )
+		RS_HoldBreakPose( ps );
 
 	// --- abertura depois de um golpe especial: sem guarda e sem atacar
 	if ( *flags & RS_FLAG_OPENING ) {
@@ -151,8 +207,13 @@ void RS_PmoveFrame( void ) {
 	// --- guarda
 	if ( ps->stats[STAT_RS_GUARD] > 0 ) {
 		// soltou, perdeu o sabre, quebrou a guarda ou começou a atacar: a guarda cai
-		if ( !blockBtn || !canGuard || ps->stats[STAT_RS_BREAK] > 0 || ps->stats[STAT_RS_SWING] > 0 )
+		if ( !blockBtn || !canGuard || ps->stats[STAT_RS_BREAK] > 0 || ps->stats[STAT_RS_SWING] > 0 ) {
 			RS_ReleaseGuard( ps );
+			// soltou o bloqueio no meio de uma aparada: pode atacar na hora (contra-ataque)
+			if ( !blockBtn && ps->stats[STAT_RS_BREAK] <= 0 && PM_SaberInParry( ps->saberMove )
+				&& !( *flags & RS_FLAG_STAGGER ) && ps->weaponTime > 0 )
+				ps->weaponTime = 0;
+		}
 		else
 			ps->stats[STAT_RS_GUARD] = RS_Clamp( ps->stats[STAT_RS_GUARD] + msec, 1, RS_STAT_MAXVALUE );
 	}

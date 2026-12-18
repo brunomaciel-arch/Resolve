@@ -83,12 +83,15 @@ int cmdcmp( const void *a, const void *b ) {
 	return Q_stricmp( (const char *)a, ((consoleCommand_t*)b)->cmd );
 }
 
+void UI_RsTela_f( void );	// RESOLVE: ui_resolve.c
+
 static consoleCommand_t	commands[] = {
 	{ "ui_cache",			UI_Cache_f },
 	{ "ui_load",			UI_Load },
 	{ "ui_openmenu",		UI_OpenMenu_f },
 	{ "ui_opensiegemenu",	UI_OpenSiegeMenu_f },
 	{ "ui_report",			UI_Report },
+	{ "rs_tela",			UI_RsTela_f },	// RESOLVE: qualquer resolução de tela
 };
 
 static const size_t numCommands = ARRAY_LEN( commands );

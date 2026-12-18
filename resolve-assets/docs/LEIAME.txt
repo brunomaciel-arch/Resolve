@@ -1,7 +1,7 @@
-RESOLVE 0.3.0-fase3 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.3.1-fase3 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO DA FASE 3 (HUD E FEEDBACK).
+ESTA E A VERSAO DA FASE 3 (HUD E FEEDBACK), COM OS AJUSTES DO 1o TESTE.
 O mod agora se chama RESOLVE (antes CADENCE) e troca a stamina pela
 POSTURA, no estilo Sekiro. Tudo aparece na tela: barra de Postura, anel
 de guarda em volta da mira, etiqueta do resultado e sons proprios de cada
@@ -34,6 +34,10 @@ INSTALACAO (WINDOWS)
        +set fs_game resolve
    Exemplo: "C:\...\GameData\openjk.x86_64.exe" +set fs_game resolve
 5. Abra o jogo pelo atalho.
+6. Tela: no console (~) digite  /rs_tela  para usar a resolucao da sua
+   area de trabalho (ex.: 1920x1080), ou  /rs_tela 1920 1080  para
+   escolher qualquer tamanho. O jogo reinicia o video sozinho. Funciona no
+   menu principal e dentro do jogo. /rs_tela info mostra o que esta valendo.
 
 Os arquivos .so sao a versao Linux e podem ficar na pasta; o Windows ignora.
 
@@ -52,14 +56,19 @@ POSTURA (A BARRA EMBAIXO, NO CENTRO)
 - So quem DEFENDE enche a barra. Atacar e de graca.
 - Golpe que acerta o corpo tira vida, como no JKA, e nao mexe em barra
   nenhuma.
-- A barra esvazia sozinha 1 s depois da ultima vez que subiu:
-      guarda pesada (parado ou andando devagar) ... mais rapido
-      correndo ou atacando ......................... mais devagar
+- A barra esvazia sozinha 2 s depois da ultima vez que subiu, 5 pontos
+  por segundo (um ponto a cada 0,2 s):
+      guarda pesada (parado ou andando devagar) ... 7,5 por segundo
+      correndo ou atacando ......................... 2,5 por segundo
       com pouca vida ............................... bem mais devagar
-- Barra cheia = POSTURA QUEBRADA: voce cai (a mesma queda do Empurrao da
-  Forca) e fica 1,5 s sem bloquear nem atacar. O primeiro golpe que te
-  acertar nesse tempo tira 50% a mais (GOLPE DECISIVO). Depois disso a
-  barra volta a zero.
+- Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima, os bracos
+  ficam abertos e voce fica 3 s parado, sem bloquear, atacar nem usar a
+  Forca. O primeiro golpe que te acertar nesse tempo tira 50% a mais
+  (GOLPE DECISIVO). Depois disso a barra volta a zero.
+  Outros jeitos: /rs_breakMode 1 = o sabre voa da mao (desarme) e voce
+  fica aberto do mesmo jeito; /rs_breakMode 2 = a queda do JKA.
+- CHOQUE: quando os dois golpes se chocam e se cancelam, cada um ganha
+  10 de postura.
 - Empurrao e Puxao da Forca derrubam so quem esta com a barra em 80 ou
   mais (e perto o bastante). Abaixo disso, so empurram.
 - Nenhum poder da Forca desliga o sabre de ninguem (o Force Grip nao
@@ -71,6 +80,10 @@ COMO O BLOQUEIO FUNCIONA
 - Parado ou andando, o sabre ligado fica abaixado, como um personagem
   desarmado. A pose de luta so aparece ao atacar ou ao segurar o bloqueio.
 - Sem segurar o bloqueio, ninguem bloqueia nada (voce, bots e NPCs).
+- Na guarda, o sabre SEGUE SOZINHO o golpe que esta chegando: vai para o
+  lado em que a lamina do adversario esta, antes do contato.
+- Soltar o bloqueio no meio de uma aparada libera o ataque na hora: e o
+  jeito de contra-atacar.
 - O resultado depende de quanto tempo o bloqueio estava seguro quando o
   golpe chegou (tempo de guarda):
       ate 150 ms ...... PERFEITO: sem dano. Sua barra quase nao sobe (+3);
@@ -89,7 +102,8 @@ COMO O BLOQUEIO FUNCIONA
 - INTERRUPCAO: levar um golpe no meio do seu proprio golpe cancela o seu.
   Dois golpes que se chocam se cancelam (os dois quicam).
 - Anti-spam: soltar e apertar de novo em menos de 0,4 s nao da perfeito.
-- Golpes pelas costas sempre acertam.
+- A guarda cobre 240 graus a frente (a frente e os lados). Golpes pelas
+  costas sempre acertam.
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
   como no JKA. Em troca enchem +20 a barra de quem usou e deixam 1 s sem
   bloquear e sem atacar: e a hora de punir.
@@ -99,29 +113,40 @@ COMO O BLOQUEIO FUNCIONA
 
 A TELA (HUD)
 ------------
+O Resolve troca a HUD do JKA por uma propria (desligue com /rs_hudStyle 0
+para voltar a do JKA; ai a barra de Postura fica embaixo, no centro).
+- CANTO ESQUERDO: o cristal kyber tem a cor do seu estilo de luta (ciano
+  rapido, amarelo medio, vermelho forte). Ao lado, de cima para baixo:
+  a Postura (linha fina; a marca vermelha e o ponto em que a Forca passa a
+  te derrubar), a vida (o rastro vermelho e o dano que acabou de entrar),
+  o escudo (fio ciano) e a Forca em 5 gomos.
+- CANTO DIREITO: o placar e o estilo do sabre, ou a municao da arma.
 - ANEL em volta da mira enquanto o bloqueio esta seguro. Ele enche com o
   tempo: a parte branca e a janela do perfeito, a ciano e o bloqueio
   normal, a vermelha e o ruim.
-- ETIQUETA abaixo da mira: PERFEITO, BLOQUEIO +15, RUIM +40, APARADO +20
-  (quando o seu golpe foi aparado), POSTURA QUEBRADA, DESARMADO, CHOQUE,
-  GOLPE DECISIVO.
+- ETIQUETA abaixo da mira: PERFEITO, BLOQUEIO +15, RUIM +40, APARADO +20,
+  CHOQUE +10, POSTURA QUEBRADA, DESARMADO, GOLPE DECISIVO.
 - NUMERO AMARELO sobre o adversario: quanto a barra dele subiu.
 - BORDA DA TELA pisca branco-ciano no perfeito e vermelho na postura
   quebrada.
 - Cada resultado tem um som proprio do JKA: aprenda pelo ouvido.
+- Fora de combate a Postura fica apagada.
+- A HUD do Resolve nao estica em tela larga (16:9, 21:9).
 
 Opcoes da HUD (ficam salvas no seu config):
+/rs_hudStyle 0         HUD do JKA + barra de Postura no centro
 /rs_hudTiming 1        modo treino: tempo exato de cada bloqueio e os
                        ultimos 10 em quadradinhos coloridos
 /rs_hudColorblind 1    modo daltonico: padroes no lugar das cores
 /rs_hudScale 1.5       tudo maior (0.5 menor)
-/rs_hudX 0 / rs_hudY 0 move a barra de Postura
-/rs_hudRing 0          sem anel     /rs_hudPosture 0   sem barra
+/rs_hudX 0 / rs_hudY 0 move a barra (ou os cantos de baixo)
+/rs_hudRing 0          sem anel     /rs_hudPosture 0   sem Postura
 /rs_hudText 0          sem etiqueta /rs_hudFlash 0     sem borda
 
 
 TESTE DA FASE 3
 ---------------
+0. /rs_tela para a resolucao certa.
 1. Abra o console (~) e digite:
        exec resolve_teclas
 2. Abra um duelo com bot:
@@ -143,12 +168,17 @@ COMANDOS
                    quebrada, abertura e finta (0 desliga)
 /rs_debug 2       o mesmo e tambem cada aperto do bloqueio e cada golpe
 +rs_block         segurar para bloquear (ligue a uma tecla com bind)
+/rs_tela          resolucao da area de trabalho (/rs_tela 1920 1080 para
+                   qualquer tamanho; /rs_tela info mostra a atual)
 
 Todos os numeros acima sao ajustaveis pelo console do servidor. Exemplos:
 /rs_pbWindow 200          janela do perfeito maior (treino)
-/rs_postureDecay 20       barra esvazia duas vezes mais rapido
-/rs_breakTime 2500        postura quebrada dura mais
-/rs_breakAnim 0           postura quebrada cambaleia em pe em vez de cair
+/rs_postureDecay 10       barra esvazia duas vezes mais rapido
+/rs_breakTime 2000        postura quebrada dura menos
+/rs_breakMode 1           postura quebrada tambem desarma (2 = queda do JKA)
+/rs_postureDelay 3000     a barra demora mais para comecar a esvaziar
+/rs_autoParry 0           o sabre nao segue sozinho o golpe que chega
+/rs_clashPosture 0        choque de golpes nao custa postura
 /rs_forceKnockPosture 0   Empurrao volta a derrubar como no JKA
 /rs_disarmPosture 0       desliga o desarme
 /rs_idleStance 0          volta a pose de luta parada do JKA

@@ -1328,6 +1328,9 @@ void CG_DrawHUD(centity_t	*cent)
 	int	scoreBias;
 	char scoreBiasStr[16];
 
+	if ( CG_RsDrawFullHUD( cent ) )
+		return;	// RESOLVE: HUD completa do Resolve (rs_hudStyle 1)
+
 	if (cg_hudFiles.integer)
 	{
 		int x = 0;
