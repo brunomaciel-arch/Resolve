@@ -2873,7 +2873,9 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 
 	// RESOLVE: 1 bit livre da rede para o cgame saber quem está com a postura quebrada
 	s->userInt1 = ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_BROKEN ) ? 1 : 0;
+#if defined(_GAME) || defined(_CGAME)	// o módulo de menus também compila este arquivo, mas não o rs_shared.c
 	RS_PackPosture( s, ps );	// RESOLVE: postura para a barra sobre a cabeça (7 bits user*)
+#endif
 
 	//NOT INCLUDED IN ENTITYSTATETOPLAYERSTATE:
 	s->modelindex2 = ps->weaponstate;
@@ -3029,7 +3031,9 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 
 	// RESOLVE: 1 bit livre da rede para o cgame saber quem está com a postura quebrada
 	s->userInt1 = ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_BROKEN ) ? 1 : 0;
+#if defined(_GAME) || defined(_CGAME)	// o módulo de menus também compila este arquivo, mas não o rs_shared.c
 	RS_PackPosture( s, ps );	// RESOLVE: postura para a barra sobre a cabeça (7 bits user*)
+#endif
 
 	//NOT INCLUDED IN ENTITYSTATETOPLAYERSTATE:
 	s->modelindex2 = ps->weaponstate;
