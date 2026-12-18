@@ -242,6 +242,59 @@ void RS_HeavyParams( rsParams_t *p ) {
 		p->rs_blockPoorDamage = p->rs_heavyPoorDamage;
 }
 
+/*
+Postura de outro jogador para a HUD (barra sobre a cabeça do adversário).
+O cliente só recebe o playerState dele mesmo; dos outros, só o
+entityState. Os campos user* do entityState existem para mods, mas a rede
+manda 1 bit de cada. São usados 7 deles para a postura em 0..127
+(proporção da barra, não o valor cru):
+  userInt2, userInt3, userFloat1, userFloat2, userFloat3, userVec1[0], userVec1[1]
+Os floats vão como bits inteiros (a rede copia o bit mais baixo da memória
+do campo), por isso o memcpy. userInt1 é o bit de postura quebrada.
+*/
+static void RS_PutBit( void *field, int bit ) {
+	int v = bit ? 1 : 0;
+	memcpy( field, &v, sizeof( v ) );
+}
+
+static int RS_GetBit( const void *field ) {
+	int v;
+	memcpy( &v, field, sizeof( v ) );
+	return v & 1;
+}
+
+void RS_PackPosture( entityState_t *s, const playerState_t *ps ) {
+	int max = RS_PostureMax(), v;
+
+	v = max > 0 ? ( ps->stats[STAT_RS_POSTURE] * 127 + max / 2 ) / max : 0;
+	if ( v < 0 )
+		v = 0;
+	if ( v > 127 )
+		v = 127;
+	if ( !rsParams.rs_enable )
+		v = 0;
+
+	RS_PutBit( &s->userInt2, v & 1 );
+	RS_PutBit( &s->userInt3, v & 2 );
+	RS_PutBit( &s->userFloat1, v & 4 );
+	RS_PutBit( &s->userFloat2, v & 8 );
+	RS_PutBit( &s->userFloat3, v & 16 );
+	RS_PutBit( &s->userVec1[0], v & 32 );
+	RS_PutBit( &s->userVec1[1], v & 64 );
+}
+
+// Postura do entityState em 0..1 (fração da barra).
+float RS_UnpackPosture( const entityState_t *s ) {
+	int v = RS_GetBit( &s->userInt2 )
+		| ( RS_GetBit( &s->userInt3 ) << 1 )
+		| ( RS_GetBit( &s->userFloat1 ) << 2 )
+		| ( RS_GetBit( &s->userFloat2 ) << 3 )
+		| ( RS_GetBit( &s->userFloat3 ) << 4 )
+		| ( RS_GetBit( &s->userVec1[0] ) << 5 )
+		| ( RS_GetBit( &s->userVec1[1] ) << 6 );
+	return v / 127.0f;
+}
+
 int RS_PostureMax( void ) {
 	int max = rsParams.rs_postureMax;
 

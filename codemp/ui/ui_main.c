@@ -1418,6 +1418,8 @@ qboolean Load_Menu(int handle) {
 	return qfalse;
 }
 
+void UI_RsLoadMenus( void );	// RESOLVE: ui_resolve.c
+
 void UI_LoadMenus(const char *menuFile, qboolean reset) {
 	pc_token_t token;
 	int handle;
@@ -1459,6 +1461,8 @@ void UI_LoadMenus(const char *menuFile, qboolean reset) {
 	}
 
 //	Com_Printf("UI menu load time = %d milli seconds\n", trap->Milliseconds() - start);
+
+	UI_RsLoadMenus();	// RESOLVE: menu de opções do mod (ui/jamp/resolve.menu, no pk3)
 
 	trap->PC_FreeSource( handle );
 
@@ -6168,6 +6172,18 @@ static void UI_RunMenuScript(char **args)
 			UI_StartSkirmish(qtrue);
 		} else if (Q_stricmp(name, "SkirmishStart") == 0) {
 			UI_StartSkirmish(qfalse);
+		} else if (Q_stricmp(name, "rs_close") == 0) {	// RESOLVE: fecha o menu do Resolve (volta ao jogo ou ao menu principal)
+			uiClientState_t	rsState;
+			trap->GetClientState( &rsState );
+			Menus_CloseAll();
+			if ( rsState.connState >= CA_ACTIVE ) {
+				trap->Key_SetCatcher( trap->Key_GetCatcher() & ~KEYCATCH_UI );
+				trap->Key_ClearStates();
+				trap->Cvar_Set( "cl_paused", "0" );
+			}
+			else {
+				Menus_ActivateByName( "main" );
+			}
 		} else if (Q_stricmp(name, "closeingame") == 0) {
 			trap->Key_SetCatcher( trap->Key_GetCatcher() & ~KEYCATCH_UI );
 			trap->Key_ClearStates();

@@ -1,0 +1,40 @@
+"""
+RESOLVE - gera os presets de regras no pk3 (resolve_padrao.cfg, resolve_treino.cfg,
+resolve_hardcore.cfg) a partir dos valores padrao de codemp/game/rs_cvars.h.
+Rodar: python3 resolve-assets/gen_presets.py
+"""
+import os
+import re
+
+here = os.path.dirname(os.path.abspath(__file__))
+root = os.path.dirname(here)
+src = open(os.path.join(root, "codemp", "game", "rs_cvars.h"), encoding="utf-8").read()
+cvars = re.findall(r'RS_CVAR\(\s*([a-zA-Z0-9_]+),\s*"([^"]*)",\s*(RS_[A-Z]+|[A-Z_|]+)', src)
+rules = [(n, v) for n, v, f in cvars if n not in ("rs_version", "rs_debug")]
+
+PRESETS = {
+    "padrao": ("Regras padrao: perfeito em 150 ms.", {}, {}),
+    "treino": ("Treino: perfeito em 250 ms, postura recupera mais rapido, bots Aprendiz, modo treino ligado.",
+               {"rs_pbWindow": "250", "rs_blockNormalMax": "2500", "rs_postureDecay": "5", "rs_postureDelay": "1500",
+                "rs_botSkill": "1"},
+               {"rs_hudTiming": "1"}),
+    "hardcore": ("Hardcore: perfeito em 100 ms, postura recupera devagar, golpe decisivo +75%, bots Mestre.",
+                 {"rs_pbWindow": "100", "rs_blockNormalMax": "1500", "rs_postureDecay": "2", "rs_postureDelay": "2500",
+                  "rs_breakDamageBonus": "75", "rs_pbMashLock": "500", "rs_botSkill": "3"},
+                 {"rs_hudTiming": "0"}),
+}
+
+for key, (msg, over, client) in PRESETS.items():
+    for k in over:
+        assert any(k == n for n, _ in rules), k
+    lines = [f"// RESOLVE - preset {key} (gerado por resolve-assets/gen_presets.py)",
+             "// Uso no console: exec resolve_" + key + ".cfg  (vale no servidor; no seu proprio jogo, na hora)"]
+    for n, v in rules:
+        lines.append(f'set {n} "{over.get(n, v)}"')
+    for n, v in client.items():
+        lines.append(f'seta {n} "{v}"')
+    lines.append(f'echo "^3RESOLVE^7 {msg}"')
+    path = os.path.join(here, "pk3", f"resolve_{key}.cfg")
+    with open(path, "w", encoding="ascii", newline="\r\n") as f:
+        f.write("\n".join(lines) + "\n")
+    print(path)

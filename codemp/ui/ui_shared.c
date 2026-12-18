@@ -4833,6 +4833,7 @@ static const char *g_bindCommands[] = {
 	"+moveright",
 	"+moveup",
 	"+right",
+	"+rs_block",	// RESOLVE: tecla de bloqueio no menu de controles do Resolve
 	"+scores",
 	"+speed",
 	"+strafe",
@@ -4862,6 +4863,7 @@ static const char *g_bindCommands[] = {
 	"invnext",
 	"invprev",
 	"meditate",
+	"rs_menu",	// RESOLVE: abre o menu do Resolve
 	"messagemode",
 	"messagemode2",
 	"messagemode3",

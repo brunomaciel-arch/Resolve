@@ -55,4 +55,8 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" 
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hud_test
 
+# Fase 5: menu de opções e presets, conferidos contra o parser de menus do jogo
+echo "== menu_check"
+python3 "$ROOT/tests/resolve/menu_check.py" "$ROOT" || FAIL=1
+
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

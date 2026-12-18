@@ -400,7 +400,7 @@ void CG_RsCombatEvent( centity_t *cent ) {
 			rsHud.flashKind = 2;
 		}
 		else {
-			RS_AddFloater( subject, "QUEBRADA", rsRed );
+			RS_AddFloater( subject, "POSTURA QUEBRADA", rsRed );
 		}
 		break;
 
@@ -922,7 +922,7 @@ static void RS_DrawFloaters( void ) {
 
 		cent = &cg_entities[f->entityNum];
 		VectorCopy( cent->lerpOrigin, org );
-		org[2] += 56.0f + age * 0.02f;	// sobe devagar
+		org[2] += 66.0f + age * 0.02f;	// sobe devagar, acima da barra de postura dele
 		if ( !CG_WorldCoordToScreenCoordFloat( org, &x, &y ) )
 			continue;
 
@@ -969,6 +969,74 @@ static void RS_DrawHistory( void ) {
 			RS_SetColor( c, RS_KindColor( rsHud.history[i].kind ), 1.0f );
 			RS_DRect( bx, y, size, size, c );
 		}
+	}
+}
+
+/*
+===========================================================================
+Barra de Postura sobre a cabeça dos outros (rs_hudEnemy)
+
+O servidor manda a postura de cada jogador e NPC em 7 bits do
+entityState (RS_PackPosture). A barra só aparece com a postura acima de 0
+ou quebrada, até 700 unidades, e só se a cabeça estiver à vista.
+===========================================================================
+*/
+
+static void RS_DrawEnemyBars( void ) {
+	float	scale = RS_Scale();
+	int		i, me = cg.snap->ps.clientNum;
+
+	rsAnchor = RS_CENTER;
+	for ( i = 0; i < cg.snap->numEntities; i++ ) {
+		entityState_t	*es = &cg.snap->entities[i];
+		centity_t		*cent;
+		vec3_t			head;
+		trace_t			tr;
+		float			x, y, frac, half, h, fill;
+		qboolean		broken;
+		const float		*col;
+		vec4_t			c;
+
+		if ( es->eType != ET_PLAYER && es->eType != ET_NPC )
+			continue;
+		if ( es->number == me || ( es->eFlags & EF_DEAD ) )
+			continue;
+
+		cent = &cg_entities[es->number];
+		broken = cent->currentState.userInt1 ? qtrue : qfalse;
+		frac = broken ? 1.0f : RS_UnpackPosture( &cent->currentState );
+		if ( frac <= 0.0f )
+			continue;
+
+		VectorCopy( cent->lerpOrigin, head );
+		head[2] += 50.0f;
+		if ( Distance( head, cg.refdef.vieworg ) > 700.0f )
+			continue;
+		CG_Trace( &tr, cg.refdef.vieworg, NULL, NULL, head, me, CONTENTS_SOLID );
+		if ( tr.fraction < 1.0f )
+			continue;	// atrás de uma parede
+		if ( !CG_WorldCoordToScreenCoordFloat( head, &x, &y ) )
+			continue;
+
+		half = 16.0f * scale;
+		h = 2.5f * scale;
+		col = RS_PostureColor( frac, broken );
+		fill = half * frac;
+
+		RS_SetColor( c, rsBg, 1.0f );
+		RS_DRect( x - half, y, half * 2.0f, h, c );
+		RS_SetColor( c, col, broken ? ( ( cg.time / 150 ) & 1 ? 1.0f : 0.45f ) : 1.0f );
+		RS_DRect( x - fill, y, fill * 2.0f, h, c );
+		if ( rsParams.rs_forceKnockPosture > 0 && rsParams.rs_forceKnockPosture < RS_PostureMax() ) {
+			float knock = half * RS_Frac( (float)rsParams.rs_forceKnockPosture );
+			RS_SetColor( c, rsRed, 0.8f );
+			RS_DRect( x - knock - 0.4f * scale, y - scale, 0.8f * scale, h + 2.0f * scale, c );
+			RS_DRect( x + knock - 0.4f * scale, y - scale, 0.8f * scale, h + 2.0f * scale, c );
+		}
+		RS_SetColor( c, broken ? rsRed : col, 1.0f );
+		RS_DDiamond( x, y + h * 0.5f, 2.0f * scale, 3.2f * scale, c );
+		if ( broken )
+			RS_DText( x, y - 11.0f * scale, RS_FONT_SCALE_TINY * scale, rsRed, "QUEBRADA", 1, qfalse );
 	}
 }
 
@@ -1064,6 +1132,8 @@ void CG_RsDrawHUD( void ) {
 	RS_DrawRing( ps );
 	if ( rs_hudPosture.integer && rs_hudStyle.integer != 1 )
 		RS_DrawPostureCenter( ps );	// 0 (HUD do JKA) e 2 (HUD completa com a Postura no centro)
+	if ( rs_hudEnemy.integer && cg.snap )
+		RS_DrawEnemyBars();
 	RS_DrawHistory();
 	RS_DrawLabel();
 	RS_DrawFloaters();

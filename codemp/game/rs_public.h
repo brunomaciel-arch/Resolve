@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION				"0.4.0-fase4"
+#define RS_VERSION				"0.5.0-fase5"
 
 // RESOLVE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).
@@ -145,5 +145,7 @@ qboolean	RS_CanFeint( const playerState_t *ps );		// pode cancelar o golpe agora
 int			RS_PostureMax( void );							// rs_postureMax dentro dos limites
 qboolean	RS_AddPosture( playerState_t *ps, int delta );	// soma, limita e quebra a postura no máximo (devolve qtrue se quebrou agora)
 qboolean	RS_PostureBroken( const playerState_t *ps );	// está no tempo de postura quebrada
+void		RS_PackPosture( entityState_t *s, const playerState_t *ps );	// postura nos 7 bits user* do entityState
+float		RS_UnpackPosture( const entityState_t *s );						// postura de outro jogador, 0..1
 int			RS_ScaleCost( int cost, qboolean heavy );		// postura com o desconto da guarda pesada
 void		RS_HeavyParams( rsParams_t *p );				// troca os limites pelos da guarda pesada

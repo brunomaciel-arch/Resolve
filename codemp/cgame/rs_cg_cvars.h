@@ -20,6 +20,7 @@ RS_CVAR( rs_hudRing,			"1",	CVAR_ARCHIVE,	"Anel de guarda em volta da mira enqua
 RS_CVAR( rs_hudPosture,		"1",	CVAR_ARCHIVE,	"Barra de Postura (1 = ligada)" )
 RS_CVAR( rs_hudX,				"0",	CVAR_ARCHIVE,	"Desloca a barra de Postura (ou o canto da vida, na HUD completa) na horizontal, em pixels da tela virtual 640x480" )
 RS_CVAR( rs_hudY,				"0",	CVAR_ARCHIVE,	"Desloca a barra de Postura (ou os cantos de baixo, na HUD completa) na vertical, em pixels da tela virtual 640x480" )
+RS_CVAR( rs_hudEnemy,			"1",	CVAR_ARCHIVE,	"Barra de Postura pequena sobre a cabeça dos adversários (1 = ligada)" )
 RS_CVAR( rs_hudText,			"1",	CVAR_ARCHIVE,	"Etiqueta de resultado abaixo da mira (PERFEITO, BLOQUEIO, RUIM) (1 = ligada)" )
 RS_CVAR( rs_hudTextTime,		"600",	CVAR_ARCHIVE,	"Tempo, em ms, que a etiqueta de resultado fica na tela" )
 RS_CVAR( rs_hudFlash,			"1",	CVAR_ARCHIVE,	"Flash na borda da tela no bloqueio perfeito e na postura quebrada (1 = ligado)" )

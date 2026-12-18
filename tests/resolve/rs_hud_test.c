@@ -45,6 +45,11 @@ void CG_Text_Paint( float x, float y, float s, vec4_t c, const char *t, float a,
 }
 qboolean CG_WorldCoordToScreenCoordFloat( vec3_t w, float *x, float *y ) { (void)w; *x = 380; *y = 190; return qtrue; }
 qboolean BG_SabersOff( playerState_t *ps ) { return ps->saberHolstered ? qtrue : qfalse; }
+static float traceFraction = 1.0f;
+void CG_Trace( trace_t *result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask ) {
+	(void)start;(void)mins;(void)maxs;(void)end;(void)skipNumber;(void)mask;
+	memset( result, 0, sizeof( *result ) ); result->fraction = traceFraction;
+}
 
 static void setcv( vmCvar_t *v, const char *s ) { Q_strncpyz( v->string, s, sizeof( v->string ) ); v->integer = atoi( s ); v->value = (float)atof( s ); }
 static void defaults( void ) {
@@ -289,6 +294,36 @@ int main( void ) {
 	snap.ps.weapon = WP_BRYAR_PISTOL; snap.ps.ammo[weaponData[WP_BRYAR_PISTOL].ammoIndex] = 42; cg.predictedPlayerState = snap.ps;
 	draw();
 	CHECK( strstr( allText, "42|" ) && !strstr( allText, "FORTE" ), "pistola: munição 42 (%s)", allText );
+
+	/* barra de postura sobre a cabeça do adversário */
+	{
+		playerState_t other;
+		int before;
+		snap.ps.weapon = WP_SABER; cg.predictedPlayerState = snap.ps;
+		memset( &other, 0, sizeof( other ) );
+		other.stats[STAT_RS_POSTURE] = 60;
+		snap.numEntities = 1;
+		memset( &snap.entities[0], 0, sizeof( entityState_t ) );
+		snap.entities[0].number = 1; snap.entities[0].eType = ET_PLAYER;
+		RS_PackPosture( &snap.entities[0], &other );
+		cg_entities[1].currentState = snap.entities[0];
+		VectorSet( cg_entities[1].lerpOrigin, 100, 0, 0 );
+		VectorClear( cg.refdef.vieworg );
+		setcv( &rs_hudEnemy, "0" ); draw(); before = pics;
+		setcv( &rs_hudEnemy, "1" ); draw();
+		CHECK( pics > before, "postura 60 do adversário: barra sobre a cabeça (%d -> %d)", before, pics );
+		traceFraction = 0.5f; draw();
+		CHECK( pics == before, "atrás de uma parede: sem barra" );
+		traceFraction = 1.0f;
+		VectorSet( cg_entities[1].lerpOrigin, 900, 0, 0 ); draw();
+		CHECK( pics == before, "longe demais: sem barra" );
+		VectorSet( cg_entities[1].lerpOrigin, 100, 0, 0 );
+		other.stats[STAT_RS_POSTURE] = 0; RS_PackPosture( &cg_entities[1].currentState, &other ); draw();
+		CHECK( pics == before, "postura 0: sem barra" );
+		cg_entities[1].currentState.userInt1 = 1; draw();
+		CHECK( pics > before && strstr( allText, "QUEBRADA" ), "postura quebrada: barra cheia e aviso (%s)", allText );
+		snap.numEntities = 0;
+	}
 
 	/* eventos inválidos e servidor sem o mod */
 	ev( 0, 0, 1, 0, 0, 0, 0 ); ev( 250, 0, 1, 0, 0, 0, 0 ); ev( RS_EV_NORMAL, 0, ENTITYNUM_NONE, 0, 0, 0, 0 );

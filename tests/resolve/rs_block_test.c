@@ -262,6 +262,45 @@ static void test_state( void ) {
 	RS_ParamsDefault( &rsParams );
 }
 
+static void test_pack( void ) {
+	playerState_t	ps;
+	entityState_t	es;
+	int				v, worst = 0;
+
+	RS_ParamsDefault( &rsParams );
+	memset( &ps, 0, sizeof( ps ) );
+	for ( v = 0; v <= 100; v++ ) {
+		int got;
+		memset( &es, 0xAB, sizeof( es ) );	/* lixo nos outros campos não pode atrapalhar */
+		ps.stats[STAT_RS_POSTURE] = v;
+		RS_PackPosture( &es, &ps );
+		got = (int)( RS_UnpackPosture( &es ) * 100.0f + 0.5f );
+		if ( abs( got - v ) > worst ) worst = abs( got - v );
+		CHECK( !( es.userInt2 & ~1 ) && !( es.userInt3 & ~1 ), "campos da rede com 1 bit só usam o bit 0" );
+	}
+	CHECK( worst <= 1, "postura dos outros pela rede com erro de no máximo 1 ponto (pior %d)", worst );
+	{	/* só o bit mais baixo de cada campo viaja: simula a rede */
+		entityState_t net;
+		int k, *src = (int *)&es, *dst = (int *)&net;
+		ps.stats[STAT_RS_POSTURE] = 73;
+		RS_PackPosture( &es, &ps );
+		memcpy( &net, &es, sizeof( net ) );
+		for ( k = 0; k < (int)( sizeof( es ) / sizeof( int ) ); k++ ) (void)src;
+		dst = (int *)&net.userFloat1; *dst &= 1;
+		dst = (int *)&net.userFloat2; *dst &= 1;
+		dst = (int *)&net.userFloat3; *dst &= 1;
+		dst = (int *)&net.userVec1[0]; *dst &= 1;
+		dst = (int *)&net.userVec1[1]; *dst &= 1;
+		net.userInt2 &= 1; net.userInt3 &= 1;
+		CHECK( abs( (int)( RS_UnpackPosture( &net ) * 100.0f + 0.5f ) - 73 ) <= 1, "73 passa pela rede" );
+	}
+	rsParams.rs_enable = 0;
+	ps.stats[STAT_RS_POSTURE] = 90;
+	RS_PackPosture( &es, &ps );
+	CHECK( RS_UnpackPosture( &es ) == 0.0f, "sem o mod: zero" );
+	RS_ParamsDefault( &rsParams );
+}
+
 static void test_info( void ) {
 	rsParams_t p;
 
@@ -278,6 +317,7 @@ int main( void ) {
 	test_resolve();
 	test_outcome();
 	test_decay();
+	test_pack();
 	test_state();
 	test_info();
 	printf( "%d verificações, %d falhas\n", checks, failures );

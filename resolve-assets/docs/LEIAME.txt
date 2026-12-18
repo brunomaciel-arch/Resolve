@@ -1,7 +1,12 @@
-RESOLVE 0.4.0-fase4 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.5.0-fase5 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO DA FASE 4 (BOTS).
+ESTA E A VERSAO DA FASE 5 (MENU E PRESETS).
+
+MENU DO RESOLVE: aperte F7 (depois de "exec resolve_teclas") ou digite
+/rs_menu no console. Funciona no menu principal e dentro do jogo. Nele
+estao as teclas, a HUD, a tela, os presets de regras e a dificuldade dos
+bots.
 O mod agora se chama RESOLVE (antes CADENCE) e troca a stamina pela
 POSTURA, no estilo Sekiro. Tudo aparece na tela: barra de Postura, anel
 de guarda em volta da mira, etiqueta do resultado e sons proprios de cada
@@ -121,7 +126,10 @@ COMO O BLOQUEIO FUNCIONA
   costas sempre acertam.
 - CHUTE so derruba quem esta exposto: postura quebrada, abertura de
   especial, desequilibrado ou com a postura alta (80+). Nos outros, so
-  empurra.
+  empurra. No JKA, o chute so existe no estilo BASTAO (sabre de duas
+  laminas): segure uma direcao e aperte o ataque alternativo (a rodinha,
+  com o resolve_teclas). Nos outros estilos o ataque alternativo arremessa
+  o sabre. "Tapa" nao existe no JKA (e coisa do Movie Battles).
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
   como no JKA. Em troca enchem +20 a barra de quem usou e deixam 1 s sem
   bloquear e sem atacar: e a hora de punir.
@@ -169,6 +177,8 @@ O Resolve troca a HUD do JKA por uma propria. /rs_hudStyle escolhe:
   quebrada.
 - Cada resultado tem um som proprio do JKA: aprenda pelo ouvido.
 - Fora de combate a Postura fica apagada.
+- POSTURA DOS OUTROS: uma barra pequena sobre a cabeca dos adversarios
+  mostra a postura deles (aparece quando sobe; some atras de paredes).
 - A HUD do Resolve nao estica em tela larga (16:9, 21:9).
 
 Opcoes da HUD (ficam salvas no seu config):
@@ -179,22 +189,31 @@ Opcoes da HUD (ficam salvas no seu config):
 /rs_hudScale 1.5       tudo maior (0.5 menor)
 /rs_hudX 0 / rs_hudY 0 move a barra (ou os cantos de baixo)
 /rs_hudRing 0          sem anel     /rs_hudPosture 0   sem Postura
+/rs_hudEnemy 0         sem a postura dos adversarios
 /rs_hudText 0          sem etiqueta /rs_hudFlash 0     sem borda
 
 
-TESTE DA FASE 4
+PRESETS DE REGRAS
+-----------------
+No menu do Resolve (F7) ou no console:
+  exec resolve_padrao.cfg     volta todas as regras ao padrao (perfeito em 150 ms)
+  exec resolve_treino.cfg     perfeito em 250 ms, postura recupera mais rapido,
+                              bots Aprendiz, modo treino ligado
+  exec resolve_hardcore.cfg   perfeito em 100 ms, postura recupera devagar,
+                              golpe decisivo +75%, bots Mestre
+As regras valem para o servidor: no seu proprio jogo (criar partida), mudam
+na hora.
+
+
+TESTE DA FASE 5
 ---------------
-1. Abra o console (~) e digite:
-       exec resolve_teclas
-2. Abra um duelo com bot, uma dificuldade por vez:
-       /g_gametype 3
-       /map mp/duel1
-       /addbot desann 1      (Aprendiz; 3 = Cavaleiro; 5 = Mestre)
-   Para trocar: /kick desann e /addbot de novo com outro numero.
-3. Segure o botao direito: o anel aparece e enche. Bloqueie golpes e veja
-   a barra subir, a etiqueta, o numero sobre o bot e o som.
-4. Para ver tudo tambem no console: /rs_debug 1
-5. Para ver as regras e os valores: /rs_info  (ou /rs_info tudo)
+1. No console: exec resolve_teclas
+2. Aperte F7 no menu principal: o menu do Resolve abre. Mude o estilo da
+   HUD, troque a tecla de bloqueio e feche.
+3. Crie um duelo (/g_gametype 3, /map mp/duel1, /addbot desann 3), aperte
+   F7 dentro do jogo e clique em Treino: o anel fica mais facil de acertar
+   e o modo treino liga. Depois Hardcore, depois Padrao.
+4. Bloqueie golpes do bot: a barra pequena sobre a cabeca dele sobe.
 
 
 COMANDOS
@@ -206,6 +225,7 @@ COMANDOS
                    quebrada, abertura e finta (0 desliga)
 /rs_debug 2       o mesmo e tambem cada aperto do bloqueio e cada golpe
 +rs_block         segurar para bloquear (ligue a uma tecla com bind)
+/rs_menu          abre o menu do Resolve (F7 com o resolve_teclas)
 /rs_tela          resolucao da area de trabalho (/rs_tela 1920 1080 para
                    qualquer tamanho; janela, nitida e info: ver INSTALACAO)
 

@@ -21,6 +21,9 @@ Também liga a correção de proporção do campo de visão (cg_fovAspectAdjust)
 e das letras (r_aspectCorrectFonts), para nada ficar esticado em telas
 largas. Depois reinicia o vídeo (vid_restart).
 
+Também carrega e abre o menu de opções do Resolve (ui/jamp/resolve.menu,
+dentro do pk3 do mod): /rs_menu.
+
 Licença: GPLv2, a mesma do OpenJK.
 ===========================================================================
 */
@@ -118,4 +121,42 @@ void UI_RsTela_f( void ) {
 	trap->Cvar_Set( "cg_fovAspectAdjust", "1" );
 	trap->Cvar_Set( "r_aspectCorrectFonts", "1" );
 	trap->Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
+}
+
+/*
+===========================================================================
+Menu de opções do Resolve
+===========================================================================
+*/
+
+#define RS_MENU_FILE	"ui/jamp/resolve.menu"
+#define RS_MENU_NAME	"resolve"
+
+void UI_ParseMenu( const char *menuFile );
+
+// Chamado no fim de UI_LoadMenus (menus do menu principal e do jogo).
+void UI_RsLoadMenus( void ) {
+	fileHandle_t f;
+	int len = trap->FS_Open( RS_MENU_FILE, &f, FS_READ );
+
+	if ( len <= 0 || !f )
+		return;	// pk3 do Resolve não instalado
+	trap->FS_Close( f );
+
+	if ( Menus_FindByName( RS_MENU_NAME ) )
+		return;	// já carregado neste conjunto
+	UI_ParseMenu( RS_MENU_FILE );
+}
+
+// /rs_menu: abre o menu de opções do Resolve (no menu principal ou no jogo)
+void UI_RsMenu_f( void ) {
+	if ( !Menus_FindByName( RS_MENU_NAME ) )
+		UI_RsLoadMenus();
+	if ( !Menus_FindByName( RS_MENU_NAME ) ) {
+		trap->Print( "^3RESOLVE^7 menu nao encontrado (" RS_MENU_FILE "): confira se o zz_resolve.pk3 esta na pasta resolve.\n" );
+		return;
+	}
+	Menus_CloseAll();
+	if ( Menus_ActivateByName( RS_MENU_NAME ) )
+		trap->Key_SetCatcher( KEYCATCH_UI );
 }

@@ -1,5 +1,13 @@
 # RESOLVE — histórico de versões
 
+## 0.5.0-fase5 — 17/12/2026
+Menu de opções, presets e a postura dos adversários.
+
+- Menu do Resolve (`ui/jamp/resolve.menu` no pk3, carregado pelo módulo de menus): teclas (bloqueio, ataque alternativo, finta e o próprio menu), HUD (estilo, anel, postura, postura dos outros, etiquetas, flash, modo treino, daltônico, tamanho), tela (`/rs_tela`, janela sem borda, imagem nítida), presets de regras e dificuldade dos bots, com uma explicação de cada opção. Abre com `/rs_menu` ou F7 (`resolve_teclas`), no menu principal e no jogo.
+- `+rs_block` e `rs_menu` entram na lista de teclas configuráveis dos menus.
+- Presets: `resolve_padrao.cfg` (valores padrão), `resolve_treino.cfg` (perfeito em 250 ms, recuperação rápida, bots Aprendiz, modo treino) e `resolve_hardcore.cfg` (perfeito em 100 ms, recuperação lenta, decisivo +75%, bots Mestre).
+- Barra de postura pequena sobre a cabeça dos adversários (`rs_hudEnemy`): o servidor manda a postura de cada jogador e NPC em 7 bits dos campos `user*` do entityState; some atrás de paredes e acima de 700 unidades.
+
 ## 0.4.0-fase4 — 17/12/2026
 Bots e NPCs usam o bloqueio por tempo.
 

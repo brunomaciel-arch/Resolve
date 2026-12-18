@@ -1,0 +1,607 @@
+// RESOLVE - menu de opcoes do mod (gerado por resolve-assets/gen_menu.py; nao editar a mao)
+// Abrir: /rs_menu (no menu principal ou no jogo), ou a tecla escolhida em "Este menu".
+{
+	menuDef
+	{
+		name "resolve"
+		fullScreen 1
+		rect 0 0 640 480
+		visible 1
+		focusColor 1 0.69 0.13 1
+		descX 320
+		descY 420
+		descScale 0.55
+		descColor 0.95 0.96 0.98 0.8
+		descAlignment 1
+		onOpen { setfocus m_estilo ; }
+		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
+
+		itemDef
+		{
+			name "fundo"
+			type 0	// ITEM_TYPE_TEXT
+			rect 0 0 640 480
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.043 0.059 0.078 0.94
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "titulo"
+			type 0	// ITEM_TYPE_TEXT
+			rect 0 14 640 30
+			text "RESOLVE"
+			font 3
+			textscale 1.1
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 320
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "subtitulo"
+			type 0	// ITEM_TYPE_TEXT
+			rect 0 46 640 16
+			text "opcoes do combate de sabre"
+			font 2
+			textscale 0.55
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 320
+			textaligny 0
+			forecolor 0.95 0.96 0.98 0.45
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_controles"
+			type 0	// ITEM_TYPE_TEXT
+			rect 20 76 290 18
+			text "CONTROLES"
+			font 2
+			textscale 0.75
+			textalign 0	// ITEM_ALIGN_LEFT
+			textalignx 0
+			textaligny 0
+			forecolor 0.25 0.88 1 1
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_controles_line"
+			type 0	// ITEM_TYPE_TEXT
+			rect 20 95 290 1
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.25 0.88 1 0.45
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "b_bloqueio"
+			type 13	// ITEM_TYPE_BIND
+			rect 20 102 290 18
+			text "Bloquear (segure):"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "+rs_block"
+			desctext "Segure para erguer a guarda. Soltar no meio da aparada libera o ataque na hora."
+			visible 1
+		}
+
+		itemDef
+		{
+			name "b_alt"
+			type 13	// ITEM_TYPE_BIND
+			rect 20 122 290 18
+			text "Ataque alternativo:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "+altattack"
+			desctext "Arremesso do sabre. No estilo bastao, com uma direcao, e o chute."
+			visible 1
+		}
+
+		itemDef
+		{
+			name "b_finta"
+			type 13	// ITEM_TYPE_BIND
+			rect 20 142 290 18
+			text "Finta / ligar sabre:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "weapon 1"
+			desctext "No comeco do golpe (ate 0,6 s), cancela o ataque. Fora dele, liga e desliga o sabre."
+			visible 1
+		}
+
+		itemDef
+		{
+			name "b_menu"
+			type 13	// ITEM_TYPE_BIND
+			rect 20 162 290 18
+			text "Este menu:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_menu"
+			desctext "Tecla para abrir este menu dentro do jogo."
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_tela"
+			type 0	// ITEM_TYPE_TEXT
+			rect 20 196 290 18
+			text "TELA"
+			font 2
+			textscale 0.75
+			textalign 0	// ITEM_ALIGN_LEFT
+			textalignx 0
+			textaligny 0
+			forecolor 0.25 0.88 1 1
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_tela_line"
+			type 0	// ITEM_TYPE_TEXT
+			rect 20 215 290 1
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.25 0.88 1 0.45
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "t_desktop"
+			type 1	// ITEM_TYPE_BUTTON
+			rect 20 224 290 20
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.04 0.06 0.08 0.9
+			border 1
+			bordersize 1
+			bordercolor 0.25 0.88 1 0.5
+			text "Resolucao da area de trabalho"
+			font 2
+			textscale 0.6
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 145
+			textaligny 1
+			forecolor 1 0.69 0.13 1
+			desctext "Tela cheia no tamanho da sua area de trabalho (ex.: 1920x1080). Reinicia o video."
+			action { play "sound/interface/button1.wav" ; exec "rs_tela" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "t_janela"
+			type 1	// ITEM_TYPE_BUTTON
+			rect 20 250 290 20
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.04 0.06 0.08 0.9
+			border 1
+			bordersize 1
+			bordercolor 0.25 0.88 1 0.5
+			text "Janela sem borda"
+			font 2
+			textscale 0.6
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 145
+			textaligny 1
+			forecolor 1 0.69 0.13 1
+			desctext "Janela do tamanho da tela, sem trocar o modo de video. Costuma ficar mais nitido."
+			action { play "sound/interface/button1.wav" ; exec "rs_tela janela" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "t_nitida"
+			type 1	// ITEM_TYPE_BUTTON
+			rect 20 276 290 20
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.04 0.06 0.08 0.9
+			border 1
+			bordersize 1
+			bordercolor 0.25 0.88 1 0.5
+			text "Imagem nitida (texturas no maximo)"
+			font 2
+			textscale 0.6
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 145
+			textaligny 1
+			forecolor 1 0.69 0.13 1
+			desctext "Texturas, filtro e detalhe no maximo, antisserrilhado 4x. Reinicia o video."
+			action { play "sound/interface/button1.wav" ; exec "rs_tela nitida" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_hud"
+			type 0	// ITEM_TYPE_TEXT
+			rect 330 76 290 18
+			text "HUD"
+			font 2
+			textscale 0.75
+			textalign 0	// ITEM_ALIGN_LEFT
+			textalignx 0
+			textaligny 0
+			forecolor 0.25 0.88 1 1
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_hud_line"
+			type 0	// ITEM_TYPE_TEXT
+			rect 330 95 290 1
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.25 0.88 1 0.45
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_estilo"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 102 290 18
+			text "Estilo da HUD:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudStyle"
+			cvarFloatList { "Resolve" 1 "Resolve, postura no centro" 2 "JKA, postura no centro" 0 }
+			desctext "Resolve: vida, escudo, Forca e postura no canto, como no Fallen Order. JKA: a HUD original."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_anel"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 122 290 18
+			text "Anel de guarda:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudRing"
+			cvarFloatList { "Ligado" 1 "Desligado" 0 }
+			desctext "Anel em volta da mira enquanto segura o bloqueio: branco = perfeito, ciano = normal, vermelho = ruim."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_postura"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 142 290 18
+			text "Barra de postura:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudPosture"
+			cvarFloatList { "Ligado" 1 "Desligado" 0 }
+			desctext "A sua barra de postura."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_inimigo"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 162 290 18
+			text "Postura dos outros:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudEnemy"
+			cvarFloatList { "Ligado" 1 "Desligado" 0 }
+			desctext "Barra pequena de postura sobre a cabeca dos adversarios."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_texto"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 182 290 18
+			text "Etiquetas:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudText"
+			cvarFloatList { "Ligado" 1 "Desligado" 0 }
+			desctext "PERFEITO, BLOQUEIO +15, RUIM +40 abaixo da mira."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_flash"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 202 290 18
+			text "Flash na borda:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudFlash"
+			cvarFloatList { "Ligado" 1 "Desligado" 0 }
+			desctext "Borda da tela pisca no perfeito e na postura quebrada."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_treino"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 222 290 18
+			text "Modo treino:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudTiming"
+			cvarFloatList { "Ligado" 1 "Desligado" 0 }
+			desctext "Mostra o tempo exato de cada bloqueio e os ultimos 10 em quadradinhos."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_dalt"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 242 290 18
+			text "Modo daltonico:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_hudColorblind"
+			cvarFloatList { "Ligado" 1 "Desligado" 0 }
+			desctext "Padroes no lugar das cores."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "s_escala"
+			type 10	// ITEM_TYPE_SLIDER
+			rect 330 262 290 18
+			text "Tamanho:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvarFloat "rs_hudScale" 1 0.5 2
+			desctext "Tamanho de todos os elementos da HUD do Resolve."
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_regras"
+			type 0	// ITEM_TYPE_TEXT
+			rect 20 330 290 18
+			text "REGRAS DO COMBATE (servidor)"
+			font 2
+			textscale 0.75
+			textalign 0	// ITEM_ALIGN_LEFT
+			textalignx 0
+			textaligny 0
+			forecolor 0.25 0.88 1 1
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_regras_line"
+			type 0	// ITEM_TYPE_TEXT
+			rect 20 349 290 1
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.25 0.88 1 0.45
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "h_regras_line2"
+			type 0	// ITEM_TYPE_TEXT
+			rect 330 349 290 1
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.25 0.88 1 0.45
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "p_padrao"
+			type 1	// ITEM_TYPE_BUTTON
+			rect 20 358 92 20
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.04 0.06 0.08 0.9
+			border 1
+			bordersize 1
+			bordercolor 0.25 0.88 1 0.5
+			text "Padrao"
+			font 2
+			textscale 0.6
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 46
+			textaligny 1
+			forecolor 1 0.69 0.13 1
+			desctext "Volta todas as regras ao valor padrao (perfeito em 150 ms)."
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_padrao.cfg" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "p_treino"
+			type 1	// ITEM_TYPE_BUTTON
+			rect 119 358 92 20
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.04 0.06 0.08 0.9
+			border 1
+			bordersize 1
+			bordercolor 0.25 0.88 1 0.5
+			text "Treino"
+			font 2
+			textscale 0.6
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 46
+			textaligny 1
+			forecolor 1 0.69 0.13 1
+			desctext "Janela do perfeito maior (250 ms), postura recupera mais rapido e o modo treino ligado."
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_treino.cfg" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "p_hard"
+			type 1	// ITEM_TYPE_BUTTON
+			rect 218 358 92 20
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.04 0.06 0.08 0.9
+			border 1
+			bordersize 1
+			bordercolor 0.25 0.88 1 0.5
+			text "Hardcore"
+			font 2
+			textscale 0.6
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 46
+			textaligny 1
+			forecolor 1 0.69 0.13 1
+			desctext "Janela do perfeito menor (100 ms), postura recupera mais devagar e o golpe decisivo doi mais."
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_hardcore.cfg" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "m_bots"
+			type 12	// ITEM_TYPE_MULTI
+			rect 330 358 290 18
+			text "Bots:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_botSkill"
+			cvarFloatList { "Nivel do /addbot" 0 "Aprendiz" 1 "Cavaleiro" 2 "Mestre" 3 }
+			desctext "Dificuldade dos bots no bloqueio. Nivel do /addbot: 1-2 Aprendiz, 3 Cavaleiro, 4-5 Mestre."
+			action { play "sound/interface/button1.wav" ; }
+			visible 1
+		}
+
+		itemDef
+		{
+			name "aviso_regras"
+			type 0	// ITEM_TYPE_TEXT
+			rect 20 382 600 14
+			text "As regras valem para o servidor: no seu proprio jogo (criar partida), mudam na hora."
+			font 2
+			textscale 0.5
+			textalign 0	// ITEM_ALIGN_LEFT
+			textalignx 0
+			textaligny 0
+			forecolor 0.95 0.96 0.98 0.45
+			decoration
+			visible 1
+		}
+
+		itemDef
+		{
+			name "fechar"
+			type 1	// ITEM_TYPE_BUTTON
+			rect 270 444 100 20
+			style 1	// WINDOW_STYLE_FILLED
+			backcolor 0.04 0.06 0.08 0.9
+			border 1
+			bordersize 1
+			bordercolor 0.25 0.88 1 0.5
+			text "Fechar"
+			font 2
+			textscale 0.6
+			textalign 1	// ITEM_ALIGN_CENTER
+			textalignx 50
+			textaligny 1
+			forecolor 0.95 0.96 0.98 1
+			desctext "Fecha este menu."
+			action { play "sound/interface/button1.wav" ; uiScript rs_close ; }
+			visible 1
+		}
+	}
+}
