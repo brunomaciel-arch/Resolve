@@ -1,5 +1,5 @@
 // RESOLVE: gerado por resolve-assets/gen_fonts.py. Uma imagem por tamanho,
-// compartilhada pelas versões de cada proporção de tela.
+// compartilhada pelas versoes de cada proporcao de tela (so ASCII: o leitor de shaders do jogo).
 
 fonts/rs_disp_a100
 {

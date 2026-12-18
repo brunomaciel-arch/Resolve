@@ -138,7 +138,7 @@ def main():
 	os.makedirs(os.path.join(PK3, "fonts", "rs"), exist_ok=True)
 	os.makedirs(os.path.join(PK3, "shaders"), exist_ok=True)
 	shader = ["// RESOLVE: gerado por resolve-assets/gen_fonts.py. Uma imagem por tamanho,",
-			  "// compartilhada pelas versões de cada proporção de tela.", ""]
+			  "// compartilhada pelas versoes de cada proporcao de tela (so ASCII: o leitor de shaders do jogo).", ""]
 	header = ["// RESOLVE: gerado por resolve-assets/gen_fonts.py — não editar à mão.",
 			  "#pragma once", "",
 			  "// proporções de tela com fontes próprias (100 = 4:3 ... 42 = 32:9)",
