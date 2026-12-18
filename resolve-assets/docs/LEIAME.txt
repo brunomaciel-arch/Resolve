@@ -1,4 +1,4 @@
-RESOLVE 1.0.0 - combate de sabre por tempo para Jedi Academy (OpenJK)
+RESOLVE 1.0.1 - combate de sabre por tempo para Jedi Academy (OpenJK)
 =====================================================================
 Um projeto SDG.                                 (English: README.txt)
 
@@ -128,6 +128,8 @@ A HUD
   QUEBRADA, DESARMADO, GOLPE DECISIVO), numero amarelo sobre o adversario,
   borda da tela que pisca, um som do JKA para cada resultado.
 - Uma barra pequena sobre a cabeca dos adversarios mostra a postura deles.
+- PLACAR (TAB) no mesmo desenho: sua colocacao ou o placar das equipes,
+  quem te derrotou, sua linha em destaque, bots e espectadores.
 Opcoes (no menu do Resolve, F7, ou no console):
   /rs_hudStyle 1|2|0     HUD do Resolve / + Postura no centro / HUD do JKA
   /rs_hudTiming 1        modo treino: tempo exato de cada bloqueio e os

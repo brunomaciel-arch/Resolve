@@ -319,6 +319,7 @@ Draw the normal in-game scoreboard
 =================
 */
 int cg_siegeWinTeam = 0;
+qboolean CG_RsDrawScoreboard( float fade );	// RESOLVE: placar novo (cg_resolve_load.c)
 qboolean CG_DrawOldScoreboard( void ) {
 	int		x, y, i, n1, n2;
 	float	fade;
@@ -353,6 +354,14 @@ qboolean CG_DrawOldScoreboard( void ) {
 			return qfalse;
 		}
 		fade = *fadeColor;
+	}
+
+	// RESOLVE: placar no desenho do Resolve (cg_resolve_load.c); com a interface clássica, o do JKA
+	if ( CG_RsDrawScoreboard( fade ) ) {
+		if ( ++cg.deferredPlayerLoading > 10 ) {
+			CG_LoadDeferredPlayers();
+		}
+		return qtrue;
 	}
 
 	// fragged by ... line

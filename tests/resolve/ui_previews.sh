@@ -57,4 +57,8 @@ for spec in 15_carregando_pt:pt:5 16_loading_en:en:7; do
 	n=${spec%%:*}; r=${spec#*:}; l=${r%%:*}; st=${r##*:}
 	"$LBIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" "$st" && python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
 done
+for spec in 36_placar_pt:pt:ffa 37_scoreboard_team_en:en:team; do	# placar (TAB)
+	n=${spec%%:*}; r=${spec#*:}; l=${r%%:*}; mode=${r##*:}
+	RS_SCORE=$mode "$LBIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" && python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
+done
 echo "prévias em $OUTDIR"

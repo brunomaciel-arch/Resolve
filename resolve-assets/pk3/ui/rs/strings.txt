@@ -586,6 +586,26 @@ RS_SB_SRC_FAV	Favorites	Favoritos
 RS_SB_SRC_LAN	Local network	Rede local
 RS_SB_SRC_NET	Internet	Internet
 RS_SB_TITLE	Servers	Servidores
+RS_SC_BLUE	Blue team	Equipe azul
+RS_SC_BLUELEADS	Blue team leads	A equipe azul lidera
+RS_SC_BOT	BOT	BOT
+RS_SC_DUELWIN	%s^7 wins the duel	%s^7 venceu o duelo
+RS_SC_KILLEDBY	Defeated by	Derrotado por
+RS_SC_NAME	PLAYER	JOGADOR
+RS_SC_PING	PING	PING
+RS_SC_PLACE	#%i of %i  ·  %i points	#%i de %i  ·  %i pontos
+RS_SC_PLAYERS	Players	Jogadores
+RS_SC_READY	Ready	Pronto
+RS_SC_RED	Red team	Equipe vermelha
+RS_SC_REDLEADS	Red team leads	A equipe vermelha lidera
+RS_SC_SCORE	SCORE	PONTOS
+RS_SC_SIEGE1	Team 1 wins	A equipe 1 venceu
+RS_SC_SIEGE2	Team 2 wins	A equipe 2 venceu
+RS_SC_SPECTATORS	Spectators	Espectadores
+RS_SC_TIED	Tied at %i	Empate em %i
+RS_SC_TIME	MIN	MIN
+RS_SC_VERSUS	vs	contra
+RS_SC_WL	W / L	V / D
 RS_SETTINGS	Settings	Configurações
 RS_SI_BREAK	Posture break	Postura quebrada
 RS_SI_DECAY	Posture recovery	Recuperação da postura

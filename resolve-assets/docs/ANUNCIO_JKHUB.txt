@@ -3,7 +3,7 @@ Formato BBCode, para colar no editor do JKHub. Troque o que está entre [[ ]]
 (link do download e imagens) antes de publicar.
 =============================================================================
 
-Título: Resolve 1.0 - timed saber combat and Posture for OpenJK (MP)
+Título: Resolve 1.0.1 - timed saber combat and Posture for OpenJK (MP)
 
 [center][img][[link da imagem: abertura ou menu principal]][/img][/center]
 
@@ -23,7 +23,7 @@ Título: Resolve 1.0 - timed saber combat and Posture for OpenJK (MP)
 [list]
 [*]New HUD: guard ring around the crosshair (white = perfect window), Posture bar, result labels, opponent posture over their heads, one sound per result, training mode with exact timings, colorblind mode.
 [*]New interface for every menu you use: main menu, servers, create game, quick game, character (3D preview, saber, Force powers), team, votes, settings, keys (with a RESOLVE tab), demos and pop-ups. Sharp fonts at any resolution, English and Portuguese, switchable in game.
-[*]New connection and loading screens with the server's rules and combat tips.
+[*]New connection and loading screens with the server's rules and combat tips, and a new scoreboard.
 [*]Rule presets (Standard, Training, Hardcore) and every number exposed as an rs_* cvar.
 [/list]
 

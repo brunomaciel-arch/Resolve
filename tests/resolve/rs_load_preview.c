@@ -7,6 +7,7 @@ retângulos para tests/resolve/ui_preview.py desenhar com as imagens do pk3.
 Uso: rs_load_preview <pasta do pk3> <saída.dump> <largura> <altura> <idioma> [etapa 0-8] [mapa]
 */
 #include "cgame/cg_local.h"
+#include "game/bg_saga.h"
 
 static const char *pk3;
 static FILE *dump;
@@ -39,6 +40,44 @@ NORETURN_PTR void (*Com_Error)( int level, const char *error, ... ) = ErrorImpl;
 static int Ms( void ) { return 23500; }
 
 qboolean CG_RsDrawLoading( void );
+qboolean CG_RsDrawScoreboard( float fade );
+// o placar lê estes do resto do cgame
+vmCvar_t cg_scoreboardBots;
+int cg_siegeWinTeam;
+siegeClass_t bgSiegeClasses[MAX_SIEGE_CLASSES];
+static snapshot_t fakeSnap;
+
+// RS_SCORE=ffa|team: placar com jogadores falsos no lugar da tela de carregamento
+static void FakeScores( qboolean team ) {
+	static const char *names[] = { "^5Nevan", "Rosh", "Tavion", "^1Desann", "Kyle", "Luke", "Jan", "Alora", "Cultist", "Boba" };
+	int i, n = 10;
+	cgs.maxclients = 32;
+	cgs.gametype = team ? GT_TEAM : GT_FFA;
+	cg.numScores = n;
+	for ( i = 0; i < n; i++ ) {
+		clientInfo_t *ci = &cgs.clientinfo[i];
+		Q_strncpyz( ci->name, names[i], sizeof( ci->name ) );
+		ci->infoValid = qtrue;
+		ci->botSkill = i == 0 ? -1 : 3;
+		ci->siegeIndex = -1;
+		ci->team = i == n - 1 ? TEAM_SPECTATOR : team ? ( i % 2 ? TEAM_BLUE : TEAM_RED ) : TEAM_FREE;
+		cg.scores[i].client = i;
+		cg.scores[i].score = 24 - i * 2;
+		cg.scores[i].ping = i == 0 ? 12 : 0;
+		cg.scores[i].time = 9;
+	}
+	cgs.clientinfo[2].powerups = 1 << PW_REDFLAG;
+	cg_scoreboardBots.integer = 1;
+	cg.teamScores[0] = 3;
+	cg.teamScores[1] = 5;
+	fakeSnap.ps.clientNum = 0;
+	fakeSnap.ps.persistant[PERS_TEAM] = team ? TEAM_RED : TEAM_FREE;
+	fakeSnap.ps.persistant[PERS_RANK] = 0;
+	fakeSnap.ps.persistant[PERS_SCORE] = 24;
+	fakeSnap.ps.stats[STAT_CLIENTS_READY] = 1 << 3;
+	cg.snap = &fakeSnap;
+	Q_strncpyz( cg.killerName, "Tavion", sizeof( cg.killerName ) );
+}
 
 int main( int argc, char **argv ) {
 	const char *map = argc > 7 ? argv[7] : "mp/duel1";
@@ -76,6 +115,15 @@ int main( int argc, char **argv ) {
 	CvSet( "sv_running", "0" );
 	CvSet( "r_fontSharpness", "1" );
 
+	if ( getenv( "RS_SCORE" ) ) {
+		FakeScores( !strcmp( getenv( "RS_SCORE" ), "team" ) );
+		if ( !CG_RsDrawScoreboard( 1.0f ) ) {
+			fprintf( stderr, "o placar novo não desenhou\n" );
+			return 2;
+		}
+		fclose( dump );
+		return 0;
+	}
 	if ( !CG_RsDrawLoading() ) {
 		fprintf( stderr, "a tela nova não desenhou (fontes do pk3?)\n" );
 		return 2;

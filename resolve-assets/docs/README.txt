@@ -1,4 +1,4 @@
-RESOLVE 1.0.0 - timed saber combat for Jedi Academy (OpenJK)
+RESOLVE 1.0.1 - timed saber combat for Jedi Academy (OpenJK)
 ============================================================
 An SDG project.                            (Portugues: LEIAME.txt)
 
@@ -127,6 +127,8 @@ THE HUD
   BROKEN, DISARMED, DECISIVE BLOW), a yellow number over the opponent,
   a screen-edge flash and one Jedi Academy sound per result.
 - A small bar over opponents' heads shows their posture.
+- SCOREBOARD (TAB) in the same style: your place or the team scores, who
+  defeated you, your row highlighted, bots and spectators.
 Options (in the Resolve menu, F7, or the console):
   /rs_hudStyle 1|2|0     Resolve HUD / + Posture in the center / JKA HUD
   /rs_hudTiming 1        training mode: exact timing of every block and

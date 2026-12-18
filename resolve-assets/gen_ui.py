@@ -1753,6 +1753,28 @@ def popup_menus():
 	out.append(m)
 	return out
 
+# placar (TAB) do cgame: cg_resolve_load.c lê as chaves RS_SC_*
+tr("SC_NAME", "PLAYER", "JOGADOR")
+tr("SC_SCORE", "SCORE", "PONTOS")
+tr("SC_WL", "W / L", "V / D")
+tr("SC_PING", "PING", "PING")
+tr("SC_TIME", "MIN", "MIN")
+tr("SC_READY", "Ready", "Pronto")
+tr("SC_BOT", "BOT", "BOT")
+tr("SC_PLAYERS", "Players", "Jogadores")
+tr("SC_SPECTATORS", "Spectators", "Espectadores")
+tr("SC_RED", "Red team", "Equipe vermelha")
+tr("SC_BLUE", "Blue team", "Equipe azul")
+tr("SC_REDLEADS", "Red team leads", "A equipe vermelha lidera")
+tr("SC_BLUELEADS", "Blue team leads", "A equipe azul lidera")
+tr("SC_TIED", "Tied at %i", "Empate em %i")
+tr("SC_PLACE", "#%i of %i  \u00b7  %i points", "#%i de %i  \u00b7  %i pontos")	# a fonte de títulos não tem o º
+tr("SC_DUELWIN", "%s^7 wins the duel", "%s^7 venceu o duelo")
+tr("SC_VERSUS", "vs", "contra")
+tr("SC_KILLEDBY", "Defeated by", "Derrotado por")
+tr("SC_SIEGE1", "Team 1 wins", "A equipe 1 venceu")
+tr("SC_SIEGE2", "Team 2 wins", "A equipe 2 venceu")
+
 
 def quit_menu():
 	return dialog("quitMenu", tr("Q_TITLE", "Quit Jedi Academy?", "Sair do Jedi Academy?"),

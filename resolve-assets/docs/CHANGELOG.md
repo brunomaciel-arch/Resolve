@@ -1,5 +1,9 @@
 # RESOLVE — histórico de versões
 
+## 1.0.1 — 18/12/2026
+- **Placar (TAB) no desenho do Resolve.** Ele nunca tinha entrado na reforma da interface: o `cg_scoreboard.c` desenhava o do JKA. Agora `CG_RsDrawScoreboard` (cg_resolve_load.c, junto com a tela de carregamento) desenha modo e mapa, a sua colocação ou o placar das equipes, quem te derrotou, e a tabela com a sua linha em destaque, bots, quem está pronto no fim da partida, bandeiras, sinais do duelo de poder e da classe do Siege, e os espectadores à parte. Mesmas regras do original para aparecer (TAB, morte, fim da partida) e para esmaecer; todos os jogadores cabem (a altura das linhas se ajusta). Com a interface clássica (`ui_rsTheme 0`), volta o placar do JKA. Textos RS_SC_* em inglês e português.
+- Teste novo: o placar é desenhado pelo código de verdade com jogadores falsos (todos contra todos e equipes, nos dois idiomas).
+
 ## 1.0.0 — 18/12/2026
 Lançamento (Fase 6). Todos os menus que o jogador usa no desenho do Resolve, abertura só com a marca, documentação em português e inglês.
 

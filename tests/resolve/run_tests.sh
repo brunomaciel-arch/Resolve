@@ -123,6 +123,12 @@ for lang in en pt; do
 	# textos vindos do strings.txt no idioma certo
 	if [ $lang = pt ]; then "$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/load.dump" 1920 1080 pt 3 >/dev/null 2>&1; fi
 done
-[ "$LOK" = 0 ] && echo "tela de carregamento: 2 idiomas x 3 etapas desenhadas" || FAIL=1
+for mode in ffa team; do	# 1.0: placar (TAB) no desenho do Resolve
+	for lang in en pt; do
+		RS_SCORE=$mode "$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/score.dump" 1920 1080 $lang >/dev/null 2>&1 \
+			&& grep -q "fonts/rs_text" "$OUT/score.dump" || { echo "FALHOU: placar $mode $lang"; LOK=1; }
+	done
+done
+[ "$LOK" = 0 ] && echo "tela de carregamento: 2 idiomas x 3 etapas; placar: 2 modos x 2 idiomas" || FAIL=1
 
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }
