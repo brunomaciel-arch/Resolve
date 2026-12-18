@@ -1,5 +1,18 @@
 # RESOLVE — histórico de versões
 
+## 0.6.1-telas — 18/12/2026
+Interface, etapa 2 (começo): servidores, telas de carregamento, arte do Resolve e o Resolve.exe.
+
+- Animação de andar: com o sabre relaxado (fora da guarda e do golpe), o tronco agora segue a caminhada (`BOTH_WALK1`/`BOTH_WALKBACK1`), em vez de ficar na pose parada com os braços travados para baixo. Era o código do JKA que forçava a pose de "parado" no tronco ao andar para frente ou para trás (`bg_saber.c`).
+- `Resolve.exe`: lançador próprio do mod para Windows (ícone e versão do Resolve). Fica em GameData, ao lado do `openjk.x86_64.exe`, e abre o OpenJK já com `+set fs_game resolve`, repassando o que receber na linha de comando (ex.: `Resolve.exe +connect 1.2.3.4`). O motor não muda. Fonte em `resolve-assets/launcher/`.
+- Tela de servidores nova (`ui/rs/servers.menu`): fonte (internet, rede local, favoritos), jogo, modo, vazios e cheios; lista com colunas que ordenam, linha escolhida em destaque e barra de rolagem fina; cartão do servidor com a foto do mapa, jogadores, modo, ping, senha, só sabre e Força limitada; estado da lista (consultando / quantos / quando); senha, favoritos, informações e achar jogador; Entrar.
+- Tela de conexão nova (do "Iniciando" até o mapa começar a carregar): a arte do Resolve com aproximação lenta, servidor e estado da conexão, mensagens de recusa em amarelo, dicas de combate trocando a cada 7 s e uma faixa de progresso.
+- Tela de carregamento do mapa nova (cgame): foto do mapa, nome e modo, regras do servidor em etiquetas (tempo, limite, Força, só sabre, trapaças), objetivo do modo, dica do Resolve e a barra de progresso com o item que está carregando.
+- Abertura do jogo: o fundo do console de abertura mostra a marca do Resolve no lugar do logotipo do Jedi Academy; depois que a interface carrega, o console (~) usa o fundo escuro do Resolve.
+- Arte "Duelo" (`resolve-assets/art/gen_duel_art.py`, 3840x2160): o Jedi do Bruno bloqueando um Sith num templo em névoa, desenhada por código, na linguagem de silhuetas e névoa de ABSOLVER.
+- 12 dicas de combate e os textos das telas novas em inglês e português.
+- Testes: a tela de servidores, a tela de conexão e a de carregamento entram nas verificações; prévias novas em `tests/resolve/ui_previews.sh`.
+
 ## 0.6.0-interface — 18/12/2026
 Interface nova dos menus, no estilo da HUD do Resolve, em inglês e português.
 

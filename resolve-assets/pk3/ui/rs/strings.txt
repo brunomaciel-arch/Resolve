@@ -21,9 +21,28 @@ RS_DEFAULT_KEYS	Use recommended keys	Usar teclas recomendadas
 RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7.
 RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · F7	Mouse 2 · Mouse 3 · F7
 RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
+RS_FM_0	Uninitiated	Não iniciado
+RS_FM_1	Initiate	Iniciado
+RS_FM_2	Padawan	Padawan
+RS_FM_3	Jedi	Jedi
+RS_FM_4	Jedi Adept	Jedi Adepto
+RS_FM_5	Jedi Guardian	Jedi Guardião
+RS_FM_6	Jedi Knight	Cavaleiro Jedi
+RS_FM_7	Jedi Master	Mestre Jedi
+RS_GT_CTF	Capture the flag	Capture a bandeira
+RS_GT_CTY	Capture the Ysalamiri	Capture o Ysalamiri
+RS_GT_DUEL	Duel	Duelo
+RS_GT_FFA	Free for all	Todos contra todos
+RS_GT_HOLOCRON	Holocron	Holocron
+RS_GT_JEDIMASTER	Jedi Master	Mestre Jedi
+RS_GT_POWERDUEL	Power duel	Duelo de poder
+RS_GT_SIEGE	Siege	Cerco
+RS_GT_SINGLE	Single player	Um jogador
+RS_GT_TEAM	Team FFA	Equipes
 RS_HINTS_INGAME	UP DOWN:choose|Enter:open|Esc:resume	UP DOWN:escolher|Enter:abrir|Esc:voltar ao jogo
 RS_HINTS_MAIN	UP DOWN:choose|Enter:open|F7:Resolve menu	UP DOWN:escolher|Enter:abrir|F7:menu do Resolve
 RS_HINTS_RESOLVE	UP DOWN:choose|Enter:change|Esc:back	UP DOWN:escolher|Enter:mudar|Esc:voltar
+RS_HINTS_SERVERS	UP DOWN:choose|Enter:join|Esc:back	UP DOWN:escolher|Enter:entrar|Esc:voltar
 RS_HINTS_SETTINGS	UP DOWN:choose|Enter:change|Backspace:clear key|Esc:back	UP DOWN:escolher|Enter:mudar|Backspace:apagar tecla|Esc:voltar
 RS_HUD_0	JKA + center bar	JKA + barra central
 RS_HUD_1	Full	Completa
@@ -207,6 +226,29 @@ RS_K_WP	Previous weapon	Arma anterior
 RS_K_WP_D	Selects the previous weapon.	Escolhe a arma anterior.
 RS_LANGUAGE	Language	Idioma
 RS_LANG_PT	Português	Português
+RS_LD_ATTEMPT	attempt %i	tentativa %i
+RS_LD_AWAIT_CHAL	Waiting for the challenge	Esperando o desafio
+RS_LD_AWAIT_CONN	Waiting for the server	Esperando o servidor
+RS_LD_CAPS	Capture limit	Limite de capturas
+RS_LD_CHEATS	Cheats enabled	Trapaças ligadas
+RS_LD_CONNECTING	Connecting	Conectando
+RS_LD_ESC	Cancel	Cancelar
+RS_LD_FORCE	Force	Força
+RS_LD_GAMESTATE	Receiving the game state	Recebendo o estado da partida
+RS_LD_KILLS	Kill limit	Limite de abates
+RS_LD_LOADING	Loading	Carregando
+RS_LD_LOCAL	Local game	Partida local
+RS_LD_MIN	%i min	%i min
+RS_LD_NOFORCE	No Force powers	Sem poderes da Força
+RS_LD_PURE	Pure server	Servidor puro
+RS_LD_SABERONLY	Sabers only	Só sabres
+RS_LD_STARTING	Starting	Iniciando
+RS_LD_TEAMFORCE	Force-based teams	Equipes por lado da Força
+RS_LD_TIMELIMIT	Time limit	Tempo
+RS_LD_TIP	Tip	Dica
+RS_LD_TO	to %s	a %s
+RS_LD_WAITSNAP	Waiting for the first snapshot	Esperando o primeiro quadro
+RS_LD_WINS	Win limit	Limite de vitórias
 RS_L_BODY	Go back to the main menu or close Jedi Academy.	Volte ao menu principal ou feche o Jedi Academy.
 RS_L_MAIN	Main menu	Menu principal
 RS_L_TITLE	Leave the game?	Sair da partida?
@@ -338,6 +380,49 @@ RS_RS_NOW	Current values	Valores atuais
 RS_RS_PRESETS	Rule presets	Presets de regras
 RS_RS_RULES_NOTE	Rules apply to the whole server. In your own game they change right away; type /rs_info in the console for every value.	As regras valem para o servidor inteiro. No seu jogo, mudam na hora; digite /rs_info no console para ver todos os valores.
 RS_RS_SUB	saber combat options	opções do combate de sabre
+RS_RULES_CTF	Bring the enemy flag to your base while yours is home.	Leve a bandeira inimiga até a sua base com a sua em casa.
+RS_RULES_CTY	Carry the Ysalamiri to your base. While holding it you have no Force.	Leve o Ysalamiri até a sua base. Com ele você fica sem Força.
+RS_RULES_DUEL	One on one. The winner stays, the loser waits in line.	Um contra um. Quem vence fica; quem perde volta para a fila.
+RS_RULES_FFA	Defeat your enemies to score points.	Derrote os adversários para marcar pontos.
+RS_RULES_HOLOCRON	Collect Holocrons to gain their Force powers.	Pegue Holocrons para ganhar os poderes da Força deles.
+RS_RULES_JEDIMASTER	Take the Jedi Master's saber to become the Jedi Master.	Pegue o sabre do Mestre Jedi para se tornar o Mestre.
+RS_RULES_POWERDUEL	One strong duelist against two weaker ones.	Um duelista forte contra dois mais fracos.
+RS_RULES_SIEGE	Complete the objectives, or stop the other team from doing it.	Cumpra os objetivos ou impeça a outra equipe.
+RS_RULES_TEAM	Score points for your team by defeating the other team.	Marque pontos para a sua equipe derrotando a outra.
+RS_SB_ADDFAV	Add favorite	Favoritar
+RS_SB_ALL	All	Todos
+RS_SB_COUNT	%i of %i servers	%i de %i servidores
+RS_SB_C_MAP	Map	Mapa
+RS_SB_C_MODE	Mode	Modo
+RS_SB_C_PING	Ping	Ping
+RS_SB_C_PLAYERS	Players	Jogadores
+RS_SB_C_SERVER	Server	Servidor
+RS_SB_DELFAV	Remove favorite	Desfavoritar
+RS_SB_EMPTY	Show empty	Mostrar vazios
+RS_SB_EMPTYLIST	No servers here yet. Press Refresh or get a new list.	Nenhum servidor ainda. Atualize ou pegue uma lista nova.
+RS_SB_FILTER	Game	Jogo
+RS_SB_FILTER_D	Show only servers running this game or mod.	Mostra só servidores com este jogo ou mod.
+RS_SB_FIND	Find player	Achar jogador
+RS_SB_FORCELIM	Force restricted	Força limitada
+RS_SB_FULL	Show full	Mostrar cheios
+RS_SB_INFO	Server info	Info do servidor
+RS_SB_JOIN	Join	Entrar
+RS_SB_MODE	Mode	Modo
+RS_SB_MODE_D	Show only one game mode.	Mostra só um modo de jogo.
+RS_SB_NEWFAV	New favorite	Novo favorito
+RS_SB_NEWLIST	New list	Nova lista
+RS_SB_PASSWORD	Password	Senha
+RS_SB_PICK	Pick a server to see the map, the players and its rules.	Escolha um servidor para ver o mapa, os jogadores e as regras.
+RS_SB_PING	Ping	Ping
+RS_SB_PLAYERS	Players	Jogadores
+RS_SB_REFRESH	Refresh	Atualizar
+RS_SB_REFRESHING	Getting server info: %i servers	Consultando servidores: %i
+RS_SB_SOURCE	Source	Fonte
+RS_SB_SOURCE_D	Internet, your local network or your favorites.	Internet, sua rede local ou seus favoritos.
+RS_SB_SRC_FAV	Favorites	Favoritos
+RS_SB_SRC_LAN	Local network	Rede local
+RS_SB_SRC_NET	Internet	Internet
+RS_SB_TITLE	Servers	Servidores
 RS_SETTINGS	Settings	Configurações
 RS_SI_BREAK	Posture break	Postura quebrada
 RS_SI_DECAY	Posture recovery	Recuperação da postura
@@ -356,6 +441,18 @@ RS_S_MOUSE	Mouse	Mouse
 RS_S_SOUND	Sound	Som
 RS_S_UI	Interface	Interface
 RS_TAGLINE	Resolve  ·  timed saber combat	Resolve  ·  combate por tempo
+RS_TIP_1	Hold block just before the hit lands: within 150 ms it is a PERFECT block.	Segure o bloqueio logo antes do golpe chegar: até 150 ms é um bloqueio PERFEITO.
+RS_TIP_10	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
+RS_TIP_11	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
+RS_TIP_12	Your guard covers 240 degrees in front. Hits from behind always land.	A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam.
+RS_TIP_2	Only the defender's Posture fills. Attacking is free; being blocked perfectly is not.	Só a Postura de quem defende enche. Atacar é de graça; levar um perfeito, não.
+RS_TIP_3	Holding the guard too long turns it BAD: half the damage gets through.	Segurar a guarda tempo demais vira RUIM: metade do dano passa.
+RS_TIP_4	A full Posture bar breaks your guard for 3 seconds. The next hit is a DECISIVE BLOW.	Barra de Postura cheia quebra a guarda por 3 segundos. O próximo golpe é DECISIVO.
+RS_TIP_5	After a PERFECT block you have 0.6 s to counter for 25% more damage.	Depois de um PERFEITO você tem 0,6 s para contra-atacar com 25% a mais.
+RS_TIP_6	Quick attack: in guard, press and hold attack, then let go of block. The swing skips its wind-up.	Ataque rápido: na guarda, segure o ataque e solte o bloqueio. O golpe sai sem preparação.
+RS_TIP_7	Standing still or walking slowly in guard is a HEAVY guard: blocks cost half the Posture.	Parado ou andando devagar na guarda é GUARDA PESADA: os bloqueios custam metade da Postura.
+RS_TIP_8	Special moves go through any guard, but leave the attacker open for a second. Punish them.	Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna.
+RS_TIP_9	Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.	Finta: aperte a tecla do sabre nos primeiros 0,6 s do golpe para cancelar. Os bots caem.
 RS_T_DESK	Desktop resolution, full screen	Resolução da área de trabalho, tela cheia
 RS_T_DESK_D	Uses your monitor's resolution, the sharpest option. Restarts the video.	Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.
 RS_T_INFO	Show screen info	Ver informações da tela

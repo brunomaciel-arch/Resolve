@@ -72,7 +72,7 @@ INCUI="$INC -I$ROOT/codemp/ui"
 gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INCUI -o "$OUT/rs_ui_preview" "$ROOT/tests/resolve/rs_ui_preview.c" \
 	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 UIOK=0
-for spec in main.menu:main settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame \
+for spec in main.menu:main servers.menu:joinserver settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame \
 	ingame_settings.menu:ingame_setup ingame_settings.menu:ingame_controls resolve.menu:resolve quit.menu:quitMenu leave.menu:ingame_leave; do
 	f=${spec%%:*}; m=${spec##*:}
 	for lang in en pt; do
@@ -81,6 +81,25 @@ for spec in main.menu:main settings.menu:setup_menu settings.menu:controlsMenu i
 		[ -s "$OUT/ui.dump" ] || { echo "FALHOU: $m ($lang) não desenhou nada"; UIOK=1; }
 	done
 done
-[ "$UIOK" = 0 ] && echo "9 menus x 2 idiomas carregados e desenhados sem erro" || FAIL=1
+for lang in en pt; do	# 0.6.1: tela de conexão
+	"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @connect >/dev/null 2>&1 \
+		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
+done
+[ "$UIOK" = 0 ] && echo "10 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
+
+# 0.6.1: tela de carregamento do mapa (cgame) com o código de verdade
+echo "== load_screen"
+gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_load_preview" "$ROOT/tests/resolve/rs_load_preview.c" \
+	"$ROOT/codemp/cgame/cg_resolve_load.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+LOK=0
+for lang in en pt; do
+	for stage in 0 4 8; do
+		"$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/load.dump" 1920 1080 $lang $stage >/dev/null 2>&1 || { echo "FALHOU: carregamento $lang etapa $stage"; LOK=1; }
+		grep -q "levelshots/mp/duel1" "$OUT/load.dump" && grep -q "fonts/rs_dispb" "$OUT/load.dump" || { echo "FALHOU: carregamento sem foto ou fonte ($lang $stage)"; LOK=1; }
+	done
+	# textos vindos do strings.txt no idioma certo
+	if [ $lang = pt ]; then "$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/load.dump" 1920 1080 pt 3 >/dev/null 2>&1; fi
+done
+[ "$LOK" = 0 ] && echo "tela de carregamento: 2 idiomas x 3 etapas desenhadas" || FAIL=1
 
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

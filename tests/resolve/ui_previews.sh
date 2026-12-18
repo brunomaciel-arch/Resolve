@@ -25,4 +25,17 @@ shot 07_resolve_hud_en en resolve.menu resolve - -rs_rules rs_hud
 shot 08_sair_pt pt quit.menu quitMenu btn_0
 shot 09_teclas_en en settings.menu controlsMenu tab_keys_action -keys_move keys_action
 shot 10_som_en en settings.menu setup_menu - -set_video -set_apply set_sound
+shot 11_servidores_pt pt servers.menu joinserver serverlist
+shot 12_servers_en en servers.menu joinserver col_4
+shot 13_conexao_pt pt main.menu @connect
+shot 14_connect_en en main.menu @connect
+# tela de carregamento do mapa (cgame)
+LBIN="${TMPDIR:-/tmp}/rs_load_preview"
+gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -D_CGAME -I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/cgame \
+	-o "$LBIN" "$ROOT/tests/resolve/rs_load_preview.c" "$ROOT/codemp/cgame/cg_resolve_load.c" "$ROOT/shared/qcommon/q_string.c" \
+	"$ROOT/codemp/qcommon/q_shared.c" "$ROOT/shared/qcommon/q_math.c" "$ROOT/shared/qcommon/q_color.c" -lm -Wl,--unresolved-symbols=ignore-all || exit 1
+for spec in 15_carregando_pt:pt:5 16_loading_en:en:7; do
+	n=${spec%%:*}; r=${spec#*:}; l=${r%%:*}; st=${r##*:}
+	"$LBIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" "$st" && python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
+done
 echo "prévias em $OUTDIR"

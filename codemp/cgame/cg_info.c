@@ -32,6 +32,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 //static qhandle_t	loadingPlayerIcons[MAX_LOADING_PLAYER_ICONS];
 
 void CG_LoadBar(void);
+qboolean CG_RsDrawLoading( void );	// RESOLVE: tela de carregamento nova (cg_resolve_load.c)
 
 /*
 ======================
@@ -137,6 +138,10 @@ void CG_DrawInformation( void ) {
 	qhandle_t	levelshot;
 	char		buf[1024];
 	int			iPropHeight = 18;	// I know, this is total crap, but as a post release asian-hack....  -Ste
+
+	// RESOLVE: com a interface nova, a tela de carregamento é a do Resolve
+	if ( CG_RsDrawLoading() )
+		return;
 
 	info = CG_ConfigString( CS_SERVERINFO );
 	sysInfo = CG_ConfigString( CS_SYSTEMINFO );

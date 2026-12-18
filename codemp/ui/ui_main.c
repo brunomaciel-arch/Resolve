@@ -10369,6 +10369,64 @@ static void UI_DisplayDownloadInfo( const char *downloadName, float centerPoint,
 
 /*
 ========================
+RESOLVE: dados do navegador de servidores para a interface nova (ui_rs.c)
+========================
+*/
+// fonte da lista: 0 rede local, 1 internet (num = mestre 1..5), 2 favoritos
+int UI_RsNetSource( int *num ) {
+	int v = ui_netSource.integer;
+	*num = 0;
+	if ( v >= UIAS_GLOBAL1 && v <= UIAS_GLOBAL5 ) {
+		*num = v - UIAS_GLOBAL1 + 1;
+		return 1;
+	}
+	return v == UIAS_FAVORITES ? 2 : 0;
+}
+
+// filtro de mod: NULL = todos
+const char *UI_RsNetFilter( void ) {
+	int v = ui_serverFilterType.integer;
+	if ( v <= 0 || v > uiInfo.modCount )
+		return NULL;
+	return uiInfo.modList[v - 1].modDescr;
+}
+
+// modo de jogo do filtro: -1 = todos
+int UI_RsJoinGametype( void ) {
+	if ( ui_joinGametype.integer <= 0 || ui_joinGametype.integer >= uiInfo.numJoinGameTypes )
+		return -1;
+	return uiInfo.joinGameTypes[ui_joinGametype.integer].gtEnum;
+}
+
+int UI_RsServerSort( qboolean *descending ) {
+	*descending = uiInfo.serverStatus.sortDir ? qtrue : qfalse;
+	return uiInfo.serverStatus.sortKey;
+}
+
+// atualizando? quantos servidores na lista e quantos no total; data da última atualização
+qboolean UI_RsServerRefresh( int *shown, int *total, char *date, int size ) {
+	*shown = uiInfo.serverStatus.numDisplayServers;
+	*total = trap->LAN_GetServerCount( UI_SourceForLAN() );
+	Q_strncpyz( date, UI_Cvar_VariableString( va( "ui_lastServerRefresh_%i", ui_netSource.integer ) ), size );
+	return uiInfo.serverStatus.refreshActive;
+}
+
+// servidor escolhido na lista (info do LAN e foto do mapa)
+qboolean UI_RsCurrentServer( char *info, int size, qhandle_t *preview ) {
+	int i = uiInfo.serverStatus.currentServer;
+	if ( i < 0 || i >= uiInfo.serverStatus.numDisplayServers )
+		return qfalse;
+	trap->LAN_GetServerInfo( UI_SourceForLAN(), uiInfo.serverStatus.displayServers[i], info, size );
+	*preview = uiInfo.serverStatus.currentServerPreview;
+	return info[0] ? qtrue : qfalse;
+}
+
+qboolean UI_RsForceDisabledAll( int fdisable ) {
+	return UI_AllForceDisabled( fdisable );
+}
+
+/*
+========================
 UI_DrawConnectScreen
 
 This will also be overlaid on the cgame info screen during loading
@@ -10386,6 +10444,18 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 
 	menuDef_t *menu = Menus_FindByName("Connect");
 
+	// RESOLVE: tela de conexão nova (arte do Resolve, estado, dicas); baixando arquivos, o texto original vai por cima
+	if ( !overlay && RS_UI_ThemeOn() ) {
+		char downloadName[MAX_INFO_VALUE];
+		qboolean dl;
+		trap->GetClientState( &cstate );
+		trap->Cvar_VariableStringBuffer( "cl_downloadName", downloadName, sizeof( downloadName ) );
+		dl = ( cstate.connState == CA_CONNECTED && downloadName[0] ) ? qtrue : qfalse;
+		RS_UI_DrawConnect( &cstate, dl );
+		if ( dl )
+			UI_DisplayDownloadInfo( downloadName, 320, 130, 1.0f, FONT_MEDIUM );
+		return;
+	}
 
 	if ( !overlay && menu ) {
 		Menu_Paint(menu, qtrue);

@@ -47,6 +47,10 @@ typedef enum {
 	RSS_PLAYERCARD,	// 23 cartão do jogador
 	RSS_SERVERINFO,	// 24 servidor, mapa, modo e regras do Resolve (dentro do jogo)
 	RSS_TITLE,		// 25 cabeçalho de tela: [Esc] voltar + título
+	RSS_LIST,		// 26 lista com colunas (feeder): linhas, seleção, barra de rolagem fina
+	RSS_COLHEAD,	// 27 cabeçalho de coluna que ordena a lista de servidores (rsSel = coluna)
+	RSS_BROWSERINFO,// 28 cartão do servidor escolhido: foto do mapa, jogadores, modo, regras
+	RSS_STATUS,		// 29 estado da lista de servidores (atualizando / quantos / quando)
 	RSS_COUNT
 } rsStyle_t;
 
@@ -54,6 +58,17 @@ struct itemDef_s;
 struct menuDef_s;
 
 void		RS_UI_Init( void );
+void		RS_UI_DrawConnect( const struct uiClientState_s *cs, qboolean downloading );
+void		RS_UI_ConsoleRemap( void );
+
+// navegador de servidores (ui_main.c)
+int			UI_RsNetSource( int *num );
+const char	*UI_RsNetFilter( void );
+int			UI_RsJoinGametype( void );
+int			UI_RsServerSort( qboolean *descending );
+qboolean	UI_RsServerRefresh( int *shown, int *total, char *date, int size );
+qboolean	UI_RsCurrentServer( char *info, int size, qhandle_t *preview );
+qboolean	UI_RsForceDisabledAll( int fdisable );
 void		RS_UI_Frame( void );
 qboolean	RS_UI_ThemeOn( void );
 const char	*RS_UI_MenuSet( const char *def, qboolean ingame );

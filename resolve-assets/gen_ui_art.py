@@ -248,6 +248,62 @@ def wordmark(w=1024, h=268):
 	return s
 
 
+def console_bg(w=512, h=512):
+	"""fundo do console (~): tinta escura, um degradê leve e uma trama fina"""
+	s, c = surface(w, h)
+	g = cairo.LinearGradient(0, 0, 0, h)
+	g.add_color_stop_rgba(0, 0.035, 0.050, 0.068, 0.97)
+	g.add_color_stop_rgba(1, 0.050, 0.075, 0.100, 0.97)
+	c.set_source(g)
+	c.paint()
+	c.set_line_width(1)
+	for k in range(-h, w, 16):
+		c.move_to(k, h)
+		c.line_to(k + h, 0)
+	c.set_source_rgba(*CYAN, 0.025)
+	c.stroke()
+	return s
+
+
+def console_logo(path, w=1024, h=512):
+	"""troca a marca do console de abertura (camada somada sobre as estrelas, antes da interface carregar)"""
+	s, c = surface(w, h)
+	c.set_source_rgb(0, 0, 0)
+	c.paint()
+	cx, cy, r = w / 2, h * 0.40, 62
+	c.set_line_width(7)
+	c.set_source_rgba(*CYAN, 1)
+	c.move_to(cx, cy - r); c.line_to(cx + r, cy); c.line_to(cx, cy + r); c.line_to(cx - r, cy); c.close_path()
+	c.stroke()
+	k = r * 0.58
+	c.set_source_rgba(*RED, 1)
+	c.move_to(cx, cy - k); c.line_to(cx + k, cy); c.line_to(cx, cy + k); c.line_to(cx - k, cy); c.close_path()
+	c.fill()
+	c.set_source_rgba(*WHITE, 1)
+	L, sl = r * 1.3, 10
+	c.move_to(cx - L + sl, cy - 5); c.line_to(cx + L, cy - 5); c.line_to(cx + L - sl, cy + 5); c.line_to(cx - L, cy + 5); c.close_path()
+	c.fill()
+	c.select_font_face("Rajdhani", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+	c.set_font_size(78)
+	text = "RESOLVE"
+	sp = 18
+	tw = sum(c.text_extents(ch).x_advance for ch in text) + sp * (len(text) - 1)
+	x = cx - tw / 2
+	c.set_source_rgba(*WHITE, 1)
+	for ch in text:
+		c.move_to(x, h * 0.74); c.show_text(ch); x += c.text_extents(ch).x_advance + sp
+	c.select_font_face("Rajdhani SemiBold")
+	c.set_font_size(24)
+	sub = "STAR WARS  \u00b7  JEDI ACADEMY"
+	tw = c.text_extents(sub).x_advance
+	c.set_source_rgba(*CYAN, 0.9)
+	c.move_to(cx - tw / 2, h * 0.84); c.show_text(sub)
+	from PIL import Image
+	import numpy as np
+	a = np.ndarray((h, w, 4), np.uint8, s.get_data())
+	Image.fromarray(a[..., [2, 1, 0]].copy()).save(path, quality=92)
+
+
 def main():
 	shaders.extend(["// RESOLVE: gerado por resolve-assets/gen_ui_art.py", ""])
 	save(diamond(), "diamond")
@@ -267,6 +323,12 @@ def main():
 	save(panel(), "panel", mip=False)
 	save(bg_classic(), "bg_classic")
 	save(wordmark(), "wordmark")
+	save(console_bg(), "console", mip=False, clamp=False)
+	# a marca do console de abertura do jogo (gfx/interface/console_jediacademy): o .jpg é o primeiro
+	# formato que o motor procura, então este vence o do jogo base
+	logo = os.path.join(HERE, "pk3", "gfx", "interface")
+	os.makedirs(logo, exist_ok=True)
+	console_logo(os.path.join(logo, "console_jediacademy.jpg"))
 	os.makedirs(os.path.dirname(SHADER), exist_ok=True)
 	with open(SHADER, "w", newline="\r\n") as f:
 		f.write("\n".join(shaders))

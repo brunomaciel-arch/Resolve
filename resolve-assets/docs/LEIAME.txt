@@ -1,7 +1,21 @@
-RESOLVE 0.6.0-interface - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.6.1-telas - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO 0.6.0: INTERFACE NOVA DOS MENUS, EM INGLES E PORTUGUES.
+ESTA E A VERSAO 0.6.1: TELA DE SERVIDORES, TELAS DE CARREGAMENTO,
+RESOLVE.EXE E A CORRECAO DOS BRACOS AO ANDAR.
+
+RESOLVE.EXE: copie o Resolve.exe para GameData (ao lado do
+openjk.x86_64.exe) e abra o jogo por ele. Ele ja entra no mod (nao
+precisa mais do atalho com +set fs_game resolve). Pode criar um atalho
+para o Resolve.exe na area de trabalho ou fixar na barra de tarefas.
+A janela do jogo ainda mostra o nome e o icone do OpenJK: isso e do
+motor, que o mod nao altera.
+
+TELAS NOVAS: servidores (menu principal > Servidores), conexao com a
+arte do Resolve e dicas de combate, carregamento do mapa com as regras
+do servidor. O console de abertura mostra a marca do Resolve.
+
+ANDAR: com o sabre abaixado, os bracos agora acompanham a caminhada.
 
 INTERFACE: menu principal, menu do jogo (Esc), configuracoes e menu do
 Resolve foram refeitos no estilo da HUD. Idioma: canto de cima do menu
@@ -50,11 +64,11 @@ INSTALACAO (WINDOWS)
    ficar ao lado do jamp.exe original).
 3. Copie a pasta "resolve" inteira para dentro de GameData.
    Fica assim: GameData\resolve\jampgamex86_64.dll (e os outros arquivos).
-4. Crie um atalho para openjk.x86_64.exe. Clique com o botao direito no
-   atalho > Propriedades > no campo Destino, depois das aspas, acrescente:
-       +set fs_game resolve
-   Exemplo: "C:\...\GameData\openjk.x86_64.exe" +set fs_game resolve
-5. Abra o jogo pelo atalho.
+4. Copie o Resolve.exe (esta na raiz do pacote) para dentro de GameData,
+   ao lado do openjk.x86_64.exe. Ele abre o OpenJK ja no mod.
+   (Ainda funciona o jeito antigo: atalho para openjk.x86_64.exe com
+   +set fs_game resolve depois das aspas no campo Destino.)
+5. Abra o jogo pelo Resolve.exe.
 6. Tela: no console (~) digite  /rs_tela  para usar a resolucao da sua
    area de trabalho (ex.: 1920x1080), ou  /rs_tela 1920 1080  para
    escolher qualquer tamanho. O jogo reinicia o video sozinho. Funciona no

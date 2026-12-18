@@ -61,6 +61,8 @@ def texture(name):
 	else:
 		path = shmap.get(name, name + ".png")
 		full = os.path.join(pk3, path)
+		if not os.path.exists(full) and os.path.exists(os.path.join(pk3, name + ".jpg")):
+			full = os.path.join(pk3, name + ".jpg")
 		if os.path.exists(full):
 			im = Image.open(full).convert("RGBA")
 	if im is None:	# imagem do jogo original (fora do pk3): quadro cinza translúcido

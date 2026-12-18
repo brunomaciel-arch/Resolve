@@ -1,0 +1,292 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Servidores: lista, filtros e o cartao do servidor escolhido
+	menuDef
+	{
+		name			"joinserver"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		outOfBoundsClick
+		onOpen { uiScript UpdateFilter ; }
+		onESC { play "sound/interface/esc.wav" ; uiScript closeJoin ; open main ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_SB_TITLE
+			rsSub		@RS_BACK
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript closeJoin ; open main ; }
+		}
+		itemDef
+		{
+			name		"netsource"
+			type			8
+			rect			40 62 182 22
+			rsStyle			3		// ROW
+			text		@RS_SB_SOURCE
+			descText		@RS_SB_SOURCE_D
+			ownerdraw			220
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"netfilter"
+			type			8
+			rect			226 62 182 22
+			rsStyle			3		// ROW
+			text		@RS_SB_FILTER
+			descText		@RS_SB_FILTER_D
+			ownerdraw			222
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"gametypefilter"
+			type			8
+			rect			412 62 182 22
+			rsStyle			3		// ROW
+			text		@RS_SB_MODE
+			descText		@RS_SB_MODE_D
+			ownerdraw			253
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"viewEmpty"
+			type			11
+			rect			40 86 182 22
+			rsStyle			3		// ROW
+			text		@RS_SB_EMPTY
+			cvar		"ui_browserShowEmpty"
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript RefreshFilter ; }
+		}
+		itemDef
+		{
+			name		"viewFull"
+			type			11
+			rect			226 86 182 22
+			rsStyle			3		// ROW
+			text		@RS_SB_FULL
+			cvar		"ui_browserShowFull"
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript RefreshFilter ; }
+		}
+		itemDef
+		{
+			name		"refresh"
+			type			1
+			rect			412 86 87 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_REFRESH
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript RefreshFilter ; }
+		}
+		itemDef
+		{
+			name		"newlist"
+			type			1
+			rect			503 86 97 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_NEWLIST
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript RefreshServers ; }
+		}
+		itemDef
+		{
+			name		"col_0"
+			type			1
+			rect			40 116 246 18
+			rsStyle			27		// COLHEAD
+			text		@RS_SB_C_SERVER
+			rsSel			"" "0"
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript ServerSort 0 ; }
+		}
+		itemDef
+		{
+			name		"col_1"
+			type			1
+			rect			286 116 104 18
+			rsStyle			27		// COLHEAD
+			text		@RS_SB_C_MAP
+			rsSel			"" "1"
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript ServerSort 1 ; }
+		}
+		itemDef
+		{
+			name		"col_2"
+			type			1
+			rect			390 116 72 18
+			rsStyle			27		// COLHEAD
+			text		@RS_SB_C_PLAYERS
+			rsSel			"" "2"
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript ServerSort 2 ; }
+		}
+		itemDef
+		{
+			name		"col_3"
+			type			1
+			rect			462 116 64 18
+			rsStyle			27		// COLHEAD
+			text		@RS_SB_C_MODE
+			rsSel			"" "3"
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript ServerSort 3 ; }
+		}
+		itemDef
+		{
+			name		"col_4"
+			type			1
+			rect			526 116 48 18
+			rsStyle			27		// COLHEAD
+			text		@RS_SB_C_PING
+			rsSel			"" "4"
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript ServerSort 4 ; }
+		}
+		itemDef
+		{
+			name		"serverlist"
+			type			6
+			rect			40 136 560 250
+			rsStyle			26		// LIST
+			rsAnchor			2
+			rsSub		@RS_SB_EMPTYLIST
+			feeder			2
+			elementwidth			120
+			elementheight			20
+			elementtype			0
+			columns			5 2 40 258  248 40 104  352 5 64  424 20 100  488 20 47
+			visible			1
+			doubleClick { uiScript checkpassword ; }
+		}
+		itemDef
+		{
+			name		"status"
+			type			0
+			rect			40 392 420 16
+			rsStyle			29		// STATUS
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"passwordText"
+			type			1
+			rect			40 414 92 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_PASSWORD
+			visible			1
+			action { play "sound/interface/button1.wav" ; open password_popmenu ; }
+		}
+		itemDef
+		{
+			name		"createFavoriteText"
+			type			1
+			rect			136 414 92 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_NEWFAV
+			visible			1
+			action { play "sound/interface/button1.wav" ; open createfavorite_popmenu ; }
+		}
+		itemDef
+		{
+			name		"addFavorite"
+			type			1
+			rect			232 414 92 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_ADDFAV
+			ownerdrawFlag			4096
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript addFavorite ; }
+		}
+		itemDef
+		{
+			name		"delfavorite"
+			type			1
+			rect			232 414 92 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_DELFAV
+			ownerdrawFlag			4
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript DeleteFavorite ; uiScript UpdateFilter ; }
+		}
+		itemDef
+		{
+			name		"serverinfoText"
+			type			1
+			rect			328 414 92 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_INFO
+			visible			1
+			action { play "sound/interface/button1.wav" ; open serverinfo_popmenu ; }
+		}
+		itemDef
+		{
+			name		"findplayerText"
+			type			1
+			rect			424 414 92 22
+			rsStyle			5		// GHOST
+			text		@RS_SB_FIND
+			visible			1
+			action { play "sound/interface/button1.wav" ; open findplayer_popmenu ; }
+		}
+		itemDef
+		{
+			name		"card"
+			type			0
+			rect			614 62 200 324
+			rsStyle			28		// BROWSERINFO
+			rsAnchor			1
+			rsSub		@RS_SB_PICK
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"join_button"
+			type			1
+			rect			674 410 140 26
+			rsStyle			4		// PRIMARY
+			rsAnchor			1
+			text		@RS_SB_JOIN
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript checkpassword ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_SERVERS
+			decoration
+			visible			1
+		}
+	}
+}

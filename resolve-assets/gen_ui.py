@@ -18,12 +18,15 @@ OUT = os.path.join(HERE, "pk3", "ui", "rs")
 
 # ------------------------------------------------------------------ constantes do jogo
 T_TEXT, T_BUTTON, T_EDIT, T_LISTBOX, T_SLIDER, T_YESNO, T_MULTI, T_BIND = 0, 1, 4, 6, 10, 11, 12, 13
+T_OWNERDRAW = 8
 # componentes (codemp/ui/ui_rs.h)
 NAV, TAB, ROW, PRIMARY, GHOST, SECTION, TEXT, PANEL, LINE, DIAMOND, EMBLEM, BG, HINTS, CAT = range(1, 15)
 CARD, SEGMENT, DETAIL, CAPTION, SCRIM, KV, WORDMARK, PLAYERCARD, SERVERINFO, TITLE = range(16, 26)
+LIST, COLHEAD, BROWSERINFO, STATUS = range(26, 30)
 STYLE_NAMES = {1: "NAV", 2: "TAB", 3: "ROW", 4: "PRIMARY", 5: "GHOST", 6: "SECTION", 7: "TEXT", 8: "PANEL", 9: "LINE",
 			   10: "DIAMOND", 11: "EMBLEM", 12: "BG", 13: "HINTS", 14: "CAT", 16: "CARD", 17: "SEGMENT", 18: "DETAIL",
-			   19: "CAPTION", 20: "SCRIM", 21: "KV", 22: "WORDMARK", 23: "PLAYERCARD", 24: "SERVERINFO", 25: "TITLE"}
+			   19: "CAPTION", 20: "SCRIM", 21: "KV", 22: "WORDMARK", 23: "PLAYERCARD", 24: "SERVERINFO", 25: "TITLE",
+			   26: "LIST", 27: "COLHEAD", 28: "BROWSERINFO", 29: "STATUS"}
 LEFT, CENTER, RIGHT, STRETCH = 0, 0.5, 1, 2
 F_DISP, F_DISPB, F_TEXT, F_TEXTB, F_MONO, F_CAPS = 5, 6, 7, 8, 9, 10
 SND = 'play "sound/interface/button1.wav"'
@@ -57,6 +60,77 @@ tr("SI_NORMAL", "Normal block up to", "Bloqueio normal até")
 tr("SI_DECAY", "Posture recovery", "Recuperação da postura")
 tr("SI_BREAK", "Posture break", "Postura quebrada")
 tr("SI_OFF", "This server is not running Resolve.", "Este servidor não usa o Resolve.")
+# telas de carregamento (ui_rs.c: conexão; cg_resolve_load.c usa a mesma lista de dicas)
+tr("LD_STARTING", "Starting", "Iniciando")
+tr("LD_CONNECTING", "Connecting", "Conectando")
+tr("LD_TO", "to %s", "a %s")
+tr("LD_LOCAL", "Local game", "Partida local")
+tr("LD_AWAIT_CONN", "Waiting for the server", "Esperando o servidor")
+tr("LD_AWAIT_CHAL", "Waiting for the challenge", "Esperando o desafio")
+tr("LD_GAMESTATE", "Receiving the game state", "Recebendo o estado da partida")
+tr("LD_ATTEMPT", "attempt %i", "tentativa %i")
+tr("LD_TIP", "Tip", "Dica")
+tr("LD_ESC", "Cancel", "Cancelar")
+tr("LD_LOADING", "Loading", "Carregando")
+tr("LD_KILLS", "Kill limit", "Limite de abates")
+tr("LD_TIMELIMIT", "Time limit", "Tempo")
+tr("LD_MIN", "%i min", "%i min")
+tr("LD_CAPS", "Capture limit", "Limite de capturas")
+tr("LD_WINS", "Win limit", "Limite de vitórias")
+tr("LD_FORCE", "Force", "Força")
+tr("LD_SABERONLY", "Sabers only", "Só sabres")
+tr("LD_NOFORCE", "No Force powers", "Sem poderes da Força")
+tr("LD_CHEATS", "Cheats enabled", "Trapaças ligadas")
+tr("LD_PURE", "Pure server", "Servidor puro")
+tr("LD_TEAMFORCE", "Force-based teams", "Equipes por lado da Força")
+tr("LD_WAITSNAP", "Waiting for the first snapshot", "Esperando o primeiro quadro")
+for k, en, pt in (("FFA", "Free for all", "Todos contra todos"), ("HOLOCRON", "Holocron", "Holocron"), ("JEDIMASTER", "Jedi Master", "Mestre Jedi"),
+				  ("DUEL", "Duel", "Duelo"), ("POWERDUEL", "Power duel", "Duelo de poder"), ("SINGLE", "Single player", "Um jogador"),
+				  ("TEAM", "Team FFA", "Equipes"), ("SIEGE", "Siege", "Cerco"), ("CTF", "Capture the flag", "Capture a bandeira"),
+				  ("CTY", "Capture the Ysalamiri", "Capture o Ysalamiri")):
+	tr("GT_" + k, en, pt)
+for k, en, pt in (("FFA", "Defeat your enemies to score points.", "Derrote os adversários para marcar pontos."),
+				  ("HOLOCRON", "Collect Holocrons to gain their Force powers.", "Pegue Holocrons para ganhar os poderes da Força deles."),
+				  ("JEDIMASTER", "Take the Jedi Master's saber to become the Jedi Master.", "Pegue o sabre do Mestre Jedi para se tornar o Mestre."),
+				  ("DUEL", "One on one. The winner stays, the loser waits in line.", "Um contra um. Quem vence fica; quem perde volta para a fila."),
+				  ("POWERDUEL", "One strong duelist against two weaker ones.", "Um duelista forte contra dois mais fracos."),
+				  ("TEAM", "Score points for your team by defeating the other team.", "Marque pontos para a sua equipe derrotando a outra."),
+				  ("SIEGE", "Complete the objectives, or stop the other team from doing it.", "Cumpra os objetivos ou impeça a outra equipe."),
+				  ("CTF", "Bring the enemy flag to your base while yours is home.", "Leve a bandeira inimiga até a sua base com a sua em casa."),
+				  ("CTY", "Carry the Ysalamiri to your base. While holding it you have no Force.", "Leve o Ysalamiri até a sua base. Com ele você fica sem Força.")):
+	tr("RULES_" + k, en, pt)
+for i, (en, pt) in enumerate((("Uninitiated", "Não iniciado"), ("Initiate", "Iniciado"), ("Padawan", "Padawan"), ("Jedi", "Jedi"),
+							   ("Jedi Adept", "Jedi Adepto"), ("Jedi Guardian", "Jedi Guardião"), ("Jedi Knight", "Cavaleiro Jedi"),
+							   ("Jedi Master", "Mestre Jedi"))):
+	tr("FM_%d" % i, en, pt)
+TIPS = [
+	("Hold block just before the hit lands: within 150 ms it is a PERFECT block.",
+	 "Segure o bloqueio logo antes do golpe chegar: até 150 ms é um bloqueio PERFEITO."),
+	("Only the defender's Posture fills. Attacking is free; being blocked perfectly is not.",
+	 "Só a Postura de quem defende enche. Atacar é de graça; levar um perfeito, não."),
+	("Holding the guard too long turns it BAD: half the damage gets through.",
+	 "Segurar a guarda tempo demais vira RUIM: metade do dano passa."),
+	("A full Posture bar breaks your guard for 3 seconds. The next hit is a DECISIVE BLOW.",
+	 "Barra de Postura cheia quebra a guarda por 3 segundos. O próximo golpe é DECISIVO."),
+	("After a PERFECT block you have 0.6 s to counter for 25% more damage.",
+	 "Depois de um PERFEITO você tem 0,6 s para contra-atacar com 25% a mais."),
+	("Quick attack: in guard, press and hold attack, then let go of block. The swing skips its wind-up.",
+	 "Ataque rápido: na guarda, segure o ataque e solte o bloqueio. O golpe sai sem preparação."),
+	("Standing still or walking slowly in guard is a HEAVY guard: blocks cost half the Posture.",
+	 "Parado ou andando devagar na guarda é GUARDA PESADA: os bloqueios custam metade da Postura."),
+	("Special moves go through any guard, but leave the attacker open for a second. Punish them.",
+	 "Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna."),
+	("Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.",
+	 "Finta: aperte a tecla do sabre nos primeiros 0,6 s do golpe para cancelar. Os bots caem."),
+	("A PERFECT block against someone above 80 Posture tears the saber out of their hands.",
+	 "Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele."),
+	("Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.",
+	 "Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots."),
+	("Your guard covers 240 degrees in front. Hits from behind always land.",
+	 "A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam."),
+]
+for i, (en, pt) in enumerate(TIPS):
+	tr("TIP_%d" % (i + 1), en, pt)
 
 # ------------------------------------------------------------------ medidas de texto (para larguras fixas)
 _fonts = {}
@@ -85,7 +159,8 @@ def label_w(ref, font, em, track=0.0, upper=False):
 ORDER = ["name", "group", "type", "rect", "rsStyle", "rsAnchor", "text", "font", "textscale", "textalign",
 		 "forecolor", "cvar", "cvarFloat", "cvarFloatList", "cvarStrList", "maxChars", "maxPaintChars",
 		 "rsSub", "rsSel", "rsGroupSel", "rsUnit", "rsColor", "descText", "autowrapped", "cvarTest", "showCvar", "hideCvar",
-		 "disableCvar", "enableCvar", "border", "decoration", "visible", "action", "mouseEnter", "mouseExit"]
+		 "disableCvar", "enableCvar", "ownerdraw", "ownerdrawFlag", "feeder", "elementwidth", "elementheight", "elementtype",
+		 "columns", "border", "decoration", "visible", "action", "doubleClick", "mouseEnter", "mouseExit"]
 
 
 class Menu:
@@ -178,7 +253,7 @@ def emit_item(kw):
 			o.append("\t\tcvarStrList\t\t{ %s }" % " ".join("%s %s" % (q(a), q(b)) for a, b in v))
 		elif k in ("showCvar", "hideCvar", "disableCvar", "enableCvar"):
 			o.append("\t\t%s\t\t{ %s }" % (k, " ; ".join('"%s"' % x for x in v)))
-		elif k in ("action", "mouseEnter", "mouseExit"):
+		elif k in ("action", "mouseEnter", "mouseExit", "doubleClick"):
 			o.append("\t\t%s { %s }" % (k, " ; ".join(v) + " ;"))
 		else:
 			o.append("\t\t%s\t\t\t%s" % (k, v))
@@ -877,6 +952,91 @@ def dialog(name, title_t, body_t, buttons, esc, live, comment):
 	return m
 
 
+# ------------------------------------------------------------------ servidores (etapa 2)
+def servers_menu():
+	m = Menu("joinserver", True, "Servidores: lista, filtros e o cartao do servidor escolhido")
+	m.props = ["outOfBoundsClick"]
+	m.onOpen = ["uiScript UpdateFilter"]
+	esc = ['play "sound/interface/esc.wav"', "uiScript closeJoin", "open main"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("SB_TITLE", "Servers", "Servidores"), "@RS_BACK", esc[1:])
+
+	# filtros: fonte, jogo (mod), modo; vazios e cheios
+	fl = [
+		dict(name="netsource", ownerdraw=220, text=tr("SB_SOURCE", "Source", "Fonte"),
+			 descText=tr("SB_SOURCE_D", "Internet, your local network or your favorites.", "Internet, sua rede local ou seus favoritos.")),
+		dict(name="netfilter", ownerdraw=222, text=tr("SB_FILTER", "Game", "Jogo"),
+			 descText=tr("SB_FILTER_D", "Show only servers running this game or mod.", "Mostra só servidores com este jogo ou mod.")),
+		dict(name="gametypefilter", ownerdraw=253, text=tr("SB_MODE", "Mode", "Modo"),
+			 descText=tr("SB_MODE_D", "Show only one game mode.", "Mostra só um modo de jogo.")),
+	]
+	x = 40
+	for f in fl:
+		m.add(type=T_OWNERDRAW, style=ROW, r=(x, 62, 182, 22), action=[SND], **f)
+		x += 186
+	m.add(name="viewEmpty", type=T_YESNO, style=ROW, r=(40, 86, 182, 22), cvar="ui_browserShowEmpty",
+		  text=tr("SB_EMPTY", "Show empty", "Mostrar vazios"), action=[SND, "uiScript RefreshFilter"])
+	m.add(name="viewFull", type=T_YESNO, style=ROW, r=(226, 86, 182, 22), cvar="ui_browserShowFull",
+		  text=tr("SB_FULL", "Show full", "Mostrar cheios"), action=[SND, "uiScript RefreshFilter"])
+	m.add(name="refresh", type=T_BUTTON, style=GHOST, r=(412, 86, 87, 22), text=tr("SB_REFRESH", "Refresh", "Atualizar"),
+		  action=[SND, "uiScript RefreshFilter"])
+	m.add(name="newlist", type=T_BUTTON, style=GHOST, r=(503, 86, 97, 22), text=tr("SB_NEWLIST", "New list", "Nova lista"),
+		  action=[SND, "uiScript RefreshServers"])
+
+	# cabeçalhos que ordenam e a lista (5 colunas: posição, largura, caracteres)
+	cols = [(2, 40, 258), (248, 40, 104), (352, 5, 64), (424, 20, 100), (488, 20, 47)]
+	heads = [tr("SB_C_SERVER", "Server", "Servidor"), tr("SB_C_MAP", "Map", "Mapa"), tr("SB_C_PLAYERS", "Players", "Jogadores"),
+			 tr("SB_C_MODE", "Mode", "Modo"), tr("SB_C_PING", "Ping", "Ping")]
+	for i, (c, h) in enumerate(zip(cols, heads)):
+		nxt = cols[i + 1][0] if i + 1 < len(cols) else 536
+		m.add(name="col_%d" % i, type=T_BUTTON, style=COLHEAD, r=(40 + 4 + c[0] - 6, 116, nxt - c[0], 18), text=h,
+			  rsSel=("", str(i)), action=[SND, "uiScript ServerSort %d" % i])
+	m.add(name="serverlist", type=T_LISTBOX, style=LIST, r=(40, 136, 560, 250), rsAnchor=STRETCH, feeder=2, elementwidth=120,
+		  elementheight=20, elementtype=0, columns="5 " + "  ".join("%d %d %d" % c for c in cols),
+		  rsSub=tr("SB_EMPTYLIST", "No servers here yet. Press Refresh or get a new list.", "Nenhum servidor ainda. Atualize ou pegue uma lista nova."),
+		  doubleClick=["uiScript checkpassword"])
+	m.add(name="status", style=STATUS, r=(40, 392, 420, 16), decoration=True)
+
+	# ações embaixo
+	acts = [
+		("passwordText", tr("SB_PASSWORD", "Password", "Senha"), ["open password_popmenu"], None),
+		("createFavoriteText", tr("SB_NEWFAV", "New favorite", "Novo favorito"), ["open createfavorite_popmenu"], None),
+		("addFavorite", tr("SB_ADDFAV", "Add favorite", "Favoritar"), ["uiScript addFavorite"], 0x1000),
+		("delfavorite", tr("SB_DELFAV", "Remove favorite", "Desfavoritar"), ["uiScript DeleteFavorite", "uiScript UpdateFilter"], 0x4),
+		("serverinfoText", tr("SB_INFO", "Server info", "Info do servidor"), ["open serverinfo_popmenu"], None),
+		("findplayerText", tr("SB_FIND", "Find player", "Achar jogador"), ["open findplayer_popmenu"], None),
+	]
+	x = 40
+	for i, (nm, label, act, flag) in enumerate(acts):
+		w = 92
+		kw = dict(name=nm, type=T_BUTTON, style=GHOST, r=(x, 414, w, 22), text=label, action=[SND] + act)
+		if flag:
+			kw["ownerdrawFlag"] = flag
+		m.add(**kw)
+		if nm != "addFavorite":	# favoritar e desfavoritar ocupam o mesmo lugar
+			x += w + 4
+	# cartão do servidor e o botão de entrar
+	m.add(name="card", style=BROWSERINFO, r=(614, 62, 200, 324), rsAnchor=RIGHT,
+		  rsSub=tr("SB_PICK", "Pick a server to see the map, the players and its rules.", "Escolha um servidor para ver o mapa, os jogadores e as regras."),
+		  decoration=True)
+	m.add(name="join_button", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
+		  text=tr("SB_JOIN", "Join", "Entrar"), action=[SND, "uiScript checkpassword"])
+	hints(m, tr("HINTS_SERVERS", "UP DOWN:choose|Enter:join|Esc:back", "UP DOWN:escolher|Enter:entrar|Esc:voltar"))
+	return m
+
+
+tr("SB_SRC_LAN", "Local network", "Rede local")
+tr("SB_SRC_NET", "Internet", "Internet")
+tr("SB_SRC_FAV", "Favorites", "Favoritos")
+tr("SB_ALL", "All", "Todos")
+tr("SB_PLAYERS", "Players", "Jogadores")
+tr("SB_PING", "Ping", "Ping")
+tr("SB_FORCELIM", "Force restricted", "Força limitada")
+tr("SB_REFRESHING", "Getting server info: %i servers", "Consultando servidores: %i")
+tr("SB_COUNT", "%i of %i servers", "%i de %i servidores")
+
+
 def quit_menu():
 	return dialog("quitMenu", tr("Q_TITLE", "Quit Jedi Academy?", "Sair do Jedi Academy?"),
 				  tr("Q_BODY", "Your settings are already saved.", "Os seus ajustes já estão salvos."),
@@ -894,7 +1054,7 @@ def leave_menu():
 
 
 # ------------------------------------------------------------------ listas e textos
-MAIN_CLASSIC = ["joinserver", "player", "player2", "createserver", "connect", "rules", "rules_games", "rules_force",
+MAIN_CLASSIC = ["player", "player2", "createserver", "connect", "rules", "rules_games", "rules_force",
 				"rules_weapons", "rules_items", "rules_moves", "demo", "password", "error", "serverinfo", "findplayer",
 				"createfavorite", "multiplayer", "advancedcreateserver", "saber", "quickgame", "quickgame2", "quickbots",
 				"vid_warning", "videodriver", "password_request"]
@@ -913,7 +1073,7 @@ def write_lists():
 		o.append("}")
 		with open(os.path.join(OUT, fname), "wb") as fh:
 			fh.write(("\n".join(o) + "\n").replace("\n", "\r\n").encode("ascii"))
-	lst("menus.txt", ["main", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
+	lst("menus.txt", ["main", "servers", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
 	lst("ingame.txt", ["ingame", "ingame_settings", "resolve", "leave"], INGAME_CLASSIC, "Menus dentro do jogo (ui_rsTheme 1).")
 
 
@@ -936,6 +1096,7 @@ def main():
 	write_menu("ingame.menu", [ingame_menu()], assets=True)
 	write_menu("ingame_settings.menu", [settings_menu("ingame_setup", True, "video"), settings_menu("ingame_controls", True, "keys")])
 	write_menu("resolve.menu", [resolve_menu()])
+	write_menu("servers.menu", [servers_menu()])
 	write_menu("quit.menu", [quit_menu()])
 	write_menu("leave.menu", [leave_menu()])
 	write_lists()

@@ -241,6 +241,8 @@ static void RS_FindShots( void ) {
 	rsShotStart = 0;	// começa no primeiro quadro desenhado (relógio do menu)
 }
 
+void RS_UI_ConsoleRemap( void );
+
 void RS_UI_Init( void ) {
 	trap->Cvar_Register( &ui_rsTheme, "ui_rsTheme", "1", CVAR_ARCHIVE );
 	trap->Cvar_Register( &ui_rsLang, "ui_rsLang", "en", CVAR_ARCHIVE );
@@ -261,6 +263,7 @@ void RS_UI_Init( void ) {
 	}
 	RS_LoadStrings();
 	RS_ChooseScreen();
+	RS_UI_ConsoleRemap();
 
 	if ( !ui_rsTheme.integer )
 		return;
@@ -438,6 +441,11 @@ static int RS_TextWrap( float x, float y, float w, float lineH, int font, float 
 // ---------------------------------------------------------------------------
 // primitivas
 // ---------------------------------------------------------------------------
+static const char *RS_Str( const char *key, char *buf, int size ) {
+	trap->SE_GetStringTextString( key, buf, size );
+	return buf;
+}
+
 static void RS_Color( const vec4_t c, float a, vec4_t out ) {
 	out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; out[3] = c[3] * a;
 }
@@ -925,6 +933,53 @@ static void RS_ValueField( itemDef_t *item, float right, float cy, float a, floa
 	(void)ed;
 }
 
+// navegador de servidores: nome do modo de jogo pela numeração do jogo (GT_*)
+static const char *RS_GametypeName( int gt, char *buf, int size ) {
+	static const char *names[] = { "FFA", "HOLOCRON", "JEDIMASTER", "DUEL", "POWERDUEL", "SINGLE", "TEAM", "SIEGE", "CTF", "CTY" };
+	if ( gt < 0 || gt >= (int)ARRAY_LEN( names ) )
+		return RS_Str( "RS_SB_ALL", buf, size );
+	return RS_Str( va( "RS_GT_%s", names[gt] ), buf, size );
+}
+
+// valor de um ownerdraw do navegador (fonte, filtro, modo), desenhado como uma lista de opções
+static void RS_ValueOwnerDraw( itemDef_t *item, float right, float cy, float a, float h ) {
+	char buf[256];
+	const char *v = buf;
+	vec4_t c, ac;
+	float w;
+	int num;
+
+	buf[0] = 0;
+	switch ( item->window.ownerDraw ) {
+	case UI_NETSOURCE:
+		switch ( UI_RsNetSource( &num ) ) {
+		case 1:
+			RS_Str( "RS_SB_SRC_NET", buf, sizeof( buf ) );
+			if ( num > 1 )
+				Q_strcat( buf, sizeof( buf ), va( " %d", num ) );
+			break;
+		case 2:		RS_Str( "RS_SB_SRC_FAV", buf, sizeof( buf ) ); break;
+		default:	RS_Str( "RS_SB_SRC_LAN", buf, sizeof( buf ) ); break;
+		}
+		break;
+	case UI_NETFILTER:
+		v = UI_RsNetFilter();
+		if ( !v )
+			v = RS_Str( "RS_SB_ALL", buf, sizeof( buf ) );
+		break;
+	case UI_JOINGAMETYPE:
+		RS_GametypeName( UI_RsJoinGametype(), buf, sizeof( buf ) );
+		break;
+	default:
+		return;
+	}
+	RS_Color( RS_WHITE, a, c );
+	RS_Color( h > 0.5f ? RS_CYAN : RS_WHITE, a * ( 0.4f + 0.5f * h ), ac );
+	RS_Arrow( right - 3.0f * rsXs, cy, 2.6f, 0, ac, 1.0f );
+	w = RS_TextFit( right - 10.0f * rsXs, cy + 3.0f, RS_FONT_TEXTB, 7.4f, c, v, 2, item->window.rect.w * 0.5f );
+	RS_Arrow( right - 17.0f * rsXs - w, cy, 2.6f, 1, ac, 1.0f );
+}
+
 static void RS_PaintRow( itemDef_t *item, float a, float h ) {
 	rectDef_t *r = &item->window.rect;
 	char label[128];
@@ -951,6 +1006,7 @@ static void RS_PaintRow( itemDef_t *item, float a, float h ) {
 	case ITEM_TYPE_SLIDER:		RS_ValueSlider( item, cy, a, h ); break;
 	case ITEM_TYPE_EDITFIELD:
 	case ITEM_TYPE_NUMERICFIELD:	RS_ValueField( item, right, cy, a, h ); break;
+	case ITEM_TYPE_OWNERDRAW:	RS_ValueOwnerDraw( item, right, cy, a, h ); break;
 	default:
 		if ( item->cvar ) {		// texto com valor de cvar
 			char buf[128];
@@ -1423,6 +1479,280 @@ static void RS_PaintTitle( itemDef_t *item, float a ) {
 }
 
 // ---------------------------------------------------------------------------
+// listas, cabeçalhos de coluna e o cartão do servidor (navegador de servidores)
+// ---------------------------------------------------------------------------
+extern int Item_ListBox_ThumbDrawPosition( itemDef_t *item );
+
+static qboolean RS_IsNumber( const char *s ) {
+	if ( !s || !*s )
+		return qfalse;
+	for ( ; *s; s++ ) {
+		if ( !( isdigit( (unsigned char)*s ) || *s == ' ' || *s == '(' || *s == ')' || *s == '/' || *s == '.' ) )
+			return qfalse;
+	}
+	return qtrue;
+}
+
+// mesma geometria e mesma contagem (endPos/drawPadding) do Item_ListBox_Paint vertical, para o
+// mouse e as teclas continuarem acertando as linhas
+static void RS_PaintList( itemDef_t *item, float a ) {
+	listBoxDef_t *lp = item->typeData.listbox;
+	rectDef_t *r = &item->window.rect;
+	float eh, sizeH, sbX, rowW, em;
+	int count, i, j;
+	vec4_t c;
+
+	if ( !lp )
+		return;
+	count = DC->feederCount( item->special );
+	if ( lp->startPos > ( count ? count - 1 : count ) )
+		lp->startPos = 0;
+	if ( item->cursorPos > ( count ? count - 1 : count ) ) {
+		item->cursorPos = count ? count - 1 : count;
+		DC->feederSelection( item->special, item->cursorPos, NULL );
+	}
+	eh = lp->elementHeight;
+	sbX = r->x + r->w - SCROLLBAR_SIZE - 1;
+	rowW = r->w - SCROLLBAR_SIZE - 3;
+	em = RS_MIN( 8.0f, eh * 0.5f );
+
+	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.55f * a );
+	RS_Frame( r->x, r->y, r->w, r->h, RS_WHITE, 0.07f * a );
+
+	lp->endPos = lp->startPos;
+	sizeH = r->h - 2;
+	for ( i = lp->startPos; i < count; i++ ) {
+		float top = r->y + 2 + ( i - lp->startPos ) * eh, base = top + eh * 0.5f + em * 0.36f;
+		qboolean sel = ( i == item->cursorPos ) ? qtrue : qfalse;
+		qboolean hov = ( ( item->window.flags & WINDOW_MOUSEOVER ) && i == lp->cursorPos
+			&& !( item->window.flags & ( WINDOW_LB_LEFTARROW | WINDOW_LB_RIGHTARROW | WINDOW_LB_THUMB | WINDOW_LB_PGUP | WINDOW_LB_PGDN ) ) ) ? qtrue : qfalse;
+
+		if ( ( i - lp->startPos ) & 1 )
+			RS_Fill( r->x + 1, top, rowW, eh, RS_WHITE, 0.022f * a );
+		if ( hov && !sel )
+			RS_Fill( r->x + 1, top, rowW, eh, RS_WHITE, 0.06f * a );
+		if ( sel ) {
+			RS_Fill( r->x + 1, top, rowW, eh, RS_CYAN, 0.15f * a );
+			RS_Fill( r->x + 1, top, 1.4f * rsXs, eh, RS_CYAN, a );
+		}
+		RS_Color( RS_WHITE, a * ( sel ? 1.0f : 0.82f ), c );
+
+		if ( lp->numColumns > 0 ) {
+			for ( j = 0; j < lp->numColumns; j++ ) {
+				qhandle_t im1, im2, im3;
+				char tmp[MAX_STRING_CHARS];
+				const char *text = DC->feederItemText( item->special, i, j, &im1, &im2, &im3 );
+				float cx = r->x + 4 + lp->columnInfo[j].pos + 6.0f * rsXs;
+				float next = ( j < lp->numColumns - 1 ) ? r->x + 4 + lp->columnInfo[j + 1].pos : r->x + rowW;
+				float maxW = next - cx - 6.0f * rsXs, icons = 0;
+				qhandle_t ims[3];
+				int k;
+
+				ims[0] = im3; ims[1] = im2; ims[2] = im1;
+				for ( k = 0; k < 3; k++ ) {	// ícones do jogo (senha, só sabre, Força) no fim da coluna
+					if ( ims[k] >= 0 ) {
+						float isz = eh * 0.62f;
+						icons += isz * rsXs + 2.0f * rsXs;
+						RS_Pic( next - icons - 4.0f * rsXs, top + ( eh - isz ) * 0.5f, isz * rsXs, isz, RS_WHITE, 0.85f * a, ims[k], 0, 0, 1, 1 );
+					}
+				}
+				if ( !text )
+					continue;
+				if ( text[0] == '@' ) {
+					trap->SE_GetStringTextString( text + 1, tmp, sizeof( tmp ) );
+					text = tmp;
+				}
+				RS_TextFit( cx, base, RS_IsNumber( text ) ? RS_FONT_MONO : ( j == 0 && sel ? RS_FONT_TEXTB : RS_FONT_TEXT ),
+					RS_IsNumber( text ) ? em * 0.88f : em, c, text, 0, maxW - icons );
+			}
+		} else {
+			qhandle_t im1, im2, im3;
+			const char *text = DC->feederItemText( item->special, i, 0, &im1, &im2, &im3 );
+			if ( text )
+				RS_TextFit( r->x + 10.0f * rsXs, base, sel ? RS_FONT_TEXTB : RS_FONT_TEXT, em, c, text, 0, rowW - 14.0f * rsXs );
+		}
+
+		sizeH -= eh;
+		if ( sizeH < eh ) {
+			lp->drawPadding = eh - sizeH;
+			break;
+		}
+		lp->endPos++;
+	}
+
+	if ( !count && item->rsSub ) {
+		char buf[256];
+		RS_Color( RS_WHITE, 0.45f * a, c );
+		RS_Text( r->x + r->w / 2, r->y + r->h / 2, RS_FONT_TEXT, 8.0f, c, RS_Tr( item->rsSub, buf, sizeof( buf ) ), 1 );
+	}
+
+	// barra de rolagem fina no lugar da original (as áreas de clique continuam as mesmas)
+	if ( !lp->scrollhidden && count > 0 && lp->endPos - lp->startPos + 1 < count ) {
+		float cxs = sbX + SCROLLBAR_SIZE * 0.5f, thumb = Item_ListBox_ThumbDrawPosition( item );
+		float lo = r->y + SCROLLBAR_SIZE, hi = r->y + r->h - SCROLLBAR_SIZE * 2;
+		if ( thumb < lo ) thumb = lo;
+		if ( thumb > hi ) thumb = hi;
+		RS_VLine( cxs, lo, r->h - SCROLLBAR_SIZE * 2, RS_WHITE, 0.14f * a );
+		RS_Fill( cxs - 1.2f * rsXs, thumb, 2.4f * rsXs, SCROLLBAR_SIZE, RS_CYAN, 0.9f * a );
+		RS_Arrow( cxs, r->y + SCROLLBAR_SIZE * 0.5f, 2.4f, 3, RS_WHITE, 0.5f * a );
+		RS_Arrow( cxs, r->y + r->h - SCROLLBAR_SIZE * 0.5f, 2.4f, 2, RS_WHITE, 0.5f * a );
+	}
+}
+
+static void RS_PaintColHead( itemDef_t *item, float a, float h ) {
+	rectDef_t *r = &item->window.rect;
+	char label[128];
+	qboolean desc;
+	qboolean sel = ( item->rsSelValue && UI_RsServerSort( &desc ) == atoi( item->rsSelValue ) ) ? qtrue : qfalse;
+	vec4_t c;
+	float w, base = r->y + r->h * 0.5f + 2.6f;
+
+	RS_Label( item, label, sizeof( label ) );
+	RS_Upper( label );
+	RS_Color( sel ? RS_CYAN : RS_WHITE, a * ( sel ? 1.0f : 0.5f + 0.4f * h ), c );
+	w = RS_Text( r->x + 10.0f * rsXs, base, RS_FONT_CAPS, 6.6f, c, label, 0 );
+	if ( sel )
+		RS_Arrow( r->x + 10.0f * rsXs + w + 6.0f * rsXs, r->y + r->h * 0.5f, 2.2f, desc ? 2 : 3, RS_CYAN, a );
+	if ( h > 0.01f )
+		RS_HLine( r->x + 10.0f * rsXs, r->y + r->h - 2.0f, w, RS_WHITE, 0.4f * h * a );
+}
+
+// foto cobrindo um retângulo sem distorcer
+static void RS_PicCover( float x, float y, float w, float h, qhandle_t sh, float imgAspect, const vec4_t col, float a ) {
+	float boxA = ( w * rsSx ) / ( h * rsSy ), s0 = 0, t0 = 0, s1 = 1, t1 = 1;
+	if ( boxA > imgAspect ) {
+		float vis = imgAspect / boxA;
+		t0 = ( 1 - vis ) * 0.5f;
+		t1 = t0 + vis;
+	} else {
+		float vis = boxA / imgAspect;
+		s0 = ( 1 - vis ) * 0.5f;
+		s1 = s0 + vis;
+	}
+	RS_Pic( x, y, w, h, col, a, sh, s0, t0, s1, t1 );
+}
+
+static float RS_Badge( float x, float y, const char *text, const vec4_t col, float a ) {
+	char up[128];
+	float w;
+	vec4_t c;
+	Q_strncpyz( up, text, sizeof( up ) );
+	RS_Upper( up );
+	w = RS_TextW( up, RS_FONT_CAPS, 6.0f ) + 10.0f * rsXs;
+	RS_Fill( x, y, w, 12.0f, col, 0.14f * a );
+	RS_Frame( x, y, w, 12.0f, col, 0.55f * a );
+	RS_Color( col, a, c );
+	RS_Text( x + 5.0f * rsXs, y + 8.4f, RS_FONT_CAPS, 6.0f, c, up, 0 );
+	return w;
+}
+
+static void RS_PaintBrowserInfo( itemDef_t *item, float a ) {
+	rectDef_t *r = &item->window.rect;
+	char info[MAX_STRING_CHARS], buf[256], lbl[64];
+	qhandle_t shot = 0;
+	vec4_t c;
+	float x = r->x + 10.0f * rsXs, w = r->w - 20.0f * rsXs, y, ph, bx;
+	int gt, wdis, fdis, i;
+	qboolean saberOnly = qtrue;
+
+	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.62f * a );
+	RS_Fill( r->x, r->y, r->w, 1.4f, RS_CYAN, 0.8f * a );
+	if ( !UI_RsCurrentServer( info, sizeof( info ), &shot ) ) {
+		RS_Color( RS_WHITE, 0.45f * a, c );
+		RS_TextWrap( x, r->y + r->h * 0.45f, w, 11.0f, RS_FONT_TEXT, 8.0f, c, RS_Tr( item->rsSub ? item->rsSub : "@RS_SB_PICK", buf, sizeof( buf ) ), 3 );
+		return;
+	}
+	// foto do mapa (16:9 dentro do cartão)
+	ph = ( r->w * rsSx ) / rsSy * 9.0f / 16.0f;
+	if ( shot )
+		RS_PicCover( r->x, r->y + 1.4f, r->w, ph, shot, 4.0f / 3.0f, RS_WHITE, a );
+	else
+		RS_Fill( r->x, r->y + 1.4f, r->w, ph, RS_DEEP, a );
+	RS_Pic( r->x, r->y + 1.4f + ph * 0.45f, r->w, ph * 0.55f, RS_INK, 0.9f * a, rsSh.gradV, 0, 0, 1, 1 );
+	RS_Color( RS_WHITE, 0.7f * a, c );
+	RS_Text( x, r->y + ph - 4.0f, RS_FONT_MONO, 6.6f, c, Info_ValueForKey( info, "mapname" ), 0 );
+
+	// nome do servidor (duas linhas)
+	y = r->y + ph + 16.0f;
+	Q_strncpyz( buf, Info_ValueForKey( info, "hostname" ), sizeof( buf ) );
+	RS_Color( RS_WHITE, a, c );
+	RS_TextWrap( x, y, w, 12.0f, RS_FONT_TEXTB, 9.0f, c, buf, 2 );
+	y += 30.0f;
+
+	// jogadores, modo, ping
+	gt = atoi( Info_ValueForKey( info, "gametype" ) );
+	{
+		const char *keys[3], *vals[3];
+		char v0[32], v1[64], v2[32], k0[64], k1[64], k2[64];
+		Com_sprintf( v0, sizeof( v0 ), "%s / %s", Info_ValueForKey( info, "clients" ), Info_ValueForKey( info, "sv_maxclients" ) );
+		RS_GametypeName( gt, v1, sizeof( v1 ) );
+		Com_sprintf( v2, sizeof( v2 ), "%s ms", Info_ValueForKey( info, "ping" ) );
+		keys[0] = RS_Str( "RS_SB_PLAYERS", k0, sizeof( k0 ) ); vals[0] = v0;
+		keys[1] = RS_Str( "RS_SB_MODE", k1, sizeof( k1 ) ); vals[1] = v1;
+		keys[2] = RS_Str( "RS_SB_PING", k2, sizeof( k2 ) ); vals[2] = v2;
+		for ( i = 0; i < 3; i++ ) {
+			Q_strncpyz( lbl, keys[i], sizeof( lbl ) );
+			RS_Upper( lbl );
+			RS_Color( RS_WHITE, 0.5f * a, c );
+			RS_Text( x, y, RS_FONT_CAPS, 6.4f, c, lbl, 0 );
+			RS_Color( RS_WHITE, 0.95f * a, c );
+			RS_TextFit( x + w, y, i == 1 ? RS_FONT_TEXTB : RS_FONT_MONO, i == 1 ? 7.8f : 7.0f, c, vals[i], 2, w * 0.6f );
+			RS_HLine( x, y + 5.0f, w, RS_WHITE, 0.08f * a );
+			y += 15.0f;
+		}
+	}
+
+	// selos: senha, só sabre, Força
+	y += 2.0f;
+	bx = x;
+	wdis = atoi( Info_ValueForKey( info, "wdisable" ) );
+	fdis = atoi( Info_ValueForKey( info, "fdisable" ) );
+	for ( i = 0; i < WP_NUM_WEAPONS; i++ ) {
+		if ( !( wdis & ( 1 << i ) ) && i != WP_SABER && i != WP_NONE )
+			saberOnly = qfalse;
+	}
+	if ( atoi( Info_ValueForKey( info, "needpass" ) ) )
+		bx += 4.0f * rsXs + RS_Badge( bx, y, RS_Str( "RS_SB_PASSWORD", buf, sizeof( buf ) ), RS_AMBER, a );
+	if ( gt != GT_JEDIMASTER && saberOnly )
+		bx += 4.0f * rsXs + RS_Badge( bx, y, RS_Str( "RS_LD_SABERONLY", buf, sizeof( buf ) ), RS_CYAN, a );
+	if ( gt != GT_JEDIMASTER && fdis ) {
+		if ( bx > x + w * 0.6f ) {
+			bx = x;
+			y += 16.0f;
+		}
+		bx += 4.0f * rsXs + RS_Badge( bx, y, RS_Str( UI_RsForceDisabledAll( fdis ) ? "RS_LD_NOFORCE" : "RS_SB_FORCELIM", buf, sizeof( buf ) ), RS_RED, a );
+	}
+
+	// endereço
+	RS_Color( RS_WHITE, 0.4f * a, c );
+	RS_Text( x, r->y + r->h - 8.0f, RS_FONT_MONO, 6.4f, c, Info_ValueForKey( info, "addr" ), 0 );
+}
+
+static void RS_PaintStatus( itemDef_t *item, float a ) {
+	rectDef_t *r = &item->window.rect;
+	char date[64], buf[256], fmt[128];
+	int shown, total;
+	vec4_t c;
+	float x = r->x, base = r->y + r->h * 0.5f + 3.0f;
+
+	if ( UI_RsServerRefresh( &shown, &total, date, sizeof( date ) ) ) {
+		float p = 0.5f + 0.5f * sinf( DC->realTime / 180.0f );
+		RS_Diamond( x + 3.0f * rsXs, r->y + r->h * 0.5f, 3.0f, RS_CYAN, a * ( 0.4f + 0.6f * p ), qfalse );
+		Com_sprintf( buf, sizeof( buf ), RS_Str( "RS_SB_REFRESHING", fmt, sizeof( fmt ) ), total );
+		RS_Color( RS_CYAN, a, c );
+	} else {
+		RS_Diamond( x + 3.0f * rsXs, r->y + r->h * 0.5f, 3.0f, RS_WHITE, 0.4f * a, qtrue );
+		Com_sprintf( buf, sizeof( buf ), RS_Str( "RS_SB_COUNT", fmt, sizeof( fmt ) ), shown, total );
+		if ( date[0] ) {
+			Q_strcat( buf, sizeof( buf ), "  \xb7  " );
+			Q_strcat( buf, sizeof( buf ), date );
+		}
+		RS_Color( RS_WHITE, 0.6f * a, c );
+	}
+	RS_TextFit( x + 11.0f * rsXs, base, RS_FONT_TEXT, 7.6f, c, buf, 0, r->w - 12.0f * rsXs );
+}
+
+// ---------------------------------------------------------------------------
 // entrada principal: desenha um item de menu largo
 // ---------------------------------------------------------------------------
 qboolean RS_UI_ItemPaint( itemDef_t *item ) {
@@ -1462,6 +1792,10 @@ qboolean RS_UI_ItemPaint( itemDef_t *item ) {
 	case RSS_PLAYERCARD:	RS_PaintPlayerCard( item, a ); break;
 	case RSS_SERVERINFO:	RS_PaintServerInfo( item, a ); break;
 	case RSS_TITLE:		RS_PaintTitle( item, a ); break;
+	case RSS_LIST:		RS_PaintList( item, a ); break;
+	case RSS_COLHEAD:	RS_PaintColHead( item, a, h ); break;
+	case RSS_BROWSERINFO:	RS_PaintBrowserInfo( item, a ); break;
+	case RSS_STATUS:	RS_PaintStatus( item, a ); break;
 	default:			return qfalse;
 	}
 	return qtrue;
@@ -1474,4 +1808,191 @@ qboolean RS_UI_DrawCursor( void ) {
 	trap->R_SetColor( NULL );
 	trap->R_DrawStretchPic( DC->cursorx - 1.0f * rsXs, DC->cursory - 1.0f, 16.0f * rsXs, 16.0f, 0, 0, 1, 1, rsSh.cursor );
 	return qtrue;
+}
+
+// ---------------------------------------------------------------------------
+// RESOLVE: tela de conexão (do "Iniciando" até o mapa começar a carregar)
+// ---------------------------------------------------------------------------
+#define RS_TIP_COUNT	12
+#define RS_TIP_MS		7000
+#define RS_ART_ASPECT	( 16.0f / 9.0f )
+
+static qhandle_t rsLoadArt;
+static int rsLoadStart;
+
+// imagem cobrindo a tela inteira sem distorcer (a arte é 16:9 guardada em 2048x2048)
+static void RS_CoverPic( qhandle_t sh, float imgAspect, float zoom, float a ) {
+	float scrA = rsVW / 480.0f, s0 = 0, t0 = 0, s1 = 1, t1 = 1, cs, ct, hs, ht;
+	if ( scrA > imgAspect ) {
+		float vis = imgAspect / scrA;
+		t0 = ( 1 - vis ) * 0.5f;
+		t1 = t0 + vis;
+	} else {
+		float vis = scrA / imgAspect;
+		s0 = ( 1 - vis ) * 0.5f;
+		s1 = s0 + vis;
+	}
+	cs = ( s0 + s1 ) * 0.5f; ct = ( t0 + t1 ) * 0.5f;
+	hs = ( s1 - s0 ) * 0.5f / zoom; ht = ( t1 - t0 ) * 0.5f / zoom;
+	RS_Pic( 0, 0, 640, 480, RS_WHITE, a, sh, cs - hs, ct - ht, cs + hs, ct + ht );
+}
+
+static void RS_DrawWordmark( float x, float y, float a ) {
+	char sub[128];
+	vec4_t c;
+	float tx = x + 26.0f * rsXs;
+	RS_PaintEmblem( x + 10.0f * rsXs, y + 16.0f, 12.0f, a );
+	RS_Color( RS_WHITE, 0.6f * a, c );
+	RS_Text( tx, y + 8.0f, RS_FONT_CAPS, 6.6f, c, "STAR WARS", 0 );
+	RS_Color( RS_WHITE, a, c );
+	RS_Text( tx - 0.5f * rsXs, y + 25.0f, RS_FONT_DISPB, 19.0f, c, "JEDI ACADEMY", 0 );
+	RS_Color( RS_CYAN, 0.9f * a, c );
+	trap->SE_GetStringTextString( "RS_TAGLINE", sub, sizeof( sub ) );
+	RS_Upper( sub );
+	RS_Text( tx, y + 36.0f, RS_FONT_CAPS, 6.2f, c, sub, 0 );
+}
+
+// barra de progresso fina na base: frac < 0 = indeterminada (um traço correndo)
+static void RS_LoadStrip( float frac, int ms, float a ) {
+	float y = 458.0f, w = 640.0f;
+	RS_Fill( 0, y, w, 2.0f, RS_WHITE, 0.10f * a );
+	if ( frac < 0 ) {
+		float run = ( ms % 1800 ) / 1800.0f;
+		float seg = 140.0f * rsXs, x = -seg + ( w + seg ) * run;
+		float x0 = RS_MAX( 0, x ), x1 = RS_MIN( w, x + seg );
+		if ( x1 > x0 )
+			RS_Pic( x0, y, x1 - x0, 2.0f, RS_CYAN, 0.95f * a, rsSh.gradH, 1.0f - ( x1 - x0 ) / seg, 0, 1, 1 );
+	} else {
+		float fw = w * RS_MIN( 1.0f, RS_MAX( 0.0f, frac ) );
+		RS_Fill( 0, y, fw, 2.0f, RS_CYAN, 0.95f * a );
+		RS_Diamond( fw, y + 1.0f, 4.0f, RS_WHITE, a, qfalse );
+	}
+}
+
+void RS_UI_DrawConnect( const uiClientState_t *cs, qboolean downloading ) {
+	char info[MAX_INFO_VALUE], buf[256], buf2[256], title[256];
+	const char *status = NULL;
+	qboolean local = !Q_stricmp( cs->servername, "localhost" );
+	int now = DC->realTime ? DC->realTime : trap->Milliseconds();
+	float t, x = 40.0f * rsXs, right = 640.0f - 40.0f * rsXs, a = 1.0f;
+	vec4_t c;
+
+	RS_ChooseScreen();
+	if ( !rsFonts[0] )
+		RS_RegisterFonts();
+	if ( !rsLoadArt )
+		rsLoadArt = trap->R_RegisterShaderNoMip( "gfx/rs/load/duel" );
+	if ( !rsLoadStart || now < rsLoadStart || now - rsLoadStart > 600000 )
+		rsLoadStart = now;
+	t = ( now - rsLoadStart ) / 1000.0f;
+
+	// arte com aproximação lenta, sombras para o texto
+	RS_Fill( 0, 0, 640, 480, RS_DEEP, 1.0f );
+	if ( rsLoadArt )
+		RS_CoverPic( rsLoadArt, RS_ART_ASPECT, 1.0f + 0.05f * RS_MIN( 1.0f, t / 25.0f ), RS_MIN( 1.0f, t / 0.6f ) );
+	RS_Pic( 0, 0, 640 * 0.5f, 480, RS_INK, 0.82f, rsSh.gradH, 0, 0, 1, 1 );
+	RS_Pic( 0, 480 * 0.55f, 640, 480 * 0.45f, RS_INK, 0.95f, rsSh.gradV, 0, 0, 1, 1 );
+	RS_Pic( 0, 0, 640, 480, RS_WHITE, 0.9f, rsSh.vignette, 0, 0, 1, 1 );
+
+	RS_DrawWordmark( x, 30.0f, a );
+
+	// mensagem do dia (servidor mestre), discreta no alto à direita
+	if ( Info_ValueForKey( cs->updateInfoString, "motd" )[0] ) {
+		RS_Color( RS_WHITE, 0.55f, c );
+		RS_TextFit( right, 46.0f, RS_FONT_TEXT, 7.5f, c, Info_ValueForKey( cs->updateInfoString, "motd" ), 2, 300.0f * rsXs );
+	}
+
+	// título: o mapa, se o servidor já disse qual é; senão o servidor
+	info[0] = 0;
+	title[0] = 0;
+	if ( trap->GetConfigString( CS_SERVERINFO, info, sizeof( info ) ) && Info_ValueForKey( info, "mapname" )[0] ) {
+		const char *m = Info_ValueForKey( info, "mapname" ), *sl = strrchr( m, '/' );
+		Q_strncpyz( title, sl ? sl + 1 : m, sizeof( title ) );	// "mp/ffa3" -> "ffa3"
+	}
+	else if ( local )
+		RS_Str( "RS_LD_LOCAL", title, sizeof( title ) );
+	else
+		Q_strncpyz( title, cs->servername, sizeof( title ) );
+	Q_CleanStr( title );
+	RS_Upper( title );
+
+	RS_Str( local ? "RS_LD_STARTING" : "RS_LD_CONNECTING", buf, sizeof( buf ) );
+	RS_Upper( buf );
+	RS_Diamond( x + 3.0f * rsXs, 361.0f, 3.0f, RS_CYAN, a, qfalse );
+	RS_Color( RS_CYAN, a, c );
+	{
+		float w = RS_Text( x + 11.0f * rsXs, 364.0f, RS_FONT_CAPS, 8.0f, c, buf, 0 );
+		if ( !local ) {
+			char srv[128];
+			Q_strncpyz( srv, cs->servername, sizeof( srv ) );
+			Com_sprintf( buf2, sizeof( buf2 ), RS_Str( "RS_LD_TO", buf, sizeof( buf ) ), srv );
+			RS_Color( RS_WHITE, 0.6f, c );
+			RS_TextFit( x + 11.0f * rsXs + w + 6.0f * rsXs, 364.0f, RS_FONT_TEXT, 8.0f, c, buf2, 0, 320.0f * rsXs );
+		}
+	}
+	RS_Color( RS_WHITE, a, c );
+	RS_TextFit( x - 1.0f * rsXs, 396.0f, RS_FONT_DISPB, 30.0f, c, title, 0, 420.0f * rsXs );
+
+	switch ( cs->connState ) {
+	case CA_CONNECTING:
+		Com_sprintf( buf2, sizeof( buf2 ), "%s  \xb7  %s", RS_Str( "RS_LD_AWAIT_CONN", buf, sizeof( buf ) ),
+			va( RS_Str( "RS_LD_ATTEMPT", title, sizeof( title ) ), cs->connectPacketCount ) );
+		status = buf2;
+		break;
+	case CA_CHALLENGING:
+		Com_sprintf( buf2, sizeof( buf2 ), "%s  \xb7  %s", RS_Str( "RS_LD_AWAIT_CHAL", buf, sizeof( buf ) ),
+			va( RS_Str( "RS_LD_ATTEMPT", title, sizeof( title ) ), cs->connectPacketCount ) );
+		status = buf2;
+		break;
+	case CA_CONNECTED:
+		if ( !downloading )
+			status = RS_Str( "RS_LD_GAMESTATE", buf2, sizeof( buf2 ) );
+		break;
+	default:
+		break;
+	}
+	if ( status ) {
+		RS_Color( RS_WHITE, 0.72f, c );
+		RS_Text( x, 418.0f, RS_FONT_TEXT, 9.0f, c, status, 0 );
+	}
+	// recusa do servidor, senha errada, servidor cheio...
+	if ( cs->connState < CA_CONNECTED && cs->messageString[0] ) {
+		RS_Color( RS_AMBER, a, c );
+		RS_TextFit( x, 436.0f, RS_FONT_TEXTB, 8.5f, c, cs->messageString, 0, 420.0f * rsXs );
+	}
+
+	// dica do Resolve, trocando a cada 7 s
+	if ( !downloading ) {
+		int tip = ( ( now / RS_TIP_MS ) % RS_TIP_COUNT ) + 1;
+		float tw = 250.0f * rsXs, tx = right - tw, fade = 1.0f, ph = ( now % RS_TIP_MS ) / (float)RS_TIP_MS;
+		if ( ph < 0.06f ) fade = ph / 0.06f;
+		else if ( ph > 0.94f ) fade = ( 1.0f - ph ) / 0.06f;
+		RS_VLine( tx - 10.0f * rsXs, 372.0f, 52.0f, RS_CYAN, 0.5f );
+		RS_Str( "RS_LD_TIP", buf, sizeof( buf ) );
+		RS_Upper( buf );
+		RS_Color( RS_CYAN, 0.9f, c );
+		RS_Text( tx, 380.0f, RS_FONT_CAPS, 7.0f, c, buf, 0 );
+		RS_Color( RS_WHITE, 0.82f * fade, c );
+		RS_TextWrap( tx, 395.0f, tw, 11.0f, RS_FONT_TEXT, 8.2f, c, RS_Str( va( "RS_TIP_%d", tip ), buf2, sizeof( buf2 ) ), 3 );
+	}
+
+	// tecla para cancelar
+	{
+		float kw;
+		RS_Str( "RS_LD_ESC", buf, sizeof( buf ) );
+		RS_Color( RS_WHITE, 0.6f, c );
+		kw = RS_TextW( buf, RS_FONT_TEXT, 7.5f );
+		RS_Text( right - kw, 444.0f, RS_FONT_TEXT, 7.5f, c, buf, 0 );
+		RS_KeyCap( right - kw - 6.0f * rsXs - 22.0f * rsXs, 435.0f, 12.0f, "ESC", RS_WHITE, 0.9f, 22.0f * rsXs );
+	}
+	RS_LoadStrip( -1.0f, now - rsLoadStart, a );
+}
+
+// fundo do console do motor: o "console" do jogo é trocado pelo do Resolve enquanto a interface
+// nova estiver ligada (o motor mantém a troca até reiniciar o vídeo, quando a ui roda de novo)
+void RS_UI_ConsoleRemap( void ) {
+	if ( ui_rsTheme.integer )
+		trap->R_RemapShader( "console", "gfx/rs/console", "0" );
+	else
+		trap->R_RemapShader( "console", "console", "0" );
 }
