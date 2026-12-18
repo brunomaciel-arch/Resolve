@@ -59,7 +59,7 @@ static void reset( void ) {
 	ps.saberMove = LS_READY;
 	ps.saberEntityNum = 1;
 	ps.stats[STAT_HEALTH] = 100;
-	ps.stats[STAT_RS_STAMINA] = 100;
+	ps.stats[STAT_RS_POSTURE] = 0;
 	ps.stats[STAT_RS_GUARD] = -RS_STAT_MAXVALUE;
 	fakePm.ps = &ps;
 	fakePm.cmd.forwardmove = 127;	/* correndo: guarda normal (a pesada tem teste próprio) */
@@ -91,14 +91,14 @@ static void test_guard_timing( void ) {
 	reset();
 	frame( 16, B );		/* aperta */
 	CHECK( RS_GuardMs( &ps ) == 0, "no quadro do aperto a guarda tem 0 ms (veio %d)", RS_GuardMs( &ps ) );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 95, "entrar na guarda custa 5 (veio %d)", ps.stats[STAT_RS_STAMINA] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "erguer a guarda não enche a postura (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ), "primeiro aperto não tem anti-spam" );
 
 	hold( 150, 10, B );
 	CHECK( RS_GuardMs( &ps ) == 150, "depois de 150 ms segurando: %d", RS_GuardMs( &ps ) );
-	CHECK( RS_ResolveBlock( RS_GuardMs( &ps ), ps.stats[STAT_RS_STAMINA], qfalse, &rsParams ) == RS_BLOCK_PERFECT, "150 ms = perfeito" );
+	CHECK( RS_ResolveBlock( RS_GuardMs( &ps ), qfalse, &rsParams ) == RS_BLOCK_PERFECT, "150 ms = perfeito" );
 	frame( 1, B );
-	CHECK( RS_ResolveBlock( RS_GuardMs( &ps ), ps.stats[STAT_RS_STAMINA], qfalse, &rsParams ) == RS_BLOCK_NORMAL, "151 ms = normal" );
+	CHECK( RS_ResolveBlock( RS_GuardMs( &ps ), qfalse, &rsParams ) == RS_BLOCK_NORMAL, "151 ms = normal" );
 
 	/* quadros de tamanhos diferentes somam igual */
 	reset();
@@ -135,7 +135,7 @@ static void test_mashlock( void ) {
 	frame( 1, B );
 	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ), "400 ms: anti-spam desligado (ms desde soltura no aperto: 400)" );
 
-	/* metralhar a tecla: cada aperto custa 5 */
+	/* metralhar a tecla: não custa postura, mas fica no anti-spam */
 	reset();
 	{
 		int i;
@@ -144,53 +144,63 @@ static void test_mashlock( void ) {
 			frame( 16, 0 );
 		}
 	}
-	CHECK( ps.stats[STAT_RS_STAMINA] == 70, "6 apertos = 30 de stamina (veio %d)", ps.stats[STAT_RS_STAMINA] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "apertos não enchem a postura (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK, "apertos seguidos ficam no anti-spam" );
 }
 
 static void test_guard_break( void ) {
+	/* a postura enche (no servidor, por um bloqueio) e quebra */
 	reset();
-	ps.stats[STAT_RS_STAMINA] = 5;
-	frame( 16, B );		/* custo de 5 zera a stamina */
-	CHECK( ps.stats[STAT_RS_STAMINA] == 0, "stamina zerada" );
-	CHECK( ps.stats[STAT_RS_BREAK] == 600, "guarda quebrada de 600 ms (veio %d)", ps.stats[STAT_RS_BREAK] );
-	CHECK( !RS_IsGuarding( &ps ), "com a guarda quebrada não há guarda" );
+	frame( 16, B );
+	hold( 200, 20, B );
+	ps.stats[STAT_RS_POSTURE] = 90;
+	CHECK( RS_AddPosture( &ps, 15 ), "90 + 15 quebra" );
+	CHECK( ps.stats[STAT_RS_BREAK] == 1500 && !RS_IsGuarding( &ps ), "postura quebrada: 1500 ms sem guarda (veio %d)", ps.stats[STAT_RS_BREAK] );
 
-	hold( 300, 20, B );	/* segurando a tecla durante a quebra */
+	hold( 700, 20, B );	/* segurando a tecla durante o cambaleio */
 	CHECK( !RS_IsGuarding( &ps ), "segurar não ergue a guarda durante a quebra" );
-	CHECK( ps.stats[STAT_RS_BREAK] == 300, "faltam 300 ms (veio %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_BREAK] == 800, "faltam 800 ms (veio %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && RS_PostureBroken( &ps ), "barra cheia durante a quebra" );
 
-	hold( 320, 20, B );	/* a quebra acaba, mas a tecla já estava apertada */
-	CHECK( ps.stats[STAT_RS_BREAK] == 0, "quebra acabou" );
-	CHECK( !RS_IsGuarding( &ps ), "precisa soltar e apertar de novo" );
-
-	ps.stats[STAT_RS_STAMINA] = 50;	/* regenerou (no servidor) */
-	frame( 16, 0 );
+	frame( 16, 0 );		/* soltou durante a quebra */
+	hold( 800, 20, 0 );
+	CHECK( ps.stats[STAT_RS_BREAK] == 0 && !RS_PostureBroken( &ps ), "quebra acabou" );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "depois do cambaleio a barra volta a 0 (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	frame( 16, B );
 	CHECK( RS_IsGuarding( &ps ), "aperto novo ergue a guarda" );
+
+	/* tecla segurada do começo ao fim da quebra: precisa soltar e apertar */
+	reset();
+	frame( 16, B );
+	ps.stats[STAT_RS_POSTURE] = 99;
+	RS_AddPosture( &ps, 40 );
+	hold( 1600, 20, B );
+	CHECK( ps.stats[STAT_RS_BREAK] == 0 && !RS_IsGuarding( &ps ), "segurando sem parar: não volta à guarda sozinho" );
+	frame( 16, 0 ); frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ), "soltou e apertou: guarda" );
 }
 
 static void test_swing_and_feint( void ) {
 	reset();
-	/* aperta a guarda e começa um golpe: a guarda cai e o golpe custa 3 */
+	/* aperta a guarda e começa um golpe: a guarda cai e o golpe é de graça */
 	frame( 16, B );
 	PM_SetSaberMove( LS_S_TL2BR );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 92, "guarda 5 + golpe 3 = 92 (veio %d)", ps.stats[STAT_RS_STAMINA] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "golpe comum não enche a postura (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	CHECK( ps.stats[STAT_RS_SWING] == 1 && !RS_IsGuarding( &ps ), "golpe começou e a guarda caiu" );
 
 	/* início -> ataque não paga de novo */
 	frame( 50, B );
 	PM_SetSaberMove( LS_A_TL2BR );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 92, "o início já pagou o golpe" );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "ataque também é de graça" );
 	CHECK( !RS_IsGuarding( &ps ), "tecla segurada durante o golpe não ergue guarda" );
 
-	/* ataque -> transição -> ataque novo: paga 3 e o relógio recomeça */
+	/* ataque -> transição -> ataque novo: o relógio recomeça */
 	frame( 100, 0 );
 	PM_SetSaberMove( LS_T1_BR__R );
 	frame( 50, 0 );
 	CHECK( ps.stats[STAT_RS_SWING] == 1 + 50 + 100 + 50, "relógio do golpe: %d", ps.stats[STAT_RS_SWING] );
 	PM_SetSaberMove( LS_A_BR2TL );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 89 && ps.stats[STAT_RS_SWING] == 1, "golpe encadeado custa 3 e zera o relógio" );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0 && ps.stats[STAT_RS_SWING] == 1, "golpe encadeado: de graça e relógio zerado" );
 
 	/* finta dentro da janela */
 	frame( 100, 0 );
@@ -199,7 +209,7 @@ static void test_swing_and_feint( void ) {
 	frame( 16, BUTTON_RS_FEINT );
 	CHECK( ps.saberMove == LS_READY, "finta voltou para a prontidão" );
 	CHECK( ps.weaponTime == 100, "finta: pode atacar de novo em 100 ms (veio %d)", ps.weaponTime );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 89, "finta não devolve a stamina" );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "finta não mexe na postura" );
 	CHECK( ps.stats[STAT_RS_SWING] == -300, "postura pronta por 300 ms depois da finta (veio %d)", ps.stats[STAT_RS_SWING] );
 	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_FEINTED, "marca a finta para o rs_debug" );
 
@@ -264,9 +274,7 @@ static void test_disabled_and_no_saber( void ) {
 	reset();
 	rsParams.rs_enable = 0;
 	frame( 16, B );
-	CHECK( !RS_IsGuarding( &ps ) && ps.stats[STAT_RS_STAMINA] == 100, "rs_enable 0: nada acontece" );
-	PM_SetSaberMove( LS_S_T2B );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 100, "rs_enable 0: golpe não gasta" );
+	CHECK( !RS_IsGuarding( &ps ) && ps.stats[STAT_RS_POSTURE] == 0, "rs_enable 0: nada acontece" );
 
 	reset();
 	ps.saberHolstered = 2;
@@ -289,7 +297,7 @@ static void test_special( void ) {
 	reset();
 	frame( 16, 0 );
 	PM_SetSaberMove( LS_A_LUNGE );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 80, "especial custa 20 (veio %d)", ps.stats[STAT_RS_STAMINA] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 20, "especial enche 20 de quem usou (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	CHECK( !RS_CanFeint( &ps ), "especial não finta" );
 	hold( 500, 25, 0 );
 	PM_SetSaberMove( LS_READY );	/* o especial terminou */
@@ -303,10 +311,19 @@ static void test_special( void ) {
 	frame( 16, 0 ); frame( 16, B );
 	CHECK( RS_IsGuarding( &ps ), "depois da abertura, aperto novo ergue a guarda" );
 
-	/* chute não é especial: custa 3 e não abre a guarda */
+	/* especial com a barra quase cheia: quebra a própria postura, sem abertura por cima */
+	reset();
+	ps.stats[STAT_RS_POSTURE] = 85;
+	PM_SetSaberMove( LS_A_LUNGE );
+	CHECK( RS_PostureBroken( &ps ) && ps.stats[STAT_RS_BREAK] == 1500, "85 + 20: quebrou (break %d)", ps.stats[STAT_RS_BREAK] );
+	PM_SetSaberMove( LS_READY );
+	frame( 16, 0 );
+	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ) && ps.stats[STAT_RS_BREAK] == 1500 - 16, "a quebra manda, não a abertura (break %d)", ps.stats[STAT_RS_BREAK] );
+
+	/* chute não é especial: de graça e não abre a guarda */
 	reset();
 	PM_SetSaberMove( LS_KICK_F );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 97 || ps.stats[STAT_RS_STAMINA] == 100, "chute custa no máximo um golpe comum (veio %d)", ps.stats[STAT_RS_STAMINA] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "chute não enche a postura (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	PM_SetSaberMove( LS_READY );
 	frame( 16, 0 );
 	CHECK( ps.stats[STAT_RS_BREAK] == 0, "chute não deixa abertura" );
@@ -318,7 +335,10 @@ static void test_heavy( void ) {
 	ps.groundEntityNum = 0;
 	frame( 16, B );	/* parado: pesada */
 	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY, "parado na guarda = pesada" );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 98, "entrar na pesada custa metade (5 -> 2) (veio %d)", ps.stats[STAT_RS_STAMINA] );
+	rsParams.rs_guardEnterPosture = 10;	/* se o servidor cobrar para erguer a guarda, a pesada paga metade */
+	frame( 16, 0 ); frame( 16, B );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 5, "erguer a pesada com custo 10 = 5 (veio %d)", ps.stats[STAT_RS_POSTURE] );
+	rsParams.rs_guardEnterPosture = 0;
 	pm->cmd.forwardmove = 127;
 	frame( 16, B );	/* correndo */
 	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ), "correndo na guarda = normal" );

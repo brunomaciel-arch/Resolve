@@ -53,8 +53,8 @@ static void RS_ReleaseGuard( playerState_t *ps ) {
 }
 
 /*
-Finta: troca o golpe pela pose de prontidão. Os pontos de stamina do
-golpe já foram gastos e não voltam.
+Finta: troca o golpe pela pose de prontidão. O que o golpe já tiver
+custado de Postura (só os especiais custam) não volta.
 */
 static void RS_DoFeint( playerState_t *ps ) {
 	ps->saberBlocked = BLOCKED_NONE;
@@ -94,11 +94,14 @@ void RS_PmoveFrame( void ) {
 	if ( msec < 0 )
 		msec = 0;
 
-	// --- guarda quebrada (ou abertura de especial): conta para baixo
+	// --- postura quebrada (ou abertura de especial): conta para baixo
 	if ( ps->stats[STAT_RS_BREAK] > 0 ) {
 		ps->stats[STAT_RS_BREAK] = RS_Clamp( ps->stats[STAT_RS_BREAK] - msec, 0, RS_STAT_MAXVALUE );
-		if ( ps->stats[STAT_RS_BREAK] == 0 )
-			*flags &= ~RS_FLAG_EXPOSED;
+		if ( ps->stats[STAT_RS_BREAK] == 0 ) {
+			if ( *flags & RS_FLAG_BROKEN )
+				ps->stats[STAT_RS_POSTURE] = 0;	// passou o cambaleio: postura volta ao calmo, como no Sekiro
+			*flags &= ~( RS_FLAG_EXPOSED | RS_FLAG_BROKEN | RS_FLAG_DECISIVE );
+		}
 	}
 
 	// --- abertura depois de um golpe especial: sem guarda e sem atacar
@@ -106,7 +109,7 @@ void RS_PmoveFrame( void ) {
 		int opening = RS_Clamp( rsParams.rs_specialOpening, 0, RS_STAT_MAXVALUE );
 
 		*flags &= ~RS_FLAG_OPENING;
-		if ( opening > 0 ) {
+		if ( opening > 0 && !( *flags & RS_FLAG_BROKEN ) ) {
 			if ( ps->stats[STAT_RS_BREAK] < opening ) {
 				ps->stats[STAT_RS_BREAK] = opening;
 				*flags |= RS_FLAG_EXPOSED;
@@ -171,10 +174,8 @@ void RS_PmoveFrame( void ) {
 				*flags &= ~RS_FLAG_MASHLOCK;
 
 			ps->stats[STAT_RS_GUARD] = 1;
-			RS_AddStamina( ps, -RS_ScaleCost( rsParams.rs_blockEnterCost, ( *flags & RS_FLAG_HEAVY ) ? qtrue : qfalse ) );
-
-			if ( ps->stats[STAT_RS_BREAK] > 0 )	// o custo de entrar zerou a stamina
-				RS_ReleaseGuard( ps );
+			if ( RS_AddPosture( ps, RS_ScaleCost( rsParams.rs_guardEnterPosture, ( *flags & RS_FLAG_HEAVY ) ? qtrue : qfalse ) ) )
+				RS_ReleaseGuard( ps );	// entrar na guarda encheu a postura e ela quebrou
 		}
 	}
 
@@ -193,7 +194,8 @@ void RS_PmoveFrame( void ) {
 RS_OnSaberMove
 
 Chamado por PM_SetSaberMove quando o movimento do sabre muda de verdade.
-Um golpe novo gasta stamina e zera o relógio do golpe.
+Um golpe novo zera o relógio do golpe. Golpes comuns não enchem a postura
+(rs_attackPosture 0); especiais enchem rs_specialPosture.
 */
 void RS_OnSaberMove( int oldMove, int newMove ) {
 	playerState_t	*ps = pm->ps;
@@ -217,7 +219,7 @@ void RS_OnSaberMove( int oldMove, int newMove ) {
 
 	ps->stats[STAT_RS_SWING] = 1;
 	RS_ReleaseGuard( ps );
-	RS_AddStamina( ps, RS_IsSpecialMove( newMove ) ? -rsParams.rs_specialCost : -rsParams.rs_attackCost );
+	RS_AddPosture( ps, RS_IsSpecialMove( newMove ) ? rsParams.rs_specialPosture : rsParams.rs_attackPosture );
 }
 
 /*

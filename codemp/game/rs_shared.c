@@ -127,8 +127,7 @@ const char *RS_ResultName( rsBlockResult_t result ) {
 	switch ( result ) {
 	case RS_BLOCK_PERFECT:	return "PERFEITO";
 	case RS_BLOCK_NORMAL:	return "BLOQUEIO";
-	case RS_BLOCK_POOR:	return "RUIM";
-	case RS_BLOCK_BROKEN:	return "GUARDA QUEBRADA";
+	case RS_BLOCK_POOR:		return "RUIM";
 	case RS_BLOCK_NONE:
 	default:				return "SEM BLOQUEIO";
 	}
@@ -215,7 +214,7 @@ qboolean RS_CanFeint( const playerState_t *ps ) {
 }
 
 int RS_ScaleCost( int cost, qboolean heavy ) {
-	int pct = rsParams.rs_heavyGuardCost;
+	int pct = rsParams.rs_heavyGuardPosture;
 
 	if ( !heavy || cost <= 0 )
 		return cost;
@@ -226,44 +225,68 @@ int RS_ScaleCost( int cost, qboolean heavy ) {
 	return ( cost * pct ) / 100;
 }
 
-// Guarda pesada: custos menores, normal por mais tempo, ruim deixa passar menos dano.
+// Guarda pesada: os bloqueios enchem menos a postura, o normal vai até mais tarde e o ruim deixa passar menos dano.
 void RS_HeavyParams( rsParams_t *p ) {
-	int pct = p->rs_heavyGuardCost;
+	int pct = p->rs_heavyGuardPosture;
 
 	if ( pct < 0 )
 		pct = 0;
 	if ( pct > 100 )
 		pct = 100;
-	p->rs_blockNormalCost = ( p->rs_blockNormalCost * pct ) / 100;
-	p->rs_blockPoorCost = ( p->rs_blockPoorCost * pct ) / 100;
+	p->rs_blockNormalPosture = ( p->rs_blockNormalPosture * pct ) / 100;
+	p->rs_blockPoorPosture = ( p->rs_blockPoorPosture * pct ) / 100;
+	p->rs_pbSelf = ( p->rs_pbSelf * pct ) / 100;
 	if ( p->rs_heavyNormalMax > p->rs_blockNormalMax )
 		p->rs_blockNormalMax = p->rs_heavyNormalMax;
 	if ( p->rs_heavyPoorDamage < p->rs_blockPoorDamage )
 		p->rs_blockPoorDamage = p->rs_heavyPoorDamage;
 }
 
-/*
-Soma (ou tira) stamina, sem passar dos limites. Se a stamina chega a zero
-agora, começa a guarda quebrada.
-*/
-void RS_AddStamina( playerState_t *ps, int delta ) {
-	int max = rsParams.rs_staminaMax;
-	int old = ps->stats[STAT_RS_STAMINA];
-	int val = old + delta;
+int RS_PostureMax( void ) {
+	int max = rsParams.rs_postureMax;
 
 	if ( max < 1 )
 		max = 1;
 	if ( max > RS_STAT_MAXVALUE )
 		max = RS_STAT_MAXVALUE;
+	return max;
+}
+
+qboolean RS_PostureBroken( const playerState_t *ps ) {
+	return ( ps->stats[STAT_RS_BREAK] > 0 && ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_BROKEN ) ) ? qtrue : qfalse;
+}
+
+/*
+Soma postura, sem passar dos limites. Se ela chega ao máximo agora, a
+postura quebra: rs_breakTime ms sem guarda e sem ataque. O servidor vê
+RS_FLAG_BREAKNEW e aplica a queda e o aviso. Devolve qtrue se quebrou agora.
+*/
+qboolean RS_AddPosture( playerState_t *ps, int delta ) {
+	int max = RS_PostureMax();
+	int val = ps->stats[STAT_RS_POSTURE] + delta;
+	int breakTime;
 
 	if ( val < 0 )
 		val = 0;
 	if ( val > max )
 		val = max;
+	ps->stats[STAT_RS_POSTURE] = val;
 
-	ps->stats[STAT_RS_STAMINA] = val;
+	if ( delta <= 0 || val < max || RS_PostureBroken( ps ) )
+		return qfalse;
 
-	if ( old > 0 && val == 0 && rsParams.rs_guardBreakTime > 0 ) {
-		ps->stats[STAT_RS_BREAK] = rsParams.rs_guardBreakTime > RS_STAT_MAXVALUE ? RS_STAT_MAXVALUE : rsParams.rs_guardBreakTime;
-	}
+	breakTime = rsParams.rs_breakTime;
+	if ( breakTime < 1 )
+		breakTime = 1;
+	if ( breakTime > RS_STAT_MAXVALUE )
+		breakTime = RS_STAT_MAXVALUE;
+
+	ps->stats[STAT_RS_BREAK] = breakTime;
+	ps->stats[STAT_RS_FLAGS] |= RS_FLAG_BROKEN | RS_FLAG_BREAKNEW;
+	ps->stats[STAT_RS_FLAGS] &= ~( RS_FLAG_EXPOSED | RS_FLAG_DECISIVE );
+	if ( ps->stats[STAT_RS_GUARD] > 0 )
+		ps->stats[STAT_RS_GUARD] = -1;
+	if ( ps->weaponTime < breakTime )
+		ps->weaponTime = breakTime;
+	return qtrue;
 }

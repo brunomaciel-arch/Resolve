@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION				"0.2.2-fase2"
+#define RS_VERSION				"0.3.0-fase3"
 
 // RESOLVE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).
@@ -35,12 +35,14 @@ Licença: GPLv2, a mesma do OpenJK.
 /*
 Significado dos slots de ps.stats[] (enum em bg_public.h):
 
-  STAT_RS_STAMINA  0 a rs_staminaMax.
+  STAT_RS_POSTURE  0 a rs_postureMax. Nasce em 0; enche com os bloqueios e
+                   os especiais; no máximo, a postura quebra.
   STAT_RS_GUARD    > 0: bloqueio pressionado; valor = 1 + ms de guarda.
                     <= 0: solto; valor = -(1 + ms desde que soltou).
                     Um só número guarda o tempo de guarda e o tempo para o
                     anti-spam, porque os dois nunca valem ao mesmo tempo.
-  STAT_RS_BREAK    ms que faltam da guarda quebrada (0 = guarda livre).
+  STAT_RS_BREAK    ms que faltam da postura quebrada ou da abertura de um
+                   especial (0 = livre). Nesse tempo não há guarda.
   STAT_RS_FLAGS    bits RS_FLAG_* abaixo.
   STAT_RS_SWING    > 0: golpe em andamento; valor = 1 + ms desde o início.
                     < 0: golpe acabou; faltam -valor ms de postura de prontidão.
@@ -52,8 +54,11 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG_STAGGER		0x0008	// bloqueio perfeito pendente: somar rs_pbStagger ao weaponTime
 #define RS_FLAG_FEINTED		0x0010	// acabou de fintar (o servidor lê e limpa, para o rs_debug)
 #define RS_FLAG_OPENING		0x0020	// golpe especial acabou: aplicar a abertura no próximo quadro
-#define RS_FLAG_EXPOSED		0x0040	// a guarda quebrada atual é a abertura de um especial (não falta de stamina)
-#define RS_FLAG_HEAVY			0x0080	// guarda pesada: na guarda andando devagar ou parado
+#define RS_FLAG_EXPOSED		0x0040	// o STAT_RS_BREAK atual é a abertura de um especial
+#define RS_FLAG_HEAVY			0x0080	// guarda pesada: andando devagar ou parado, no chão
+#define RS_FLAG_BROKEN		0x0100	// o STAT_RS_BREAK atual é uma postura quebrada
+#define RS_FLAG_BREAKNEW		0x0200	// a postura acabou de quebrar (o servidor aplica a queda e avisa)
+#define RS_FLAG_DECISIVE		0x0400	// o golpe decisivo desta quebra já foi usado
 
 /*
 ===========================================================================
@@ -77,12 +82,38 @@ extern rsParams_t rsParams;
 // RESOLVE: resultado de um golpe contra quem está (ou não) na guarda
 typedef enum rsBlockResult_e {
 	RS_BLOCK_NONE,			// sem bloqueio: dano inteiro
-	RS_BLOCK_PERFECT,		// perfeito: sem dano, defensor ganha stamina, atacante perde e atrasa
-	RS_BLOCK_NORMAL,		// normal: sem dano, defensor gasta stamina
-	RS_BLOCK_POOR,			// ruim: parte do dano passa, defensor gasta mais stamina
-	RS_BLOCK_BROKEN,		// guarda quebrada: a stamina acabou, dano inteiro e 600 ms sem bloquear
+	RS_BLOCK_PERFECT,		// perfeito: sem dano; a postura do atacante sobe forte, a do defensor quase nada
+	RS_BLOCK_NORMAL,		// normal: sem dano; a postura do defensor sobe
+	RS_BLOCK_POOR,			// ruim: parte do dano passa; a postura do defensor sobe muito
 	RS_BLOCK_NUM
 } rsBlockResult_t;
+
+/*
+RESOLVE: evento de combate (EV_RS_COMBAT), enviado como entidade temporária
+para todos que estão perto. Campos:
+  eventParm        rsEventKind_t
+  otherEntityNum   quem recebeu o efeito (o defensor, ou quem quebrou/foi desarmado)
+  otherEntityNum2  o outro lado (o atacante), ou ENTITYNUM_NONE
+  time2            tempo de guarda em ms (bloqueios)
+  generic1         postura que "otherEntityNum" ganhou (0 a 255)
+  weapon           postura que "otherEntityNum2" ganhou (0 a 255)
+  constantLight    bits RS_EVF_*
+*/
+typedef enum rsEventKind_e {
+	RS_EV_NONE,
+	RS_EV_PERFECT,		// bloqueio perfeito
+	RS_EV_NORMAL,		// bloqueio normal
+	RS_EV_POOR,			// bloqueio ruim
+	RS_EV_BREAK,		// postura quebrada
+	RS_EV_DISARM,		// sabre arrancado da mão
+	RS_EV_CLASH,		// dois golpes se chocaram e se cancelaram
+	RS_EV_DECISIVE,		// golpe decisivo em quem estava com a postura quebrada
+	RS_EV_NUM
+} rsEventKind_t;
+
+#define RS_EVF_HEAVY		0x0001	// o bloqueio foi na guarda pesada
+#define RS_EVF_MASHLOCK		0x0002	// o perfeito virou normal por causa do anti-spam
+#define RS_EVF_COUNTER		0x0004	// o golpe foi um contra-ataque
 
 // RESOLVE: utilidades compartilhadas (rs_shared.c)
 void		RS_ToAscii( char *s );
@@ -98,6 +129,8 @@ qboolean	RS_InSwingMove( int saberMove );				// início, golpe, transição ou e
 qboolean	RS_IsSpecialMove( int saberMove );				// golpe especial de sabre (chute não conta)
 qboolean	RS_SaberRelaxed( const playerState_t *ps );	// sabre abaixado (pose de desarmado)
 qboolean	RS_CanFeint( const playerState_t *ps );		// pode cancelar o golpe agora
-void		RS_AddStamina( playerState_t *ps, int delta );	// soma, limita e dispara a guarda quebrada
-int			RS_ScaleCost( int cost, qboolean heavy );		// custo com o desconto da guarda pesada
+int			RS_PostureMax( void );							// rs_postureMax dentro dos limites
+qboolean	RS_AddPosture( playerState_t *ps, int delta );	// soma, limita e quebra a postura no máximo (devolve qtrue se quebrou agora)
+qboolean	RS_PostureBroken( const playerState_t *ps );	// está no tempo de postura quebrada
+int			RS_ScaleCost( int cost, qboolean heavy );		// postura com o desconto da guarda pesada
 void		RS_HeavyParams( rsParams_t *p );				// troca os limites pelos da guarda pesada

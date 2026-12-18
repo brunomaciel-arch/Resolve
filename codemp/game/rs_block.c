@@ -20,34 +20,21 @@ int RS_ClampPercent( int v ) {
 	return v;
 }
 
-rsBlockResult_t RS_ResolveBlock( int guardMs, int stamina, qboolean mashLocked, const rsParams_t *p ) {
-	rsBlockResult_t	result;
-	int					cost;
+static int RS_NonNegative( int v ) {
+	return v > 0 ? v : 0;
+}
 
+rsBlockResult_t RS_ResolveBlock( int guardMs, qboolean mashLocked, const rsParams_t *p ) {
 	if ( guardMs < 0 )
 		return RS_BLOCK_NONE;
 
-	if ( stamina <= 0 )
-		return RS_BLOCK_BROKEN;
-
 	if ( guardMs <= p->rs_pbWindow && !mashLocked )
-		result = RS_BLOCK_PERFECT;
-	else if ( guardMs <= p->rs_blockNormalMax || guardMs <= p->rs_pbWindow )
-		result = RS_BLOCK_NORMAL;	// o anti-spam rebaixa o perfeito para normal
-	else
-		result = RS_BLOCK_POOR;
+		return RS_BLOCK_PERFECT;
 
-	// um bloqueio que zera a stamina não segura o golpe
-	cost = 0;
-	if ( result == RS_BLOCK_NORMAL )
-		cost = p->rs_blockNormalCost;
-	else if ( result == RS_BLOCK_POOR )
-		cost = p->rs_blockPoorCost;
+	if ( guardMs <= p->rs_blockNormalMax || guardMs <= p->rs_pbWindow )
+		return RS_BLOCK_NORMAL;	// o anti-spam rebaixa o perfeito para normal
 
-	if ( cost > 0 && stamina - cost <= 0 )
-		result = RS_BLOCK_BROKEN;
-
-	return result;
+	return RS_BLOCK_POOR;
 }
 
 rsBlockOutcome_t RS_BlockOutcome( rsBlockResult_t result, const rsParams_t *p ) {
@@ -60,30 +47,24 @@ rsBlockOutcome_t RS_BlockOutcome( rsBlockResult_t result, const rsParams_t *p ) 
 	switch ( result ) {
 	case RS_BLOCK_PERFECT:
 		o.damagePercent = 0;
-		o.defenderStamina = p->rs_pbGain;
-		o.attackerStamina = -p->rs_pbDrain;
-		o.attackerStaggerMs = p->rs_pbStagger > 0 ? p->rs_pbStagger : 0;
+		o.defenderPosture = RS_NonNegative( p->rs_pbSelf );
+		o.attackerPosture = RS_NonNegative( p->rs_pbAttacker );
+		o.attackerStaggerMs = RS_NonNegative( p->rs_pbStagger );
 		o.attackerBounce = qtrue;
 		o.defenderParry = qtrue;
 		break;
 
 	case RS_BLOCK_NORMAL:
 		o.damagePercent = 0;
-		o.defenderStamina = -p->rs_blockNormalCost;
+		o.defenderPosture = RS_NonNegative( p->rs_blockNormalPosture );
 		o.attackerBounce = qtrue;
 		o.defenderParry = qtrue;
 		break;
 
 	case RS_BLOCK_POOR:
 		o.damagePercent = RS_ClampPercent( p->rs_blockPoorDamage );
-		o.defenderStamina = -p->rs_blockPoorCost;
+		o.defenderPosture = RS_NonNegative( p->rs_blockPoorPosture );
 		o.defenderParry = qtrue;
-		break;
-
-	case RS_BLOCK_BROKEN:
-		o.damagePercent = 100;
-		o.defenderStamina = -RS_STAT_MAXVALUE;	// zera
-		o.guardBreak = qtrue;
 		break;
 
 	case RS_BLOCK_NONE:
@@ -92,4 +73,30 @@ rsBlockOutcome_t RS_BlockOutcome( rsBlockResult_t result, const rsParams_t *p ) 
 	}
 
 	return o;
+}
+
+int RS_PostureDecay( int msec, qboolean heavy, qboolean moving, int health, int maxHealth, const rsParams_t *p ) {
+	int pct = 100;
+	int lowHP = RS_ClampPercent( p->rs_postureDecayLowHP );
+	int hpPct;
+
+	if ( msec <= 0 || p->rs_postureDecay <= 0 )
+		return 0;
+
+	if ( heavy )
+		pct = RS_NonNegative( p->rs_postureDecayHeavy );
+	else if ( moving )
+		pct = RS_NonNegative( p->rs_postureDecayMoving );
+
+	// ferido, o Jedi demora mais para recuperar o controle (como no Sekiro)
+	if ( maxHealth < 1 )
+		maxHealth = 100;
+	if ( health < 0 )
+		health = 0;
+	if ( health > maxHealth )
+		health = maxHealth;
+	hpPct = lowHP + ( ( 100 - lowHP ) * health ) / maxHealth;
+
+	// pontos/s * ms * pct * hpPct / (100 * 100) = milésimos de ponto
+	return (int)( ( (long long)p->rs_postureDecay * msec * pct * hpPct ) / 10000 );
 }

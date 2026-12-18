@@ -598,9 +598,9 @@ typedef enum {
 	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
 	// RESOLVE: slots do mod (índices 9 a 13; o limite é 16 — ver MAX_STATS).
 	// O significado exato de cada valor está em rs_public.h.
-	STAT_RS_STAMINA,				// RESOLVE: stamina atual, 0 a rs_staminaMax
+	STAT_RS_POSTURE,				// RESOLVE: postura atual, 0 a rs_postureMax (cheia = quebra)
 	STAT_RS_GUARD,					// RESOLVE: tempo de guarda (positivo) ou desde que soltou (negativo)
-	STAT_RS_BREAK,					// RESOLVE: ms restantes de guarda quebrada
+	STAT_RS_BREAK,					// RESOLVE: ms restantes de postura quebrada ou da abertura de especial
 	STAT_RS_FLAGS,					// RESOLVE: bits RS_FLAG_*
 	STAT_RS_SWING					// RESOLVE: tempo de golpe (positivo) ou de postura pronta restante (negativo)
 } statIndex_t;
@@ -1053,6 +1053,8 @@ typedef enum {
 	EV_PUSHFAIL,
 
 	EV_SIEGESPEC,
+
+	EV_RS_COMBAT,		// RESOLVE: resultado de bloqueio, postura quebrada, desarme... (ver rs_public.h)
 
 	EV_NUM_ENTITY_EVENTS
 } entity_event_t;			// There is a maximum of 256 events (8 bits transmission, 2 high bits for uniqueness)

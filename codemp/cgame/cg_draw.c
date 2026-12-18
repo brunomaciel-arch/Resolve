@@ -7991,6 +7991,7 @@ static void CG_Draw2D( void ) {
 	}
 
 	CG_Draw2DScreenTints();
+	CG_RsDrawFlash();	// RESOLVE: flash de borda (perfeito / postura quebrada)
 
 	if (cg.snap->ps.rocketLockIndex != ENTITYNUM_NONE && (cg.time - cg.snap->ps.rocketLockTime) > 0)
 	{
@@ -8098,6 +8099,8 @@ static void CG_Draw2D( void ) {
 			}
 
 			CG_SaberClashFlare();
+
+			CG_RsDrawHUD();	// RESOLVE: anel de guarda, barra de Postura, etiquetas
 
 			if (cg_drawStatus.integer)
 			{

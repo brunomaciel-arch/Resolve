@@ -12,3 +12,10 @@ void CG_RsBlockUp_f( void );
 void CG_RsInfo_f( void );
 void CG_RsParseParams( void );
 qboolean CG_RsTryFeint( void );
+
+// HUD (cg_resolve_hud.c)
+void CG_RsRegisterMedia( void );
+void CG_RsCombatEvent( centity_t *cent );
+void CG_RsDrawHUD( void );
+void CG_RsDrawFlash( void );
+void CG_RsResetHUD( void );

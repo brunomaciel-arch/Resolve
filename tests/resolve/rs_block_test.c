@@ -2,9 +2,10 @@
 RESOLVE — testes da regra de bloqueio (rs_block.c) e dos estados do
 jogador (rs_shared.c), compiláveis com gcc fora do jogo.
 
-Cobre os limites exatos: 150, 151, 2000, 2001 ms, stamina zerada,
-anti-spam, custos que zeram a stamina, cvars alteradas e as regras de
-finta e de postura relaxada.
+Cobre os limites exatos: 150, 151, 2000, 2001 ms, anti-spam, guarda
+pesada, quanto cada lado ganha de Postura, a barra enchendo e quebrando,
+a queda da barra com o tempo, cvars alteradas e as regras de finta e de
+sabre relaxado.
 */
 
 #include <stdio.h>
@@ -37,9 +38,9 @@ void (*Com_Printf)( const char *msg, ... ) = Test_Printf;
 
 static const char *N( rsBlockResult_t r ) { return RS_ResultName( r ); }
 
-#define EXPECT( guard, stam, mash, expected ) do { \
-	rsBlockResult_t r_ = RS_ResolveBlock( guard, stam, mash, &p ); \
-	CHECK( r_ == expected, "guarda %d ms, stamina %d, antispam %d: veio %s, esperado %s", guard, stam, mash, N( r_ ), N( expected ) ); \
+#define EXPECT( guard, mash, expected ) do { \
+	rsBlockResult_t r_ = RS_ResolveBlock( guard, mash, &p ); \
+	CHECK( r_ == expected, "guarda %d ms, antispam %d: veio %s, esperado %s", guard, mash, N( r_ ), N( expected ) ); \
 } while ( 0 )
 
 static void test_resolve( void ) {
@@ -47,56 +48,45 @@ static void test_resolve( void ) {
 	RS_ParamsDefault( &p );
 
 	/* tecla solta */
-	EXPECT( -1, 100, qfalse, RS_BLOCK_NONE );
-	EXPECT( -500, 0, qfalse, RS_BLOCK_NONE );
+	EXPECT( -1, qfalse, RS_BLOCK_NONE );
+	EXPECT( -500, qfalse, RS_BLOCK_NONE );
 
 	/* perfeito: 0 a 150 */
-	EXPECT( 0, 100, qfalse, RS_BLOCK_PERFECT );
-	EXPECT( 1, 100, qfalse, RS_BLOCK_PERFECT );
-	EXPECT( 150, 100, qfalse, RS_BLOCK_PERFECT );
-	EXPECT( 151, 100, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 0, qfalse, RS_BLOCK_PERFECT );
+	EXPECT( 1, qfalse, RS_BLOCK_PERFECT );
+	EXPECT( 150, qfalse, RS_BLOCK_PERFECT );
+	EXPECT( 151, qfalse, RS_BLOCK_NORMAL );
 
 	/* normal: 151 a 2000 */
-	EXPECT( 1000, 100, qfalse, RS_BLOCK_NORMAL );
-	EXPECT( 2000, 100, qfalse, RS_BLOCK_NORMAL );
-	EXPECT( 2001, 100, qfalse, RS_BLOCK_POOR );
-	EXPECT( 30000, 100, qfalse, RS_BLOCK_POOR );
+	EXPECT( 1000, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 2000, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 2001, qfalse, RS_BLOCK_POOR );
+	EXPECT( 30000, qfalse, RS_BLOCK_POOR );
 
 	/* anti-spam: perfeito vira normal, o resto não muda */
-	EXPECT( 0, 100, qtrue, RS_BLOCK_NORMAL );
-	EXPECT( 150, 100, qtrue, RS_BLOCK_NORMAL );
-	EXPECT( 151, 100, qtrue, RS_BLOCK_NORMAL );
-	EXPECT( 2001, 100, qtrue, RS_BLOCK_POOR );
-
-	/* stamina zerada */
-	EXPECT( 0, 0, qfalse, RS_BLOCK_BROKEN );
-	EXPECT( 1000, 0, qfalse, RS_BLOCK_BROKEN );
-	EXPECT( 1000, -5, qfalse, RS_BLOCK_BROKEN );
-
-	/* perfeito com pouca stamina ainda vale (ele dá stamina) */
-	EXPECT( 100, 1, qfalse, RS_BLOCK_PERFECT );
-
-	/* custo que zera a stamina quebra a guarda: normal custa 15, ruim custa 40 */
-	EXPECT( 1000, 15, qfalse, RS_BLOCK_BROKEN );
-	EXPECT( 1000, 16, qfalse, RS_BLOCK_NORMAL );
-	EXPECT( 3000, 40, qfalse, RS_BLOCK_BROKEN );
-	EXPECT( 3000, 41, qfalse, RS_BLOCK_POOR );
-	EXPECT( 100, 15, qtrue, RS_BLOCK_BROKEN );		/* anti-spam: virou normal e o custo zera */
+	EXPECT( 0, qtrue, RS_BLOCK_NORMAL );
+	EXPECT( 150, qtrue, RS_BLOCK_NORMAL );
+	EXPECT( 151, qtrue, RS_BLOCK_NORMAL );
+	EXPECT( 2001, qtrue, RS_BLOCK_POOR );
 
 	/* cvars alteradas */
 	p.rs_pbWindow = 80;
 	p.rs_blockNormalMax = 500;
-	EXPECT( 80, 100, qfalse, RS_BLOCK_PERFECT );
-	EXPECT( 81, 100, qfalse, RS_BLOCK_NORMAL );
-	EXPECT( 500, 100, qfalse, RS_BLOCK_NORMAL );
-	EXPECT( 501, 100, qfalse, RS_BLOCK_POOR );
+	EXPECT( 80, qfalse, RS_BLOCK_PERFECT );
+	EXPECT( 81, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 500, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 501, qfalse, RS_BLOCK_POOR );
 
 	p.rs_pbWindow = 0;	/* perfeito só no mesmo milissegundo */
-	EXPECT( 0, 100, qfalse, RS_BLOCK_PERFECT );
-	EXPECT( 1, 100, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 0, qfalse, RS_BLOCK_PERFECT );
+	EXPECT( 1, qfalse, RS_BLOCK_NORMAL );
 
-	p.rs_blockNormalCost = 0;	/* normal de graça nunca quebra */
-	EXPECT( 300, 1, qfalse, RS_BLOCK_NORMAL );
+	/* guarda pesada: o normal vai até 3000 ms */
+	RS_ParamsDefault( &p );
+	RS_HeavyParams( &p );
+	EXPECT( 2500, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 3000, qfalse, RS_BLOCK_NORMAL );
+	EXPECT( 3001, qfalse, RS_BLOCK_POOR );
 }
 
 static void test_outcome( void ) {
@@ -104,24 +94,33 @@ static void test_outcome( void ) {
 	rsBlockOutcome_t o;
 	RS_ParamsDefault( &p );
 
+	/* modelo Sekiro: só quem defende enche a barra; no perfeito, quem atacou */
 	o = RS_BlockOutcome( RS_BLOCK_PERFECT, &p );
-	CHECK( o.damagePercent == 0 && o.defenderStamina == 20 && o.attackerStamina == -20 && o.attackerStaggerMs == 400 && o.attackerBounce && o.defenderParry && !o.guardBreak,
-		"perfeito: dano %d, def %+d, atk %+d, atraso %d", o.damagePercent, o.defenderStamina, o.attackerStamina, o.attackerStaggerMs );
+	CHECK( o.damagePercent == 0 && o.defenderPosture == 3 && o.attackerPosture == 20 && o.attackerStaggerMs == 400 && o.attackerBounce && o.defenderParry,
+		"perfeito: dano %d, def %+d, atk %+d, atraso %d", o.damagePercent, o.defenderPosture, o.attackerPosture, o.attackerStaggerMs );
 
 	o = RS_BlockOutcome( RS_BLOCK_NORMAL, &p );
-	CHECK( o.damagePercent == 0 && o.defenderStamina == -15 && o.attackerStamina == 0 && o.attackerStaggerMs == 0 && o.attackerBounce && !o.guardBreak,
-		"normal: dano %d, def %+d", o.damagePercent, o.defenderStamina );
+	CHECK( o.damagePercent == 0 && o.defenderPosture == 15 && o.attackerPosture == 0 && o.attackerStaggerMs == 0 && o.attackerBounce,
+		"normal: dano %d, def %+d, atk %+d", o.damagePercent, o.defenderPosture, o.attackerPosture );
 
 	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
-	CHECK( o.damagePercent == 50 && o.defenderStamina == -40 && o.attackerStamina == 0 && !o.attackerBounce && o.defenderParry,
-		"ruim: dano %d, def %+d", o.damagePercent, o.defenderStamina );
+	CHECK( o.damagePercent == 50 && o.defenderPosture == 40 && o.attackerPosture == 0 && !o.attackerBounce && o.defenderParry,
+		"ruim: dano %d, def %+d, atk %+d", o.damagePercent, o.defenderPosture, o.attackerPosture );
 
 	o = RS_BlockOutcome( RS_BLOCK_NONE, &p );
-	CHECK( o.damagePercent == 100 && o.defenderStamina == 0 && !o.attackerBounce && !o.defenderParry && !o.guardBreak, "sem bloqueio" );
+	CHECK( o.damagePercent == 100 && o.defenderPosture == 0 && o.attackerPosture == 0 && !o.attackerBounce && !o.defenderParry,
+		"golpe no corpo: dano normal e nenhuma barra se mexe" );
 
-	o = RS_BlockOutcome( RS_BLOCK_BROKEN, &p );
-	CHECK( o.damagePercent == 100 && o.guardBreak && o.defenderStamina <= -100 && !o.defenderParry, "guarda quebrada" );
+	/* guarda pesada: metade da postura */
+	RS_HeavyParams( &p );
+	o = RS_BlockOutcome( RS_BLOCK_NORMAL, &p );
+	CHECK( o.defenderPosture == 7, "pesada normal: 15 * 50%% = 7 (veio %d)", o.defenderPosture );
+	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
+	CHECK( o.defenderPosture == 20 && o.damagePercent == 25, "pesada ruim: +20 e 25%% de dano (veio %d, %d)", o.defenderPosture, o.damagePercent );
+	o = RS_BlockOutcome( RS_BLOCK_PERFECT, &p );
+	CHECK( o.attackerPosture == 20, "pesada não muda o que o atacante ganha no perfeito" );
 
+	RS_ParamsDefault( &p );
 	p.rs_blockPoorDamage = 250;
 	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
 	CHECK( o.damagePercent == 100, "porcentagem acima de 100 deveria ser limitada" );
@@ -133,6 +132,30 @@ static void test_outcome( void ) {
 	CHECK( o.attackerStaggerMs == 0, "atraso negativo deveria virar 0" );
 }
 
+static void test_decay( void ) {
+	rsParams_t p;
+	RS_ParamsDefault( &p );
+
+	/* 10 pontos por segundo, parado, vida cheia: 10000 milésimos */
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 10000, "parado: 10/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
+	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 20000, "guarda pesada: 2x" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 5000, "correndo ou atacando: metade" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 0, 100, &p ) == 3000, "sem vida: 30%%" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) == 6500, "meia vida: 65%% (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) );
+	CHECK( RS_PostureDecay( 50, qfalse, qfalse, 100, 100, &p ) == 500, "um quadro de 50 ms = 0,5 ponto" );
+	CHECK( RS_PostureDecay( 0, qfalse, qfalse, 100, 100, &p ) == 0, "0 ms não cai nada" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 500, 100, &p ) == 10000, "vida acima do máximo conta como cheia" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 0, &p ) == 10000, "vida máxima 0 não divide por zero" );
+	{
+		int a = RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p );
+		int b = RS_PostureDecay( 1000, qfalse, qfalse, 70, 100, &p );
+		int c = RS_PostureDecay( 1000, qfalse, qfalse, 20, 100, &p );
+		CHECK( a > b && b > c, "quanto mais vida, mais rápido cai (%d, %d, %d)", a, b, c );
+	}
+	p.rs_postureDecay = 0;
+	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 0, "rs_postureDecay 0 trava a barra" );
+}
+
 static void test_state( void ) {
 	playerState_t ps;
 
@@ -140,7 +163,7 @@ static void test_state( void ) {
 	memset( &ps, 0, sizeof( ps ) );
 	ps.weapon = WP_SABER;
 	ps.saberMove = LS_READY;
-	ps.stats[STAT_RS_STAMINA] = 100;
+	ps.stats[STAT_RS_POSTURE] = 0;
 
 	/* guarda */
 	ps.stats[STAT_RS_GUARD] = 0;
@@ -155,30 +178,52 @@ static void test_state( void ) {
 	ps.stats[STAT_RS_GUARD] = -401;
 	CHECK( RS_MsSinceRelease( &ps ) == 400, "soltou há 400 ms" );
 
-	/* guarda quebrada impede a guarda */
+	/* postura quebrada impede a guarda */
 	ps.stats[STAT_RS_GUARD] = 10;
 	ps.stats[STAT_RS_BREAK] = 300;
-	CHECK( !RS_IsGuarding( &ps ), "guarda quebrada não pode bloquear" );
+	ps.stats[STAT_RS_FLAGS] = RS_FLAG_BROKEN;
+	CHECK( !RS_IsGuarding( &ps ), "postura quebrada não pode bloquear" );
 	ps.stats[STAT_RS_BREAK] = 0;
+	ps.stats[STAT_RS_FLAGS] = 0;
 
 	/* mod desligado */
 	rsParams.rs_enable = 0;
 	CHECK( !RS_IsGuarding( &ps ) && !RS_SaberRelaxed( &ps ), "com rs_enable 0 nada do mod vale" );
 	rsParams.rs_enable = 1;
 
-	/* stamina e guarda quebrada */
-	ps.stats[STAT_RS_STAMINA] = 10;
+	/* postura e quebra */
+	ps.stats[STAT_RS_POSTURE] = 0;
 	ps.stats[STAT_RS_BREAK] = 0;
-	RS_AddStamina( &ps, -3 );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 7 && ps.stats[STAT_RS_BREAK] == 0, "10 - 3 = 7, sem quebrar" );
-	RS_AddStamina( &ps, -50 );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 0 && ps.stats[STAT_RS_BREAK] == 600, "zerou: stamina 0 e 600 ms de guarda quebrada (veio %d, %d)", ps.stats[STAT_RS_STAMINA], ps.stats[STAT_RS_BREAK] );
-	ps.stats[STAT_RS_BREAK] = 100;
-	RS_AddStamina( &ps, -5 );
-	CHECK( ps.stats[STAT_RS_BREAK] == 100, "já zerada: gastar mais não reinicia a guarda quebrada" );
-	RS_AddStamina( &ps, 500 );
-	CHECK( ps.stats[STAT_RS_STAMINA] == 100, "não passa do máximo" );
+	ps.stats[STAT_RS_FLAGS] = 0;
+	ps.weaponTime = 0;
+	CHECK( !RS_AddPosture( &ps, 15 ) && ps.stats[STAT_RS_POSTURE] == 15, "0 + 15 = 15, sem quebrar" );
+	CHECK( !RS_AddPosture( &ps, -40 ) && ps.stats[STAT_RS_POSTURE] == 0, "não fica negativa" );
+	ps.stats[STAT_RS_POSTURE] = 99;
+	ps.stats[STAT_RS_GUARD] = 500;
+	ps.stats[STAT_RS_FLAGS] = RS_FLAG_EXPOSED;
+	CHECK( RS_AddPosture( &ps, 15 ), "99 + 15 quebra a postura" );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && ps.stats[STAT_RS_BREAK] == 1500 && RS_PostureBroken( &ps ),
+		"quebrada: barra 100 e 1500 ms (veio %d, %d)", ps.stats[STAT_RS_POSTURE], ps.stats[STAT_RS_BREAK] );
+	CHECK( ( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKNEW ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ), "marca quebra nova e limpa a abertura" );
+	CHECK( !RS_IsGuarding( &ps ) && ps.weaponTime >= 1500, "quebrada: sem guarda e sem atacar" );
+	ps.stats[STAT_RS_BREAK] = 700;
+	CHECK( !RS_AddPosture( &ps, 40 ) && ps.stats[STAT_RS_BREAK] == 700, "já quebrada: encher mais não reinicia o tempo" );
+	RS_AddPosture( &ps, 500 );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 100, "não passa do máximo" );
 	ps.stats[STAT_RS_BREAK] = 0;
+	ps.stats[STAT_RS_FLAGS] = 0;
+	ps.stats[STAT_RS_POSTURE] = 50;
+	CHECK( !RS_AddPosture( &ps, 0 ) && ps.stats[STAT_RS_POSTURE] == 50, "+0 não muda nada" );
+	rsParams.rs_postureMax = 60;
+	CHECK( RS_AddPosture( &ps, 10 ), "rs_postureMax 60: 50 + 10 quebra" );
+	RS_ParamsDefault( &rsParams );
+	ps.stats[STAT_RS_BREAK] = 0;
+	ps.stats[STAT_RS_FLAGS] = 0;
+	ps.stats[STAT_RS_POSTURE] = 0;
+	ps.weaponTime = 0;
+
+	/* guarda pesada: só custos positivos encolhem */
+	CHECK( RS_ScaleCost( 20, qtrue ) == 10 && RS_ScaleCost( 20, qfalse ) == 20 && RS_ScaleCost( -5, qtrue ) == -5, "RS_ScaleCost" );
 
 	/* postura relaxada */
 	ps.stats[STAT_RS_GUARD] = -1;
@@ -226,12 +271,13 @@ static void test_info( void ) {
 	CHECK( p.rs_botSkill == 2, "cvar só do servidor não é lida do cliente" );
 
 	RS_ParamsFromInfo( &p, "\\sv_cheats\\0\\g_gametype\\3" );
-	CHECK( p.rs_enable == 0, "servidor sem RESOLVE desliga o combate no cliente" );
+	CHECK( p.rs_enable == 0, "servidor sem Resolve desliga o combate no cliente" );
 }
 
 int main( void ) {
 	test_resolve();
 	test_outcome();
+	test_decay();
 	test_state();
 	test_info();
 	printf( "%d verificações, %d falhas\n", checks, failures );

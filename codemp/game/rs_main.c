@@ -18,6 +18,7 @@ void WP_SaberBlockNonRandom( gentity_t *self, vec3_t hitloc, qboolean missileBlo
 float RS_BlockArcDot( void );
 qboolean BG_SabersOff( playerState_t *ps );
 qboolean PM_InKnockDown( playerState_t *ps );
+qboolean BG_KnockDownable( playerState_t *ps );
 int BG_BrokenParryForAttack( int move );
 int BG_BrokenParryForParry( int move );
 qboolean saberKnockOutOfHand( gentity_t *saberent, gentity_t *saberOwner, vec3_t velocity );
@@ -190,17 +191,7 @@ Inicialização
 ===========================================================================
 */
 
-int RS_StaminaMax( void ) {
-	int max = rs_staminaMax.integer;
-
-	if ( max < 1 )
-		max = 1;
-	if ( max > RS_STAT_MAXVALUE )
-		max = RS_STAT_MAXVALUE;
-	return max;
-}
-
-// Chamado em ClientSpawn: o jogador nasce com stamina cheia, guarda solta e sem golpe.
+// Chamado em ClientSpawn: o jogador nasce calmo (postura 0), guarda solta e sem golpe.
 void RS_ClientSpawn( gentity_t *ent ) {
 	playerState_t *ps;
 
@@ -208,15 +199,14 @@ void RS_ClientSpawn( gentity_t *ent ) {
 		return;
 
 	ps = &ent->client->ps;
-	ps->stats[STAT_RS_STAMINA] = RS_StaminaMax();
+	ps->stats[STAT_RS_POSTURE] = 0;
 	ps->stats[STAT_RS_GUARD] = -RS_STAT_MAXVALUE;	// "soltou há muito tempo": o primeiro aperto pode dar perfeito
 	ps->stats[STAT_RS_BREAK] = 0;
 	ps->stats[STAT_RS_FLAGS] = 0;
 	ps->stats[STAT_RS_SWING] = 0;
-	ent->client->rs.nextRegen = level.time + ( rsParams.rs_staminaRegenInterval > 0 ? rsParams.rs_staminaRegenInterval : 0 );
+	memset( &ent->client->rs, 0, sizeof( ent->client->rs ) );
 	ent->client->rs.prevGuard = ps->stats[STAT_RS_GUARD];
-	ent->client->rs.prevBreak = 0;
-	ent->client->rs.prevSwing = 0;
+	ent->client->rs.lastThink = level.time;
 }
 
 // Copia as cvars para rsParams. Chamado na inicialização e a cada quadro.
@@ -240,7 +230,7 @@ Combate
 */
 
 #define RS_IDLE_DAMAGE		1	// dano de toque com o sabre parado (SABER_NONATTACK_DAMAGE)
-#define RS_HIT_DEBOUNCE	300	// ms em que o mesmo golpe não é resolvido de novo depois de um bloqueio
+#define RS_HIT_DEBOUNCE		300	// ms em que o mesmo golpe não é resolvido de novo depois de um bloqueio
 
 static qboolean RS_IsHuman( gentity_t *ent ) {
 	return ( ent && ent->client && ent->s.number < MAX_CLIENTS && !( ent->r.svFlags & SVF_BOT ) ) ? qtrue : qfalse;
@@ -303,57 +293,43 @@ static void QDECL RS_DebugSelf( gentity_t *ent, int level, const char *fmt, ... 
 	trap->SendServerCommand( ent->s.number, va( "print \"%s\n\"", text ) );
 }
 
-/*
-Compara os valores do mod com os do quadro anterior e avisa no rs_debug
-o que começou ou terminou: guarda erguida, anti-spam, guarda quebrada,
-abertura de especial e golpes (com a stamina, já que ainda não há HUD).
-*/
-static void RS_DebugEvents( gentity_t *ent ) {
-	gclient_t	*client = ent->client;
-	int			guard = client->ps.stats[STAT_RS_GUARD];
-	int			brk = client->ps.stats[STAT_RS_BREAK];
-	int			swing = client->ps.stats[STAT_RS_SWING];
-	int			flags = client->ps.stats[STAT_RS_FLAGS];
-	int			stamina = client->ps.stats[STAT_RS_STAMINA];
-
-	if ( rs_debug.integer ) {
-		// guarda erguida agora
-		if ( guard > 0 && client->rs.prevGuard <= 0 ) {
-			if ( flags & RS_FLAG_MASHLOCK )
-				RS_DebugSelf( ent, 1, "^3RESOLVE^7 ANTI-SPAM | soltou e apertou em menos de %d ms: este bloqueio não pode ser perfeito | stamina %d",
-					rsParams.rs_pbMashLock, stamina );
-			else
-				RS_DebugSelf( ent, 2, "^3RESOLVE^7 guarda erguida (-%d) | stamina %d", rsParams.rs_blockEnterCost, stamina );
-		}
-
-		// guarda quebrada ou abertura começou
-		if ( brk > 0 && client->rs.prevBreak <= 0 ) {
-			if ( flags & RS_FLAG_EXPOSED )
-				RS_DebugSelf( ent, 1, "^3RESOLVE^7 ABERTURA | golpe especial: %d ms sem bloquear nem atacar | stamina %d", brk, stamina );
-			else
-				RS_DebugSelf( ent, 1, "^3RESOLVE^7 GUARDA QUEBRADA | stamina zerou: %d ms sem bloquear", brk );
-		}
-
-		// acabou
-		if ( brk <= 0 && client->rs.prevBreak > 0 )
-			RS_DebugSelf( ent, 1, "^3RESOLVE^7 guarda livre de novo (solte e aperte o bloqueio) | stamina %d", stamina );
-
-		// golpe novo
-		if ( swing > 0 && ( client->rs.prevSwing <= 0 || swing < client->rs.prevSwing ) )
-			RS_DebugSelf( ent, 2, "^3RESOLVE^7 golpe%s | stamina %d", RS_IsSpecialMove( client->ps.saberMove ) ? " especial" : "", stamina );
-	}
-
-	client->rs.prevGuard = guard;
-	client->rs.prevBreak = brk;
-	client->rs.prevSwing = swing;
-}
-
 static const char *RS_Name( gentity_t *ent ) {
 	if ( ent->client && ent->client->pers.netname[0] )
 		return ent->client->pers.netname;
 	if ( ent->NPC_type && ent->NPC_type[0] )
 		return ent->NPC_type;
 	return "?";
+}
+
+static int RS_Clamp255( int v ) {
+	if ( v < 0 )
+		return 0;
+	if ( v > 255 )
+		return 255;
+	return v;
+}
+
+/*
+Evento de combate para a HUD e os sons (EV_RS_COMBAT, ver rs_public.h).
+Vai como entidade temporária: todos que estão perto recebem.
+*/
+static void RS_SendEvent( rsEventKind_t kind, gentity_t *subject, gentity_t *other, int guardMs, int subjectGain, int otherGain, int flags ) {
+	gentity_t	*te;
+	vec3_t		org;
+
+	if ( !subject || !subject->client )
+		return;
+
+	VectorCopy( subject->client->ps.origin, org );
+	te = G_TempEntity( org, EV_RS_COMBAT );
+	te->s.eventParm = kind;
+	te->s.otherEntityNum = subject->s.number;
+	te->s.otherEntityNum2 = ( other && other->client ) ? other->s.number : ENTITYNUM_NONE;
+	te->s.time2 = guardMs;
+	te->s.generic1 = RS_Clamp255( subjectGain );
+	te->s.weapon = RS_Clamp255( otherGain );
+	te->s.constantLight = flags;
+	te->r.svFlags |= SVF_BROADCAST;	// a HUD de quem está longe também precisa saber da própria postura
 }
 
 // O defensor está virado para o atacante? (rs_blockArc graus à frente)
@@ -411,18 +387,27 @@ static qboolean RS_Disarm( gentity_t *attacker, gentity_t *defender ) {
 }
 
 /*
-RS_Stumble: tropeço curto de quem teve a guarda quebrada por um golpe.
-Usa as animações de "golpe recebido no sabre" do JKA (LS_H1_*), na direção
-de onde veio o golpe.
+RS_Stagger: desequilíbrio em pé de quem teve a postura quebrada
+(rs_breakAnim 0) ou não pode cair. Usa as animações de "golpe recebido no
+sabre" do JKA (LS_H1_*), na direção de onde veio o golpe.
 */
-static void RS_Stumble( gentity_t *defender, vec3_t point ) {
-	playerState_t	*ps = &defender->client->ps;
+static void RS_Stagger( gentity_t *ent, gentity_t *from ) {
+	playerState_t	*ps = &ent->client->ps;
+	vec3_t			point;
 	int				parry;
 
 	if ( ps->weapon != WP_SABER || ps->saberInFlight || BG_SabersOff( ps ) || PM_InKnockDown( ps ) )
 		return;
 
-	WP_SaberBlockNonRandom( defender, point, qfalse );	// só para saber o lado do golpe
+	if ( from && from->client )
+		VectorCopy( from->client->ps.origin, point );
+	else {
+		vec3_t fwd;
+		AngleVectors( ps->viewangles, fwd, NULL, NULL );
+		VectorMA( ps->origin, 32.0f, fwd, point );
+	}
+
+	WP_SaberBlockNonRandom( ent, point, qfalse );	// só para saber o lado
 	switch ( ps->saberBlocked ) {
 	case BLOCKED_UPPER_RIGHT:	parry = LS_PARRY_UR; break;
 	case BLOCKED_UPPER_LEFT:	parry = LS_PARRY_UL; break;
@@ -437,23 +422,52 @@ static void RS_Stumble( gentity_t *defender, vec3_t point ) {
 }
 
 /*
+RS_ApplyBreak: a postura de "ent" acabou de quebrar. Cai no chão (queda
+do JKA) ou cambaleia em pé, avisa a HUD e o rs_debug. "from" é quem
+causou, se houver.
+*/
+static void RS_ApplyBreak( gentity_t *ent, gentity_t *from ) {
+	playerState_t	*ps = &ent->client->ps;
+	int				breakTime = ps->stats[STAT_RS_BREAK];
+
+	ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_BREAKNEW;
+	ent->client->rs.prevBreak = breakTime;	// o aviso sai aqui; o RS_DebugEvents não repete
+
+	if ( rsParams.rs_breakAnim == 1 && BG_KnockDownable( ps ) && ps->forceHandExtend != HANDEXTEND_KNOCKDOWN ) {
+		// queda: mesmo caminho do Empurrão da Força nível 3
+		ps->forceHandExtend = HANDEXTEND_KNOCKDOWN;
+		ps->forceHandExtendTime = level.time + breakTime / 2;	// metade caído, o resto levantando
+		ps->forceDodgeAnim = 0;
+		ps->quickerGetup = qfalse;
+	}
+	else {
+		RS_Stagger( ent, from );
+	}
+
+	RS_SendEvent( RS_EV_BREAK, ent, from, 0, 0, 0, 0 );
+	RS_DebugPrint( ent, from ? from : ent, "^3RESOLVE^7 ^1POSTURA QUEBRADA^7 | %s ^7fica %d ms sem bloquear nem atacar; o próximo golpe que acertar tira +%d%%",
+		RS_Name( ent ), breakTime, rsParams.rs_breakDamageBonus );
+}
+
+/*
 RS_SaberHit
 
 Um golpe de sabre (dmg > dano de toque) acertou o defensor ou o sabre dele.
-Decide o resultado pelo tempo de guarda e aplica stamina, desequilíbrio,
-desarme, contra-ataque, tropeço, interrupção e a animação de aparar.
+Decide o resultado pelo tempo de guarda e aplica postura, desequilíbrio,
+desarme, contra-ataque, golpe decisivo, interrupção e a animação de aparar.
 Ajusta *dmg para o dano que passa.
 
-Devolve -1 quando o golpe não é do RESOLVE resolver (mod desligado, toque
+Devolve -1 quando o golpe não é do Resolve resolver (mod desligado, toque
 parado, sem cliente); senão devolve o rsBlockResult_t.
 */
 int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable ) {
 	playerState_t		*dps, *aps;
-	rsBlockResult_t	result;
+	rsBlockResult_t		result;
 	rsBlockOutcome_t	o;
 	rsParams_t			p;
-	int					guardMs, staminaBefore, atkStaminaBefore;
+	int					guardMs, defBefore, atkBefore, evFlags = 0;
 	qboolean			mash, heavy = qfalse, disarmed = qfalse, countered = qfalse, interrupted = qfalse;
+	qboolean			decisive = qfalse, defBroke = qfalse, atkBroke = qfalse;
 	const char			*note = "";
 
 	if ( !rsParams.rs_enable )
@@ -485,25 +499,41 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		note = " (pelas costas)";
 	}
 	else if ( guardMs < 0 ) {
-		note = dps->stats[STAT_RS_BREAK] > 0 ? " (guarda quebrada)" : " (tecla solta)";
+		if ( RS_PostureBroken( dps ) )
+			note = " (postura quebrada)";
+		else if ( dps->stats[STAT_RS_BREAK] > 0 )
+			note = " (abertura de especial)";
+		else
+			note = " (tecla solta)";
 	}
 
 	// guarda pesada: andando devagar ou parado na guarda
 	p = rsParams;
 	if ( guardMs >= 0 && ( dps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) ) {
 		heavy = qtrue;
+		evFlags |= RS_EVF_HEAVY;
 		RS_HeavyParams( &p );
 	}
 
-	result = RS_ResolveBlock( guardMs, dps->stats[STAT_RS_STAMINA], mash, &p );
+	result = RS_ResolveBlock( guardMs, mash, &p );
 	o = RS_BlockOutcome( result, &p );
 
-	if ( result == RS_BLOCK_NORMAL && mash && guardMs <= p.rs_pbWindow )
+	if ( result == RS_BLOCK_NORMAL && mash && guardMs <= p.rs_pbWindow ) {
 		note = " (anti-spam: soltou e apertou rápido demais)";
+		evFlags |= RS_EVF_MASHLOCK;
+	}
 
 	// dano que passa
 	if ( o.damagePercent < 100 )
 		*dmg = ( *dmg * o.damagePercent ) / 100;
+
+	// golpe decisivo: o primeiro golpe que acerta quem está com a postura quebrada
+	if ( *dmg > 0 && RS_PostureBroken( dps ) && !( dps->stats[STAT_RS_FLAGS] & RS_FLAG_DECISIVE ) ) {
+		int bonus = rsParams.rs_breakDamageBonus > 0 ? rsParams.rs_breakDamageBonus : 0;
+		*dmg = ( *dmg * ( 100 + bonus ) ) / 100;
+		dps->stats[STAT_RS_FLAGS] |= RS_FLAG_DECISIVE;
+		decisive = qtrue;
+	}
 
 	// contra-ataque: golpe que passa logo depois de um perfeito do atacante tira mais dano
 	if ( *dmg > 0 && attacker->client->rs.counterUntil > level.time ) {
@@ -511,35 +541,27 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		*dmg = ( *dmg * ( 100 + bonus ) ) / 100;
 		attacker->client->rs.counterUntil = 0;
 		countered = qtrue;
+		evFlags |= RS_EVF_COUNTER;
 	}
 
-	// stamina
-	staminaBefore = dps->stats[STAT_RS_STAMINA];
-	atkStaminaBefore = aps->stats[STAT_RS_STAMINA];
-	if ( o.defenderStamina )
-		RS_AddStamina( dps, o.defenderStamina );
-	if ( o.attackerStamina )
-		RS_AddStamina( aps, o.attackerStamina );
-	if ( o.guardBreak ) {
-		defender->client->rs.prevBreak = 1;	// o rs_debug já conta a quebra aqui; não repetir no próximo quadro
-		dps->stats[STAT_RS_STAMINA] = 0;
-		dps->stats[STAT_RS_BREAK] = rsParams.rs_guardBreakTime > RS_STAT_MAXVALUE ? RS_STAT_MAXVALUE : ( rsParams.rs_guardBreakTime > 0 ? rsParams.rs_guardBreakTime : 0 );
-		if ( dps->stats[STAT_RS_GUARD] > 0 )
-			dps->stats[STAT_RS_GUARD] = -1;
-		if ( rsParams.rs_breakStumble )
-			RS_Stumble( defender, point );
-	}
+	// perfeito contra quem está com a postura alta: desarme (conta a postura de antes do perfeito)
+	defBefore = dps->stats[STAT_RS_POSTURE];
+	atkBefore = aps->stats[STAT_RS_POSTURE];
+	if ( result == RS_BLOCK_PERFECT && rsParams.rs_disarmPosture > 0 && atkBefore > rsParams.rs_disarmPosture )
+		disarmed = RS_Disarm( attacker, defender );
+
+	// postura: bloquear enche a de quem defende; o perfeito enche a do atacante
+	if ( o.defenderPosture )
+		defBroke = RS_AddPosture( dps, o.defenderPosture );
+	if ( o.attackerPosture )
+		atkBroke = RS_AddPosture( aps, o.attackerPosture );
 
 	// perfeito: abre a janela de contra-ataque de quem defendeu
 	if ( result == RS_BLOCK_PERFECT && rsParams.rs_counterWindow > 0 )
 		defender->client->rs.counterUntil = level.time + rsParams.rs_counterWindow;
 
-	// perfeito contra quem está quase sem stamina: desarme
-	if ( result == RS_BLOCK_PERFECT && rsParams.rs_disarmStamina > 0 && atkStaminaBefore < rsParams.rs_disarmStamina )
-		disarmed = RS_Disarm( attacker, defender );
-
 	// atacante: desequilíbrio ou rebote, e atraso (golpes especiais não quicam, só atrasam)
-	if ( !disarmed && o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) ) {
+	if ( !disarmed && !atkBroke && o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) ) {
 		if ( result == RS_BLOCK_PERFECT && rsParams.rs_pbReaction == 1 ) {
 			// desequilíbrio: o braço do atacante é jogado para trás (animação BOTH_V*)
 			aps->saberMove = BG_BrokenParryForAttack( aps->saberMove );
@@ -550,7 +572,7 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 			aps->saberBlocked = BLOCKED_ATK_BOUNCE;
 		}
 	}
-	if ( o.attackerStaggerMs > 0 )
+	if ( o.attackerStaggerMs > 0 && !atkBroke )
 		aps->stats[STAT_RS_FLAGS] |= RS_FLAG_STAGGER;
 
 	// interrupção: acertado no meio do próprio golpe, o golpe do defensor é cancelado
@@ -561,21 +583,30 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		interrupted = qtrue;
 	}
 
-	// defensor: animação de aparar
-	if ( o.defenderParry && dps->weapon == WP_SABER ) {
+	// defensor: animação de aparar (se a postura não quebrou agora)
+	if ( o.defenderParry && !defBroke && dps->weapon == WP_SABER ) {
 		WP_SaberBlockNonRandom( defender, point, qfalse );
 		dps->saberEventFlags |= SEF_PARRIED;
 		aps->saberEventFlags |= SEF_BLOCKED;
 	}
 
 	// o mesmo golpe não é resolvido de novo logo em seguida
-	if ( result == RS_BLOCK_PERFECT || result == RS_BLOCK_NORMAL || result == RS_BLOCK_POOR )
+	if ( result != RS_BLOCK_NONE )
 		aps->saberAttackWound = level.time + RS_HIT_DEBOUNCE;
+
+	// HUD e sons
+	if ( result != RS_BLOCK_NONE )
+		RS_SendEvent( (rsEventKind_t)result, defender, attacker, guardMs,
+			dps->stats[STAT_RS_POSTURE] - defBefore, aps->stats[STAT_RS_POSTURE] - atkBefore, evFlags );
+	if ( disarmed )
+		RS_SendEvent( RS_EV_DISARM, attacker, defender, 0, 0, 0, 0 );
+	if ( decisive )
+		RS_SendEvent( RS_EV_DECISIVE, defender, attacker, 0, 0, 0, evFlags );
 
 	// rs_debug
 	if ( rs_debug.integer ) {
 		char guardText[48];
-		char extraText[160] = "";
+		char extraText[200] = "";
 
 		if ( o.attackerStaggerMs > 0 && !disarmed )
 			Q_strcat( extraText, sizeof( extraText ), va( ", atraso %d ms", o.attackerStaggerMs ) );
@@ -583,10 +614,10 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 			Q_strcat( extraText, sizeof( extraText ), " | ^1DESARMADO^7" );
 		if ( countered )
 			Q_strcat( extraText, sizeof( extraText ), va( " | CONTRA-ATAQUE +%d%%", rsParams.rs_counterBonus ) );
+		if ( decisive )
+			Q_strcat( extraText, sizeof( extraText ), va( " | ^1GOLPE DECISIVO^7 +%d%%", rsParams.rs_breakDamageBonus ) );
 		if ( interrupted )
 			Q_strcat( extraText, sizeof( extraText ), " | golpe do defensor interrompido" );
-		if ( o.guardBreak && rsParams.rs_breakStumble )
-			Q_strcat( extraText, sizeof( extraText ), " | tropeço" );
 
 		if ( guardMs >= 0 )
 			Com_sprintf( guardText, sizeof( guardText ), "guarda %d ms%s", guardMs, heavy ? " (pesada)" : "" );
@@ -594,12 +625,18 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 			Q_strncpyz( guardText, "sem guarda", sizeof( guardText ) );
 
 		RS_DebugPrint( attacker, defender,
-			"^3RESOLVE^7 %s%s | %s | dano %d%% | %s ^7stamina %d -> %d | %s ^7stamina %d -> %d%s",
+			"^3RESOLVE^7 %s%s | %s | dano %d%% | %s ^7postura %d -> %d | %s ^7postura %d -> %d%s",
 			RS_ResultName( result ), note, guardText, o.damagePercent,
-			RS_Name( defender ), staminaBefore, dps->stats[STAT_RS_STAMINA],
-			RS_Name( attacker ), atkStaminaBefore, aps->stats[STAT_RS_STAMINA],
+			RS_Name( defender ), defBefore, dps->stats[STAT_RS_POSTURE],
+			RS_Name( attacker ), atkBefore, aps->stats[STAT_RS_POSTURE],
 			extraText );
 	}
+
+	// postura quebrada agora: queda ou desequilíbrio, aviso
+	if ( defBroke )
+		RS_ApplyBreak( defender, attacker );
+	if ( atkBroke )
+		RS_ApplyBreak( attacker, defender );
 
 	return (int)result;
 }
@@ -626,10 +663,12 @@ qboolean RS_SaberClash( gentity_t *a, gentity_t *b ) {
 	a->client->ps.saberAttackWound = level.time + RS_HIT_DEBOUNCE;
 	b->client->ps.saberAttackWound = level.time + RS_HIT_DEBOUNCE;
 
+	RS_SendEvent( RS_EV_CLASH, b, a, 0, 0, 0, 0 );
+
 	// o outro sabre detecta o mesmo choque no mesmo quadro, mas já com o dano
 	// de toque (saberAttackWound acima), então esta mensagem sai uma vez só
 	RS_DebugPrint( a, b, "^3RESOLVE^7 CHOQUE | %s ^7e %s ^7golpearam juntos: os dois golpes se cancelaram",
-			RS_Name( a ), RS_Name( b ) );
+		RS_Name( a ), RS_Name( b ) );
 
 	return qtrue;
 }
@@ -658,36 +697,118 @@ qboolean RS_SaberCollidable( gentity_t *owner ) {
 }
 
 /*
+RS_ForceCanKnockdown
+
+Empurrão e Puxão da Força: com o Resolve, derrubam só quem está com a
+postura alta (rs_forceKnockPosture); quem está calmo só é empurrado.
+Devolve -1 para "decida como o JKA", 0 para "não derruba", 1 para "derruba".
+*/
+int RS_ForceCanKnockdown( gentity_t *target ) {
+	if ( !rsParams.rs_enable || rsParams.rs_forceKnockPosture <= 0 || !target || !target->client )
+		return -1;
+	if ( target->client->ps.stats[STAT_RS_POSTURE] >= rsParams.rs_forceKnockPosture )
+		return 1;
+	return 0;
+}
+
+/*
+Compara os valores do mod com os do quadro anterior e avisa no rs_debug
+o que começou ou terminou: guarda erguida, anti-spam, abertura de
+especial, fim da quebra e golpes (com a postura).
+*/
+static void RS_DebugEvents( gentity_t *ent ) {
+	gclient_t	*client = ent->client;
+	int			guard = client->ps.stats[STAT_RS_GUARD];
+	int			brk = client->ps.stats[STAT_RS_BREAK];
+	int			swing = client->ps.stats[STAT_RS_SWING];
+	int			flags = client->ps.stats[STAT_RS_FLAGS];
+	int			posture = client->ps.stats[STAT_RS_POSTURE];
+
+	if ( rs_debug.integer ) {
+		// guarda erguida agora
+		if ( guard > 0 && client->rs.prevGuard <= 0 ) {
+			if ( flags & RS_FLAG_MASHLOCK )
+				RS_DebugSelf( ent, 1, "^3RESOLVE^7 ANTI-SPAM | soltou e apertou em menos de %d ms: este bloqueio não pode ser perfeito | postura %d",
+					rsParams.rs_pbMashLock, posture );
+			else
+				RS_DebugSelf( ent, 2, "^3RESOLVE^7 guarda erguida%s | postura %d", ( flags & RS_FLAG_HEAVY ) ? " (pesada)" : "", posture );
+		}
+
+		// abertura de especial começou (a postura quebrada avisa em RS_ApplyBreak)
+		if ( brk > 0 && client->rs.prevBreak <= 0 && ( flags & RS_FLAG_EXPOSED ) )
+			RS_DebugSelf( ent, 1, "^3RESOLVE^7 ABERTURA | golpe especial: %d ms sem bloquear nem atacar | postura %d", brk, posture );
+
+		// acabou
+		if ( brk <= 0 && client->rs.prevBreak > 0 )
+			RS_DebugSelf( ent, 1, "^3RESOLVE^7 guarda livre de novo (solte e aperte o bloqueio) | postura %d", posture );
+
+		// golpe novo
+		if ( swing > 0 && ( client->rs.prevSwing <= 0 || swing < client->rs.prevSwing ) )
+			RS_DebugSelf( ent, 2, "^3RESOLVE^7 golpe%s | postura %d", RS_IsSpecialMove( client->ps.saberMove ) ? " especial" : "", posture );
+	}
+
+	client->rs.prevGuard = guard;
+	client->rs.prevBreak = brk;
+	client->rs.prevSwing = swing;
+}
+
+/*
 RS_ClientThink
 
-Chamado em ClientThink_real depois do movimento. Regenera a stamina e
-avisa as fintas no rs_debug. A contagem da guarda quebrada fica no
-pmove, para o cliente prever quando pode bloquear de novo.
+Chamado em ClientThink_real depois do movimento. Faz a postura cair com
+o tempo, aplica a quebra que o pmove marcou (golpe especial) e avisa as
+fintas no rs_debug. A contagem da quebra fica no pmove, para o cliente
+prever quando pode bloquear de novo.
 */
 void RS_ClientThink( gentity_t *ent ) {
-	gclient_t	*client;
-	int			interval;
+	gclient_t		*client;
+	playerState_t	*ps;
+	int				msec, posture;
+	qboolean		heavy, moving;
 
 	if ( !rsParams.rs_enable || !ent || !ent->client )
 		return;
 
 	client = ent->client;
-	interval = rsParams.rs_staminaRegenInterval;
-	if ( interval < 50 )
-		interval = 50;
+	ps = &client->ps;
 
-	if ( client->ps.stats[STAT_HEALTH] <= 0 || client->sess.sessionTeam == TEAM_SPECTATOR ) {
-		client->rs.nextRegen = level.time + interval;
-	}
-	else if ( level.time >= client->rs.nextRegen ) {
-		if ( client->ps.stats[STAT_RS_STAMINA] < RS_StaminaMax() && rsParams.rs_staminaRegen > 0 )
-			RS_AddStamina( &client->ps, rsParams.rs_staminaRegen );
-		client->rs.nextRegen = level.time + interval;
-	}
+	msec = level.time - client->rs.lastThink;
+	client->rs.lastThink = level.time;
+	if ( msec < 0 || msec > 1000 )
+		msec = 0;
 
-	if ( client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_FEINTED ) {
-		client->ps.stats[STAT_RS_FLAGS] &= ~RS_FLAG_FEINTED;
-		RS_DebugSelf( ent, 1, "^3RESOLVE^7 FINTA | golpe cancelado | stamina %d", client->ps.stats[STAT_RS_STAMINA] );
+	// postura quebrada marcada pelo pmove (especial ou entrada na guarda)
+	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_BREAKNEW )
+		RS_ApplyBreak( ent, NULL );
+
+	// postura cai com o tempo (não durante a quebra, e só depois de rs_postureDelay sem ganhar)
+	posture = ps->stats[STAT_RS_POSTURE];
+	if ( posture > client->rs.prevPosture )
+		client->rs.lastGain = level.time;
+
+	if ( ps->stats[STAT_HEALTH] <= 0 || client->sess.sessionTeam == TEAM_SPECTATOR ) {
+		client->rs.decayMilli = 0;
+	}
+	else if ( posture > 0 && !RS_PostureBroken( ps ) && level.time - client->rs.lastGain >= rsParams.rs_postureDelay ) {
+		moving = ( ps->stats[STAT_RS_SWING] > 0 ) ? qtrue : qfalse;
+		heavy = ( !moving && RS_IsGuarding( ps ) && ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) ) ? qtrue : qfalse;
+		if ( !moving && !heavy && ps->groundEntityNum != ENTITYNUM_NONE ) {
+			float speed2 = ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1];
+			if ( speed2 > 150.0f * 150.0f )
+				moving = qtrue;	// correndo
+		}
+
+		client->rs.decayMilli += RS_PostureDecay( msec, heavy, moving, ps->stats[STAT_HEALTH], ps->stats[STAT_MAX_HEALTH], &rsParams );
+		if ( client->rs.decayMilli >= 1000 ) {
+			RS_AddPosture( ps, -( client->rs.decayMilli / 1000 ) );
+			client->rs.decayMilli %= 1000;
+		}
+	}
+	client->rs.prevPosture = ps->stats[STAT_RS_POSTURE];
+
+	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_FEINTED ) {
+		ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_FEINTED;
+		RS_DebugSelf( ent, 1, "^3RESOLVE^7 FINTA | golpe cancelado | postura %d", ps->stats[STAT_RS_POSTURE] );
 	}
 
 	RS_DebugEvents( ent );

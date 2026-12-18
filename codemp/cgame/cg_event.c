@@ -1824,6 +1824,11 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		break;
 		//End NPC sounds
 
+	case EV_RS_COMBAT:	// RESOLVE: resultado de bloqueio, postura quebrada etc.
+		DEBUGNAME("EV_RS_COMBAT");
+		CG_RsCombatEvent( cent );
+		break;
+
 	case EV_SIEGESPEC:
 		DEBUGNAME("EV_SIEGESPEC");
 		if ( es->owner == cg.predictedPlayerState.clientNum )

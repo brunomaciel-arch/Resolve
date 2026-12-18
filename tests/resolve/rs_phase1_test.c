@@ -59,7 +59,7 @@ static void test_list( const entry_t *list, size_t n, const char *label ) {
 	size_t i, j;
 	for ( i = 0; i < n; i++ ) {
 		const entry_t *e = &list[i];
-		CHECK( !strncmp( e->name, "rs_", 4 ), "%s: '%s' sem prefixo rs_", label, e->name );
+		CHECK( !strncmp( e->name, "rs_", 3 ), "%s: '%s' sem prefixo rs_", label, e->name );
 		CHECK( strlen( e->name ) <= 26, "%s: nome '%s' longo demais para a coluna do /rs_info", label, e->name );
 		CHECK( e->desc && strlen( e->desc ) >= 10, "%s: '%s' sem descrição", label, e->name );
 		CHECK( strlen( e->desc ) < 200, "%s: descrição de '%s' longa demais", label, e->name );
@@ -98,27 +98,35 @@ int main( void ) {
 		for ( j = 0; j < ARRAY_LEN( clientList ); j++ )
 			CHECK( Q_stricmp( serverList[i].name, clientList[j].name ), "'%s' existe no servidor e no cliente", serverList[i].name );
 
-	/* valores da especificação */
-	CHECK( !strcmp( find_default( "rs_pbWindow" ), "150" ), "rs_pbWindow padrão deve ser 150" );
-	CHECK( !strcmp( find_default( "rs_blockNormalMax" ), "2000" ), "rs_blockNormalMax padrão deve ser 2000" );
-	CHECK( !strcmp( find_default( "rs_pbGain" ), "20" ), "rs_pbGain padrão deve ser 20" );
-	CHECK( !strcmp( find_default( "rs_pbDrain" ), "20" ), "rs_pbDrain padrão deve ser 20" );
-	CHECK( !strcmp( find_default( "rs_pbStagger" ), "400" ), "rs_pbStagger padrão deve ser 400" );
-	CHECK( !strcmp( find_default( "rs_blockNormalCost" ), "15" ), "rs_blockNormalCost padrão deve ser 15" );
-	CHECK( !strcmp( find_default( "rs_blockPoorDamage" ), "50" ), "rs_blockPoorDamage padrão deve ser 50" );
-	CHECK( !strcmp( find_default( "rs_blockPoorCost" ), "40" ), "rs_blockPoorCost padrão deve ser 40" );
-	CHECK( !strcmp( find_default( "rs_staminaRegen" ), "3" ), "rs_staminaRegen padrão deve ser 3" );
-	CHECK( !strcmp( find_default( "rs_staminaRegenInterval" ), "1500" ), "rs_staminaRegenInterval padrão deve ser 1500" );
-	CHECK( !strcmp( find_default( "rs_guardBreakTime" ), "600" ), "rs_guardBreakTime padrão deve ser 600" );
-	CHECK( !strcmp( find_default( "rs_pbMashLock" ), "400" ), "rs_pbMashLock padrão deve ser 400" );
-	CHECK( !strcmp( find_default( "rs_blockEnterCost" ), "5" ), "rs_blockEnterCost padrão deve ser 5" );
-	CHECK( !strcmp( find_default( "rs_attackCost" ), "3" ), "rs_attackCost padrão deve ser 3 (decisão do Bruno)" );
+	/* valores da especificação (modelo de Postura, estilo Sekiro) */
+	{
+		static const char *spec[][2] = {
+			{ "rs_pbWindow", "150" }, { "rs_blockNormalMax", "2000" }, { "rs_pbStagger", "400" },
+			{ "rs_pbMashLock", "400" }, { "rs_pbSelf", "3" }, { "rs_pbAttacker", "20" },
+			{ "rs_blockNormalPosture", "15" }, { "rs_blockPoorPosture", "40" }, { "rs_blockPoorDamage", "50" },
+			{ "rs_attackPosture", "0" }, { "rs_postureMax", "100" }, { "rs_breakTime", "1500" },
+			{ "rs_specialPosture", "20" }, { "rs_specialOpening", "1000" }, { "rs_feintWindow", "600" },
+			{ "rs_counterWindow", "600" }, { "rs_counterBonus", "25" }, { "rs_disarmPosture", "80" },
+			{ "rs_forceKnockPosture", "80" },
+		};
+		for ( i = 0; i < ARRAY_LEN( spec ); i++ ) {
+			const char *d = find_default( spec[i][0] );
+			CHECK( d && !strcmp( d, spec[i][1] ), "%s padrão deve ser %s (é %s)", spec[i][0], spec[i][1], d ? d : "inexistente" );
+		}
+		/* nada de stamina sobrando */
+		for ( i = 0; i < ARRAY_LEN( serverList ); i++ )
+			CHECK( !Q_stristr( serverList[i].name, "stamina" ) && !Q_stristr( serverList[i].desc, "stamina" ),
+				"'%s' ainda fala de stamina", serverList[i].name );
+		for ( i = 0; i < ARRAY_LEN( clientList ); i++ )
+			CHECK( !Q_stristr( clientList[i].name, "stamina" ) && !Q_stristr( clientList[i].desc, "stamina" ),
+				"'%s' ainda fala de stamina", clientList[i].name );
+	}
 
 	/* limites de rede */
 	CHECK( STAT_WEAPONS == 4, "STAT_WEAPONS mudou de índice" );
-	CHECK( STAT_RS_STAMINA == STAT_MAX_HEALTH + 1, "STAT_RS_STAMINA fora de lugar" );
+	CHECK( STAT_RS_POSTURE == STAT_MAX_HEALTH + 1, "STAT_RS_POSTURE fora de lugar" );
 	CHECK( STAT_RS_SWING < MAX_STATS, "STAT_RS_SWING passa do limite de %d", MAX_STATS );
-	CHECK( STAT_RS_GUARD == STAT_RS_STAMINA + 1 && STAT_RS_SWING == STAT_RS_STAMINA + 4, "slots do mod em sequência" );
+	CHECK( STAT_RS_GUARD == STAT_RS_POSTURE + 1 && STAT_RS_SWING == STAT_RS_POSTURE + 4, "slots do mod em sequência" );
 	CHECK( BUTTON_RS_FEINT == 8192 && !( BUTTON_RS_FEINT & BUTTON_RS_BLOCK ), "botão de finta é o bit 13" );
 	CHECK( BUTTON_RS_BLOCK == 4096, "BUTTON_RS_BLOCK deve ser o bit 12 (4096)" );
 	CHECK( !( BUTTON_RS_BLOCK & ( BUTTON_ATTACK|BUTTON_TALK|BUTTON_USE_HOLDABLE|BUTTON_GESTURE|BUTTON_WALKING|BUTTON_USE|
@@ -126,6 +134,10 @@ int main( void ) {
 		"BUTTON_RS_BLOCK colide com um botão do jogo base" );
 	CHECK( BUTTON_RS_BLOCK < ( 1 << 16 ), "BUTTON_RS_BLOCK fora dos 16 bits enviados pela rede" );
 	CHECK( RS_STAT_MAXVALUE <= 32767, "RS_STAT_MAXVALUE não cabe num short" );
+	CHECK( EV_RS_COMBAT < 256 && EV_RS_COMBAT == EV_NUM_ENTITY_EVENTS - 1, "EV_RS_COMBAT precisa caber em 8 bits e ser o último evento" );
+	CHECK( RS_EV_NUM <= 256, "tipos de evento cabem no eventParm (8 bits)" );
+	CHECK( (int)RS_EV_PERFECT == (int)RS_BLOCK_PERFECT && (int)RS_EV_NORMAL == (int)RS_BLOCK_NORMAL && (int)RS_EV_POOR == (int)RS_BLOCK_POOR,
+		"tipos de evento de bloqueio iguais aos resultados" );
 
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;

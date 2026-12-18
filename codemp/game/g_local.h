@@ -796,7 +796,10 @@ struct gclient_s {
 
 	// RESOLVE: estado só do servidor (gclient_t não viaja pela rede)
 	struct rsClient {
-		int		nextRegen;		// level.time da próxima regeneração de stamina
+		int		lastThink;		// level.time do último RS_ClientThink
+		int		lastGain;		// level.time da última vez que a postura subiu
+		int		prevPosture;	// postura no quadro anterior
+		int		decayMilli;		// milésimos de ponto de postura acumulados para cair
 		int		prevGuard;		// valores do quadro anterior, para o rs_debug
 		int		prevBreak;		//   perceber quando algo começa ou termina
 		int		prevSwing;

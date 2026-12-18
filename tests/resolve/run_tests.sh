@@ -2,10 +2,9 @@
 # RESOLVE — compila e roda os testes fora do jogo.
 # Uso (na raiz do OpenJK, depois de configurar build-linux com cmake):
 #   sh tests/resolve/run_tests.sh
-set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 OUT="${TMPDIR:-/tmp}/resolve-tests"
-mkdir -p "$OUT"
+rm -rf "$OUT"; mkdir -p "$OUT"
 
 INC="-I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared"
 FLAGS="-std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DARCH_STRING=\"x86_64\" -D_GAME"
@@ -14,13 +13,14 @@ FAIL=0
 
 run() {
 	echo "== $1"
+	[ -x "$OUT/$1" ] || { echo "FALHOU: $1 não compilou"; FAIL=1; return; }
 	"$OUT/$1" || FAIL=1
 }
 
 # Fase 1: listas de cvars, limites de rede, acentos
 gcc $FLAGS $INC -o "$OUT/rs_phase1_test" \
 	"$ROOT/tests/resolve/rs_phase1_test.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED -lm \
-	-Wl,--unresolved-symbols=ignore-all 2>/dev/null
+	-Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_phase1_test
 
 # Fase 2: regra de bloqueio (funções puras) e estados do jogador
@@ -39,14 +39,14 @@ run rs_pmove_test
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_info_test" \
 	"$ROOT/tests/resolve/rs_info_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/g_cvar.c" \
 	"$ROOT/codemp/game/rs_block.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
-	-lm -Wl,--unresolved-symbols=ignore-all 2>/dev/null
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_info_test
 
 # Fase 2: RS_SaberHit (efeitos no defensor e no atacante) com o código real do servidor
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_hit_test" \
 	"$ROOT/tests/resolve/rs_hit_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/g_cvar.c" \
 	"$ROOT/codemp/game/rs_block.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
-	-lm -Wl,--unresolved-symbols=ignore-all 2>/dev/null
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hit_test
 
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

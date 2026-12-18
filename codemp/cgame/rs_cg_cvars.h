@@ -16,12 +16,12 @@ Todas são opções pessoais de cada jogador e ficam salvas no config.
 #endif
 
 RS_CVAR( rs_hudRing,			"1",	CVAR_ARCHIVE,	"Anel de guarda em volta da mira enquanto o bloqueio está pressionado (1 = ligado)" )
-RS_CVAR( rs_hudStamina,		"1",	CVAR_ARCHIVE,	"Barra de stamina no canto inferior direito (1 = ligada)" )
-RS_CVAR( rs_hudX,				"0",	CVAR_ARCHIVE,	"Desloca a barra de stamina na horizontal, em pixels da tela virtual 640x480" )
-RS_CVAR( rs_hudY,				"0",	CVAR_ARCHIVE,	"Desloca a barra de stamina na vertical, em pixels da tela virtual 640x480" )
+RS_CVAR( rs_hudPosture,		"1",	CVAR_ARCHIVE,	"Barra de Postura embaixo, no centro da tela (1 = ligada)" )
+RS_CVAR( rs_hudX,				"0",	CVAR_ARCHIVE,	"Desloca a barra de Postura na horizontal, em pixels da tela virtual 640x480" )
+RS_CVAR( rs_hudY,				"0",	CVAR_ARCHIVE,	"Desloca a barra de Postura na vertical, em pixels da tela virtual 640x480" )
 RS_CVAR( rs_hudText,			"1",	CVAR_ARCHIVE,	"Etiqueta de resultado abaixo da mira (PERFEITO, BLOQUEIO, RUIM) (1 = ligada)" )
 RS_CVAR( rs_hudTextTime,		"600",	CVAR_ARCHIVE,	"Tempo, em ms, que a etiqueta de resultado fica na tela" )
-RS_CVAR( rs_hudFlash,			"1",	CVAR_ARCHIVE,	"Flash na borda da tela no bloqueio perfeito e na guarda quebrada (1 = ligado)" )
+RS_CVAR( rs_hudFlash,			"1",	CVAR_ARCHIVE,	"Flash na borda da tela no bloqueio perfeito e na postura quebrada (1 = ligado)" )
 RS_CVAR( rs_hudTiming,		"0",	CVAR_ARCHIVE,	"Modo treino: mostra o tempo exato de cada bloqueio e o histórico dos últimos 10 (1 = ligado)" )
 RS_CVAR( rs_hudColorblind,	"0",	CVAR_ARCHIVE,	"Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado)" )
-RS_CVAR( rs_hudScale,			"1.0",	CVAR_ARCHIVE,	"Tamanho de todos os elementos da HUD do RESOLVE (1.0 = normal)" )
+RS_CVAR( rs_hudScale,			"1.0",	CVAR_ARCHIVE,	"Tamanho de todos os elementos da HUD do Resolve (1.0 = normal)" )

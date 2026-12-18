@@ -3475,7 +3475,21 @@ void ForceThrow( gentity_t *self, qboolean pull )
 					VectorSubtract( thispush_org, self->client->ps.origin, pushDir );
 				}
 
-				if ((modPowerLevel > otherPushPower || push_list[x]->client->ps.m_iVehicleNum) && push_list[x]->client)
+				if ((modPowerLevel > otherPushPower || push_list[x]->client->ps.m_iVehicleNum) && push_list[x]->client
+					&& RS_ForceCanKnockdown( push_list[x] ) == 1)
+				{ // RESOLVE: postura alta: o Empurrão/Puxão derruba (perto o bastante), em qualquer nível
+					if ( push_list[x]->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN
+						&& BG_KnockDownable( &push_list[x]->client->ps )
+						&& VectorLength( pushDir ) <= 256.0f )
+					{
+						push_list[x]->client->ps.forceHandExtend = HANDEXTEND_KNOCKDOWN;
+						push_list[x]->client->ps.forceHandExtendTime = level.time + 700;
+						push_list[x]->client->ps.forceDodgeAnim = 0;
+						push_list[x]->client->ps.quickerGetup = qtrue;
+					}
+				}
+				else if ((modPowerLevel > otherPushPower || push_list[x]->client->ps.m_iVehicleNum) && push_list[x]->client
+					&& RS_ForceCanKnockdown( push_list[x] ) != 0)	// RESOLVE: postura baixa: só empurra
 				{
 					if (modPowerLevel == FORCE_LEVEL_3 &&
 						push_list[x]->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN)
@@ -5258,7 +5272,8 @@ void WP_ForcePowersUpdate( gentity_t *self, usercmd_t *ucmd )
 		self->client->ps.fd.forceGripCripple = 1;
 
 		//keep the saber off during this period
-		if (self->client->ps.weapon == WP_SABER && !self->client->ps.saberHolstered)
+		// RESOLVE: nenhum poder da Força desliga o sabre de ninguém
+		if (!rsParams.rs_enable && self->client->ps.weapon == WP_SABER && !self->client->ps.saberHolstered)
 		{
 			Cmd_ToggleSaber_f(self);
 		}

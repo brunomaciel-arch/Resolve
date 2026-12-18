@@ -3,9 +3,11 @@ RESOLVE — teste de RS_SaberHit (rs_main.c): o que acontece com o
 defensor e o atacante em cada resultado, com o código real do servidor e
 um motor falso.
 
-Confere dano que passa, stamina dos dois, guarda quebrada, rebote e
-atraso do atacante, animação de aparar, arco frontal, golpes especiais,
-anti-spam, condições que derrubam a guarda e a espera entre resoluções.
+Confere dano que passa, Postura dos dois, postura quebrada (queda ou
+desequilíbrio, golpe decisivo), rebote e atraso do atacante, animação de
+aparar, arco frontal, golpes especiais, anti-spam, desarme, contra-ataque,
+interrupção, guarda pesada, eventos da HUD, queda da barra com o tempo e
+a regra da Força.
 */
 
 #include <stdio.h>
@@ -62,6 +64,26 @@ qboolean saberKnockOutOfHand( gentity_t *saberent, gentity_t *owner, vec3_t velo
 	return qtrue;
 }
 qboolean PM_InKnockDown( playerState_t *ps ) { return ps->legsAnim == BOTH_KNOCKDOWN1 ? qtrue : qfalse; }
+qboolean BG_KnockDownable( playerState_t *ps ) { return ps->m_iVehicleNum ? qfalse : qtrue; }
+
+/* eventos da HUD: G_TempEntity falso que guarda o que foi enviado */
+#define MAX_EV 16
+static gentity_t evEnts[MAX_EV];
+static int evCount;
+gentity_t *G_TempEntity( vec3_t origin, int event ) {
+	gentity_t *e = &evEnts[evCount < MAX_EV - 1 ? evCount : MAX_EV - 1];
+	(void)origin;
+	memset( e, 0, sizeof( *e ) );
+	e->s.eType = ET_EVENTS + event;
+	evCount++;
+	return e;
+}
+static gentity_t *findEv( int kind ) {
+	int i;
+	for ( i = 0; i < evCount && i < MAX_EV; i++ )
+		if ( evEnts[i].s.eType == ET_EVENTS + EV_RS_COMBAT && evEnts[i].s.eventParm == kind ) return &evEnts[i];
+	return NULL;
+}
 /* cópia fiel de NPC_senses.c */
 qboolean InFront( vec3_t spot, vec3_t from, vec3_t fromAngles, float threshHold ) {
 	vec3_t dir, forward, angles;
@@ -77,7 +99,7 @@ static gclient_t clients[2];
 static gentity_t *def, *atk;
 static vec3_t hitPoint = { 20, 0, 0 };
 
-static void scene( int guardMs, int defStamina ) {
+static void scene( int guardMs, int defPosture ) {
 	memset( clients, 0, sizeof( clients ) );
 	def = &g_entities[0]; atk = &g_entities[1];
 	memset( def, 0, sizeof( *def ) ); memset( atk, 0, sizeof( *atk ) );
@@ -95,8 +117,11 @@ static void scene( int guardMs, int defStamina ) {
 	VectorSet( def->client->ps.viewangles, 0, 0, 0 );	/* olhando +X */
 	VectorSet( atk->client->ps.origin, 40, 0, 0 );		/* à frente */
 
-	def->client->ps.stats[STAT_RS_STAMINA] = defStamina;
-	atk->client->ps.stats[STAT_RS_STAMINA] = 100;
+	def->client->ps.stats[STAT_RS_POSTURE] = defPosture;
+	atk->client->ps.stats[STAT_RS_POSTURE] = 0;
+	def->client->ps.stats[STAT_HEALTH] = atk->client->ps.stats[STAT_HEALTH] = 100;
+	def->client->ps.stats[STAT_MAX_HEALTH] = atk->client->ps.stats[STAT_MAX_HEALTH] = 100;
+	evCount = 0;
 	def->client->ps.stats[STAT_RS_GUARD] = guardMs >= 0 ? guardMs + 1 : -5000;
 	parryCalls = 0;
 	disarmCalls = 0;
@@ -123,16 +148,22 @@ int main( void ) {
 	G_RegisterCvars();
 	RS_UpdateParams();
 
-	/* perfeito */
+	/* perfeito: quase nada para quem defende, +20 para quem atacou */
 	scene( 100, 50 );
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_PERFECT && dmg == 0, "perfeito sem dano (r %d, dano %d)", r, dmg );
-	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 70, "defensor +20 (veio %d)", def->client->ps.stats[STAT_RS_STAMINA] );
-	CHECK( atk->client->ps.stats[STAT_RS_STAMINA] == 80, "atacante -20 (veio %d)", atk->client->ps.stats[STAT_RS_STAMINA] );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 53, "defensor +3 (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( atk->client->ps.stats[STAT_RS_POSTURE] == 20, "atacante +20 (veio %d)", atk->client->ps.stats[STAT_RS_POSTURE] );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && atk->client->ps.saberMove == LS_V1_BR, "perfeito: atacante em desequilíbrio (rs_pbReaction 1)" );
 	CHECK( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER, "atacante recebe o atraso" );
 	CHECK( parryCalls == 1, "defensor apara" );
 	CHECK( atk->client->ps.saberAttackWound == level.time + 300, "mesmo golpe espera 300 ms" );
+	{
+		gentity_t *e = findEv( RS_EV_PERFECT );
+		CHECK( e && e->s.otherEntityNum == 0 && e->s.otherEntityNum2 == 1 && e->s.time2 == 100 && e->s.generic1 == 3 && e->s.weapon == 20,
+			"evento PERFEITO com defensor, atacante, 100 ms, +3 e +20" );
+		CHECK( e && ( e->r.svFlags & SVF_BROADCAST ), "evento vai para todos" );
+	}
 
 	/* perfeito com a reação curta do JKA */
 	rsParams.rs_pbReaction = 0;
@@ -141,35 +172,82 @@ int main( void ) {
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && atk->client->ps.saberMove == LS_A_TL2BR, "rs_pbReaction 0: quique curto" );
 	RS_UpdateParams();
 
-	/* normal */
+	/* normal: só quem defende enche */
 	scene( 1000, 50 );
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_NORMAL && dmg == 0, "normal sem dano" );
-	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 35 && atk->client->ps.stats[STAT_RS_STAMINA] == 100, "normal: defensor -15, atacante igual" );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 65 && atk->client->ps.stats[STAT_RS_POSTURE] == 0, "normal: defensor +15, atacante nada (%d, %d)",
+		def->client->ps.stats[STAT_RS_POSTURE], atk->client->ps.stats[STAT_RS_POSTURE] );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && !( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER ), "normal: quica sem atraso" );
+	CHECK( findEv( RS_EV_NORMAL ) && findEv( RS_EV_NORMAL )->s.generic1 == 15, "evento BLOQUEIO +15" );
 
 	/* ruim */
 	scene( 2500, 50 );
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_POOR && dmg == 30, "ruim: metade do dano (veio %d)", dmg );
-	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 10, "ruim: -40" );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 90, "ruim: +40 (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_NONE, "ruim: o golpe não quica" );
 	CHECK( parryCalls == 1, "ruim: defensor ainda apara" );
 
-	/* sem guarda */
+	/* golpe no corpo: dano do JKA, nenhuma barra se mexe */
 	scene( -1, 50 );
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_NONE && dmg == 60, "sem guarda: dano inteiro" );
-	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 50 && parryCalls == 0, "sem guarda: nada muda no defensor" );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 50 && atk->client->ps.stats[STAT_RS_POSTURE] == 0 && parryCalls == 0, "sem guarda: barras paradas" );
 	CHECK( atk->client->ps.saberAttackWound == 0, "sem guarda: a espera é a do JKA" );
+	CHECK( evCount == 0, "golpe no corpo não manda evento" );
 
-	/* guarda quebrada pelo custo */
-	scene( 1000, 10 );
+	/* postura quebrada pelo bloqueio: queda (rs_breakAnim 1) */
+	scene( 1000, 90 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == RS_BLOCK_BROKEN && dmg == 60, "custo zera: dano inteiro" );
-	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 0 && def->client->ps.stats[STAT_RS_BREAK] == 600, "stamina 0 e 600 ms de quebra" );
-	CHECK( def->client->ps.stats[STAT_RS_GUARD] < 0, "a guarda cai" );
-	CHECK( !RS_IsGuarding( &def->client->ps ), "não pode bloquear durante a quebra" );
+	CHECK( r == RS_BLOCK_NORMAL && dmg == 0, "o bloqueio que quebra ainda defende o golpe" );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 100 && def->client->ps.stats[STAT_RS_BREAK] == 1500 && RS_PostureBroken( &def->client->ps ),
+		"barra cheia e 1500 ms de quebra (%d, %d)", def->client->ps.stats[STAT_RS_POSTURE], def->client->ps.stats[STAT_RS_BREAK] );
+	CHECK( def->client->ps.forceHandExtend == HANDEXTEND_KNOCKDOWN && def->client->ps.forceHandExtendTime == level.time + 750, "queda como o Empurrão nível 3" );
+	CHECK( parryCalls == 0, "quem quebrou não apara (vai ao chão)" );
+	CHECK( !RS_IsGuarding( &def->client->ps ) && def->client->ps.stats[STAT_RS_GUARD] < 0, "a guarda cai" );
+	CHECK( findEv( RS_EV_BREAK ) && findEv( RS_EV_BREAK )->s.otherEntityNum == 0, "evento POSTURA QUEBRADA do defensor" );
+	CHECK( !( def->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKNEW ), "a quebra é aplicada uma vez" );
+
+	/* golpe decisivo: o primeiro golpe que entra tira +50% */
+	level.time += 400;
+	atk->client->ps.saberAttackWound = 0;
+	evCount = 0;
+	r = hit( 60, qfalse, &dmg );
+	CHECK( r == RS_BLOCK_NONE && dmg == 90, "golpe decisivo: 60 + 50%% = 90 (veio %d)", dmg );
+	CHECK( findEv( RS_EV_DECISIVE ) != NULL, "evento GOLPE DECISIVO" );
+	r = hit( 60, qfalse, &dmg );
+	CHECK( dmg == 60, "só o primeiro golpe é decisivo (veio %d)", dmg );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 100, "golpe no corpo não mexe na barra quebrada" );
+
+	/* quebra em pé (rs_breakAnim 0): desequilíbrio do JKA */
+	rsParams.rs_breakAnim = 0;
+	scene( 2500, 70 );
+	def->client->ps.saberMove = LS_PARRY_UP;
+	hit( 60, qfalse, NULL );
+	CHECK( RS_PostureBroken( &def->client->ps ) && def->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN
+		&& def->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && def->client->ps.saberMove == LS_H1_T_, "rs_breakAnim 0: cambaleia em pé (move %d)", def->client->ps.saberMove );
+	RS_UpdateParams();
+
+	/* quem não pode cair (veículo) cambaleia em pé */
+	scene( 1000, 95 );
+	def->client->ps.m_iVehicleNum = 1;
+	hit( 60, qfalse, NULL );
+	CHECK( RS_PostureBroken( &def->client->ps ) && def->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN, "não derrubável: sem queda" );
+
+	/* perfeito que quebra a postura do atacante */
+	rsParams.rs_disarmPosture = 0;	/* só a quebra, sem desarme */
+	scene( 100, 0 );
+	atk->client->ps.stats[STAT_RS_POSTURE] = 85;
+	hit( 60, qfalse, NULL );
+	CHECK( RS_PostureBroken( &atk->client->ps ) && atk->client->ps.forceHandExtend == HANDEXTEND_KNOCKDOWN, "perfeito quebrou o atacante: cai" );
+	CHECK( !( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER ), "quebrado não recebe também o atraso" );
+	CHECK( findEv( RS_EV_BREAK ) && findEv( RS_EV_BREAK )->s.otherEntityNum == 1, "evento de quebra do atacante" );
+	RS_UpdateParams();
+	scene( 100, 0 );
+	atk->client->ps.stats[STAT_RS_POSTURE] = 85;
+	hit( 60, qfalse, NULL );
+	CHECK( disarmCalls == 1 && RS_PostureBroken( &atk->client->ps ), "postura 85 + perfeito: desarmado e quebrado" );
 
 	/* pelas costas */
 	scene( 100, 50 );
@@ -183,7 +261,6 @@ int main( void ) {
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_PERFECT, "lado à frente bloqueia" );
 	rsParams.rs_blockArc = 360;
-	VectorSet( atk->client->ps.origin, -40, 0, 0 );
 	scene( 100, 50 ); VectorSet( atk->client->ps.origin, -40, 0, 0 );
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_PERFECT, "rs_blockArc 360 bloqueia pelas costas" );
@@ -194,7 +271,7 @@ int main( void ) {
 	atk->client->ps.saberMove = LS_A_LUNGE;
 	r = hit( 90, qtrue, &dmg );
 	CHECK( r == RS_BLOCK_NONE && dmg == 90, "especial passa pela guarda (padrão)" );
-	CHECK( def->client->ps.stats[STAT_RS_STAMINA] == 50, "especial não mexe na stamina do defensor" );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 50, "especial não mexe na postura do defensor" );
 	rsParams.rs_specialsBlockable = 1;
 	scene( 100, 50 ); atk->client->ps.saberMove = LS_A_LUNGE;
 	r = hit( 90, qtrue, &dmg );
@@ -208,6 +285,7 @@ int main( void ) {
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK;
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_NORMAL, "anti-spam rebaixa o perfeito" );
+	CHECK( findEv( RS_EV_NORMAL ) && ( findEv( RS_EV_NORMAL )->s.constantLight & RS_EVF_MASHLOCK ), "evento marca o anti-spam" );
 
 	/* condições que derrubam a guarda */
 	scene( 100, 50 ); def->client->ps.saberHolstered = 2;
@@ -217,7 +295,7 @@ int main( void ) {
 	scene( 100, 50 ); def->client->ps.forceHandExtend = HANDEXTEND_FORCEPUSH;
 	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "usando a Força" );
 	scene( 100, 50 ); def->client->ps.stats[STAT_RS_BREAK] = 100;
-	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "guarda quebrada" );
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "abertura de especial" );
 
 	/* não é do mod resolver */
 	scene( 100, 50 );
@@ -231,13 +309,15 @@ int main( void ) {
 	scene( 112, 50 );
 	lastPrint[0] = 0;
 	hit( 60, qfalse, NULL );
-	CHECK( strstr( lastPrint, "PERFEITO" ) && strstr( lastPrint, "112 ms" ) && strstr( lastPrint, "atraso 400 ms" ), "rs_debug mostra resultado e tempo: %s", lastPrint );
+	CHECK( strstr( lastPrint, "PERFEITO" ) && strstr( lastPrint, "112 ms" ) && strstr( lastPrint, "atraso 400 ms" ) && strstr( lastPrint, "postura 0 -> 20" ),
+		"rs_debug mostra resultado, tempo e postura: %s", lastPrint );
 	scene( 50, 50 ); def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK;
 	hit( 60, qfalse, NULL );
 	CHECK( strstr( lastPrint, "anti-spam" ) != NULL, "rs_debug explica o anti-spam: %s", lastPrint );
 	printf( "exemplo de rs_debug: %s", lastPrint );
-
-	/* --- decisões de 17/12: contra-ataque, desarme, tropeço, interrupção, choque, guarda pesada */
+	scene( 1000, 95 );
+	hit( 60, qfalse, NULL );
+	CHECK( strstr( lastPrint, "POSTURA QUEBRADA" ) != NULL, "rs_debug avisa a quebra: %s", lastPrint );
 	rs_debug.integer = 0;
 
 	/* contra-ataque: depois do perfeito, o golpe de quem defendeu tira +25% por 600 ms */
@@ -266,35 +346,31 @@ int main( void ) {
 		t = def; def = atk; atk = t;
 	}
 
-	/* desarme: perfeito contra atacante com menos de 20 de stamina */
+	/* desarme: perfeito contra atacante com a postura acima de 80 */
 	scene( 100, 50 );
-	atk->client->ps.stats[STAT_RS_STAMINA] = 19;
+	atk->client->ps.stats[STAT_RS_POSTURE] = 81;
 	r = hit( 60, qfalse, NULL );
-	CHECK( r == RS_BLOCK_PERFECT && disarmCalls == 1 && atk->client->ps.saberInFlight, "19 de stamina: desarmado" );
+	CHECK( r == RS_BLOCK_PERFECT && disarmCalls == 1 && atk->client->ps.saberInFlight, "postura 81: desarmado" );
 	CHECK( atk->client->ps.saberBlocked != BLOCKED_PARRY_BROKEN, "desarmado não entra também no desequilíbrio" );
+	CHECK( findEv( RS_EV_DISARM ) && findEv( RS_EV_DISARM )->s.otherEntityNum == 1, "evento DESARMADO de quem atacou" );
 	scene( 100, 50 );
-	atk->client->ps.stats[STAT_RS_STAMINA] = 20;
+	atk->client->ps.stats[STAT_RS_POSTURE] = 60;
 	hit( 60, qfalse, NULL );
-	CHECK( disarmCalls == 0 && atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN, "20 de stamina: só desequilíbrio" );
+	CHECK( disarmCalls == 0 && atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN, "postura 60: só desequilíbrio" );
+	scene( 100, 50 );
+	atk->client->ps.stats[STAT_RS_POSTURE] = 80;
+	hit( 60, qfalse, NULL );
+	CHECK( disarmCalls == 0, "postura 80 exata: não desarma (precisa passar de 80)" );
 	scene( 1000, 50 );
-	atk->client->ps.stats[STAT_RS_STAMINA] = 5;
+	atk->client->ps.stats[STAT_RS_POSTURE] = 95;
 	hit( 60, qfalse, NULL );
 	CHECK( disarmCalls == 0, "bloqueio normal nunca desarma" );
 	scene( 100, 50 );
-	atk->client->ps.stats[STAT_RS_STAMINA] = 5;
+	atk->client->ps.stats[STAT_RS_POSTURE] = 70;
 	disarmWorks = qfalse;	/* sabre que não pode ser desarmado */
+	atk->client->ps.stats[STAT_RS_POSTURE] = 81;
 	hit( 60, qfalse, NULL );
-	CHECK( disarmCalls == 1 && atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN, "se o desarme falha, fica o desequilíbrio" );
-
-	/* tropeço na guarda quebrada */
-	scene( 1000, 10 );
-	r = hit( 60, qfalse, NULL );
-	CHECK( r == RS_BLOCK_BROKEN && def->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && def->client->ps.saberMove == LS_H1_T_, "guarda quebrada: tropeço (move %d)", def->client->ps.saberMove );
-	rsParams.rs_breakStumble = 0;
-	scene( 1000, 10 );
-	hit( 60, qfalse, NULL );
-	CHECK( def->client->ps.saberMove == LS_READY, "rs_breakStumble 0: sem tropeço" );
-	RS_UpdateParams();
+	CHECK( disarmCalls == 1 && RS_PostureBroken( &atk->client->ps ), "se o desarme falha, o perfeito quebra a postura (81 + 20)" );
 
 	/* interrupção: acertado no meio do próprio golpe */
 	scene( -1, 50 );
@@ -318,6 +394,7 @@ int main( void ) {
 	CHECK( RS_SaberClash( atk, def ), "choque tratado" );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE && def->client->ps.saberBlocked == BLOCKED_ATK_BOUNCE, "os dois golpes se cancelam" );
 	CHECK( atk->client->ps.saberAttackWound > level.time && def->client->ps.saberAttackWound > level.time, "o choque não se repete no mesmo golpe" );
+	CHECK( findEv( RS_EV_CLASH ) != NULL, "evento CHOQUE" );
 	scene( -1, 50 );
 	def->client->ps.saberMove = LS_A_LUNGE;
 	CHECK( !RS_SaberClash( atk, def ), "choque com especial fica com o JKA" );
@@ -326,7 +403,8 @@ int main( void ) {
 	scene( 1000, 50 );
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	r = hit( 60, qfalse, NULL );
-	CHECK( r == RS_BLOCK_NORMAL && def->client->ps.stats[STAT_RS_STAMINA] == 50 - 7, "pesada: normal custa metade de 15 = 7 (veio %d)", def->client->ps.stats[STAT_RS_STAMINA] );
+	CHECK( r == RS_BLOCK_NORMAL && def->client->ps.stats[STAT_RS_POSTURE] == 57, "pesada: normal enche metade de 15 = 7 (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( findEv( RS_EV_NORMAL ) && ( findEv( RS_EV_NORMAL )->s.constantLight & RS_EVF_HEAVY ), "evento marca a guarda pesada" );
 	scene( 2500, 50 );
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	r = hit( 60, qfalse, &dmg );
@@ -334,18 +412,90 @@ int main( void ) {
 	scene( 3500, 50 );
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == RS_BLOCK_POOR && dmg == 15 && def->client->ps.stats[STAT_RS_STAMINA] == 30, "pesada: ruim passa 25%% e custa 20 (dano %d, stamina %d)", dmg, def->client->ps.stats[STAT_RS_STAMINA] );
+	CHECK( r == RS_BLOCK_POOR && dmg == 15 && def->client->ps.stats[STAT_RS_POSTURE] == 70, "pesada: ruim passa 25%% e enche 20 (dano %d, postura %d)", dmg, def->client->ps.stats[STAT_RS_POSTURE] );
 	scene( 100, 50 );
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
-	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_PERFECT, "pesada não muda a janela do perfeito" );
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_PERFECT && atk->client->ps.stats[STAT_RS_POSTURE] == 20, "pesada não muda a janela do perfeito nem o +20 do atacante" );
 	scene( 2500, 50 );
 	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_POOR, "sem a pesada, 2,5 s é ruim" );
-	rs_debug.integer = 1;
+
+	/* a barra esvazia com o tempo (RS_ClientThink), depois de 1 s sem subir */
+	scene( -1, 50 );
+	level.time = 20000;
+	RS_ClientThink( def );		/* primeiro quadro: marca o relógio */
+	{
+		int i;
+		for ( i = 0; i < 20; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* 1 s */
+	}
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 50, "no primeiro segundo depois de subir não cai (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	{
+		int i;
+		for ( i = 0; i < 20; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* mais 1 s parado */
+	}
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] >= 40 && def->client->ps.stats[STAT_RS_POSTURE] <= 41, "parado: cai 10 por segundo (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	{
+		int before = def->client->ps.stats[STAT_RS_POSTURE], i;
+		def->client->ps.stats[STAT_RS_GUARD] = 1;
+		def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
+		for ( i = 0; i < 20; i++ ) { level.time += 50; RS_ClientThink( def ); }
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 19 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 21,
+			"guarda pesada: cai 20 por segundo (%d -> %d)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		def->client->ps.stats[STAT_RS_GUARD] = -5000;
+		def->client->ps.stats[STAT_RS_FLAGS] = 0;
+	}
+	{
+		int before = def->client->ps.stats[STAT_RS_POSTURE], i;
+		def->client->ps.velocity[0] = 300;	/* correndo */
+		for ( i = 0; i < 20; i++ ) { level.time += 50; RS_ClientThink( def ); }
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 4 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 6,
+			"correndo: cai 5 por segundo (%d -> %d)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		def->client->ps.velocity[0] = 0;
+	}
+	{
+		int before, i;
+		def->client->ps.stats[STAT_HEALTH] = 1;	/* quase morto */
+		before = def->client->ps.stats[STAT_RS_POSTURE];
+		for ( i = 0; i < 20; i++ ) { level.time += 50; RS_ClientThink( def ); }
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 2 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 4,
+			"pouca vida: cai uns 3 por segundo (%d -> %d)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		def->client->ps.stats[STAT_HEALTH] = 100;
+	}
+	{
+		int i;
+		def->client->ps.stats[STAT_RS_POSTURE] += 15;	/* subiu de novo */
+		RS_ClientThink( def );
+		for ( i = 0; i < 18; i++ ) { level.time += 50; RS_ClientThink( def ); }
+		CHECK( def->client->ps.stats[STAT_RS_POSTURE] == def->client->rs.prevPosture && def->client->rs.lastGain == level.time - 18 * 50, "subir reinicia a espera (900 ms depois ainda não caiu)" );
+	}
+	{
+		int i, p0;
+		def->client->ps.stats[STAT_RS_POSTURE] = 100;
+		def->client->ps.stats[STAT_RS_BREAK] = 1500;
+		def->client->ps.stats[STAT_RS_FLAGS] = RS_FLAG_BROKEN;
+		p0 = 100;
+		for ( i = 0; i < 60; i++ ) { level.time += 50; RS_ClientThink( def ); }
+		CHECK( def->client->ps.stats[STAT_RS_POSTURE] == p0, "durante a quebra a barra não cai sozinha" );
+		def->client->ps.stats[STAT_RS_BREAK] = 0;
+		def->client->ps.stats[STAT_RS_FLAGS] = 0;
+		def->client->ps.stats[STAT_RS_POSTURE] = 30;
+	}
+
+	/* Força: Empurrão e Puxão derrubam só quem está com a barra alta */
+	scene( -1, 79 );
+	CHECK( RS_ForceCanKnockdown( def ) == 0, "postura 79: só empurra" );
+	def->client->ps.stats[STAT_RS_POSTURE] = 80;
+	CHECK( RS_ForceCanKnockdown( def ) == 1, "postura 80: derruba" );
+	rsParams.rs_forceKnockPosture = 0;
+	CHECK( RS_ForceCanKnockdown( def ) == -1, "rs_forceKnockPosture 0: regra do JKA" );
+	RS_UpdateParams();
+	rsParams.rs_enable = 0;
+	CHECK( RS_ForceCanKnockdown( def ) == -1, "rs_enable 0: regra do JKA" );
+	RS_UpdateParams();
 
 	/* eventos do rs_debug para o próprio jogador (humano) */
+	rs_debug.integer = 1;
 	scene( -1, 50 );
 	def->r.svFlags = 0;
-	def->client->ps.stats[STAT_HEALTH] = 100;
 	def->client->ps.stats[STAT_RS_GUARD] = -50;
 	RS_ClientThink( def );
 	lastPrint[0] = 0;
@@ -354,11 +504,17 @@ int main( void ) {
 	RS_ClientThink( def );
 	CHECK( strstr( lastPrint, "ANTI-SPAM" ) != NULL, "aperto rápido avisa o anti-spam: %s", lastPrint );
 	lastPrint[0] = 0;
-	def->client->ps.stats[STAT_RS_BREAK] = 600;
+	def->client->ps.stats[STAT_RS_GUARD] = -1;
+	def->client->ps.stats[STAT_RS_POSTURE] = 99;
+	RS_AddPosture( &def->client->ps, 10 );	/* o pmove quebrou a postura (especial) */
 	RS_ClientThink( def );
-	CHECK( strstr( lastPrint, "GUARDA QUEBRADA" ) != NULL, "quebra por stamina avisa: %s", lastPrint );
+	CHECK( strstr( lastPrint, "POSTURA QUEBRADA" ) != NULL, "quebra marcada pelo pmove avisa: %s", lastPrint );
+	CHECK( def->client->ps.forceHandExtend == HANDEXTEND_KNOCKDOWN, "quebra marcada pelo pmove também derruba" );
 	lastPrint[0] = 0;
+	RS_ClientThink( def );
+	CHECK( lastPrint[0] == 0, "o aviso da quebra sai uma vez" );
 	def->client->ps.stats[STAT_RS_BREAK] = 0;
+	def->client->ps.stats[STAT_RS_FLAGS] = 0;
 	RS_ClientThink( def );
 	CHECK( strstr( lastPrint, "guarda livre" ) != NULL, "fim da quebra avisa: %s", lastPrint );
 	lastPrint[0] = 0;

@@ -129,12 +129,12 @@ int main( int argc, char **argv ) {
 
 	/* nascimento */
 	g_entities[3].client = (gclient_t *)calloc( 1, sizeof( gclient_t ) );
-	g_entities[3].client->ps.stats[STAT_RS_STAMINA] = 7;
+	g_entities[3].client->ps.stats[STAT_RS_POSTURE] = 70;
 	g_entities[3].client->ps.stats[STAT_RS_GUARD] = 99;
 	RS_ClientSpawn( &g_entities[3] );
-	CHECK( g_entities[3].client->ps.stats[STAT_RS_STAMINA] == 100, "stamina ao nascer deveria ser 100" );
+	CHECK( g_entities[3].client->ps.stats[STAT_RS_POSTURE] == 0, "postura ao nascer deveria ser 0 (calmo)" );
 	CHECK( g_entities[3].client->ps.stats[STAT_RS_GUARD] == -RS_STAT_MAXVALUE, "guarda ao nascer: solta há muito tempo" );
-	CHECK( g_entities[3].client->ps.stats[STAT_RS_BREAK] == 0 && g_entities[3].client->ps.stats[STAT_RS_SWING] == 0, "nasce sem guarda quebrada e sem golpe" );
+	CHECK( g_entities[3].client->ps.stats[STAT_RS_BREAK] == 0 && g_entities[3].client->ps.stats[STAT_RS_SWING] == 0, "nasce sem postura quebrada e sem golpe" );
 	RS_ClientSpawn( NULL ); /* não pode travar */
 
 	printf( "%d verificações, %d falhas\n", checks, failures );
