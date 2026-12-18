@@ -59,4 +59,8 @@ run rs_hud_test
 echo "== menu_check"
 python3 "$ROOT/tests/resolve/menu_check.py" "$ROOT" || FAIL=1
 
+# 0.5.1: aba RESOLVE no menu de teclas
+echo "== controls_check"
+python3 "$ROOT/tests/resolve/controls_check.py" "$ROOT" || FAIL=1
+
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

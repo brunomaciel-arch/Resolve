@@ -1419,6 +1419,7 @@ qboolean Load_Menu(int handle) {
 }
 
 void UI_RsLoadMenus( void );	// RESOLVE: ui_resolve.c
+void UI_RsDefaultKeys( void );	// RESOLVE: ui_resolve.c
 
 void UI_LoadMenus(const char *menuFile, qboolean reset) {
 	pc_token_t token;
@@ -6172,6 +6173,8 @@ static void UI_RunMenuScript(char **args)
 			UI_StartSkirmish(qtrue);
 		} else if (Q_stricmp(name, "SkirmishStart") == 0) {
 			UI_StartSkirmish(qfalse);
+		} else if (Q_stricmp(name, "rs_defaultKeys") == 0) {	// RESOLVE: teclas recomendadas (aba RESOLVE do menu de teclas)
+			UI_RsDefaultKeys();
 		} else if (Q_stricmp(name, "rs_close") == 0) {	// RESOLVE: fecha o menu do Resolve (volta ao jogo ou ao menu principal)
 			uiClientState_t	rsState;
 			trap->GetClientState( &rsState );

@@ -1,5 +1,12 @@
 # RESOLVE — histórico de versões
 
+## 0.5.1-fase5 — 18/12/2026
+Aba RESOLVE no menu de teclas.
+
+- O menu de teclas do jogo (no menu principal e no menu do jogo) ganha a aba RESOLVE, abaixo de OTHER: bloquear, ataque alternativo (chute no estilo bastão), sabre e finta, estilo de luta e menu do Resolve, cada um com explicação. Não depende mais do `exec resolve_teclas`.
+- Botão "Usar teclas recomendadas" na aba: bloqueio no botão direito, ataque alternativo na rodinha e menu no F7, já gravado ao fechar o menu.
+- Os dois menus são gerados por `resolve-assets/gen_controls.py` a partir dos menus originais do jogo (código-fonte liberado pela Raven em GPL), que só recebem linhas novas; `tests/resolve/controls_check.py` confere isso.
+
 ## 0.5.0-fase5 — 17/12/2026
 Menu de opções, presets e a postura dos adversários.
 

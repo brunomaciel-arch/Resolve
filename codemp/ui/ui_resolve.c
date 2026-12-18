@@ -160,3 +160,21 @@ void UI_RsMenu_f( void ) {
 	if ( Menus_ActivateByName( RS_MENU_NAME ) )
 		trap->Key_SetCatcher( KEYCATCH_UI );
 }
+
+/*
+=================
+UI_RsDefaultKeys
+
+RESOLVE: botão "Usar teclas recomendadas" da aba RESOLVE do menu de teclas
+(uiScript rs_defaultKeys). Faz o mesmo que o resolve_teclas.cfg e relê as
+teclas do menu, senão o saveControls do fechamento gravaria as antigas por cima.
+=================
+*/
+void Controls_GetConfig( void );
+void UI_RsDefaultKeys( void ) {
+	trap->Key_SetBinding( A_MOUSE2, "+rs_block" );
+	trap->Key_SetBinding( A_MOUSE3, "+altattack" );
+	trap->Key_SetBinding( A_F7, "rs_menu" );
+	Controls_GetConfig();
+	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, menu do Resolve no F7.\n" );
+}

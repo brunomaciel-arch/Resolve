@@ -1,9 +1,17 @@
-RESOLVE 0.5.0-fase5 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.5.1-fase5 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO DA FASE 5 (MENU E PRESETS).
+ESTA E A VERSAO DA FASE 5 (MENU E PRESETS), COM A ABA RESOLVE NO MENU
+DE TECLAS.
 
-MENU DO RESOLVE: aperte F7 (depois de "exec resolve_teclas") ou digite
+TECLAS: em Controls (menu principal) ou Controls (menu do jogo), aba
+RESOLVE, abaixo de OTHER. La estao bloquear, ataque alternativo, sabre e
+finta, estilo de luta e o menu do Resolve, e o botao "Usar teclas
+recomendadas" (bloqueio no botao direito, ataque alternativo na rodinha,
+menu no F7). O "exec resolve_teclas" continua funcionando, mas nao e mais
+necessario.
+
+MENU DO RESOLVE: aperte F7 (depois das teclas recomendadas) ou digite
 /rs_menu no console. Funciona no menu principal e dentro do jogo. Nele
 estao as teclas, a HUD, a tela, os presets de regras e a dificuldade dos
 bots.
@@ -207,7 +215,8 @@ na hora.
 
 TESTE DA FASE 5
 ---------------
-1. No console: exec resolve_teclas
+1. Controls > aba RESOLVE > "Usar teclas recomendadas" (ou, no console,
+   exec resolve_teclas).
 2. Aperte F7 no menu principal: o menu do Resolve abre. Mude o estilo da
    HUD, troque a tecla de bloqueio e feche.
 3. Crie um duelo (/g_gametype 3, /map mp/duel1, /addbot desann 3), aperte
@@ -225,7 +234,7 @@ COMANDOS
                    quebrada, abertura e finta (0 desliga)
 /rs_debug 2       o mesmo e tambem cada aperto do bloqueio e cada golpe
 +rs_block         segurar para bloquear (ligue a uma tecla com bind)
-/rs_menu          abre o menu do Resolve (F7 com o resolve_teclas)
+/rs_menu          abre o menu do Resolve (F7 com as teclas recomendadas)
 /rs_tela          resolucao da area de trabalho (/rs_tela 1920 1080 para
                    qualquer tamanho; janela, nitida e info: ver INSTALACAO)
 
@@ -257,3 +266,6 @@ Apague a pasta "resolve". O jogo original e o OpenJK nao sao alterados.
 
 
 Codigo-fonte: pasta "fonte" deste pacote (licenca GPLv2, a mesma do OpenJK).
+Os menus de teclas (ui/jamp/controls.menu e ingame_controls.menu) partem
+dos menus originais do jogo publicados pela Raven no codigo-fonte do Jedi
+Academy (GPLv2), com a aba RESOLVE acrescentada.
