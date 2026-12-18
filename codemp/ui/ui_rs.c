@@ -987,8 +987,33 @@ static void RS_ValueOwnerDraw( itemDef_t *item, float right, float cy, float a, 
 		RS_GametypeName( num, buf, sizeof( buf ) );
 		break;
 	case UI_SKILL:
+	case UI_BOTSKILL:
 		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
 		RS_Str( va( "RS_SKILL_%d", num ), buf, sizeof( buf ) );
+		break;
+	case UI_BOTNAME:
+	case UI_FORCE_MASTERY_SET:
+	case UI_FORCE_RANK:
+		v = UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		if ( !v )
+			v = "";
+		break;
+	case UI_REDBLUE:
+		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		RS_Str( num == TEAM_RED ? "RS_TC_RED" : "RS_TC_BLUE", buf, sizeof( buf ) );
+		break;
+	case UI_FORCE_SIDE:
+		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		RS_Str( num == FORCE_DARKSIDE ? "RS_FC_DARK" : "RS_FC_LIGHT", buf, sizeof( buf ) );
+		break;
+	case UI_JEDI_NONJEDI:
+		if ( UI_RsOwnerDrawInfo( item->window.ownerDraw, &num ) )
+			return;		// modo Jedi x não-Jedi desligado no servidor
+		RS_Str( num == 1 ? "RS_FC_JEDI" : "RS_FC_NONJEDI", buf, sizeof( buf ) );
+		break;
+	case UI_FORCE_POINTS:
+		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		Com_sprintf( buf, sizeof( buf ), "%d", num );
 		break;
 	case UI_SKIN_COLOR:
 		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
@@ -1000,8 +1025,30 @@ static void RS_ValueOwnerDraw( itemDef_t *item, float right, float cy, float a, 
 			v = "";
 		break;
 	default: {
+		const char *bot;
+		if ( item->window.ownerDraw >= UI_FORCE_RANK_HEAL && item->window.ownerDraw <= UI_FORCE_RANK_SABERTHROW ) {
+			// posto do poder: três marcadores; apagado quando não dá para comprar
+			const char *st = UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+			float pw = 7.0f * rsXs, gap = 4.0f * rsXs, px = right - 12.0f * rsXs - 3 * pw - 2 * gap;
+			int k;
+			if ( st )
+				a *= 0.35f;
+			RS_Color( h > 0.5f ? RS_CYAN : RS_WHITE, a * ( 0.4f + 0.5f * h ), ac );
+			RS_Arrow( right - 3.0f * rsXs, cy, 2.6f, 0, ac, 1.0f );
+			RS_Arrow( px - 7.0f * rsXs, cy, 2.6f, 1, ac, 1.0f );
+			for ( k = 0; k < 3; k++ ) {
+				float bx = px + k * ( pw + gap );
+				if ( k < num ) {
+					RS_Fill( bx, cy - 3.0f, pw, 6.0f, RS_CYAN, a );
+				} else {
+					RS_Fill( bx, cy - 3.0f, pw, 6.0f, RS_WHITE, 0.10f * a );
+					RS_Fill( bx, cy - 3.0f, pw, 0.6f, RS_WHITE, 0.25f * a );
+				}
+			}
+			return;
+		}
 		// vagas de jogador (criar partida): fechada, humano ou o nome do bot
-		const char *bot = UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		bot = UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
 		if ( num == 0 && !bot )
 			return;
 		if ( bot )
@@ -1119,7 +1166,10 @@ static void RS_PaintText( itemDef_t *item, float a ) {
 	float em = item->textscale * 10.0f;
 	float x = r->x;
 
-	RS_Label( item, label, sizeof( label ) );
+	if ( ( !item->text || !item->text[0] ) && item->cvar )	// texto vindo de uma cvar (mensagem de erro, achados)
+		DC->getCVarString( item->cvar, label, sizeof( label ) );
+	else
+		RS_Label( item, label, sizeof( label ) );
 	RS_Color( item->window.foreColor, a, c );
 	if ( item->textalignment == ITEM_ALIGN_CENTER )
 		x = r->x + r->w / 2;

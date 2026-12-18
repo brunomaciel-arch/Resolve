@@ -394,13 +394,13 @@ def main_menu():
 	for i, rw in enumerate(rows):
 		m.add(name="st_%d" % i, style=KV, r=(x, y, w, 20), rsAnchor=RIGHT, decoration=True, **rw)
 		y += 21
-	m.add(name="new_sec", style=SECTION, r=(x, 246, w, 14), rsAnchor=RIGHT, text=tr("MAIN_NEW", "New in this version", "Novidades desta versão"), decoration=True)
-	news = [tr("NEWS_1", "New interface: sharp at any resolution, in English and Portuguese.",
-			   "Interface nova: nítida em qualquer resolução, em inglês e português."),
-			tr("NEWS_2", "Resolve tab in the keys: block, kick, feint and the Resolve menu.",
-			   "Aba Resolve nas teclas: bloqueio, chute, finta e o menu do Resolve."),
-			tr("NEWS_3", "Bots defend with timing according to their level.",
-			   "Bots defendem no tempo, conforme o nível.")]
+	m.add(name="new_sec", style=SECTION, r=(x, 246, w, 14), rsAnchor=RIGHT, text=tr("MAIN_NEW", "How it works", "Como funciona"), decoration=True)
+	news = [tr("NEWS_1", "Hold block just before the hit: the shorter the guard, the better the block.",
+			   "Segure o bloqueio logo antes do golpe: quanto mais curta a guarda, melhor a defesa."),
+			tr("NEWS_2", "Defending fills your Posture. Full Posture breaks your guard.",
+			   "Defender enche a sua Postura. Postura cheia quebra a guarda."),
+			tr("NEWS_3", "Bots and NPCs block with timing, by difficulty. F7 opens the Resolve menu.",
+			   "Bots e NPCs bloqueiam no tempo, conforme o nível. F7 abre o menu do Resolve.")]
 	y = 266
 	for i, n in enumerate(news):
 		m.add(name="news_%d" % i, style=DIAMOND, r=(x, y + 4, 5, 5), rsAnchor=RIGHT, forecolor="0.247 0.878 1 1", decoration=True)
@@ -1236,7 +1236,7 @@ def create_menu():
 			  decoration=True)
 	# ações
 	m.add(name="advanced", type=T_BUTTON, style=GHOST, r=(40, 414, 140, 22), text=tr("CG_ADVANCED", "Advanced", "Avançado"),
-		  action=[SND, "open advancedcreateserver"])
+		  action=[SND, "close createserver", "open advancedcreateserver"])
 	m.add(name="accept", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CG_START", "Start", "Começar"),
 		  action=[snd, "uiScript setSiegeNoBots", "uiScript weaponDisable", "uiScript StartServer",
 				  "setcvartocvar password g_password", "close createserver"])
@@ -1456,6 +1456,304 @@ tr("CG_CLOSED", "Closed", "Fechada")
 tr("CG_HUMAN", "Human", "Humano")
 
 
+# ------------------------------------------------------------------ 1.0: telas que faltavam
+def addbot_menu():
+	"""Adicionar bot (dentro do jogo): painel ao lado do menu lateral, mesmos ownerdraws do original"""
+	m = Menu("ingame_addbot", False, "Adicionar bot (dentro do jogo)")
+	m.props.append("outOfBoundsClick")
+	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_addbot"]
+	x, y, w = 330, 104, 240
+	panel_frame(m, x, y, w, 150, tr("AB_TITLE", "Add bot", "Adicionar bot"))
+	snd = 'play "sound/interface/button1.wav"'
+	m.add(name="botname", type=T_OWNERDRAW, ownerdraw=239, style=ROW, r=(x + 14, y + 34, w - 28, 22), text=tr("AB_BOT", "Bot", "Bot"),
+		  descText=tr("AB_BOT_D", "Click to pick the next bot; right click goes back.", "Clique para o próximo bot; botão direito volta."), action=[snd])
+	m.add(name="botteam", type=T_OWNERDRAW, ownerdraw=241, style=ROW, r=(x + 14, y + 58, w - 28, 22), text=tr("AB_TEAM", "Team", "Equipe"),
+		  cvarTest="g_gametype", disableCvar=["0", "1", "2", "3", "4", "5"], action=[snd])
+	m.add(name="botskill", type=T_OWNERDRAW, ownerdraw=240, style=ROW, r=(x + 14, y + 82, w - 28, 22), text=tr("AB_SKILL", "Skill", "Nível"),
+		  descText=tr("AB_SKILL_D", "The Resolve bots block with the timing of this level.", "Os bots do Resolve bloqueiam no tempo deste nível."), action=[snd])
+	m.add(name="ok", type=T_BUTTON, style=PRIMARY, r=(x + 14, y + 114, w - 28, 24), text=tr("AB_ADD", "Add bot", "Adicionar bot"),
+		  action=[snd, "uiScript addBot", "uiScript closeingame"])
+	return m
+
+
+def rows_at(m, x, y, w, items, rh=22, anchor=None):
+	"""linhas de opção; itens com 'same' dividem a linha do anterior (as condições se excluem)"""
+	for it in items:
+		it = dict(it)
+		if it.pop("same", False):
+			y -= rh
+		if it.get("kind") == "sec":
+			m.add(style=SECTION, r=(x, y + 4, w, 14), text=it["text"], decoration=True, **({"rsAnchor": anchor} if anchor is not None else {}))
+			y += rh
+			continue
+		it.pop("kind", None)
+		it.setdefault("action", ['play "sound/interface/button1.wav"'])
+		if anchor is not None:
+			it.setdefault("rsAnchor", anchor)
+		m.add(style=ROW, r=(x, y, w, rh - 2), **it)
+		y += rh
+	return y
+
+
+def advanced_menu():
+	m = Menu("advancedcreateserver", True, "Criar partida: avançado")
+	m.onOpen = ["uiScript setui_dualforcepower"]
+	esc = ['play "sound/interface/esc.wav"', "close advancedcreateserver", "open createserver"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("AD_TITLE", "Advanced", "Avançado"), tr("AD_BACK", "Create game", "Criar partida"), esc[1:])
+	yes_no_lim = [(tr("AD_YES", "Yes", "Sim"), 0), (tr("AD_NO", "No", "Não"), 1), (tr("AD_LIMITED", "Limited", "Limitado"), 2)]
+	gt = "ui_netGameType"
+	col1 = [
+		dict(kind="sec", text=tr("AD_COMBAT", "Combat", "Combate")),
+		dict(name="normal", type=T_YESNO, cvar="g_friendlyfire", text=tr("AD_FF", "Friendly fire", "Fogo amigo"), cvarTest=gt, showCvar=["2", "3", "4", "5"]),
+		dict(name="options", type=T_YESNO, cvar="g_weaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, hideCvar=["1", "2", "4"]),
+		dict(name="options", type=T_YESNO, cvar="g_duelWeaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, showCvar=["1", "2"], same=True),
+		dict(name="options", type=T_YESNO, cvar="g_privateDuel", text=tr("AD_CHALLENGE", "Allow saber challenge", "Permitir desafio de sabre"), cvarTest=gt, showCvar=["0", "3"]),
+		dict(name="normal", type=T_OWNERDRAW, ownerdraw=286, text=tr("AD_MASTERY", "Force mastery", "Domínio da Força"), cvarTest=gt, hideCvar=["4"]),
+		dict(name="options", type=T_YESNO, cvar="g_forcePowerDisable", text=tr("AD_NOFORCE", "Disable the Force", "Desligar a Força"), cvarTest=gt, hideCvar=["1", "2", "4"],
+			 action=["uiScript forcePowersDisable", 'play "sound/interface/button1.wav"']),
+		dict(name="options", type=T_MULTI, cvar="g_forcePowerDisable", text=tr("AD_POWERS", "Force powers", "Poderes da Força"), cvarFloatList=yes_no_lim,
+			 cvarTest=gt, showCvar=["1", "2"], same=True, action=["uiScript dualForcePowers", 'play "sound/interface/button1.wav"']),
+		dict(name="expert", type=T_YESNO, cvar="g_saberLocking", text=tr("AD_LOCKS", "Saber locks", "Travamento de sabres")),
+		dict(kind="sec", text=tr("AD_RULES", "Game rules", "Regras do jogo")),
+		dict(name="expert", type=T_YESNO, cvar="g_teamautojoin", text=tr("AD_AUTOJOIN", "Auto join a team", "Entrar numa equipe sozinho")),
+		dict(name="options", type=T_YESNO, cvar="g_forceBasedTeams", text=tr("AD_SIDETEAMS", "Light and dark teams", "Equipes da Luz e do Lado Sombrio"), cvarTest=gt, showCvar=["3", "5"]),
+	]
+	col2 = [
+		dict(kind="sec", text=tr("AD_SERVER", "Server", "Servidor")),
+		dict(name="auto_map_cycle", type=T_YESNO, cvar="g_autoMapCycle", text=tr("AD_CYCLE", "Change map automatically", "Trocar de mapa sozinho")),
+		dict(name="expert", type=T_YESNO, cvar="g_allowvote", text=tr("AD_VOTING", "Allow votes", "Permitir votações")),
+		dict(name="normal", type=T_MULTI, cvar="ui_dedicated", text=tr("AD_DEDICATED", "Dedicated server", "Servidor dedicado"),
+			 cvarFloatList=[(tr("AD_NO", "No", "Não"), 0), (tr("AD_LAN", "Local network", "Rede local"), 1), (tr("AD_INTERNET", "Internet", "Internet"), 2)]),
+		dict(name="expert", type=T_EDIT, cvar="g_password", maxChars=24, text=tr("AD_PASSWORD", "Password", "Senha")),
+		dict(kind="sec", text=tr("AD_CONNECTION", "Connection", "Conexão")),
+		dict(name="normal", type=T_YESNO, cvar="sv_pure", text=tr("AD_PURE", "Pure server", "Servidor puro")),
+		dict(name="expert", type=T_YESNO, cvar="sv_allowdownload", text=tr("AD_DOWNLOAD", "Allow downloads", "Permitir downloads")),
+		dict(name="expert", type=9, cvar="sv_minping", maxChars=4, text=tr("AD_MINPING", "Minimum ping", "Ping mínimo")),
+		dict(name="expert", type=9, cvar="sv_maxping", maxChars=4, text=tr("AD_MAXPING", "Maximum ping", "Ping máximo")),
+		dict(name="expert", type=9, cvar="sv_maxrate", maxChars=6, text=tr("AD_MAXRATE", "Maximum rate", "Taxa máxima")),
+		dict(name="expert", type=9, cvar="sv_reconnectlimit", maxChars=3, text=tr("AD_RECONNECT", "Reconnect limit (s)", "Espera para reconectar (s)")),
+	]
+	rows_at(m, 40, 66, 360, col1)
+	rows_at(m, 454, 66, 360, col2, anchor=RIGHT)
+	m.add(name="done", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_DONE", "Done", "Pronto"),
+		  action=[SND] + esc[1:])
+	hints(m, tr("HINTS_CREATE", "Enter:change|Esc:back", "Enter:mudar|Esc:voltar"))
+	return m
+
+
+def quick_menu():
+	"""Jogo rápido: modo, mapa e bots numa tela só (no lugar de quickgame, quickgame2 e quickbots)"""
+	m = Menu("quickgame", True, "Jogo rapido")
+	m.onOpen = ["uiScript loadArenas", "uiScript checkforsiege"]
+	esc = ['play "sound/interface/esc.wav"', "close quickgame", "open main"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("QG_TITLE", "Quick game", "Jogo rápido"), "@RS_BACK", esc[1:])
+	snd = 'play "sound/interface/button1.wav"'
+	gt = "ui_netGameType"
+	x, w = 40, 250
+	m.add(name="sec_game", style=SECTION, r=(x, 62, w, 14), text=tr("CG_GAME", "Game", "Partida"), decoration=True)
+	rows_at(m, x, 80, w, [
+		dict(name="solo_gametypefield", type=T_OWNERDRAW, ownerdraw=245, text=tr("CG_MODE", "Mode", "Modo"), action=[snd, "uiScript checkforsiege"]),
+		dict(name="options", type=T_YESNO, cvar="g_weaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, hideCvar=["1", "2"]),
+		dict(name="options", type=T_YESNO, cvar="g_duelWeaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, showCvar=["1", "2"], same=True),
+		dict(name="options", type=T_YESNO, cvar="g_forcePowerDisable", text=tr("AD_NOFORCE", "Disable the Force", "Desligar a Força"), cvarTest=gt, hideCvar=["4"],
+			 action=["uiScript forcePowersDisable", snd]),
+		dict(name="normal", type=T_OWNERDRAW, ownerdraw=286, text=tr("AD_MASTERY", "Force mastery", "Domínio da Força"), cvarTest=gt, hideCvar=["4"]),
+		dict(name="normal", type=9, cvar="timelimit", maxChars=4, text=tr("CG_TIME", "Time limit (min)", "Tempo (min)")),
+		dict(name="normal", type=9, cvar="fraglimit", maxChars=4, text=tr("CG_KILLS", "Kill limit", "Limite de abates"), cvarTest=gt, showCvar=["0", "3"]),
+		dict(name="normal", type=9, cvar="capturelimit", maxChars=4, text=tr("CG_CAPS", "Capture limit", "Limite de capturas"), cvarTest=gt, showCvar=["5"], same=True),
+		dict(name="normal", type=9, cvar="duel_fraglimit", maxChars=4, text=tr("CG_DUELS", "Duel wins", "Vitórias no duelo"), cvarTest=gt, hideCvar=["0", "3", "4", "5"], same=True),
+		dict(name="expert_button", type=9, cvar="bot_minplayers", maxChars=3, text=tr("CG_MINPLAYERS", "Fill with bots up to", "Completar com bots até")),
+		dict(name="expert_button", type=9, cvar="sv_maxclients", maxChars=3, text=tr("CG_MAXPLAYERS", "Maximum players", "Jogadores no máximo")),
+		dict(name="difficulty_button", type=T_OWNERDRAW, ownerdraw=207, text=tr("CG_SKILL", "Bot skill", "Nível dos bots")),
+	], rh=24)
+	x2, w2 = 306, 270
+	m.add(name="sec_map", style=SECTION, r=(x2, 62, w2, 14), text=tr("CG_MAP", "Map", "Mapa"), decoration=True)
+	m.add(name="maplist", type=T_LISTBOX, style=LIST, r=(x2, 82, w2, 186), rsAnchor=STRETCH, feeder=4, elementwidth=120,
+		  elementheight=18, elementtype=0, columns="1 2 196 172", action=[snd])
+	m.add(name="mapcard", style=MAPCARD, r=(x2, 276, w2, 134), rsAnchor=STRETCH, decoration=True)
+	x3, w3 = 594, 220
+	m.add(name="sec_slots", style=SECTION, r=(x3, 62, w3, 14), rsAnchor=RIGHT, text=tr("CG_SLOTS", "Players", "Jogadores"), decoration=True)
+	ods = [210, 215, 211, 216, 212, 217, 213, 218, 214, 219, 280, 283, 281, 284, 282, 285]
+	for i, od in enumerate(ods):
+		m.add(name="botlist_slot", type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x3, 82 + i * 20, w3, 19), rsAnchor=RIGHT, text="%d" % (i + 1),
+			  descText=tr("CG_SLOT_D", "Click to switch between human, a bot or closed.", "Clique para trocar entre humano, um bot ou fechada."),
+			  action=[snd])
+	m.add(name="accept", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("QG_START", "Play", "Jogar"),
+		  action=[snd, "uiScript weaponDisable", 'setcvar ui_singlePlayerActive "1"', "uiScript StartServer", "close quickgame"])
+	hints(m, tr("HINTS_CREATE", "Enter:change|Esc:back", "Enter:mudar|Esc:voltar"))
+	return m
+
+
+def force_menu():
+	"""Força (dentro do jogo): posto, lado, modelos salvos e o posto de cada poder; nomes e grupos do original"""
+	N = CHAR_GAME
+	m = Menu(N["force"], False, "Força (dentro do jogo)")
+	m.onOpen = ['uiScript setForce "none"']
+	m.onClose = ['uiScript setForce "none"']
+	esc = ['play "sound/interface/esc.wav"', "close " + N["force"], "open " + N["model"]]
+	m.onESC = esc
+	background(m, True)
+	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
+	char_tabs(m, N["force"], N)
+	snd = 'play "sound/interface/button1.wav"'
+	x, w = 40, 250
+	y = rows_at(m, x, 90, w, [
+		dict(kind="sec", text=tr("FC_RANK_SEC", "Mastery", "Domínio")),
+		dict(name="rankdisplay", type=T_OWNERDRAW, ownerdraw=258, text=tr("FC_RANK", "Rank", "Posto"), decoration=True),
+		dict(name="setpoints", type=T_OWNERDRAW, ownerdraw=288, text=tr("FC_POINTS", "Points left", "Pontos livres"), decoration=True),
+		dict(name="setside", group="playersettingforcegroup", type=T_OWNERDRAW, ownerdraw=257, text=tr("FC_SIDE", "Side", "Lado"),
+			 descText=tr("FC_SIDE_D", "Light or dark side: each one opens its own powers.", "Lado da Luz ou Sombrio: cada um abre os seus poderes."), action=[snd]),
+		dict(kind="sec", text=tr("FC_TEMPLATES", "Saved setups", "Montagens salvas")),
+	])
+	m.add(name="fcflist", type=T_LISTBOX, style=LIST, r=(x, y, w, 110), feeder=0x10, elementwidth=155, elementheight=18, elementtype=0,
+		  columns="1 2 240 250", descText=tr("FC_TEMPLATES_D", "Load a saved setup of powers.", "Carrega uma montagem de poderes salva."), action=[snd])
+	y += 116
+	m.add(name="namefield", type=T_EDIT, style=ROW, r=(x, y, w, 20), cvar="ui_SaveFCF", maxChars=24, text=tr("FC_FILE", "Name", "Nome"), action=[snd])
+	m.add(name="templatesave", group="playerforcetemplatesave", type=T_BUTTON, style=GHOST, r=(x, y + 26, 120, 22),
+		  text=tr("FC_SAVE", "Save setup", "Salvar montagem"), action=[snd, "uiScript saveTemplate"])
+	# poderes: clique sobe um posto, botão direito desce (UI_ForcePowerRank_HandleKey)
+	x2, w2 = 320, 300
+	core = [("setfp_jump", 260, tr("FP_JUMP", "Jump", "Pulo")), ("setfp_push", 262, tr("FP_PUSH", "Push", "Empurrão")),
+			("setfp_pull", 263, tr("FP_PULL", "Pull", "Puxão")), ("setfp_speed", 261, tr("FP_SPEED", "Speed", "Velocidade")),
+			("setfp_see", 273, tr("FP_SEE", "Sense", "Percepção"))]
+	light = [("setfp_absorb", 269, tr("FP_ABSORB", "Absorb", "Absorver")), ("setfp_healself", 259, tr("FP_HEAL", "Heal", "Cura")),
+			 ("setfp_protect", 268, tr("FP_PROTECT", "Protect", "Proteção")), ("setfp_mindtrick", 264, tr("FP_TRICK", "Mind trick", "Truque mental"))]
+	dark = [("setfp_grip", 265, tr("FP_GRIP", "Grip", "Estrangular")), ("setfp_drain", 272, tr("FP_DRAIN", "Drain", "Drenar")),
+			("setfp_lightning", 266, tr("FP_LIGHTNING", "Lightning", "Relâmpago")), ("setfp_rage", 267, tr("FP_RAGE", "Rage", "Fúria"))]
+	saber = [("setfp_saberattack", 274, tr("FP_SABERATK", "Saber offense", "Ataque de sabre")),
+			 ("setfp_saberdefend", 275, tr("FP_SABERDEF", "Saber defense", "Defesa de sabre")),
+			 ("setfp_saberthrow", 276, tr("FP_SABERTHROW", "Saber throw", "Arremesso de sabre"))]
+	rh = 20
+
+	def power(name, od, label, yy, group, **kw):
+		m.add(name=name, group=group, type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x2, yy, w2, rh - 2), text=label, action=[snd], **kw)
+
+	y = 90
+	m.add(style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_CORE", "Core powers", "Poderes básicos"), decoration=True)
+	y += rh
+	for nm, od, lb in core:
+		power(nm, od, lb, y, "playersettingforcegroup")
+		y += rh
+	# Luz e Lado Sombrio dividem o lugar: o jogo mostra um grupo ou o outro conforme o lado
+	m.add(name="sec_light", group="lightpowers", style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_LIGHT", "Light side", "Lado da Luz"), decoration=True)
+	m.add(name="sec_dark", group="darkpowers", style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_DARK", "Dark side", "Lado Sombrio"),
+		  decoration=True, rsColor=RED)
+	y += rh
+	for i, ((ln, lo, ll), (dn, do, dl)) in enumerate(zip(light, dark)):
+		power(ln, lo, ll, y, "lightpowers")
+		power(dn, do, dl, y, "darkpowers")
+		y += rh
+	power("setfp_teamheal", 270, tr("FP_TEAMHEAL", "Team heal", "Cura em equipe"), y, "lightpowers_team",
+		  cvarTest="ui_about_gametype", hideCvar=["0", "1", "2", "3", "4"])
+	power("setfp_powerother", 271, tr("FP_TEAMFORCE", "Team energize", "Energizar equipe"), y, "darkpowers_team",
+		  cvarTest="ui_about_gametype", hideCvar=["0", "1", "2", "3", "4"])
+	y += rh
+	m.add(style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_SABER", "Lightsaber", "Sabre de luz"), decoration=True)
+	y += rh
+	for nm, od, lb in saber:
+		power(nm, od, lb, y, "playersettingforcegroup")
+		y += rh
+	side_note(m, 640, 90, 174, tr("CH_NOTE", "Tip", "Dica"),
+			  tr("FC_NOTE_D", "Click a power to raise it, right click to lower it. Powers of the other side and those off on the server stay dim.",
+				 "Clique num poder para subir, botão direito para descer. Os do outro lado e os desligados no servidor ficam apagados."), h=110)
+	m.add(name="applyjoin", group="playerforcejoin", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
+		  text=tr("CH_DONE", "Done", "Pronto"),
+		  descText=tr("FC_DONE_D", "Keep these powers and go back to Model to apply.", "Guarda estes poderes e volta para Modelo para aplicar."),
+		  action=[snd, 'uiScript setForce "same"', "close " + N["force"], "open " + N["model"]])
+	hints(m, tr("HINTS_FORCE", "Click:raise|Right click:lower|Esc:back", "Clique:subir|Botão direito:descer|Esc:voltar"))
+	return m
+
+
+def popup_frame(m, w, h, title_t):
+	"""janela por cima da tela de servidores: véu, painel no centro e título"""
+	m.props.append("popup")
+	background(m, True)
+	x, y = 427 - w / 2, 240 - h / 2
+	m.add(name="panel", style=PANEL, r=(x, y, w, h), rsAnchor=CENTER, decoration=True)
+	m.add(name="ptitle", style=TEXT, r=(x + 20, y + 14, w - 40, 22), rsAnchor=CENTER, text=title_t, font=F_DISPB, textscale=1.4,
+		  forecolor="0.949 0.965 0.98 1", decoration=True)
+	return x + 20, y + 46, w - 40
+
+
+def popup_buttons(m, x, y, w, buttons):
+	bx = x + w
+	for i, (name, lab, style, cmds) in enumerate(reversed(buttons)):
+		bw = 104
+		bx -= bw
+		m.add(name=name, type=T_BUTTON, style=style, r=(bx, y, bw, 22), rsAnchor=CENTER, text=lab, action=[SND] + cmds)
+		bx -= 8
+
+
+def popup_menus():
+	out = []
+	# senha (escolhida antes de entrar) e senha pedida pelo servidor
+	for name, join in (("password_popmenu", False), ("password_request", True)):
+		m = Menu(name, False, "Senha do servidor")
+		m.onESC = ['play "sound/interface/esc.wav"', "close " + name]
+		x, y, w = popup_frame(m, 300, 132, tr("PW_TITLE", "Server password", "Senha do servidor"))
+		m.add(name="passwordEntry", type=T_EDIT, style=ROW, r=(x, y, w, 22), rsAnchor=CENTER, cvar="password", maxChars=24,
+			  text=tr("PW_FIELD", "Password", "Senha"), action=[SND])
+		if join:
+			popup_buttons(m, x, y + 40, w, [("cancel", tr("PW_CANCEL", "Cancel", "Cancelar"), GHOST, ["close " + name]),
+											 ("doneText", tr("PW_JOIN", "Join", "Entrar"), PRIMARY, ["uiscript JoinServer", "close " + name])])
+		else:
+			popup_buttons(m, x, y + 40, w, [("doneText", tr("CH_DONE", "Done", "Pronto"), PRIMARY, ["close " + name])])
+		out.append(m)
+	# favorito novo
+	m = Menu("createfavorite_popmenu", False, "Novo favorito")
+	m.onOpen = ["setfocus addressEntry"]
+	m.onESC = ['play "sound/interface/esc.wav"', "close createfavorite_popmenu"]
+	x, y, w = popup_frame(m, 320, 156, tr("FV_TITLE", "New favorite", "Novo favorito"))
+	m.add(name="addressEntry", type=T_EDIT, style=ROW, r=(x, y, w, 22), rsAnchor=CENTER, cvar="ui_favoriteAddress", maxChars=48,
+		  text=tr("FV_ADDRESS", "Address (IP:port)", "Endereço (IP:porta)"), action=[SND])
+	m.add(name="nameEntry", type=T_EDIT, style=ROW, r=(x, y + 26, w, 22), rsAnchor=CENTER, cvar="ui_favoriteName", maxChars=32,
+		  text=tr("FV_NAME", "Name", "Nome"), action=[SND])
+	popup_buttons(m, x, y + 62, w, [("cancel", tr("PW_CANCEL", "Cancel", "Cancelar"), GHOST, ["close createfavorite_popmenu"]),
+									 ("doneText", tr("FV_ADD", "Add", "Adicionar"), PRIMARY, ["uiScript CreateFavorite", "close createfavorite_popmenu"])])
+	out.append(m)
+	# informações do servidor
+	m = Menu("serverinfo_popmenu", False, "Informacoes do servidor")
+	m.onOpen = ["uiScript ServerStatus"]
+	m.onESC = ['play "sound/interface/esc.wav"', "close serverinfo_popmenu"]
+	x, y, w = popup_frame(m, 420, 330, tr("SI_TITLE", "Server information", "Informações do servidor"))
+	m.add(name="serverinfoList", type=T_LISTBOX, style=LIST, r=(x, y, w, 236), rsAnchor=CENTER, feeder=0x0d, elementwidth=120,
+		  elementheight=16, elementtype=0, columns="4 2 40 20  46 120 40  170 120 40  296 80 20", raw=["notselectable"])
+	popup_buttons(m, x, y + 246, w, [("refresh", tr("SI_REFRESH", "Refresh", "Atualizar"), GHOST, ["uiScript ServerStatus"]),
+									  ("doneText", tr("CH_DONE", "Done", "Pronto"), PRIMARY, ["close serverinfo_popmenu"])])
+	out.append(m)
+	# achar jogador
+	m = Menu("findplayer_popmenu", False, "Achar jogador")
+	m.onOpen = ["uiScript FindPlayer", "setfocus nameEntry"]
+	m.onESC = ['play "sound/interface/esc.wav"', "close findplayer_popmenu"]
+	x, y, w = popup_frame(m, 440, 352, tr("FP2_TITLE", "Find player", "Achar jogador"))
+	m.add(name="nameEntry", type=T_EDIT, style=ROW, r=(x, y, w, 22), rsAnchor=CENTER, cvar="ui_findplayer", maxChars=32,
+		  text=tr("FP2_NAME", "Player name", "Nome do jogador"), action=["uiScript FindPlayer"])
+	m.add(name="serverNameList", type=T_LISTBOX, style=LIST, r=(x, y + 28, w, 82), rsAnchor=CENTER, feeder=0x0e, elementwidth=120,
+		  elementheight=16, elementtype=0, columns="1 2 390 60", action=[SND])
+	m.add(name="serversFoundMsg", style=TEXT, r=(x, y + 114, w, 16), rsAnchor=CENTER, cvar="ui_playerServersFound", font=F_TEXT,
+		  textscale=0.62, forecolor="0.949 0.965 0.98 0.6", decoration=True)
+	m.add(name="serverInfoList", type=T_LISTBOX, style=LIST, r=(x, y + 134, w, 118), rsAnchor=CENTER, feeder=0x0d, elementwidth=120,
+		  elementheight=16, elementtype=0, columns="4 2 40 20  46 120 40  170 120 40  296 80 20", raw=["notselectable"])
+	popup_buttons(m, x, y + 262, w, [("search", tr("FP2_SEARCH", "Search", "Procurar"), GHOST, ["uiScript FindPlayer"]),
+									  ("doneText", tr("CH_DONE", "Done", "Pronto"), GHOST, ["close findplayer_popmenu"]),
+									  ("join", tr("PW_JOIN", "Join", "Entrar"), PRIMARY, ["uiScript FoundPlayerJoinServer"])])
+	out.append(m)
+	# erro (ao cair de um servidor, por exemplo)
+	m = Menu("error_popmenu", False, "Erro")
+	m.onClose = ["uiScript clearError"]
+	m.onESC = ["close error_popmenu", "open main"]
+	x, y, w = popup_frame(m, 400, 200, tr("ER_TITLE", "Something went wrong", "Algo deu errado"))
+	m.add(name="errorinfo", type=T_TEXT, style=TEXT, r=(x, y + 4, w, 90), rsAnchor=CENTER, cvar="com_errorMessage", font=F_TEXT, textscale=0.7,
+		  forecolor="1 0.69 0.125 1", decoration=True, autowrapped=True)
+	popup_buttons(m, x, y + 112, w, [("exit", tr("ER_OK", "OK", "OK"), PRIMARY, ['play "sound/misc/nomenu.wav"', "close error_popmenu", "open main"])])
+	out.append(m)
+	return out
+
+
 def quit_menu():
 	return dialog("quitMenu", tr("Q_TITLE", "Quit Jedi Academy?", "Sair do Jedi Academy?"),
 				  tr("Q_BODY", "Your settings are already saved.", "Os seus ajustes já estão salvos."),
@@ -1473,11 +1771,9 @@ def leave_menu():
 
 
 # ------------------------------------------------------------------ listas e textos
-MAIN_CLASSIC = [ "connect", "rules", "rules_games", "rules_force",
-				"rules_weapons", "rules_items", "rules_moves", "password", "error", "serverinfo", "findplayer",
-				"createfavorite", "advancedcreateserver", "quickgame", "quickgame2", "quickbots",
-				"vid_warning", "videodriver", "password_request"]
-INGAME_CLASSIC = ["connect", "ingame_about", "ingame_addbot", "ingame_playerforce", "ingame_siegeobjectives",
+MAIN_CLASSIC = ["connect", "rules", "rules_games", "rules_force", "rules_weapons", "rules_items", "rules_moves",
+				"vid_warning", "videodriver"]
+INGAME_CLASSIC = ["connect", "ingame_about", "ingame_siegeobjectives",
 				  "ingame_orders", "ingame_voicechat", "siege_msg", "siege_class", "vid_warning", "ingame_objectives"]
 
 
@@ -1491,7 +1787,7 @@ def write_lists():
 		o.append("}")
 		with open(os.path.join(OUT, fname), "wb") as fh:
 			fh.write(("\n".join(o) + "\n").replace("\n", "\r\n").encode("ascii"))
-	lst("menus.txt", ["main", "servers", "create", "character", "demos", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
+	lst("menus.txt", ["main", "servers", "popups", "create", "character", "demos", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
 	lst("ingame.txt", ["ingame", "ingame_team", "ingame_char", "ingame_settings", "resolve", "leave"], INGAME_CLASSIC, "Menus dentro do jogo (ui_rsTheme 1).")
 
 
@@ -1515,11 +1811,12 @@ def main():
 	write_menu("ingame_settings.menu", [settings_menu("ingame_setup", True, "video"), settings_menu("ingame_controls", True, "keys")])
 	write_menu("resolve.menu", [resolve_menu()])
 	write_menu("servers.menu", [servers_menu()])
-	write_menu("create.menu", [create_menu()])
+	write_menu("create.menu", [create_menu(), advanced_menu(), quick_menu()])
+	write_menu("popups.menu", popup_menus())
 	write_menu("character.menu", [player_menu(), player2_menu(), saber_menu()])
-	write_menu("ingame_char.menu", [player_menu(CHAR_GAME), player2_menu(CHAR_GAME), saber_menu(CHAR_GAME)])
+	write_menu("ingame_char.menu", [player_menu(CHAR_GAME), player2_menu(CHAR_GAME), saber_menu(CHAR_GAME), force_menu()])
 	write_menu("demos.menu", [demos_menu()])
-	write_menu("ingame_team.menu", [team_menu(), vote_menu(), callvote_menu()])
+	write_menu("ingame_team.menu", [team_menu(), vote_menu(), callvote_menu(), addbot_menu()])
 	write_menu("quit.menu", [quit_menu()])
 	write_menu("leave.menu", [leave_menu()])
 	write_lists()

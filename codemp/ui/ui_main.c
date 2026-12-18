@@ -10453,8 +10453,67 @@ const char *UI_RsOwnerDrawInfo( int ownerDraw, int *num ) {
 		if ( ui_currentNetMap.integer >= 0 && ui_currentNetMap.integer < uiInfo.mapCount )
 			return uiInfo.mapList[ui_currentNetMap.integer].mapName;
 		return "";
+	// RESOLVE (1.0): Adicionar bot e Força, mesmas regras dos UI_Draw* originais
+	case UI_BOTNAME: {
+		int v = uiInfo.botIndex;
+		if ( v < 0 || v >= UI_GetNumBots() )
+			v = 0;
+		*num = v;
+		return UI_GetBotNameByNumber( v );
+		}
+	case UI_BOTSKILL:
+		*num = uiInfo.skillIndex + 1;
+		if ( *num < 1 || *num > (int)numSkillLevels )
+			*num = 1;
+		return NULL;
+	case UI_REDBLUE:
+		*num = uiInfo.redBlue == 0 ? TEAM_RED : TEAM_BLUE;
+		return NULL;
+	case UI_FORCE_MASTERY_SET:
+	case UI_FORCE_RANK: {
+		int i = uiForceRank;
+		if ( i < 0 )
+			i = 0;
+		if ( i > MAX_FORCE_RANK )
+			i = MAX_FORCE_RANK;
+		*num = i;
+		return UI_GetStringEdString( "MP_INGAME", forceMasteryLevels[i] );
+		}
+	case UI_FORCE_SIDE: {
+		char info[MAX_INFO_VALUE];
+		info[0] = '\0';
+		trap->GetConfigString( CS_SERVERINFO, info, sizeof( info ) );
+		if ( atoi( Info_ValueForKey( info, "g_forceBasedTeams" ) ) ) {
+			int team = (int)trap->Cvar_VariableValue( "ui_myteam" );
+			if ( team == TEAM_RED )
+				uiForceSide = FORCE_DARKSIDE;
+			else if ( team == TEAM_BLUE )
+				uiForceSide = FORCE_LIGHTSIDE;
+		}
+		*num = uiForceSide;
+		return NULL;
+		}
+	case UI_JEDI_NONJEDI:
+		*num = uiJediNonJedi;
+		return UI_TrueJediEnabled() ? NULL : "";
+	case UI_FORCE_POINTS:
+		*num = uiForceAvailable;
+		return NULL;
 	default:
 		break;
+	}
+	if ( ownerDraw >= UI_FORCE_RANK_HEAL && ownerDraw <= UI_FORCE_RANK_SABERTHROW ) {
+		// posto de um poder (0-3); o retorno diz se ele está apagado: "off" desligado no
+		// servidor, "side" do outro lado da Força, "saber" pede Ataque de sabre antes
+		int f = ownerDraw - UI_FORCE_RANK - 1;
+		*num = uiForcePowersRank[f];
+		if ( uiForcePowersDisabled[f] )
+			return "off";
+		if ( uiForcePowerDarkLight[f] && uiForceSide != uiForcePowerDarkLight[f] )
+			return "side";
+		if ( ( f == FP_SABER_DEFENSE || f == FP_SABERTHROW ) && uiForcePowersRank[FP_SABER_OFFENSE] < 1 )
+			return "saber";
+		return NULL;
 	}
 	if ( ( ownerDraw >= UI_BLUETEAM1 && ownerDraw <= UI_BLUETEAM5 ) || ( ownerDraw >= UI_BLUETEAM6 && ownerDraw <= UI_BLUETEAM8 )
 		|| ( ownerDraw >= UI_REDTEAM1 && ownerDraw <= UI_REDTEAM5 ) || ( ownerDraw >= UI_REDTEAM6 && ownerDraw <= UI_REDTEAM8 ) ) {

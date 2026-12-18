@@ -1,321 +1,212 @@
-RESOLVE 0.7.2-jogo - mod de combate de sabre para OpenJK (um projeto SDG)
-==========================================================================
+RESOLVE 1.0.0 - combate de sabre por tempo para Jedi Academy (OpenJK)
+=====================================================================
+Um projeto SDG.                                 (English: README.txt)
 
-ESTA E A VERSAO 0.7.2: PERSONAGEM DENTRO DO JOGO REFEITO E A MARCA DO
-RESOLVE NA ABERTURA.
-
-MARCA NA ABERTURA: a primeira imagem do jogo agora e a do Resolve, ja
-na primeira vez que abrir (menu/splash.jpg no pacote). Nao grava nada
-na sua pasta de documentos.
-
-PERSONAGEM DENTRO DO JOGO: Esc > Personagem abre as abas Modelo,
-Personalizar, Sabre e Forca, no mesmo desenho do menu principal.
-Aplicar (ou Entrar no jogo, quando assistindo) vale as mudancas.
-
-TELAS ANTIGAS: as que ainda sao do jogo original (Forca, Adicionar bot,
-Jogo rapido...) ficam com o mouse so para elas, sobre um veu escuro.
-
-VERSAO 0.6.1: TELA DE SERVIDORES, TELAS DE CARREGAMENTO,
-RESOLVE.EXE E A CORRECAO DOS BRACOS AO ANDAR.
-
-RESOLVE.EXE: copie o Resolve.exe para GameData (ao lado do
-openjk.x86_64.exe) e abra o jogo por ele. Ele ja entra no mod (nao
-precisa mais do atalho com +set fs_game resolve). Pode criar um atalho
-para o Resolve.exe na area de trabalho ou fixar na barra de tarefas.
-A janela do jogo ainda mostra o nome e o icone do OpenJK: isso e do
-motor, que o mod nao altera.
-
-TELAS NOVAS: servidores (menu principal > Servidores), conexao com a
-arte do Resolve e dicas de combate, carregamento do mapa com as regras
-do servidor. O console de abertura mostra a marca do Resolve.
-
-ANDAR: com o sabre abaixado, os bracos agora acompanham a caminhada.
-
-INTERFACE: menu principal, menu do jogo (Esc), configuracoes e menu do
-Resolve foram refeitos no estilo da HUD. Idioma: canto de cima do menu
-principal (EN / PT) ou Configuracoes > Interface. Os menus que ainda sao
-os do jogo (servidores, criar partida, personagem e outros) ganharam as
-cores e as fontes novas; os proximos passos refazem cada um. Para voltar
-aos menus originais: Configuracoes > Interface > Estilo dos menus >
-Classico (ou /ui_rsTheme 0 e /ui_load).
-
-TECLAS: em Controls (menu principal) ou Controls (menu do jogo), aba
-RESOLVE, abaixo de OTHER. La estao bloquear, ataque alternativo, sabre e
-finta, estilo de luta e o menu do Resolve, e o botao "Usar teclas
-recomendadas" (bloqueio no botao direito, ataque alternativo na rodinha,
-menu no F7). O "exec resolve_teclas" continua funcionando, mas nao e mais
-necessario.
-
-MENU DO RESOLVE: aperte F7 (depois das teclas recomendadas) ou digite
-/rs_menu no console. Funciona no menu principal e dentro do jogo. Nele
-estao as teclas, a HUD, a tela, os presets de regras e a dificuldade dos
-bots.
-O mod agora se chama RESOLVE (antes CADENCE) e troca a stamina pela
-POSTURA, no estilo Sekiro. Tudo aparece na tela: barra de Postura, anel
-de guarda em volta da mira, etiqueta do resultado e sons proprios de cada
-resultado. Agora os bots e os NPCs com sabre tambem usam o bloqueio por
-tempo, com erro de proposito conforme a dificuldade.
-
-SE VOCE TINHA A VERSAO CADENCE: apague a pasta "cadence" de GameData e
-troque no atalho "+set fs_game cadence" por "+set fs_game resolve". Os
-comandos cad_* nao existem mais; agora sao rs_* (exec resolve_teclas).
+O Resolve troca o bloqueio automatico do Jedi Academy multiplayer por um
+bloqueio no TEMPO: voce segura a tecla de bloqueio, e quanto mais perto
+do golpe voce apertou, melhor a defesa. No lugar da stamina entra a
+POSTURA, no estilo Sekiro: so quem defende enche a barra, e barra cheia
+quebra a guarda. Bots e NPCs com sabre tambem bloqueiam no tempo, cada um
+no seu nivel. A interface inteira (menus, carregamento, HUD) foi refeita,
+em portugues e ingles.
 
 
 O QUE PRECISA
 -------------
-- Jedi Academy da Steam (Jedi Knight: Jedi Academy).
-- OpenJK, versao mais recente, de 64 bits:
+- Jedi Knight: Jedi Academy (Steam ou CD).
+- OpenJK de 64 bits, versao recente (testado com a de dezembro de 2026):
   https://github.com/JACoders/OpenJK/releases
   No Windows, baixe o arquivo que tem "windows" e "x86_64" no nome.
   A versao de 32 bits (x86) NAO carrega este mod.
+- Para jogar online: o servidor e os jogadores precisam do Resolve.
 
 
 INSTALACAO (WINDOWS)
 --------------------
-1. Ache a pasta GameData do jogo. Na Steam: clique com o botao direito no
-   jogo > Gerenciar > Explorar arquivos locais > abra GameData.
-2. Extraia o OpenJK dentro de GameData (o arquivo openjk.x86_64.exe deve
-   ficar ao lado do jamp.exe original).
+1. Ache a pasta GameData do jogo. Na Steam: botao direito no jogo >
+   Gerenciar > Explorar arquivos locais > abra GameData.
+2. Extraia o OpenJK dentro de GameData (o openjk.x86_64.exe fica ao lado
+   do jamp.exe original).
 3. Copie a pasta "resolve" inteira para dentro de GameData.
    Fica assim: GameData\resolve\jampgamex86_64.dll (e os outros arquivos).
-4. Copie o Resolve.exe (esta na raiz do pacote) para dentro de GameData,
-   ao lado do openjk.x86_64.exe. Ele abre o OpenJK ja no mod.
-   (Ainda funciona o jeito antigo: atalho para openjk.x86_64.exe com
-   +set fs_game resolve depois das aspas no campo Destino.)
-5. Abra o jogo pelo Resolve.exe.
-6. Tela: no console (~) digite  /rs_tela  para usar a resolucao da sua
-   area de trabalho (ex.: 1920x1080), ou  /rs_tela 1920 1080  para
-   escolher qualquer tamanho. O jogo reinicia o video sozinho. Funciona no
-   menu principal e dentro do jogo.
-   Se a imagem ficar borrada:
-     /rs_tela nitida   texturas e filtros no maximo, antisserrilhado 4x
-     /rs_tela janela   janela sem borda do tamanho da tela (sem trocar o
-                       modo de video; costuma ficar mais nitido)
-     /rs_tela info     mostra o tamanho real em que o jogo esta desenhando
+4. Copie o Resolve.exe para GameData, ao lado do openjk.x86_64.exe.
+5. Abra o jogo pelo Resolve.exe (pode criar um atalho ou fixar na barra
+   de tarefas). Ele abre o OpenJK ja no mod.
+   Sem o Resolve.exe: atalho para o openjk.x86_64.exe com
+   +set fs_game resolve no fim do campo Destino.
+6. Na primeira vez: menu principal > Configuracoes > Teclas, aba RESOLVE,
+   botao "Usar teclas recomendadas" (bloqueio no botao direito, ataque
+   alternativo na rodinha, menu do Resolve no F7).
 
-Os arquivos .so sao a versao Linux e podem ficar na pasta; o Windows ignora.
+A janela do jogo mostra o nome e o icone do OpenJK: isso e do motor, que
+o mod nao altera. Os arquivos .so sao a versao Linux; o Windows ignora.
 
+INSTALACAO (LINUX): a pasta "resolve" ao lado da pasta "base" do OpenJK e
+o executavel aberto com +set fs_game resolve. Os .dll podem ficar.
 
-INSTALACAO (LINUX)
-------------------
-Mesma ideia: pasta "resolve" ao lado da pasta "base" do OpenJK e o
-executavel aberto com +set fs_game resolve. Os .dll podem ficar; o Linux
-ignora.
-
-
-POSTURA (A BARRA EMBAIXO, NO CENTRO)
-------------------------------------
-- A barra comeca vazia (0) e enche ate 100. Ela cresce do meio para as
-  pontas: branca, amarela acima de 50, vermelha acima de 80.
-- So quem DEFENDE enche a barra. Atacar e de graca.
-- Golpe que acerta o corpo tira vida, como no JKA, e nao mexe em barra
-  nenhuma.
-- A barra esvazia sozinha 2 s depois da ultima vez que subiu, 3 pontos
-  por segundo:
-      guarda pesada (parado ou andando devagar) ... 4,5 por segundo
-      correndo ou atacando ......................... 1,5 por segundo
-      com pouca vida ............................... bem mais devagar
-- Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima, os bracos
-  ficam abertos e voce fica 3 s parado, sem bloquear, atacar nem usar a
-  Forca. O primeiro golpe que te acertar nesse tempo tira 50% a mais
-  (GOLPE DECISIVO). Depois disso a barra volta a zero.
-  Outros jeitos: /rs_breakMode 1 = o sabre voa da mao (desarme) e voce
-  fica aberto do mesmo jeito; /rs_breakMode 2 = a queda do JKA.
-- CHOQUE: quando os dois golpes se chocam e se cancelam, cada um ganha
-  10 de postura.
-- Empurrao e Puxao da Forca derrubam so quem esta com a barra em 80 ou
-  mais (e perto o bastante). Abaixo disso, so empurram.
-- Nenhum poder da Forca desliga o sabre de ninguem (o Force Grip nao
-  apaga mais o sabre de quem esta sendo enforcado).
+TELA: no console (tecla ~) digite /rs_tela para usar a resolucao da area
+de trabalho, ou /rs_tela 1920 1080 para qualquer tamanho. Se a imagem
+ficar borrada: /rs_tela nitida (texturas e filtros no maximo) ou
+/rs_tela janela (janela sem borda do tamanho da tela). /rs_tela info
+mostra o tamanho real em que o jogo esta desenhando.
 
 
 COMO O BLOQUEIO FUNCIONA
 ------------------------
-- Parado ou andando, o sabre ligado fica abaixado, como um personagem
-  desarmado. A pose de luta so aparece ao atacar ou ao segurar o bloqueio.
+- Parado ou andando, o sabre fica abaixado. A pose de luta so aparece ao
+  atacar ou ao segurar o bloqueio.
 - Sem segurar o bloqueio, ninguem bloqueia nada (voce, bots e NPCs).
-- Na guarda, o sabre SEGUE SOZINHO o golpe que esta chegando: vai para o
-  lado em que a lamina do adversario esta, antes do contato.
-- Na guarda, a mira nao importa: todo golpe que chega pela frente ou pelos
-  lados e defendido, mesmo que as laminas nao se encostem (no JKA original
-  era preciso o sabre estar no caminho).
-- ATAQUE RAPIDO: na guarda, aperte o ataque e continue segurando os dois.
-  O golpe fica carregado (um losango amarelo aparece em cima do anel) e a
-  guarda continua. Solte o BLOQUEIO com o ataque ainda seguro: o golpe sai
-  direto no swing, sem a preparacao. Custa 10 de postura. Depois de um
-  PERFEITO e o contra-ataque mais forte: rapido e com +25% de dano.
-  Soltar o ataque antes desfaz sem custo.
-- Soltar o bloqueio no meio de uma aparada libera o ataque na hora: e o
-  jeito de contra-atacar.
+- Na guarda, o sabre SEGUE SOZINHO o golpe que esta chegando, e a mira
+  nao importa: todo golpe pela frente ou pelos lados (240 graus) e
+  defendido. Golpes pelas costas sempre acertam.
 - O resultado depende de quanto tempo o bloqueio estava seguro quando o
-  golpe chegou (tempo de guarda):
-      ate 150 ms ...... PERFEITO: sem dano. Sua barra quase nao sobe (+3);
-                        a de quem atacou sobe +20. Ele tem o braco jogado
-                        para tras e demora mais 0,4 s para atacar.
-      ate 2 s ......... BLOQUEIO: sem dano, sua barra sobe +15.
-      mais de 2 s ..... RUIM: metade do dano passa, sua barra sobe +40.
+  golpe chegou:
+      ate 150 ms ...... PERFEITO: sem dano. Sua postura sobe so +3; a de
+                        quem atacou sobe +20, e ele fica 0,4 s sem poder
+                        atacar.
+      ate 2 s ......... BLOQUEIO: sem dano, sua postura sobe +15.
+      mais de 2 s ..... RUIM: metade do dano passa, sua postura sobe +40.
       tecla solta ..... SEM BLOQUEIO: dano inteiro.
-- Depois de um PERFEITO voce tem 0,6 s de CONTRA-ATAQUE: o seu proximo
-  golpe que acertar tira 25% a mais.
-- DESARME: um PERFEITO contra quem esta com a barra acima de 80 arranca o
-  sabre dele. Ele so pode puxar de volta (botao de ataque) depois de 3 s.
-- GUARDA PESADA: na guarda parado ou andando devagar (tecla de andar), os
-  bloqueios enchem metade da barra, o "normal" vai ate 3 s de guarda e o
-  "ruim" deixa passar so 25% do dano.
-- INTERRUPCAO: levar um golpe no meio do seu proprio golpe cancela o seu.
-  Dois golpes que se chocam se cancelam (os dois quicam).
 - Anti-spam: soltar e apertar de novo em menos de 0,4 s nao da perfeito.
-- A guarda cobre 240 graus a frente (a frente e os lados). Golpes pelas
-  costas sempre acertam.
-- CHUTE so derruba quem esta exposto: postura quebrada, abertura de
-  especial, desequilibrado ou com a postura alta (80+). Nos outros, so
-  empurra. No JKA, o chute so existe no estilo BASTAO (sabre de duas
-  laminas): segure uma direcao e aperte o ataque alternativo (a rodinha,
-  com o resolve_teclas). Nos outros estilos o ataque alternativo arremessa
-  o sabre. "Tapa" nao existe no JKA (e coisa do Movie Battles).
+- CONTRA-ATAQUE: depois de um perfeito, o seu proximo golpe em 0,6 s tira
+  25% a mais. Soltar o bloqueio no meio de uma aparada libera o ataque na
+  hora.
+- ATAQUE RAPIDO: na guarda, aperte o ataque e segure os dois (um losango
+  amarelo aparece sobre o anel). Solte o BLOQUEIO com o ataque ainda
+  seguro: o golpe sai direto, sem a preparacao. Custa 10 de postura.
+- DESARME: um perfeito contra quem esta com a postura acima de 80 arranca
+  o sabre dele por 3 s.
+- GUARDA PESADA: na guarda parado ou andando devagar, os bloqueios enchem
+  metade da postura, o "normal" vai ate 3 s e o "ruim" deixa passar so 25%
+  do dano.
+- INTERRUPCAO e CHOQUE: levar um golpe no meio do seu cancela o seu; dois
+  golpes que se chocam se cancelam e custam 10 de postura a cada um.
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
-  como no JKA. Em troca enchem +20 a barra de quem usou e deixam 1 s sem
-  bloquear e sem atacar: e a hora de punir.
-- FINTA: nos primeiros 0,6 s de um golpe, a tecla de ligar e desligar o
-  sabre (comando "weapon 1", normalmente a tecla 1) cancela o ataque.
+  mas enchem +20 a postura de quem usou e o deixam 1 s aberto.
+- FINTA: nos primeiros 0,6 s de um golpe, a tecla de ligar o sabre
+  ("weapon 1", normalmente a tecla 1) cancela o ataque.
+- CHUTE (so no estilo bastao: direcao + ataque alternativo) so derruba
+  quem esta exposto: postura quebrada, abertura de especial, desequilibrado
+  ou com postura 80+.
+
+
+POSTURA
+-------
+- Comeca em 0 e vai ate 100. So quem DEFENDE enche a barra; atacar e de
+  graca, e golpe no corpo tira vida sem mexer na postura.
+- Ela esvazia sozinha 2 s depois da ultima subida, 3 pontos por segundo
+  (mais rapido na guarda pesada, mais devagar correndo, atacando ou com
+  pouca vida).
+- Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima e voce fica
+  3 s aberto, sem bloquear, atacar nem usar a Forca. O primeiro golpe que
+  entrar nesse tempo tira 50% a mais (GOLPE DECISIVO).
+- Empurrao e Puxao da Forca so derrubam quem esta com postura 80+.
+- Nenhum poder da Forca desliga o sabre de ninguem.
 
 
 BOTS E NPCs
 -----------
-Os bots e os NPCs com sabre agora apertam o bloqueio sozinhos: veem o
-golpe chegando, estimam quando ele acerta e erguem a guarda com um erro de
-proposito. Eles aprendem o ritmo de cada estilo de sabre com o tempo.
-- Aprendiz: segura cedo demais; quase nunca faz perfeito.
-- Cavaleiro: mistura bloqueio normal e perfeito.
-- Mestre: perfeito com frequencia, e contra-ataca com o ataque rapido.
-- Em 1 a cada 5 golpes o bot ergue a guarda cedo de proposito e a segura
-  uns segundos: e a hora de pegar o bloqueio ruim dele.
-- Com a postura alta (70+), o bot recua e para de atacar ate recuperar.
-- Fintas enganam os bots: eles erguem a guarda para um golpe que nao vem.
-- A dificuldade segue o nivel do /addbot (1-2 Aprendiz, 3 Cavaleiro, 4-5
-  Mestre). Para fixar: /rs_botSkill 1, 2 ou 3 (0 volta a seguir o
-  /addbot). NPCs usam o nivel de Defesa de sabre deles.
-- /rs_debug 2 mostra no console o que o bot viu e quando ele vai apertar.
+Bots e NPCs com sabre veem o golpe chegando, estimam quando ele acerta e
+erguem a guarda com um erro de proposito, conforme o nivel:
+- Aprendiz segura cedo demais e quase nunca faz perfeito.
+- Cavaleiro mistura bloqueio normal e perfeito.
+- Mestre faz perfeito com frequencia e contra-ataca com o ataque rapido.
+De vez em quando o bot segura a guarda cedo de proposito: e a hora de
+pegar o bloqueio ruim dele. Com a postura alta ele recua. Fintas enganam
+os bots. O nivel segue o do /addbot (1-2 Aprendiz, 3 Cavaleiro, 4-5
+Mestre); para fixar, /rs_botSkill 1, 2 ou 3 (0 volta a seguir o /addbot).
 
 
-A TELA (HUD)
-------------
-O Resolve troca a HUD do JKA por uma propria. /rs_hudStyle escolhe:
-  1 = HUD do Resolve, Postura em cima da vida (padrao)
-  2 = HUD do Resolve, Postura embaixo, no centro da tela
-  0 = HUD do JKA, Postura embaixo, no centro da tela
-- CANTO ESQUERDO: o cristal kyber tem a cor do seu estilo de luta (ciano
-  rapido, amarelo medio, vermelho forte). Ao lado, de cima para baixo:
-  a Postura (linha fina; a marca vermelha e o ponto em que a Forca passa a
-  te derrubar), a vida (o rastro vermelho e o dano que acabou de entrar),
-  o escudo (fio ciano) e a Forca em 5 gomos.
-- CANTO DIREITO: o placar e o estilo do sabre, ou a municao da arma.
-- ANEL em volta da mira enquanto o bloqueio esta seguro. Ele enche com o
-  tempo: a parte branca e a janela do perfeito, a ciano e o bloqueio
-  normal, a vermelha e o ruim.
-- ETIQUETA abaixo da mira: PERFEITO, BLOQUEIO +15, RUIM +40, APARADO +20,
-  CHOQUE +10, POSTURA QUEBRADA, DESARMADO, GOLPE DECISIVO.
-- NUMERO AMARELO sobre o adversario: quanto a barra dele subiu.
-- BORDA DA TELA pisca branco-ciano no perfeito e vermelho na postura
-  quebrada.
-- Cada resultado tem um som proprio do JKA: aprenda pelo ouvido.
-- Fora de combate a Postura fica apagada.
-- POSTURA DOS OUTROS: uma barra pequena sobre a cabeca dos adversarios
-  mostra a postura deles (aparece quando sobe; some atras de paredes).
-- A HUD do Resolve nao estica em tela larga (16:9, 21:9).
-
-Opcoes da HUD (ficam salvas no seu config):
-/rs_hudStyle 2         HUD do Resolve + Postura no centro (0 = HUD do JKA)
-/rs_hudTiming 1        modo treino: tempo exato de cada bloqueio e os
-                       ultimos 10 em quadradinhos coloridos
-/rs_hudColorblind 1    modo daltonico: padroes no lugar das cores
-/rs_hudScale 1.5       tudo maior (0.5 menor)
-/rs_hudX 0 / rs_hudY 0 move a barra (ou os cantos de baixo)
-/rs_hudRing 0          sem anel     /rs_hudPosture 0   sem Postura
-/rs_hudEnemy 0         sem a postura dos adversarios
-/rs_hudText 0          sem etiqueta /rs_hudFlash 0     sem borda
+A HUD
+-----
+- Canto esquerdo: o cristal com a cor do seu estilo de luta, a Postura
+  (a marca vermelha e o ponto em que a Forca passa a te derrubar), a vida,
+  o escudo e a Forca.
+- Anel em volta da mira enquanto o bloqueio esta seguro: branco e a
+  janela do perfeito, ciano o bloqueio normal, vermelho o ruim.
+- Etiqueta abaixo da mira (PERFEITO, BLOQUEIO, RUIM, CHOQUE, POSTURA
+  QUEBRADA, DESARMADO, GOLPE DECISIVO), numero amarelo sobre o adversario,
+  borda da tela que pisca, um som do JKA para cada resultado.
+- Uma barra pequena sobre a cabeca dos adversarios mostra a postura deles.
+Opcoes (no menu do Resolve, F7, ou no console):
+  /rs_hudStyle 1|2|0     HUD do Resolve / + Postura no centro / HUD do JKA
+  /rs_hudTiming 1        modo treino: tempo exato de cada bloqueio e os
+                         ultimos 10 (somem /rs_hudTimingHold s depois)
+  /rs_hudColorblind 1    padroes no lugar das cores
+  /rs_hudScale 1.5       tudo maior (0.5 menor)
+  /rs_hudRing 0, /rs_hudPosture 0, /rs_hudEnemy 0, /rs_hudText 0,
+  /rs_hudFlash 0         desligam cada parte
 
 
-PRESETS DE REGRAS
------------------
-No menu do Resolve (F7) ou no console:
-  exec resolve_padrao.cfg     volta todas as regras ao padrao (perfeito em 150 ms)
-  exec resolve_treino.cfg     perfeito em 250 ms, postura recupera mais rapido,
-                              bots Aprendiz, modo treino ligado
-  exec resolve_hardcore.cfg   perfeito em 100 ms, postura recupera devagar,
-                              golpe decisivo +75%, bots Mestre
-As regras valem para o servidor: no seu proprio jogo (criar partida), mudam
-na hora.
+MENUS
+-----
+- Idioma: canto de cima do menu principal (EN / PT) ou Configuracoes >
+  Interface.
+- Menu do Resolve: F7 (com as teclas recomendadas) ou /rs_menu. Regras,
+  HUD, bots, teclas.
+- Presets de regras (menu do Resolve ou console):
+    exec resolve_padrao.cfg     perfeito em 150 ms (padrao)
+    exec resolve_treino.cfg     perfeito em 250 ms, postura recupera mais
+                                rapido, bots Aprendiz, modo treino
+    exec resolve_hardcore.cfg   perfeito em 100 ms, postura recupera
+                                devagar, golpe decisivo +75%, bots Mestre
+  As regras valem para o servidor (no seu proprio jogo, mudam na hora).
+- Menus originais do jogo: Configuracoes > Interface > Estilo dos menus
+  > Classico (ou /ui_rsTheme 0 e /ui_load).
 
 
-TESTE DA INTERFACE (0.6.0)
---------------------------
-1. Abra o jogo: o menu principal novo aparece, com foto de mapa ao fundo.
-   Troque EN / PT no canto de cima: os textos mudam na hora.
-2. Configuracoes: passe por Tela, Som, Teclas (aba RESOLVE) e Interface.
-   Mude uma tecla e um deslizante; feche e abra de novo.
-3. Entre num duelo com bot, aperte Esc: menu do jogo por cima do jogo,
-   com servidor, mapa e regras do Resolve a direita.
-4. Abra Servidores e Personagem (ainda os do jogo, com o tema novo).
-5. Veja se a HUD do Resolve ficou boa com as fontes novas.
-
-TESTE DA FASE 5
----------------
-1. Controls > aba RESOLVE > "Usar teclas recomendadas" (ou, no console,
-   exec resolve_teclas).
-2. Aperte F7 no menu principal: o menu do Resolve abre. Mude o estilo da
-   HUD, troque a tecla de bloqueio e feche.
-3. Crie um duelo (/g_gametype 3, /map mp/duel1, /addbot desann 3), aperte
-   F7 dentro do jogo e clique em Treino: o anel fica mais facil de acertar
-   e o modo treino liga. Depois Hardcore, depois Padrao.
-4. Bloqueie golpes do bot: a barra pequena sobre a cabeca dele sobe.
+DEMOS
+-----
+Dentro de uma partida, no console:
+  /g_synchronousClients 1   (so no jogo criado por voce; deixa mais liso)
+  /record nome              comeca a gravar
+  /stoprecord               para
+Assista pelo menu Demos ou com /demo nome. Os arquivos ficam em
+Documentos\My Games\OpenJK\resolve\demos.
 
 
-COMANDOS
---------
-/rs_info          versao e valores atuais
-/rs_info tudo     o mesmo, com a explicacao de cada valor
-/rs_info <nome>   explica um valor, ex.: /rs_info rs_pbWindow
-/rs_debug 1       console: resultado de cada golpe, anti-spam, postura
-                   quebrada, abertura e finta (0 desliga)
-/rs_debug 2       o mesmo e tambem cada aperto do bloqueio e cada golpe
-+rs_block         segurar para bloquear (ligue a uma tecla com bind)
-/rs_menu          abre o menu do Resolve (F7 com as teclas recomendadas)
-/rs_tela          resolucao da area de trabalho (/rs_tela 1920 1080 para
-                   qualquer tamanho; janela, nitida e info: ver INSTALACAO)
+COMANDOS E AJUSTES
+------------------
+/rs_info            versao e valores atuais (/rs_info tudo explica cada um;
+                    /rs_info rs_pbWindow explica so esse)
+/rs_debug 1 ou 2    o console mostra cada resultado (2: tambem os bots)
++rs_block           segurar para bloquear (ligue a uma tecla com bind)
+Todos os numeros das regras sao cvars rs_* do servidor. Exemplos:
+  /rs_pbWindow 200          janela do perfeito maior
+  /rs_postureDecay 6        postura esvazia duas vezes mais rapido
+  /rs_breakTime 2000        postura quebrada dura menos
+  /rs_breakMode 1           postura quebrada tambem desarma (2 = queda)
+  /rs_quickAttack 0         desliga o ataque rapido
+  /rs_autoParry 0           o sabre nao segue sozinho o golpe
+  /rs_forceKnockPosture 0   Empurrao volta a derrubar como no JKA
+  /rs_specialsBlockable 1   golpes especiais passam a ser bloqueaveis
+  /rs_idleStance 0          volta a pose de luta parada do JKA
+  /rs_enable 0              desliga o mod (combate do JKA original)
 
-Todos os numeros acima sao ajustaveis pelo console do servidor. Exemplos:
-/rs_pbWindow 200          janela do perfeito maior (treino)
-/rs_postureDecay 6        barra esvazia duas vezes mais rapido
-/rs_quickAttack 0         desliga o ataque rapido (/rs_quickAttackPosture 20
-                          o deixa mais caro; /rs_quickAttackCut 60 volta a
-                          usar a preparacao, com 60% do tempo)
-/rs_botSkill 3            todos os bots no nivel Mestre
-/rs_botEarlyChance 0      bots nunca seguram a guarda cedo de proposito
-/rs_breakTime 2000        postura quebrada dura menos
-/rs_breakMode 1           postura quebrada tambem desarma (2 = queda do JKA)
-/rs_postureDelay 3000     a barra demora mais para comecar a esvaziar
-/rs_autoParry 0           o sabre nao segue sozinho o golpe que chega
-/rs_clashPosture 0        choque de golpes nao custa postura
-/rs_forceKnockPosture 0   Empurrao volta a derrubar como no JKA
-/rs_disarmPosture 0       desliga o desarme
-/rs_idleStance 0          volta a pose de luta parada do JKA
-/rs_pbReaction 0          perfeito volta ao quique curto do JKA
-/rs_interrupt 0           desliga a interrupcao e o choque de golpes
-/rs_specialsBlockable 1   especiais passam a ser bloqueaveis
-/rs_enable 0              desliga o mod (combate do JKA original)
+
+LIMITES CONHECIDOS
+------------------
+- As telas do Siege (classe, objetivos, comandos de voz) e os avisos de
+  video ainda sao as do jogo original, com as cores e fontes novas.
+- A HUD do Resolve nao estica em telas mais largas que 16:9.
+- O nome e o icone da janela sao do OpenJK.
 
 
 PARA DESINSTALAR
 ----------------
-Apague a pasta "resolve". O jogo original e o OpenJK nao sao alterados.
+Apague a pasta "resolve" e o Resolve.exe. O jogo e o OpenJK nao sao
+alterados.
 
 
-Codigo-fonte: pasta "fonte" deste pacote (licenca GPLv2, a mesma do OpenJK).
-Fontes da interface: Rajdhani (Indian Type Foundry), Inter (The Inter
-Project Authors) e JetBrains Mono (JetBrains), todas na licenca SIL Open
-Font License 1.1 (fonts/licencas no zz_resolve.pk3).
-
-Os menus de teclas (ui/jamp/controls.menu e ingame_controls.menu) partem
-dos menus originais do jogo publicados pela Raven no codigo-fonte do Jedi
-Academy (GPLv2), com a aba RESOLVE acrescentada.
+LICENCAS E CREDITOS
+-------------------
+- Codigo: pasta "fonte" deste pacote, um patch sobre o OpenJK (GPLv2, a
+  mesma licenca do OpenJK e do codigo do Jedi Academy publicado pela
+  Raven).
+- Fontes da interface: Rajdhani (Indian Type Foundry), Inter (The Inter
+  Project Authors) e JetBrains Mono (JetBrains), na licenca SIL Open Font
+  License 1.1 (fonts/licencas dentro do zz_resolve.pk3).
+- Os menus de teclas partem dos menus originais do jogo publicados pela
+  Raven (GPLv2), com a aba RESOLVE acrescentada.
+- Star Wars e Jedi Academy sao marcas dos seus donos. O Resolve e um mod
+  feito por fas, sem fins lucrativos.

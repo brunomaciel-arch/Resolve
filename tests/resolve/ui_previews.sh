@@ -34,6 +34,14 @@ shot 19_personalizar_pt pt character.menu playerMenu2 - -torso -lower
 shot 20_sabre_en en character.menu saberMenu - -hiltbut_staves -hiltbut1 -hiltbut2 -saber2 -bluecolor2
 shot 26_personagem_jogo_pt pt ingame_char.menu ingame_player headlist -applyjoin
 shot 27_sabre_jogo_pt pt ingame_char.menu ingame_saber - -hiltbut_staves -hiltbut1 -hiltbut2 -saber2 -bluecolor2
+shot 28_forca_pt pt ingame_char.menu ingame_playerforce setfp_push -darkpowers -darkpowers_team -lightpowers_team
+shot 29_adicionar_bot_pt pt ingame_team.menu ingame_addbot botname
+shot 30_avancado_pt pt create.menu advancedcreateserver -
+shot 31_jogo_rapido_pt pt create.menu quickgame maplist
+shot 32_info_servidor_pt pt popups.menu serverinfo_popmenu -
+shot 33_achar_jogador_en en popups.menu findplayer_popmenu -
+shot 34_senha_pt pt popups.menu password_request doneText
+shot 35_erro_pt pt popups.menu error_popmenu -
 shot 21_demos_pt pt demos.menu demo demolist
 shot 22_equipe_pt pt ingame_team.menu ingame_join team_7
 shot 23_votar_pt pt ingame_team.menu ingame_vote yes

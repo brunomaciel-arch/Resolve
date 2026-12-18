@@ -881,4 +881,484 @@
 			visible			1
 		}
 	}
+	// Forca (dentro do jogo)
+	menuDef
+	{
+		name			"ingame_playerforce"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		onOpen { uiScript setForce "none" ; }
+		onClose { uiScript setForce "none" ; }
+		onESC { play "sound/interface/esc.wav" ; close ingame_playerforce ; open ingame_player ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_CH_TITLE
+			rsSub		@RS_BACK
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_playerforce ; open ingame_player ; }
+		}
+		itemDef
+		{
+			name		"tab_ingame_player"
+			type			1
+			rect			40 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_MODEL
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_playerforce ; open ingame_player ; }
+		}
+		itemDef
+		{
+			name		"tab_ingame_player2"
+			type			1
+			rect			154 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_CUSTOM
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_playerforce ; open ingame_player2 ; }
+		}
+		itemDef
+		{
+			name		"tab_ingame_saber"
+			type			1
+			rect			268 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_SABER
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_playerforce ; open ingame_saber ; }
+		}
+		itemDef
+		{
+			name		"tab_ingame_playerforce"
+			type			1
+			rect			382 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_FORCE
+			rsSel			"="
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			40 94 250 14
+			rsStyle			6		// SECTION
+			text		@RS_FC_RANK_SEC
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rankdisplay"
+			type			8
+			rect			40 112 250 20
+			rsStyle			3		// ROW
+			text		@RS_FC_RANK
+			ownerdraw			258
+			decoration
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setpoints"
+			type			8
+			rect			40 134 250 20
+			rsStyle			3		// ROW
+			text		@RS_FC_POINTS
+			ownerdraw			288
+			decoration
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setside"
+			group		"playersettingforcegroup"
+			type			8
+			rect			40 156 250 20
+			rsStyle			3		// ROW
+			text		@RS_FC_SIDE
+			descText		@RS_FC_SIDE_D
+			ownerdraw			257
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			40 182 250 14
+			rsStyle			6		// SECTION
+			text		@RS_FC_TEMPLATES
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"fcflist"
+			type			6
+			rect			40 200 250 110
+			rsStyle			26		// LIST
+			descText		@RS_FC_TEMPLATES_D
+			feeder			16
+			elementwidth			155
+			elementheight			18
+			elementtype			0
+			columns			1 2 240 250
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"namefield"
+			type			4
+			rect			40 316 250 20
+			rsStyle			3		// ROW
+			text		@RS_FC_FILE
+			cvar		"ui_SaveFCF"
+			maxChars			24
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"templatesave"
+			group		"playerforcetemplatesave"
+			type			1
+			rect			40 342 120 22
+			rsStyle			5		// GHOST
+			text		@RS_FC_SAVE
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript saveTemplate ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			320 94 300 14
+			rsStyle			6		// SECTION
+			text		@RS_FC_CORE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"setfp_jump"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 110 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_JUMP
+			ownerdraw			260
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_push"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 130 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_PUSH
+			ownerdraw			262
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_pull"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 150 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_PULL
+			ownerdraw			263
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_speed"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 170 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_SPEED
+			ownerdraw			261
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_see"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 190 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_SEE
+			ownerdraw			273
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sec_light"
+			group		"lightpowers"
+			type			0
+			rect			320 214 300 14
+			rsStyle			6		// SECTION
+			text		@RS_FC_LIGHT
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"sec_dark"
+			group		"darkpowers"
+			type			0
+			rect			320 214 300 14
+			rsStyle			6		// SECTION
+			text		@RS_FC_DARK
+			rsColor			1 0.231 0.306 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"setfp_absorb"
+			group		"lightpowers"
+			type			8
+			rect			320 230 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_ABSORB
+			ownerdraw			269
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_grip"
+			group		"darkpowers"
+			type			8
+			rect			320 230 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_GRIP
+			ownerdraw			265
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_healself"
+			group		"lightpowers"
+			type			8
+			rect			320 250 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_HEAL
+			ownerdraw			259
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_drain"
+			group		"darkpowers"
+			type			8
+			rect			320 250 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_DRAIN
+			ownerdraw			272
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_protect"
+			group		"lightpowers"
+			type			8
+			rect			320 270 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_PROTECT
+			ownerdraw			268
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_lightning"
+			group		"darkpowers"
+			type			8
+			rect			320 270 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_LIGHTNING
+			ownerdraw			266
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_mindtrick"
+			group		"lightpowers"
+			type			8
+			rect			320 290 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_TRICK
+			ownerdraw			264
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_rage"
+			group		"darkpowers"
+			type			8
+			rect			320 290 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_RAGE
+			ownerdraw			267
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_teamheal"
+			group		"lightpowers_team"
+			type			8
+			rect			320 310 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_TEAMHEAL
+			cvarTest		"ui_about_gametype"
+			hideCvar		{ "0" ; "1" ; "2" ; "3" ; "4" }
+			ownerdraw			270
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_powerother"
+			group		"darkpowers_team"
+			type			8
+			rect			320 310 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_TEAMFORCE
+			cvarTest		"ui_about_gametype"
+			hideCvar		{ "0" ; "1" ; "2" ; "3" ; "4" }
+			ownerdraw			271
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			320 334 300 14
+			rsStyle			6		// SECTION
+			text		@RS_FC_SABER
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"setfp_saberattack"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 350 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_SABERATK
+			ownerdraw			274
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_saberdefend"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 370 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_SABERDEF
+			ownerdraw			275
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setfp_saberthrow"
+			group		"playersettingforcegroup"
+			type			8
+			rect			320 390 300 18
+			rsStyle			3		// ROW
+			text		@RS_FP_SABERTHROW
+			ownerdraw			276
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"note_t"
+			type			0
+			rect			640 90 174 14
+			rsStyle			6		// SECTION
+			rsAnchor			1
+			text		@RS_CH_NOTE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"note_b"
+			type			0
+			rect			640 112 174 110
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_FC_NOTE_D
+			font			7
+			textscale			0.7
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"applyjoin"
+			group		"playerforcejoin"
+			type			1
+			rect			674 410 140 26
+			rsStyle			4		// PRIMARY
+			rsAnchor			1
+			text		@RS_CH_DONE
+			descText		@RS_FC_DONE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript setForce "same" ; close ingame_playerforce ; open ingame_player ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_FORCE
+			decoration
+			visible			1
+		}
+	}
 }

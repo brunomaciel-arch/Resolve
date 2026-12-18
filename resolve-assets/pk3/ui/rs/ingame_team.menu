@@ -402,4 +402,83 @@
 			action { play "sound/interface/button1.wav" ; uiScript voteKick ; uiScript closeingame ; }
 		}
 	}
+	// Adicionar bot (dentro do jogo)
+	menuDef
+	{
+		name			"ingame_addbot"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onESC { play "sound/interface/esc.wav" ; close ingame_addbot ; }
+		itemDef
+		{
+			name		"pn_bg"
+			type			0
+			rect			330 104 240 150
+			rsStyle			8		// PANEL
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pn_t"
+			type			0
+			rect			344 116 212 14
+			rsStyle			6		// SECTION
+			text		@RS_AB_TITLE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"botname"
+			type			8
+			rect			344 138 212 22
+			rsStyle			3		// ROW
+			text		@RS_AB_BOT
+			descText		@RS_AB_BOT_D
+			ownerdraw			239
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"botteam"
+			type			8
+			rect			344 162 212 22
+			rsStyle			3		// ROW
+			text		@RS_AB_TEAM
+			cvarTest		"g_gametype"
+			disableCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" }
+			ownerdraw			241
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"botskill"
+			type			8
+			rect			344 186 212 22
+			rsStyle			3		// ROW
+			text		@RS_AB_SKILL
+			descText		@RS_AB_SKILL_D
+			ownerdraw			240
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"ok"
+			type			1
+			rect			344 218 212 24
+			rsStyle			4		// PRIMARY
+			text		@RS_AB_ADD
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript addBot ; uiScript closeingame ; }
+		}
+	}
 }

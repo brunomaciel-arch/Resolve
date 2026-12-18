@@ -1,5 +1,15 @@
 # RESOLVE — histórico de versões
 
+## 1.0.0 — 18/12/2026
+Lançamento (Fase 6). Todos os menus que o jogador usa no desenho do Resolve, abertura só com a marca, documentação em português e inglês.
+
+- **Telas refeitas:** Força (posto, pontos, lado, montagens salvas e os 18 poderes com três marcadores de posto; clique sobe, botão direito desce; os do outro lado ficam apagados), Adicionar bot (painel ao lado do menu lateral), Avançado de Criar partida, Jogo rápido (modo, mapa e as 16 vagas numa tela só, no lugar de quickgame/quickgame2/quickbots) e as janelas de senha, senha pedida pelo servidor, favorito novo, informações do servidor, achar jogador e erro. Mesmos nomes de menu, cvars, feeders, ownerdraws e uiScripts dos originais; os ownerdraws de bot e Força ganharam valores em `UI_RsOwnerDrawInfo`.
+- **Abertura:** só a marca do Resolve no centro (`art/gen_splash_logo.py`); a arte com personagens saiu.
+- **Menu principal:** a caixa "Novidades desta versão" virou "Como funciona".
+- **Textos de cvar** no estilo de texto do Resolve (mensagem de erro, jogadores achados).
+- **Documentos:** LEIAME.txt e README.txt reescritos para o lançamento; texto de anúncio para o JKHub.
+- Continuam no desenho original (com o tema): telas do Siege e avisos de vídeo.
+
 ## 0.7.2-jogo — 18/12/2026
 Correções do vídeo da 0.7.1: a marca do Resolve na abertura, Personagem dentro do jogo no desenho novo e telas que "engasgavam" umas nas outras.
 

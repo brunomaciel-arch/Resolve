@@ -1,4 +1,41 @@
 # RESOLVE: gerado por resolve-assets/gen_ui.py. CHAVE<tab>inglês<tab>português (Latin-1).
+RS_AB_ADD	Add bot	Adicionar bot
+RS_AB_BOT	Bot	Bot
+RS_AB_BOT_D	Click to pick the next bot; right click goes back.	Clique para o próximo bot; botão direito volta.
+RS_AB_SKILL	Skill	Nível
+RS_AB_SKILL_D	The Resolve bots block with the timing of this level.	Os bots do Resolve bloqueiam no tempo deste nível.
+RS_AB_TEAM	Team	Equipe
+RS_AB_TITLE	Add bot	Adicionar bot
+RS_AD_AUTOJOIN	Auto join a team	Entrar numa equipe sozinho
+RS_AD_BACK	Create game	Criar partida
+RS_AD_CHALLENGE	Allow saber challenge	Permitir desafio de sabre
+RS_AD_COMBAT	Combat	Combate
+RS_AD_CONNECTION	Connection	Conexão
+RS_AD_CYCLE	Change map automatically	Trocar de mapa sozinho
+RS_AD_DEDICATED	Dedicated server	Servidor dedicado
+RS_AD_DOWNLOAD	Allow downloads	Permitir downloads
+RS_AD_FF	Friendly fire	Fogo amigo
+RS_AD_INTERNET	Internet	Internet
+RS_AD_LAN	Local network	Rede local
+RS_AD_LIMITED	Limited	Limitado
+RS_AD_LOCKS	Saber locks	Travamento de sabres
+RS_AD_MASTERY	Force mastery	Domínio da Força
+RS_AD_MAXPING	Maximum ping	Ping máximo
+RS_AD_MAXRATE	Maximum rate	Taxa máxima
+RS_AD_MINPING	Minimum ping	Ping mínimo
+RS_AD_NO	No	Não
+RS_AD_NOFORCE	Disable the Force	Desligar a Força
+RS_AD_PASSWORD	Password	Senha
+RS_AD_POWERS	Force powers	Poderes da Força
+RS_AD_PURE	Pure server	Servidor puro
+RS_AD_RECONNECT	Reconnect limit (s)	Espera para reconectar (s)
+RS_AD_RULES	Game rules	Regras do jogo
+RS_AD_SABERONLY	Lightsabers only	Só sabres de luz
+RS_AD_SERVER	Server	Servidor
+RS_AD_SIDETEAMS	Light and dark teams	Equipes da Luz e do Lado Sombrio
+RS_AD_TITLE	Advanced	Avançado
+RS_AD_VOTING	Allow votes	Permitir votações
+RS_AD_YES	Yes	Sim
 RS_APPLY	Apply	Aplicar
 RS_APPLY_D	Restarts the video to use the new display and graphics settings.	Reinicia o vídeo para usar os novos ajustes de tela e gráficos.
 RS_BACK	Back	Voltar
@@ -87,6 +124,23 @@ RS_DM_HOW	Recording	Gravando
 RS_DM_HOW_D	Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.	Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui.
 RS_DM_PLAY	Play demo	Assistir
 RS_DM_TITLE	Demos	Demos
+RS_ER_OK	OK	OK
+RS_ER_TITLE	Something went wrong	Algo deu errado
+RS_FC_CORE	Core powers	Poderes básicos
+RS_FC_DARK	Dark side	Lado Sombrio
+RS_FC_DONE_D	Keep these powers and go back to Model to apply.	Guarda estes poderes e volta para Modelo para aplicar.
+RS_FC_FILE	Name	Nome
+RS_FC_LIGHT	Light side	Lado da Luz
+RS_FC_NOTE_D	Click a power to raise it, right click to lower it. Powers of the other side and those off on the server stay dim.	Clique num poder para subir, botão direito para descer. Os do outro lado e os desligados no servidor ficam apagados.
+RS_FC_POINTS	Points left	Pontos livres
+RS_FC_RANK	Rank	Posto
+RS_FC_RANK_SEC	Mastery	Domínio
+RS_FC_SABER	Lightsaber	Sabre de luz
+RS_FC_SAVE	Save setup	Salvar montagem
+RS_FC_SIDE	Side	Lado
+RS_FC_SIDE_D	Light or dark side: each one opens its own powers.	Lado da Luz ou Sombrio: cada um abre os seus poderes.
+RS_FC_TEMPLATES	Saved setups	Montagens salvas
+RS_FC_TEMPLATES_D	Load a saved setup of powers.	Carrega uma montagem de poderes salva.
 RS_FM_0	Uninitiated	Não iniciado
 RS_FM_1	Initiate	Iniciado
 RS_FM_2	Padawan	Padawan
@@ -95,6 +149,31 @@ RS_FM_4	Jedi Adept	Jedi Adepto
 RS_FM_5	Jedi Guardian	Jedi Guardião
 RS_FM_6	Jedi Knight	Cavaleiro Jedi
 RS_FM_7	Jedi Master	Mestre Jedi
+RS_FP2_NAME	Player name	Nome do jogador
+RS_FP2_SEARCH	Search	Procurar
+RS_FP2_TITLE	Find player	Achar jogador
+RS_FP_ABSORB	Absorb	Absorver
+RS_FP_DRAIN	Drain	Drenar
+RS_FP_GRIP	Grip	Estrangular
+RS_FP_HEAL	Heal	Cura
+RS_FP_JUMP	Jump	Pulo
+RS_FP_LIGHTNING	Lightning	Relâmpago
+RS_FP_PROTECT	Protect	Proteção
+RS_FP_PULL	Pull	Puxão
+RS_FP_PUSH	Push	Empurrão
+RS_FP_RAGE	Rage	Fúria
+RS_FP_SABERATK	Saber offense	Ataque de sabre
+RS_FP_SABERDEF	Saber defense	Defesa de sabre
+RS_FP_SABERTHROW	Saber throw	Arremesso de sabre
+RS_FP_SEE	Sense	Percepção
+RS_FP_SPEED	Speed	Velocidade
+RS_FP_TEAMFORCE	Team energize	Energizar equipe
+RS_FP_TEAMHEAL	Team heal	Cura em equipe
+RS_FP_TRICK	Mind trick	Truque mental
+RS_FV_ADD	Add	Adicionar
+RS_FV_ADDRESS	Address (IP:port)	Endereço (IP:porta)
+RS_FV_NAME	Name	Nome
+RS_FV_TITLE	New favorite	Novo favorito
 RS_GT_CTF	Capture the flag	Capture a bandeira
 RS_GT_CTY	Capture the Ysalamiri	Capture o Ysalamiri
 RS_GT_DUEL	Duel	Duelo
@@ -108,6 +187,7 @@ RS_GT_TEAM	Team FFA	Equipes
 RS_HINTS_CHAR	Enter:choose|Esc:back	Enter:escolher|Esc:voltar
 RS_HINTS_CREATE	Enter:change|Esc:back	Enter:mudar|Esc:voltar
 RS_HINTS_DEMOS	UP DOWN:choose|Enter:play|Esc:back	UP DOWN:escolher|Enter:assistir|Esc:voltar
+RS_HINTS_FORCE	Click:raise|Right click:lower|Esc:back	Clique:subir|Botão direito:descer|Esc:voltar
 RS_HINTS_INGAME	UP DOWN:choose|Enter:open|Esc:resume	UP DOWN:escolher|Enter:abrir|Esc:voltar ao jogo
 RS_HINTS_MAIN	UP DOWN:choose|Enter:open|F7:Resolve menu	UP DOWN:escolher|Enter:abrir|F7:menu do Resolve
 RS_HINTS_RESOLVE	UP DOWN:choose|Enter:change|Esc:back	UP DOWN:escolher|Enter:mudar|Esc:voltar
@@ -322,7 +402,7 @@ RS_LD_WINS	Win limit	Limite de vitórias
 RS_L_BODY	Go back to the main menu or close Jedi Academy.	Volte ao menu principal ou feche o Jedi Academy.
 RS_L_MAIN	Main menu	Menu principal
 RS_L_TITLE	Leave the game?	Sair da partida?
-RS_MAIN_NEW	New in this version	Novidades desta versão
+RS_MAIN_NEW	How it works	Como funciona
 RS_MAIN_STATUS	Resolve rules	Regras do Resolve
 RS_MODE_CUSTOM	Custom (r_customwidth)	Personalizada (r_customwidth)
 RS_MODE_DESKTOP	Desktop resolution	Resolução da área de trabalho
@@ -342,9 +422,9 @@ RS_NAV_SERVERS	Servers	Servidores
 RS_NAV_SERVERS_D	Find a server on the internet or your network and join it.	Encontre um servidor na internet ou na sua rede e entre.
 RS_NAV_SETTINGS	Settings	Configurações
 RS_NAV_SETTINGS_D	Display, graphics, sound, mouse, keys and interface.	Tela, gráficos, som, mouse, teclas e interface.
-RS_NEWS_1	New interface: sharp at any resolution, in English and Portuguese.	Interface nova: nítida em qualquer resolução, em inglês e português.
-RS_NEWS_2	Resolve tab in the keys: block, kick, feint and the Resolve menu.	Aba Resolve nas teclas: bloqueio, chute, finta e o menu do Resolve.
-RS_NEWS_3	Bots defend with timing according to their level.	Bots defendem no tempo, conforme o nível.
+RS_NEWS_1	Hold block just before the hit: the shorter the guard, the better the block.	Segure o bloqueio logo antes do golpe: quanto mais curta a guarda, melhor a defesa.
+RS_NEWS_2	Defending fills your Posture. Full Posture breaks your guard.	Defender enche a sua Postura. Postura cheia quebra a guarda.
+RS_NEWS_3	Bots and NPCs block with timing, by difficulty. F7 opens the Resolve menu.	Bots e NPCs bloqueiam no tempo, conforme o nível. F7 abre o menu do Resolve.
 RS_NO	No	Não
 RS_OFF	Off	Desligado
 RS_ON	On	Ligado
@@ -441,6 +521,12 @@ RS_PRESET_STD_S	perfect in 150 ms	perfeito em 150 ms
 RS_PRESET_TRAIN	Training	Treino
 RS_PRESET_TRAIN_D	Bigger perfect window, posture recovers faster, Apprentice bots and the timing display on.	Janela do perfeito maior, postura recupera mais rápido, bots Aprendiz e o modo treino ligado.
 RS_PRESET_TRAIN_S	perfect in 250 ms	perfeito em 250 ms
+RS_PW_CANCEL	Cancel	Cancelar
+RS_PW_FIELD	Password	Senha
+RS_PW_JOIN	Join	Entrar
+RS_PW_TITLE	Server password	Senha do servidor
+RS_QG_START	Play	Jogar
+RS_QG_TITLE	Quick game	Jogo rápido
 RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
 RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
 RS_RC_HUD	HUD	HUD
@@ -506,7 +592,9 @@ RS_SI_DECAY	Posture recovery	Recuperação da postura
 RS_SI_NORMAL	Normal block up to	Bloqueio normal até
 RS_SI_OFF	This server is not running Resolve.	Este servidor não usa o Resolve.
 RS_SI_PERFECT	Perfect block window	Janela do bloqueio perfeito
+RS_SI_REFRESH	Refresh	Atualizar
 RS_SI_RULES	Resolve rules on this server	Regras do Resolve neste servidor
+RS_SI_TITLE	Server information	Informações do servidor
 RS_SKILL_1	Initiate	Iniciado
 RS_SKILL_2	Padawan	Padawan
 RS_SKILL_3	Jedi	Jedi

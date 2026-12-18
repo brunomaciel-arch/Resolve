@@ -1,0 +1,549 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Senha do servidor
+	menuDef
+	{
+		name			"password_popmenu"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		popup
+		onESC { play "sound/interface/esc.wav" ; close password_popmenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"panel"
+			type			0
+			rect			277 174 300 132
+			rsStyle			8		// PANEL
+			rsAnchor			0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"ptitle"
+			type			0
+			rect			297 188 260 22
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_PW_TITLE
+			font			6
+			textscale			1.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"passwordEntry"
+			type			4
+			rect			297 220 260 22
+			rsStyle			3		// ROW
+			rsAnchor			0.5
+			text		@RS_PW_FIELD
+			cvar		"password"
+			maxChars			24
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"doneText"
+			type			1
+			rect			453 260 104 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			0.5
+			text		@RS_CH_DONE
+			visible			1
+			action { play "sound/interface/button1.wav" ; close password_popmenu ; }
+		}
+	}
+	// Senha do servidor
+	menuDef
+	{
+		name			"password_request"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		popup
+		onESC { play "sound/interface/esc.wav" ; close password_request ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"panel"
+			type			0
+			rect			277 174 300 132
+			rsStyle			8		// PANEL
+			rsAnchor			0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"ptitle"
+			type			0
+			rect			297 188 260 22
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_PW_TITLE
+			font			6
+			textscale			1.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"passwordEntry"
+			type			4
+			rect			297 220 260 22
+			rsStyle			3		// ROW
+			rsAnchor			0.5
+			text		@RS_PW_FIELD
+			cvar		"password"
+			maxChars			24
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"doneText"
+			type			1
+			rect			453 260 104 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			0.5
+			text		@RS_PW_JOIN
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiscript JoinServer ; close password_request ; }
+		}
+		itemDef
+		{
+			name		"cancel"
+			type			1
+			rect			341 260 104 22
+			rsStyle			5		// GHOST
+			rsAnchor			0.5
+			text		@RS_PW_CANCEL
+			visible			1
+			action { play "sound/interface/button1.wav" ; close password_request ; }
+		}
+	}
+	// Novo favorito
+	menuDef
+	{
+		name			"createfavorite_popmenu"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		popup
+		onOpen { setfocus addressEntry ; }
+		onESC { play "sound/interface/esc.wav" ; close createfavorite_popmenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"panel"
+			type			0
+			rect			267 162 320 156
+			rsStyle			8		// PANEL
+			rsAnchor			0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"ptitle"
+			type			0
+			rect			287 176 280 22
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_FV_TITLE
+			font			6
+			textscale			1.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"addressEntry"
+			type			4
+			rect			287 208 280 22
+			rsStyle			3		// ROW
+			rsAnchor			0.5
+			text		@RS_FV_ADDRESS
+			cvar		"ui_favoriteAddress"
+			maxChars			48
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"nameEntry"
+			type			4
+			rect			287 234 280 22
+			rsStyle			3		// ROW
+			rsAnchor			0.5
+			text		@RS_FV_NAME
+			cvar		"ui_favoriteName"
+			maxChars			32
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"doneText"
+			type			1
+			rect			463 270 104 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			0.5
+			text		@RS_FV_ADD
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript CreateFavorite ; close createfavorite_popmenu ; }
+		}
+		itemDef
+		{
+			name		"cancel"
+			type			1
+			rect			351 270 104 22
+			rsStyle			5		// GHOST
+			rsAnchor			0.5
+			text		@RS_PW_CANCEL
+			visible			1
+			action { play "sound/interface/button1.wav" ; close createfavorite_popmenu ; }
+		}
+	}
+	// Informacoes do servidor
+	menuDef
+	{
+		name			"serverinfo_popmenu"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		popup
+		onOpen { uiScript ServerStatus ; }
+		onESC { play "sound/interface/esc.wav" ; close serverinfo_popmenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"panel"
+			type			0
+			rect			217 75 420 330
+			rsStyle			8		// PANEL
+			rsAnchor			0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"ptitle"
+			type			0
+			rect			237 89 380 22
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_SI_TITLE
+			font			6
+			textscale			1.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"serverinfoList"
+			type			6
+			rect			237 121 380 236
+			rsStyle			26		// LIST
+			rsAnchor			0.5
+			feeder			13
+			elementwidth			120
+			elementheight			16
+			elementtype			0
+			columns			4 2 40 20  46 120 40  170 120 40  296 80 20
+			notselectable
+			visible			1
+		}
+		itemDef
+		{
+			name		"doneText"
+			type			1
+			rect			513 367 104 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			0.5
+			text		@RS_CH_DONE
+			visible			1
+			action { play "sound/interface/button1.wav" ; close serverinfo_popmenu ; }
+		}
+		itemDef
+		{
+			name		"refresh"
+			type			1
+			rect			401 367 104 22
+			rsStyle			5		// GHOST
+			rsAnchor			0.5
+			text		@RS_SI_REFRESH
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript ServerStatus ; }
+		}
+	}
+	// Achar jogador
+	menuDef
+	{
+		name			"findplayer_popmenu"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		popup
+		onOpen { uiScript FindPlayer ; setfocus nameEntry ; }
+		onESC { play "sound/interface/esc.wav" ; close findplayer_popmenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"panel"
+			type			0
+			rect			207 64 440 352
+			rsStyle			8		// PANEL
+			rsAnchor			0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"ptitle"
+			type			0
+			rect			227 78 400 22
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_FP2_TITLE
+			font			6
+			textscale			1.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"nameEntry"
+			type			4
+			rect			227 110 400 22
+			rsStyle			3		// ROW
+			rsAnchor			0.5
+			text		@RS_FP2_NAME
+			cvar		"ui_findplayer"
+			maxChars			32
+			visible			1
+			action { uiScript FindPlayer ; }
+		}
+		itemDef
+		{
+			name		"serverNameList"
+			type			6
+			rect			227 138 400 82
+			rsStyle			26		// LIST
+			rsAnchor			0.5
+			feeder			14
+			elementwidth			120
+			elementheight			16
+			elementtype			0
+			columns			1 2 390 60
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"serversFoundMsg"
+			type			0
+			rect			227 224 400 16
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			font			7
+			textscale			0.62
+			forecolor			0.949 0.965 0.98 0.6
+			cvar		"ui_playerServersFound"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"serverInfoList"
+			type			6
+			rect			227 244 400 118
+			rsStyle			26		// LIST
+			rsAnchor			0.5
+			feeder			13
+			elementwidth			120
+			elementheight			16
+			elementtype			0
+			columns			4 2 40 20  46 120 40  170 120 40  296 80 20
+			notselectable
+			visible			1
+		}
+		itemDef
+		{
+			name		"join"
+			type			1
+			rect			523 372 104 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			0.5
+			text		@RS_PW_JOIN
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript FoundPlayerJoinServer ; }
+		}
+		itemDef
+		{
+			name		"doneText"
+			type			1
+			rect			411 372 104 22
+			rsStyle			5		// GHOST
+			rsAnchor			0.5
+			text		@RS_CH_DONE
+			visible			1
+			action { play "sound/interface/button1.wav" ; close findplayer_popmenu ; }
+		}
+		itemDef
+		{
+			name		"search"
+			type			1
+			rect			299 372 104 22
+			rsStyle			5		// GHOST
+			rsAnchor			0.5
+			text		@RS_FP2_SEARCH
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript FindPlayer ; }
+		}
+	}
+	// Erro
+	menuDef
+	{
+		name			"error_popmenu"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		popup
+		onClose { uiScript clearError ; }
+		onESC { close error_popmenu ; open main ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"panel"
+			type			0
+			rect			227 140 400 200
+			rsStyle			8		// PANEL
+			rsAnchor			0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"ptitle"
+			type			0
+			rect			247 154 360 22
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_ER_TITLE
+			font			6
+			textscale			1.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"errorinfo"
+			type			0
+			rect			247 190 360 90
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			font			7
+			textscale			0.7
+			forecolor			1 0.69 0.125 1
+			cvar		"com_errorMessage"
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"exit"
+			type			1
+			rect			503 298 104 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			0.5
+			text		@RS_ER_OK
+			visible			1
+			action { play "sound/interface/button1.wav" ; play "sound/misc/nomenu.wav" ; close error_popmenu ; open main ; }
+		}
+	}
+}

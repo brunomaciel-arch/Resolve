@@ -1,0 +1,209 @@
+RESOLVE 1.0.0 - timed saber combat for Jedi Academy (OpenJK)
+============================================================
+An SDG project.                            (Portugues: LEIAME.txt)
+
+Resolve replaces Jedi Academy multiplayer's automatic blocking with
+TIMED blocking: you hold the block key, and the closer to the hit you
+pressed it, the better the defense. Stamina is replaced by POSTURE,
+Sekiro style: only the defender fills the bar, and a full bar breaks the
+guard. Bots and saber NPCs also block with timing, each at its own skill.
+The whole interface (menus, loading screens, HUD) is new, in English and
+Portuguese.
+
+
+REQUIREMENTS
+------------
+- Jedi Knight: Jedi Academy (Steam or CD).
+- 64-bit OpenJK, a recent build (tested with the December 2026 one):
+  https://github.com/JACoders/OpenJK/releases
+  On Windows, get the file with "windows" and "x86_64" in its name.
+  The 32-bit (x86) build will NOT load this mod.
+- Online: the server and the players all need Resolve.
+
+
+INSTALL (WINDOWS)
+-----------------
+1. Find the game's GameData folder. On Steam: right-click the game >
+   Manage > Browse local files > open GameData.
+2. Extract OpenJK into GameData (openjk.x86_64.exe sits next to the
+   original jamp.exe).
+3. Copy the whole "resolve" folder into GameData.
+   Result: GameData\resolve\jampgamex86_64.dll (and the other files).
+4. Copy Resolve.exe into GameData, next to openjk.x86_64.exe.
+5. Start the game with Resolve.exe (make a shortcut or pin it to the
+   taskbar). It opens OpenJK straight into the mod.
+   Without Resolve.exe: a shortcut to openjk.x86_64.exe with
+   +set fs_game resolve at the end of the Target field.
+6. First time: main menu > Settings > Keys, RESOLVE tab, "Use recommended
+   keys" (block on the right mouse button, alt attack on the wheel,
+   Resolve menu on F7).
+
+The game window shows OpenJK's name and icon: that comes from the engine,
+which the mod does not change. The .so files are for Linux; Windows
+ignores them.
+
+INSTALL (LINUX): the "resolve" folder next to OpenJK's "base" folder, and
+the executable started with +set fs_game resolve. The .dll files can stay.
+
+SCREEN: in the console (~ key) type /rs_tela to use your desktop
+resolution, or /rs_tela 1920 1080 for any size. If the picture looks
+blurry: /rs_tela nitida (textures and filters at maximum) or
+/rs_tela janela (borderless window the size of the screen).
+/rs_tela info shows the real size the game is drawing at.
+
+
+HOW BLOCKING WORKS
+------------------
+- Standing or walking, the saber is held low. The fighting stance only
+  shows when you attack or hold block.
+- Without holding block, nobody blocks anything (you, bots and NPCs).
+- While guarding, the saber FOLLOWS the incoming swing on its own, and
+  aiming does not matter: every swing from the front or the sides (240
+  degrees) is defended. Hits from behind always land.
+- The result depends on how long block was held when the swing arrived:
+      up to 150 ms .... PERFECT: no damage. Your posture only goes +3;
+                        the attacker's goes +20 and he cannot attack for
+                        0.4 s.
+      up to 2 s ....... BLOCK: no damage, your posture +15.
+      over 2 s ........ POOR: half the damage gets through, posture +40.
+      key released .... NO BLOCK: full damage.
+- Anti-spam: releasing and pressing again within 0.4 s gives no perfect.
+- COUNTER: after a perfect, your next hit within 0.6 s deals 25% more.
+  Releasing block in the middle of a parry frees your attack at once.
+- QUICK ATTACK: while guarding, press attack and hold both (a yellow
+  diamond shows above the ring). Release BLOCK while still holding
+  attack: the swing comes out at once, without the wind-up. Costs 10
+  posture.
+- DISARM: a perfect against someone above 80 posture knocks their saber
+  away for 3 s.
+- HEAVY GUARD: guarding while standing or walking slowly, blocks fill half
+  the posture, "block" lasts up to 3 s and "poor" lets only 25% through.
+- INTERRUPT and CLASH: getting hit mid-swing cancels your swing; two
+  swings that meet cancel each other and cost 10 posture each.
+- SPECIAL MOVES (lunge, kata, jumping attacks) go through the guard, but
+  add +20 posture to the user and leave them open for 1 s.
+- FEINT: in the first 0.6 s of a swing, the saber toggle key ("weapon 1",
+  usually key 1) cancels the attack.
+- KICK (staff style only: direction + alt attack) only knocks down someone
+  exposed: broken posture, special-move opening, off balance or 80+
+  posture.
+
+
+POSTURE
+-------
+- Starts at 0 and goes up to 100. Only DEFENDING fills it; attacking is
+  free, and body hits take health without touching posture.
+- It drains on its own 2 s after the last rise, 3 points per second
+  (faster in heavy guard, slower while running, attacking or low on
+  health).
+- Full bar = POSTURE BROKEN: the saber is thrown up and you are open for
+  3 s, unable to block, attack or use the Force. The first hit in that
+  time deals 50% more (DECISIVE BLOW).
+- Force Push and Pull only knock down someone at 80+ posture.
+- No Force power turns anyone's saber off.
+
+
+BOTS AND NPCs
+-------------
+Bots and saber NPCs see the swing coming, estimate when it lands and
+raise their guard with a deliberate error that depends on skill:
+- Apprentice holds too early and almost never gets a perfect.
+- Knight mixes normal and perfect blocks.
+- Master gets perfects often and counters with the quick attack.
+Now and then a bot raises its guard early on purpose: that is the time to
+catch its poor block. With high posture it backs off. Feints fool bots.
+Skill follows /addbot (1-2 Apprentice, 3 Knight, 4-5 Master); to force
+one, /rs_botSkill 1, 2 or 3 (0 goes back to /addbot).
+
+
+THE HUD
+-------
+- Bottom left: the crystal in your saber style's color, Posture (the red
+  mark is where the Force starts knocking you down), health, shield and
+  Force.
+- A ring around the crosshair while block is held: white is the perfect
+  window, cyan a normal block, red a poor one.
+- A label under the crosshair (PERFECT, BLOCK, POOR, CLASH, POSTURE
+  BROKEN, DISARMED, DECISIVE BLOW), a yellow number over the opponent,
+  a screen-edge flash and one Jedi Academy sound per result.
+- A small bar over opponents' heads shows their posture.
+Options (in the Resolve menu, F7, or the console):
+  /rs_hudStyle 1|2|0     Resolve HUD / + Posture in the center / JKA HUD
+  /rs_hudTiming 1        training mode: exact timing of every block and
+                         the last 10 (they fade /rs_hudTimingHold s later)
+  /rs_hudColorblind 1    patterns instead of colors
+  /rs_hudScale 1.5       everything bigger (0.5 smaller)
+  /rs_hudRing 0, /rs_hudPosture 0, /rs_hudEnemy 0, /rs_hudText 0,
+  /rs_hudFlash 0         turn each part off
+
+
+MENUS
+-----
+- Language: top of the main menu (EN / PT) or Settings > Interface.
+- Resolve menu: F7 (with the recommended keys) or /rs_menu. Rules, HUD,
+  bots, keys.
+- Rule presets (Resolve menu or console):
+    exec resolve_padrao.cfg     perfect at 150 ms (default)
+    exec resolve_treino.cfg     perfect at 250 ms, faster posture
+                                recovery, Apprentice bots, training mode
+    exec resolve_hardcore.cfg   perfect at 100 ms, slow posture recovery,
+                                decisive blow +75%, Master bots
+  Rules belong to the server (in your own game they change at once).
+- The game's original menus: Settings > Interface > Menu style >
+  Classic (or /ui_rsTheme 0 and /ui_load).
+
+
+DEMOS
+-----
+In a match, in the console:
+  /g_synchronousClients 1   (only in a game you host; smoother recording)
+  /record name              start recording
+  /stoprecord               stop
+Watch them from the Demos menu or with /demo name. Files go to
+Documents\My Games\OpenJK\resolve\demos.
+
+
+COMMANDS AND TWEAKS
+-------------------
+/rs_info            version and current values (/rs_info tudo explains
+                    each; /rs_info rs_pbWindow explains just that one)
+/rs_debug 1 or 2    the console prints every result (2: bots too)
++rs_block           hold to block (bind it to a key)
+Every rule number is a server rs_* cvar. Examples:
+  /rs_pbWindow 200          bigger perfect window
+  /rs_postureDecay 6        posture drains twice as fast
+  /rs_breakTime 2000        broken posture lasts less
+  /rs_breakMode 1           broken posture also disarms (2 = knockdown)
+  /rs_quickAttack 0         no quick attack
+  /rs_autoParry 0           the saber does not follow the swing on its own
+  /rs_forceKnockPosture 0   Push knocks down like in JKA again
+  /rs_specialsBlockable 1   special moves become blockable
+  /rs_idleStance 0          back to JKA's standing fighting stance
+  /rs_enable 0              turns the mod off (original JKA combat)
+
+
+KNOWN LIMITS
+------------
+- The Siege screens (class, objectives, voice commands) and the video
+  warnings are still the game's originals, with the new colors and fonts.
+- The Resolve HUD does not stretch past 16:9.
+- The window's name and icon come from OpenJK.
+
+
+UNINSTALL
+---------
+Delete the "resolve" folder and Resolve.exe. The game and OpenJK are not
+changed.
+
+
+LICENSES AND CREDITS
+--------------------
+- Code: the "fonte" folder in this package, a patch over OpenJK (GPLv2,
+  the same license as OpenJK and Raven's released Jedi Academy code).
+- Interface fonts: Rajdhani (Indian Type Foundry), Inter (The Inter
+  Project Authors) and JetBrains Mono (JetBrains), under the SIL Open Font
+  License 1.1 (fonts/licencas inside zz_resolve.pk3).
+- The key menus start from the game's original menus released by Raven
+  (GPLv2), with the RESOLVE tab added.
+- Star Wars and Jedi Academy are trademarks of their owners. Resolve is a
+  non-commercial fan mod.

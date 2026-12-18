@@ -22,16 +22,15 @@ strip "$MOD"/*.so
 ( cd "$ROOT/resolve-assets/pk3" && zip -q -X -r "$MOD/zz_resolve.pk3" . )
 
 # documentos (CRLF para abrir bem no Bloco de Notas)
-for f in LEIAME.txt CHANGELOG.md description.txt; do
+for f in LEIAME.txt README.txt CHANGELOG.md description.txt; do
 	sed 's/$/\r/' "$ROOT/resolve-assets/docs/$f" > "$MOD/$f"
 done
 cp "$MOD/LEIAME.txt" "$PKG/LEIAME.txt"
+cp "$MOD/README.txt" "$PKG/README.txt"
 
 # lançador do Windows (vai para GameData, ao lado do openjk.x86_64.exe)
 sh "$ROOT/resolve-assets/launcher/build.sh" > /dev/null
 cp "$ROOT/build-win/Resolve.exe" "$PKG/Resolve.exe"
-# arte em 4K (papel de parede / divulgação)
-[ -f "$ROOT/resolve-assets/art/out/resolve_duel_4k.png" ] && cp "$ROOT/resolve-assets/art/out/resolve_duel_4k.png" "$PKG/Resolve_arte_duelo_4k.png"
 
 # código-fonte das mudanças (GPLv2): patch sobre o OpenJK original
 ( cd "$ROOT" && git format-patch -q --stdout "$(git merge-base HEAD origin/HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)"..HEAD > "$PKG/fonte/resolve.patch" )

@@ -8,8 +8,6 @@
 	loadMenu { "ui/rs/leave.menu" }
 	loadMenu { "ui/jamp/connect.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_about.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_addbot.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_playerforce.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_siegeobjectives.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_orders.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_voicechat.menu" }	// original do jogo, com o tema

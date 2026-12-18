@@ -1,0 +1,53 @@
+ANÚNCIO PARA O JKHUB (em inglês, que é o idioma do fórum)
+Formato BBCode, para colar no editor do JKHub. Troque o que está entre [[ ]]
+(link do download e imagens) antes de publicar.
+=============================================================================
+
+Título: Resolve 1.0 - timed saber combat and Posture for OpenJK (MP)
+
+[center][img][[link da imagem: abertura ou menu principal]][/img][/center]
+
+[b]Resolve[/b] is a saber-combat mod for Jedi Academy multiplayer on [b]OpenJK[/b]. It replaces automatic blocking with [b]timed blocking[/b] and stamina with [b]Posture[/b], Sekiro style. Bots and saber NPCs play by the same rules.
+
+[size=4][b]How it plays[/b][/size]
+[list]
+[*][b]Hold block just before the hit.[/b] Up to 150 ms is a [b]Perfect[/b] (no damage, the attacker is staggered and loses posture), up to 2 s is a normal block, longer than that is a poor block and half the damage gets through. Spamming the key gives no perfects.
+[*][b]Posture:[/b] only the defender fills it. A full bar breaks the guard: 3 seconds open, and the next hit is a decisive blow.
+[*][b]The saber follows the incoming swing[/b] while you guard, so blocking is about timing, not aim. Hits from behind always land.
+[*][b]Counters, quick attack, disarm, heavy guard, clashes and feints[/b]: a perfect opens a counter window, a held quick attack skips the wind-up, a perfect against someone at high posture knocks their saber away.
+[*][b]Bots and NPCs block with timing[/b], with a deliberate error by skill (Apprentice, Knight, Master). They learn each saber style's rhythm, back off at high posture and can be fooled by feints.
+[*][b]No Force power turns sabers off[/b], and Push/Pull only knock down someone at high posture.
+[/list]
+
+[size=4][b]Everything on screen[/b][/size]
+[list]
+[*]New HUD: guard ring around the crosshair (white = perfect window), Posture bar, result labels, opponent posture over their heads, one sound per result, training mode with exact timings, colorblind mode.
+[*]New interface for every menu you use: main menu, servers, create game, quick game, character (3D preview, saber, Force powers), team, votes, settings, keys (with a RESOLVE tab), demos and pop-ups. Sharp fonts at any resolution, English and Portuguese, switchable in game.
+[*]New connection and loading screens with the server's rules and combat tips.
+[*]Rule presets (Standard, Training, Hardcore) and every number exposed as an rs_* cvar.
+[/list]
+
+[size=4][b]Requirements and install[/b][/size]
+[list]
+[*]Jedi Academy + a recent [b]64-bit OpenJK[/b] build (tested with December 2026). The 32-bit build will not load it.
+[*]Copy the [i]resolve[/i] folder and [i]Resolve.exe[/i] into GameData and start the game with Resolve.exe (or use +set fs_game resolve).
+[*]First time: Settings > Keys > RESOLVE > "Use recommended keys" (block on right mouse, Resolve menu on F7).
+[*]Online, the server and the players need the mod.
+[/list]
+Full instructions in README.txt (English) and LEIAME.txt (Portuguese) inside the download.
+
+[size=4][b]Download[/b][/size]
+[[link do download]]
+
+[size=4][b]Screenshots[/b][/size]
+[[imagens: HUD em duelo, anel de guarda, postura quebrada, menu do personagem, tela de carregamento]]
+
+[size=4][b]Credits and license[/b][/size]
+[list]
+[*]Made by SDG.
+[*]Built on OpenJK (GPLv2). The source code of all changes is included in the download (fonte/resolve.patch).
+[*]Interface fonts: Rajdhani, Inter and JetBrains Mono (SIL Open Font License 1.1).
+[*]Inspired by Sekiro's posture system and by the saber systems of Movie Battles II and the Serenity mods.
+[/list]
+
+Feedback and bug reports are welcome in this thread. When reporting, please include the output of /rs_info and, if you can, the console with /rs_debug 1.

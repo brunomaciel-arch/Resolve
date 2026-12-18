@@ -15,6 +15,7 @@ Uso: python3 resolve-assets/art/gen_splash.py   (precisa de art/out/resolve_duel
 Saída: resolve-assets/pk3/menu/splash.jpg
 """
 import os
+import sys
 
 import cairo
 import numpy as np
@@ -111,8 +112,10 @@ def main():
 	img = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
 	os.makedirs(os.path.dirname(OUT), exist_ok=True)
 	img.save(os.path.join(HERE, "out", "splash_1080.png"))
-	img.resize((2048, 1024), Image.LANCZOS).save(OUT, quality=92, subsampling=0)
-	print("ok:", os.path.normpath(OUT))
+	# desde a 1.0 a abertura é a só com a marca (gen_splash_logo.py); esta só vai ao pk3 com --pk3
+	if "--pk3" in sys.argv:
+		img.resize((2048, 1024), Image.LANCZOS).save(OUT, quality=92, subsampling=0)
+		print("ok:", os.path.normpath(OUT))
 
 
 if __name__ == "__main__":

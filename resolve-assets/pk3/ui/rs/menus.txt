@@ -2,6 +2,7 @@
 {
 	loadMenu { "ui/rs/main.menu" }
 	loadMenu { "ui/rs/servers.menu" }
+	loadMenu { "ui/rs/popups.menu" }
 	loadMenu { "ui/rs/create.menu" }
 	loadMenu { "ui/rs/character.menu" }
 	loadMenu { "ui/rs/demos.menu" }
@@ -15,16 +16,6 @@
 	loadMenu { "ui/jamp/rules_weapons.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/rules_items.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/rules_moves.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/password.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/error.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/serverinfo.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/findplayer.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/createfavorite.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/advancedcreateserver.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/quickgame.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/quickgame2.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/quickbots.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/vid_warning.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/videodriver.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/password_request.menu" }	// original do jogo, com o tema
 }
