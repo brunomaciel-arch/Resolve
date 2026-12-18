@@ -32,6 +32,9 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #endif
 
 #include "ui_shared.h"
+#ifdef UI_BUILD
+#include "ui_rs.h"	// RESOLVE: interface nova
+#endif
 #include "game/bg_public.h"
 #include "game/anims.h"
 #include "ghoul2/G2.h"
@@ -872,6 +875,24 @@ void Menu_PostParse(menuDef_t *menu) {
 		menu->window.rect.w = 640;
 		menu->window.rect.h = 480;
 	}
+#ifdef UI_BUILD
+	// RESOLVE: menus largos (854x480) e tema nas cores dos menus originais
+	if ( menu->rsWide ) {
+		RS_UI_MenuPostParse( menu );
+	} else if ( RS_UI_ThemeOn() ) {
+		int i;
+		RS_UI_ThemeColor( menu->focusColor, qtrue );
+		RS_UI_ThemeColor( menu->descColor, qtrue );
+		RS_UI_ThemeColor( menu->window.backColor, qfalse );
+		RS_UI_ThemeColor( menu->window.borderColor, qfalse );
+		for ( i = 0; i < menu->itemCount; i++ ) {
+			itemDef_t *it = menu->items[i];
+			RS_UI_ThemeColor( it->window.foreColor, it->window.style != WINDOW_STYLE_SHADER );
+			RS_UI_ThemeColor( it->window.backColor, qfalse );
+			RS_UI_ThemeColor( it->window.borderColor, qfalse );
+		}
+	}
+#endif
 	Menu_UpdatePosition( menu );
 }
 
@@ -1179,6 +1200,11 @@ qboolean Script_SetItemColor(itemDef_t *item, char **args)
 					{
 						(*out)[i] = color[i];
 					}
+#ifdef UI_BUILD
+					// RESOLVE: tema nas cores dos menus originais
+					if ( item2->parent && !((menuDef_t *)item2->parent)->rsWide )
+						RS_UI_ThemeColor( *out, out == &item2->window.foreColor );
+#endif
 				}
 			}
 		}
@@ -2654,15 +2680,26 @@ int Item_ListBox_ThumbDrawPosition(itemDef_t *item)
 	}
 }
 
+// RESOLVE: início e largura do trilho (os itens da interface nova têm o próprio)
+static void Item_Slider_Track(itemDef_t *item, float *x, float *width) {
+#ifdef UI_BUILD
+	if (RS_UI_SliderGeom(item, x, width)) {
+		return;
+	}
+#endif
+	*width = SLIDER_WIDTH;
+	if (item->text) {
+		*x = item->textRect.x + item->textRect.w + 8;
+	} else {
+		*x = item->window.rect.x;
+	}
+}
+
 float Item_Slider_ThumbPosition(itemDef_t *item) {
-	float value, range, x;
+	float value, range, x, trackW;
 	editFieldDef_t *editDef = item->typeData.edit;
 
-	if (item->text) {
-		x = item->textRect.x + item->textRect.w + 8;
-	} else {
-		x = item->window.rect.x;
-	}
+	Item_Slider_Track(item, &x, &trackW);
 
 	if (!editDef || !item->cvar) {
 		return x;
@@ -2680,7 +2717,7 @@ float Item_Slider_ThumbPosition(itemDef_t *item) {
 	value -= editDef->minVal;
 	value /= range;
 	//value /= (editDef->maxVal - editDef->minVal);
-	value *= SLIDER_WIDTH;
+	value *= trackW;
 	x += value;
 	// vm fuckage
 	//x = x + (((float)value / editDef->maxVal) * SLIDER_WIDTH);
@@ -3806,25 +3843,21 @@ static void Scroll_ListBox_ThumbFunc(void *p) {
 }
 
 static void Scroll_Slider_ThumbFunc(void *p) {
-	float x, value, cursorx;
+	float x, value, cursorx, trackW;
 	scrollInfo_t *si = (scrollInfo_t*)p;
 	editFieldDef_t *editDef = si->item->typeData.edit;
 
-	if (si->item->text) {
-		x = si->item->textRect.x + si->item->textRect.w + 8;
-	} else {
-		x = si->item->window.rect.x;
-	}
+	Item_Slider_Track(si->item, &x, &trackW);
 
 	cursorx = DC->cursorx;
 
 	if (cursorx < x) {
 		cursorx = x;
-	} else if (cursorx > x + SLIDER_WIDTH) {
-		cursorx = x + SLIDER_WIDTH;
+	} else if (cursorx > x + trackW) {
+		cursorx = x + trackW;
 	}
 	value = cursorx - x;
-	value /= SLIDER_WIDTH;
+	value /= trackW;
 	value *= (editDef->maxVal - editDef->minVal);
 	value += editDef->minVal;
 	DC->setCVar(si->item->cvar, va("%f", value));
@@ -3918,19 +3951,14 @@ qboolean Item_Slider_HandleKey(itemDef_t *item, int key, qboolean down) {
 			editFieldDef_t *editDef = item->typeData.edit;
 			if (editDef) {
 				rectDef_t testRect;
-				width = SLIDER_WIDTH;
-				if (item->text) {
-					x = item->textRect.x + item->textRect.w + 8;
-				} else {
-					x = item->window.rect.x;
-				}
+				Item_Slider_Track(item, &x, &width);
 
 				testRect = item->window.rect;
 				testRect.x = x;
 				value = (float)SLIDER_THUMB_WIDTH / 2;
 				testRect.x -= value;
 				//DC->Print("slider x: %f\n", testRect.x);
-				testRect.w = (SLIDER_WIDTH + (float)SLIDER_THUMB_WIDTH / 2);
+				testRect.w = (width + (float)SLIDER_THUMB_WIDTH);
 				//DC->Print("slider w: %f\n", testRect.w);
 				if (Rect_ContainsPoint(&testRect, DC->cursorx, DC->cursory)) {
 					work = DC->cursorx - x;
@@ -4140,6 +4168,9 @@ static void Display_CloseCinematics() {
 void  Menus_Activate(menuDef_t *menu) {
 
 	menu->window.flags |= (WINDOW_HASFOCUS | WINDOW_VISIBLE);
+#ifdef UI_BUILD
+	RS_UI_MenuActivated( menu );	// RESOLVE: entrada dos itens
+#endif
 	if (menu->onOpen) {
 		itemDef_t item;
 		item.parent = menu;
@@ -4486,6 +4517,11 @@ void Item_TextColor(itemDef_t *item, vec4_t *newColor) {
 
 	Fade(&item->window.flags, &item->window.foreColor[3], parent->fadeClamp, &item->window.nextTime, parent->fadeCycle, qtrue, parent->fadeAmount);
 
+#ifdef UI_BUILD
+	if ((item->window.flags & WINDOW_HASFOCUS) && RS_UI_ThemeOn()) {
+		memcpy(newColor, &parent->focusColor, sizeof(vec4_t));	// RESOLVE: foco firme, sem pulsar
+	} else
+#endif
 	if (item->window.flags & WINDOW_HASFOCUS) {
 		lowLight[0] = 0.8 * parent->focusColor[0];
 		lowLight[1] = 0.8 * parent->focusColor[1];
@@ -6386,8 +6422,15 @@ void Item_Paint(itemDef_t *item)
 		return;
 	}
 
+#ifdef UI_BUILD
+	// RESOLVE: itens da interface nova
+	if (parent && parent->rsWide && RS_UI_ItemPaint(item))
+	{
+		return;
+	}
+#endif
 
-	if (item->window.flags & WINDOW_MOUSEOVER)
+	if ((item->window.flags & WINDOW_MOUSEOVER) && !(parent && parent->rsWide))
 	{
 		if (item->descText && !Display_KeyBindPending())
 		{
@@ -7869,7 +7912,11 @@ qboolean ItemParse_background( itemDef_t *item, int handle ) {
 	if (!trap->PC_ReadToken(handle, &token)) {
 		return qfalse;
 	}
+#ifdef UI_BUILD
+	item->window.background = DC->registerShaderNoMip(RS_UI_ThemeShader(token.string));	// RESOLVE: tema
+#else
 	item->window.background = DC->registerShaderNoMip(token.string);
+#endif
 	return qtrue;
 }
 
@@ -8346,6 +8393,39 @@ qboolean ItemParse_isSaber2( itemDef_t *item, int handle  )
 	return qfalse;
 }
 
+#ifdef UI_BUILD
+// RESOLVE: palavras-chave da interface nova (ui_rs.c)
+qboolean ItemParse_rsStyle( itemDef_t *item, int handle ) {
+	return PC_Int_Parse( handle, &item->rsStyle );
+}
+qboolean ItemParse_rsAnchor( itemDef_t *item, int handle ) {
+	return PC_Float_Parse( handle, &item->rsAnchor );
+}
+qboolean ItemParse_rsSub( itemDef_t *item, int handle ) {
+	return PC_String_Parse( handle, &item->rsSub );
+}
+qboolean ItemParse_rsSel( itemDef_t *item, int handle ) {
+	if ( !PC_String_Parse( handle, &item->rsSelCvar ) )
+		return qfalse;
+	return PC_String_Parse( handle, &item->rsSelValue );
+}
+qboolean ItemParse_rsGroupSel( itemDef_t *item, int handle ) {
+	return PC_String_Parse( handle, &item->rsGroupSel );
+}
+qboolean ItemParse_rsUnit( itemDef_t *item, int handle ) {
+	return PC_String_Parse( handle, &item->rsUnit );
+}
+qboolean ItemParse_rsColor( itemDef_t *item, int handle ) {
+	int i;
+	for ( i = 0; i < 4; i++ ) {
+		if ( !PC_Float_Parse( handle, &item->rsColor[i] ) )
+			return qfalse;
+	}
+	item->rsHasColor = qtrue;
+	return qtrue;
+}
+#endif
+
 keywordHash_t itemParseKeywords[] = {
 	{"action",			ItemParse_action,			NULL	},
 	{"addColorRange",	ItemParse_addColorRange,	NULL	},
@@ -8437,7 +8517,16 @@ keywordHash_t itemParseKeywords[] = {
 	{"xoffset		",	ItemParse_xoffset,			NULL	},
 	//JLF end
 
-
+#ifdef UI_BUILD
+	// RESOLVE: interface nova
+	{"rsStyle",			ItemParse_rsStyle,			NULL	},
+	{"rsAnchor",		ItemParse_rsAnchor,			NULL	},
+	{"rsSub",			ItemParse_rsSub,			NULL	},
+	{"rsSel",			ItemParse_rsSel,			NULL	},
+	{"rsGroupSel",		ItemParse_rsGroupSel,		NULL	},
+	{"rsUnit",			ItemParse_rsUnit,			NULL	},
+	{"rsColor",			ItemParse_rsColor,			NULL	},
+#endif
 
 	{0,					0,							0		}
 };
@@ -9132,7 +9221,11 @@ qboolean MenuParse_background( itemDef_t *item, int handle ) {
 	if (!trap->PC_ReadToken(handle, &token)) {
 		return qfalse;
 	}
+#ifdef UI_BUILD
+	menu->window.background = DC->registerShaderNoMip(RS_UI_ThemeShader(token.string));	// RESOLVE: tema
+#else
 	menu->window.background = DC->registerShaderNoMip(token.string);
+#endif
 	return qtrue;
 }
 
@@ -9251,6 +9344,14 @@ qboolean MenuParse_appearanceIncrement( itemDef_t *item, int handle )
 	return qtrue;
 }
 
+#ifdef UI_BUILD
+// RESOLVE: menu desenhado para 854x480 (ui_rs.c)
+qboolean MenuParse_rsWide( itemDef_t *item, int handle ) {
+	menuDef_t *menu = (menuDef_t*)item;
+	return PC_Int_Parse( handle, &menu->rsWide );
+}
+#endif
+
 keywordHash_t menuParseKeywords[] = {
 	{"appearanceIncrement",	MenuParse_appearanceIncrement,	NULL	},
 	{"backcolor",			MenuParse_backcolor,	NULL	},
@@ -9289,6 +9390,9 @@ keywordHash_t menuParseKeywords[] = {
 	{"soundLoop",			MenuParse_soundLoop,	NULL	},
 	{"style",				MenuParse_style,		NULL	},
 	{"visible",				MenuParse_visible,		NULL	},
+#ifdef UI_BUILD
+	{"rsWide",				MenuParse_rsWide,		NULL	},	// RESOLVE
+#endif
 	{0,						0,						0		}
 };
 
@@ -9530,3 +9634,32 @@ static qboolean Menu_OverActiveItem(menuDef_t *menu, float x, float y) {
 	}
 	return qfalse;
 }
+
+#ifdef UI_BUILD
+/*
+=================
+RESOLVE: acesso ao estado das teclas e da edição para ui_rs.c
+=================
+*/
+void RS_GetBindKeys( const char *command, int *k1, int *k2 ) {
+	size_t i;
+	*k1 = *k2 = -1;
+	if ( !command )
+		return;
+	for ( i = 0; i < g_bindCount; i++ ) {
+		if ( !Q_stricmp( command, g_bindCommands[i] ) ) {
+			*k1 = g_bindKeys[i][0];
+			*k2 = g_bindKeys[i][1];
+			return;
+		}
+	}
+}
+
+qboolean RS_IsBinding( itemDef_t *item ) {
+	return ( g_waitingForKey && g_bindItem == item ) ? qtrue : qfalse;
+}
+
+qboolean RS_IsEditing( itemDef_t *item ) {
+	return ( g_editingField && g_editItem == item ) ? qtrue : qfalse;
+}
+#endif

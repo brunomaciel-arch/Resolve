@@ -37,6 +37,7 @@ USER INTERFACE MAIN
 
 #include "ghoul2/G2.h"
 #include "ui_local.h"
+#include "ui_rs.h"	// RESOLVE: interface nova
 #include "qcommon/qfiles.h"
 #include "qcommon/game_version.h"
 #include "ui_force.h"
@@ -682,6 +683,22 @@ void _UI_DrawRect( float x, float y, float width, float height, float size, cons
 	trap->R_SetColor( NULL );
 }
 
+// RESOLVE: fontes da interface nova (5..10) e tema nos menus originais; pode ajustar a escala
+static int MenuFontToHandleScaled(int iMenuFont, float *scale)
+{
+	int h = RS_UI_FontHandle(iMenuFont, scale);
+	if (h)
+		return h;
+	switch (iMenuFont)
+	{
+		case 1: return uiInfo.uiDC.Assets.qhSmallFont;
+		case 2: return uiInfo.uiDC.Assets.qhMediumFont;
+		case 3: return uiInfo.uiDC.Assets.qhBigFont;
+		case 4: return uiInfo.uiDC.Assets.qhSmall2Font;
+	}
+	return uiInfo.uiDC.Assets.qhMediumFont;
+}
+
 int MenuFontToHandle(int iMenuFont)
 {
 	switch (iMenuFont)
@@ -697,14 +714,14 @@ int MenuFontToHandle(int iMenuFont)
 
 int Text_Width(const char *text, float scale, int iMenuFont)
 {
-	int iFontIndex = MenuFontToHandle(iMenuFont);
+	int iFontIndex = MenuFontToHandleScaled(iMenuFont, &scale);
 
 	return trap->R_Font_StrLenPixels(text, iFontIndex, scale);
 }
 
 int Text_Height(const char *text, float scale, int iMenuFont)
 {
-	int iFontIndex = MenuFontToHandle(iMenuFont);
+	int iFontIndex = MenuFontToHandleScaled(iMenuFont, &scale);
 
 	return trap->R_Font_HeightPixels(iFontIndex, scale);
 }
@@ -713,7 +730,7 @@ void Text_Paint(float x, float y, float scale, vec4_t color, const char *text, f
 {
 	int iStyleOR = 0;
 
-	int iFontIndex = MenuFontToHandle(iMenuFont);
+	int iFontIndex = MenuFontToHandleScaled(iMenuFont, &scale);
 	//
 	// kludge.. convert JK2 menu styles to SOF2 printstring ctrl codes...
 	//
@@ -826,6 +843,7 @@ void UI_LoadNonIngame() {
 	if (menuSet == NULL || menuSet[0] == '\0') {
 		menuSet = "ui/jampmenus.txt";
 	}
+	menuSet = RS_UI_MenuSet(menuSet, qfalse);	// RESOLVE
 	UI_LoadMenus(menuSet, qfalse);
 	uiInfo.inGameLoad = qfalse;
 }
@@ -1494,6 +1512,7 @@ void UI_Load( void ) {
 	if (menuSet == NULL || menuSet[0] == '\0') {
 		menuSet = "ui/jampmenus.txt";
 	}
+	menuSet = (char *)RS_UI_MenuSet(menuSet, uiInfo.inGameLoad);	// RESOLVE
 
 	String_Init();
 
@@ -6173,6 +6192,8 @@ static void UI_RunMenuScript(char **args)
 			UI_StartSkirmish(qtrue);
 		} else if (Q_stricmp(name, "SkirmishStart") == 0) {
 			UI_StartSkirmish(qfalse);
+		} else if (Q_stricmp(name, "rs_reloadMenus") == 0) {	// RESOLVE: troca entre menus novos e originais
+			trap->Cmd_ExecuteText( EXEC_APPEND, "ui_load\n" );
 		} else if (Q_stricmp(name, "rs_defaultKeys") == 0) {	// RESOLVE: teclas recomendadas (aba RESOLVE do menu de teclas)
 			UI_RsDefaultKeys();
 		} else if (Q_stricmp(name, "rs_close") == 0) {	// RESOLVE: fecha o menu do Resolve (volta ao jogo ou ao menu principal)
@@ -9955,6 +9976,8 @@ void UI_Init( qboolean inGameLoad ) {
 
 	AssetCache();
 
+	RS_UI_Init();	// RESOLVE: interface nova (antes de carregar os menus)
+
 	uiInfo.teamCount = 0;
 	uiInfo.characterCount = 0;
 	uiInfo.aliasCount = 0;
@@ -9969,11 +9992,11 @@ void UI_Init( qboolean inGameLoad ) {
 #if 1
 	if (inGameLoad)
 	{
-		UI_LoadMenus("ui/jampingame.txt", qtrue);
+		UI_LoadMenus(RS_UI_MenuSet("ui/jampingame.txt", qtrue), qtrue);	// RESOLVE
 	}
 	else if (!ui_bypassMainMenuLoad.integer)
 	{
-		UI_LoadMenus(menuSet, qtrue);
+		UI_LoadMenus(RS_UI_MenuSet(menuSet, qfalse), qtrue);	// RESOLVE
 	}
 #else //this was adding quite a giant amount of time to the load time
 	UI_LoadMenus(menuSet, qtrue);
@@ -10023,6 +10046,7 @@ void UI_Refresh( int realtime )
 
 	trap->G2API_SetTime(realtime, 0);
 	trap->G2API_SetTime(realtime, 1);
+	RS_UI_Frame();	// RESOLVE
 	//ghoul2 timer must be explicitly updated during ui rendering.
 
 	uiInfo.uiDC.frameTime = realtime - uiInfo.uiDC.realTime;
@@ -10057,7 +10081,7 @@ void UI_Refresh( int realtime )
 	}
 	// draw cursor
 	UI_SetColor( NULL );
-	if (Menu_Count() > 0 && (trap->Key_GetCatcher() & KEYCATCH_UI)) {
+	if (Menu_Count() > 0 && (trap->Key_GetCatcher() & KEYCATCH_UI) && !RS_UI_DrawCursor()) {	// RESOLVE: cursor próprio
 		UI_DrawHandlePic( (float)uiInfo.uiDC.cursorx, (float)uiInfo.uiDC.cursory, 40.0f, 40.0f, uiInfo.uiDC.Assets.cursor);
 		//UI_DrawHandlePic( uiInfo.uiDC.cursorx, uiInfo.uiDC.cursory, 48, 48, uiInfo.uiDC.Assets.cursor);
 	}

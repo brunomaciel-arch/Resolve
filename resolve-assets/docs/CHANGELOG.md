@@ -1,5 +1,15 @@
 # RESOLVE — histórico de versões
 
+## 0.6.0-interface — 18/12/2026
+Interface nova dos menus, no estilo da HUD do Resolve, em inglês e português.
+
+- Menus novos: principal, dentro do jogo (Esc), configurações (tela, gráficos, som, mouse, teclas com a aba Resolve, jogo, interface), menu do Resolve (regras, HUD, teclas, tela), sair do jogo e sair da partida. Fundo com fotos dos mapas do jogo em movimento lento; dentro do jogo, o jogo ao vivo atrás de sombras. Painel à direita explica cada opção.
+- Sistema de design no módulo ui (`codemp/ui/ui_rs.c`): componentes desenhados pelo código (navegação, abas, linhas de ajuste com tecla, chave liga/desliga, lista, deslizante e campo, botões, cartões, dicas de tecla), linhas alinhadas aos pixels, animação de foco e de entrada. Menus desenhados para 854x480 e convertidos ao carregar, sem esticar em tela larga (`rsWide`, `rsAnchor`).
+- Fontes nítidas de 1080p a 4K: Rajdhani, Inter e JetBrains Mono (SIL OFL) geradas no formato do jogo com 8 tamanhos cada (variantes `_sharpN` que o OpenJK já usa) e versões por proporção de tela (`resolve-assets/gen_fonts.py`). A HUD do Resolve também passa a usar essas fontes.
+- Idiomas: `ui_rsLang en` / `pt`, troca na hora (no menu principal, canto de cima, e em Configurações > Interface). Textos em `ui/rs/strings.txt`.
+- `ui_rsTheme 1` (padrão): menus novos; os menus que ainda são os originais (servidores, criar partida, personagem e outros) ganham as cores, as fontes e as imagens novas. `ui_rsTheme 0` volta aos menus originais do jogo.
+- Testes: `tests/resolve/ui_check.py` (textos, scripts, grupos, listas) e cada menu carregado pelo leitor de menus do jogo e desenhado pelo código de verdade; `tests/resolve/ui_previews.sh` faz as prévias em PNG.
+
 ## 0.5.1-fase5 — 18/12/2026
 Aba RESOLVE no menu de teclas.
 

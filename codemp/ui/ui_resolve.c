@@ -31,6 +31,7 @@ Licença: GPLv2, a mesma do OpenJK.
 // RESOLVE: arquivo novo do mod
 
 #include "ui_local.h"
+#include "ui_rs.h"
 
 static void RS_TelaInfo( void ) {
 	char mode[16], w[16], h[16];
@@ -119,7 +120,8 @@ void UI_RsTela_f( void ) {
 	}
 
 	trap->Cvar_Set( "cg_fovAspectAdjust", "1" );
-	trap->Cvar_Set( "r_aspectCorrectFonts", "1" );
+	// as fontes da interface nova já vêm corrigidas; a correção do motor só vale para as do jogo
+	trap->Cvar_Set( "r_aspectCorrectFonts", RS_UI_ThemeOn() ? "0" : "1" );
 	trap->Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
 }
 

@@ -33,6 +33,8 @@ for key, (msg, over, client) in PRESETS.items():
         lines.append(f'set {n} "{over.get(n, v)}"')
     for n, v in client.items():
         lines.append(f'seta {n} "{v}"')
+    # o menu novo mostra qual preset foi usado por último
+    lines.append(f'seta ui_rsPreset "{ {"treino": 1, "padrao": 2, "hardcore": 3}[key] }"')
     lines.append(f'echo "^3RESOLVE^7 {msg}"')
     path = os.path.join(here, "pk3", f"resolve_{key}.cfg")
     with open(path, "w", encoding="ascii", newline="\r\n") as f:

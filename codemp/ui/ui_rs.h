@@ -1,0 +1,73 @@
+/*
+===========================================================================
+RESOLVE — interface nova dos menus (sistema de design no módulo ui)
+
+Licença: GPLv2, a mesma do OpenJK.
+===========================================================================
+*/
+
+// RESOLVE: interface dos menus (ui_rs.c)
+#pragma once
+
+// fontes da interface nova (palavra-chave "font" dos menus)
+#define RS_FONT_DISP		5	// Rajdhani SemiBold: navegação, títulos médios
+#define RS_FONT_DISPB		6	// Rajdhani Bold: títulos
+#define RS_FONT_TEXT		7	// Inter: texto
+#define RS_FONT_TEXTB		8	// Inter SemiBold: texto de destaque
+#define RS_FONT_MONO		9	// JetBrains Mono: números e teclas
+#define RS_FONT_CAPS		10	// Rajdhani SemiBold espaçada: rótulos em maiúsculas
+#define RS_FONT_FIRST		RS_FONT_DISP
+#define RS_FONT_LAST		RS_FONT_CAPS
+
+// componentes (palavra-chave "rsStyle" dos itens)
+typedef enum {
+	RSS_NONE,
+	RSS_NAV,		// 1  item grande de navegação (menu principal, menu do jogo)
+	RSS_TAB,		// 2  aba em maiúsculas
+	RSS_ROW,		// 3  linha de ajuste: tecla, sim/não, lista, deslizante, campo, botão
+	RSS_PRIMARY,	// 4  botão principal (lâmina ciano)
+	RSS_GHOST,		// 5  botão com contorno fino
+	RSS_SECTION,	// 6  título de seção com linha
+	RSS_TEXT,		// 7  texto simples
+	RSS_PANEL,		// 8  painel escuro com linha de destaque em cima
+	RSS_LINE,		// 9  linha de 1 pixel
+	RSS_DIAMOND,	// 10 losango
+	RSS_EMBLEM,		// 11 emblema do Resolve
+	RSS_BG,			// 12 fundo: imagem de mapa com movimento lento e sombras
+	RSS_HINTS,		// 13 dicas de tecla no rodapé
+	RSS_CAT,		// 14 categoria da coluna da esquerda
+	RSS_UNUSED15,
+	RSS_CARD,		// 16 cartão selecionável (preset)
+	RSS_SEGMENT,	// 17 opção de um grupo de opções
+	RSS_DETAIL,		// 18 painel de detalhe do item em foco
+	RSS_CAPTION,	// 19 descrição do item em foco, em linha
+	RSS_SCRIM,		// 20 sombras sobre o jogo ao vivo (menus dentro do jogo)
+	RSS_KV,			// 21 rótulo e valor (só leitura)
+	RSS_WORDMARK,	// 22 marca: STAR WARS / JEDI ACADEMY / RESOLVE
+	RSS_PLAYERCARD,	// 23 cartão do jogador
+	RSS_SERVERINFO,	// 24 servidor, mapa, modo e regras do Resolve (dentro do jogo)
+	RSS_TITLE,		// 25 cabeçalho de tela: [Esc] voltar + título
+	RSS_COUNT
+} rsStyle_t;
+
+struct itemDef_s;
+struct menuDef_s;
+
+void		RS_UI_Init( void );
+void		RS_UI_Frame( void );
+qboolean	RS_UI_ThemeOn( void );
+const char	*RS_UI_MenuSet( const char *def, qboolean ingame );
+
+int			RS_UI_FontHandle( int iMenuFont, float *scale );
+void		RS_UI_MenuPostParse( struct menuDef_s *menu );
+void		RS_UI_MenuActivated( struct menuDef_s *menu );
+qboolean	RS_UI_ItemPaint( struct itemDef_s *item );
+qboolean	RS_UI_SliderGeom( struct itemDef_s *item, float *x, float *w );
+void		RS_UI_ThemeColor( float *c, qboolean text );
+const char	*RS_UI_ThemeShader( const char *name );
+qboolean	RS_UI_DrawCursor( void );
+
+// acesso ao estado interno de ui_shared.c (teclas e edição)
+void		RS_GetBindKeys( const char *command, int *k1, int *k2 );
+qboolean	RS_IsBinding( struct itemDef_s *item );
+qboolean	RS_IsEditing( struct itemDef_s *item );

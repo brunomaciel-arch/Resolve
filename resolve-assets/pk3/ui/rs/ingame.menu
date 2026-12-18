@@ -1,0 +1,267 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	assetGlobalDef
+	{
+		font				"ergoec" 18
+		smallFont			"ocr_a" 18
+		bigFont				"anewhope" 20
+		small2Font			"arialnb" 14
+		cursor				"cursor"
+		gradientBar			"ui/assets/gradientbar2.tga"
+		itemFocusSound		"sound/interface/menuroam.wav"
+		fadeClamp			1.0
+		fadeCycle			1
+		fadeAmount			0.1
+		moveRollSound		"sound/player/roll1"
+		moveJumpSound		"sound/weapons/force/jump"
+		shadowColor			0.1 0.1 0.1 0.25
+		precacheSound
+		{
+			"sound/interface/choose_color.wav" ;
+			"sound/interface/choose_head.wav" ;
+			"sound/interface/choose_torso.wav" ;
+			"sound/interface/choose_saber.wav" ;
+			"sound/interface/choose_hilt.wav" ;
+			"sound/interface/choose_blade.wav" ;
+			"sound/interface/transition.wav" ;
+			"sound/interface/esc.wav" ;
+			"sound/interface/sub_select.wav" ;
+		}
+	}
+	// Menu dentro do jogo (Esc)
+	menuDef
+	{
+		name			"ingame"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onOpen { uiScript setBotButton ; }
+		onESC { play "sound/interface/esc.wav" ; uiScript closeingame ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"wordmark"
+			type			0
+			rect			46 34 320 44
+			rsStyle			22		// WORDMARK
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"resume"
+			type			1
+			rect			70 104 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_RESUME
+			textscale			0.47
+			descText		@RS_IG_RESUME_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"join"
+			type			1
+			rect			70 129 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_JOIN
+			textscale			0.47
+			descText		@RS_IG_JOIN_D
+			cvarTest		"g_gametype"
+			showCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" ; "6" ; "8" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_join ; }
+		}
+		itemDef
+		{
+			name		"class"
+			type			1
+			rect			70 129 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_CLASS
+			textscale			0.47
+			descText		@RS_IG_CLASS_D
+			cvarTest		"g_gametype"
+			showCvar		{ "7" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_siegeclass ; }
+		}
+		itemDef
+		{
+			name		"player"
+			type			1
+			rect			70 154 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_PLAYER
+			textscale			0.47
+			descText		@RS_IG_PLAYER_D
+			cvarTest		"g_gametype"
+			showCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" ; "6" ; "8" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_player ; }
+		}
+		itemDef
+		{
+			name		"objectives"
+			type			1
+			rect			70 154 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_OBJ
+			textscale			0.47
+			descText		@RS_IG_OBJ_D
+			cvarTest		"g_gametype"
+			showCvar		{ "7" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_objectives ; }
+		}
+		itemDef
+		{
+			name		"controls"
+			type			1
+			rect			70 179 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_KEYS
+			textscale			0.47
+			descText		@RS_IG_KEYS_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_controls ; }
+		}
+		itemDef
+		{
+			name		"setup"
+			type			1
+			rect			70 204 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_SETTINGS
+			textscale			0.47
+			descText		@RS_NAV_SETTINGS_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_setup ; }
+		}
+		itemDef
+		{
+			name		"resolve"
+			type			1
+			rect			70 229 230 25
+			rsStyle			1		// NAV
+			text		@RS_NAV_RESOLVE
+			textscale			0.47
+			descText		@RS_NAV_RESOLVE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame ; open resolve ; }
+		}
+		itemDef
+		{
+			name		"vote"
+			type			1
+			rect			70 254 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_VOTE
+			textscale			0.47
+			descText		@RS_IG_VOTE_D
+			cvarTest		"ui_singleplayeractive"
+			disableCvar		{ "1" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_vote ; }
+		}
+		itemDef
+		{
+			name		"callvote"
+			type			1
+			rect			70 279 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_CALLVOTE
+			textscale			0.47
+			descText		@RS_IG_CALLVOTE_D
+			cvarTest		"ui_singleplayeractive"
+			disableCvar		{ "1" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_callvote ; }
+		}
+		itemDef
+		{
+			name		"addbot"
+			type			1
+			rect			70 304 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_BOTS
+			textscale			0.47
+			descText		@RS_IG_BOTS_D
+			cvarTest		"sv_running"
+			disableCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_addbot ; }
+		}
+		itemDef
+		{
+			name		"chat"
+			type			1
+			rect			70 329 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_VOICE
+			textscale			0.47
+			descText		@RS_IG_VOICE_D
+			cvarTest		"g_gametype"
+			showCvar		{ "7" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_voicechat ; }
+		}
+		itemDef
+		{
+			name		"leave"
+			type			1
+			rect			70 354 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_LEAVE
+			textscale			0.47
+			rsColor			1 0.231 0.306 1
+			descText		@RS_IG_LEAVE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; open ingame_leave ; }
+		}
+		itemDef
+		{
+			name		"caption"
+			type			0
+			rect			70 412 280 36
+			rsStyle			19		// CAPTION
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"server"
+			type			0
+			rect			590 104 216 200
+			rsStyle			24		// SERVERINFO
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_INGAME
+			decoration
+			visible			1
+		}
+	}
+}

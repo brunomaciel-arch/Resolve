@@ -1,0 +1,88 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Sair da partida
+	menuDef
+	{
+		name			"ingame_leave"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onESC { play "sound/interface/esc.wav" ; close ingame_leave ; open ingame ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"panel"
+			type			0
+			rect			267 170 320 140
+			rsStyle			8		// PANEL
+			rsAnchor			0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"dtitle"
+			type			0
+			rect			287 186 280 24
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_L_TITLE
+			font			6
+			textscale			1.6
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"dbody"
+			type			0
+			rect			287 214 280 40
+			rsStyle			7		// TEXT
+			rsAnchor			0.5
+			text		@RS_L_BODY
+			font			7
+			textscale			0.75
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"btn_0"
+			type			1
+			rect			467 272 100 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			0.5
+			text		@RS_NAV_QUIT
+			rsColor			1 0.231 0.306 1
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript Quit ; }
+		}
+		itemDef
+		{
+			name		"btn_1"
+			type			1
+			rect			359 272 100 22
+			rsStyle			5		// GHOST
+			rsAnchor			0.5
+			text		@RS_L_MAIN
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript leave ; }
+		}
+	}
+}

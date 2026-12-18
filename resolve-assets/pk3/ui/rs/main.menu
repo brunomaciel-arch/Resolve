@@ -1,0 +1,399 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	assetGlobalDef
+	{
+		font				"ergoec" 18
+		smallFont			"ocr_a" 18
+		bigFont				"anewhope" 20
+		small2Font			"arialnb" 14
+		cursor				"cursor"
+		gradientBar			"ui/assets/gradientbar2.tga"
+		itemFocusSound		"sound/interface/menuroam.wav"
+		fadeClamp			1.0
+		fadeCycle			1
+		fadeAmount			0.1
+		moveRollSound		"sound/player/roll1"
+		moveJumpSound		"sound/weapons/force/jump"
+		shadowColor			0.1 0.1 0.1 0.25
+		precacheSound
+		{
+			"sound/interface/choose_color.wav" ;
+			"sound/interface/choose_head.wav" ;
+			"sound/interface/choose_torso.wav" ;
+			"sound/interface/choose_saber.wav" ;
+			"sound/interface/choose_hilt.wav" ;
+			"sound/interface/choose_blade.wav" ;
+			"sound/interface/transition.wav" ;
+			"sound/interface/esc.wav" ;
+			"sound/interface/sub_select.wav" ;
+		}
+	}
+	// Menu principal
+	menuDef
+	{
+		name			"main"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		onOpen { exec "music music/t2_dpred/ImpBaseB_Action" ; }
+		onESC { play "sound/interface/esc.wav" ; close all ; open quitMenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"wordmark"
+			type			0
+			rect			46 34 320 44
+			rsStyle			22		// WORDMARK
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"nav_servers"
+			type			1
+			rect			70 120 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_SERVERS
+			descText		@RS_NAV_SERVERS_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open joinserver ; }
+		}
+		itemDef
+		{
+			name		"nav_create"
+			type			1
+			rect			70 148 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_CREATE
+			descText		@RS_NAV_CREATE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open createserver ; }
+		}
+		itemDef
+		{
+			name		"nav_quick"
+			type			1
+			rect			70 176 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_QUICK
+			descText		@RS_NAV_QUICK_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open quickgame ; }
+		}
+		itemDef
+		{
+			name		"nav_profile"
+			type			1
+			rect			70 204 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_PROFILE
+			descText		@RS_NAV_PROFILE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open playerMenu ; }
+		}
+		itemDef
+		{
+			name		"nav_settings"
+			type			1
+			rect			70 232 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_SETTINGS
+			descText		@RS_NAV_SETTINGS_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open setup_menu ; }
+		}
+		itemDef
+		{
+			name		"nav_resolve"
+			type			1
+			rect			70 260 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_RESOLVE
+			descText		@RS_NAV_RESOLVE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open resolve ; }
+		}
+		itemDef
+		{
+			name		"nav_demos"
+			type			1
+			rect			70 288 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_DEMOS
+			descText		@RS_NAV_DEMOS_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open demo ; }
+		}
+		itemDef
+		{
+			name		"nav_quit"
+			type			1
+			rect			70 326 230 28
+			rsStyle			1		// NAV
+			text		@RS_NAV_QUIT
+			rsColor			1 0.231 0.306 1
+			descText		@RS_NAV_QUIT_D
+			visible			1
+			action { play "sound/weapons/saber/saberoff" ; close all ; open quitMenu ; }
+		}
+		itemDef
+		{
+			name		"caption"
+			type			0
+			rect			70 366 280 36
+			rsStyle			19		// CAPTION
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"player"
+			type			0
+			rect			46 414 240 34
+			rsStyle			23		// PLAYERCARD
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"version"
+			type			0
+			rect			46 452 240 12
+			rsStyle			7		// TEXT
+			text		"*ui_rsVersion"
+			font			9
+			textscale			0.6
+			forecolor			0.949 0.965 0.98 0.35
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"lang_lbl"
+			type			0
+			rect			620 36 110 16
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_LANGUAGE
+			font			7
+			textscale			0.7
+			textalign			2
+			forecolor			0.949 0.965 0.98 0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"lang_en"
+			type			1
+			rect			738 34 32 18
+			rsStyle			17		// SEGMENT
+			rsAnchor			1
+			text		"EN"
+			rsSel			"ui_rsLang" "en"
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsLang en ; }
+		}
+		itemDef
+		{
+			name		"lang_pt"
+			type			1
+			rect			774 34 32 18
+			rsStyle			17		// SEGMENT
+			rsAnchor			1
+			text		"PT"
+			rsSel			"ui_rsLang" "pt"
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsLang pt ; }
+		}
+		itemDef
+		{
+			name		"st_sec"
+			type			0
+			rect			590 120 216 14
+			rsStyle			6		// SECTION
+			rsAnchor			1
+			text		@RS_MAIN_STATUS
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"st_0"
+			type			12
+			rect			590 140 216 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_ST_PRESET
+			cvar		"ui_rsPreset"
+			cvarFloatList	{ @RS_PRESET_TRAIN 1 @RS_PRESET_STD 2 @RS_PRESET_HARD 3 }
+			rsColor			1 0.69 0.125 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"st_1"
+			type			0
+			rect			590 161 216 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_ST_PERFECT
+			cvar		"rs_pbWindow"
+			rsUnit		"ms"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"st_2"
+			type			12
+			rect			590 182 216 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_ST_BOTS
+			cvar		"rs_botSkill"
+			cvarFloatList	{ @RS_BOTS_ADDBOT 0 @RS_BOTS_1 1 @RS_BOTS_2 2 @RS_BOTS_3 3 }
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"st_3"
+			type			12
+			rect			590 203 216 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_ST_HUD
+			cvar		"rs_hudStyle"
+			cvarFloatList	{ @RS_HUD_0 0 @RS_HUD_1 1 @RS_HUD_2 2 }
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"new_sec"
+			type			0
+			rect			590 246 216 14
+			rsStyle			6		// SECTION
+			rsAnchor			1
+			text		@RS_MAIN_NEW
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"news_0"
+			type			0
+			rect			590 270 5 5
+			rsStyle			10		// DIAMOND
+			rsAnchor			1
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"newst_0"
+			type			0
+			rect			600 264 206 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_NEWS_1
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"news_1"
+			type			0
+			rect			590 298 5 5
+			rsStyle			10		// DIAMOND
+			rsAnchor			1
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"newst_1"
+			type			0
+			rect			600 292 206 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_NEWS_2
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"news_2"
+			type			0
+			rect			590 326 5 5
+			rsStyle			10		// DIAMOND
+			rsAnchor			1
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"newst_2"
+			type			0
+			rect			600 320 206 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_NEWS_3
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"go"
+			type			1
+			rect			590 362 120 22
+			rsStyle			4		// PRIMARY
+			rsAnchor			1
+			text		@RS_PLAY_NOW
+			descText		@RS_PLAY_NOW_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open createserver ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_MAIN
+			decoration
+			visible			1
+		}
+	}
+}

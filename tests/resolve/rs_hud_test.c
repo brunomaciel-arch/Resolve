@@ -51,6 +51,10 @@ void CG_Trace( trace_t *result, const vec3_t start, const vec3_t mins, const vec
 	memset( result, 0, sizeof( *result ) ); result->fraction = traceFraction;
 }
 
+// fontes novas da HUD: o teste não tem o pk3, então a HUD volta para a fonte do jogo (CG_Text_Paint acima)
+static qhandle_t F_RegFont( const char *n ) { (void)n; return 0; }
+static void F_CvarBuf( const char *n, char *b, int sz ) { (void)n; if ( sz > 0 ) b[0] = 0; }
+
 static void setcv( vmCvar_t *v, const char *s ) { Q_strncpyz( v->string, s, sizeof( v->string ) ); v->integer = atoi( s ); v->value = (float)atof( s ); }
 static void defaults( void ) {
 	#define RS_CVAR( name, defVal, flags, desc ) setcv( &name, defVal );
@@ -155,6 +159,7 @@ static void scene_dump( const char *path ) {
 
 int main( void ) {
 	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.R_SetColor = (void *)F_SetColor;
+	fake.R_RegisterFont = F_RegFont; fake.Cvar_VariableStringBuffer = F_CvarBuf;
 	trap = &fake;
 	defaults();
 	RS_ParamsDefault( &rsParams );

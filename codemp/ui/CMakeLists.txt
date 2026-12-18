@@ -69,7 +69,10 @@ set(MPUIFiles ${MPUIFiles} ${MPUICommonSafeFiles})
 
 set(MPUIUIFiles
 	"${MPDir}/ui/ui_atoms.c"
-	"${MPDir}/ui/ui_resolve.c" # RESOLVE
+	"${MPDir}/ui/ui_resolve.c"
+	"${MPDir}/ui/ui_rs.c"
+	"${MPDir}/ui/ui_rs.h"
+	"${MPDir}/ui/rs_fonts.h" # RESOLVE
 	"${MPDir}/ui/ui_cvar.c"
 	"${MPDir}/ui/ui_force.c"
 	"${MPDir}/ui/ui_gameinfo.c"

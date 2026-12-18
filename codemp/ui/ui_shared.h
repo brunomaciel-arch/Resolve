@@ -321,6 +321,20 @@ typedef struct itemDef_s {
 	int			xoffset;
 
 	qboolean disabledHidden;				// hide the item when 'disabled' is true (for generic image items)
+
+	// RESOLVE: interface nova (ui_rs.c)
+	int			rsStyle;					// componente (rsStyle_t); 0 = desenho do jogo
+	float		rsAnchor;					// menus largos: 0 esquerda, 0.5 centro, 1 direita, 2 esticado
+	const char	*rsSub;						// texto secundário
+	const char	*rsSelCvar;					// selecionado quando esta cvar...
+	const char	*rsSelValue;				// ...tem este valor
+	const char	*rsGroupSel;				// selecionado quando este grupo está visível
+	const char	*rsUnit;					// unidade mostrada depois do número
+	vec4_t		rsColor;					// cor de destaque
+	qboolean	rsHasColor;
+	float		rsHover;					// 0..1, animação do foco
+	float		rsAnim;						// 0..1, animação do valor (chave liga/desliga)
+	int			rsIndex;					// ordem no menu (entrada em cascata)
 } itemDef_t;
 
 typedef struct menuDef_s {
@@ -352,6 +366,11 @@ typedef struct menuDef_s {
 	float		appearanceTime;				//	when next item should appear
 	int			appearanceCnt;				//	current item displayed
 	float		appearanceIncrement;		//
+
+	// RESOLVE: interface nova (ui_rs.c)
+	int			rsWide;						// desenhado para 854x480, sem esticar
+	int			rsOpenTime;					// quando abriu (entrada dos itens)
+	struct itemDef_s *rsLastFocus;			// último item em foco (painel de detalhe)
 } menuDef_t;
 
 typedef struct cachedAssets_s {

@@ -1,0 +1,28 @@
+#!/bin/sh
+# RESOLVE — prévias dos menus novos, desenhadas pelo código de verdade (ui_shared.c + ui_rs.c)
+# Uso (na raiz do OpenJK): sh tests/resolve/ui_previews.sh <pasta de saída> [largura altura]
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+OUTDIR="${1:-/tmp/rs-previews}"; W="${2:-1920}"; H="${3:-1080}"
+BIN="${TMPDIR:-/tmp}/rs_ui_preview"
+mkdir -p "$OUTDIR"
+INC="-I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/ui"
+gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INC -o "$BIN" "$ROOT/tests/resolve/rs_ui_preview.c" \
+	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/shared/qcommon/q_string.c" "$ROOT/codemp/qcommon/q_shared.c" \
+	"$ROOT/shared/qcommon/q_math.c" "$ROOT/shared/qcommon/q_color.c" -lm -Wl,--unresolved-symbols=ignore-all || exit 1
+P="$ROOT/resolve-assets/pk3"; M="$P/ui/rs"
+shot() { # nome idioma arquivo menu foco grupos...
+	n=$1; shift; l=$1; shift; f=$1; shift; m=$1; shift
+	"$BIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" "$M/$f" "$m" "$@" || { echo "FALHOU: $n"; return 1; }
+	python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
+}
+shot 01_principal_pt pt main.menu main nav_servers
+shot 02_principal_en en main.menu main nav_resolve
+shot 03_teclas_resolve_pt pt settings.menu controlsMenu rs_defaultkeys -keys_move keys_resolve
+shot 04_tela_pt pt settings.menu setup_menu -
+shot 05_jogo_dentro_pt pt ingame.menu ingame resolve
+shot 06_resolve_pt pt resolve.menu resolve card_hardcore
+shot 07_resolve_hud_en en resolve.menu resolve - -rs_rules rs_hud
+shot 08_sair_pt pt quit.menu quitMenu btn_0
+shot 09_teclas_en en settings.menu controlsMenu tab_keys_action -keys_move keys_action
+shot 10_som_en en settings.menu setup_menu - -set_video -set_apply set_sound
+echo "prévias em $OUTDIR"

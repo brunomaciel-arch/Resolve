@@ -261,7 +261,7 @@ for key in ("padrao", "treino", "hardcore"):
     vals = dict(re.findall(r'^seta? (\S+) "([^"]*)"', open(path, encoding="ascii").read(), re.M))
     presets[key] = vals
     for name in vals:
-        check(name in known_cvars, f"preset {key}: cvar desconhecida {name}")
+        check(name in known_cvars or name == "ui_rsPreset", f"preset {key}: cvar desconhecida {name}")
 for name, v in defaults.items():
     if name in ("rs_version", "rs_debug"):
         continue

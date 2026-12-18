@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+RESOLVE: texturas da interface nova (formas, sombras, cursor, marca) e o shader delas.
+
+Formas brancas com bordas suavizadas (cairo); a cor vem do código na hora de desenhar.
+Com mipmaps para ficarem limpas quando aparecem pequenas. PNG RGBA (o leitor do jogo
+só aceita RGB e RGBA).
+
+Uso: python3 resolve-assets/gen_ui_art.py
+Saída: resolve-assets/pk3/gfx/rs/*.png e resolve-assets/pk3/shaders/rs_ui.shader
+"""
+import math
+import os
+
+import cairo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "pk3", "gfx", "rs")
+SHADER = os.path.join(HERE, "pk3", "shaders", "rs_ui.shader")
+
+INK = (0.043, 0.059, 0.078)
+DEEP = (0.024, 0.039, 0.078)
+CYAN = (0.247, 0.878, 1.0)
+WHITE = (0.949, 0.965, 0.980)
+RED = (1.0, 0.231, 0.306)
+
+shaders = []
+
+
+def surface(w, h):
+	s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+	c = cairo.Context(s)
+	c.set_antialias(cairo.ANTIALIAS_BEST)
+	return s, c
+
+
+def bleed(path):
+	"""pinta os pixels transparentes com a cor do vizinho mais próximo: sem franja escura
+	quando a placa de vídeo filtra a borda (a imagem não é pré-multiplicada)"""
+	import numpy as np
+	from PIL import Image
+	im = np.array(Image.open(path).convert("RGBA")).astype(np.float32)
+	rgb, a = im[..., :3], im[..., 3]
+	known = a > 0
+	if known.all() or not known.any():
+		return
+	for _ in range(16):
+		if known.all():
+			break
+		acc = np.zeros_like(rgb)
+		cnt = np.zeros(a.shape, np.float32)
+		for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1)):
+			sh = np.roll(np.roll(known, dy, 0), dx, 1)
+			acc += np.roll(np.roll(rgb, dy, 0), dx, 1) * sh[..., None]
+			cnt += sh
+		grow = (~known) & (cnt > 0)
+		rgb[grow] = acc[grow] / cnt[grow][:, None]
+		known = known | grow
+	rgb[~known] = rgb[known].mean(axis=0)
+	im[..., :3] = rgb
+	Image.fromarray(im.round().astype(np.uint8), "RGBA").save(path)
+
+
+def save(s, name, mip=True, clamp=True):
+	os.makedirs(OUT, exist_ok=True)
+	s.write_to_png(os.path.join(OUT, name + ".png"))  # cairo grava RGBA de 8 bits
+	bleed(os.path.join(OUT, name + ".png"))
+	lines = ["gfx/rs/" + name, "{", "\tnopicmip", "\tnoTC"]
+	if not mip:
+		lines.append("\tnomipmaps")
+	lines += ["\t{", ("\t\tclampmap" if clamp else "\t\tmap") + " gfx/rs/%s.png" % name,
+			  "\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "\t\trgbGen vertex", "\t\talphaGen vertex",
+			  "\t}", "}", ""]
+	shaders.extend(lines)
+
+
+def diamond(n=128, line=0):
+	s, c = surface(n, n)
+	pad = 2
+	r = n / 2 - pad
+	c.move_to(n / 2, pad)
+	c.line_to(n - pad, n / 2)
+	c.line_to(n / 2, n - pad)
+	c.line_to(pad, n / 2)
+	c.close_path()
+	c.set_source_rgba(1, 1, 1, 1)
+	if line:
+		c.set_line_width(line)
+		c.set_line_join(cairo.LINE_JOIN_MITER)
+		# contorno por dentro para não cortar nas pontas
+		k = (r - line * 0.75) / r
+		c.new_path()
+		c.move_to(n / 2, n / 2 - r * k)
+		c.line_to(n / 2 + r * k, n / 2)
+		c.line_to(n / 2, n / 2 + r * k)
+		c.line_to(n / 2 - r * k, n / 2)
+		c.close_path()
+		c.stroke()
+	else:
+		c.fill()
+	return s
+
+
+def triangle(pts, n=64):
+	s, c = surface(n, n)
+	c.move_to(*[v * n for v in pts[0]])
+	for p in pts[1:]:
+		c.line_to(*[v * n for v in p])
+	c.close_path()
+	c.set_source_rgba(1, 1, 1, 1)
+	c.fill()
+	return s
+
+
+def gradient(w, h, horizontal):
+	s, c = surface(w, h)
+	g = cairo.LinearGradient(0, 0, w if horizontal else 0, 0 if horizontal else h)
+	# curva suave (ease) em vez de linear, sem faixa marcada
+	for i in range(17):
+		t = i / 16
+		a = (1 - t) ** 1.6 if horizontal else t ** 1.6
+		g.add_color_stop_rgba(t, 1, 1, 1, a)
+	c.set_source(g)
+	c.paint()
+	return s
+
+
+def vignette(n=512):
+	s, c = surface(n, n)
+	g = cairo.RadialGradient(n / 2, n / 2, n * 0.25, n / 2, n / 2, n * 0.75)
+	g.add_color_stop_rgba(0, 0, 0, 0, 0)
+	g.add_color_stop_rgba(0.6, 0, 0, 0, 0.18)
+	g.add_color_stop_rgba(1, 0, 0, 0, 0.62)
+	c.set_source(g)
+	c.paint()
+	return s
+
+
+def cursor(n=64):
+	"""seta fina: ponta em (2,2), corpo branco, borda escura, fio ciano"""
+	s, c = surface(n, n)
+	pts = [(3, 3), (3, 46), (15, 35), (23, 55), (31, 51), (23, 32), (40, 32)]
+	c.move_to(*pts[0])
+	for p in pts[1:]:
+		c.line_to(*p)
+	c.close_path()
+	c.set_line_join(cairo.LINE_JOIN_MITER)
+	c.set_source_rgba(*INK, 0.95)
+	c.set_line_width(5)
+	c.stroke_preserve()
+	c.set_source_rgba(*WHITE, 1)
+	c.fill()
+	c.move_to(5.5, 8)
+	c.line_to(5.5, 40)
+	c.set_source_rgba(*CYAN, 1)
+	c.set_line_width(2.2)
+	c.stroke()
+	return s
+
+
+def solid(rgb, a=1.0, n=8):
+	s, c = surface(n, n)
+	c.set_source_rgba(*rgb, a)
+	c.paint()
+	return s
+
+
+def hl_row(rgb):
+	"""realce de linha para os menus originais com o tema: faixa clara e fio de cor à esquerda"""
+	s, c = surface(256, 32)
+	g = cairo.LinearGradient(0, 0, 256, 0)
+	g.add_color_stop_rgba(0, 1, 1, 1, 0.10)
+	g.add_color_stop_rgba(1, 1, 1, 1, 0.02)
+	c.set_source(g)
+	c.paint()
+	c.set_source_rgba(*rgb, 1)
+	c.rectangle(0, 0, 3, 32)
+	c.fill()
+	return s
+
+
+def panel():
+	s, c = surface(256, 256)
+	c.set_source_rgba(*INK, 0.86)
+	c.paint()
+	c.set_source_rgba(*CYAN, 0.9)
+	c.rectangle(0, 0, 256, 2)
+	c.fill()
+	return s
+
+
+def bg_classic(n=512):
+	s, c = surface(n, n)
+	g = cairo.LinearGradient(0, 0, n, n)
+	g.add_color_stop_rgb(0, 0.07, 0.09, 0.13)
+	g.add_color_stop_rgb(1, *DEEP)
+	c.set_source(g)
+	c.paint()
+	rg = cairo.RadialGradient(n * 0.7, n * 0.3, 10, n * 0.7, n * 0.3, n * 0.8)
+	rg.add_color_stop_rgba(0, 0.25, 0.35, 0.45, 0.25)
+	rg.add_color_stop_rgba(1, 0, 0, 0, 0)
+	c.set_source(rg)
+	c.paint()
+	# linhas finas em diagonal, bem apagadas (eco das lâminas da HUD)
+	c.set_source_rgba(1, 1, 1, 0.025)
+	c.set_line_width(1)
+	for i in range(-n, n, 24):
+		c.move_to(i, n)
+		c.line_to(i + n * 0.6, 0)
+	c.stroke()
+	return s
+
+
+def wordmark(w=1024, h=268):
+	"""marca para o lugar do logotipo nos menus originais (proporção 428x112)"""
+	s, c = surface(w, h)
+	cx, cy, r = 120, h / 2, 74
+	c.set_line_width(8)
+	c.set_source_rgba(*CYAN, 1)
+	c.move_to(cx, cy - r + 6); c.line_to(cx + r - 6, cy); c.line_to(cx, cy + r - 6); c.line_to(cx - r + 6, cy); c.close_path()
+	c.stroke()
+	k = r * 0.6
+	c.set_source_rgba(*RED, 1)
+	c.move_to(cx, cy - k); c.line_to(cx + k, cy); c.line_to(cx, cy + k); c.line_to(cx - k, cy); c.close_path()
+	c.fill()
+	c.set_source_rgba(*WHITE, 1)
+	sl = 12
+	c.move_to(cx - r * 1.15 + sl, cy - 6); c.line_to(cx + r * 1.15, cy - 6); c.line_to(cx + r * 1.15 - sl, cy + 6); c.line_to(cx - r * 1.15, cy + 6); c.close_path()
+	c.fill()
+	c.select_font_face("Rajdhani SemiBold")
+	c.set_font_size(30)
+	c.set_source_rgba(*WHITE, 0.6)
+	x = 240
+	for ch in "STAR WARS":
+		c.move_to(x, 92); c.show_text(ch); x += c.text_extents(ch).x_advance + 10
+	c.select_font_face("Rajdhani", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+	c.set_font_size(98)
+	c.set_source_rgba(*WHITE, 1)
+	c.move_to(236, 172)
+	c.show_text("JEDI ACADEMY")
+	c.select_font_face("Rajdhani SemiBold")
+	c.set_font_size(28)
+	c.set_source_rgba(*CYAN, 0.95)
+	x = 240
+	for ch in "RESOLVE":
+		c.move_to(x, 214); c.show_text(ch); x += c.text_extents(ch).x_advance + 12
+	return s
+
+
+def main():
+	shaders.extend(["// RESOLVE: gerado por resolve-assets/gen_ui_art.py", ""])
+	save(diamond(), "diamond")
+	save(diamond(line=7), "diamond_line")
+	save(triangle([(0, 1), (1, 0), (1, 1)]), "tri_br")
+	save(triangle([(0, 0), (1, 0), (0, 1)]), "tri_tl")
+	save(triangle([(0.18, 0.1), (0.86, 0.5), (0.18, 0.9)]), "arrow_r")
+	save(triangle([(0.1, 0.18), (0.9, 0.18), (0.5, 0.86)]), "arrow_d")
+	save(gradient(256, 8, True), "grad_h", mip=False)
+	save(gradient(8, 256, False), "grad_v", mip=False)
+	save(vignette(), "vignette", mip=False)
+	save(cursor(), "cursor")
+	save(solid(INK), "ink", mip=False)
+	save(solid((0, 0, 0), 0.0), "empty", mip=False)
+	save(hl_row(CYAN), "hl_row", mip=False)
+	save(hl_row(RED), "hl_red", mip=False)
+	save(panel(), "panel", mip=False)
+	save(bg_classic(), "bg_classic")
+	save(wordmark(), "wordmark")
+	os.makedirs(os.path.dirname(SHADER), exist_ok=True)
+	with open(SHADER, "w", newline="\r\n") as f:
+		f.write("\n".join(shaders))
+	print("ok:", len([x for x in os.listdir(OUT)]), "texturas")
+
+
+if __name__ == "__main__":
+	main()

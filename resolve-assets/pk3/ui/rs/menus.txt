@@ -1,0 +1,33 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py. Menus do menu principal (ui_rsTheme 1).
+{
+	loadMenu { "ui/rs/main.menu" }
+	loadMenu { "ui/rs/settings.menu" }
+	loadMenu { "ui/rs/resolve.menu" }
+	loadMenu { "ui/rs/quit.menu" }
+	loadMenu { "ui/jamp/joinserver.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/player.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/player2.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/createserver.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/connect.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/rules.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/rules_games.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/rules_force.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/rules_weapons.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/rules_items.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/rules_moves.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/demo.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/password.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/error.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/serverinfo.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/findplayer.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/createfavorite.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/multiplayer.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/advancedcreateserver.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/saber.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/quickgame.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/quickgame2.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/quickbots.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/vid_warning.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/videodriver.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/jamp/password_request.menu" }	// original do jogo, com o tema
+}

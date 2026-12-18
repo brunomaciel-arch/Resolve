@@ -36,6 +36,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #include "cg_local.h"
 #include "ui/menudef.h"
 #include "rs_hud.h"
+#include "qcommon/qfiles.h"	// RESOLVE: STYLE_DROPSHADOW e STYLE_BLINK
 
 qboolean CG_WorldCoordToScreenCoordFloat( vec3_t worldCoord, float *x, float *y );
 qboolean BG_SabersOff( playerState_t *ps );
@@ -256,18 +257,89 @@ static void RS_DDiamondOutline( float cx, float cy, float rw, float rh, float t,
 	}
 }
 
+// RESOLVE: fontes da interface nova também na HUD (resolve-assets/gen_fonts.py): nítidas e já
+// corrigidas para a proporção da tela, como nos menus. Maiúsculas na Rajdhani espaçada,
+// números na JetBrains Mono, o resto na Inter. Sem as fontes no pk3, volta à ocr_a do jogo.
+static qhandle_t rsHudFont[3];		// 0 maiúsculas, 1 números, 2 texto
+static int rsHudFontKey = -1;
+static int rsHudFontEm[3] = { 10, 7, 7 };
+
+static void RS_HudFonts( void ) {
+	static const int buckets[] = { 100, 83, 75, 56, 42 };
+	static const char *names[] = { "rs_caps", "rs_mono", "rs_text" };
+	float aspect = cgs.glconfig.vidHeight > 0 ? (float)cgs.glconfig.vidWidth / cgs.glconfig.vidHeight : 4.0f / 3.0f;
+	float want = 100.0f * ( 4.0f / 3.0f ) / aspect;
+	char acf[8];
+	int i, best = 0, key;
+
+	// com r_aspectCorrectFonts o motor já aperta o espaçamento: usa as larguras de 4:3
+	trap->Cvar_VariableStringBuffer( "r_aspectCorrectFonts", acf, sizeof( acf ) );
+	if ( atoi( acf ) )
+		want = 100.0f;
+	key = cgs.glconfig.vidWidth * 10000 + cgs.glconfig.vidHeight + ( atoi( acf ) ? 1 : 0 ) * 100000000;
+
+	if ( key == rsHudFontKey )
+		return;
+	rsHudFontKey = key;
+	for ( i = 1; i < 5; i++ ) {
+		if ( fabsf( buckets[i] - want ) < fabsf( buckets[best] - want ) )
+			best = i;
+	}
+	for ( i = 0; i < 3; i++ )
+		rsHudFont[i] = trap->R_RegisterFont( va( "%s_a%d", names[i], buckets[best] ) );
+}
+
+// escolhe a fonte pelo texto: só números e sinais -> mono; tem minúscula -> texto; senão maiúsculas
+static int RS_HudFontKind( const char *text ) {
+	qboolean digits = qtrue;
+	const char *p;
+	for ( p = text; *p; p++ ) {
+		unsigned char ch = (unsigned char)*p;
+		if ( ( ch >= 'a' && ch <= 'z' ) || ch >= 0xDF )
+			return 2;
+		if ( ( ch >= 'A' && ch <= 'Z' ) || ( ch >= 0xC0 && ch < 0xDF ) )
+			digits = qfalse;
+	}
+	return digits ? 1 : 0;
+}
+
+// largura e desenho com as fontes novas; a escala é a mesma da ocr_a (altura da maiúscula ~13,3 x escala)
+static const float rsHudEmPerScale[3] = { 22.2f, 18.6f, 18.4f };
+
+static float RS_HudTextWidth( const char *text, float scale ) {
+	int k = RS_HudFontKind( text );
+	RS_HudFonts();
+	if ( !rsHudFont[k] )
+		return CG_Text_Width( text, scale, FONT_SMALL );
+	return trap->R_Font_StrLenPixels( text, rsHudFont[k], rsHudEmPerScale[k] * scale / rsHudFontEm[k] );
+}
+
+static void RS_HudTextPaint( float x, float y, float scale, vec4_t c, const char *text, qboolean blink ) {
+	int k = RS_HudFontKind( text );
+	float sc;
+	RS_HudFonts();
+	if ( !rsHudFont[k] ) {
+		CG_Text_Paint( x, y, scale, c, text, 0, 0, blink ? ITEM_TEXTSTYLE_BLINK : ITEM_TEXTSTYLE_SHADOWED, FONT_SMALL );
+		return;
+	}
+	sc = rsHudEmPerScale[k] * scale / rsHudFontEm[k];
+	// mesma linha de base da ocr_a: maiúscula de ~13,3 x escala a partir do topo
+	trap->R_Font_DrawString( (int)( x + 0.5f ), (int)( y + 14.0f * scale - rsHudEmPerScale[k] * scale * ( k == 0 ? 0.94f : 1.0f ) + 0.5f ),
+		text, c, rsHudFont[k] | STYLE_DROPSHADOW | ( blink ? STYLE_BLINK : 0 ), -1, sc );
+}
+
 // Texto com x em medidas de desenho. align: 0 esquerda, 1 centro, 2 direita.
 static void RS_DText( float x, float y, float scale, const vec4_t color, const char *text, int align, qboolean blink ) {
 	vec4_t	c;
 	float	sx = RS_AX( x );
-	int		w = CG_Text_Width( text, scale, FONT_SMALL );
+	float	w = RS_HudTextWidth( text, scale );
 
 	VectorCopy4( color, c );
 	if ( align == 1 )
 		sx -= w * 0.5f;
 	else if ( align == 2 )
 		sx -= w;
-	CG_Text_Paint( sx, y, scale, c, text, 0, 0, blink ? ITEM_TEXTSTYLE_BLINK : ITEM_TEXTSTYLE_SHADOWED, FONT_SMALL );
+	RS_HudTextPaint( sx, y, scale, c, text, blink );
 }
 
 static const float *RS_KindColor( int kind ) {
@@ -928,8 +1000,8 @@ static void RS_DrawFloaters( void ) {
 
 		alpha = age < 600 ? 1.0f : 1.0f - (float)( age - 600 ) / 300.0f;
 		RS_SetColor( c, f->color, alpha );
-		w = CG_Text_Width( f->text, RS_FONT_SCALE * scale, FONT_SMALL );
-		CG_Text_Paint( x - w * 0.5f, y, RS_FONT_SCALE * scale, c, f->text, 0, 0, ITEM_TEXTSTYLE_SHADOWED, FONT_SMALL );
+		w = RS_HudTextWidth( f->text, RS_FONT_SCALE * scale );
+		RS_HudTextPaint( x - w * 0.5f, y, RS_FONT_SCALE * scale, c, f->text, qfalse );
 	}
 }
 

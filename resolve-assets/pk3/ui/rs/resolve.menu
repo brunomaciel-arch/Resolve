@@ -1,0 +1,572 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Menu do Resolve (F7 ou /rs_menu)
+	menuDef
+	{
+		name			"resolve"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+		onClose { uiScript saveControls ; }
+		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		"Resolve"
+			rsSub		@RS_BACK
+			descText		@RS_RS_SUB
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript rs_close ; }
+		}
+		itemDef
+		{
+			name		"cat_rules"
+			type			1
+			rect			58 92 150 24
+			rsStyle			14		// CAT
+			text		@RS_RC_RULES
+			rsGroupSel		"rs_rules"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+		}
+		itemDef
+		{
+			name		"cat_hud"
+			type			1
+			rect			58 117 150 24
+			rsStyle			14		// CAT
+			text		@RS_RC_HUD
+			rsGroupSel		"rs_hud"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
+		}
+		itemDef
+		{
+			name		"cat_keys"
+			type			1
+			rect			58 142 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_KEYS
+			rsGroupSel		"rs_keys"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
+		}
+		itemDef
+		{
+			name		"cat_screen"
+			type			1
+			rect			58 167 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_VIDEO
+			rsGroupSel		"rs_screen"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
+		}
+		itemDef
+		{
+			group		"rs_rules"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_RS_PRESETS
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"card_treino"
+			group		"rs_rules"
+			type			1
+			rect			236 114 120 44
+			rsStyle			16		// CARD
+			text		@RS_PRESET_TRAIN
+			rsSub		@RS_PRESET_TRAIN_S
+			rsSel			"ui_rsPreset" "1"
+			descText		@RS_PRESET_TRAIN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_treino.cfg" ; }
+		}
+		itemDef
+		{
+			name		"card_padrao"
+			group		"rs_rules"
+			type			1
+			rect			362 114 120 44
+			rsStyle			16		// CARD
+			text		@RS_PRESET_STD
+			rsSub		@RS_PRESET_STD_S
+			rsSel			"ui_rsPreset" "2"
+			descText		@RS_PRESET_STD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_padrao.cfg" ; }
+		}
+		itemDef
+		{
+			name		"card_hardcore"
+			group		"rs_rules"
+			type			1
+			rect			488 114 120 44
+			rsStyle			16		// CARD
+			text		@RS_PRESET_HARD
+			rsSub		@RS_PRESET_HARD_S
+			rsSel			"ui_rsPreset" "3"
+			descText		@RS_PRESET_HARD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_hardcore.cfg" ; }
+		}
+		itemDef
+		{
+			group		"rs_rules"
+			type			0
+			rect			236 172 372 14
+			rsStyle			6		// SECTION
+			text		@RS_RS_BOTS
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"bots_0"
+			group		"rs_rules"
+			type			1
+			rect			236 192 88.5 20
+			rsStyle			17		// SEGMENT
+			text		@RS_BOTS_ADDBOT
+			rsSel			"rs_botSkill" "0"
+			descText		@RS_BOTS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 0 ; }
+		}
+		itemDef
+		{
+			name		"bots_1"
+			group		"rs_rules"
+			type			1
+			rect			330.5 192 88.5 20
+			rsStyle			17		// SEGMENT
+			text		@RS_BOTS_1
+			rsSel			"rs_botSkill" "1"
+			descText		@RS_BOTS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 1 ; }
+		}
+		itemDef
+		{
+			name		"bots_2"
+			group		"rs_rules"
+			type			1
+			rect			425 192 88.5 20
+			rsStyle			17		// SEGMENT
+			text		@RS_BOTS_2
+			rsSel			"rs_botSkill" "2"
+			descText		@RS_BOTS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 2 ; }
+		}
+		itemDef
+		{
+			name		"bots_3"
+			group		"rs_rules"
+			type			1
+			rect			519.5 192 88.5 20
+			rsStyle			17		// SEGMENT
+			text		@RS_BOTS_3
+			rsSel			"rs_botSkill" "3"
+			descText		@RS_BOTS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 3 ; }
+		}
+		itemDef
+		{
+			group		"rs_rules"
+			type			0
+			rect			236 226 372 14
+			rsStyle			6		// SECTION
+			text		@RS_RS_NOW
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"kv_0"
+			group		"rs_rules"
+			type			0
+			rect			236 244 372 20
+			rsStyle			21		// KV
+			text		@RS_ST_PERFECT
+			cvar		"rs_pbWindow"
+			rsUnit		"ms"
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"kv_1"
+			group		"rs_rules"
+			type			0
+			rect			236 265 372 20
+			rsStyle			21		// KV
+			text		@RS_SI_NORMAL
+			cvar		"rs_blockNormalMax"
+			rsUnit		"ms"
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"kv_2"
+			group		"rs_rules"
+			type			0
+			rect			236 286 372 20
+			rsStyle			21		// KV
+			text		@RS_SI_DECAY
+			cvar		"rs_postureDecay"
+			rsUnit		"/ s"
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"kv_3"
+			group		"rs_rules"
+			type			0
+			rect			236 307 372 20
+			rsStyle			21		// KV
+			text		@RS_KV_DECISIVE
+			cvar		"rs_breakDamageBonus"
+			rsUnit		"%"
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"rs_rules"
+			type			0
+			rect			236 336 372 24
+			rsStyle			7		// TEXT
+			text		@RS_RS_RULES_NOTE
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.5
+			autowrapped
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"rs_hud"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_RC_HUD
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"hud_0"
+			group		"rs_hud"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_HUDSTYLE
+			cvar		"rs_hudStyle"
+			cvarFloatList	{ @RS_HUD_0 0 @RS_HUD_1 1 @RS_HUD_2 2 }
+			descText		@RS_O_HUDSTYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_1"
+			group		"rs_hud"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_RING
+			cvar		"rs_hudRing"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_H_RING_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_2"
+			group		"rs_hud"
+			type			12
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_POSTURE
+			cvar		"rs_hudPosture"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_H_POSTURE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_3"
+			group		"rs_hud"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_ENEMY
+			cvar		"rs_hudEnemy"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_H_ENEMY_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_4"
+			group		"rs_hud"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_TEXT
+			cvar		"rs_hudText"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_H_TEXT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_5"
+			group		"rs_hud"
+			type			12
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_FLASH
+			cvar		"rs_hudFlash"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_H_FLASH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_6"
+			group		"rs_hud"
+			type			12
+			rect			236 238 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_TIMING
+			cvar		"rs_hudTiming"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_H_TIMING_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_7"
+			group		"rs_hud"
+			type			12
+			rect			236 259 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_CB
+			cvar		"rs_hudColorblind"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_H_CB_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"hud_8"
+			group		"rs_hud"
+			type			10
+			rect			236 280 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_SCALE
+			cvarFloat		"rs_hudScale" 1 0.5 2
+			descText		@RS_H_SCALE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_keys"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_C_KEYS
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"rs_keys"
+			type			13
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_K_BLOCK
+			cvar		"+rs_block"
+			descText		@RS_K_BLOCK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_keys"
+			type			13
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_K_ALT
+			cvar		"+altattack"
+			descText		@RS_K_ALT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_keys"
+			type			13
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_K_W1
+			cvar		"weapon 1"
+			descText		@RS_K_W1_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_keys"
+			type			13
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_K_STYLE
+			cvar		"saberAttackCycle"
+			descText		@RS_K_STYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_keys"
+			type			13
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_K_RSMENU
+			cvar		"rs_menu"
+			descText		@RS_K_RSMENU_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"rs_defaultkeys"
+			group		"rs_keys"
+			type			1
+			rect			236 225 372 24
+			rsStyle			5		// GHOST
+			text		@RS_DEFAULT_KEYS
+			rsSub		@RS_DEFAULT_KEYS_S
+			rsColor			1 0.69 0.125 1
+			descText		@RS_DEFAULT_KEYS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_defaultKeys ; }
+		}
+		itemDef
+		{
+			group		"rs_screen"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_C_VIDEO
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"scr_desk"
+			group		"rs_screen"
+			type			1
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_T_DESK
+			descText		@RS_T_DESK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_tela" ; }
+		}
+		itemDef
+		{
+			name		"scr_win"
+			group		"rs_screen"
+			type			1
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_T_WIN
+			descText		@RS_T_WIN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_tela janela" ; }
+		}
+		itemDef
+		{
+			name		"scr_sharp"
+			group		"rs_screen"
+			type			1
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_T_SHARP
+			descText		@RS_T_SHARP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_tela nitida" ; }
+		}
+		itemDef
+		{
+			name		"scr_info"
+			group		"rs_screen"
+			type			1
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_T_INFO
+			descText		@RS_T_INFO_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_tela info" ; }
+		}
+		itemDef
+		{
+			name		"detail"
+			type			0
+			rect			630 92 184 240
+			rsStyle			18		// DETAIL
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_RESOLVE
+			decoration
+			visible			1
+		}
+	}
+}

@@ -1,0 +1,379 @@
+# RESOLVE: gerado por resolve-assets/gen_ui.py. CHAVE<tab>inglês<tab>português (Latin-1).
+RS_APPLY	Apply	Aplicar
+RS_APPLY_D	Restarts the video to use the new display and graphics settings.	Reinicia o vídeo para usar os novos ajustes de tela e gráficos.
+RS_BACK	Back	Voltar
+RS_BACK_GAME	Back	Voltar
+RS_BACK_MAIN	Main menu	Menu principal
+RS_BOTS_1	Apprentice	Aprendiz
+RS_BOTS_2	Knight	Cavaleiro
+RS_BOTS_3	Master	Mestre
+RS_BOTS_ADDBOT	/addbot level	nível do /addbot
+RS_BOTS_D	How well bots time their blocks. The /addbot level picks it per bot.	O quanto os bots acertam o tempo do bloqueio. O nível do /addbot escolhe por bot.
+RS_CONSOLE	Console	Console
+RS_C_GAME	Game	Jogo
+RS_C_GFX	Graphics	Gráficos
+RS_C_KEYS	Keys	Teclas
+RS_C_MOUSE	Mouse	Mouse
+RS_C_SOUND	Sound	Som
+RS_C_UI	Interface	Interface
+RS_C_VIDEO	Display	Tela
+RS_DEFAULT_KEYS	Use recommended keys	Usar teclas recomendadas
+RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7.
+RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · F7	Mouse 2 · Mouse 3 · F7
+RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
+RS_HINTS_INGAME	UP DOWN:choose|Enter:open|Esc:resume	UP DOWN:escolher|Enter:abrir|Esc:voltar ao jogo
+RS_HINTS_MAIN	UP DOWN:choose|Enter:open|F7:Resolve menu	UP DOWN:escolher|Enter:abrir|F7:menu do Resolve
+RS_HINTS_RESOLVE	UP DOWN:choose|Enter:change|Esc:back	UP DOWN:escolher|Enter:mudar|Esc:voltar
+RS_HINTS_SETTINGS	UP DOWN:choose|Enter:change|Backspace:clear key|Esc:back	UP DOWN:escolher|Enter:mudar|Backspace:apagar tecla|Esc:voltar
+RS_HUD_0	JKA + center bar	JKA + barra central
+RS_HUD_1	Full	Completa
+RS_HUD_2	Full + center bar	Completa + barra central
+RS_H_CB	Colorblind mode	Modo daltônico
+RS_H_CB_D	Patterns instead of colors.	Padrões no lugar das cores.
+RS_H_ENEMY	Others' posture	Postura dos outros
+RS_H_ENEMY_D	Small posture bar above opponents.	Barra pequena de postura sobre os adversários.
+RS_H_FLASH	Edge flash	Flash na borda
+RS_H_FLASH_D	Screen edge flashes on a perfect block and on a posture break.	A borda da tela pisca no perfeito e na postura quebrada.
+RS_H_POSTURE	Posture bar	Barra de postura
+RS_H_POSTURE_D	Your posture bar.	A sua barra de postura.
+RS_H_RING	Guard ring	Anel de guarda
+RS_H_RING_D	Ring around the crosshair while you guard; fills up to the perfect window.	Anel em volta da mira enquanto você guarda; enche até a janela do perfeito.
+RS_H_SCALE	Size	Tamanho
+RS_H_SCALE_D	Size of every Resolve HUD element.	Tamanho de todos os elementos da HUD do Resolve.
+RS_H_TEXT	Labels	Etiquetas
+RS_H_TEXT_D	PERFECT, BLOCK +15, POOR +40 under the crosshair.	PERFEITO, BLOQUEIO +15, RUIM +40 abaixo da mira.
+RS_H_TIMING	Training display	Modo treino
+RS_H_TIMING_D	Shows the block timing and the last 10 blocks.	Mostra o tempo de cada bloqueio e os últimos 10.
+RS_IG_BOTS	Add bot	Adicionar bot
+RS_IG_BOTS_D	Only on your own server.	Só no seu próprio servidor.
+RS_IG_CALLVOTE	Call a vote	Pedir votação
+RS_IG_CALLVOTE_D	Ask the players to change map, mode or limits, or to kick someone.	Peça aos jogadores para trocar mapa, modo ou limites, ou expulsar alguém.
+RS_IG_CLASS	Class	Classe
+RS_IG_CLASS_D	Pick your Siege team and class.	Escolha a equipe e a classe do Siege.
+RS_IG_JOIN	Team	Equipe
+RS_IG_JOIN_D	Join the game, pick a team or spectate.	Entre no jogo, escolha a equipe ou assista.
+RS_IG_KEYS	Keys	Teclas
+RS_IG_KEYS_D	Change any key, including the Resolve keys.	Troque qualquer tecla, inclusive as do Resolve.
+RS_IG_LEAVE	Leave game	Sair da partida
+RS_IG_LEAVE_D	Go back to the main menu or quit the game.	Volte ao menu principal ou feche o jogo.
+RS_IG_OBJ	Objectives	Objetivos
+RS_IG_OBJ_D	Siege objectives for your team.	Objetivos do Siege da sua equipe.
+RS_IG_PLAYER	Character	Personagem
+RS_IG_PLAYER_D	Name, model, saber and Force powers.	Nome, modelo, sabre e poderes da Força.
+RS_IG_RESUME	Resume	Voltar ao jogo
+RS_IG_RESUME_D	Close the menu and keep playing. Esc does the same.	Fecha o menu e continua o jogo. O Esc faz o mesmo.
+RS_IG_SETTINGS	Settings	Configurações
+RS_IG_VOICE	Voice commands	Comandos de voz
+RS_IG_VOICE_D	Siege voice commands.	Comandos de voz do Siege.
+RS_IG_VOTE	Vote	Votar
+RS_IG_VOTE_D	Vote yes or no on the current vote.	Vote sim ou não na votação aberta.
+RS_KEYS	Keys	Teclas
+RS_KT_ACTION	Combat	Combate
+RS_KT_FORCE1	Force 1	Força 1
+RS_KT_FORCE2	Force 2	Força 2
+RS_KT_MOVE	Movement	Movimento
+RS_KT_OTHER	Other	Outros
+RS_KT_WEAPONS	Weapons	Armas
+RS_KV_DECISIVE	Decisive blow	Golpe decisivo
+RS_K_3RD	Third person	Terceira pessoa
+RS_K_3RD_D	Switches between first and third person.	Troca entre primeira e terceira pessoa.
+RS_K_ABSORB	Absorb	Absorção
+RS_K_ABSORB_D	Force Absorb.	Absorção da Força.
+RS_K_ALT	Alternate attack	Ataque alternativo
+RS_K_ALT_D	Staff style with a direction: kick. Other styles: throws the saber.	Estilo bastão com uma direção: chute. Outros estilos: arremessa o sabre.
+RS_K_ATTACK	Attack	Atacar
+RS_K_ATTACK_D	Swings the saber or fires the weapon.	Golpeia com o sabre ou atira com a arma.
+RS_K_BACK	Backpedal	Andar para trás
+RS_K_BACK_D	Moves backward.	Anda para trás.
+RS_K_BLOCK	Block (hold)	Bloquear (segurar)
+RS_K_BLOCK_D	Hold to defend. A perfect block is pressing close to the impact: it fills the attacker's posture and opens a counter-attack.	Segure para defender. O perfeito é apertar perto do impacto: enche a postura de quem atacou e abre o contra-ataque.
+RS_K_BOW	Bow	Saudar
+RS_K_BOW_D	Bows.	Faz uma reverência.
+RS_K_CENTER	Center view	Centralizar visão
+RS_K_CENTER_D	Levels the view.	Nivela a visão.
+RS_K_CHAT	Chat	Conversa
+RS_K_CHAT_D	Message to everyone.	Mensagem para todos.
+RS_K_CROUCH	Crouch	Agachar
+RS_K_CROUCH_D	Crouches; with a direction, rolls.	Agacha; com uma direção, rola.
+RS_K_DRAIN	Drain	Drenar
+RS_K_DRAIN_D	Force Drain.	Dreno da Força.
+RS_K_DUEL	Challenge to duel	Desafiar para duelo
+RS_K_DUEL_D	Challenges the player you aim at.	Desafia o jogador para quem você mira.
+RS_K_FLOURISH	Flourish	Floreio
+RS_K_FLOURISH_D	Spins the saber.	Gira o sabre.
+RS_K_FN	Next power	Próximo poder
+RS_K_FN_D	Selects the next Force power.	Escolhe o próximo poder.
+RS_K_FP	Previous power	Poder anterior
+RS_K_FP_D	Selects the previous Force power.	Escolhe o poder anterior.
+RS_K_FWD	Walk forward	Andar para frente
+RS_K_FWD_D	Moves forward.	Anda para frente.
+RS_K_GLOAT	Gloat	Comemorar
+RS_K_GLOAT_D	Gloats.	Comemora.
+RS_K_GRIP	Grip	Estrangular
+RS_K_GRIP_D	Force Grip. It never turns sabers off in Resolve.	Estrangulamento da Força. No Resolve, nunca desliga sabres.
+RS_K_HEAL	Heal	Cura
+RS_K_HEAL_D	Force Heal.	Cura da Força.
+RS_K_INVN	Next item	Próximo item
+RS_K_INVN_D	Selects the next item.	Escolhe o próximo item.
+RS_K_INVP	Previous item	Item anterior
+RS_K_INVP_D	Selects the previous item.	Escolhe o item anterior.
+RS_K_JUMP	Jump	Pular
+RS_K_JUMP_D	Jumps. Hold for a Force jump.	Pula. Segure para o pulo da Força.
+RS_K_LEFT	Step left	Passo à esquerda
+RS_K_LEFT_D	Steps to the left.	Anda de lado para a esquerda.
+RS_K_LIGHT	Lightning	Relâmpago
+RS_K_LIGHT_D	Force Lightning.	Relâmpago da Força.
+RS_K_LOOKD	Look down	Olhar para baixo
+RS_K_LOOKD_D	Tilts the view down.	Inclina a visão para baixo.
+RS_K_LOOKU	Look up	Olhar para cima
+RS_K_LOOKU_D	Tilts the view up.	Inclina a visão para cima.
+RS_K_MAP	Map	Mapa
+RS_K_MAP_D	Shows the map.	Mostra o mapa.
+RS_K_MEDITATE	Meditate	Meditar
+RS_K_MEDITATE_D	Meditates.	Medita.
+RS_K_MIND	Mind trick	Truque mental
+RS_K_MIND_D	Jedi Mind Trick.	Truque mental Jedi.
+RS_K_MLOOK	Mouse look	Olhar com o mouse
+RS_K_MLOOK_D	Held: the mouse turns the view.	Segurando: o mouse vira a visão.
+RS_K_PROTECT	Protect	Proteção
+RS_K_PROTECT_D	Force Protect.	Proteção da Força.
+RS_K_PULL	Pull	Puxar
+RS_K_PULL_D	Force Pull. In Resolve it only knocks down when posture is high.	Puxão da Força. No Resolve, só derruba com a postura alta.
+RS_K_PUSH	Push	Empurrar
+RS_K_PUSH_D	Force Push. In Resolve it only knocks down when posture is high.	Empurrão da Força. No Resolve, só derruba com a postura alta.
+RS_K_RAGE	Rage	Fúria
+RS_K_RAGE_D	Force Rage.	Fúria da Força.
+RS_K_RIGHT	Step right	Passo à direita
+RS_K_RIGHT_D	Steps to the right.	Anda de lado para a direita.
+RS_K_RSMENU	Resolve menu	Menu do Resolve
+RS_K_RSMENU_D	Opens the Resolve options, in the main menu and in game.	Abre as opções do Resolve, no menu principal e no jogo.
+RS_K_SCORES	Scores	Placar
+RS_K_SCORES_D	Shows the scoreboard.	Mostra o placar.
+RS_K_SIGHT	Sight	Visão
+RS_K_SIGHT_D	Force Sight.	Visão da Força.
+RS_K_SPEED	Speed	Velocidade
+RS_K_SPEED_D	Force Speed.	Velocidade da Força.
+RS_K_STRAFE	Sidestep / turn	Andar de lado / virar
+RS_K_STRAFE_D	Held: turning keys step sideways.	Segurando: as teclas de virar andam de lado.
+RS_K_STYLE	Saber style	Estilo de luta
+RS_K_STYLE_D	Cycles through your saber styles.	Troca o estilo de luta do sabre.
+RS_K_TAUNT	Taunt	Provocar
+RS_K_TAUNT_D	Taunts.	Provoca.
+RS_K_TCHAT	Team chat	Conversa da equipe
+RS_K_TCHAT_D	Message to your team.	Mensagem para a sua equipe.
+RS_K_TEAMF	Team energize	Energia da equipe
+RS_K_TEAMF_D	Gives Force to nearby teammates.	Dá Força aos aliados por perto.
+RS_K_TEAMHEAL	Team heal	Cura da equipe
+RS_K_TEAMHEAL_D	Heals nearby teammates.	Cura os aliados por perto.
+RS_K_TURNL	Turn left	Virar à esquerda
+RS_K_TURNL_D	Turns left (keyboard look).	Vira para a esquerda (olhar pelo teclado).
+RS_K_TURNR	Turn right	Virar à direita
+RS_K_TURNR_D	Turns right (keyboard look).	Vira para a direita (olhar pelo teclado).
+RS_K_USE	Use	Usar
+RS_K_USEF	Use Force power	Usar poder da Força
+RS_K_USEF_D	Uses the selected Force power.	Usa o poder da Força escolhido.
+RS_K_USEITEM	Use item	Usar item
+RS_K_USEITEM_D	Uses the selected item.	Usa o item escolhido.
+RS_K_USE_D	Uses doors, buttons and vehicles.	Usa portas, botões e veículos.
+RS_K_VOICE	Voice commands	Comandos de voz
+RS_K_VOICE_D	Siege voice commands.	Comandos de voz do Siege.
+RS_K_W1	Lightsaber	Sabre de luz
+RS_K_W10	Explosives	Explosivos
+RS_K_W10_D	Cycles detonators, mines and charges.	Troca entre detonadores, minas e cargas.
+RS_K_W13	Concussion rifle	Rifle de concussão
+RS_K_W13_D	Readies the concussion rifle.	Pega o rifle de concussão.
+RS_K_W1_D	Draws the saber; with it drawn, turns it on and off. In Resolve, pressing it while a swing winds up is a feint.	Saca o sabre; com ele na mão, liga e desliga. No Resolve, apertar durante a preparação do golpe é uma finta.
+RS_K_W2	Blaster pistol	Pistola blaster
+RS_K_W2_D	Readies the blaster pistol.	Pega a pistola blaster.
+RS_K_W3	E-11 rifle	Rifle E-11
+RS_K_W3_D	Readies the E-11 blaster rifle.	Pega o rifle blaster E-11.
+RS_K_W4	Disruptor	Disruptor
+RS_K_W4_D	Readies the disruptor rifle.	Pega o rifle disruptor.
+RS_K_W5	Bowcaster	Bowcaster
+RS_K_W5_D	Readies the Wookiee bowcaster.	Pega o bowcaster wookiee.
+RS_K_W6	Repeater	Repetidora
+RS_K_W6_D	Readies the heavy repeater.	Pega a repetidora pesada.
+RS_K_W7	DEMP 2	DEMP 2
+RS_K_W7_D	Readies the DEMP 2.	Pega a DEMP 2.
+RS_K_W8	Flechette	Flechette
+RS_K_W8_D	Readies the Golan Arms flechette.	Pega a flechette Golan Arms.
+RS_K_W9	Merr-Sonn launcher	Lançador Merr-Sonn
+RS_K_W9_D	Readies the rocket launcher.	Pega o lança-foguetes.
+RS_K_WALK	Walk / run	Andar / correr
+RS_K_WALK_D	Held: switches between walking and running. Walking slowly also gives Resolve's heavy guard.	Segurando: troca entre andar e correr. Andar devagar também dá a guarda pesada do Resolve.
+RS_K_WN	Next weapon	Próxima arma
+RS_K_WN_D	Selects the next weapon.	Escolhe a próxima arma.
+RS_K_WP	Previous weapon	Arma anterior
+RS_K_WP_D	Selects the previous weapon.	Escolhe a arma anterior.
+RS_LANGUAGE	Language	Idioma
+RS_LANG_PT	Português	Português
+RS_L_BODY	Go back to the main menu or close Jedi Academy.	Volte ao menu principal ou feche o Jedi Academy.
+RS_L_MAIN	Main menu	Menu principal
+RS_L_TITLE	Leave the game?	Sair da partida?
+RS_MAIN_NEW	New in this version	Novidades desta versão
+RS_MAIN_STATUS	Resolve rules	Regras do Resolve
+RS_MODE_CUSTOM	Custom (r_customwidth)	Personalizada (r_customwidth)
+RS_MODE_DESKTOP	Desktop resolution	Resolução da área de trabalho
+RS_NAV_CREATE	Create game	Criar partida
+RS_NAV_CREATE_D	Host your own game: map, mode, rules and bots.	Crie a sua partida: mapa, modo, regras e bots.
+RS_NAV_DEMOS	Demos	Demos
+RS_NAV_DEMOS_D	Watch recorded games.	Assista a partidas gravadas.
+RS_NAV_PROFILE	Character	Personagem
+RS_NAV_PROFILE_D	Name, model, colors, saber and Force powers.	Nome, modelo, cores, sabre e poderes da Força.
+RS_NAV_QUICK	Quick game	Jogo rápido
+RS_NAV_QUICK_D	Pick a map and jump in against bots right away.	Escolha um mapa e jogue contra bots na hora.
+RS_NAV_QUIT	Quit	Sair
+RS_NAV_QUIT_D	Close Jedi Academy.	Fechar o Jedi Academy.
+RS_NAV_RESOLVE	Resolve	Resolve
+RS_NAV_RESOLVE_D	Combat rules, HUD, bots and the Resolve keys.	Regras do combate, HUD, bots e as teclas do Resolve.
+RS_NAV_SERVERS	Servers	Servidores
+RS_NAV_SERVERS_D	Find a server on the internet or your network and join it.	Encontre um servidor na internet ou na sua rede e entre.
+RS_NAV_SETTINGS	Settings	Configurações
+RS_NAV_SETTINGS_D	Display, graphics, sound, mouse, keys and interface.	Tela, gráficos, som, mouse, teclas e interface.
+RS_NEWS_1	New interface: sharp at any resolution, in English and Portuguese.	Interface nova: nítida em qualquer resolução, em inglês e português.
+RS_NEWS_2	Resolve tab in the keys: block, kick, feint and the Resolve menu.	Aba Resolve nas teclas: bloqueio, chute, finta e o menu do Resolve.
+RS_NEWS_3	Bots defend with timing according to their level.	Bots defendem no tempo, conforme o nível.
+RS_NO	No	Não
+RS_OFF	Off	Desligado
+RS_ON	On	Ligado
+RS_O_3RD	Third person	Terceira pessoa
+RS_O_3RD_D	Camera behind the character. Best for saber combat.	Câmera atrás do personagem. A melhor para o sabre.
+RS_O_AA	Antialiasing	Antisserrilhado
+RS_O_AA_D	Smooths jagged edges. Needs Apply.	Suaviza os serrilhados. Precisa aplicar.
+RS_O_ANISO	Anisotropic filter	Filtro anisotrópico
+RS_O_ANISO_D	Sharp floors and walls at an angle. 16 is the best.	Chão e paredes nítidos em ângulo. 16 é o melhor.
+RS_O_AUTOSW	Weapon auto switch	Trocar arma ao pegar
+RS_O_AUTOSW_D	What happens when you pick up a weapon.	O que acontece ao pegar uma arma.
+RS_O_BGCYCLE	Background change	Troca do fundo
+RS_O_BGCYCLE_D	Seconds between map pictures in the main menu.	Segundos entre as fotos de mapa no menu principal.
+RS_O_BORDER	Window border	Borda da janela
+RS_O_BORDER_D	Only for windowed mode. Needs Apply.	Só para o modo janela. Precisa aplicar.
+RS_O_CROSS	Crosshair	Mira
+RS_O_CROSS_D	Shows the crosshair.	Mostra a mira.
+RS_O_DL	Download files	Baixar arquivos
+RS_O_DLIGHT	Dynamic lights	Luzes dinâmicas
+RS_O_DLIGHT_D	Lightsabers and shots light up the scene.	Sabres e tiros iluminam o cenário.
+RS_O_DL_D	Downloads maps and models the server needs.	Baixa mapas e modelos que o servidor pede.
+RS_O_FILTER	Texture filter	Filtro de texturas
+RS_O_FILTER_D	Trilinear is smoother at a distance.	Trilinear fica mais suave à distância.
+RS_O_FLARES	Light flares	Reflexos de luz
+RS_O_FLARES_D	Lens flares on bright lights.	Reflexos nas luzes fortes.
+RS_O_FOOT	Footsteps	Passos
+RS_O_FOOT_D	Footstep sounds and marks.	Sons e marcas dos passos.
+RS_O_FORCEMODEL	Same model for all	Mesmo modelo para todos
+RS_O_FORCEMODEL_D	Shows every player with your model.	Mostra todos os jogadores com o seu modelo.
+RS_O_FOV	Field of view	Campo de visão
+RS_O_FOV_D	How wide you see. 80 is the game default.	O quanto você enxerga dos lados. 80 é o padrão do jogo.
+RS_O_FPS	Frame limit	Limite de quadros
+RS_O_FPSSHOW	Show FPS	Mostrar FPS
+RS_O_FPSSHOW_D	Frames per second in the corner.	Quadros por segundo no canto.
+RS_O_FPS_D	125 or 333 are the classic values for movement in JKA.	125 ou 333 são os valores clássicos para o movimento no JKA.
+RS_O_FREELOOK	Free look	Olhar livre
+RS_O_FREELOOK_D	The mouse always turns the view.	O mouse sempre vira a visão.
+RS_O_FULL	Full screen	Tela cheia
+RS_O_FULL_D	Off with no border gives a borderless window. Needs Apply.	Desligada e sem borda vira janela sem borda. Precisa aplicar.
+RS_O_GAMMA	Brightness	Brilho
+RS_O_GAMMA_D	Overall brightness of the game.	Brilho geral do jogo.
+RS_O_GLOW	Glow	Brilho dos sabres
+RS_O_GLOW_D	Bloom around sabers and lights.	Halo em volta dos sabres e das luzes.
+RS_O_HUDSTYLE	Resolve HUD	HUD do Resolve
+RS_O_HUDSTYLE_D	How the Resolve bars appear in game.	Como as barras do Resolve aparecem no jogo.
+RS_O_INVERT	Invert mouse	Inverter mouse
+RS_O_INVERT_D	Moving the mouse up looks down.	Mover o mouse para cima olha para baixo.
+RS_O_JOY	Joystick	Joystick
+RS_O_JOY_D	Looks for a joystick or gamepad.	Procura um joystick ou controle.
+RS_O_KHZ	Sound quality	Qualidade do som
+RS_O_KHZ_D	Higher sounds better. Applies on the next sound restart.	Mais alto soa melhor. Vale no próximo reinício do som.
+RS_O_LANG	Language	Idioma
+RS_O_LANG_D	Language of the Resolve menus. Changes right away.	Idioma dos menus do Resolve. Muda na hora.
+RS_O_LOD	Geometry detail	Detalhe da geometria
+RS_O_LOD_D	Model detail at a distance.	Detalhe dos modelos à distância.
+RS_O_MARKS	Wall marks	Marcas nas paredes
+RS_O_MARKS_D	Burns and scorch marks from sabers and shots.	Marcas de sabre e de tiro nas paredes.
+RS_O_MODE	Resolution	Resolução
+RS_O_MODE_D	Desktop resolution is the sharpest. Needs Apply.	A resolução da área de trabalho é a mais nítida. Precisa aplicar.
+RS_O_MUSIC	Music	Música
+RS_O_MUSIC_D	Music volume.	Volume da música.
+RS_O_NAME	Player name	Nome do jogador
+RS_O_NAMES	Names on aim	Nome de quem você mira
+RS_O_NAMES_D	Shows the name of the player under the crosshair.	Mostra o nome do jogador na mira.
+RS_O_NAME_D	Your name in the game. ^ and a digit color it.	O seu nome no jogo. ^ e um número colorem.
+RS_O_PICMIP	Texture detail	Detalhe das texturas
+RS_O_PICMIP_D	Maximum keeps textures at full size. Needs Apply.	Máximo deixa as texturas no tamanho original. Precisa aplicar.
+RS_O_RUN	Always run	Sempre correr
+RS_O_RUN_D	Runs by default; the walk key walks.	Corre por padrão; a tecla de andar anda.
+RS_O_SENS	Sensitivity	Sensibilidade
+RS_O_SENS_D	How fast the view follows the mouse.	A velocidade com que a visão segue o mouse.
+RS_O_SMOOTH	Smooth mouse	Suavizar mouse
+RS_O_SMOOTH_D	Averages mouse movement. Usually best off.	Faz média do movimento. Em geral é melhor desligado.
+RS_O_TEAMCHAT	Team chat only	Só conversa da equipe
+RS_O_TEAMCHAT_D	Hides messages from the other team.	Esconde as mensagens da outra equipe.
+RS_O_THEME	Menu style	Estilo dos menus
+RS_O_THEME_D	Classic brings back the original menus. Reloads the menus.	Clássico volta aos menus originais. Recarrega os menus.
+RS_O_TIMER	Show timer	Mostrar tempo
+RS_O_TIMER_D	Match time in the corner.	Tempo da partida no canto.
+RS_O_VOICE	Voices	Vozes
+RS_O_VOICE_D	Character voices and taunts.	Vozes e provocações dos personagens.
+RS_O_VOL	Effects	Efeitos
+RS_O_VOL_D	Sabers, Force and world sounds.	Sabres, Força e sons do mundo.
+RS_O_VSYNC	Vertical sync	Sincronia vertical
+RS_O_VSYNC_D	Removes tearing; adds a little input delay.	Tira o rasgo da imagem; adiciona um pouco de atraso.
+RS_PLAY_NOW	Play	Jogar
+RS_PLAY_NOW_D	Host a game with the current rules.	Crie uma partida com as regras atuais.
+RS_PRESET_HARD	Hardcore	Hardcore
+RS_PRESET_HARD_D	Smaller perfect window, slow posture recovery, stronger decisive blow and Master bots.	Janela do perfeito menor, postura recupera devagar, golpe decisivo mais forte e bots Mestre.
+RS_PRESET_HARD_S	perfect in 100 ms	perfeito em 100 ms
+RS_PRESET_STD	Standard	Padrão
+RS_PRESET_STD_D	The rules as designed.	As regras como foram pensadas.
+RS_PRESET_STD_S	perfect in 150 ms	perfeito em 150 ms
+RS_PRESET_TRAIN	Training	Treino
+RS_PRESET_TRAIN_D	Bigger perfect window, posture recovers faster, Apprentice bots and the timing display on.	Janela do perfeito maior, postura recupera mais rápido, bots Aprendiz e o modo treino ligado.
+RS_PRESET_TRAIN_S	perfect in 250 ms	perfeito em 250 ms
+RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
+RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
+RS_RC_HUD	HUD	HUD
+RS_RC_RULES	Rules	Regras
+RS_RS_BOTS	Bot difficulty	Dificuldade dos bots
+RS_RS_NOW	Current values	Valores atuais
+RS_RS_PRESETS	Rule presets	Presets de regras
+RS_RS_RULES_NOTE	Rules apply to the whole server. In your own game they change right away; type /rs_info in the console for every value.	As regras valem para o servidor inteiro. No seu jogo, mudam na hora; digite /rs_info no console para ver todos os valores.
+RS_RS_SUB	saber combat options	opções do combate de sabre
+RS_SETTINGS	Settings	Configurações
+RS_SI_BREAK	Posture break	Postura quebrada
+RS_SI_DECAY	Posture recovery	Recuperação da postura
+RS_SI_NORMAL	Normal block up to	Bloqueio normal até
+RS_SI_OFF	This server is not running Resolve.	Este servidor não usa o Resolve.
+RS_SI_PERFECT	Perfect block window	Janela do bloqueio perfeito
+RS_SI_RULES	Resolve rules on this server	Regras do Resolve neste servidor
+RS_ST_BOTS	Bots	Bots
+RS_ST_HUD	HUD	HUD
+RS_ST_PERFECT	Perfect block	Bloqueio perfeito
+RS_ST_PRESET	Rules	Regras
+RS_S_DISPLAY	Display	Tela
+RS_S_GAME	Game	Jogo
+RS_S_GFX	Graphics	Gráficos
+RS_S_MOUSE	Mouse	Mouse
+RS_S_SOUND	Sound	Som
+RS_S_UI	Interface	Interface
+RS_TAGLINE	Resolve  ·  timed saber combat	Resolve  ·  combate por tempo
+RS_T_DESK	Desktop resolution, full screen	Resolução da área de trabalho, tela cheia
+RS_T_DESK_D	Uses your monitor's resolution, the sharpest option. Restarts the video.	Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.
+RS_T_INFO	Show screen info	Ver informações da tela
+RS_T_INFO_D	Prints the real size the game draws at in the console.	Mostra no console o tamanho real em que o jogo desenha.
+RS_T_SHARP	Sharpest image	Imagem mais nítida
+RS_T_SHARP_D	Full textures, trilinear and anisotropic filter, 4x antialiasing. Restarts the video.	Texturas no máximo, filtro trilinear e anisotrópico, antisserrilhado 4x. Reinicia o vídeo.
+RS_T_WIN	Borderless window	Janela sem borda
+RS_T_WIN_D	Window the size of the screen, with no border. Restarts the video.	Janela do tamanho da tela, sem borda. Reinicia o vídeo.
+RS_V_ALL	Everything	Tudo
+RS_V_BEST	Best weapon	Melhor arma
+RS_V_BILINEAR	Bilinear	Bilinear
+RS_V_CLASSIC	Classic	Clássico
+RS_V_HIGH	High	Alto
+RS_V_LOW	Low	Baixo
+RS_V_MAX	Maximum	Máximo
+RS_V_MED	Medium	Médio
+RS_V_NEVER	Never	Nunca
+RS_V_SAFE	Best safe weapon	Melhor arma segura
+RS_V_SOUNDS	Sounds	Sons
+RS_V_SOUNDSFX	Sounds and effects	Sons e efeitos
+RS_V_TRILINEAR	Trilinear	Trilinear

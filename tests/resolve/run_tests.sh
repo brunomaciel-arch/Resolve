@@ -63,4 +63,24 @@ python3 "$ROOT/tests/resolve/menu_check.py" "$ROOT" || FAIL=1
 echo "== controls_check"
 python3 "$ROOT/tests/resolve/controls_check.py" "$ROOT" || FAIL=1
 
+# 0.6.0: interface nova — textos, scripts, grupos, listas; e cada menu carregado pelo
+# leitor de menus do jogo (ui_shared.c) e desenhado pelo ui_rs.c, sem erro de leitura
+echo "== ui_check"
+python3 "$ROOT/tests/resolve/ui_check.py" "$ROOT" || FAIL=1
+echo "== ui_load (leitor de menus do jogo + desenho)"
+INCUI="$INC -I$ROOT/codemp/ui"
+gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INCUI -o "$OUT/rs_ui_preview" "$ROOT/tests/resolve/rs_ui_preview.c" \
+	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+UIOK=0
+for spec in main.menu:main settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame \
+	ingame_settings.menu:ingame_setup ingame_settings.menu:ingame_controls resolve.menu:resolve quit.menu:quitMenu leave.menu:ingame_leave; do
+	f=${spec%%:*}; m=${spec##*:}
+	for lang in en pt; do
+		log=$("$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/$f" $m - 2>&1)
+		if [ $? -ne 0 ] || echo "$log" | grep -q "ERROR"; then echo "FALHOU: $m ($lang): $log" | head -3; UIOK=1; fi
+		[ -s "$OUT/ui.dump" ] || { echo "FALHOU: $m ($lang) não desenhou nada"; UIOK=1; }
+	done
+done
+[ "$UIOK" = 0 ] && echo "9 menus x 2 idiomas carregados e desenhados sem erro" || FAIL=1
+
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

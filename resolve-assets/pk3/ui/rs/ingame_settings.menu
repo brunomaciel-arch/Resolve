@@ -1,0 +1,3327 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Configuracoes (no jogo)
+	menuDef
+	{
+		name			"ingame_setup"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onOpen { uiScript loadControls ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
+		onClose { uiScript saveControls ; }
+		onESC { play "sound/interface/esc.wav" ; close ingame_setup ; open ingame ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_SETTINGS
+			rsSub		@RS_BACK_GAME
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_setup ; open ingame ; }
+		}
+		itemDef
+		{
+			name		"cat_video"
+			type			1
+			rect			58 92 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_VIDEO
+			rsGroupSel		"set_video"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
+		}
+		itemDef
+		{
+			name		"cat_gfx"
+			type			1
+			rect			58 117 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_GFX
+			rsGroupSel		"set_gfx"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_gfx ; show set_apply ; }
+		}
+		itemDef
+		{
+			name		"cat_sound"
+			type			1
+			rect			58 142 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_SOUND
+			rsGroupSel		"set_sound"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_sound ; }
+		}
+		itemDef
+		{
+			name		"cat_mouse"
+			type			1
+			rect			58 167 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_MOUSE
+			rsGroupSel		"set_mouse"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_mouse ; }
+		}
+		itemDef
+		{
+			name		"cat_keys"
+			type			1
+			rect			58 192 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_KEYS
+			rsGroupSel		"set_keys"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+		}
+		itemDef
+		{
+			name		"cat_game"
+			type			1
+			rect			58 217 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_GAME
+			rsGroupSel		"set_game"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_game ; }
+		}
+		itemDef
+		{
+			name		"cat_ui"
+			type			1
+			rect			58 242 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_UI
+			rsGroupSel		"set_ui"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_ui ; }
+		}
+		itemDef
+		{
+			name		"cat_resolve"
+			type			1
+			rect			58 277 150 24
+			rsStyle			14		// CAT
+			text		@RS_NAV_RESOLVE
+			descText		@RS_NAV_RESOLVE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_setup ; open resolve ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_DISPLAY
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_MODE
+			cvar		"r_mode"
+			cvarFloatList	{ @RS_MODE_DESKTOP -2 @RS_MODE_CUSTOM -1 "1280 x 720" 13 "1280 x 1024" 8 "1600 x 1200" 9 "1024 x 768" 6 }
+			descText		@RS_O_MODE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FULL
+			cvar		"r_fullscreen"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FULL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_BORDER
+			cvar		"r_noborder"
+			cvarFloatList	{ @RS_ON 0 @RS_OFF 1 }
+			descText		@RS_O_BORDER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_VSYNC
+			cvar		"r_swapInterval"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_VSYNC_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FPS
+			cvar		"com_maxfps"
+			cvarFloatList	{ "60" 60 "85" 85 "100" 100 "125" 125 "144" 144 "165" 165 "240" 240 "333" 333 }
+			descText		@RS_O_FPS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			10
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FOV
+			cvarFloat		"cg_fov" 80 80 130
+			descText		@RS_O_FOV_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			10
+			rect			236 238 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_GAMMA
+			cvarFloat		"r_gamma" 1 0.5 3
+			descText		@RS_O_GAMMA_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_GFX
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_PICMIP
+			cvar		"r_picmip"
+			cvarFloatList	{ @RS_V_LOW 3 @RS_V_MED 2 @RS_V_HIGH 1 @RS_V_MAX 0 }
+			descText		@RS_O_PICMIP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FILTER
+			cvar		"r_textureMode"
+			cvarStrList		{ @RS_V_BILINEAR "GL_LINEAR_MIPMAP_NEAREST" @RS_V_TRILINEAR "GL_LINEAR_MIPMAP_LINEAR" }
+			descText		@RS_O_FILTER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			10
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_ANISO
+			cvarFloat		"r_ext_texture_filter_anisotropic" 16 1 16
+			descText		@RS_O_ANISO_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_AA
+			cvar		"r_ext_multisample"
+			cvarFloatList	{ @RS_OFF 0 "2x" 2 "4x" 4 "8x" 8 }
+			descText		@RS_O_AA_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_LOD
+			cvar		"r_lodbias"
+			cvarFloatList	{ @RS_V_LOW 2 @RS_V_MED 1 @RS_V_HIGH 0 @RS_V_MAX -2 }
+			descText		@RS_O_LOD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_DLIGHT
+			cvar		"r_dynamiclight"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_DLIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 238 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_GLOW
+			cvar		"r_dynamicGlow"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_GLOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 259 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FLARES
+			cvar		"r_flares"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FLARES_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 280 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_MARKS
+			cvar		"cg_marks"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_MARKS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"apply"
+			group		"set_apply"
+			type			1
+			rect			236 312 150 22
+			rsStyle			4		// PRIMARY
+			text		@RS_APPLY
+			descText		@RS_APPLY_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "vid_restart" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_SOUND
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			10
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_VOL
+			cvarFloat		"s_volume" 0.8 0 1
+			descText		@RS_O_VOL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			10
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_MUSIC
+			cvarFloat		"s_musicvolume" 0.25 0 1
+			descText		@RS_O_MUSIC_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			10
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_VOICE
+			cvarFloat		"s_volumeVoice" 1 0 1
+			descText		@RS_O_VOICE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_KHZ
+			cvar		"s_khz"
+			cvarFloatList	{ @RS_V_LOW 11 @RS_V_HIGH 22 "44 kHz" 44 }
+			descText		@RS_O_KHZ_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript update s_khz ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_MOUSE
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			10
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_SENS
+			cvarFloat		"sensitivity" 5 1 30
+			descText		@RS_O_SENS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_INVERT
+			cvar		"ui_mousePitch"
+			descText		@RS_O_INVERT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript update "ui_mousePitch" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FREELOOK
+			cvar		"cl_freelook"
+			descText		@RS_O_FREELOOK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_SMOOTH
+			cvar		"m_filter"
+			descText		@RS_O_SMOOTH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_JOY
+			cvar		"in_joystick"
+			descText		@RS_O_JOY_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_move"
+			group		"set_keys"
+			type			1
+			rect			236 84 48 16
+			rsStyle			2		// TAB
+			text		@RS_KT_MOVE
+			rsGroupSel		"keys_move"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_action"
+			group		"set_keys"
+			type			1
+			rect			302.3 84 38.5 16
+			rsStyle			2		// TAB
+			text		@RS_KT_ACTION
+			rsGroupSel		"keys_action"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_action ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_weapons"
+			group		"set_keys"
+			type			1
+			rect			359 84 40.2 16
+			rsStyle			2		// TAB
+			text		@RS_KT_WEAPONS
+			rsGroupSel		"keys_weapons"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_weapons ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_force1"
+			group		"set_keys"
+			type			1
+			rect			417.4 84 33.8 16
+			rsStyle			2		// TAB
+			text		@RS_KT_FORCE1
+			rsGroupSel		"keys_force1"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force1 ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_force2"
+			group		"set_keys"
+			type			1
+			rect			469.4 84 35 16
+			rsStyle			2		// TAB
+			text		@RS_KT_FORCE2
+			rsGroupSel		"keys_force2"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force2 ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_other"
+			group		"set_keys"
+			type			1
+			rect			522.6 84 32.6 16
+			rsStyle			2		// TAB
+			text		@RS_KT_OTHER
+			rsGroupSel		"keys_other"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_other ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_resolve"
+			group		"set_keys"
+			type			1
+			rect			573.5 84 36.5 16
+			rsStyle			2		// TAB
+			text		"RESOLVE"
+			rsGroupSel		"keys_resolve"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_resolve ; }
+		}
+		itemDef
+		{
+			group		"set_keys"
+			type			0
+			rect			236 101 372 1
+			rsStyle			9		// LINE
+			forecolor			0.949 0.965 0.98 0.12
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FWD
+			cvar		"+forward"
+			descText		@RS_K_FWD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_BACK
+			cvar		"+back"
+			descText		@RS_K_BACK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LEFT
+			cvar		"+moveleft"
+			descText		@RS_K_LEFT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_RIGHT
+			cvar		"+moveright"
+			descText		@RS_K_RIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TURNL
+			cvar		"+left"
+			descText		@RS_K_TURNL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TURNR
+			cvar		"+right"
+			descText		@RS_K_TURNR_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_WALK
+			cvar		"+speed"
+			descText		@RS_K_WALK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_STRAFE
+			cvar		"+strafe"
+			descText		@RS_K_STRAFE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_JUMP
+			cvar		"+moveup"
+			descText		@RS_K_JUMP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_CROUCH
+			cvar		"+movedown"
+			descText		@RS_K_CROUCH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ATTACK
+			cvar		"+attack"
+			descText		@RS_K_ATTACK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ALT
+			cvar		"+altattack"
+			descText		@RS_K_ALT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_STYLE
+			cvar		"saberAttackCycle"
+			descText		@RS_K_STYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_USE
+			cvar		"+use"
+			descText		@RS_K_USE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_USEITEM
+			cvar		"+button2"
+			descText		@RS_K_USEITEM_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_INVN
+			cvar		"invnext"
+			descText		@RS_K_INVN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_INVP
+			cvar		"invprev"
+			descText		@RS_K_INVP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LOOKU
+			cvar		"+lookup"
+			descText		@RS_K_LOOKU_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LOOKD
+			cvar		"+lookdown"
+			descText		@RS_K_LOOKD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MLOOK
+			cvar		"+mlook"
+			descText		@RS_K_MLOOK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 306 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_CENTER
+			cvar		"centerview"
+			descText		@RS_K_CENTER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W1
+			cvar		"weapon 1"
+			descText		@RS_K_W1_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W2
+			cvar		"weapon 2"
+			descText		@RS_K_W2_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W3
+			cvar		"weapon 3"
+			descText		@RS_K_W3_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W4
+			cvar		"weapon 4"
+			descText		@RS_K_W4_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W5
+			cvar		"weapon 5"
+			descText		@RS_K_W5_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W6
+			cvar		"weapon 6"
+			descText		@RS_K_W6_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W7
+			cvar		"weapon 7"
+			descText		@RS_K_W7_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W8
+			cvar		"weapon 8"
+			descText		@RS_K_W8_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W13
+			cvar		"weapon 13"
+			descText		@RS_K_W13_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W9
+			cvar		"weapon 9"
+			descText		@RS_K_W9_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 306 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W10
+			cvar		"weapon 10"
+			descText		@RS_K_W10_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 326 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_WN
+			cvar		"weapnext"
+			descText		@RS_K_WN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 346 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_WP
+			cvar		"weapprev"
+			descText		@RS_K_WP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PUSH
+			cvar		"force_throw"
+			descText		@RS_K_PUSH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PULL
+			cvar		"force_pull"
+			descText		@RS_K_PULL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SPEED
+			cvar		"force_speed"
+			descText		@RS_K_SPEED_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SIGHT
+			cvar		"force_seeing"
+			descText		@RS_K_SIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_USEF
+			cvar		"+useforce"
+			descText		@RS_K_USEF_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FN
+			cvar		"forcenext"
+			descText		@RS_K_FN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FP
+			cvar		"forceprev"
+			descText		@RS_K_FP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PROTECT
+			cvar		"force_protect"
+			descText		@RS_K_PROTECT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ABSORB
+			cvar		"force_absorb"
+			descText		@RS_K_ABSORB_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_HEAL
+			cvar		"force_heal"
+			descText		@RS_K_HEAL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TEAMHEAL
+			cvar		"force_healother"
+			descText		@RS_K_TEAMHEAL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MIND
+			cvar		"force_distract"
+			descText		@RS_K_MIND_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_GRIP
+			cvar		"+force_grip"
+			descText		@RS_K_GRIP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_DRAIN
+			cvar		"+force_drain"
+			descText		@RS_K_DRAIN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LIGHT
+			cvar		"+force_lightning"
+			descText		@RS_K_LIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_RAGE
+			cvar		"force_rage"
+			descText		@RS_K_RAGE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TEAMF
+			cvar		"force_forcepowerother"
+			descText		@RS_K_TEAMF_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_CHAT
+			cvar		"messagemode"
+			descText		@RS_K_CHAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TCHAT
+			cvar		"messagemode2"
+			descText		@RS_K_TCHAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_VOICE
+			cvar		"voicechat"
+			descText		@RS_K_VOICE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SCORES
+			cvar		"+scores"
+			descText		@RS_K_SCORES_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MAP
+			cvar		"automap_toggle"
+			descText		@RS_K_MAP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_DUEL
+			cvar		"engage_duel"
+			descText		@RS_K_DUEL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_3RD
+			cvar		"cg_thirdperson !"
+			descText		@RS_K_3RD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TAUNT
+			cvar		"taunt"
+			descText		@RS_K_TAUNT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_BOW
+			cvar		"bow"
+			descText		@RS_K_BOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MEDITATE
+			cvar		"meditate"
+			descText		@RS_K_MEDITATE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 306 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FLOURISH
+			cvar		"flourish"
+			descText		@RS_K_FLOURISH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 326 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_GLOAT
+			cvar		"gloat"
+			descText		@RS_K_GLOAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_BLOCK
+			cvar		"+rs_block"
+			descText		@RS_K_BLOCK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ALT
+			cvar		"+altattack"
+			descText		@RS_K_ALT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W1
+			cvar		"weapon 1"
+			descText		@RS_K_W1_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_STYLE
+			cvar		"saberAttackCycle"
+			descText		@RS_K_STYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_RSMENU
+			cvar		"rs_menu"
+			descText		@RS_K_RSMENU_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"rs_defaultkeys"
+			group		"keys_resolve"
+			type			1
+			rect			236 214 372 24
+			rsStyle			5		// GHOST
+			text		@RS_DEFAULT_KEYS
+			rsSub		@RS_DEFAULT_KEYS_S
+			rsColor			1 0.69 0.125 1
+			descText		@RS_DEFAULT_KEYS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_defaultKeys ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_GAME
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			11
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_RUN
+			cvar		"cl_run"
+			descText		@RS_O_RUN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_AUTOSW
+			cvar		"cg_autoswitch"
+			cvarFloatList	{ @RS_V_NEVER 0 @RS_V_SAFE 1 @RS_V_BEST 2 }
+			descText		@RS_O_AUTOSW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			11
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_3RD
+			cvar		"cg_thirdPerson"
+			descText		@RS_O_3RD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_CROSS
+			cvar		"cg_drawCrosshair"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_CROSS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_NAMES
+			cvar		"cg_drawCrosshairNames"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_NAMES_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FOOT
+			cvar		"cg_footsteps"
+			cvarFloatList	{ @RS_OFF 0 @RS_V_SOUNDS 1 @RS_V_SOUNDSFX 2 @RS_V_ALL 3 }
+			descText		@RS_O_FOOT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 238 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FORCEMODEL
+			cvar		"cg_forceModel"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FORCEMODEL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 259 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_TEAMCHAT
+			cvar		"cg_teamChatsOnly"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_TEAMCHAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 280 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_DL
+			cvar		"cl_allowDownload"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_DL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			4
+			rect			236 301 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_NAME
+			cvar		"name"
+			maxChars			35
+			maxPaintChars			24
+			descText		@RS_O_NAME_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_UI
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_LANG
+			cvar		"ui_rsLang"
+			cvarStrList		{ "English" "en" @RS_LANG_PT "pt" }
+			descText		@RS_O_LANG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_THEME
+			cvar		"ui_rsTheme"
+			cvarFloatList	{ "Resolve" 1 @RS_V_CLASSIC 0 }
+			descText		@RS_O_THEME_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_reloadMenus ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_HUDSTYLE
+			cvar		"rs_hudStyle"
+			cvarFloatList	{ @RS_HUD_0 0 @RS_HUD_1 1 @RS_HUD_2 2 }
+			descText		@RS_O_HUDSTYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FPSSHOW
+			cvar		"cg_drawFPS"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FPSSHOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_TIMER
+			cvar		"cg_drawTimer"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_TIMER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			10
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_BGCYCLE
+			cvarFloat		"ui_rsBgCycle" 24 8 60
+			rsUnit		"s"
+			descText		@RS_O_BGCYCLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"detail"
+			type			0
+			rect			630 92 184 240
+			rsStyle			18		// DETAIL
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_SETTINGS
+			decoration
+			visible			1
+		}
+	}
+	// Configuracoes (no jogo)
+	menuDef
+	{
+		name			"ingame_controls"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onOpen { uiScript loadControls ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+		onClose { uiScript saveControls ; }
+		onESC { play "sound/interface/esc.wav" ; close ingame_controls ; open ingame ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			20		// SCRIM
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_SETTINGS
+			rsSub		@RS_BACK_GAME
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_controls ; open ingame ; }
+		}
+		itemDef
+		{
+			name		"cat_video"
+			type			1
+			rect			58 92 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_VIDEO
+			rsGroupSel		"set_video"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
+		}
+		itemDef
+		{
+			name		"cat_gfx"
+			type			1
+			rect			58 117 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_GFX
+			rsGroupSel		"set_gfx"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_gfx ; show set_apply ; }
+		}
+		itemDef
+		{
+			name		"cat_sound"
+			type			1
+			rect			58 142 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_SOUND
+			rsGroupSel		"set_sound"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_sound ; }
+		}
+		itemDef
+		{
+			name		"cat_mouse"
+			type			1
+			rect			58 167 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_MOUSE
+			rsGroupSel		"set_mouse"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_mouse ; }
+		}
+		itemDef
+		{
+			name		"cat_keys"
+			type			1
+			rect			58 192 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_KEYS
+			rsGroupSel		"set_keys"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+		}
+		itemDef
+		{
+			name		"cat_game"
+			type			1
+			rect			58 217 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_GAME
+			rsGroupSel		"set_game"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_game ; }
+		}
+		itemDef
+		{
+			name		"cat_ui"
+			type			1
+			rect			58 242 150 24
+			rsStyle			14		// CAT
+			text		@RS_C_UI
+			rsGroupSel		"set_ui"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_ui ; }
+		}
+		itemDef
+		{
+			name		"cat_resolve"
+			type			1
+			rect			58 277 150 24
+			rsStyle			14		// CAT
+			text		@RS_NAV_RESOLVE
+			descText		@RS_NAV_RESOLVE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_controls ; open resolve ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_DISPLAY
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_MODE
+			cvar		"r_mode"
+			cvarFloatList	{ @RS_MODE_DESKTOP -2 @RS_MODE_CUSTOM -1 "1280 x 720" 13 "1280 x 1024" 8 "1600 x 1200" 9 "1024 x 768" 6 }
+			descText		@RS_O_MODE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FULL
+			cvar		"r_fullscreen"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FULL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_BORDER
+			cvar		"r_noborder"
+			cvarFloatList	{ @RS_ON 0 @RS_OFF 1 }
+			descText		@RS_O_BORDER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_VSYNC
+			cvar		"r_swapInterval"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_VSYNC_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FPS
+			cvar		"com_maxfps"
+			cvarFloatList	{ "60" 60 "85" 85 "100" 100 "125" 125 "144" 144 "165" 165 "240" 240 "333" 333 }
+			descText		@RS_O_FPS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			10
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FOV
+			cvarFloat		"cg_fov" 80 80 130
+			descText		@RS_O_FOV_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_video"
+			type			10
+			rect			236 238 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_GAMMA
+			cvarFloat		"r_gamma" 1 0.5 3
+			descText		@RS_O_GAMMA_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_GFX
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_PICMIP
+			cvar		"r_picmip"
+			cvarFloatList	{ @RS_V_LOW 3 @RS_V_MED 2 @RS_V_HIGH 1 @RS_V_MAX 0 }
+			descText		@RS_O_PICMIP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FILTER
+			cvar		"r_textureMode"
+			cvarStrList		{ @RS_V_BILINEAR "GL_LINEAR_MIPMAP_NEAREST" @RS_V_TRILINEAR "GL_LINEAR_MIPMAP_LINEAR" }
+			descText		@RS_O_FILTER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			10
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_ANISO
+			cvarFloat		"r_ext_texture_filter_anisotropic" 16 1 16
+			descText		@RS_O_ANISO_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_AA
+			cvar		"r_ext_multisample"
+			cvarFloatList	{ @RS_OFF 0 "2x" 2 "4x" 4 "8x" 8 }
+			descText		@RS_O_AA_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_LOD
+			cvar		"r_lodbias"
+			cvarFloatList	{ @RS_V_LOW 2 @RS_V_MED 1 @RS_V_HIGH 0 @RS_V_MAX -2 }
+			descText		@RS_O_LOD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_DLIGHT
+			cvar		"r_dynamiclight"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_DLIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 238 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_GLOW
+			cvar		"r_dynamicGlow"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_GLOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 259 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FLARES
+			cvar		"r_flares"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FLARES_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_gfx"
+			type			12
+			rect			236 280 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_MARKS
+			cvar		"cg_marks"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_MARKS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"apply"
+			group		"set_apply"
+			type			1
+			rect			236 312 150 22
+			rsStyle			4		// PRIMARY
+			text		@RS_APPLY
+			descText		@RS_APPLY_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "vid_restart" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_SOUND
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			10
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_VOL
+			cvarFloat		"s_volume" 0.8 0 1
+			descText		@RS_O_VOL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			10
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_MUSIC
+			cvarFloat		"s_musicvolume" 0.25 0 1
+			descText		@RS_O_MUSIC_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			10
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_VOICE
+			cvarFloat		"s_volumeVoice" 1 0 1
+			descText		@RS_O_VOICE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_sound"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_KHZ
+			cvar		"s_khz"
+			cvarFloatList	{ @RS_V_LOW 11 @RS_V_HIGH 22 "44 kHz" 44 }
+			descText		@RS_O_KHZ_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript update s_khz ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_MOUSE
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			10
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_SENS
+			cvarFloat		"sensitivity" 5 1 30
+			descText		@RS_O_SENS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_INVERT
+			cvar		"ui_mousePitch"
+			descText		@RS_O_INVERT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript update "ui_mousePitch" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FREELOOK
+			cvar		"cl_freelook"
+			descText		@RS_O_FREELOOK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_SMOOTH
+			cvar		"m_filter"
+			descText		@RS_O_SMOOTH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_mouse"
+			type			11
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_JOY
+			cvar		"in_joystick"
+			descText		@RS_O_JOY_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_move"
+			group		"set_keys"
+			type			1
+			rect			236 84 48 16
+			rsStyle			2		// TAB
+			text		@RS_KT_MOVE
+			rsGroupSel		"keys_move"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_action"
+			group		"set_keys"
+			type			1
+			rect			302.3 84 38.5 16
+			rsStyle			2		// TAB
+			text		@RS_KT_ACTION
+			rsGroupSel		"keys_action"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_action ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_weapons"
+			group		"set_keys"
+			type			1
+			rect			359 84 40.2 16
+			rsStyle			2		// TAB
+			text		@RS_KT_WEAPONS
+			rsGroupSel		"keys_weapons"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_weapons ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_force1"
+			group		"set_keys"
+			type			1
+			rect			417.4 84 33.8 16
+			rsStyle			2		// TAB
+			text		@RS_KT_FORCE1
+			rsGroupSel		"keys_force1"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force1 ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_force2"
+			group		"set_keys"
+			type			1
+			rect			469.4 84 35 16
+			rsStyle			2		// TAB
+			text		@RS_KT_FORCE2
+			rsGroupSel		"keys_force2"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force2 ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_other"
+			group		"set_keys"
+			type			1
+			rect			522.6 84 32.6 16
+			rsStyle			2		// TAB
+			text		@RS_KT_OTHER
+			rsGroupSel		"keys_other"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_other ; }
+		}
+		itemDef
+		{
+			name		"tab_keys_resolve"
+			group		"set_keys"
+			type			1
+			rect			573.5 84 36.5 16
+			rsStyle			2		// TAB
+			text		"RESOLVE"
+			rsGroupSel		"keys_resolve"
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_resolve ; }
+		}
+		itemDef
+		{
+			group		"set_keys"
+			type			0
+			rect			236 101 372 1
+			rsStyle			9		// LINE
+			forecolor			0.949 0.965 0.98 0.12
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FWD
+			cvar		"+forward"
+			descText		@RS_K_FWD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_BACK
+			cvar		"+back"
+			descText		@RS_K_BACK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LEFT
+			cvar		"+moveleft"
+			descText		@RS_K_LEFT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_RIGHT
+			cvar		"+moveright"
+			descText		@RS_K_RIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TURNL
+			cvar		"+left"
+			descText		@RS_K_TURNL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TURNR
+			cvar		"+right"
+			descText		@RS_K_TURNR_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_WALK
+			cvar		"+speed"
+			descText		@RS_K_WALK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_STRAFE
+			cvar		"+strafe"
+			descText		@RS_K_STRAFE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_JUMP
+			cvar		"+moveup"
+			descText		@RS_K_JUMP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_move"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_CROUCH
+			cvar		"+movedown"
+			descText		@RS_K_CROUCH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ATTACK
+			cvar		"+attack"
+			descText		@RS_K_ATTACK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ALT
+			cvar		"+altattack"
+			descText		@RS_K_ALT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_STYLE
+			cvar		"saberAttackCycle"
+			descText		@RS_K_STYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_USE
+			cvar		"+use"
+			descText		@RS_K_USE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_USEITEM
+			cvar		"+button2"
+			descText		@RS_K_USEITEM_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_INVN
+			cvar		"invnext"
+			descText		@RS_K_INVN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_INVP
+			cvar		"invprev"
+			descText		@RS_K_INVP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LOOKU
+			cvar		"+lookup"
+			descText		@RS_K_LOOKU_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LOOKD
+			cvar		"+lookdown"
+			descText		@RS_K_LOOKD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MLOOK
+			cvar		"+mlook"
+			descText		@RS_K_MLOOK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_action"
+			type			13
+			rect			236 306 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_CENTER
+			cvar		"centerview"
+			descText		@RS_K_CENTER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W1
+			cvar		"weapon 1"
+			descText		@RS_K_W1_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W2
+			cvar		"weapon 2"
+			descText		@RS_K_W2_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W3
+			cvar		"weapon 3"
+			descText		@RS_K_W3_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W4
+			cvar		"weapon 4"
+			descText		@RS_K_W4_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W5
+			cvar		"weapon 5"
+			descText		@RS_K_W5_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W6
+			cvar		"weapon 6"
+			descText		@RS_K_W6_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W7
+			cvar		"weapon 7"
+			descText		@RS_K_W7_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W8
+			cvar		"weapon 8"
+			descText		@RS_K_W8_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W13
+			cvar		"weapon 13"
+			descText		@RS_K_W13_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W9
+			cvar		"weapon 9"
+			descText		@RS_K_W9_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 306 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W10
+			cvar		"weapon 10"
+			descText		@RS_K_W10_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 326 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_WN
+			cvar		"weapnext"
+			descText		@RS_K_WN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_weapons"
+			type			13
+			rect			236 346 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_WP
+			cvar		"weapprev"
+			descText		@RS_K_WP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PUSH
+			cvar		"force_throw"
+			descText		@RS_K_PUSH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PULL
+			cvar		"force_pull"
+			descText		@RS_K_PULL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SPEED
+			cvar		"force_speed"
+			descText		@RS_K_SPEED_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SIGHT
+			cvar		"force_seeing"
+			descText		@RS_K_SIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_USEF
+			cvar		"+useforce"
+			descText		@RS_K_USEF_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FN
+			cvar		"forcenext"
+			descText		@RS_K_FN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force1"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FP
+			cvar		"forceprev"
+			descText		@RS_K_FP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PROTECT
+			cvar		"force_protect"
+			descText		@RS_K_PROTECT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ABSORB
+			cvar		"force_absorb"
+			descText		@RS_K_ABSORB_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_HEAL
+			cvar		"force_heal"
+			descText		@RS_K_HEAL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TEAMHEAL
+			cvar		"force_healother"
+			descText		@RS_K_TEAMHEAL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MIND
+			cvar		"force_distract"
+			descText		@RS_K_MIND_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_GRIP
+			cvar		"+force_grip"
+			descText		@RS_K_GRIP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_DRAIN
+			cvar		"+force_drain"
+			descText		@RS_K_DRAIN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_LIGHT
+			cvar		"+force_lightning"
+			descText		@RS_K_LIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_RAGE
+			cvar		"force_rage"
+			descText		@RS_K_RAGE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_force2"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TEAMF
+			cvar		"force_forcepowerother"
+			descText		@RS_K_TEAMF_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_CHAT
+			cvar		"messagemode"
+			descText		@RS_K_CHAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TCHAT
+			cvar		"messagemode2"
+			descText		@RS_K_TCHAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_VOICE
+			cvar		"voicechat"
+			descText		@RS_K_VOICE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SCORES
+			cvar		"+scores"
+			descText		@RS_K_SCORES_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MAP
+			cvar		"automap_toggle"
+			descText		@RS_K_MAP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_DUEL
+			cvar		"engage_duel"
+			descText		@RS_K_DUEL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 226 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_3RD
+			cvar		"cg_thirdperson !"
+			descText		@RS_K_3RD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 246 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_TAUNT
+			cvar		"taunt"
+			descText		@RS_K_TAUNT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_BOW
+			cvar		"bow"
+			descText		@RS_K_BOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 286 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_MEDITATE
+			cvar		"meditate"
+			descText		@RS_K_MEDITATE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 306 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_FLOURISH
+			cvar		"flourish"
+			descText		@RS_K_FLOURISH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_other"
+			type			13
+			rect			236 326 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_GLOAT
+			cvar		"gloat"
+			descText		@RS_K_GLOAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 106 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_BLOCK
+			cvar		"+rs_block"
+			descText		@RS_K_BLOCK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 126 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_ALT
+			cvar		"+altattack"
+			descText		@RS_K_ALT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 146 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_W1
+			cvar		"weapon 1"
+			descText		@RS_K_W1_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 166 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_STYLE
+			cvar		"saberAttackCycle"
+			descText		@RS_K_STYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 186 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_RSMENU
+			cvar		"rs_menu"
+			descText		@RS_K_RSMENU_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"rs_defaultkeys"
+			group		"keys_resolve"
+			type			1
+			rect			236 214 372 24
+			rsStyle			5		// GHOST
+			text		@RS_DEFAULT_KEYS
+			rsSub		@RS_DEFAULT_KEYS_S
+			rsColor			1 0.69 0.125 1
+			descText		@RS_DEFAULT_KEYS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_defaultKeys ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_GAME
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			11
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_RUN
+			cvar		"cl_run"
+			descText		@RS_O_RUN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_AUTOSW
+			cvar		"cg_autoswitch"
+			cvarFloatList	{ @RS_V_NEVER 0 @RS_V_SAFE 1 @RS_V_BEST 2 }
+			descText		@RS_O_AUTOSW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			11
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_3RD
+			cvar		"cg_thirdPerson"
+			descText		@RS_O_3RD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_CROSS
+			cvar		"cg_drawCrosshair"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_CROSS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_NAMES
+			cvar		"cg_drawCrosshairNames"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_NAMES_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FOOT
+			cvar		"cg_footsteps"
+			cvarFloatList	{ @RS_OFF 0 @RS_V_SOUNDS 1 @RS_V_SOUNDSFX 2 @RS_V_ALL 3 }
+			descText		@RS_O_FOOT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 238 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FORCEMODEL
+			cvar		"cg_forceModel"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FORCEMODEL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 259 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_TEAMCHAT
+			cvar		"cg_teamChatsOnly"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_TEAMCHAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			12
+			rect			236 280 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_DL
+			cvar		"cl_allowDownload"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_DL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_game"
+			type			4
+			rect			236 301 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_NAME
+			cvar		"name"
+			maxChars			35
+			maxPaintChars			24
+			descText		@RS_O_NAME_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_S_UI
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_LANG
+			cvar		"ui_rsLang"
+			cvarStrList		{ "English" "en" @RS_LANG_PT "pt" }
+			descText		@RS_O_LANG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_THEME
+			cvar		"ui_rsTheme"
+			cvarFloatList	{ "Resolve" 1 @RS_V_CLASSIC 0 }
+			descText		@RS_O_THEME_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_reloadMenus ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_HUDSTYLE
+			cvar		"rs_hudStyle"
+			cvarFloatList	{ @RS_HUD_0 0 @RS_HUD_1 1 @RS_HUD_2 2 }
+			descText		@RS_O_HUDSTYLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_FPSSHOW
+			cvar		"cg_drawFPS"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_FPSSHOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_TIMER
+			cvar		"cg_drawTimer"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_O_TIMER_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"set_ui"
+			type			10
+			rect			236 217 372 20
+			rsStyle			3		// ROW
+			text		@RS_O_BGCYCLE
+			cvarFloat		"ui_rsBgCycle" 24 8 60
+			rsUnit		"s"
+			descText		@RS_O_BGCYCLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"detail"
+			type			0
+			rect			630 92 184 240
+			rsStyle			18		// DETAIL
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_SETTINGS
+			decoration
+			visible			1
+		}
+	}
+}

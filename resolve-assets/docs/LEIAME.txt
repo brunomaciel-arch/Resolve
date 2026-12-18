@@ -1,8 +1,15 @@
-RESOLVE 0.5.1-fase5 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.6.0-interface - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO DA FASE 5 (MENU E PRESETS), COM A ABA RESOLVE NO MENU
-DE TECLAS.
+ESTA E A VERSAO 0.6.0: INTERFACE NOVA DOS MENUS, EM INGLES E PORTUGUES.
+
+INTERFACE: menu principal, menu do jogo (Esc), configuracoes e menu do
+Resolve foram refeitos no estilo da HUD. Idioma: canto de cima do menu
+principal (EN / PT) ou Configuracoes > Interface. Os menus que ainda sao
+os do jogo (servidores, criar partida, personagem e outros) ganharam as
+cores e as fontes novas; os proximos passos refazem cada um. Para voltar
+aos menus originais: Configuracoes > Interface > Estilo dos menus >
+Classico (ou /ui_rsTheme 0 e /ui_load).
 
 TECLAS: em Controls (menu principal) ou Controls (menu do jogo), aba
 RESOLVE, abaixo de OTHER. La estao bloquear, ataque alternativo, sabre e
@@ -213,6 +220,17 @@ As regras valem para o servidor: no seu proprio jogo (criar partida), mudam
 na hora.
 
 
+TESTE DA INTERFACE (0.6.0)
+--------------------------
+1. Abra o jogo: o menu principal novo aparece, com foto de mapa ao fundo.
+   Troque EN / PT no canto de cima: os textos mudam na hora.
+2. Configuracoes: passe por Tela, Som, Teclas (aba RESOLVE) e Interface.
+   Mude uma tecla e um deslizante; feche e abra de novo.
+3. Entre num duelo com bot, aperte Esc: menu do jogo por cima do jogo,
+   com servidor, mapa e regras do Resolve a direita.
+4. Abra Servidores e Personagem (ainda os do jogo, com o tema novo).
+5. Veja se a HUD do Resolve ficou boa com as fontes novas.
+
 TESTE DA FASE 5
 ---------------
 1. Controls > aba RESOLVE > "Usar teclas recomendadas" (ou, no console,
@@ -266,6 +284,10 @@ Apague a pasta "resolve". O jogo original e o OpenJK nao sao alterados.
 
 
 Codigo-fonte: pasta "fonte" deste pacote (licenca GPLv2, a mesma do OpenJK).
+Fontes da interface: Rajdhani (Indian Type Foundry), Inter (The Inter
+Project Authors) e JetBrains Mono (JetBrains), todas na licenca SIL Open
+Font License 1.1 (fonts/licencas no zz_resolve.pk3).
+
 Os menus de teclas (ui/jamp/controls.menu e ingame_controls.menu) partem
 dos menus originais do jogo publicados pela Raven no codigo-fonte do Jedi
 Academy (GPLv2), com a aba RESOLVE acrescentada.
