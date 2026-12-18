@@ -1,5 +1,20 @@
 # RESOLVE — histórico de versões
 
+## 0.3.0-fase3 — 17/12/2026
+HUD e feedback, Postura no lugar da stamina e o novo nome.
+
+- Nome novo: **Resolve** (antes CADENCE). Pasta `resolve`, `+set fs_game resolve`, cvars e comandos `rs_*`, `exec resolve_teclas`.
+- **Postura** (modelo Sekiro) substitui a stamina: barra de 0 a 100 que começa vazia. Bloqueio normal +15 e ruim +40 para quem defende; perfeito +3 para quem defende e +20 para quem atacou. Golpes comuns são de graça; golpe no corpo só tira vida. Especiais enchem +20 de quem usou e mantêm a abertura de 1 s.
+- A barra esvazia sozinha 1 s depois de subir (`rs_postureDecay`, `rs_postureDelay`): mais rápido na guarda pesada, mais devagar correndo ou atacando, e mais devagar com pouca vida (`rs_postureDecayHeavy`, `rs_postureDecayMoving`, `rs_postureDecayLowHP`).
+- **Postura quebrada** (barra cheia): queda do JKA por 1,5 s, sem bloquear nem atacar (`rs_breakTime`, `rs_breakAnim`); o primeiro golpe que entrar tira +50% (`rs_breakDamageBonus`). Depois a barra volta a 0.
+- Desarme passa a ser: perfeito contra quem está com a postura acima de 80 (`rs_disarmPosture`).
+- Força: Empurrão e Puxão derrubam quem está com a postura em 80 ou mais (até 256 unidades, em qualquer nível, e o alvo não consegue resistir); abaixo disso só empurram (`rs_forceKnockPosture`).
+- Nenhum poder da Força desliga mais o sabre de ninguém (o Force Grip apagava o sabre de quem era enforcado).
+- **HUD**: anel de guarda em volta da mira (branco = janela do perfeito, ciano = normal, vermelho = ruim), barra de Postura embaixo no centro crescendo do meio, etiqueta do resultado abaixo da mira, número âmbar sobre o adversário, flash na borda (perfeito e postura quebrada), modo treino com tempo exato e histórico dos últimos 10 (`rs_hudTiming`), modo daltônico (`rs_hudColorblind`), escala e posição (`rs_hudScale`, `rs_hudX`, `rs_hudY`). Tudo desenhado com a imagem branca do jogo, sem arte nova.
+- Sons do próprio JKA para cada resultado (perfeito, bloqueio, ruim, quebra, desarme, choque, golpe decisivo).
+- Evento de rede novo `EV_RS_COMBAT` para o cliente saber de cada resultado.
+- Removidas as cvars de stamina (`rs_stamina*`, `rs_blockNormalCost`, `rs_blockPoorCost`, `rs_blockEnterCost`, `rs_attackCost`, `rs_specialCost`, `rs_guardBreakTime`, `rs_breakStumble`, `rs_disarmStamina`, `rs_heavyGuardCost`).
+
 ## 0.2.2-fase2 — 17/12/2026
 Decisões do Bruno sobre a pesquisa MB2/Serenity.
 

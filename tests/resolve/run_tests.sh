@@ -49,4 +49,10 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hit_test
 
+# Fase 3: HUD do cliente (eventos, etiquetas, flash, cvars) com um motor falso
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_hud_test" \
+	"$ROOT/tests/resolve/rs_hud_test.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_hud_test
+
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

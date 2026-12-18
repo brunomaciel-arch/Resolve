@@ -3378,7 +3378,8 @@ void ForceThrow( gentity_t *self, qboolean pull )
 					}
 				}
 
-				if (otherPushPower && CanCounterThrow(push_list[x], self, pull))
+				if (otherPushPower && CanCounterThrow(push_list[x], self, pull)
+					&& RS_ForceCanKnockdown( push_list[x] ) != 1)	// RESOLVE: com a postura alta não dá para resistir
 				{
 					if ( pull )
 					{
@@ -3475,8 +3476,7 @@ void ForceThrow( gentity_t *self, qboolean pull )
 					VectorSubtract( thispush_org, self->client->ps.origin, pushDir );
 				}
 
-				if ((modPowerLevel > otherPushPower || push_list[x]->client->ps.m_iVehicleNum) && push_list[x]->client
-					&& RS_ForceCanKnockdown( push_list[x] ) == 1)
+				if (push_list[x]->client && RS_ForceCanKnockdown( push_list[x] ) == 1)
 				{ // RESOLVE: postura alta: o Empurrão/Puxão derruba (perto o bastante), em qualquer nível
 					if ( push_list[x]->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN
 						&& BG_KnockDownable( &push_list[x]->client->ps )
