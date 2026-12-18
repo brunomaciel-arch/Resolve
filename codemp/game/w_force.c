@@ -3489,7 +3489,7 @@ void ForceThrow( gentity_t *self, qboolean pull )
 					}
 				}
 				else if ((modPowerLevel > otherPushPower || push_list[x]->client->ps.m_iVehicleNum) && push_list[x]->client
-					&& RS_ForceCanKnockdown( push_list[x] ) != 0)	// RESOLVE: postura baixa: só empurra
+					&& ( RS_ForceCanKnockdown( push_list[x] ) != 0 || push_list[x]->client->ps.m_iVehicleNum ))	// RESOLVE: postura baixa: só empurra (quem está em veículo segue a regra do JKA: nunca cai, pode ser tirado do veículo)
 				{
 					if (modPowerLevel == FORCE_LEVEL_3 &&
 						push_list[x]->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN)
