@@ -268,7 +268,7 @@ static void test_info( void ) {
 	RS_ParamsFromInfo( &p, "\\sv_cheats\\0\\rs_enable\\1\\rs_pbWindow\\90\\rs_botSkill\\3" );
 	CHECK( p.rs_enable == 1 && p.rs_pbWindow == 90, "lê valores da configstring" );
 	CHECK( p.rs_blockNormalMax == 2000, "valor ausente fica no padrão" );
-	CHECK( p.rs_botSkill == 2, "cvar só do servidor não é lida do cliente" );
+	CHECK( p.rs_botSkill == 0, "cvar só do servidor não é lida do cliente" );
 
 	RS_ParamsFromInfo( &p, "\\sv_cheats\\0\\g_gametype\\3" );
 	CHECK( p.rs_enable == 0, "servidor sem Resolve desliga o combate no cliente" );

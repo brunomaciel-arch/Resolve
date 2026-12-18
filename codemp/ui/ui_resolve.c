@@ -8,9 +8,14 @@ r_customheight) e a resolução da área de trabalho (r_mode -2); só falta
 um jeito fácil de pedir. Este comando fica no módulo de menus, então
 funciona no menu principal e dentro do jogo.
 
-  /rs_tela                 usa a resolução da área de trabalho
+  /rs_tela                 usa a resolução da área de trabalho, tela cheia
+  /rs_tela janela          resolução da área de trabalho numa janela sem
+                           borda do tamanho da tela (sem troca de modo de
+                           vídeo; costuma ficar mais nítido em notebooks)
   /rs_tela 1920 1080       usa 1920x1080 (qualquer largura e altura)
-  /rs_tela info            mostra o que está valendo
+  /rs_tela nitida          texturas e filtros no máximo, antisserrilhado 4x
+  /rs_tela info            mostra o que está valendo e o tamanho real em
+                           que o jogo está desenhando
 
 Também liga a correção de proporção do campo de visão (cg_fovAspectAdjust)
 e das letras (r_aspectCorrectFonts), para nada ficar esticado em telas
@@ -35,9 +40,31 @@ static void RS_TelaInfo( void ) {
 		trap->Print( " (%sx%s)", w, h );
 	else if ( atoi( mode ) == -2 )
 		trap->Print( " (resolucao da area de trabalho)" );
-	trap->Print( "\n" );
-	trap->Print( "  /rs_tela             usa a resolucao da area de trabalho\n" );
-	trap->Print( "  /rs_tela 1920 1080   usa a largura e a altura que voce quiser\n" );
+	trap->Print( ", %s\n", trap->Cvar_VariableValue( "r_fullscreen" ) ? "tela cheia" :
+		( trap->Cvar_VariableValue( "r_noborder" ) ? "janela sem borda" : "janela" ) );
+	trap->Print( "  desenhando em %dx%d, texturas: r_picmip %d, antisserrilhado %dx\n",
+		uiInfo.uiDC.glconfig.vidWidth, uiInfo.uiDC.glconfig.vidHeight,
+		(int)trap->Cvar_VariableValue( "r_picmip" ), (int)trap->Cvar_VariableValue( "r_ext_multisample" ) );
+	trap->Print( "  Se a imagem estiver borrada e o tamanho acima for menor que o da sua\n" );
+	trap->Print( "  tela, o Windows esta ampliando o jogo: use /rs_tela 1920 1080 (o tamanho\n" );
+	trap->Print( "  real da sua tela) ou /rs_tela janela.\n" );
+	trap->Print( "  /rs_tela             area de trabalho, tela cheia\n" );
+	trap->Print( "  /rs_tela janela      area de trabalho, janela sem borda\n" );
+	trap->Print( "  /rs_tela 1920 1080   a largura e a altura que voce quiser\n" );
+	trap->Print( "  /rs_tela nitida      texturas e filtros no maximo\n" );
+}
+
+// Texturas e filtros no máximo (o menu de vídeo do JKA nem sempre chega lá).
+static void RS_TelaNitida( void ) {
+	trap->Cvar_Set( "r_picmip", "0" );								// texturas em tamanho cheio
+	trap->Cvar_Set( "r_textureMode", "GL_LINEAR_MIPMAP_LINEAR" );	// filtro trilinear
+	trap->Cvar_Set( "r_ext_texture_filter_anisotropic", "16" );	// nitidez de longe e em ângulo
+	trap->Cvar_Set( "r_ext_compress_textures", "0" );				// sem compressão (que borra)
+	trap->Cvar_Set( "r_texturebits", "32" );
+	trap->Cvar_Set( "r_colorbits", "32" );
+	trap->Cvar_Set( "r_ext_multisample", "4" );					// antisserrilhado 4x
+	trap->Cvar_Set( "r_lodbias", "-2" );							// modelos sempre no detalhe máximo
+	trap->Print( "^3RESOLVE^7 tela: texturas e filtros no maximo, antisserrilhado 4x.\n" );
 }
 
 void UI_RsTela_f( void ) {
@@ -53,9 +80,23 @@ void UI_RsTela_f( void ) {
 		return;
 	}
 
+	if ( argc == 2 && !Q_stricmp( a1, "nitida" ) ) {
+		RS_TelaNitida();
+		trap->Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
+		return;
+	}
+
 	if ( argc == 1 ) {
 		trap->Cvar_Set( "r_mode", "-2" );
-		trap->Print( "^3RESOLVE^7 tela: usando a resolucao da area de trabalho.\n" );
+		trap->Cvar_Set( "r_fullscreen", "1" );
+		trap->Print( "^3RESOLVE^7 tela: usando a resolucao da area de trabalho, tela cheia.\n" );
+	}
+	else if ( argc == 2 && !Q_stricmp( a1, "janela" ) ) {
+		trap->Cvar_Set( "r_mode", "-2" );
+		trap->Cvar_Set( "r_fullscreen", "0" );
+		trap->Cvar_Set( "r_noborder", "1" );
+		trap->Cvar_Set( "r_centerWindow", "1" );
+		trap->Print( "^3RESOLVE^7 tela: janela sem borda do tamanho da area de trabalho.\n" );
 	}
 	else if ( argc == 3 ) {
 		w = atoi( a1 );

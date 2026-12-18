@@ -19,6 +19,8 @@ Verifica que:
 level_locals_t	level;
 gentity_t		g_entities[MAX_GENTITIES];
 gameImport_t	*trap = NULL;
+static float botSkillStub = 3.0f;
+float RS_BotSkillOf( int clientNum ) { (void)clientNum; return botSkillStub; }
 
 static gameImport_t fakeImport;
 static int failures = 0, checks = 0;

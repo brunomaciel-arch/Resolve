@@ -56,7 +56,7 @@ RS_CVAR( rs_autoParryRange,		"160",		RS_RULE,	"Distância, em unidades do jogo, 
 RS_CVAR( rs_clashPosture,		"10",		RS_RULE,	"Choque de golpes: postura que cada um dos dois ganha quando as lâminas se chocam golpeando" )
 RS_CVAR( rs_quickAttack,			"1",		RS_RULE,	"Ataque rápido: segure o bloqueio e o ataque juntos; ao soltar o bloqueio (com o ataque ainda seguro) o golpe sai com a preparação cortada (1 = ligado)" )
 RS_CVAR( rs_quickAttackPosture,	"10",		RS_RULE,	"Postura que o ataque rápido custa a quem usa" )
-RS_CVAR( rs_quickAttackCut,		"50",		RS_RULE,	"Porcentagem da preparação do golpe que sobra no ataque rápido (50 = corta pela metade)" )
+RS_CVAR( rs_quickAttackCut,		"0",		RS_RULE,	"Ataque rápido: 0 = pula a preparação e sai direto no golpe; 1 a 100 = porcentagem da preparação que sobra (60 = corta 40%)" )
 RS_CVAR( rs_interrupt,			"1",		RS_RULE,	"Interrupção: golpe que acerta alguém no meio do próprio golpe cancela o golpe dele, e dois golpes que se chocam se cancelam (1 = ligado)" )
 
 // --- Postura -----------------------------------------------------------------
@@ -83,7 +83,7 @@ RS_CVAR( rs_idleMove,				"1",		RS_RULE,	"Andando e correndo fora da guarda, usa 
 RS_CVAR( rs_readyHold,			"300",		RS_RULE,	"Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar" )
 
 // --- Bots --------------------------------------------------------------------
-RS_CVAR( rs_botSkill,				"2",		RS_BOT,		"Dificuldade dos bots no bloqueio: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre" )
+RS_CVAR( rs_botSkill,				"0",		RS_BOT,		"Dificuldade dos bots no bloqueio: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 0 = segue o nível do /addbot (1-2, 3, 4-5)" )
 RS_CVAR( rs_botErrMean1,			"400",		RS_BOT,		"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )
 RS_CVAR( rs_botErrVar1,			"300",		RS_BOT,		"Aprendiz: variação do erro, em ms (mais ou menos)" )
 RS_CVAR( rs_botErrMean2,			"150",		RS_BOT,		"Cavaleiro: erro médio, em ms, no momento de apertar o bloqueio" )

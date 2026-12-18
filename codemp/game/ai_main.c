@@ -545,6 +545,13 @@ void BotChangeViewAngles(bot_state_t *bs, float thinktime) {
 	trap->EA_View(bs->client, bs->viewangles);
 }
 
+// RESOLVE: nível do bot (o do /addbot, 1 a 5), para a dificuldade do bloqueio
+float RS_BotSkillOf( int clientNum ) {
+	if ( clientNum < 0 || clientNum >= MAX_CLIENTS || !botstates[clientNum] || !botstates[clientNum]->inuse )
+		return 3.0f;
+	return botstates[clientNum]->settings.skill;
+}
+
 /*
 ==============
 BotInputToUserCommand

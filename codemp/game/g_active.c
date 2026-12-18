@@ -1997,6 +1997,10 @@ void ClientThink_real( gentity_t *ent ) {
 	// mark the time, so the connection sprite can be removed
 	ucmd = &ent->client->pers.cmd;
 
+	// RESOLVE: bots e NPCs apertam o bloqueio sozinhos, com erro de propósito
+	if ( ( ent->r.svFlags & SVF_BOT ) || ent->s.eType == ET_NPC )
+		RS_AIUserCmd( ent, ucmd );
+
 	if ( client && !isFollowing && (client->ps.eFlags2&EF2_HELD_BY_MONSTER) )
 	{
 		G_HeldByMonster( ent, ucmd );

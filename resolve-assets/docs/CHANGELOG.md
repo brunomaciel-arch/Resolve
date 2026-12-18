@@ -1,5 +1,15 @@
 # RESOLVE — histórico de versões
 
+## 0.4.0-fase4 — 17/12/2026
+Bots e NPCs usam o bloqueio por tempo.
+
+- Bots e NPCs com sabre apertam o bloqueio sozinhos (`rs_bot.c`): acham o inimigo mais perto que golpeia na sua direção (`rs_botReactRange`), estimam o contato por uma tabela por estilo que vão ajustando com o que veem, e apertam no meio da janela do perfeito adiantado pelo erro da dificuldade (`rs_botErrMean1-3`, `rs_botErrVar1-3`). Enquanto vão defender, não atacam.
+- Três dificuldades: Aprendiz, Cavaleiro e Mestre. `rs_botSkill 0` (padrão) segue o nível do `/addbot` (1-2, 3, 4-5); NPCs usam o nível de Defesa de sabre.
+- Em 1 a cada `rs_botEarlyChance` golpes o bot ergue a guarda cedo e segura uns segundos (bloqueio ruim para punir). Com a postura em `rs_botHighPosture` ou mais, recua e para de atacar. Depois de um perfeito, o Mestre (e às vezes o Cavaleiro) contra-ataca com o ataque rápido.
+- Chutes só derrubam quem está exposto (postura quebrada, abertura de especial, desequilibrado ou postura alta); nos outros, só empurram (decisão 5 da pesquisa).
+- Ataque rápido sai direto no swing, sem a preparação (`rs_quickAttackCut 0`, padrão); 1 a 100 volta ao corte por porcentagem.
+- `/rs_tela janela` (janela sem borda do tamanho da tela), `/rs_tela nitida` (texturas e filtros no máximo, antisserrilhado 4x) e `/rs_tela info` com o tamanho real em que o jogo desenha.
+
 ## 0.3.2-fase3 — 17/12/2026
 Ajustes depois do segundo teste da Fase 3.
 

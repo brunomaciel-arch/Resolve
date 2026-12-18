@@ -1,11 +1,12 @@
-RESOLVE 0.3.2-fase3 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.4.0-fase4 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO DA FASE 3 (HUD E FEEDBACK), COM OS AJUSTES DOS TESTES.
+ESTA E A VERSAO DA FASE 4 (BOTS).
 O mod agora se chama RESOLVE (antes CADENCE) e troca a stamina pela
 POSTURA, no estilo Sekiro. Tudo aparece na tela: barra de Postura, anel
 de guarda em volta da mira, etiqueta do resultado e sons proprios de cada
-resultado. Os bots ainda NAO sabem bloquear (isso e a Fase 4).
+resultado. Agora os bots e os NPCs com sabre tambem usam o bloqueio por
+tempo, com erro de proposito conforme a dificuldade.
 
 SE VOCE TINHA A VERSAO CADENCE: apague a pasta "cadence" de GameData e
 troque no atalho "+set fs_game cadence" por "+set fs_game resolve". Os
@@ -37,7 +38,12 @@ INSTALACAO (WINDOWS)
 6. Tela: no console (~) digite  /rs_tela  para usar a resolucao da sua
    area de trabalho (ex.: 1920x1080), ou  /rs_tela 1920 1080  para
    escolher qualquer tamanho. O jogo reinicia o video sozinho. Funciona no
-   menu principal e dentro do jogo. /rs_tela info mostra o que esta valendo.
+   menu principal e dentro do jogo.
+   Se a imagem ficar borrada:
+     /rs_tela nitida   texturas e filtros no maximo, antisserrilhado 4x
+     /rs_tela janela   janela sem borda do tamanho da tela (sem trocar o
+                       modo de video; costuma ficar mais nitido)
+     /rs_tela info     mostra o tamanho real em que o jogo esta desenhando
 
 Os arquivos .so sao a versao Linux e podem ficar na pasta; o Windows ignora.
 
@@ -88,7 +94,7 @@ COMO O BLOQUEIO FUNCIONA
 - ATAQUE RAPIDO: na guarda, aperte o ataque e continue segurando os dois.
   O golpe fica carregado (um losango amarelo aparece em cima do anel) e a
   guarda continua. Solte o BLOQUEIO com o ataque ainda seguro: o golpe sai
-  com a preparacao cortada pela metade. Custa 10 de postura. Depois de um
+  direto no swing, sem a preparacao. Custa 10 de postura. Depois de um
   PERFEITO e o contra-ataque mais forte: rapido e com +25% de dano.
   Soltar o ataque antes desfaz sem custo.
 - Soltar o bloqueio no meio de uma aparada libera o ataque na hora: e o
@@ -113,11 +119,32 @@ COMO O BLOQUEIO FUNCIONA
 - Anti-spam: soltar e apertar de novo em menos de 0,4 s nao da perfeito.
 - A guarda cobre 240 graus a frente (a frente e os lados). Golpes pelas
   costas sempre acertam.
+- CHUTE so derruba quem esta exposto: postura quebrada, abertura de
+  especial, desequilibrado ou com a postura alta (80+). Nos outros, so
+  empurra.
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
   como no JKA. Em troca enchem +20 a barra de quem usou e deixam 1 s sem
   bloquear e sem atacar: e a hora de punir.
 - FINTA: nos primeiros 0,6 s de um golpe, a tecla de ligar e desligar o
   sabre (comando "weapon 1", normalmente a tecla 1) cancela o ataque.
+
+
+BOTS E NPCs
+-----------
+Os bots e os NPCs com sabre agora apertam o bloqueio sozinhos: veem o
+golpe chegando, estimam quando ele acerta e erguem a guarda com um erro de
+proposito. Eles aprendem o ritmo de cada estilo de sabre com o tempo.
+- Aprendiz: segura cedo demais; quase nunca faz perfeito.
+- Cavaleiro: mistura bloqueio normal e perfeito.
+- Mestre: perfeito com frequencia, e contra-ataca com o ataque rapido.
+- Em 1 a cada 5 golpes o bot ergue a guarda cedo de proposito e a segura
+  uns segundos: e a hora de pegar o bloqueio ruim dele.
+- Com a postura alta (70+), o bot recua e para de atacar ate recuperar.
+- Fintas enganam os bots: eles erguem a guarda para um golpe que nao vem.
+- A dificuldade segue o nivel do /addbot (1-2 Aprendiz, 3 Cavaleiro, 4-5
+  Mestre). Para fixar: /rs_botSkill 1, 2 ou 3 (0 volta a seguir o
+  /addbot). NPCs usam o nivel de Defesa de sabre deles.
+- /rs_debug 2 mostra no console o que o bot viu e quando ele vai apertar.
 
 
 A TELA (HUD)
@@ -155,15 +182,15 @@ Opcoes da HUD (ficam salvas no seu config):
 /rs_hudText 0          sem etiqueta /rs_hudFlash 0     sem borda
 
 
-TESTE DA FASE 3
+TESTE DA FASE 4
 ---------------
-0. /rs_tela para a resolucao certa.
 1. Abra o console (~) e digite:
        exec resolve_teclas
-2. Abra um duelo com bot:
+2. Abra um duelo com bot, uma dificuldade por vez:
        /g_gametype 3
        /map mp/duel1
-       /addbot desann 2
+       /addbot desann 1      (Aprendiz; 3 = Cavaleiro; 5 = Mestre)
+   Para trocar: /kick desann e /addbot de novo com outro numero.
 3. Segure o botao direito: o anel aparece e enche. Bloqueie golpes e veja
    a barra subir, a etiqueta, o numero sobre o bot e o som.
 4. Para ver tudo tambem no console: /rs_debug 1
@@ -180,13 +207,16 @@ COMANDOS
 /rs_debug 2       o mesmo e tambem cada aperto do bloqueio e cada golpe
 +rs_block         segurar para bloquear (ligue a uma tecla com bind)
 /rs_tela          resolucao da area de trabalho (/rs_tela 1920 1080 para
-                   qualquer tamanho; /rs_tela info mostra a atual)
+                   qualquer tamanho; janela, nitida e info: ver INSTALACAO)
 
 Todos os numeros acima sao ajustaveis pelo console do servidor. Exemplos:
 /rs_pbWindow 200          janela do perfeito maior (treino)
 /rs_postureDecay 6        barra esvazia duas vezes mais rapido
 /rs_quickAttack 0         desliga o ataque rapido (/rs_quickAttackPosture 20
-                          o deixa mais caro)
+                          o deixa mais caro; /rs_quickAttackCut 60 volta a
+                          usar a preparacao, com 60% do tempo)
+/rs_botSkill 3            todos os bots no nivel Mestre
+/rs_botEarlyChance 0      bots nunca seguram a guarda cedo de proposito
 /rs_breakTime 2000        postura quebrada dura menos
 /rs_breakMode 1           postura quebrada tambem desarma (2 = queda do JKA)
 /rs_postureDelay 3000     a barra demora mais para comecar a esvaziar

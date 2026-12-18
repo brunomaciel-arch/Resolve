@@ -55,12 +55,16 @@ void PM_SetAnim( int parts, int anim, int flags ) {
 }
 
 /* igual ao real no que importa: troca o movimento e avisa o mod */
+saberMoveData_t saberMoveData[LS_MOVE_MAX];	/* só o chain_attack interessa aqui */
 void PM_SetSaberMove( short newMove ) {
+	newMove = RS_RemapSaberMove( newMove );
 	RS_OnSaberMove( pm->ps->saberMove, newMove );
 	pm->ps->saberMove = newMove;
 }
 
 static void reset( void ) {
+	saberMoveData[LS_S_T2B].chain_attack = LS_A_T2B;
+	saberMoveData[LS_S_TL2BR].chain_attack = LS_A_TL2BR;
 	RS_ParamsDefault( &rsParams );
 	memset( &ps, 0, sizeof( ps ) );
 	memset( &fakePm, 0, sizeof( fakePm ) );
@@ -488,20 +492,30 @@ static void test_quick_attack( void ) {
 	full( 300, B | A );
 	CHECK( RS_IsGuarding( &ps ) && ps.saberMove == LS_READY, "carregado: a guarda continua" );
 
-	/* solta o bloqueio com o ataque seguro: golpe sai, custa 10 e a preparação é cortada */
+	/* solta o bloqueio com o ataque seguro: o golpe sai direto no swing (sem preparação) e custa 10 */
 	full( 16, A );
-	CHECK( ps.saberMove == LS_S_T2B && ps.stats[STAT_RS_POSTURE] == 10, "soltou: o golpe sai e custa 10 (move %d, postura %d)", ps.saberMove, ps.stats[STAT_RS_POSTURE] );
-	CHECK( !RS_IsGuarding( &ps ), "a guarda caiu" );
+	CHECK( ps.saberMove == LS_A_T2B && ps.stats[STAT_RS_POSTURE] == 10, "soltou: direto no golpe, custa 10 (move %d, postura %d)", ps.saberMove, ps.stats[STAT_RS_POSTURE] );
+	CHECK( !RS_IsGuarding( &ps ) && ps.stats[STAT_RS_SWING] > 0, "a guarda caiu e o golpe conta" );
 	full( 16, A );
-	CHECK( ps.weaponTime <= 200 - 16 + 1 && ps.weaponTime > 150, "preparação cortada pela metade (weaponTime %d)", ps.weaponTime );
-	CHECK( ps.torsoTimer <= 200, "animação da preparação cortada (torsoTimer %d)", ps.torsoTimer );
 	CHECK( !( ps.stats[STAT_RS_FLAGS] & ( RS_FLAG_QUICKARMED | RS_FLAG_QUICKGO | RS_FLAG_QUICKCUT ) ), "marcas limpas" );
+
+	/* rs_quickAttackCut 60: preparação com 60% do tempo */
+	reset();
+	rsParams.rs_quickAttackCut = 60;
+	full( 16, B );
+	full( 16, B | A );
+	full( 16, A );
+	CHECK( ps.saberMove == LS_S_T2B, "corte de 60%%: preparação continua (move %d)", ps.saberMove );
+	full( 16, A );
+	CHECK( ps.weaponTime <= 240 && ps.weaponTime > 200, "preparação com 60%% (weaponTime %d)", ps.weaponTime );
+	CHECK( ps.torsoTimer <= 240, "animação da preparação cortada (torsoTimer %d)", ps.torsoTimer );
+	rsParams.rs_quickAttackCut = 0;
 
 	/* ataque comum (sem guarda) não é cortado nem custa */
 	reset();
 	full( 16, A );
 	full( 16, A );
-	CHECK( ps.saberMove == LS_S_T2B && ps.weaponTime > 350 && ps.stats[STAT_RS_POSTURE] == 0, "golpe comum: preparação inteira e de graça (weaponTime %d)", ps.weaponTime );
+	CHECK( ps.saberMove == LS_S_T2B && ps.weaponTime > 350 && ps.stats[STAT_RS_POSTURE] == 0, "golpe comum: com preparação inteira e de graça (weaponTime %d)", ps.weaponTime );
 
 	/* soltou o ataque antes do bloqueio: desarma sem custo */
 	reset();
@@ -519,7 +533,7 @@ static void test_quick_attack( void ) {
 	ps.saberMove = LS_PARRY_UL; ps.weaponTime = 500;
 	full( 16, B | A );
 	full( 16, A );
-	CHECK( ps.saberMove == LS_S_T2B, "da aparada direto para o golpe (move %d)", ps.saberMove );
+	CHECK( ps.saberMove == LS_A_T2B, "da aparada direto para o golpe (move %d)", ps.saberMove );
 
 	/* postura quase cheia: o ataque rápido quebra a postura e não sai */
 	reset();
@@ -527,7 +541,7 @@ static void test_quick_attack( void ) {
 	full( 16, B | A );
 	ps.stats[STAT_RS_POSTURE] = 95;
 	full( 16, A );
-	CHECK( RS_PostureBroken( &ps ) && ps.saberMove != LS_S_T2B, "95 + 10: quebrou, sem golpe (move %d)", ps.saberMove );
+	CHECK( RS_PostureBroken( &ps ) && !BG_SaberInAttack( ps.saberMove ) && ps.saberMove != LS_S_T2B, "95 + 10: quebrou, sem golpe (move %d)", ps.saberMove );
 
 	/* rs_quickAttack 0: ataque na guarda é o do JKA */
 	reset();

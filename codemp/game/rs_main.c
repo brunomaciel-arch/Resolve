@@ -201,6 +201,7 @@ void RS_ClientSpawn( gentity_t *ent ) {
 
 	if ( !ent || !ent->client )
 		return;
+	RS_AIReset( ent->s.number );
 
 	ps = &ent->client->ps;
 	ps->stats[STAT_RS_POSTURE] = 0;
@@ -241,7 +242,7 @@ static qboolean RS_IsHuman( gentity_t *ent ) {
 }
 
 // Mensagem do rs_debug para os jogadores humanos envolvidos (ou para o console do servidor).
-static void QDECL RS_DebugPrint( gentity_t *a, gentity_t *b, const char *fmt, ... ) {
+void QDECL RS_DebugPrint( gentity_t *a, gentity_t *b, const char *fmt, ... ) {
 	char	text[700];
 	char	*p;
 	va_list	ap;
@@ -297,7 +298,7 @@ static void QDECL RS_DebugSelf( gentity_t *ent, int level, const char *fmt, ... 
 	trap->SendServerCommand( ent->s.number, va( "print \"%s\n\"", text ) );
 }
 
-static const char *RS_Name( gentity_t *ent ) {
+const char *RS_Name( gentity_t *ent ) {
 	if ( ent->client && ent->client->pers.netname[0] )
 		return ent->client->pers.netname;
 	if ( ent->NPC_type && ent->NPC_type[0] )
@@ -337,7 +338,7 @@ static void RS_SendEvent( rsEventKind_t kind, gentity_t *subject, gentity_t *oth
 }
 
 // O defensor está virado para o atacante? (rs_blockArc graus à frente)
-static qboolean RS_InBlockArc( gentity_t *defender, gentity_t *attacker ) {
+qboolean RS_InBlockArc( gentity_t *defender, gentity_t *attacker ) {
 	float arc = (float)rsParams.rs_blockArc;
 	float threshold;
 
@@ -634,6 +635,10 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		aps->saberEventFlags |= SEF_BLOCKED;
 	}
 
+	// bots e NPCs aprendem quanto o golpe deste estilo leva até chegar
+	if ( result != RS_BLOCK_NONE )
+		RS_AILearnImpact( defender, attacker );
+
 	// o mesmo golpe não é resolvido de novo logo em seguida; e, se ele
 	// continuar atravessando quem defendeu, segue defendido sem cobrar de novo
 	if ( result != RS_BLOCK_NONE ) {
@@ -689,6 +694,29 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		RS_ApplyBreak( attacker, defender );
 
 	return (int)result;
+}
+
+/*
+RS_KickCanKnockdown
+
+Chute (decisão 5 da pesquisa, estilo OJP): só derruba quem está exposto
+— postura quebrada, abertura de especial, desequilibrado (braço jogado
+para trás ou aparada quebrada) ou com a postura alta. Os outros só são
+empurrados. Sem o mod, a regra do JKA.
+*/
+qboolean RS_KickCanKnockdown( gentity_t *target ) {
+	playerState_t *ps;
+
+	if ( !rsParams.rs_enable || !target || !target->client )
+		return qtrue;
+	ps = &target->client->ps;
+	if ( RS_PostureBroken( ps ) || ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ) )
+		return qtrue;
+	if ( PM_SaberInBrokenParry( ps->saberMove ) || ps->saberBlocked == BLOCKED_PARRY_BROKEN )
+		return qtrue;
+	if ( rsParams.rs_forceKnockPosture > 0 && ps->stats[STAT_RS_POSTURE] >= rsParams.rs_forceKnockPosture )
+		return qtrue;
+	return qfalse;
 }
 
 /*

@@ -7620,7 +7620,8 @@ static void G_TossTheMofo(gentity_t *ent, vec3_t tossDir, float tossStr)
 	ent->client->ps.velocity[2] = 200;
 	if (ent->health > 0 && ent->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN &&
 		BG_KnockDownable(&ent->client->ps) &&
-		G_KickDownable(ent))
+		G_KickDownable(ent) &&
+		RS_KickCanKnockdown(ent))	// RESOLVE: chute só derruba quem está exposto; os outros só são empurrados
 	{ //if they are alive, knock them down I suppose
 		ent->client->ps.forceHandExtend = HANDEXTEND_KNOCKDOWN;
 		ent->client->ps.forceHandExtendTime = level.time + 700;

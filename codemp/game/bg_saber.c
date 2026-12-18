@@ -3741,9 +3741,13 @@ weapChecks:
 
 void PM_SetSaberMove(short newMove)
 {
-	unsigned int setflags = saberMoveData[newMove].animSetFlags;
-	int	anim = saberMoveData[newMove].animToUse;
+	unsigned int setflags;
+	int	anim;
 	int parts = SETANIM_TORSO;
+
+	newMove = RS_RemapSaberMove( newMove );	// RESOLVE: o ataque rápido pula a preparação do golpe
+	setflags = saberMoveData[newMove].animSetFlags;
+	anim = saberMoveData[newMove].animToUse;
 
 	if ( newMove == LS_READY || newMove == LS_A_FLIP_STAB || newMove == LS_A_FLIP_SLASH )
 	{//finished with a kata (or in a special move) reset attack counter

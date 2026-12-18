@@ -20,6 +20,8 @@ a regra da Força.
 level_locals_t	level;
 gentity_t		g_entities[MAX_GENTITIES];
 gameImport_t	*trap = NULL;
+static float botSkillStub = 3.0f;
+float RS_BotSkillOf( int clientNum ) { (void)clientNum; return botSkillStub; }
 
 static gameImport_t fakeImport;
 static int failures = 0, checks = 0;
@@ -635,6 +637,182 @@ int main( void ) {
 	VectorSet( atk->client->ps.origin, 40, 0, 0 );
 	def->client->ps.stats[STAT_RS_GUARD] = -50;
 	CHECK( !RS_GuardStopsTouch( atk, def, qfalse ), "sem guarda passa" );
+
+	/* --- Fase 4: bots e NPCs apertam o bloqueio sozinhos --- */
+	{
+		usercmd_t	uc;
+		int			trial, perfect, sum, minG, maxG, t, pressT, releaseT;
+		int			skills[3] = { 1, 2, 3 }, k;
+
+		for ( k = 0; k < 3; k++ ) {
+			char skillStr[4];
+			rsParams.rs_botSkill = skills[k];
+			rsParams.rs_botEarlyChance = 0;
+			perfect = sum = 0; minG = 99999; maxG = -99999;
+			for ( trial = 0; trial < 300; trial++ ) {
+				scene( -1, 0 );
+				level.num_entities = 2;
+				def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
+				VectorSet( atk->client->ps.viewangles, 0, 180, 0 );
+				atk->client->ps.fd.saberAnimLevel = SS_MEDIUM;	/* tabela: 450 ms até o contato */
+				atk->client->ps.saberMove = LS_A_TL2BR;
+				atk->client->ps.stats[STAT_RS_SWING] = 1;
+				RS_AIReset( 0 );
+				pressT = releaseT = -1;
+				for ( t = 0; t <= 1200; t += 25 ) {
+					memset( &uc, 0, sizeof( uc ) );
+					uc.buttons = BUTTON_ATTACK;
+					RS_AIUserCmd( def, &uc );
+					if ( pressT < 0 && ( uc.buttons & BUTTON_RS_BLOCK ) ) pressT = t;
+					if ( pressT >= 0 && releaseT < 0 && !( uc.buttons & BUTTON_RS_BLOCK ) ) releaseT = t;
+					if ( t < 450 && ( uc.buttons & BUTTON_ATTACK ) ) { CHECK( 0, "nível %d: atacou enquanto esperava para defender (t %d)", skills[k], t ); break; }
+					level.time += 25;
+					atk->client->ps.stats[STAT_RS_SWING] += 25;
+				}
+				if ( pressT < 0 ) { CHECK( 0, "nível %d: não apertou o bloqueio", skills[k] ); continue; }
+				{
+					int g = 449 - pressT;	/* guarda no contato (o golpe chega em 449 ms do relógio dele) */
+					sum += g;
+					if ( g <= 150 ) perfect++;
+					if ( g < minG ) minG = g;
+					if ( g > maxG ) maxG = g;
+				}
+				if ( trial == 0 )
+					CHECK( releaseT > 449 && releaseT <= 449 + 300 + 50, "nível %d: solta logo depois do golpe (solta em %d ms)", skills[k], releaseT );
+			}
+			printf( "bots nivel %d: guarda no contato %d a %d ms (media %d), perfeito em %d de 300\n", skills[k], minG, maxG, sum / 300, perfect );
+			CHECK( minG > 0, "nível %d: nunca aperta tarde (mínimo %d)", skills[k], minG );
+			if ( skills[k] == 1 ) CHECK( perfect < 60 && sum / 300 > 300, "Aprendiz quase nunca faz perfeito (%d de 300, média %d)", perfect, sum / 300 );
+			if ( skills[k] == 2 ) CHECK( perfect > 30 && perfect < 250, "Cavaleiro mistura normal e perfeito (%d de 300)", perfect );
+			if ( skills[k] == 3 ) CHECK( perfect > 180, "Mestre faz perfeito com frequência (%d de 300)", perfect );
+			Com_sprintf( skillStr, sizeof( skillStr ), "%d", skills[k] );
+		}
+
+		/* nível pelo /addbot quando rs_botSkill 0; NPC pela Defesa de sabre */
+		rsParams.rs_botSkill = 0;
+		rs_debug.integer = 2;
+		{
+			float addbot[3] = { 2.0f, 3.0f, 5.0f };
+			const char *want[3] = { "nivel 1", "nivel 2", "nivel 3" };
+			for ( k = 0; k < 3; k++ ) {
+				botSkillStub = addbot[k];
+				scene( -1, 0 ); level.num_entities = 2; def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
+				VectorSet( atk->client->ps.viewangles, 0, 180, 0 ); atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1;
+				RS_AIReset( 0 ); lastPrint[0] = 0;
+				memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+				CHECK( strstr( lastPrint, want[k] ) != NULL, "/addbot nível %.0f -> %s: %s", addbot[k], want[k], lastPrint );
+			}
+			scene( -1, 0 ); level.num_entities = 2; def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
+			def->r.svFlags = 0; def->s.eType = ET_NPC; def->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE] = 3;
+			VectorSet( atk->client->ps.viewangles, 0, 180, 0 ); atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1;
+			RS_AIReset( 0 ); lastPrint[0] = 0;
+			memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+			CHECK( strstr( lastPrint, "nivel 3" ) != NULL, "NPC com Defesa 3 -> Mestre: %s", lastPrint );
+		}
+		rs_debug.integer = 0;
+		botSkillStub = 3.0f;
+		RS_UpdateParams();
+
+		/* sem golpe vindo na direção dele: não aperta */
+		scene( -1, 0 ); level.num_entities = 2; def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
+		VectorSet( atk->client->ps.viewangles, 0, 0, 0 ); atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1;
+		RS_AIReset( 0 );
+		for ( t = 0; t < 800; t += 25 ) { memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc ); CHECK( !( uc.buttons & BUTTON_RS_BLOCK ), "golpe para o outro lado: não defende" ); if ( uc.buttons & BUTTON_RS_BLOCK ) break; level.time += 25; atk->client->ps.stats[STAT_RS_SWING] += 25; }
+		VectorSet( atk->client->ps.viewangles, 0, 180, 0 );
+		atk->client->ps.saberMove = LS_READY; atk->client->ps.stats[STAT_RS_SWING] = 0;
+		RS_AIReset( 0 );
+		memset( &uc, 0, sizeof( uc ) ); uc.buttons = BUTTON_ATTACK; RS_AIUserCmd( def, &uc );
+		CHECK( !( uc.buttons & BUTTON_RS_BLOCK ) && ( uc.buttons & BUTTON_ATTACK ), "inimigo parado: o bot ataca normalmente" );
+
+		/* cedo de propósito: aperta na hora e segura uns segundos (bloqueio ruim) */
+		rsParams.rs_botEarlyChance = 1;
+		atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1;
+		RS_AIReset( 0 );
+		pressT = releaseT = -1;
+		for ( t = 0; t <= 3500; t += 25 ) {
+			memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+			if ( pressT < 0 && ( uc.buttons & BUTTON_RS_BLOCK ) ) pressT = t;
+			if ( pressT >= 0 && releaseT < 0 && !( uc.buttons & BUTTON_RS_BLOCK ) ) releaseT = t;
+			level.time += 25;
+			if ( t < 600 ) atk->client->ps.stats[STAT_RS_SWING] += 25; else { atk->client->ps.saberMove = LS_READY; atk->client->ps.stats[STAT_RS_SWING] = 0; }
+		}
+		CHECK( pressT == 0 && releaseT >= 2500, "cedo de propósito: aperta já e segura (%d -> %d ms)", pressT, releaseT );
+		RS_UpdateParams();
+
+		/* postura alta: recua e não ataca */
+		def->client->ps.stats[STAT_RS_POSTURE] = 75;
+		atk->client->ps.saberMove = LS_READY; atk->client->ps.stats[STAT_RS_SWING] = 0;
+		RS_AIReset( 0 );
+		memset( &uc, 0, sizeof( uc ) ); uc.buttons = BUTTON_ATTACK; uc.forwardmove = 127;
+		RS_AIUserCmd( def, &uc );
+		CHECK( uc.forwardmove < 0 && !( uc.buttons & BUTTON_ATTACK ), "postura 75: recua e não ataca (frente %d)", uc.forwardmove );
+		def->client->ps.stats[STAT_RS_POSTURE] = 10;
+		level.time += 1600;
+		memset( &uc, 0, sizeof( uc ) ); uc.buttons = BUTTON_ATTACK; uc.forwardmove = 127;
+		RS_AIUserCmd( def, &uc );
+		CHECK( uc.forwardmove == 127 && ( uc.buttons & BUTTON_ATTACK ), "postura baixa de novo: volta a atacar" );
+
+		/* contra-ataque rápido do Mestre depois de um perfeito */
+		rsParams.rs_botSkill = 3; rsParams.rs_botEarlyChance = 0;
+		atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1;
+		RS_AIReset( 0 );
+		for ( t = 0; t < 500; t += 25 ) { memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc ); level.time += 25; atk->client->ps.stats[STAT_RS_SWING] += 25; }
+		CHECK( uc.buttons & BUTTON_RS_BLOCK, "Mestre na guarda no contato" );
+		def->client->rs.counterUntil = level.time + 600;	/* acabou de fazer um perfeito */
+		memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+		CHECK( ( uc.buttons & BUTTON_RS_BLOCK ) && ( uc.buttons & BUTTON_ATTACK ), "carrega o ataque rápido (bloqueio + ataque)" );
+		def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_QUICKARMED;
+		level.time += 25;
+		memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+		memset( &uc, 0, sizeof( uc ) ); level.time += 25; RS_AIUserCmd( def, &uc );
+		CHECK( !( uc.buttons & BUTTON_RS_BLOCK ) && ( uc.buttons & BUTTON_ATTACK ), "solta o bloqueio com o ataque seguro: contra-ataque" );
+		def->client->ps.stats[STAT_RS_FLAGS] = 0;
+		RS_UpdateParams();
+
+		/* o bot aprende quanto o golpe leva até chegar */
+		scene( 1000, 0 ); level.num_entities = 2; def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
+		VectorSet( atk->client->ps.viewangles, 0, 180, 0 );
+		atk->client->ps.fd.saberAnimLevel = SS_STRONG;	/* tabela: 600 */
+		RS_AIReset( 0 );
+		for ( k = 0; k < 12; k++ ) {
+			atk->client->ps.stats[STAT_RS_SWING] = 301 + Q_irand( -5, 5 );	/* na prática chega em ~300 */
+			atk->client->rs.blockedSwing = 0;
+			def->client->ps.stats[STAT_RS_GUARD] = 1001; def->client->ps.stats[STAT_RS_POSTURE] = 0;
+			level.time += 2000;
+			hit( 60, qfalse, NULL );
+		}
+		rs_debug.integer = 2; rsParams.rs_botSkill = 3;
+		atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1;
+		def->client->ps.stats[STAT_RS_GUARD] = -50; lastPrint[0] = 0;
+		memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+		{
+			const char *p = strstr( lastPrint, "contato em ~" );
+			int ms = p ? atoi( p + 12 ) : -1;
+			CHECK( ms >= 280 && ms <= 320, "aprendeu: contato estimado em ~300 ms em vez de 600 (%d) %s", ms, lastPrint );
+		}
+		rs_debug.integer = 0;
+		RS_UpdateParams();
+		level.num_entities = 0;
+	}
+
+	/* chute: só derruba quem está exposto */
+	scene( -1, 0 );
+	CHECK( !RS_KickCanKnockdown( def ), "chute em quem está de pé e calmo: só empurra" );
+	def->client->ps.stats[STAT_RS_GUARD] = 301;
+	CHECK( !RS_KickCanKnockdown( def ), "chute em quem está na guarda: só empurra" );
+	def->client->ps.stats[STAT_RS_BREAK] = 2000; def->client->ps.stats[STAT_RS_FLAGS] = RS_FLAG_BROKEN;
+	CHECK( RS_KickCanKnockdown( def ), "postura quebrada: derruba" );
+	def->client->ps.stats[STAT_RS_FLAGS] = RS_FLAG_EXPOSED;
+	CHECK( RS_KickCanKnockdown( def ), "abertura de especial: derruba" );
+	def->client->ps.stats[STAT_RS_BREAK] = 0; def->client->ps.stats[STAT_RS_FLAGS] = 0;
+	def->client->ps.saberMove = LS_V1_BR;
+	CHECK( RS_KickCanKnockdown( def ), "desequilibrado (braço jogado para trás): derruba" );
+	def->client->ps.saberMove = LS_READY;
+	def->client->ps.stats[STAT_RS_POSTURE] = 85;
+	CHECK( RS_KickCanKnockdown( def ), "postura alta: derruba" );
+	rsParams.rs_enable = 0;
+	CHECK( RS_KickCanKnockdown( def ), "sem o mod: regra do JKA" );
+	RS_UpdateParams();
 
 	/* Força: Empurrão e Puxão derrubam só quem está com a barra alta */
 	scene( -1, 79 );

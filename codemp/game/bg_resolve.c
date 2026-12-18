@@ -210,10 +210,10 @@ void RS_PmoveFrame( void ) {
 		}
 	}
 
-	// --- ataque rápido: corta a preparação do golpe que acabou de começar
+	// --- ataque rápido com rs_quickAttackCut > 0: corta a preparação do golpe que acabou de começar
 	if ( *flags & RS_FLAG_QUICKCUT ) {
 		*flags &= ~RS_FLAG_QUICKCUT;
-		if ( PM_SaberInStart( ps->saberMove ) ) {
+		if ( PM_SaberInStart( ps->saberMove ) && rsParams.rs_quickAttackCut > 0 ) {
 			int cut = RS_Clamp( rsParams.rs_quickAttackCut, 0, 100 );
 			ps->weaponTime = ( ps->weaponTime * cut ) / 100;
 			ps->torsoTimer = ( ps->torsoTimer * cut ) / 100;
@@ -349,6 +349,28 @@ void RS_OnSaberMove( int oldMove, int newMove ) {
 		ps->stats[STAT_RS_FLAGS] |= RS_FLAG_QUICKCUT;
 	}
 	RS_AddPosture( ps, RS_IsSpecialMove( newMove ) ? rsParams.rs_specialPosture : rsParams.rs_attackPosture );
+}
+
+/*
+RS_RemapSaberMove
+
+Chamado no começo de PM_SetSaberMove. No ataque rápido com
+rs_quickAttackCut 0, a preparação do golpe (LS_S_*) é trocada pelo
+próprio golpe (o chain_attack dela): o sabre sai da guarda direto no
+swing, na mesma direção, sem o "pulo" de uma preparação cortada.
+*/
+short RS_RemapSaberMove( short newMove ) {
+	int next;
+
+	if ( !rsParams.rs_enable || rsParams.rs_quickAttackCut > 0 )
+		return newMove;
+	if ( !( pm->ps->stats[STAT_RS_FLAGS] & RS_FLAG_QUICKGO ) || !PM_SaberInStart( newMove ) )
+		return newMove;
+
+	next = saberMoveData[newMove].chain_attack;
+	if ( next <= LS_NONE || next >= LS_MOVE_MAX || !BG_SaberInAttack( next ) )
+		return newMove;
+	return (short)next;
 }
 
 /*

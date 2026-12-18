@@ -37,14 +37,14 @@ run rs_pmove_test
 # /rs_info com o código real do servidor e um motor falso.
 # Os callbacks do jogo base que não interessam ao teste ficam sem ligação.
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_info_test" \
-	"$ROOT/tests/resolve/rs_info_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/g_cvar.c" \
+	"$ROOT/tests/resolve/rs_info_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/rs_bot.c" "$ROOT/codemp/game/g_cvar.c" \
 	"$ROOT/codemp/game/rs_block.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_info_test
 
-# Fase 2: RS_SaberHit (efeitos no defensor e no atacante) com o código real do servidor
+# Fases 2 a 4: RS_SaberHit (efeitos no defensor e no atacante) e a IA dos bots, com o código real do servidor
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_hit_test" \
-	"$ROOT/tests/resolve/rs_hit_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/g_cvar.c" \
+	"$ROOT/tests/resolve/rs_hit_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/rs_bot.c" "$ROOT/codemp/game/g_cvar.c" \
 	"$ROOT/codemp/game/rs_block.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hit_test

@@ -48,7 +48,8 @@ set(MPGameGameFiles
 	"${MPDir}/game/bg_weapons.c"
 	"${MPDir}/game/bg_resolve.c" # RESOLVE
 	"${MPDir}/game/rs_block.c" # RESOLVE
-	"${MPDir}/game/rs_main.c" # RESOLVE
+	"${MPDir}/game/rs_main.c"
+	"${MPDir}/game/rs_bot.c" # RESOLVE
 	"${MPDir}/game/rs_shared.c" # RESOLVE
 	"${MPDir}/game/FighterNPC.c"
 	"${MPDir}/game/g_active.c"
