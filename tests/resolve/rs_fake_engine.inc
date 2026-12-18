@@ -3,6 +3,8 @@ RESOLVE — motor falso das prévias (ui e cgame): fontes como tr_font.cpp, ret�
 num arquivo, cvars e arquivos do pk3. Incluído por rs_ui_preview.c e rs_load_preview.c, que
 declaram antes: pk3, dump, W, H e curColor.
 */
+#include <dirent.h>
+#include <sys/stat.h>
 // ---------------------------------------------------------------- nomes de shader
 #define MAX_SH 512
 static char shNames[MAX_SH][64];
@@ -170,15 +172,42 @@ static void CvUpdate( vmCvar_t *vc ) {
 	vc->value = atof( c->value );
 }
 
-// arquivos (só os do pk3)
+// arquivos: RS_FAKE_HOME (pasta do mod do usuário, maior prioridade; é onde se grava), o pk3,
+// e RS_FAKE_BASE (o jogo base, menor prioridade)
 static FILE *files[16];
+static const char *FakeDir( int which ) {
+	const char *d = which == 0 ? getenv( "RS_FAKE_HOME" ) : which == 1 ? pk3 : getenv( "RS_FAKE_BASE" );
+	return d && d[0] ? d : NULL;
+}
+static void MkDirs( char *path ) {
+	char *p;
+	for ( p = path + 1; *p; p++ ) {
+		if ( *p == '/' ) {
+			*p = 0;
+			mkdir( path, 0755 );
+			*p = '/';
+		}
+	}
+}
 static int FSOpen( const char *qpath, fileHandle_t *fh, fsMode_t mode ) {
 	char path[512];
-	FILE *f;
-	int i;
-	Com_sprintf( path, sizeof( path ), "%s/%s", pk3, qpath );
-	f = fopen( path, "rb" );
+	FILE *f = NULL;
+	int i, w;
 	*fh = 0;
+	if ( mode == FS_WRITE ) {
+		if ( !FakeDir( 0 ) ) return -1;
+		Com_sprintf( path, sizeof( path ), "%s/%s", FakeDir( 0 ), qpath );
+		MkDirs( path );
+		f = fopen( path, "wb" );
+		if ( !f ) return -1;
+		for ( i = 1; i < 16; i++ ) if ( !files[i] ) { files[i] = f; *fh = i; break; }
+		return 0;
+	}
+	for ( w = 0; w < 3 && !f; w++ ) {
+		if ( !FakeDir( w ) ) continue;
+		Com_sprintf( path, sizeof( path ), "%s/%s", FakeDir( w ), qpath );
+		f = fopen( path, "rb" );
+	}
 	if ( !f ) {
 		if ( strstr( qpath, "levelshots/mp/ffa" ) ) return 1;	// finge que há fotos de mapa
 		return -1;
@@ -186,6 +215,33 @@ static int FSOpen( const char *qpath, fileHandle_t *fh, fsMode_t mode ) {
 	for ( i = 1; i < 16; i++ ) if ( !files[i] ) { files[i] = f; *fh = i; break; }
 	fseek( f, 0, SEEK_END ); i = ftell( f ); fseek( f, 0, SEEK_SET );
 	return i;
+}
+static int FSWrite( const void *b, int len, fileHandle_t f ) { return files[f] ? fwrite( b, 1, len, files[f] ) : 0; }
+static int FSGetFileList( const char *dir, const char *ext, char *buf, int size ) {
+	int w, n = 0, used = 0;
+	buf[0] = 0;
+	for ( w = 0; w < 3; w++ ) {
+		char path[512];
+		DIR *d;
+		struct dirent *e;
+		if ( !FakeDir( w ) ) continue;
+		Com_sprintf( path, sizeof( path ), "%s/%s", FakeDir( w ), dir );
+		d = opendir( path );
+		if ( !d ) continue;
+		while ( ( e = readdir( d ) ) ) {
+			const char *p;
+			int len = strlen( e->d_name ), dup = 0;
+			if ( len <= (int)strlen( ext ) || Q_stricmp( e->d_name + len - strlen( ext ), ext ) ) continue;
+			for ( p = buf; p < buf + used; p += strlen( p ) + 1 )
+				if ( !Q_stricmp( p, e->d_name ) ) dup = 1;
+			if ( dup || used + len + 1 >= size ) continue;
+			strcpy( buf + used, e->d_name );
+			used += len + 1;
+			n++;
+		}
+		closedir( d );
+	}
+	return n;
 }
 static int FSRead( void *b, int len, fileHandle_t f ) { return files[f] ? fread( b, 1, len, files[f] ) : 0; }
 static void FSClose( fileHandle_t f ) { if ( files[f] ) fclose( files[f] ); files[f] = NULL; }

@@ -87,6 +87,10 @@ for lang in en pt; do	# 0.6.1: tela de conexão
 done
 [ "$UIOK" = 0 ] && echo "10 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
+# 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa
+echo "== splash_check"
+sh "$ROOT/tests/resolve/splash_check.sh" "$OUT/rs_ui_preview" || FAIL=1
+
 # 0.6.1: tela de carregamento do mapa (cgame) com o código de verdade
 echo "== load_screen"
 gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_load_preview" "$ROOT/tests/resolve/rs_load_preview.c" \

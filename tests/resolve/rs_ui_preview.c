@@ -233,6 +233,8 @@ int main( int argc, char **argv ) {
 	imp.FS_Open = FSOpen;
 	imp.FS_Read = FSRead;
 	imp.FS_Close = FSClose;
+	imp.FS_Write = FSWrite;
+	imp.FS_GetFileList = FSGetFileList;
 	imp.SE_GetStringTextString = SE_Get;
 	imp.PC_LoadSource = PCLoad;
 	imp.PC_ReadToken = PCRead;

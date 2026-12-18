@@ -265,6 +265,34 @@ def console_bg(w=512, h=512):
 	return s
 
 
+def write_tga_rle(path, rgb):
+	"""TGA tipo 10 (RLE), 24 bits, de baixo para cima: o único RLE que o leitor do jogo aceita"""
+	import struct
+	h, w, _ = rgb.shape
+	out = bytearray(struct.pack("<BBBHHBHHHHBB", 0, 0, 10, 0, 0, 0, 0, 0, w, h, 24, 0))
+	for y in range(h - 1, -1, -1):
+		row = [bytes((int(p[2]), int(p[1]), int(p[0]))) for p in rgb[y]]
+		i = 0
+		while i < w:
+			j = i + 1
+			while j < w and j - i < 128 and row[j] == row[i]:
+				j += 1
+			if j - i > 1:
+				out.append(0x80 | (j - i - 1))
+				out += row[i]
+				i = j
+				continue
+			j = i + 1
+			while j < w and j - i < 128 and (j + 1 >= w or row[j] != row[j + 1]):
+				j += 1
+			out.append(j - i - 1)
+			for k in range(i, j):
+				out += row[k]
+			i = j
+	with open(path, "wb") as f:
+		f.write(out)
+
+
 def console_logo(path, w=1024, h=512):
 	"""troca a marca do console de abertura (camada somada sobre as estrelas, antes da interface carregar)"""
 	s, c = surface(w, h)
@@ -301,7 +329,11 @@ def console_logo(path, w=1024, h=512):
 	from PIL import Image
 	import numpy as np
 	a = np.ndarray((h, w, 4), np.uint8, s.get_data())
-	Image.fromarray(a[..., [2, 1, 0]].copy()).save(path, quality=92)
+	im = Image.fromarray(a[..., [2, 1, 0]].copy())
+	base = os.path.splitext(path)[0]
+	im.save(base + ".jpg", quality=92)
+	write_tga_rle(base + ".tga", np.array(im))
+	im.save(base + ".png")
 
 
 def main():
@@ -329,6 +361,8 @@ def main():
 	logo = os.path.join(HERE, "pk3", "gfx", "interface")
 	os.makedirs(logo, exist_ok=True)
 	console_logo(os.path.join(logo, "console_jediacademy.jpg"))
+	# a mesma marca com nome próprio: o ui copia para o nome que o shader do jogo usar (ui_rs.c, RS_InstallSplash)
+	console_logo(os.path.join(OUT, "console_logo.jpg"))
 	os.makedirs(os.path.dirname(SHADER), exist_ok=True)
 	with open(SHADER, "w", newline="\r\n") as f:
 		f.write("\n".join(shaders))
