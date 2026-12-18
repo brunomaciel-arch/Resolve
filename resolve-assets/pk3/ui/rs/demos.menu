@@ -1,0 +1,100 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Demos gravadas
+	menuDef
+	{
+		name			"demo"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		onESC { play "sound/interface/esc.wav" ; close demo ; open main ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_DM_TITLE
+			rsSub		@RS_BACK
+			visible			1
+			action { play "sound/interface/button1.wav" ; close demo ; open main ; }
+		}
+		itemDef
+		{
+			name		"demolist"
+			type			6
+			rect			40 62 540 340
+			rsStyle			26		// LIST
+			rsAnchor			2
+			rsSub		@RS_DM_EMPTY
+			feeder			10
+			elementwidth			120
+			elementheight			20
+			elementtype			0
+			visible			1
+			doubleClick { play "sound/interface/button1.wav" ; close demo ; uiScript RunDemo ; }
+		}
+		itemDef
+		{
+			name		"note_t"
+			type			0
+			rect			614 62 200 14
+			rsStyle			6		// SECTION
+			rsAnchor			1
+			text		@RS_DM_HOW
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"note_b"
+			type			0
+			rect			614 84 200 110
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_DM_HOW_D
+			font			7
+			textscale			0.7
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"begin"
+			type			1
+			rect			674 410 140 26
+			rsStyle			4		// PRIMARY
+			rsAnchor			1
+			text		@RS_DM_PLAY
+			visible			1
+			action { play "sound/interface/button1.wav" ; close demo ; uiScript RunDemo ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_DEMOS
+			decoration
+			visible			1
+		}
+	}
+}

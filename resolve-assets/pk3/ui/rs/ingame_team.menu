@@ -1,0 +1,405 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Equipe (dentro do jogo)
+	menuDef
+	{
+		name			"ingame_join"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onESC { play "sound/interface/esc.wav" ; close ingame_join ; }
+		itemDef
+		{
+			name		"pn_bg"
+			type			0
+			rect			330 104 240 196
+			rsStyle			8		// PANEL
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pn_t"
+			type			0
+			rect			344 116 212 14
+			rsStyle			6		// SECTION
+			text		@RS_TM_TITLE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"team_0"
+			type			1
+			rect			344 140 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_AUTO
+			rsSub		@RS_TM_AUTO_D
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "6" ; "7" ; "8" ; "9" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team free" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_1"
+			type			1
+			rect			344 178 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_RED
+			rsColor			1 0.231 0.306 1
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "6" ; "7" ; "8" ; "9" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team red" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_2"
+			type			1
+			rect			344 216 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_BLUE
+			rsColor			0.3 0.55 1 1
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "6" ; "7" ; "8" ; "9" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team blue" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_3"
+			type			1
+			rect			344 254 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_SPEC
+			rsSub		@RS_TM_SPEC_D
+			rsColor			0.6 0.65 0.7 1
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "6" ; "7" ; "8" ; "9" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team s" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_4"
+			type			1
+			rect			344 140 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_SINGLE
+			rsSub		@RS_TM_SINGLE_D
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd duelteam single" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_5"
+			type			1
+			rect			344 178 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_DOUBLE
+			rsSub		@RS_TM_DOUBLE_D
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd duelteam double" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_6"
+			type			1
+			rect			344 216 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_SPEC
+			rsSub		@RS_TM_SPEC_D
+			rsColor			0.6 0.65 0.7 1
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team s" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_7"
+			type			1
+			rect			344 140 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_JOIN
+			rsSub		@RS_TM_JOIN_D
+			cvarTest		"ui_about_gametype"
+			hideCvar		{ "4" ; "6" ; "7" ; "8" ; "9" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team free" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"team_8"
+			type			1
+			rect			344 178 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_TM_SPEC
+			rsSub		@RS_TM_SPEC_D
+			rsColor			0.6 0.65 0.7 1
+			cvarTest		"ui_about_gametype"
+			hideCvar		{ "4" ; "6" ; "7" ; "8" ; "9" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team s" ; uiScript closeingame ; }
+		}
+	}
+	// Votar (dentro do jogo)
+	menuDef
+	{
+		name			"ingame_vote"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onESC { play "sound/interface/esc.wav" ; close ingame_vote ; }
+		itemDef
+		{
+			name		"pn_bg"
+			type			0
+			rect			330 104 240 120
+			rsStyle			8		// PANEL
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pn_t"
+			type			0
+			rect			344 116 212 14
+			rsStyle			6		// SECTION
+			text		@RS_VT_TITLE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"yes"
+			type			1
+			rect			344 140 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_VT_YES
+			rsSub		@RS_VT_YES_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "vote yes" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"no"
+			type			1
+			rect			344 178 212 34
+			rsStyle			33		// CHOICE
+			text		@RS_VT_NO
+			rsSub		@RS_VT_NO_D
+			rsColor			1 0.231 0.306 1
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "vote no" ; uiScript closeingame ; }
+		}
+	}
+	// Pedir votacao (dentro do jogo)
+	menuDef
+	{
+		name			"ingame_callvote"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onOpen { uiScript loadArenas ; uiScript resetmaplist ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_misc ; }
+		onESC { play "sound/interface/esc.wav" ; close ingame_callvote ; }
+		itemDef
+		{
+			name		"pn_bg"
+			type			0
+			rect			330 104 476 300
+			rsStyle			8		// PANEL
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pn_t"
+			type			0
+			rect			344 116 448 14
+			rsStyle			6		// SECTION
+			text		@RS_CV_TITLE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"tab_cv_misc"
+			type			1
+			rect			344 138 86 20
+			rsStyle			17		// SEGMENT
+			text		@RS_CV_GENERAL
+			rsGroupSel		"cv_misc"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_misc ; }
+		}
+		itemDef
+		{
+			name		"tab_cv_type"
+			type			1
+			rect			434 138 86 20
+			rsStyle			17		// SEGMENT
+			text		@RS_CV_MODE
+			rsGroupSel		"cv_type"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_type ; }
+		}
+		itemDef
+		{
+			name		"tab_cv_map"
+			type			1
+			rect			524 138 86 20
+			rsStyle			17		// SEGMENT
+			text		@RS_CV_MAP
+			rsGroupSel		"cv_map"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_map ; }
+		}
+		itemDef
+		{
+			name		"tab_cv_kick"
+			type			1
+			rect			614 138 86 20
+			rsStyle			17		// SEGMENT
+			text		@RS_CV_KICK
+			rsGroupSel		"cv_kick"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_kick ; }
+		}
+		itemDef
+		{
+			name		"cv_misc_0"
+			group		"cv_misc"
+			type			1
+			rect			344 168 448 34
+			rsStyle			33		// CHOICE
+			text		@RS_CV_RESTART
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd callvote map_restart" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"cv_misc_1"
+			group		"cv_misc"
+			type			1
+			rect			344 206 448 34
+			rsStyle			33		// CHOICE
+			text		@RS_CV_NEXT
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd callvote nextmap" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"cv_misc_2"
+			group		"cv_misc"
+			type			1
+			rect			344 244 448 34
+			rsStyle			33		// CHOICE
+			text		@RS_CV_WARMUP
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd callvote g_doWarmup 1" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"cv_type_row"
+			group		"cv_type"
+			type			8
+			rect			344 168 448 22
+			rsStyle			3		// ROW
+			text		@RS_CV_NEWMODE
+			ownerdraw			245
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cv_type_go"
+			group		"cv_type"
+			type			1
+			rect			652 366 140 24
+			rsStyle			4		// PRIMARY
+			text		@RS_CV_CALL
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript voteGame ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"cv_maplist"
+			group		"cv_map"
+			type			6
+			rect			344 168 250 186
+			rsStyle			26		// LIST
+			feeder			4
+			elementwidth			120
+			elementheight			18
+			elementtype			0
+			columns			1 2 190 172
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cv_mapcard"
+			group		"cv_map"
+			type			0
+			rect			604 168 188 130
+			rsStyle			32		// MAPCARD
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"cv_map_go"
+			group		"cv_map"
+			type			1
+			rect			652 366 140 24
+			rsStyle			4		// PRIMARY
+			text		@RS_CV_CALL
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript voteMap ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"cv_kicklist"
+			group		"cv_kick"
+			type			6
+			rect			344 168 448 186
+			rsStyle			26		// LIST
+			feeder			7
+			elementwidth			120
+			elementheight			18
+			elementtype			0
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cv_kick_go"
+			group		"cv_kick"
+			type			1
+			rect			652 366 140 24
+			rsStyle			4		// PRIMARY
+			text		@RS_CV_CALL
+			rsColor			1 0.231 0.306 1
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript voteKick ; uiScript closeingame ; }
+		}
+	}
+}

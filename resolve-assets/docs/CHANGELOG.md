@@ -1,5 +1,17 @@
 # RESOLVE — histórico de versões
 
+## 0.7.0-etapa2 — 18/12/2026
+Interface, etapa 2: personagem, criar partida, votação, equipe e demos; a marca do Resolve na abertura.
+
+- Marca de abertura: a 0.6.1 só trocava a imagem com o nome `console_jediacademy.jpg`; o jogo pedia outra forma do nome, e o logotipo do Jedi Academy continuava. Agora o pk3 traz a marca em `.jpg`, `.tga` e `.png`, e o módulo de menus lê o shader `console` que o jogo está usando, acha as imagens dele (menos o céu de estrelas) e grava a marca do Resolve com o mesmo nome na pasta do mod (`Documentos/My Games/OpenJK/resolve`). Arquivo solto na pasta do mod vence os pk3 do jogo, então serve para qualquer nome. Vale a partir da segunda abertura; o console avisa quando grava.
+- Personagem (menu principal), em três abas: **Modelo** (nome, cores da equipe e a grade de modelos), **Personalizar** (espécie, cor, cabeça, tronco e pernas, com o boneco 3D grande à direita) e **Sabre** (um, dois sabres ou bastão; cabos em lista; cor da lâmina em amostras; as lâminas em 3D à direita).
+- Criar partida: regras à esquerda (modo, nome, bots, jogadores, tempo e limites conforme o modo, nível dos bots), lista de mapas com a foto do mapa escolhido no meio, as 16 vagas (humano, bot ou fechada) à direita, Avançado e Começar.
+- Dentro do jogo: **Equipe** (automática, vermelha, azul, assistir; duelista sozinho ou dupla no duelo de poder; entrar ou assistir nos outros modos), **Votar** (sim / não) e **Pedir votação** (geral, modo, mapa com foto, expulsar) como painéis ao lado do menu.
+- Demos: lista das demos gravadas, Assistir e como gravar.
+- Componentes novos no `ui_rs.c`: grade de imagens (vertical e horizontal, com a cor do personagem), amostra de cor de lâmina, cartão de mapa e opção grande de painel. Os valores de modo, nível dos bots, cores da equipe e vagas são escritos pela interface nova (traduzidos).
+- Testes: os 8 menus novos entram no carregamento pelo leitor do jogo; prévias novas.
+- Ainda com o desenho original (com o tema): o Personagem de dentro do jogo (inclusive os poderes da Força), Avançado de criar partida, jogo rápido, regras, adicionar bot e as janelas de senha/favorito/informações.
+
 ## 0.6.1-telas — 18/12/2026
 Interface, etapa 2 (começo): servidores, telas de carregamento, arte do Resolve e o Resolve.exe.
 

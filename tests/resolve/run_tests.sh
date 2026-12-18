@@ -72,7 +72,9 @@ INCUI="$INC -I$ROOT/codemp/ui"
 gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INCUI -o "$OUT/rs_ui_preview" "$ROOT/tests/resolve/rs_ui_preview.c" \
 	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 UIOK=0
-for spec in main.menu:main servers.menu:joinserver settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame \
+for spec in main.menu:main servers.menu:joinserver create.menu:createserver character.menu:playerMenu character.menu:playerMenu2 \
+	character.menu:saberMenu demos.menu:demo ingame_team.menu:ingame_join ingame_team.menu:ingame_vote ingame_team.menu:ingame_callvote \
+	settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame \
 	ingame_settings.menu:ingame_setup ingame_settings.menu:ingame_controls resolve.menu:resolve quit.menu:quitMenu leave.menu:ingame_leave; do
 	f=${spec%%:*}; m=${spec##*:}
 	for lang in en pt; do
@@ -85,7 +87,7 @@ for lang in en pt; do	# 0.6.1: tela de conexão
 	"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @connect >/dev/null 2>&1 \
 		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
 done
-[ "$UIOK" = 0 ] && echo "10 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
+[ "$UIOK" = 0 ] && echo "18 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
 # 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa
 echo "== splash_check"

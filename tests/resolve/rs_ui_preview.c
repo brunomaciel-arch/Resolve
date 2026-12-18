@@ -24,6 +24,7 @@ void Menu_ShowItemByName( menuDef_t *menu, const char *p, qboolean bShow );
 void String_Init( void );
 void Controls_GetConfig( void );
 
+stringID_table_t animTable[MAX_ANIMATIONS + 1];	// vazia: a prévia não anima modelos 3D
 static const char *pk3;
 static FILE *dump;
 static int W = 1920, H = 1080;
@@ -66,6 +67,17 @@ static int PCLoad( const char *name, const char *dir ) {
 	src = malloc( srcLen + 1 );
 	srcLen = fread( src, 1, srcLen, f ); src[srcLen] = 0;
 	fclose( f );
+	{	// modelos 3D ficam de fora da prévia (precisam do Ghoul2 do motor): apaga asset_model, model_g2anim, isSaber e isCharacter
+		static const char *drop[] = { "asset_model", "model_g2anim", "isSaber", "isCharacter" };
+		int d;
+		for ( d = 0; d < 4; d++ ) {
+			char *p = src;
+			while ( ( p = strstr( p, drop[d] ) ) ) {
+				while ( *p && *p != '\n' )
+					*p++ = ' ';
+			}
+		}
+	}
 	srcPos = 0;
 	return 1;
 }
@@ -173,12 +185,56 @@ static const char *fakeServers[][5] = {
 	{ "Rancor Pit Duels", "mp/duel7", "1 (8)", "Duel", "181" },
 	{ "Tatooine Cantina", "mp/duel3", "5 (12)", "Duel", "199" },
 };
-static int FeederCount( float f ) { return (int)f == 2 ? (int)ARRAY_LEN( fakeServers ) : 0; }
+static const char *fakeMaps[] = { "Bespin Courtyard", "Bespin Exhaust Shafts", "Deathstar", "Tatooine Palace", "Hoth Wasteland",
+	"Korriban Tombs", "Rift Sanctuary", "Taspir Landing", "Vjun Sentinel", "Yavin Training Grounds", "Kamino Platform", "Ord Mantell Canyon" };
+static const char *fakeDemos[] = { "duelo_desann_01", "treino_perfeito", "ffa3_sabers_0412", "ctf_bespin_final" };
+static const char *fakeHilts[] = { "Katarn", "Reborn", "Dark Knight", "Prodigal Son", "Arbiter", "Stinger", "Mace", "Firebird" };
+static int FeederCount( float f ) {
+	switch ( (int)f ) {
+	case 2: return ARRAY_LEN( fakeServers );
+	case 4: return ARRAY_LEN( fakeMaps );
+	case 7: return 6;
+	case 10: return ARRAY_LEN( fakeDemos );
+	case 12: return 22;
+	case 20: case 21: case 22: return 7;
+	case 23: return 9;
+	case 0x2b: case 0x2c: return ARRAY_LEN( fakeHilts );
+	default: return 0;
+	}
+}
 static const char *FeederText( float f, int i, int col, qhandle_t *h1, qhandle_t *h2, qhandle_t *h3 ) {
+	static const char *players[] = { "^5Peregrino", "Desann", "Tavion", "Kyle", "Luke", "^1Sith^7Lord" };
 	*h1 = *h2 = *h3 = -1;
-	if ( (int)f != 2 || i < 0 || i >= (int)ARRAY_LEN( fakeServers ) || col < 0 || col > 4 )
-		return "";
-	return fakeServers[i][col];
+	switch ( (int)f ) {
+	case 2: return ( i >= 0 && i < (int)ARRAY_LEN( fakeServers ) && col >= 0 && col <= 4 ) ? fakeServers[i][col] : "";
+	case 4: return ( i >= 0 && i < (int)ARRAY_LEN( fakeMaps ) ) ? fakeMaps[i] : "";
+	case 7: return ( i >= 0 && i < 6 ) ? players[i] : "";
+	case 10: return ( i >= 0 && i < (int)ARRAY_LEN( fakeDemos ) ) ? fakeDemos[i] : "";
+	case 0x2b: case 0x2c: return ( i >= 0 && i < (int)ARRAY_LEN( fakeHilts ) ) ? fakeHilts[i] : "";
+	default: return "";
+	}
+}
+static qhandle_t FeederImage( float f, int i ) { return Sh( va( "fake/icon_%d", i % 5 ) ); }
+const char *UI_RsOwnerDrawInfo( int od, int *num ) {
+	static const char *bots[] = { "Desann", "Tavion", "Kyle", "Luke", "Jan", "Rosh" };
+	*num = 0;
+	if ( od == 245 || od == 260 ) { *num = 3; return NULL; }
+	if ( od == 207 ) { *num = 3; return NULL; }
+	if ( od == 287 ) { *num = 0; return NULL; }
+	if ( od == 236 ) return "Bespin Courtyard";
+	if ( ( od >= 210 && od <= 219 ) || ( od >= 280 && od <= 285 ) ) {
+		int k = od >= 280 ? od - 270 : od - 210;
+		if ( k == 0 ) { *num = 1; return NULL; }
+		if ( k > 7 ) { *num = -1; return NULL; }
+		*num = 2;
+		return bots[k % 6];
+	}
+	return NULL;
+}
+qboolean UI_RsCurrentMap( char *name, int size, qhandle_t *shot ) {
+	Q_strncpyz( name, "Bespin Courtyard", size );
+	*shot = Sh( "levelshots/mp/duel1" );
+	return qtrue;
 }
 int UI_RsNetSource( int *num ) { *num = 1; return 1; }
 const char *UI_RsNetFilter( void ) { return NULL; }
@@ -242,6 +298,13 @@ int main( int argc, char **argv ) {
 	imp.PC_SourceFileAndLine = PCLine;
 	imp.GetConfigString = GetConfigString;
 	imp.R_RemapShader = (void *)Noop;
+	{	// o resto do motor (modelos 3D, som, cinemáticas...) responde zero
+		void **fp = (void **)&imp;
+		size_t k;
+		for ( k = 0; k < sizeof( imp ) / sizeof( void * ); k++ )
+			if ( !fp[k] )
+				fp[k] = (void *)Zero;
+	}
 	trap = &imp;
 
 	dc.registerShaderNoMip = RegShader;
@@ -276,11 +339,14 @@ int main( int argc, char **argv ) {
 	dc.ownerDrawVisible = (void *)One;
 	dc.getValue = (void *)Zero;
 	dc.feederItemText = FeederText;
-	dc.feederItemImage = (void *)Zero;
+	dc.feederItemImage = FeederImage;
 	dc.feederSelection = (void *)Zero;
 	dc.registerModel = (void *)Zero;
 	dc.modelBounds = (void *)Noop;
 	dc.drawRect = (void *)Noop;
+	dc.clearScene = (void *)Noop;
+	dc.renderScene = (void *)Noop;
+	dc.addRefEntityToScene = (void *)Noop;
 	dc.startLocalSound = (void *)Noop;
 	dc.glconfig.vidWidth = W;
 	dc.glconfig.vidHeight = H;
@@ -359,10 +425,14 @@ int main( int argc, char **argv ) {
 		int j;
 		for ( j = 0; j < menu->itemCount; j++ ) {
 			itemDef_t *it = menu->items[j];
-			if ( it->window.group && !Q_stricmp( it->window.group, argv[i] ) )
-				it->window.flags |= WINDOW_VISIBLE;
-			else if ( it->window.group && !Q_stricmpn( argv[i], "-", 1 ) && !Q_stricmp( it->window.group, argv[i] + 1 ) )
+			const char *g = it->window.group, *n = it->window.name, *a = argv[i][0] == '-' ? argv[i] + 1 : argv[i];
+			qboolean hit = ( g && !Q_stricmp( g, a ) ) || ( n && !Q_stricmp( n, a ) );	// grupo ou nome
+			if ( hit && argv[i][0] == '-' ) {
 				it->window.flags &= ~WINDOW_VISIBLE;
+				it->cvarFlags &= ~( CVAR_SHOW | CVAR_HIDE );	// a prévia manda mais que as cvars
+			} else if ( hit ) {
+				it->window.flags |= WINDOW_VISIBLE;
+			}
 		}
 	}
 	if ( focus ) {

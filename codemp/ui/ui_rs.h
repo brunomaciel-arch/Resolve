@@ -51,6 +51,10 @@ typedef enum {
 	RSS_COLHEAD,	// 27 cabeçalho de coluna que ordena a lista de servidores (rsSel = coluna)
 	RSS_BROWSERINFO,// 28 cartão do servidor escolhido: foto do mapa, jogadores, modo, regras
 	RSS_STATUS,		// 29 estado da lista de servidores (atualizando / quantos / quando)
+	RSS_IMAGELIST,	// 30 grade de imagens (feeder): cabeças, cores, partes do corpo
+	RSS_SWATCH,		// 31 cor de lâmina escolhível (rsColor; rsSel = cvar e valor)
+	RSS_MAPCARD,	// 32 foto e nome do mapa escolhido na lista de mapas
+	RSS_CHOICE,		// 33 opção grande de painel (equipe, votação): faixa de cor + texto + seta
 	RSS_COUNT
 } rsStyle_t;
 
@@ -69,6 +73,8 @@ int			UI_RsServerSort( qboolean *descending );
 qboolean	UI_RsServerRefresh( int *shown, int *total, char *date, int size );
 qboolean	UI_RsCurrentServer( char *info, int size, qhandle_t *preview );
 qboolean	UI_RsForceDisabledAll( int fdisable );
+const char	*UI_RsOwnerDrawInfo( int ownerDraw, int *num );
+qboolean	UI_RsCurrentMap( char *name, int size, qhandle_t *shot );
 void		RS_UI_Frame( void );
 qboolean	RS_UI_ThemeOn( void );
 const char	*RS_UI_MenuSet( const char *def, qboolean ingame );

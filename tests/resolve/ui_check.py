@@ -197,7 +197,7 @@ for fname in sorted(os.listdir(rsdir)):
 				if "type" in props and props["type"][0] == "13":
 					cmd = unq(props["cvar"][0]) if "cvar" in props else None
 					check(cmd in binds, f"{mname}/{iname}: tecla '{cmd}' fora da lista de controles")
-				if "rect" in props:
+				if "rect" in props and props.get("type", ["0"])[0] != "7":	# modelos 3D usam retângulo maior que a tela de propósito
 					x, y, w, h = (float(v) for v in props["rect"][:4])
 					check(x >= 0 and y >= 0 and x + w <= 854.5 and y + h <= 480.5, f"{mname}/{iname}: fora da tela de desenho {x},{y},{w},{h}")
 		else:

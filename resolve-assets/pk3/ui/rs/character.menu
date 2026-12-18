@@ -1,0 +1,825 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Personagem: nome, cor da equipe e modelo
+	menuDef
+	{
+		name			"playerMenu"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		onOpen { uiScript update "ui_GetName" ; }
+		onClose { uiScript update "ui_SetName" ; }
+		onESC { play "sound/interface/esc.wav" ; close playerMenu ; open main ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_CH_TITLE
+			rsSub		@RS_BACK
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu ; open main ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu"
+			type			1
+			rect			40 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_MODEL
+			rsSel			"" ""
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu2"
+			type			1
+			rect			154 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_CUSTOM
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu ; open playerMenu2 ; }
+		}
+		itemDef
+		{
+			name		"tab_saberMenu"
+			type			1
+			rect			268 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_SABER
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu ; open saberMenu ; }
+		}
+		itemDef
+		{
+			name		"namefield"
+			type			4
+			rect			40 94 300 22
+			rsStyle			3		// ROW
+			text		@RS_CH_NAME
+			cvar		"ui_Name"
+			maxChars			32
+			descText		@RS_CH_NAME_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"setcolor"
+			type			8
+			rect			346 94 254 22
+			rsStyle			3		// ROW
+			rsAnchor			2
+			text		@RS_CH_TEAMCOLOR
+			ownerdraw			287
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sec_heads"
+			type			0
+			rect			40 128 560 14
+			rsStyle			6		// SECTION
+			rsAnchor			2
+			text		@RS_CH_MODELS
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"headlist"
+			type			6
+			rect			40 148 560 252
+			rsStyle			30		// IMAGELIST
+			rsAnchor			2
+			feeder			12
+			elementwidth			62
+			elementheight			62
+			elementtype			1
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"me"
+			type			0
+			rect			614 94 200 34
+			rsStyle			23		// PLAYERCARD
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"custom"
+			type			1
+			rect			614 140 200 44
+			rsStyle			33		// CHOICE
+			rsAnchor			1
+			text		@RS_CH_CUSTOM
+			rsSub		@RS_CH_CUSTOM_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu ; open playerMenu2 ; }
+		}
+		itemDef
+		{
+			name		"saber"
+			type			1
+			rect			614 190 200 44
+			rsStyle			33		// CHOICE
+			rsAnchor			1
+			text		@RS_CH_SABER
+			rsSub		@RS_CH_SABER_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu ; open saberMenu ; }
+		}
+		itemDef
+		{
+			name		"note_t"
+			type			0
+			rect			614 252 200 14
+			rsStyle			6		// SECTION
+			rsAnchor			1
+			text		@RS_CH_NOTE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"note_b"
+			type			0
+			rect			614 274 200 80
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_CH_NOTE_D
+			font			7
+			textscale			0.7
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"next"
+			type			1
+			rect			674 410 140 26
+			rsStyle			4		// PRIMARY
+			rsAnchor			1
+			text		@RS_CH_NEXT
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open saberMenu ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_CHAR
+			decoration
+			visible			1
+		}
+	}
+	// Personagem proprio: especie, cor e partes
+	menuDef
+	{
+		name			"playerMenu2"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		onOpen { uiScript "getcharcvars" ; uiScript "character" ; show heads ; hide torso ; hide lower ; }
+		onESC { play "sound/interface/esc.wav" ; close playerMenu2 ; open playerMenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"character"
+			type			7
+			rect			140 84 1000 1000
+			model_g2anim		"BOTH_WALK1"
+			asset_model		"ui_char_model"
+			model_angle		180
+			model_g2mins		-10 -15 -10
+			model_g2maxs		20 15 30
+			model_rotation		50
+			model_fovx		50
+			model_fovy		50
+			isCharacter		1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_CH_TITLE
+			rsSub		@RS_BACK
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu2 ; open playerMenu ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu"
+			type			1
+			rect			40 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_MODEL
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu2 ; open playerMenu ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu2"
+			type			1
+			rect			154 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_CUSTOM
+			rsSel			"" ""
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"tab_saberMenu"
+			type			1
+			rect			268 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_SABER
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "updatecharmodel" ; close playerMenu2 ; open saberMenu ; }
+		}
+		itemDef
+		{
+			name		"speciesbut"
+			type			12
+			rect			40 94 340 22
+			rsStyle			3		// ROW
+			text		@RS_CH_SPECIES
+			cvar		"ui_char_model"
+			feeder			19
+			cvarStrList		feeder
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "characterchanged" ; uiScript "resetcharacterlistboxes" ; }
+		}
+		itemDef
+		{
+			name		"sec_color"
+			type			0
+			rect			40 128 340 14
+			rsStyle			6		// SECTION
+			text		@RS_CH_COLOR
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"colorbox"
+			group		"tints"
+			type			6
+			rect			40 148 340 52
+			rsStyle			30		// IMAGELIST
+			feeder			23
+			elementwidth			34
+			elementheight			34
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { play "sound/interface/choose_color.wav" ; }
+		}
+		itemDef
+		{
+			name		"sec_parts"
+			type			0
+			rect			40 212 340 14
+			rsStyle			6		// SECTION
+			text		@RS_CH_PARTS
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"headbut"
+			type			1
+			rect			40 232 110 20
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_HEAD
+			rsGroupSel		"heads"
+			visible			1
+			action { play "sound/interface/button1.wav" ; show heads ; hide torso ; hide lower ; }
+		}
+		itemDef
+		{
+			name		"torsobut"
+			type			1
+			rect			155 232 110 20
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TORSO
+			rsGroupSel		"torso"
+			visible			1
+			action { play "sound/interface/button1.wav" ; show torso ; hide heads ; hide lower ; }
+		}
+		itemDef
+		{
+			name		"legsbut"
+			type			1
+			rect			270 232 110 20
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_LEGS
+			rsGroupSel		"lower"
+			visible			1
+			action { play "sound/interface/button1.wav" ; show lower ; hide heads ; hide torso ; }
+		}
+		itemDef
+		{
+			name		"headlistbox"
+			group		"heads"
+			type			6
+			rect			40 260 340 96
+			rsStyle			30		// IMAGELIST
+			forecolor			-1
+			feeder			20
+			elementwidth			76
+			elementheight			76
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { play "sound/interface/choose_head.wav" ; uiScript "char_skin" ; }
+		}
+		itemDef
+		{
+			name		"torsolistbox"
+			group		"torso"
+			type			6
+			rect			40 260 340 96
+			rsStyle			30		// IMAGELIST
+			forecolor			-1
+			feeder			21
+			elementwidth			76
+			elementheight			76
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { play "sound/interface/choose_torso.wav" ; uiScript "char_skin" ; }
+		}
+		itemDef
+		{
+			name		"lowerlistbox"
+			group		"lower"
+			type			6
+			rect			40 260 340 96
+			rsStyle			30		// IMAGELIST
+			forecolor			-1
+			feeder			22
+			elementwidth			76
+			elementheight			76
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { play "sound/interface/choose_head.wav" ; uiScript "char_skin" ; }
+		}
+		itemDef
+		{
+			name		"next"
+			type			1
+			rect			674 410 140 26
+			rsStyle			4		// PRIMARY
+			rsAnchor			1
+			text		@RS_CH_NEXT
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; uiScript "updatecharmodel" ; open saberMenu ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_CHAR
+			decoration
+			visible			1
+		}
+	}
+	// Sabre: tipo, cabo e cor da lamina
+	menuDef
+	{
+		name			"saberMenu"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		onOpen { uiScript setsaberboxesandhilts ; uiScript "getsabercvars" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; uiScript getsaberhiltinfo ; }
+		onESC { play "sound/interface/esc.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"saber"
+			type			7
+			rect			330 -70 620 620
+			asset_model		"models/weapons2/saber_reborn/saber_w.glm"
+			isSaber			1
+			model_angle		180
+			model_rotation		20
+			model_g2mins		0 0 0
+			model_g2maxs		20 20 20
+			model_fovx		75
+			model_fovy		75
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"saber2"
+			type			7
+			rect			330 -40 620 620
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			asset_model		"models/weapons2/saber_reborn/saber_w.glm"
+			isSaber2		1
+			model_angle		180
+			model_rotation		20
+			model_g2mins		0 0 0
+			model_g2maxs		20 20 20
+			model_fovx		75
+			model_fovy		75
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_CH_TITLE
+			rsSub		@RS_BACK
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu"
+			type			1
+			rect			40 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_MODEL
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu2"
+			type			1
+			rect			154 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_CUSTOM
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu2 ; }
+		}
+		itemDef
+		{
+			name		"tab_saberMenu"
+			type			1
+			rect			268 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_SABER
+			rsSel			"" ""
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sec_type"
+			type			0
+			rect			40 94 300 14
+			rsStyle			6		// SECTION
+			text		@RS_SB2_TYPE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"typebut_single"
+			type			1
+			rect			40 114 96 22
+			rsStyle			17		// SEGMENT
+			text		@RS_SB2_SINGLE
+			rsSel			"ui_saber_type" "single"
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "single" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
+		}
+		itemDef
+		{
+			name		"typebut_dual"
+			type			1
+			rect			140 114 96 22
+			rsStyle			17		// SEGMENT
+			text		@RS_SB2_DUAL
+			rsSel			"ui_saber_type" "dual"
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "dual" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "single_1" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
+		}
+		itemDef
+		{
+			name		"typebut_staff"
+			type			1
+			rect			240 114 96 22
+			rsStyle			17		// SEGMENT
+			text		@RS_SB2_STAFF
+			rsSel			"ui_saber_type" "staff"
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "staff" ; uiScript "saber_type" ; setcvar ui_saber "dual_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
+		}
+		itemDef
+		{
+			name		"sec_hilt"
+			type			0
+			rect			40 148 300 14
+			rsStyle			6		// SECTION
+			text		@RS_SB2_HILT
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"hiltbut"
+			type			6
+			rect			40 168 300 126
+			rsStyle			26		// LIST
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "staff" ; "dual" }
+			feeder			43
+			elementwidth			120
+			elementheight			18
+			elementtype			0
+			visible			1
+			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberhilt" ; uiScript "saber_hilt" ; }
+		}
+		itemDef
+		{
+			name		"hiltbut_staves"
+			type			6
+			rect			40 168 300 126
+			rsStyle			26		// LIST
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "dual" }
+			feeder			44
+			elementwidth			120
+			elementheight			18
+			elementtype			0
+			visible			1
+			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberstaff" ; uiScript "saber_hilt" ; }
+		}
+		itemDef
+		{
+			name		"hiltbut1"
+			type			6
+			rect			40 168 147 126
+			rsStyle			26		// LIST
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			feeder			43
+			elementwidth			120
+			elementheight			18
+			elementtype			0
+			visible			1
+			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberhilt1" ; uiScript "saber_hilt" ; }
+		}
+		itemDef
+		{
+			name		"hiltbut2"
+			type			6
+			rect			193 168 147 126
+			rsStyle			26		// LIST
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			feeder			43
+			elementwidth			120
+			elementheight			18
+			elementtype			0
+			visible			1
+			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberhilt2" ; uiScript "saber2_hilt" ; }
+		}
+		itemDef
+		{
+			name		"sec_color"
+			type			0
+			rect			40 306 300 14
+			rsStyle			6		// SECTION
+			text		@RS_SB2_COLOR
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"blueicon"
+			type			1
+			rect			40 326 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber_color" "blue"
+			rsColor			0.25 0.55 1 1
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "blue" ; }
+		}
+		itemDef
+		{
+			name		"greenicon"
+			type			1
+			rect			76 326 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber_color" "green"
+			rsColor			0.25 1 0.35 1
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "green" ; }
+		}
+		itemDef
+		{
+			name		"orangeicon"
+			type			1
+			rect			112 326 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber_color" "orange"
+			rsColor			1 0.55 0.1 1
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "orange" ; }
+		}
+		itemDef
+		{
+			name		"purpleicon"
+			type			1
+			rect			148 326 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber_color" "purple"
+			rsColor			0.75 0.3 1 1
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "purple" ; }
+		}
+		itemDef
+		{
+			name		"yellowicon"
+			type			1
+			rect			184 326 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber_color" "yellow"
+			rsColor			1 0.92 0.2 1
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "yellow" ; }
+		}
+		itemDef
+		{
+			name		"redicon"
+			type			1
+			rect			220 326 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber_color" "red"
+			rsColor			1 0.15 0.18 1
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber_color "red" ; }
+		}
+		itemDef
+		{
+			name		"blueicon2"
+			type			1
+			rect			40 362 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber2_color" "blue"
+			rsColor			0.25 0.55 1 1
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber2_color "blue" ; }
+		}
+		itemDef
+		{
+			name		"greenicon2"
+			type			1
+			rect			76 362 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber2_color" "green"
+			rsColor			0.25 1 0.35 1
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber2_color "green" ; }
+		}
+		itemDef
+		{
+			name		"orangeicon2"
+			type			1
+			rect			112 362 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber2_color" "orange"
+			rsColor			1 0.55 0.1 1
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber2_color "orange" ; }
+		}
+		itemDef
+		{
+			name		"purpleicon2"
+			type			1
+			rect			148 362 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber2_color" "purple"
+			rsColor			0.75 0.3 1 1
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber2_color "purple" ; }
+		}
+		itemDef
+		{
+			name		"yellowicon2"
+			type			1
+			rect			184 362 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber2_color" "yellow"
+			rsColor			1 0.92 0.2 1
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber2_color "yellow" ; }
+		}
+		itemDef
+		{
+			name		"redicon2"
+			type			1
+			rect			220 362 30 26
+			rsStyle			31		// SWATCH
+			rsSel			"ui_saber2_color" "red"
+			rsColor			1 0.15 0.18 1
+			cvarTest		"ui_saber_type"
+			hideCvar		{ "single" ; "staff" }
+			visible			1
+			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber2_color "red" ; }
+		}
+		itemDef
+		{
+			name		"apply"
+			type			1
+			rect			674 410 140 26
+			rsStyle			4		// PRIMARY
+			rsAnchor			1
+			text		@RS_SB2_APPLY
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open main ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_CHAR
+			decoration
+			visible			1
+		}
+	}
+}

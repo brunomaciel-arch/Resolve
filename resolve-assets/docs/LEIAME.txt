@@ -1,7 +1,15 @@
-RESOLVE 0.6.1-telas - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.7.0-etapa2 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO 0.6.1: TELA DE SERVIDORES, TELAS DE CARREGAMENTO,
+ESTA E A VERSAO 0.7.0: PERSONAGEM, CRIAR PARTIDA, VOTACAO, EQUIPE E DEMOS
+REFEITOS, E A MARCA DO RESOLVE NA ABERTURA DO JOGO.
+
+MARCA NA ABERTURA: na primeira vez que o jogo abrir com esta versao, o
+Resolve grava a marca dele com o nome que o jogo usa (o console mostra
+"marca de abertura gravada em ..."). Da segunda abertura em diante a
+abertura mostra o Resolve.
+
+VERSAO 0.6.1: TELA DE SERVIDORES, TELAS DE CARREGAMENTO,
 RESOLVE.EXE E A CORRECAO DOS BRACOS AO ANDAR.
 
 RESOLVE.EXE: copie o Resolve.exe para GameData (ao lado do

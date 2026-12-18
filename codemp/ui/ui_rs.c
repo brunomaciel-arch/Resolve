@@ -1088,8 +1088,37 @@ static void RS_ValueOwnerDraw( itemDef_t *item, float right, float cy, float a, 
 	case UI_JOINGAMETYPE:
 		RS_GametypeName( UI_RsJoinGametype(), buf, sizeof( buf ) );
 		break;
-	default:
-		return;
+	case UI_NETGAMETYPE:
+	case UI_GAMETYPE:
+		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		RS_GametypeName( num, buf, sizeof( buf ) );
+		break;
+	case UI_SKILL:
+		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		RS_Str( va( "RS_SKILL_%d", num ), buf, sizeof( buf ) );
+		break;
+	case UI_SKIN_COLOR:
+		UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		RS_Str( num == TEAM_RED ? "RS_TC_RED" : num == TEAM_BLUE ? "RS_TC_BLUE" : "RS_TC_DEFAULT", buf, sizeof( buf ) );
+		break;
+	case UI_ALLMAPS_SELECTION:
+		v = UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		if ( !v )
+			v = "";
+		break;
+	default: {
+		// vagas de jogador (criar partida): fechada, humano ou o nome do bot
+		const char *bot = UI_RsOwnerDrawInfo( item->window.ownerDraw, &num );
+		if ( num == 0 && !bot )
+			return;
+		if ( bot )
+			v = bot;
+		else
+			RS_Str( num < 0 ? "RS_CG_CLOSED" : "RS_CG_HUMAN", buf, sizeof( buf ) );
+		if ( num < 0 )
+			a *= 0.45f;
+		break;
+		}
 	}
 	RS_Color( RS_WHITE, a, c );
 	RS_Color( h > 0.5f ? RS_CYAN : RS_WHITE, a * ( 0.4f + 0.5f * h ), ac );
@@ -1871,6 +1900,172 @@ static void RS_PaintStatus( itemDef_t *item, float a ) {
 }
 
 // ---------------------------------------------------------------------------
+// grade de imagens, cores de lâmina, cartão do mapa, opções de painel (etapa 2)
+// ---------------------------------------------------------------------------
+
+// mesma contagem (endPos/drawPadding) e geometria do Item_ListBox_Paint para LISTBOX_IMAGE vertical
+static void RS_PaintImageList( itemDef_t *item, float a ) {
+	listBoxDef_t *lp = item->typeData.listbox;
+	rectDef_t *r = &item->window.rect;
+	int count, i, i2, startPos;
+	float x, y, ew, eh, sizeW, sizeH, pad = 1.5f;
+	vec4_t tint = { 1, 1, 1, 1 };
+	qboolean over = ( item->window.flags & WINDOW_MOUSEOVER ) ? qtrue : qfalse;
+
+	if ( !lp )
+		return;
+	count = DC->feederCount( item->special );
+	if ( lp->startPos > ( count ? count - 1 : count ) )
+		lp->startPos = 0;
+	if ( item->cursorPos > ( count ? count - 1 : count ) ) {
+		item->cursorPos = count ? count - 1 : count;
+		DC->feederSelection( item->special, item->cursorPos, NULL );
+	}
+	if ( item->window.flags & WINDOW_PLAYERCOLOR ) {
+		tint[0] = DC->getCVarValue( "ui_char_color_red" ) / 255.0f;
+		tint[1] = DC->getCVarValue( "ui_char_color_green" ) / 255.0f;
+		tint[2] = DC->getCVarValue( "ui_char_color_blue" ) / 255.0f;
+	}
+	ew = lp->elementWidth;
+	eh = lp->elementHeight;
+	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.45f * a );
+
+#define RS_CELL( ix ) do { \
+		qhandle_t img = DC->feederItemImage( item->special, ( ix ) ); \
+		qboolean sel = ( ( ix ) == item->cursorPos ), hov = over && ( ix ) == lp->cursorPos; \
+		RS_Fill( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_WHITE, ( hov ? 0.09f : 0.035f ) * a ); \
+		if ( img ) \
+			RS_Pic( x + ( pad + 1 ) * rsXs, y + pad + 1, ew - ( 2 * pad + 2 ) * rsXs, eh - 2 * pad - 2, tint, a * ( sel || hov ? 1.0f : 0.8f ), img, 0, 0, 1, 1 ); \
+		if ( sel ) { \
+			RS_Frame( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_CYAN, a ); \
+			RS_Frame( x + ( pad + 1 ) * rsXs, y + pad + 1, ew - ( 2 * pad + 2 ) * rsXs, eh - 2 * pad - 2, RS_CYAN, 0.5f * a ); \
+			RS_Diamond( x + ew - ( pad + 3 ) * rsXs, y + pad + 3, 2.6f, RS_CYAN, a, qfalse ); \
+		} else if ( hov ) \
+			RS_Frame( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_WHITE, 0.45f * a ); \
+	} while ( 0 )
+
+	lp->endPos = lp->startPos;
+	sizeH = r->h - 2;
+	if ( r->w > ew * 2 ) {
+		startPos = lp->startPos;
+		y = r->y + 1;
+		for ( i2 = startPos; i2 < count; i2++ ) {
+			x = r->x + 1;
+			sizeW = r->w - 2;
+			for ( i = startPos; i < count; i++ ) {
+				RS_CELL( i );
+				sizeW -= ew;
+				if ( sizeW < ew ) {
+					lp->drawPadding = sizeW;
+					break;
+				}
+				x += ew;
+				lp->endPos++;
+			}
+			sizeH -= eh;
+			if ( sizeH < eh ) {
+				lp->drawPadding = sizeH;
+				break;
+			}
+			lp->endPos++;
+			startPos = lp->endPos;
+			y += eh;
+		}
+	} else {
+		x = r->x + 1;
+		y = r->y + 1;
+		for ( i = lp->startPos; i < count; i++ ) {
+			RS_CELL( i );
+			lp->endPos++;
+			sizeH -= eh;
+			if ( sizeH < eh ) {
+				lp->drawPadding = eh - sizeH;
+				break;
+			}
+			y += eh;
+		}
+	}
+#undef RS_CELL
+
+	// rolagem fina quando não cabe tudo
+	if ( !lp->scrollhidden && count > 0 && lp->endPos + 1 < count ) {
+		float sbX = r->x + r->w - SCROLLBAR_SIZE - 1, cxs = sbX + SCROLLBAR_SIZE * 0.5f, thumb = Item_ListBox_ThumbDrawPosition( item );
+		float lo = r->y + SCROLLBAR_SIZE, hi = r->y + r->h - SCROLLBAR_SIZE * 2;
+		if ( thumb < lo ) thumb = lo;
+		if ( thumb > hi ) thumb = hi;
+		RS_VLine( cxs, lo, r->h - SCROLLBAR_SIZE * 2, RS_WHITE, 0.14f * a );
+		RS_Fill( cxs - 1.2f * rsXs, thumb, 2.4f * rsXs, SCROLLBAR_SIZE, RS_CYAN, 0.9f * a );
+	}
+}
+
+// cor de lâmina: um pedaço de lâmina acesa; escolhida = moldura ciano e losango
+static void RS_PaintSwatch( itemDef_t *item, float a, float h ) {
+	rectDef_t *r = &item->window.rect;
+	const float *col = RS_Accent( item );
+	qboolean sel = RS_Selected( item );
+	float cx = r->x + r->w / 2, cy = r->y + r->h / 2, bw = r->w * 0.32f, bh = r->h * 0.72f;
+	vec4_t core;
+	core[0] = 0.7f + 0.3f * col[0]; core[1] = 0.7f + 0.3f * col[1]; core[2] = 0.7f + 0.3f * col[2]; core[3] = 1;
+	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.7f * a );
+	RS_Fill( cx - bw, cy - bh / 2, bw * 2, bh, col, ( 0.25f + 0.15f * h ) * a );	// brilho
+	RS_Fill( cx - bw * 0.45f, cy - bh / 2, bw * 0.9f, bh, core, a );					// núcleo
+	if ( sel ) {
+		RS_Frame( r->x, r->y, r->w, r->h, RS_WHITE, a );
+		RS_Diamond( cx, r->y + r->h + 3.5f, 2.2f, RS_WHITE, a, qfalse );
+	} else {
+		RS_Frame( r->x, r->y, r->w, r->h, RS_WHITE, ( 0.15f + 0.45f * h ) * a );
+	}
+}
+
+static void RS_PaintMapCard( itemDef_t *item, float a ) {
+	rectDef_t *r = &item->window.rect;
+	char name[128], up[128];
+	qhandle_t shot = 0;
+	vec4_t c;
+	float ph = r->h - 22.0f;
+
+	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.6f * a );
+	RS_Fill( r->x, r->y, r->w, 1.4f, RS_CYAN, 0.8f * a );
+	if ( !UI_RsCurrentMap( name, sizeof( name ), &shot ) )
+		return;
+	if ( shot )
+		RS_PicCover( r->x, r->y + 1.4f, r->w, ph, shot, 4.0f / 3.0f, RS_WHITE, a );
+	else
+		RS_Fill( r->x, r->y + 1.4f, r->w, ph, RS_DEEP, a );
+	RS_Pic( r->x, r->y + 1.4f + ph * 0.6f, r->w, ph * 0.4f, RS_INK, 0.85f * a, rsSh.gradV, 0, 0, 1, 1 );
+	Q_strncpyz( up, name, sizeof( up ) );
+	Q_CleanStr( up );
+	RS_Upper( up );
+	RS_Color( RS_WHITE, a, c );
+	RS_TextFit( r->x + 10.0f * rsXs, r->y + r->h - 8.0f, RS_FONT_DISPB, 12.0f, c, up, 0, r->w - 20.0f * rsXs );
+}
+
+// opção grande de painel: faixa de cor à esquerda, texto, descrição pequena e seta
+static void RS_PaintChoice( itemDef_t *item, float a, float h ) {
+	rectDef_t *r = &item->window.rect;
+	char label[128], sub[160];
+	const float *acc = RS_Accent( item );
+	vec4_t c;
+	float cy = r->y + r->h / 2;
+
+	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, ( 0.55f + 0.2f * h ) * a );
+	RS_Fill( r->x, r->y, r->w, r->h, acc, 0.07f * h * a );
+	RS_Fill( r->x, r->y, ( 2.0f + 2.0f * h ) * rsXs, r->h, acc, a );
+	RS_Frame( r->x, r->y, r->w, r->h, h > 0.5f ? acc : RS_WHITE, ( 0.08f + 0.5f * h ) * a );
+	RS_Label( item, label, sizeof( label ) );
+	RS_Color( RS_WHITE, a, c );
+	if ( item->rsSub ) {
+		RS_Text( r->x + 14.0f * rsXs, cy - 1.5f, RS_FONT_DISPB, 11.5f, c, label, 0 );
+		RS_Color( RS_WHITE, 0.55f * a, c );
+		RS_TextFit( r->x + 14.0f * rsXs, cy + 10.0f, RS_FONT_TEXT, 7.2f, c, RS_Tr( item->rsSub, sub, sizeof( sub ) ), 0, r->w - 34.0f * rsXs );
+	} else {
+		RS_Text( r->x + 14.0f * rsXs, cy + 4.0f, RS_FONT_DISPB, 11.5f, c, label, 0 );
+	}
+	RS_Color( h > 0.5f ? acc : RS_WHITE, a * ( 0.35f + 0.6f * h ), c );
+	RS_Arrow( r->x + r->w - 12.0f * rsXs, cy, 3.0f, 0, c, 1.0f );
+}
+
+// ---------------------------------------------------------------------------
 // entrada principal: desenha um item de menu largo
 // ---------------------------------------------------------------------------
 qboolean RS_UI_ItemPaint( itemDef_t *item ) {
@@ -1914,6 +2109,10 @@ qboolean RS_UI_ItemPaint( itemDef_t *item ) {
 	case RSS_COLHEAD:	RS_PaintColHead( item, a, h ); break;
 	case RSS_BROWSERINFO:	RS_PaintBrowserInfo( item, a ); break;
 	case RSS_STATUS:	RS_PaintStatus( item, a ); break;
+	case RSS_IMAGELIST:	RS_PaintImageList( item, a ); break;
+	case RSS_SWATCH:	RS_PaintSwatch( item, a, h ); break;
+	case RSS_MAPCARD:	RS_PaintMapCard( item, a ); break;
+	case RSS_CHOICE:	RS_PaintChoice( item, a, h ); break;
 	default:			return qfalse;
 	}
 	return qtrue;

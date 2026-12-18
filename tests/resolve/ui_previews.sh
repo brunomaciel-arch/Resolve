@@ -27,6 +27,14 @@ shot 09_teclas_en en settings.menu controlsMenu tab_keys_action -keys_move keys_
 shot 10_som_en en settings.menu setup_menu - -set_video -set_apply set_sound
 shot 11_servidores_pt pt servers.menu joinserver serverlist
 shot 12_servers_en en servers.menu joinserver col_4
+shot 17_criar_partida_pt pt create.menu createserver maplist
+shot 18_personagem_pt pt character.menu playerMenu headlist
+shot 19_personalizar_pt pt character.menu playerMenu2 - -torso -lower
+shot 20_sabre_en en character.menu saberMenu - -hiltbut_staves -hiltbut1 -hiltbut2 -saber2 -bluecolor2
+shot 21_demos_pt pt demos.menu demo demolist
+shot 22_equipe_pt pt ingame_team.menu ingame_join team_7
+shot 23_votar_pt pt ingame_team.menu ingame_vote yes
+shot 24_pedir_votacao_pt pt ingame_team.menu ingame_callvote tab_cv_map -cv_misc cv_map
 shot 13_conexao_pt pt main.menu @connect
 shot 14_connect_en en main.menu @connect
 # tela de carregamento do mapa (cgame)

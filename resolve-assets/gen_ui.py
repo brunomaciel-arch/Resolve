@@ -22,11 +22,12 @@ T_OWNERDRAW = 8
 # componentes (codemp/ui/ui_rs.h)
 NAV, TAB, ROW, PRIMARY, GHOST, SECTION, TEXT, PANEL, LINE, DIAMOND, EMBLEM, BG, HINTS, CAT = range(1, 15)
 CARD, SEGMENT, DETAIL, CAPTION, SCRIM, KV, WORDMARK, PLAYERCARD, SERVERINFO, TITLE = range(16, 26)
-LIST, COLHEAD, BROWSERINFO, STATUS = range(26, 30)
+LIST, COLHEAD, BROWSERINFO, STATUS, IMAGELIST, SWATCH, MAPCARD, CHOICE = range(26, 34)
 STYLE_NAMES = {1: "NAV", 2: "TAB", 3: "ROW", 4: "PRIMARY", 5: "GHOST", 6: "SECTION", 7: "TEXT", 8: "PANEL", 9: "LINE",
 			   10: "DIAMOND", 11: "EMBLEM", 12: "BG", 13: "HINTS", 14: "CAT", 16: "CARD", 17: "SEGMENT", 18: "DETAIL",
 			   19: "CAPTION", 20: "SCRIM", 21: "KV", 22: "WORDMARK", 23: "PLAYERCARD", 24: "SERVERINFO", 25: "TITLE",
-			   26: "LIST", 27: "COLHEAD", 28: "BROWSERINFO", 29: "STATUS"}
+			   26: "LIST", 27: "COLHEAD", 28: "BROWSERINFO", 29: "STATUS", 30: "IMAGELIST", 31: "SWATCH", 32: "MAPCARD",
+			   33: "CHOICE"}
 LEFT, CENTER, RIGHT, STRETCH = 0, 0.5, 1, 2
 F_DISP, F_DISPB, F_TEXT, F_TEXTB, F_MONO, F_CAPS = 5, 6, 7, 8, 9, 10
 SND = 'play "sound/interface/button1.wav"'
@@ -160,7 +161,7 @@ ORDER = ["name", "group", "type", "rect", "rsStyle", "rsAnchor", "text", "font",
 		 "forecolor", "cvar", "cvarFloat", "cvarFloatList", "cvarStrList", "maxChars", "maxPaintChars",
 		 "rsSub", "rsSel", "rsGroupSel", "rsUnit", "rsColor", "descText", "autowrapped", "cvarTest", "showCvar", "hideCvar",
 		 "disableCvar", "enableCvar", "ownerdraw", "ownerdrawFlag", "feeder", "elementwidth", "elementheight", "elementtype",
-		 "columns", "border", "decoration", "visible", "action", "doubleClick", "mouseEnter", "mouseExit"]
+		 "columns", "raw", "border", "decoration", "visible", "action", "doubleClick", "mouseEnter", "mouseExit"]
 
 
 class Menu:
@@ -243,6 +244,9 @@ def emit_item(kw):
 			o.append("\t\t" + k)
 		elif k in ("text", "descText", "rsSub", "cvar", "name", "group", "rsGroupSel", "rsUnit", "cvarTest"):
 			o.append("\t\t%s\t\t%s" % (k, q(v)))
+		elif k == "raw":	# linhas cruas (modelos 3D, cvarStrList feeder, horizontalscroll...)
+			for line in v:
+				o.append("\t\t" + line)
 		elif k == "rsSel":
 			o.append('\t\trsSel\t\t\t"%s" "%s"' % v)
 		elif k == "cvarFloat":
@@ -1037,6 +1041,372 @@ tr("SB_REFRESHING", "Getting server info: %i servers", "Consultando servidores: 
 tr("SB_COUNT", "%i of %i servers", "%i de %i servidores")
 
 
+# ------------------------------------------------------------------ etapa 2: demos, equipe, votação, criar partida, personagem
+def side_note(m, x, y, w, title_ref, body_ref, anchor=RIGHT, h=120):
+	m.add(name="note_t", style=SECTION, r=(x, y, w, 14), rsAnchor=anchor, text=title_ref, decoration=True)
+	m.add(name="note_b", style=TEXT, r=(x, y + 22, w, h), rsAnchor=anchor, text=body_ref, font=F_TEXT, textscale=0.7,
+		  forecolor="0.949 0.965 0.98 0.7", decoration=True, autowrapped=True)
+
+
+def demos_menu():
+	m = Menu("demo", True, "Demos gravadas")
+	esc = ['play "sound/interface/esc.wav"', "close demo", "open main"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("DM_TITLE", "Demos", "Demos"), "@RS_BACK", esc[1:])
+	run = ['play "sound/interface/button1.wav"', "close demo", "uiScript RunDemo"]
+	m.add(name="demolist", type=T_LISTBOX, style=LIST, r=(40, 62, 540, 340), rsAnchor=STRETCH, feeder=10, elementwidth=120,
+		  elementheight=20, elementtype=0,
+		  rsSub=tr("DM_EMPTY", "No demos yet. Record one in a game with /record and stop with /stoprecord.",
+				   "Nenhuma demo ainda. Grave numa partida com /record e pare com /stoprecord."),
+		  doubleClick=run)
+	side_note(m, 614, 62, 200, tr("DM_HOW", "Recording", "Gravando"),
+			  tr("DM_HOW_D", "Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.",
+				 "Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui."), h=110)
+	m.add(name="begin", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
+		  text=tr("DM_PLAY", "Play demo", "Assistir"), action=run)
+	hints(m, tr("HINTS_DEMOS", "UP DOWN:choose|Enter:play|Esc:back", "UP DOWN:escolher|Enter:assistir|Esc:voltar"))
+	return m
+
+
+def panel_frame(m, x, y, w, h, title_ref):
+	m.add(name="pn_bg", style=PANEL, r=(x, y, w, h), decoration=True)
+	m.add(name="pn_t", style=SECTION, r=(x + 14, y + 12, w - 28, 14), text=title_ref, decoration=True)
+
+
+def team_menu():
+	m = Menu("ingame_join", False, "Equipe (dentro do jogo)")
+	m.props.append("outOfBoundsClick")
+	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_join"]
+	x, y, w = 330, 104, 240
+	panel_frame(m, x, y, w, 196, tr("TM_TITLE", "Team", "Equipe"))
+	teams = ["6", "7", "8", "9"]
+	opts = [
+		(tr("TM_AUTO", "Auto", "Automática"), tr("TM_AUTO_D", "Joins the team with fewer players.", "Entra na equipe com menos jogadores."),
+		 "cmd team free", None, dict(showCvar=teams)),
+		(tr("TM_RED", "Red team", "Equipe vermelha"), None, "cmd team red", RED, dict(showCvar=teams)),
+		(tr("TM_BLUE", "Blue team", "Equipe azul"), None, "cmd team blue", "0.3 0.55 1 1", dict(showCvar=teams)),
+		(tr("TM_SPEC", "Spectate", "Assistir"), tr("TM_SPEC_D", "Watch without playing.", "Acompanhe sem jogar."),
+		 "cmd team s", "0.6 0.65 0.7 1", dict(showCvar=teams)),
+		(tr("TM_SINGLE", "Single duelist", "Duelista sozinho"), tr("TM_SINGLE_D", "Fight alone against the pair.", "Lute sozinho contra a dupla."),
+		 "cmd duelteam single", None, dict(showCvar=["4"])),
+		(tr("TM_DOUBLE", "Pair", "Dupla"), tr("TM_DOUBLE_D", "Fight in the pair against the single duelist.", "Lute na dupla contra o duelista sozinho."),
+		 "cmd duelteam double", None, dict(showCvar=["4"])),
+		(tr("TM_SPEC", "Spectate", "Assistir"), tr("TM_SPEC_D", "Watch without playing.", "Acompanhe sem jogar."),
+		 "cmd team s", "0.6 0.65 0.7 1", dict(showCvar=["4"])),
+		(tr("TM_JOIN", "Join the game", "Entrar no jogo"), tr("TM_JOIN_D", "Enter the arena as a fighter.", "Entre na arena para lutar."),
+		 "cmd team free", None, dict(hideCvar=["4"] + teams)),
+		(tr("TM_SPEC", "Spectate", "Assistir"), tr("TM_SPEC_D", "Watch without playing.", "Acompanhe sem jogar."),
+		 "cmd team s", "0.6 0.65 0.7 1", dict(hideCvar=["4"] + teams)),
+	]
+	slot = {"6": 0, "4": 0, "x": 0}
+	for i, (label, sub, cmd, col, vis) in enumerate(opts):
+		key = "6" if "showCvar" in vis and vis["showCvar"] == teams else ("4" if "showCvar" in vis else "x")
+		yy = y + 36 + slot[key] * 38
+		slot[key] += 1
+		kw = dict(name="team_%d" % i, type=T_BUTTON, style=CHOICE, r=(x + 14, yy, w - 28, 34), text=label, rsSub=sub,
+				  cvarTest="ui_about_gametype", action=[SND, 'exec "%s"' % cmd, "uiScript closeingame"], **vis)
+		if col:
+			kw["rsColor"] = col
+		m.add(**kw)
+	return m
+
+
+def vote_menu():
+	m = Menu("ingame_vote", False, "Votar (dentro do jogo)")
+	m.props.append("outOfBoundsClick")
+	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_vote"]
+	x, y, w = 330, 104, 240
+	panel_frame(m, x, y, w, 120, tr("VT_TITLE", "Vote", "Votação"))
+	m.add(name="yes", type=T_BUTTON, style=CHOICE, r=(x + 14, y + 36, w - 28, 34), text=tr("VT_YES", "Yes", "Sim"),
+		  rsSub=tr("VT_YES_D", "Agree with the vote on screen.", "Concordo com a votação na tela."),
+		  action=[SND, 'exec "vote yes"', "uiScript closeingame"])
+	m.add(name="no", type=T_BUTTON, style=CHOICE, r=(x + 14, y + 74, w - 28, 34), text=tr("VT_NO", "No", "Não"),
+		  rsSub=tr("VT_NO_D", "Disagree with the vote on screen.", "Discordo da votação na tela."), rsColor=RED,
+		  action=[SND, 'exec "vote no"', "uiScript closeingame"])
+	return m
+
+
+def callvote_menu():
+	m = Menu("ingame_callvote", False, "Pedir votacao (dentro do jogo)")
+	m.props.append("outOfBoundsClick")
+	groups = ["cv_misc", "cv_type", "cv_map", "cv_kick"]
+	hide_all = ["hide %s" % g for g in groups]
+	m.onOpen = ["uiScript loadArenas", "uiScript resetmaplist"] + hide_all + ["show cv_misc"]
+	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_callvote"]
+	x, y, w, h = 330, 104, 476, 300
+	panel_frame(m, x, y, w, h, tr("CV_TITLE", "Call a vote", "Pedir votação"))
+	tabs = [("cv_misc", tr("CV_GENERAL", "General", "Geral")), ("cv_type", tr("CV_MODE", "Mode", "Modo")),
+			("cv_map", tr("CV_MAP", "Map", "Mapa")), ("cv_kick", tr("CV_KICK", "Kick", "Expulsar"))]
+	tx = x + 14
+	for g, label in tabs:
+		m.add(name="tab_" + g, type=T_BUTTON, style=SEGMENT, r=(tx, y + 34, 86, 20), text=label, rsGroupSel=g,
+			  action=[SND] + hide_all + ["show " + g])
+		tx += 90
+	cy = y + 64
+	misc = [(tr("CV_RESTART", "Restart the map", "Reiniciar o mapa"), "callvote map_restart"),
+			(tr("CV_NEXT", "Next map", "Próximo mapa"), "callvote nextmap"),
+			(tr("CV_WARMUP", "Warm-up round", "Rodada de aquecimento"), "callvote g_doWarmup 1")]
+	for i, (label, cmd) in enumerate(misc):
+		m.add(name="cv_misc_%d" % i, group="cv_misc", type=T_BUTTON, style=CHOICE, r=(x + 14, cy + i * 38, w - 28, 34), text=label,
+			  action=[SND, 'exec "cmd %s"' % cmd, "uiScript closeingame"])
+	m.add(name="cv_type_row", group="cv_type", type=T_OWNERDRAW, ownerdraw=245, style=ROW, r=(x + 14, cy, w - 28, 22),
+		  text=tr("CV_NEWMODE", "New mode", "Modo novo"), action=[SND])
+	m.add(name="cv_type_go", group="cv_type", type=T_BUTTON, style=PRIMARY, r=(x + w - 154, y + h - 38, 140, 24),
+		  text=tr("CV_CALL", "Call vote", "Pedir votação"), action=[SND, "uiScript voteGame", "uiScript closeingame"])
+	m.add(name="cv_maplist", group="cv_map", type=T_LISTBOX, style=LIST, r=(x + 14, cy, 250, 186), feeder=4, elementwidth=120,
+		  elementheight=18, elementtype=0, columns="1 2 190 172", action=[SND])
+	m.add(name="cv_mapcard", group="cv_map", style=MAPCARD, r=(x + 274, cy, w - 288, 130), decoration=True)
+	m.add(name="cv_map_go", group="cv_map", type=T_BUTTON, style=PRIMARY, r=(x + w - 154, y + h - 38, 140, 24),
+		  text=tr("CV_CALL", "Call vote", "Pedir votação"), action=[SND, "uiScript voteMap", "uiScript closeingame"])
+	m.add(name="cv_kicklist", group="cv_kick", type=T_LISTBOX, style=LIST, r=(x + 14, cy, w - 28, 186), feeder=7, elementwidth=120,
+		  elementheight=18, elementtype=0, action=[SND])
+	m.add(name="cv_kick_go", group="cv_kick", type=T_BUTTON, style=PRIMARY, r=(x + w - 154, y + h - 38, 140, 24),
+		  text=tr("CV_CALL", "Call vote", "Pedir votação"), rsColor=RED, action=[SND, "uiScript voteKick", "uiScript closeingame"])
+	return m
+
+
+def create_menu():
+	m = Menu("createserver", True, "Criar partida")
+	m.onOpen = ["setcvartocvar password g_password", "uiScript loadArenas", "uiScript setBotButtons",
+				"uiscript clampmaxplayers", "uiscript checkservername"]
+	esc = ['play "sound/interface/esc.wav"', "close createserver", "open main"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("CG_TITLE", "Create game", "Criar partida"), "@RS_BACK", esc[1:])
+	snd = 'play "sound/interface/button1"'
+	# coluna 1: regras
+	x, w = 40, 250
+	m.add(name="sec_game", style=SECTION, r=(x, 62, w, 14), text=tr("CG_GAME", "Game", "Partida"), decoration=True)
+	rows = [
+		dict(name="gametypefield", type=T_OWNERDRAW, ownerdraw=245, text=tr("CG_MODE", "Mode", "Modo"),
+			 descText=tr("CG_MODE_D", "Game mode of the match.", "Modo de jogo da partida."), action=[snd, "uiScript setBotButtons"]),
+		dict(name="expert", type=T_EDIT, cvar="sv_hostname", maxChars=32, text=tr("CG_NAME", "Server name", "Nome do servidor"),
+			 action=[snd, "uiscript checkservername"]),
+		dict(name="expert", type=9, cvar="bot_minplayers", maxChars=3, text=tr("CG_MINPLAYERS", "Fill with bots up to", "Completar com bots até"),
+			 cvarTest="ui_netGameType", hideCvar=["4"], action=[snd]),
+		dict(name="expert", type=T_YESNO, cvar="g_siegeTeamSwitch", text=tr("CG_TEAMSWITCH", "Team switching", "Trocar de equipe"),
+			 cvarTest="ui_netGameType", showCvar=["4"], action=[snd]),
+		dict(name="expert", type=9, cvar="sv_maxclients", maxChars=3, text=tr("CG_MAXPLAYERS", "Maximum players", "Jogadores no máximo"),
+			 action=[snd]),
+		dict(name="expert", type=T_YESNO, cvar="g_teamforcebalance", text=tr("CG_EVEN", "Even teams", "Equipes equilibradas"),
+			 cvarTest="ui_netGameType", showCvar=["3", "4", "5"], action=[snd]),
+		dict(name="normal", type=9, cvar="timelimit", maxChars=4, text=tr("CG_TIME", "Time limit (min)", "Tempo (min)"),
+			 cvarTest="ui_netGameType", hideCvar=["1", "2", "4"], action=[snd]),
+		dict(name="normal", type=9, cvar="fraglimit", maxChars=4, text=tr("CG_KILLS", "Kill limit", "Limite de abates"),
+			 cvarTest="ui_netGameType", showCvar=["0", "3"], action=[snd]),
+		dict(name="normal", type=9, cvar="capturelimit", maxChars=4, text=tr("CG_CAPS", "Capture limit", "Limite de capturas"),
+			 cvarTest="ui_netGameType", showCvar=["5"], action=[snd]),
+		dict(name="normal", type=9, cvar="duel_fraglimit", maxChars=4, text=tr("CG_DUELS", "Duel wins", "Vitórias no duelo"),
+			 cvarTest="ui_netGameType", hideCvar=["0", "3", "4", "5"], action=[snd]),
+		dict(name="difficultyfield", type=T_OWNERDRAW, ownerdraw=207, text=tr("CG_SKILL", "Bot skill", "Nível dos bots"),
+			 cvarTest="ui_netGameType", hideCvar=["4"], action=[snd]),
+	]
+	# linhas que se excluem (siege x outros) dividem o mesmo lugar
+	y = 82
+	shared = {"g_siegeTeamSwitch": "bot_minplayers", "capturelimit": "fraglimit"}
+	pos = {}
+	for rw in rows:
+		cv = rw.get("cvar")
+		if cv in shared and shared[cv] in pos:
+			yy = pos[shared[cv]]
+		else:
+			yy = y
+			y += 24
+		if cv:
+			pos[cv] = yy
+		m.add(style=ROW, r=(x, yy, w, 22), **rw)
+	# coluna 2: mapa
+	x2, w2 = 306, 270
+	m.add(name="sec_map", style=SECTION, r=(x2, 62, w2, 14), text=tr("CG_MAP", "Map", "Mapa"), decoration=True)
+	m.add(name="maplist", type=T_LISTBOX, style=LIST, r=(x2, 82, w2, 186), rsAnchor=STRETCH, feeder=4, elementwidth=120,
+		  elementheight=18, elementtype=0, columns="1 2 196 172")
+	m.add(name="mapcard", style=MAPCARD, r=(x2, 276, w2, 134), rsAnchor=STRETCH, decoration=True)
+	# coluna 3: vagas (humano / bot / fechada); setBotButtons mostra a lista clicável ou a só de leitura
+	x3, w3 = 594, 220
+	m.add(name="sec_slots", style=SECTION, r=(x3, 62, w3, 14), rsAnchor=RIGHT, text=tr("CG_SLOTS", "Players", "Jogadores"), decoration=True)
+	ods = [210, 215, 211, 216, 212, 217, 213, 218, 214, 219, 280, 283, 281, 284, 282, 285]
+	for i, od in enumerate(ods):
+		yy = 82 + i * 20
+		lbl = "%d" % (i + 1)
+		m.add(name="humanbotfield", type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x3, yy, w3, 19), rsAnchor=RIGHT, text=lbl,
+			  descText=tr("CG_SLOT_D", "Click to switch between human, a bot or closed.", "Clique para trocar entre humano, um bot ou fechada."),
+			  action=[snd])
+		m.add(name="humanbotnonfield", type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x3, yy, w3, 19), rsAnchor=RIGHT, text=lbl,
+			  decoration=True)
+	# ações
+	m.add(name="advanced", type=T_BUTTON, style=GHOST, r=(40, 414, 140, 22), text=tr("CG_ADVANCED", "Advanced", "Avançado"),
+		  action=[SND, "open advancedcreateserver"])
+	m.add(name="accept", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CG_START", "Start", "Começar"),
+		  action=[snd, "uiScript setSiegeNoBots", "uiScript weaponDisable", "uiScript StartServer",
+				  "setcvartocvar password g_password", "close createserver"])
+	hints(m, tr("HINTS_CREATE", "Enter:change|Esc:back", "Enter:mudar|Esc:voltar"))
+	return m
+
+
+def char_tabs(m, current):
+	tabs = [("playerMenu", tr("CH_TAB_MODEL", "Model", "Modelo")), ("playerMenu2", tr("CH_TAB_CUSTOM", "Custom", "Personalizar")),
+			("saberMenu", tr("CH_TAB_SABER", "Saber", "Sabre"))]
+	x = 40
+	for name, label in tabs:
+		act = [SND]
+		if current == "saberMenu":
+			act.append('uiScript "updatesabercvars"')
+		if name == "saberMenu" and current == "playerMenu2":
+			act.append('uiScript "updatecharmodel"')
+		act += ["close " + current, "open " + name]
+		kw = dict(name="tab_" + name, type=T_BUTTON, style=SEGMENT, r=(x, 62, 110, 22), text=label, action=act)
+		if name == current:
+			kw["rsSel"] = ("", "")
+			kw["action"] = [SND]
+		m.add(**kw)
+		x += 114
+
+
+def char_model(m):
+	# o boneco 3D do personagem personalizado (cvar ui_char_model), grande à direita
+	m.add(name="character", type=7, r=(140, 84, 1000, 1000), decoration=True,
+		  raw=['model_g2anim\t\t"BOTH_WALK1"', 'asset_model\t\t"ui_char_model"', "model_angle\t\t180",
+			   "model_g2mins\t\t-10 -15 -10", "model_g2maxs\t\t20 15 30", "model_rotation\t\t50", "model_fovx\t\t50",
+			   "model_fovy\t\t50", "isCharacter\t\t1"])
+
+
+def player_menu():
+	m = Menu("playerMenu", True, "Personagem: nome, cor da equipe e modelo")
+	m.onOpen = ['uiScript update "ui_GetName"']
+	m.onClose = ['uiScript update "ui_SetName"']
+	esc = ['play "sound/interface/esc.wav"', "close playerMenu", "open main"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
+	char_tabs(m, "playerMenu")
+	m.add(name="namefield", type=T_EDIT, style=ROW, r=(40, 94, 300, 22), cvar="ui_Name", maxChars=32,
+		  text=tr("CH_NAME", "Name", "Nome"), descText=tr("CH_NAME_D", "Your name in the game. Colors with ^1 to ^7.", "Seu nome no jogo. Cores com ^1 a ^7."),
+		  action=[SND])
+	m.add(name="setcolor", type=T_OWNERDRAW, ownerdraw=287, style=ROW, r=(346, 94, 254, 22), rsAnchor=STRETCH,
+		  text=tr("CH_TEAMCOLOR", "Team colors", "Cores da equipe"), action=[SND])
+	m.add(name="sec_heads", style=SECTION, r=(40, 128, 560, 14), rsAnchor=STRETCH, text=tr("CH_MODELS", "Models", "Modelos"), decoration=True)
+	m.add(name="headlist", type=T_LISTBOX, style=IMAGELIST, r=(40, 148, 560, 252), rsAnchor=STRETCH, feeder=12, elementwidth=62,
+		  elementheight=62, elementtype=1, action=[SND])
+	m.add(name="me", style=PLAYERCARD, r=(614, 94, 200, 34), rsAnchor=RIGHT, decoration=True)
+	m.add(name="custom", type=T_BUTTON, style=CHOICE, r=(614, 140, 200, 44), rsAnchor=RIGHT,
+		  text=tr("CH_CUSTOM", "Custom character", "Personagem próprio"),
+		  rsSub=tr("CH_CUSTOM_D", "Species, colors, head, torso and legs.", "Espécie, cores, cabeça, tronco e pernas."),
+		  action=[SND, "close playerMenu", "open playerMenu2"])
+	m.add(name="saber", type=T_BUTTON, style=CHOICE, r=(614, 190, 200, 44), rsAnchor=RIGHT,
+		  text=tr("CH_SABER", "Lightsaber", "Sabre de luz"),
+		  rsSub=tr("CH_SABER_D", "Single, two sabers or staff; hilt and blade.", "Um, dois sabres ou bastão; cabo e lâmina."),
+		  action=[SND, "close playerMenu", "open saberMenu"])
+	side_note(m, 614, 252, 200, tr("CH_NOTE", "Tip", "Dica"),
+			  tr("CH_NOTE_D", "Pick a model here, or build your own in Custom. Team colors show how it looks in team games.",
+				 "Escolha um modelo aqui ou monte o seu em Personalizar. Cores da equipe mostram como fica nos jogos em equipe."), h=80)
+	m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
+		  action=[SND, "close all", "open saberMenu"])
+	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
+	return m
+
+
+def player2_menu():
+	m = Menu("playerMenu2", True, "Personagem proprio: especie, cor e partes")
+	m.onOpen = ['uiScript "getcharcvars"', 'uiScript "character"', "show heads", "hide torso", "hide lower"]
+	esc = ['play "sound/interface/esc.wav"', "close playerMenu2", "open playerMenu"]
+	m.onESC = esc
+	background(m, False)
+	char_model(m)
+	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
+	char_tabs(m, "playerMenu2")
+	x, w = 40, 340
+	m.add(name="speciesbut", type=T_MULTI, style=ROW, r=(x, 94, w, 22), text=tr("CH_SPECIES", "Species", "Espécie"),
+		  cvar="ui_char_model", feeder=19, raw=["cvarStrList\t\tfeeder"],
+		  action=[SND, 'uiScript "characterchanged"', 'uiScript "resetcharacterlistboxes"'])
+	m.add(name="sec_color", style=SECTION, r=(x, 128, w, 14), text=tr("CH_COLOR", "Color", "Cor"), decoration=True)
+	m.add(name="colorbox", group="tints", type=T_LISTBOX, style=IMAGELIST, r=(x, 148, w, 52), feeder=23, elementwidth=34,
+		  elementheight=34, elementtype=1, raw=["horizontalscroll"], action=['play "sound/interface/choose_color.wav"'])
+	m.add(name="sec_parts", style=SECTION, r=(x, 212, w, 14), text=tr("CH_PARTS", "Appearance", "Aparência"), decoration=True)
+	parts = [("headbut", "heads", tr("CH_HEAD", "Head", "Cabeça")), ("torsobut", "torso", tr("CH_TORSO", "Torso", "Tronco")),
+			 ("legsbut", "lower", tr("CH_LEGS", "Legs", "Pernas"))]
+	px = x
+	for nm, grp, label in parts:
+		others = [g for _, g, _ in parts if g != grp]
+		m.add(name=nm, type=T_BUTTON, style=SEGMENT, r=(px, 232, 110, 20), text=label, rsGroupSel=grp,
+			  action=[SND, "show " + grp] + ["hide " + o for o in others])
+		px += 115
+	lists = [("headlistbox", "heads", 20, 'play "sound/interface/choose_head.wav"'),
+			 ("torsolistbox", "torso", 21, 'play "sound/interface/choose_torso.wav"'),
+			 ("lowerlistbox", "lower", 22, 'play "sound/interface/choose_head.wav"')]
+	for nm, grp, fd, sndp in lists:
+		m.add(name=nm, group=grp, type=T_LISTBOX, style=IMAGELIST, r=(x, 260, w, 96), feeder=fd, elementwidth=76,
+			  elementheight=76, elementtype=1, forecolor="-1", raw=["horizontalscroll"], action=[sndp, 'uiScript "char_skin"'])
+	m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
+		  action=[SND, "close all", 'uiScript "updatecharmodel"', "open saberMenu"])
+	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
+	return m
+
+
+def saber_menu():
+	m = Menu("saberMenu", True, "Sabre: tipo, cabo e cor da lamina")
+	m.onOpen = ["uiScript setsaberboxesandhilts", 'uiScript "getsabercvars"', 'uiScript "saber_hilt"', 'uiScript "saber_color"',
+				'uiScript "saber2_hilt"', 'uiScript "saber2_color"', "uiScript getsaberhiltinfo"]
+	esc = ['play "sound/interface/esc.wav"', 'uiScript "updatesabercvars"', "close saberMenu", "open playerMenu"]
+	m.onESC = esc
+	background(m, False)
+	# lâminas em 3D à direita (o jogo monta o cabo e a cor pelas cvars ui_saber*)
+	m.add(name="saber", type=7, r=(330, -70, 620, 620), decoration=True,
+		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber\t\t\t1", "model_angle\t\t180",
+			   "model_rotation\t\t20", "model_g2mins\t\t0 0 0", "model_g2maxs\t\t20 20 20", "model_fovx\t\t75", "model_fovy\t\t75"])
+	m.add(name="saber2", type=7, r=(330, -40, 620, 620), decoration=True, cvarTest="ui_saber_type", hideCvar=["single", "staff"],
+		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber2\t\t1", "model_angle\t\t180",
+			   "model_rotation\t\t20", "model_g2mins\t\t0 0 0", "model_g2maxs\t\t20 20 20", "model_fovx\t\t75", "model_fovy\t\t75"])
+	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
+	char_tabs(m, "saberMenu")
+	x, w = 40, 300
+	m.add(name="sec_type", style=SECTION, r=(x, 94, w, 14), text=tr("SB2_TYPE", "Type", "Tipo"), decoration=True)
+	refresh = ['uiScript "saber_type"', 'uiScript "saber_hilt"', 'uiScript "saber_color"', 'uiScript "saber2_hilt"', 'uiScript "saber2_color"']
+	types = [("typebut_single", "single", tr("SB2_SINGLE", "One saber", "Um sabre"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "none"']),
+			 ("typebut_dual", "dual", tr("SB2_DUAL", "Two sabers", "Dois sabres"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "single_1"']),
+			 ("typebut_staff", "staff", tr("SB2_STAFF", "Staff", "Bastão"), ['setcvar ui_saber "dual_1"', 'setcvar ui_saber2 "none"'])]
+	tx = x
+	for nm, val, label, extra in types:
+		m.add(name=nm, type=T_BUTTON, style=SEGMENT, r=(tx, 114, 96, 22), text=label, rsSel=("ui_saber_type", val),
+			  action=['play "sound/interface/choose_saber.wav"', 'setcvar ui_saber_type "%s"' % val] + refresh[:1] + extra + refresh[1:])
+		tx += 100
+	m.add(name="sec_hilt", style=SECTION, r=(x, 148, w, 14), text=tr("SB2_HILT", "Hilt", "Cabo"), decoration=True)
+	hl = dict(type=T_LISTBOX, style=LIST, elementwidth=120, elementheight=18, elementtype=0, cvarTest="ui_saber_type")
+	m.add(name="hiltbut", r=(x, 168, w, 126), feeder=0x2b, hideCvar=["staff", "dual"],
+		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt"', 'uiScript "saber_hilt"'], **hl)
+	m.add(name="hiltbut_staves", r=(x, 168, w, 126), feeder=0x2c, hideCvar=["single", "dual"],
+		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberstaff"', 'uiScript "saber_hilt"'], **hl)
+	m.add(name="hiltbut1", r=(x, 168, w // 2 - 3, 126), feeder=0x2b, hideCvar=["single", "staff"],
+		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt1"', 'uiScript "saber_hilt"'], **hl)
+	m.add(name="hiltbut2", r=(x + w // 2 + 3, 168, w // 2 - 3, 126), feeder=0x2b, hideCvar=["single", "staff"],
+		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt2"', 'uiScript "saber2_hilt"'], **hl)
+	m.add(name="sec_color", style=SECTION, r=(x, 306, w, 14), text=tr("SB2_COLOR", "Blade", "Lâmina"), decoration=True)
+	colors = [("blue", "0.25 0.55 1 1"), ("green", "0.25 1 0.35 1"), ("orange", "1 0.55 0.1 1"), ("purple", "0.75 0.3 1 1"),
+			  ("yellow", "1 0.92 0.2 1"), ("red", "1 0.15 0.18 1")]
+	for row, (cv, suffix) in enumerate((("ui_saber_color", ""), ("ui_saber2_color", "2"))):
+		yy = 326 + row * 36
+		extra = dict(cvarTest="ui_saber_type", hideCvar=["single", "staff"]) if row else {}
+		for i, (cn, rgb) in enumerate(colors):
+			m.add(name="%sicon%s" % (cn, suffix), type=T_BUTTON, style=SWATCH, r=(x + i * 36, yy, 30, 26), rsColor=rgb,
+				  rsSel=(cv, cn), action=['play "sound/interface/choose_blade.wav"', 'setcvar %s "%s"' % (cv, cn)], **extra)
+	m.add(name="apply", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("SB2_APPLY", "Apply", "Aplicar"),
+		  action=[SND, 'uiScript "updatesabercvars"', "close saberMenu", "open main"])
+	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
+	return m
+
+
+tr("SKILL_1", "Initiate", "Iniciado")
+tr("SKILL_2", "Padawan", "Padawan")
+tr("SKILL_3", "Jedi", "Jedi")
+tr("SKILL_4", "Jedi Knight", "Cavaleiro Jedi")
+tr("SKILL_5", "Jedi Master", "Mestre Jedi")
+tr("TC_RED", "Red", "Vermelha")
+tr("TC_BLUE", "Blue", "Azul")
+tr("TC_DEFAULT", "Default", "Padrão")
+tr("CG_CLOSED", "Closed", "Fechada")
+tr("CG_HUMAN", "Human", "Humano")
+
+
 def quit_menu():
 	return dialog("quitMenu", tr("Q_TITLE", "Quit Jedi Academy?", "Sair do Jedi Academy?"),
 				  tr("Q_BODY", "Your settings are already saved.", "Os seus ajustes já estão salvos."),
@@ -1054,12 +1424,12 @@ def leave_menu():
 
 
 # ------------------------------------------------------------------ listas e textos
-MAIN_CLASSIC = ["player", "player2", "createserver", "connect", "rules", "rules_games", "rules_force",
-				"rules_weapons", "rules_items", "rules_moves", "demo", "password", "error", "serverinfo", "findplayer",
-				"createfavorite", "multiplayer", "advancedcreateserver", "saber", "quickgame", "quickgame2", "quickbots",
+MAIN_CLASSIC = [ "connect", "rules", "rules_games", "rules_force",
+				"rules_weapons", "rules_items", "rules_moves", "password", "error", "serverinfo", "findplayer",
+				"createfavorite", "multiplayer", "advancedcreateserver", "quickgame", "quickgame2", "quickbots",
 				"vid_warning", "videodriver", "password_request"]
-INGAME_CLASSIC = ["connect", "ingame_about", "ingame_addbot", "ingame_callvote", "ingame_join", "ingame_player",
-				  "ingame_player2", "ingame_playerforce", "ingame_saber", "ingame_siegeobjectives", "ingame_vote",
+INGAME_CLASSIC = ["connect", "ingame_about", "ingame_addbot", "ingame_player",
+				  "ingame_player2", "ingame_playerforce", "ingame_saber", "ingame_siegeobjectives",
 				  "ingame_orders", "ingame_voicechat", "siege_msg", "siege_class", "vid_warning", "ingame_objectives"]
 
 
@@ -1073,8 +1443,8 @@ def write_lists():
 		o.append("}")
 		with open(os.path.join(OUT, fname), "wb") as fh:
 			fh.write(("\n".join(o) + "\n").replace("\n", "\r\n").encode("ascii"))
-	lst("menus.txt", ["main", "servers", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
-	lst("ingame.txt", ["ingame", "ingame_settings", "resolve", "leave"], INGAME_CLASSIC, "Menus dentro do jogo (ui_rsTheme 1).")
+	lst("menus.txt", ["main", "servers", "create", "character", "demos", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
+	lst("ingame.txt", ["ingame", "ingame_team", "ingame_settings", "resolve", "leave"], INGAME_CLASSIC, "Menus dentro do jogo (ui_rsTheme 1).")
 
 
 def write_strings():
@@ -1097,6 +1467,10 @@ def main():
 	write_menu("ingame_settings.menu", [settings_menu("ingame_setup", True, "video"), settings_menu("ingame_controls", True, "keys")])
 	write_menu("resolve.menu", [resolve_menu()])
 	write_menu("servers.menu", [servers_menu()])
+	write_menu("create.menu", [create_menu()])
+	write_menu("character.menu", [player_menu(), player2_menu(), saber_menu()])
+	write_menu("demos.menu", [demos_menu()])
+	write_menu("ingame_team.menu", [team_menu(), vote_menu(), callvote_menu()])
 	write_menu("quit.menu", [quit_menu()])
 	write_menu("leave.menu", [leave_menu()])
 	write_lists()

@@ -9,7 +9,59 @@ RS_BOTS_2	Knight	Cavaleiro
 RS_BOTS_3	Master	Mestre
 RS_BOTS_ADDBOT	/addbot level	nível do /addbot
 RS_BOTS_D	How well bots time their blocks. The /addbot level picks it per bot.	O quanto os bots acertam o tempo do bloqueio. O nível do /addbot escolhe por bot.
+RS_CG_ADVANCED	Advanced	Avançado
+RS_CG_CAPS	Capture limit	Limite de capturas
+RS_CG_CLOSED	Closed	Fechada
+RS_CG_DUELS	Duel wins	Vitórias no duelo
+RS_CG_EVEN	Even teams	Equipes equilibradas
+RS_CG_GAME	Game	Partida
+RS_CG_HUMAN	Human	Humano
+RS_CG_KILLS	Kill limit	Limite de abates
+RS_CG_MAP	Map	Mapa
+RS_CG_MAXPLAYERS	Maximum players	Jogadores no máximo
+RS_CG_MINPLAYERS	Fill with bots up to	Completar com bots até
+RS_CG_MODE	Mode	Modo
+RS_CG_MODE_D	Game mode of the match.	Modo de jogo da partida.
+RS_CG_NAME	Server name	Nome do servidor
+RS_CG_SKILL	Bot skill	Nível dos bots
+RS_CG_SLOTS	Players	Jogadores
+RS_CG_SLOT_D	Click to switch between human, a bot or closed.	Clique para trocar entre humano, um bot ou fechada.
+RS_CG_START	Start	Começar
+RS_CG_TEAMSWITCH	Team switching	Trocar de equipe
+RS_CG_TIME	Time limit (min)	Tempo (min)
+RS_CG_TITLE	Create game	Criar partida
+RS_CH_COLOR	Color	Cor
+RS_CH_CUSTOM	Custom character	Personagem próprio
+RS_CH_CUSTOM_D	Species, colors, head, torso and legs.	Espécie, cores, cabeça, tronco e pernas.
+RS_CH_HEAD	Head	Cabeça
+RS_CH_LEGS	Legs	Pernas
+RS_CH_MODELS	Models	Modelos
+RS_CH_NAME	Name	Nome
+RS_CH_NAME_D	Your name in the game. Colors with ^1 to ^7.	Seu nome no jogo. Cores com ^1 a ^7.
+RS_CH_NEXT	Saber	Sabre
+RS_CH_NOTE	Tip	Dica
+RS_CH_NOTE_D	Pick a model here, or build your own in Custom. Team colors show how it looks in team games.	Escolha um modelo aqui ou monte o seu em Personalizar. Cores da equipe mostram como fica nos jogos em equipe.
+RS_CH_PARTS	Appearance	Aparência
+RS_CH_SABER	Lightsaber	Sabre de luz
+RS_CH_SABER_D	Single, two sabers or staff; hilt and blade.	Um, dois sabres ou bastão; cabo e lâmina.
+RS_CH_SPECIES	Species	Espécie
+RS_CH_TAB_CUSTOM	Custom	Personalizar
+RS_CH_TAB_MODEL	Model	Modelo
+RS_CH_TAB_SABER	Saber	Sabre
+RS_CH_TEAMCOLOR	Team colors	Cores da equipe
+RS_CH_TITLE	Character	Personagem
+RS_CH_TORSO	Torso	Tronco
 RS_CONSOLE	Console	Console
+RS_CV_CALL	Call vote	Pedir votação
+RS_CV_GENERAL	General	Geral
+RS_CV_KICK	Kick	Expulsar
+RS_CV_MAP	Map	Mapa
+RS_CV_MODE	Mode	Modo
+RS_CV_NEWMODE	New mode	Modo novo
+RS_CV_NEXT	Next map	Próximo mapa
+RS_CV_RESTART	Restart the map	Reiniciar o mapa
+RS_CV_TITLE	Call a vote	Pedir votação
+RS_CV_WARMUP	Warm-up round	Rodada de aquecimento
 RS_C_GAME	Game	Jogo
 RS_C_GFX	Graphics	Gráficos
 RS_C_KEYS	Keys	Teclas
@@ -21,6 +73,11 @@ RS_DEFAULT_KEYS	Use recommended keys	Usar teclas recomendadas
 RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7.
 RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · F7	Mouse 2 · Mouse 3 · F7
 RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
+RS_DM_EMPTY	No demos yet. Record one in a game with /record and stop with /stoprecord.	Nenhuma demo ainda. Grave numa partida com /record e pare com /stoprecord.
+RS_DM_HOW	Recording	Gravando
+RS_DM_HOW_D	Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.	Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui.
+RS_DM_PLAY	Play demo	Assistir
+RS_DM_TITLE	Demos	Demos
 RS_FM_0	Uninitiated	Não iniciado
 RS_FM_1	Initiate	Iniciado
 RS_FM_2	Padawan	Padawan
@@ -39,6 +96,9 @@ RS_GT_POWERDUEL	Power duel	Duelo de poder
 RS_GT_SIEGE	Siege	Cerco
 RS_GT_SINGLE	Single player	Um jogador
 RS_GT_TEAM	Team FFA	Equipes
+RS_HINTS_CHAR	Enter:choose|Esc:back	Enter:escolher|Esc:voltar
+RS_HINTS_CREATE	Enter:change|Esc:back	Enter:mudar|Esc:voltar
+RS_HINTS_DEMOS	UP DOWN:choose|Enter:play|Esc:back	UP DOWN:escolher|Enter:assistir|Esc:voltar
 RS_HINTS_INGAME	UP DOWN:choose|Enter:open|Esc:resume	UP DOWN:escolher|Enter:abrir|Esc:voltar ao jogo
 RS_HINTS_MAIN	UP DOWN:choose|Enter:open|F7:Resolve menu	UP DOWN:escolher|Enter:abrir|F7:menu do Resolve
 RS_HINTS_RESOLVE	UP DOWN:choose|Enter:change|Esc:back	UP DOWN:escolher|Enter:mudar|Esc:voltar
@@ -389,6 +449,13 @@ RS_RULES_JEDIMASTER	Take the Jedi Master's saber to become the Jedi Master.	Pegu
 RS_RULES_POWERDUEL	One strong duelist against two weaker ones.	Um duelista forte contra dois mais fracos.
 RS_RULES_SIEGE	Complete the objectives, or stop the other team from doing it.	Cumpra os objetivos ou impeça a outra equipe.
 RS_RULES_TEAM	Score points for your team by defeating the other team.	Marque pontos para a sua equipe derrotando a outra.
+RS_SB2_APPLY	Apply	Aplicar
+RS_SB2_COLOR	Blade	Lâmina
+RS_SB2_DUAL	Two sabers	Dois sabres
+RS_SB2_HILT	Hilt	Cabo
+RS_SB2_SINGLE	One saber	Um sabre
+RS_SB2_STAFF	Staff	Bastão
+RS_SB2_TYPE	Type	Tipo
 RS_SB_ADDFAV	Add favorite	Favoritar
 RS_SB_ALL	All	Todos
 RS_SB_COUNT	%i of %i servers	%i de %i servidores
@@ -430,6 +497,11 @@ RS_SI_NORMAL	Normal block up to	Bloqueio normal até
 RS_SI_OFF	This server is not running Resolve.	Este servidor não usa o Resolve.
 RS_SI_PERFECT	Perfect block window	Janela do bloqueio perfeito
 RS_SI_RULES	Resolve rules on this server	Regras do Resolve neste servidor
+RS_SKILL_1	Initiate	Iniciado
+RS_SKILL_2	Padawan	Padawan
+RS_SKILL_3	Jedi	Jedi
+RS_SKILL_4	Jedi Knight	Cavaleiro Jedi
+RS_SKILL_5	Jedi Master	Mestre Jedi
 RS_ST_BOTS	Bots	Bots
 RS_ST_HUD	HUD	HUD
 RS_ST_PERFECT	Perfect block	Bloqueio perfeito
@@ -441,6 +513,9 @@ RS_S_MOUSE	Mouse	Mouse
 RS_S_SOUND	Sound	Som
 RS_S_UI	Interface	Interface
 RS_TAGLINE	Resolve  ·  timed saber combat	Resolve  ·  combate por tempo
+RS_TC_BLUE	Blue	Azul
+RS_TC_DEFAULT	Default	Padrão
+RS_TC_RED	Red	Vermelha
 RS_TIP_1	Hold block just before the hit lands: within 150 ms it is a PERFECT block.	Segure o bloqueio logo antes do golpe chegar: até 150 ms é um bloqueio PERFEITO.
 RS_TIP_10	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
 RS_TIP_11	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
@@ -453,6 +528,19 @@ RS_TIP_6	Quick attack: in guard, press and hold attack, then let go of block. Th
 RS_TIP_7	Standing still or walking slowly in guard is a HEAVY guard: blocks cost half the Posture.	Parado ou andando devagar na guarda é GUARDA PESADA: os bloqueios custam metade da Postura.
 RS_TIP_8	Special moves go through any guard, but leave the attacker open for a second. Punish them.	Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna.
 RS_TIP_9	Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.	Finta: aperte a tecla do sabre nos primeiros 0,6 s do golpe para cancelar. Os bots caem.
+RS_TM_AUTO	Auto	Automática
+RS_TM_AUTO_D	Joins the team with fewer players.	Entra na equipe com menos jogadores.
+RS_TM_BLUE	Blue team	Equipe azul
+RS_TM_DOUBLE	Pair	Dupla
+RS_TM_DOUBLE_D	Fight in the pair against the single duelist.	Lute na dupla contra o duelista sozinho.
+RS_TM_JOIN	Join the game	Entrar no jogo
+RS_TM_JOIN_D	Enter the arena as a fighter.	Entre na arena para lutar.
+RS_TM_RED	Red team	Equipe vermelha
+RS_TM_SINGLE	Single duelist	Duelista sozinho
+RS_TM_SINGLE_D	Fight alone against the pair.	Lute sozinho contra a dupla.
+RS_TM_SPEC	Spectate	Assistir
+RS_TM_SPEC_D	Watch without playing.	Acompanhe sem jogar.
+RS_TM_TITLE	Team	Equipe
 RS_T_DESK	Desktop resolution, full screen	Resolução da área de trabalho, tela cheia
 RS_T_DESK_D	Uses your monitor's resolution, the sharpest option. Restarts the video.	Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.
 RS_T_INFO	Show screen info	Ver informações da tela
@@ -461,6 +549,11 @@ RS_T_SHARP	Sharpest image	Imagem mais nítida
 RS_T_SHARP_D	Full textures, trilinear and anisotropic filter, 4x antialiasing. Restarts the video.	Texturas no máximo, filtro trilinear e anisotrópico, antisserrilhado 4x. Reinicia o vídeo.
 RS_T_WIN	Borderless window	Janela sem borda
 RS_T_WIN_D	Window the size of the screen, with no border. Restarts the video.	Janela do tamanho da tela, sem borda. Reinicia o vídeo.
+RS_VT_NO	No	Não
+RS_VT_NO_D	Disagree with the vote on screen.	Discordo da votação na tela.
+RS_VT_TITLE	Vote	Votação
+RS_VT_YES	Yes	Sim
+RS_VT_YES_D	Agree with the vote on screen.	Concordo com a votação na tela.
 RS_V_ALL	Everything	Tudo
 RS_V_BEST	Best weapon	Melhor arma
 RS_V_BILINEAR	Bilinear	Bilinear

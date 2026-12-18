@@ -10425,6 +10425,77 @@ qboolean UI_RsForceDisabledAll( int fdisable ) {
 	return UI_AllForceDisabled( fdisable );
 }
 
+// estado de um ownerdraw de escolha, para a interface nova desenhar com as fontes dela.
+// *num: modo de jogo (GT_*), nível (1-5), cor da equipe (TEAM_*) ou vaga de jogador
+// (-1 fechada, 1 humano, 2 bot com o nome no retorno). NULL se não houver texto pronto.
+const char *UI_RsOwnerDrawInfo( int ownerDraw, int *num ) {
+	*num = 0;
+	switch ( ownerDraw ) {
+	case UI_NETGAMETYPE:
+		if ( ui_netGametype.integer < 0 || ui_netGametype.integer >= uiInfo.numGameTypes )
+			*num = GT_FFA;
+		else
+			*num = uiInfo.gameTypes[ui_netGametype.integer].gtEnum;
+		return NULL;
+	case UI_GAMETYPE:
+		if ( ui_gametype.integer >= 0 && ui_gametype.integer < uiInfo.numGameTypes )
+			*num = uiInfo.gameTypes[ui_gametype.integer].gtEnum;
+		return NULL;
+	case UI_SKILL:
+		*num = (int)trap->Cvar_VariableValue( "g_spSkill" );
+		if ( *num < 1 || *num > (int)numSkillLevels )
+			*num = 1;
+		return NULL;
+	case UI_SKIN_COLOR:
+		*num = uiSkinColor;
+		return NULL;
+	case UI_ALLMAPS_SELECTION:
+		if ( ui_currentNetMap.integer >= 0 && ui_currentNetMap.integer < uiInfo.mapCount )
+			return uiInfo.mapList[ui_currentNetMap.integer].mapName;
+		return "";
+	default:
+		break;
+	}
+	if ( ( ownerDraw >= UI_BLUETEAM1 && ownerDraw <= UI_BLUETEAM5 ) || ( ownerDraw >= UI_BLUETEAM6 && ownerDraw <= UI_BLUETEAM8 )
+		|| ( ownerDraw >= UI_REDTEAM1 && ownerDraw <= UI_REDTEAM5 ) || ( ownerDraw >= UI_REDTEAM6 && ownerDraw <= UI_REDTEAM8 ) ) {
+		// mesma regra do UI_DrawTeamMember
+		qboolean blue = ( ownerDraw >= UI_BLUETEAM1 && ownerDraw <= UI_BLUETEAM5 ) || ( ownerDraw >= UI_BLUETEAM6 && ownerDraw <= UI_BLUETEAM8 );
+		int n, value, maxcl = (int)trap->Cvar_VariableValue( "sv_maxClients" ), slot;
+		if ( blue )
+			n = ownerDraw <= UI_BLUETEAM5 ? ownerDraw - UI_BLUETEAM1 + 1 : ownerDraw - UI_BLUETEAM6 + 6;
+		else
+			n = ownerDraw <= UI_REDTEAM5 ? ownerDraw - UI_REDTEAM1 + 1 : ownerDraw - UI_REDTEAM6 + 6;
+		value = (int)trap->Cvar_VariableValue( va( blue ? "ui_blueteam%i" : "ui_redteam%i", n ) );
+		slot = n * 2 - ( blue ? 1 : 0 );
+		if ( slot > maxcl )
+			value = -1;
+		if ( uiInfo.gameTypes[ui_netGametype.integer].gtEnum == GT_SIEGE && value > 1 )
+			value = 1;
+		if ( value <= 1 ) {
+			*num = value == -1 ? -1 : 1;
+			return NULL;
+		}
+		value -= 2;
+		if ( value >= UI_GetNumBots() )
+			value = 1;
+		*num = 2;
+		return UI_GetBotNameByNumber( value );
+	}
+	return NULL;
+}
+
+// mapa escolhido na lista de mapas (criar partida, votação): nome e foto
+qboolean UI_RsCurrentMap( char *name, int size, qhandle_t *shot ) {
+	int map = ui_currentNetMap.integer;
+	if ( map < 0 || map >= uiInfo.mapCount )
+		return qfalse;
+	if ( uiInfo.mapList[map].levelShot == -1 )
+		uiInfo.mapList[map].levelShot = trap->R_RegisterShaderNoMip( uiInfo.mapList[map].imageName );
+	*shot = uiInfo.mapList[map].levelShot > 0 ? uiInfo.mapList[map].levelShot : 0;
+	Q_strncpyz( name, uiInfo.mapList[map].mapName, size );
+	return qtrue;
+}
+
 /*
 ========================
 UI_DrawConnectScreen
