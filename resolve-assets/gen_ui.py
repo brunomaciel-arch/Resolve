@@ -53,7 +53,7 @@ tr("OFF", "Off", "Desligado")
 tr("KEYS", "Keys", "Teclas")
 tr("CONSOLE", "Console", "Console")
 tr("BACK", "Back", "Voltar")
-tr("TAGLINE", "Resolve  \u00b7  timed saber combat", "Resolve  \u00b7  combate por tempo")
+tr("TAGLINE", "Timed saber combat", "Combate de sabre por tempo")
 tr("DETAIL_EMPTY", "Point at an option to see what it does.", "Aponte para uma opção para ver o que ela faz.")
 tr("SI_RULES", "Resolve rules on this server", "Regras do Resolve neste servidor")
 tr("SI_PERFECT", "Perfect block window", "Janela do bloqueio perfeito")
@@ -436,16 +436,16 @@ def ingame_menu():
 			 action=[SND, "open ingame_siegeclass"], cvarTest="g_gametype", showCvar=["7"], slot=1),
 		dict(name="player", text=tr("IG_PLAYER", "Character", "Personagem"),
 			 descText=tr("IG_PLAYER_D", "Name, model, saber and Force powers.", "Nome, modelo, sabre e poderes da Força."),
-			 action=[SND, "open ingame_player"], cvarTest="g_gametype", showCvar=nonsiege, slot=2),
+			 action=[SND, "close ingame", "open ingame_player"], cvarTest="g_gametype", showCvar=nonsiege, slot=2),
 		dict(name="objectives", text=tr("IG_OBJ", "Objectives", "Objetivos"),
 			 descText=tr("IG_OBJ_D", "Siege objectives for your team.", "Objetivos do Siege da sua equipe."),
 			 action=[SND, "open ingame_objectives"], cvarTest="g_gametype", showCvar=["7"], slot=2),
 		dict(name="controls", text=tr("IG_KEYS", "Keys", "Teclas"),
 			 descText=tr("IG_KEYS_D", "Change any key, including the Resolve keys.", "Troque qualquer tecla, inclusive as do Resolve."),
-			 action=[SND, "open ingame_controls"]),
+			 action=[SND, "close ingame", "open ingame_controls"]),
 		dict(name="setup", text=tr("IG_SETTINGS", "Settings", "Configurações"),
 			 descText=tr("NAV_SETTINGS_D", "Display, graphics, sound, mouse, keys and interface.", "Tela, gráficos, som, mouse, teclas e interface."),
-			 action=[SND, "open ingame_setup"]),
+			 action=[SND, "close ingame", "open ingame_setup"]),
 		dict(name="resolve", text=tr("NAV_RESOLVE", "Resolve", "Resolve"),
 			 descText=tr("NAV_RESOLVE_D", "Combat rules, HUD, bots and the Resolve keys.", "Regras do combate, HUD, bots e as teclas do Resolve."),
 			 action=[SND, "close ingame", "open resolve"]),
@@ -1244,16 +1244,27 @@ def create_menu():
 	return m
 
 
-def char_tabs(m, current):
-	tabs = [("playerMenu", tr("CH_TAB_MODEL", "Model", "Modelo")), ("playerMenu2", tr("CH_TAB_CUSTOM", "Custom", "Personalizar")),
-			("saberMenu", tr("CH_TAB_SABER", "Saber", "Sabre"))]
+# nomes das telas de personagem: menu principal ou dentro do jogo (lá os nomes são os do jogo,
+# para o motor e as telas antigas acharem: ingame_player, ingame_player2, ingame_saber)
+CHAR_MAIN = dict(model="playerMenu", custom="playerMenu2", saber="saberMenu", force=None, home="main", ingame=False)
+CHAR_GAME = dict(model="ingame_player", custom="ingame_player2", saber="ingame_saber", force="ingame_playerforce",
+				 home="ingame", ingame=True)
+
+
+def char_tabs(m, current, N=CHAR_MAIN):
+	tabs = [(N["model"], tr("CH_TAB_MODEL", "Model", "Modelo")), (N["custom"], tr("CH_TAB_CUSTOM", "Custom", "Personalizar")),
+			(N["saber"], tr("CH_TAB_SABER", "Saber", "Sabre"))]
+	if N["force"]:
+		tabs.append((N["force"], tr("CH_TAB_FORCE", "Force", "Força")))
 	x = 40
 	for name, label in tabs:
 		act = [SND]
-		if current == "saberMenu":
+		if current == N["saber"]:
 			act.append('uiScript "updatesabercvars"')
-		if name == "saberMenu" and current == "playerMenu2":
+		if current == N["custom"] and name != N["model"]:
 			act.append('uiScript "updatecharmodel"')
+		if name == N["force"]:
+			act.append("uiScript updateForceStatus")
 		act += ["close " + current, "open " + name]
 		kw = dict(name="tab_" + name, type=T_BUTTON, style=SEGMENT, r=(x, 62, 110, 22), text=label, action=act)
 		if name == current:
@@ -1271,15 +1282,23 @@ def char_model(m):
 			   "model_fovy\t\t50", "isCharacter\t\t1"])
 
 
-def player_menu():
-	m = Menu("playerMenu", True, "Personagem: nome, cor da equipe e modelo")
-	m.onOpen = ['uiScript update "ui_GetName"']
-	m.onClose = ['uiScript update "ui_SetName"']
-	esc = ['play "sound/interface/esc.wav"', "close playerMenu", "open main"]
+def char_done(m, N, update):
+	"""botão da direita embaixo nas abas Personalizar e Sabre dentro do jogo: volta para Modelo, onde fica o Aplicar"""
+	m.add(name="done", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_DONE", "Done", "Pronto"),
+		  descText=tr("CH_DONE_D", "Keep these choices and go back to Model to apply.", "Guarda estas escolhas e volta para Modelo para aplicar."),
+		  action=[SND, update, "close " + m.name, "open " + N["model"]])
+
+
+def player_menu(N=CHAR_MAIN):
+	ing = N["ingame"]
+	m = Menu(N["model"], not ing, "Personagem: nome, cor da equipe e modelo" + (" (no jogo)" if ing else ""))
+	m.onOpen = ['uiScript update "ui_GetName"'] + (["uiScript updateForceStatus"] if ing else [])
+	m.onClose = ['uiScript update "ui_SetName"'] + (["uiScript updateForceStatus"] if ing else [])
+	esc = ['play "sound/interface/esc.wav"', "close " + N["model"], "open " + N["home"]]
 	m.onESC = esc
-	background(m, False)
-	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
-	char_tabs(m, "playerMenu")
+	background(m, ing)
+	title(m, tr("CH_TITLE", "Character", "Personagem"), tr("BACK_GAME", "Back", "Voltar") if ing else "@RS_BACK", esc[1:])
+	char_tabs(m, N["model"], N)
 	m.add(name="namefield", type=T_EDIT, style=ROW, r=(40, 94, 300, 22), cvar="ui_Name", maxChars=32,
 		  text=tr("CH_NAME", "Name", "Nome"), descText=tr("CH_NAME_D", "Your name in the game. Colors with ^1 to ^7.", "Seu nome no jogo. Cores com ^1 a ^7."),
 		  action=[SND])
@@ -1292,29 +1311,52 @@ def player_menu():
 	m.add(name="custom", type=T_BUTTON, style=CHOICE, r=(614, 140, 200, 44), rsAnchor=RIGHT,
 		  text=tr("CH_CUSTOM", "Custom character", "Personagem próprio"),
 		  rsSub=tr("CH_CUSTOM_D", "Species, colors, head, torso and legs.", "Espécie, cores, cabeça, tronco e pernas."),
-		  action=[SND, "close playerMenu", "open playerMenu2"])
+		  action=[SND, "close " + N["model"], "open " + N["custom"]])
 	m.add(name="saber", type=T_BUTTON, style=CHOICE, r=(614, 190, 200, 44), rsAnchor=RIGHT,
 		  text=tr("CH_SABER", "Lightsaber", "Sabre de luz"),
 		  rsSub=tr("CH_SABER_D", "Single, two sabers or staff; hilt and blade.", "Um, dois sabres ou bastão; cabo e lâmina."),
-		  action=[SND, "close playerMenu", "open saberMenu"])
-	side_note(m, 614, 252, 200, tr("CH_NOTE", "Tip", "Dica"),
+		  action=[SND, "close " + N["model"], "open " + N["saber"]])
+	note_y = 252
+	if ing:
+		# Força: a tela de poderes do jogo (posto, lado e pontos), escondida nos modos em que ela não vale
+		m.add(name="configforcebutton", type=T_BUTTON, style=CHOICE, r=(614, 240, 200, 44), rsAnchor=RIGHT,
+			  text=tr("CH_FORCE", "The Force", "A Força"),
+			  rsSub=tr("CH_FORCE_D", "Rank, side and powers.", "Posto, lado e poderes."),
+			  cvarTest="ui_about_gametype", hideCvar=["1", "2"],
+			  action=[SND, "uiScript updateForceStatus", "close " + N["model"], "open " + N["force"]])
+		note_y = 302
+	side_note(m, 614, note_y, 200, tr("CH_NOTE", "Tip", "Dica"),
 			  tr("CH_NOTE_D", "Pick a model here, or build your own in Custom. Team colors show how it looks in team games.",
 				 "Escolha um modelo aqui ou monte o seu em Personalizar. Cores da equipe mostram como fica nos jogos em equipe."), h=80)
-	m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
-		  action=[SND, "close all", "open saberMenu"])
+	if ing:
+		# mesmos nomes e grupos do original: o jogo mostra um ou outro (UI_UpdateForceStatus)
+		m.add(name="applycurrent", group="playerapply", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
+			  text=tr("CH_APPLY", "Apply", "Aplicar"),
+			  descText=tr("CH_APPLY_D", "Apply the changes and go back to the game.", "Aplica as mudanças e volta ao jogo."),
+			  action=[SND, 'uiScript setForce "none"', "uiScript closeingame"])
+		m.add(name="applyjoin", group="playerforcejoin", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
+			  text=tr("CH_JOIN", "Join game", "Entrar no jogo"),
+			  descText=tr("CH_JOIN_D", "Apply the changes and join the game.", "Aplica as mudanças e entra no jogo."),
+			  action=[SND, 'uiScript setForce "free"', "uiScript closeingame"])
+	else:
+		m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
+			  action=[SND, "close all", "open saberMenu"])
 	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
 	return m
 
 
-def player2_menu():
-	m = Menu("playerMenu2", True, "Personagem proprio: especie, cor e partes")
+def player2_menu(N=CHAR_MAIN):
+	ing = N["ingame"]
+	m = Menu(N["custom"], not ing, "Personagem proprio: especie, cor e partes" + (" (no jogo)" if ing else ""))
 	m.onOpen = ['uiScript "getcharcvars"', 'uiScript "character"', "show heads", "hide torso", "hide lower"]
-	esc = ['play "sound/interface/esc.wav"', "close playerMenu2", "open playerMenu"]
+	if ing:
+		m.onClose = ["uiScript updateForceStatus"]
+	esc = ['play "sound/interface/esc.wav"', "close " + N["custom"], "open " + N["model"]]
 	m.onESC = esc
-	background(m, False)
+	background(m, ing)
 	char_model(m)
 	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
-	char_tabs(m, "playerMenu2")
+	char_tabs(m, N["custom"], N)
 	x, w = 40, 340
 	m.add(name="speciesbut", type=T_MULTI, style=ROW, r=(x, 94, w, 22), text=tr("CH_SPECIES", "Species", "Espécie"),
 		  cvar="ui_char_model", feeder=19, raw=["cvarStrList\t\tfeeder"],
@@ -1337,19 +1379,23 @@ def player2_menu():
 	for nm, grp, fd, sndp in lists:
 		m.add(name=nm, group=grp, type=T_LISTBOX, style=IMAGELIST, r=(x, 260, w, 96), feeder=fd, elementwidth=76,
 			  elementheight=76, elementtype=1, forecolor="-1", raw=["horizontalscroll"], action=[sndp, 'uiScript "char_skin"'])
-	m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
-		  action=[SND, "close all", 'uiScript "updatecharmodel"', "open saberMenu"])
+	if ing:
+		char_done(m, N, 'uiScript "updatecharmodel"')
+	else:
+		m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
+			  action=[SND, "close all", 'uiScript "updatecharmodel"', "open saberMenu"])
 	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
 	return m
 
 
-def saber_menu():
-	m = Menu("saberMenu", True, "Sabre: tipo, cabo e cor da lamina")
+def saber_menu(N=CHAR_MAIN):
+	ing = N["ingame"]
+	m = Menu(N["saber"], not ing, "Sabre: tipo, cabo e cor da lamina" + (" (no jogo)" if ing else ""))
 	m.onOpen = ["uiScript setsaberboxesandhilts", 'uiScript "getsabercvars"', 'uiScript "saber_hilt"', 'uiScript "saber_color"',
 				'uiScript "saber2_hilt"', 'uiScript "saber2_color"', "uiScript getsaberhiltinfo"]
-	esc = ['play "sound/interface/esc.wav"', 'uiScript "updatesabercvars"', "close saberMenu", "open playerMenu"]
+	esc = ['play "sound/interface/esc.wav"', 'uiScript "updatesabercvars"', "close " + N["saber"], "open " + N["model"]]
 	m.onESC = esc
-	background(m, False)
+	background(m, ing)
 	# lâminas em 3D à direita (o jogo monta o cabo e a cor pelas cvars ui_saber*)
 	m.add(name="saber", type=7, r=(330, -70, 620, 620), decoration=True,
 		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber\t\t\t1", "model_angle\t\t180",
@@ -1358,7 +1404,7 @@ def saber_menu():
 		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber2\t\t1", "model_angle\t\t180",
 			   "model_rotation\t\t20", "model_g2mins\t\t0 0 0", "model_g2maxs\t\t20 20 20", "model_fovx\t\t75", "model_fovy\t\t75"])
 	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
-	char_tabs(m, "saberMenu")
+	char_tabs(m, N["saber"], N)
 	x, w = 40, 300
 	m.add(name="sec_type", style=SECTION, r=(x, 94, w, 14), text=tr("SB2_TYPE", "Type", "Tipo"), decoration=True)
 	refresh = ['uiScript "saber_type"', 'uiScript "saber_hilt"', 'uiScript "saber_color"', 'uiScript "saber2_hilt"', 'uiScript "saber2_color"']
@@ -1389,8 +1435,11 @@ def saber_menu():
 		for i, (cn, rgb) in enumerate(colors):
 			m.add(name="%sicon%s" % (cn, suffix), type=T_BUTTON, style=SWATCH, r=(x + i * 36, yy, 30, 26), rsColor=rgb,
 				  rsSel=(cv, cn), action=['play "sound/interface/choose_blade.wav"', 'setcvar %s "%s"' % (cv, cn)], **extra)
-	m.add(name="apply", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("SB2_APPLY", "Apply", "Aplicar"),
-		  action=[SND, 'uiScript "updatesabercvars"', "close saberMenu", "open main"])
+	if ing:
+		char_done(m, N, 'uiScript "updatesabercvars"')
+	else:
+		m.add(name="apply", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("SB2_APPLY", "Apply", "Aplicar"),
+			  action=[SND, 'uiScript "updatesabercvars"', "close saberMenu", "open main"])
 	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
 	return m
 
@@ -1426,10 +1475,9 @@ def leave_menu():
 # ------------------------------------------------------------------ listas e textos
 MAIN_CLASSIC = [ "connect", "rules", "rules_games", "rules_force",
 				"rules_weapons", "rules_items", "rules_moves", "password", "error", "serverinfo", "findplayer",
-				"createfavorite", "multiplayer", "advancedcreateserver", "quickgame", "quickgame2", "quickbots",
+				"createfavorite", "advancedcreateserver", "quickgame", "quickgame2", "quickbots",
 				"vid_warning", "videodriver", "password_request"]
-INGAME_CLASSIC = ["connect", "ingame_about", "ingame_addbot", "ingame_player",
-				  "ingame_player2", "ingame_playerforce", "ingame_saber", "ingame_siegeobjectives",
+INGAME_CLASSIC = ["connect", "ingame_about", "ingame_addbot", "ingame_playerforce", "ingame_siegeobjectives",
 				  "ingame_orders", "ingame_voicechat", "siege_msg", "siege_class", "vid_warning", "ingame_objectives"]
 
 
@@ -1444,7 +1492,7 @@ def write_lists():
 		with open(os.path.join(OUT, fname), "wb") as fh:
 			fh.write(("\n".join(o) + "\n").replace("\n", "\r\n").encode("ascii"))
 	lst("menus.txt", ["main", "servers", "create", "character", "demos", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
-	lst("ingame.txt", ["ingame", "ingame_team", "ingame_settings", "resolve", "leave"], INGAME_CLASSIC, "Menus dentro do jogo (ui_rsTheme 1).")
+	lst("ingame.txt", ["ingame", "ingame_team", "ingame_char", "ingame_settings", "resolve", "leave"], INGAME_CLASSIC, "Menus dentro do jogo (ui_rsTheme 1).")
 
 
 def write_strings():
@@ -1469,6 +1517,7 @@ def main():
 	write_menu("servers.menu", [servers_menu()])
 	write_menu("create.menu", [create_menu()])
 	write_menu("character.menu", [player_menu(), player2_menu(), saber_menu()])
+	write_menu("ingame_char.menu", [player_menu(CHAR_GAME), player2_menu(CHAR_GAME), saber_menu(CHAR_GAME)])
 	write_menu("demos.menu", [demos_menu()])
 	write_menu("ingame_team.menu", [team_menu(), vote_menu(), callvote_menu()])
 	write_menu("quit.menu", [quit_menu()])

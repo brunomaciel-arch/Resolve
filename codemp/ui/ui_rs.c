@@ -244,121 +244,10 @@ static void RS_FindShots( void ) {
 void RS_UI_ConsoleRemap( void );
 
 /*
-RS_InstallSplash
-
-A marca do Jedi Academy que aparece no começo do jogo é o fundo do console, desenhado pelo motor
-antes de qualquer módulo do mod rodar. O shader "console" do jogo não pode ser trocado por um pk3
-(o texto do jogo base vence), mas as imagens dele sim. Aqui o ui lê o shader "console" que está
-valendo, acha as imagens que não são o céu de estrelas e grava a marca do Resolve com o MESMO nome
-na pasta do mod (fs_homepath/resolve): arquivo solto na pasta do mod vence os pk3 do jogo base.
-Vale a partir da próxima abertura do jogo. Só grava quando falta ou mudou.
+A marca do Resolve na abertura do jogo é a imagem menu/splash.jpg do pk3 (o motor a desenha em
+R_Splash, antes de qualquer módulo). Até a 0.7.1 o ui gravava uma imagem do fundo do console na
+pasta do usuário achando que era a abertura; não era, e isso saiu na 0.7.2.
 */
-static int RS_ReadFile( const char *path, char *buf, int size ) {
-	fileHandle_t f;
-	int len = trap->FS_Open( path, &f, FS_READ );
-	if ( !f )
-		return -1;
-	if ( len <= 0 || len >= size ) {
-		trap->FS_Close( f );
-		return len <= 0 ? -1 : -2;
-	}
-	trap->FS_Read( buf, len, f );
-	trap->FS_Close( f );
-	buf[len] = 0;
-	return len;
-}
-
-static void RS_InstallSplashImage( const char *image ) {
-	static char src[600 * 1024], cur[600 * 1024];
-	char dest[MAX_QPATH], from[MAX_QPATH];
-	const char *ext = COM_GetExtension( image );
-	fileHandle_t f;
-	int n, m;
-
-	if ( !Q_stricmp( ext, "tga" ) || !Q_stricmp( ext, "png" ) || !Q_stricmp( ext, "jpg" ) ) {
-		Q_strncpyz( dest, image, sizeof( dest ) );
-		Com_sprintf( from, sizeof( from ), "gfx/rs/console_logo.%s", ext );
-	} else {	// sem extensão: o motor tenta .jpg primeiro
-		COM_StripExtension( image, dest, sizeof( dest ) );
-		Q_strcat( dest, sizeof( dest ), ".jpg" );
-		Q_strncpyz( from, "gfx/rs/console_logo.jpg", sizeof( from ) );
-	}
-	n = RS_ReadFile( from, src, sizeof( src ) );
-	if ( n <= 0 )
-		return;
-	m = RS_ReadFile( dest, cur, sizeof( cur ) );
-	if ( m == n && !memcmp( src, cur, n ) )
-		return;		// já é a nossa
-	trap->FS_Open( dest, &f, FS_WRITE );
-	if ( !f ) {
-		Com_Printf( "^3Resolve:^7 nao foi possivel gravar %s\n", dest );
-		return;
-	}
-	trap->FS_Write( src, n, f );
-	trap->FS_Close( f );
-	Com_Printf( "^5Resolve:^7 marca de abertura gravada em %s (vale na proxima vez que o jogo abrir)\n", dest );
-}
-
-static void RS_InstallSplash( void ) {
-	static char list[16384], text[256 * 1024];
-	char images[8][MAX_QPATH];
-	int nfiles, i, nimg = 0;
-	char *name;
-
-	nfiles = trap->FS_GetFileList( "shaders", ".shader", list, sizeof( list ) );
-	// o renderizador junta os arquivos na ordem inversa da lista e fica com a primeira definição:
-	// vale a do último arquivo da lista que define "console"
-	for ( i = 0, name = list; i < nfiles; i++, name += strlen( name ) + 1 ) {
-		const char *p = text;
-		char *tok;
-		int found = 0;
-		if ( RS_ReadFile( va( "shaders/%s", name ), text, sizeof( text ) ) <= 0 )
-			continue;
-		COM_BeginParseSession( name );
-		while ( 1 ) {
-			tok = COM_ParseExt( &p, qtrue );
-			if ( !tok[0] )
-				break;
-			if ( Q_stricmp( tok, "console" ) ) {
-				SkipBracedSection( &p, 0 );
-				continue;
-			}
-			tok = COM_ParseExt( &p, qtrue );
-			if ( tok[0] != '{' )
-				break;
-			// dentro do shader: imagens de "map", "clampmap" e "animMap"
-			{
-				int depth = 1, k = 0;
-				char tmp[8][MAX_QPATH];
-				while ( depth > 0 ) {
-					tok = COM_ParseExt( &p, qtrue );
-					if ( !tok[0] )
-						break;
-					if ( tok[0] == '{' ) { depth++; continue; }
-					if ( tok[0] == '}' ) { depth--; continue; }
-					if ( !Q_stricmp( tok, "map" ) || !Q_stricmp( tok, "clampmap" ) ) {
-						tok = COM_ParseExt( &p, qfalse );
-						if ( tok[0] && tok[0] != '$' && !Q_stristr( tok, "star" ) && k < 8 )
-							Q_strncpyz( tmp[k++], tok, MAX_QPATH );
-					} else if ( !Q_stricmp( tok, "animMap" ) ) {
-						COM_ParseExt( &p, qfalse );	// frequência
-						while ( ( tok = COM_ParseExt( &p, qfalse ) )[0] ) {
-							if ( !Q_stristr( tok, "star" ) && k < 8 )
-								Q_strncpyz( tmp[k++], tok, MAX_QPATH );
-						}
-					}
-				}
-				memcpy( images, tmp, sizeof( tmp ) );
-				nimg = k;
-				found = 1;
-			}
-			break;
-		}
-		(void)found;
-	}
-	for ( i = 0; i < nimg; i++ )
-		RS_InstallSplashImage( images[i] );
-}
 
 void RS_UI_Init( void ) {
 	trap->Cvar_Register( &ui_rsTheme, "ui_rsTheme", "1", CVAR_ARCHIVE );
@@ -381,7 +270,6 @@ void RS_UI_Init( void ) {
 	RS_LoadStrings();
 	RS_ChooseScreen();
 	RS_UI_ConsoleRemap();
-	RS_InstallSplash();
 
 	if ( !ui_rsTheme.integer )
 		return;
@@ -1261,10 +1149,11 @@ static void RS_PaintWordmark( itemDef_t *item, float a ) {
 	vec4_t c;
 	float x = r->x + 26.0f * rsXs;
 	RS_PaintEmblem( r->x + 10.0f * rsXs, r->y + 16.0f, 12.0f, a );
+	// RESOLVE em destaque; o jogo base fica pequeno em cima
 	RS_Color( RS_WHITE, 0.6f * a, c );
-	RS_Text( x, r->y + 8.0f, RS_FONT_CAPS, 6.6f, c, "STAR WARS", 0 );
+	RS_Text( x, r->y + 8.0f, RS_FONT_CAPS, 6.6f, c, "STAR WARS  \xb7  JEDI ACADEMY", 0 );
 	RS_Color( RS_WHITE, a, c );
-	RS_Text( x - 0.5f * rsXs, r->y + 25.0f, RS_FONT_DISPB, 19.0f, c, "JEDI ACADEMY", 0 );
+	RS_Text( x - 0.5f * rsXs, r->y + 25.0f, RS_FONT_DISPB, 19.0f, c, "RESOLVE", 0 );
 	RS_Color( RS_CYAN, 0.9f * a, c );
 	trap->SE_GetStringTextString( "RS_TAGLINE", sub, sizeof( sub ) );
 	RS_Upper( sub );
@@ -2165,9 +2054,9 @@ static void RS_DrawWordmark( float x, float y, float a ) {
 	float tx = x + 26.0f * rsXs;
 	RS_PaintEmblem( x + 10.0f * rsXs, y + 16.0f, 12.0f, a );
 	RS_Color( RS_WHITE, 0.6f * a, c );
-	RS_Text( tx, y + 8.0f, RS_FONT_CAPS, 6.6f, c, "STAR WARS", 0 );
+	RS_Text( tx, y + 8.0f, RS_FONT_CAPS, 6.6f, c, "STAR WARS  \xb7  JEDI ACADEMY", 0 );
 	RS_Color( RS_WHITE, a, c );
-	RS_Text( tx - 0.5f * rsXs, y + 25.0f, RS_FONT_DISPB, 19.0f, c, "JEDI ACADEMY", 0 );
+	RS_Text( tx - 0.5f * rsXs, y + 25.0f, RS_FONT_DISPB, 19.0f, c, "RESOLVE", 0 );
 	RS_Color( RS_CYAN, 0.9f * a, c );
 	trap->SE_GetStringTextString( "RS_TAGLINE", sub, sizeof( sub ) );
 	RS_Upper( sub );

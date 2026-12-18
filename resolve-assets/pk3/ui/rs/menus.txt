@@ -20,7 +20,6 @@
 	loadMenu { "ui/jamp/serverinfo.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/findplayer.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/createfavorite.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/multiplayer.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/advancedcreateserver.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/quickgame.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/quickgame2.menu" }	// original do jogo, com o tema

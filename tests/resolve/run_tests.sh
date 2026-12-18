@@ -75,7 +75,8 @@ UIOK=0
 for spec in main.menu:main servers.menu:joinserver create.menu:createserver character.menu:playerMenu character.menu:playerMenu2 \
 	character.menu:saberMenu demos.menu:demo ingame_team.menu:ingame_join ingame_team.menu:ingame_vote ingame_team.menu:ingame_callvote \
 	settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame \
-	ingame_settings.menu:ingame_setup ingame_settings.menu:ingame_controls resolve.menu:resolve quit.menu:quitMenu leave.menu:ingame_leave; do
+	ingame_settings.menu:ingame_setup ingame_settings.menu:ingame_controls resolve.menu:resolve quit.menu:quitMenu leave.menu:ingame_leave \
+	ingame_char.menu:ingame_player ingame_char.menu:ingame_player2 ingame_char.menu:ingame_saber; do
 	f=${spec%%:*}; m=${spec##*:}
 	for lang in en pt; do
 		log=$("$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/$f" $m - 2>&1)
@@ -87,7 +88,7 @@ for lang in en pt; do	# 0.6.1: tela de conexão
 	"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @connect >/dev/null 2>&1 \
 		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
 done
-[ "$UIOK" = 0 ] && echo "18 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
+[ "$UIOK" = 0 ] && echo "21 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
 # 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa
 echo "== png_pot (o leitor de PNG do motor recusa lados que não são potência de dois)"
@@ -98,12 +99,13 @@ for f in sorted(glob.glob(sys.argv[1] + "/**/*.png", recursive=True)):
 	w, h = struct.unpack(">II", open(f, "rb").read()[16:24])
 	if w & (w - 1) or h & (h - 1):
 		print("FALHOU: %s tem %dx%d" % (f, w, h)); bad = 1
+import os
+if not os.path.isfile(sys.argv[1] + "/menu/splash.jpg"):	# abertura do jogo (R_Splash): a marca do Resolve
+	print("FALHOU: falta menu/splash.jpg no pk3"); bad = 1
 print("png: %s" % ("ok" if not bad else "falhas"))
 sys.exit(bad)
 PYEOF
 
-echo "== splash_check"
-sh "$ROOT/tests/resolve/splash_check.sh" "$OUT/rs_ui_preview" || FAIL=1
 
 # 0.6.1: tela de carregamento do mapa (cgame) com o código de verdade
 echo "== load_screen"

@@ -881,6 +881,9 @@ void Menu_PostParse(menuDef_t *menu) {
 		RS_UI_MenuPostParse( menu );
 	} else if ( RS_UI_ThemeOn() ) {
 		int i;
+		// RESOLVE: tela antiga aberta por cima de uma nova fica com o mouse só para ela; sem isso
+		// o mouse passava por baixo e escolhia itens do menu lateral (WINDOW_POPUP, Display_MouseMove)
+		menu->window.flags |= WINDOW_POPUP;
 		RS_UI_ThemeColor( menu->focusColor, qtrue );
 		RS_UI_ThemeColor( menu->descColor, qtrue );
 		RS_UI_ThemeColor( menu->window.backColor, qfalse );
@@ -1536,6 +1539,12 @@ qboolean Script_Open(itemDef_t *item, char **args)
 	const char *name;
 	if (String_Parse(args, &name))
 	{
+#ifdef UI_BUILD
+		// RESOLVE: com o tema, o "Voltar" das telas antigas (Jogo rápido, Regras) leva ao
+		// menu principal novo, e não ao menu antigo do Jedi Academy (PLAY / PROFILE / SETUP)
+		if ( RS_UI_ThemeOn() && !Q_stricmp( name, "multiplayermenu" ) )
+			name = "main";
+#endif
 		Menus_OpenByName(name);
 	}
 	return qtrue;

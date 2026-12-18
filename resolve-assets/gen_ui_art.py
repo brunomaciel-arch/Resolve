@@ -244,19 +244,20 @@ def wordmark(w=1024, h=268):
 	c.set_font_size(30)
 	c.set_source_rgba(*WHITE, 0.6)
 	x = 240
-	for ch in "STAR WARS":
+	for ch in "STAR WARS \u00b7 JEDI ACADEMY":	# o jogo base pequeno em cima, RESOLVE em destaque
 		c.move_to(x, 92); c.show_text(ch); x += c.text_extents(ch).x_advance + 10
 	c.select_font_face("Rajdhani", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-	c.set_font_size(98)
+	c.set_font_size(108)
 	c.set_source_rgba(*WHITE, 1)
-	c.move_to(236, 172)
-	c.show_text("JEDI ACADEMY")
+	x = 236
+	for ch in "RESOLVE":
+		c.move_to(x, 176); c.show_text(ch); x += c.text_extents(ch).x_advance + 8
 	c.select_font_face("Rajdhani SemiBold")
 	c.set_font_size(28)
 	c.set_source_rgba(*CYAN, 0.95)
 	x = 240
-	for ch in "RESOLVE":
-		c.move_to(x, 214); c.show_text(ch); x += c.text_extents(ch).x_advance + 12
+	for ch in "TIMED SABER COMBAT":
+		c.move_to(x, 214); c.show_text(ch); x += c.text_extents(ch).x_advance + 6
 	return s
 
 

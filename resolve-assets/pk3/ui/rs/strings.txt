@@ -30,10 +30,18 @@ RS_CG_START	Start	Começar
 RS_CG_TEAMSWITCH	Team switching	Trocar de equipe
 RS_CG_TIME	Time limit (min)	Tempo (min)
 RS_CG_TITLE	Create game	Criar partida
+RS_CH_APPLY	Apply	Aplicar
+RS_CH_APPLY_D	Apply the changes and go back to the game.	Aplica as mudanças e volta ao jogo.
 RS_CH_COLOR	Color	Cor
 RS_CH_CUSTOM	Custom character	Personagem próprio
 RS_CH_CUSTOM_D	Species, colors, head, torso and legs.	Espécie, cores, cabeça, tronco e pernas.
+RS_CH_DONE	Done	Pronto
+RS_CH_DONE_D	Keep these choices and go back to Model to apply.	Guarda estas escolhas e volta para Modelo para aplicar.
+RS_CH_FORCE	The Force	A Força
+RS_CH_FORCE_D	Rank, side and powers.	Posto, lado e poderes.
 RS_CH_HEAD	Head	Cabeça
+RS_CH_JOIN	Join game	Entrar no jogo
+RS_CH_JOIN_D	Apply the changes and join the game.	Aplica as mudanças e entra no jogo.
 RS_CH_LEGS	Legs	Pernas
 RS_CH_MODELS	Models	Modelos
 RS_CH_NAME	Name	Nome
@@ -46,6 +54,7 @@ RS_CH_SABER	Lightsaber	Sabre de luz
 RS_CH_SABER_D	Single, two sabers or staff; hilt and blade.	Um, dois sabres ou bastão; cabo e lâmina.
 RS_CH_SPECIES	Species	Espécie
 RS_CH_TAB_CUSTOM	Custom	Personalizar
+RS_CH_TAB_FORCE	Force	Força
 RS_CH_TAB_MODEL	Model	Modelo
 RS_CH_TAB_SABER	Saber	Sabre
 RS_CH_TEAMCOLOR	Team colors	Cores da equipe
@@ -513,7 +522,7 @@ RS_S_GFX	Graphics	Gráficos
 RS_S_MOUSE	Mouse	Mouse
 RS_S_SOUND	Sound	Som
 RS_S_UI	Interface	Interface
-RS_TAGLINE	Resolve  ·  timed saber combat	Resolve  ·  combate por tempo
+RS_TAGLINE	Timed saber combat	Combate de sabre por tempo
 RS_TC_BLUE	Blue	Azul
 RS_TC_DEFAULT	Default	Padrão
 RS_TC_RED	Red	Vermelha

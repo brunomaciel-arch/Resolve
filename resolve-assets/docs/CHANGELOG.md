@@ -1,5 +1,14 @@
 # RESOLVE — histórico de versões
 
+## 0.7.2-jogo — 18/12/2026
+Correções do vídeo da 0.7.1: a marca do Resolve na abertura, Personagem dentro do jogo no desenho novo e telas que "engasgavam" umas nas outras.
+
+- **Marca de abertura:** a primeira imagem do jogo não é o fundo do console: é `menu/splash`, que o renderizador desenha logo ao iniciar (`R_Splash`, rd-vanilla/tr_init.cpp), antes de qualquer módulo do mod. Sem extensão, o motor tenta `.jpg` primeiro, e a pasta do mod vem antes do jogo base: o pk3 agora traz `menu/splash.jpg` (arte do duelo escurecida, RESOLVE em destaque; desenhada em 1920x1080 e gravada em 2048x1024). Vale já na primeira abertura. A gravação de imagem na pasta do usuário (0.7.0) foi retirada: nunca gravou nada (a imagem do console já era a do pk3) e não era a abertura. Gerador: `resolve-assets/art/gen_splash.py`.
+- **Marca nos menus:** RESOLVE em letras grandes; "Star Wars · Jedi Academy" pequeno em cima; frase "Combate de sabre por tempo". Também na imagem que substitui o logotipo nos menus antigos.
+- **Personagem dentro do jogo** (`ui/rs/ingame_char.menu`): mesmas abas do menu principal (Modelo, Personalizar com o boneco 3D, Sabre com as lâminas em 3D) e a aba Força, que abre a tela de poderes do jogo. Mesmos nomes do original (`ingame_player`, `ingame_player2`, `ingame_saber`), então o motor e a tela da Força acham. Aplicar e Entrar no jogo com os mesmos grupos do original (`playerapply`/`playerforcejoin`, que o jogo alterna). Nas abas Personalizar e Sabre, Pronto guarda e volta para Modelo.
+- **Telas que se misturavam:** Personagem, Teclas e Configurações dentro do jogo fecham o menu lateral ao abrir (o Esc volta para ele). As telas antigas que restam capturam o mouse (WINDOW_POPUP com o tema): o mouse não escolhe mais itens do menu de baixo.
+- **Jogo rápido e Regras:** o Voltar ia para o menu antigo do Jedi Academy (PLAY / PROFILE / SETUP); com o tema, `open multiplayermenu` abre o menu principal novo. O menu antigo saiu da lista.
+
 ## 0.7.1-correcoes — 18/12/2026
 Correções do teste da 0.7.0: erros vermelhos no console, marca dos menus antigos, telas antigas por cima do menu novo e os quadradinhos no meio da tela.
 

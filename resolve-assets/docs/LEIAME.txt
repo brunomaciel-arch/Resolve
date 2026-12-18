@@ -1,13 +1,19 @@
-RESOLVE 0.7.0-etapa2 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.7.2-jogo - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO 0.7.0: PERSONAGEM, CRIAR PARTIDA, VOTACAO, EQUIPE E DEMOS
-REFEITOS, E A MARCA DO RESOLVE NA ABERTURA DO JOGO.
+ESTA E A VERSAO 0.7.2: PERSONAGEM DENTRO DO JOGO REFEITO E A MARCA DO
+RESOLVE NA ABERTURA.
 
-MARCA NA ABERTURA: na primeira vez que o jogo abrir com esta versao, o
-Resolve grava a marca dele com o nome que o jogo usa (o console mostra
-"marca de abertura gravada em ..."). Da segunda abertura em diante a
-abertura mostra o Resolve.
+MARCA NA ABERTURA: a primeira imagem do jogo agora e a do Resolve, ja
+na primeira vez que abrir (menu/splash.jpg no pacote). Nao grava nada
+na sua pasta de documentos.
+
+PERSONAGEM DENTRO DO JOGO: Esc > Personagem abre as abas Modelo,
+Personalizar, Sabre e Forca, no mesmo desenho do menu principal.
+Aplicar (ou Entrar no jogo, quando assistindo) vale as mudancas.
+
+TELAS ANTIGAS: as que ainda sao do jogo original (Forca, Adicionar bot,
+Jogo rapido...) ficam com o mouse so para elas, sobre um veu escuro.
 
 VERSAO 0.6.1: TELA DE SERVIDORES, TELAS DE CARREGAMENTO,
 RESOLVE.EXE E A CORRECAO DOS BRACOS AO ANDAR.

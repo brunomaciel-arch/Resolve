@@ -2,16 +2,14 @@
 {
 	loadMenu { "ui/rs/ingame.menu" }
 	loadMenu { "ui/rs/ingame_team.menu" }
+	loadMenu { "ui/rs/ingame_char.menu" }
 	loadMenu { "ui/rs/ingame_settings.menu" }
 	loadMenu { "ui/rs/resolve.menu" }
 	loadMenu { "ui/rs/leave.menu" }
 	loadMenu { "ui/jamp/connect.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_about.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_addbot.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_player.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_player2.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_playerforce.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_saber.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_siegeobjectives.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_orders.menu" }	// original do jogo, com o tema
 	loadMenu { "ui/jamp/ingame_voicechat.menu" }	// original do jogo, com o tema
