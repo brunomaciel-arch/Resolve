@@ -15,7 +15,7 @@ Todas são opções pessoais de cada jogador e ficam salvas no config.
 	#error "defina RS_CVAR antes de incluir rs_cg_cvars.h"
 #endif
 
-RS_CVAR( rs_hudStyle,			"1",	CVAR_ARCHIVE,	"1 = HUD completa do Resolve no lugar da do JKA (vida, escudo, Força, Postura, estilo); 0 = HUD do JKA e a barra de Postura no centro" )
+RS_CVAR( rs_hudStyle,			"1",	CVAR_ARCHIVE,	"1 = HUD completa do Resolve (Postura em cima da vida); 2 = HUD completa e a Postura no centro; 0 = HUD do JKA e a Postura no centro" )
 RS_CVAR( rs_hudRing,			"1",	CVAR_ARCHIVE,	"Anel de guarda em volta da mira enquanto o bloqueio está pressionado (1 = ligado)" )
 RS_CVAR( rs_hudPosture,		"1",	CVAR_ARCHIVE,	"Barra de Postura (1 = ligada)" )
 RS_CVAR( rs_hudX,				"0",	CVAR_ARCHIVE,	"Desloca a barra de Postura (ou o canto da vida, na HUD completa) na horizontal, em pixels da tela virtual 640x480" )

@@ -1,5 +1,13 @@
 # RESOLVE — histórico de versões
 
+## 0.3.2-fase3 — 17/12/2026
+Ajustes depois do segundo teste da Fase 3.
+
+- Guarda sem depender da mira: no JKA com `d_saberSPStyleDamage 1` (o padrão), um golpe que acerta o corpo só era bloqueado se as lâminas se encostassem, por isso alguns golpes passavam conforme a mira. Agora todo golpe que acerta o corpo de quem está na guarda é resolvido pelo tempo de guarda; toques fracos também não passam. O mesmo golpe que continua atravessando quem defendeu segue defendido, sem cobrar postura de novo.
+- Recuperação da Postura: 3 pontos por segundo (`rs_postureDecay`).
+- `rs_hudStyle 2`: HUD completa do Resolve com a Postura no centro da tela.
+- Ataque rápido (como no MB2 e no Serenity): na guarda, segurar o ataque carrega o golpe sem largar a guarda; soltar o bloqueio com o ataque seguro solta o golpe com a preparação cortada pela metade, por 10 de postura (`rs_quickAttack`, `rs_quickAttackPosture`, `rs_quickAttackCut`). Indicador âmbar em cima do anel enquanto carregado.
+
 ## 0.3.1-fase3 — 17/12/2026
 Ajustes depois do primeiro teste da Fase 3.
 

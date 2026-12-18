@@ -190,6 +190,22 @@ int main( void ) {
 		CHECK( e && ( e->r.svFlags & SVF_BROADCAST ), "evento vai para todos" );
 	}
 
+	/* o mesmo golpe atravessando o defensor depois dos 300 ms: continua defendido, sem cobrar de novo */
+	scene( 1000, 0 );
+	atk->client->ps.stats[STAT_RS_SWING] = 120;
+	hit( 60, qfalse, NULL );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 15, "primeiro contato: +15" );
+	level.time += 400; atk->client->ps.stats[STAT_RS_SWING] = 520; evCount = 0;
+	r = hit( 60, qfalse, &dmg );
+	CHECK( r == RS_BLOCK_NORMAL && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 15 && evCount == 0, "mesmo golpe: defendido de graça (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	atk->client->ps.stats[STAT_RS_SWING] = 1;	/* golpe novo */
+	r = hit( 60, qfalse, &dmg );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 30, "golpe novo: cobra de novo (%d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	atk->client->ps.stats[STAT_RS_SWING] = 900;
+	def->client->ps.stats[STAT_RS_GUARD] = -50;	/* soltou a guarda */
+	r = hit( 60, qfalse, &dmg );
+	CHECK( r == RS_BLOCK_NONE && dmg == 60, "sem a guarda, o mesmo golpe acerta" );
+
 	/* perfeito com a reação curta do JKA */
 	rsParams.rs_pbReaction = 0;
 	scene( 100, 50 );
@@ -490,14 +506,14 @@ int main( void ) {
 		int i;
 		for ( i = 0; i < 41; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* chega aos 4 s: 2 s caindo */
 	}
-	CHECK( def->client->ps.stats[STAT_RS_POSTURE] >= 39 && def->client->ps.stats[STAT_RS_POSTURE] <= 41, "parado: cai 5 por segundo (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] >= 43 && def->client->ps.stats[STAT_RS_POSTURE] <= 45, "parado: cai 3 por segundo (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	{
 		int before = def->client->ps.stats[STAT_RS_POSTURE], i;
 		def->client->ps.stats[STAT_RS_GUARD] = 1;
 		def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 		for ( i = 0; i < 40; i++ ) { level.time += 50; RS_ClientThink( def ); }
-		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 14 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 16,
-			"guarda pesada: cai 7,5 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 8 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 10,
+			"guarda pesada: cai 4,5 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
 		def->client->ps.stats[STAT_RS_GUARD] = -5000;
 		def->client->ps.stats[STAT_RS_FLAGS] = 0;
 	}
@@ -505,8 +521,8 @@ int main( void ) {
 		int before = def->client->ps.stats[STAT_RS_POSTURE], i;
 		def->client->ps.velocity[0] = 300;	/* correndo */
 		for ( i = 0; i < 40; i++ ) { level.time += 50; RS_ClientThink( def ); }
-		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 4 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 6,
-			"correndo: cai 2,5 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 2 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 4,
+			"correndo: cai 1,5 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
 		def->client->ps.velocity[0] = 0;
 	}
 	{
@@ -514,8 +530,8 @@ int main( void ) {
 		def->client->ps.stats[STAT_HEALTH] = 1;	/* quase morto */
 		before = def->client->ps.stats[STAT_RS_POSTURE];
 		for ( i = 0; i < 40; i++ ) { level.time += 50; RS_ClientThink( def ); }
-		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 2 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 4,
-			"pouca vida: cai uns 1,5 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 1 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 2,
+			"pouca vida: cai uns 0,9 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
 		def->client->ps.stats[STAT_HEALTH] = 100;
 	}
 	{
@@ -609,6 +625,16 @@ int main( void ) {
 		RS_UpdateParams();
 		level.num_entities = 0;
 	}
+
+	/* toque fraco em quem está na guarda (d_saberSPStyleDamage do JKA): não passa */
+	scene( 300, 0 );
+	CHECK( RS_GuardStopsTouch( atk, def, qfalse ), "na guarda e de frente: o toque não passa" );
+	CHECK( !RS_GuardStopsTouch( atk, def, qtrue ), "especial imbloqueável passa" );
+	VectorSet( atk->client->ps.origin, -40, 0, 0 );
+	CHECK( !RS_GuardStopsTouch( atk, def, qfalse ), "pelas costas passa" );
+	VectorSet( atk->client->ps.origin, 40, 0, 0 );
+	def->client->ps.stats[STAT_RS_GUARD] = -50;
+	CHECK( !RS_GuardStopsTouch( atk, def, qfalse ), "sem guarda passa" );
 
 	/* Força: Empurrão e Puxão derrubam só quem está com a barra alta */
 	scene( -1, 79 );

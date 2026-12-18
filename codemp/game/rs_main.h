@@ -17,6 +17,7 @@ qboolean	RS_SaberCollidable( gentity_t *owner );
 qboolean	RS_SaberClash( gentity_t *a, gentity_t *b );
 float		RS_BlockArcDot( void );
 int			RS_ForceCanKnockdown( gentity_t *target );
+qboolean	RS_GuardStopsTouch( gentity_t *attacker, gentity_t *defender, qboolean unblockable );
 void		RS_ClientThink( gentity_t *ent );
 
 void	Cmd_RsInfo_f( gentity_t *ent );

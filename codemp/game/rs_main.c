@@ -512,6 +512,18 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 	dps = &defender->client->ps;
 	aps = &attacker->client->ps;
 
+	// o mesmo golpe que já foi defendido por este defensor, ainda na guarda:
+	// continua defendido, sem postura, sem dano e sem aviso
+	if ( aps->stats[STAT_RS_SWING] > 0 && attacker->client->rs.blockedSwing > 0
+		&& aps->stats[STAT_RS_SWING] >= attacker->client->rs.blockedSwing
+		&& attacker->client->rs.blockedTarget == defender->s.number
+		&& RS_IsGuarding( dps ) )
+	{
+		*dmg = 0;
+		aps->saberAttackWound = level.time + RS_HIT_DEBOUNCE;
+		return RS_BLOCK_NORMAL;
+	}
+
 	guardMs = RS_IsGuarding( dps ) ? RS_GuardMs( dps ) : -1;
 	mash = ( dps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) ? qtrue : qfalse;
 
@@ -622,9 +634,15 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		aps->saberEventFlags |= SEF_BLOCKED;
 	}
 
-	// o mesmo golpe não é resolvido de novo logo em seguida
-	if ( result != RS_BLOCK_NONE )
+	// o mesmo golpe não é resolvido de novo logo em seguida; e, se ele
+	// continuar atravessando quem defendeu, segue defendido sem cobrar de novo
+	if ( result != RS_BLOCK_NONE ) {
 		aps->saberAttackWound = level.time + RS_HIT_DEBOUNCE;
+		if ( aps->stats[STAT_RS_SWING] > 0 ) {
+			attacker->client->rs.blockedSwing = aps->stats[STAT_RS_SWING];
+			attacker->client->rs.blockedTarget = defender->s.number;
+		}
+	}
 
 	// HUD e sons
 	if ( result != RS_BLOCK_NONE )
@@ -671,6 +689,23 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		RS_ApplyBreak( attacker, defender );
 
 	return (int)result;
+}
+
+/*
+RS_GuardStopsTouch
+
+Toque fraco (dano de "sabre encostado", no começo ou no fim de um golpe)
+em quem está na guarda e virado para o atacante: o Resolve segura sem
+efeito nenhum. Golpes especiais imbloqueáveis passam.
+*/
+qboolean RS_GuardStopsTouch( gentity_t *attacker, gentity_t *defender, qboolean unblockable ) {
+	if ( !rsParams.rs_enable || !attacker || !attacker->client || !defender || !defender->client )
+		return qfalse;
+	if ( unblockable && !rsParams.rs_specialsBlockable )
+		return qfalse;
+	if ( !RS_IsGuarding( &defender->client->ps ) )
+		return qfalse;
+	return RS_InBlockArc( defender, attacker );
 }
 
 /*
@@ -901,8 +936,13 @@ static void RS_DebugEvents( gentity_t *ent ) {
 			RS_DebugSelf( ent, 1, "^3RESOLVE^7 guarda livre de novo (solte e aperte o bloqueio) | postura %d", posture );
 
 		// golpe novo
-		if ( swing > 0 && ( client->rs.prevSwing <= 0 || swing < client->rs.prevSwing ) )
-			RS_DebugSelf( ent, 2, "^3RESOLVE^7 golpe%s | postura %d", RS_IsSpecialMove( client->ps.saberMove ) ? " especial" : "", posture );
+		if ( swing > 0 && ( client->rs.prevSwing <= 0 || swing < client->rs.prevSwing ) ) {
+			if ( flags & RS_FLAG_QUICKCUT )
+				RS_DebugSelf( ent, 1, "^3RESOLVE^7 ATAQUE RAPIDO | soltou o bloqueio com o ataque seguro: preparacao cortada, +%d de postura | postura %d",
+					rsParams.rs_quickAttackPosture, posture );
+			else
+				RS_DebugSelf( ent, 2, "^3RESOLVE^7 golpe%s | postura %d", RS_IsSpecialMove( client->ps.saberMove ) ? " especial" : "", posture );
+		}
 	}
 
 	client->rs.prevGuard = guard;

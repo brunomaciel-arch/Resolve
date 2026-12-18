@@ -133,6 +133,17 @@ static void scene_dump( const char *path ) {
 	draw(); cg.time += 50;
 	fprintf( dump, "FRAME\n" ); draw();
 
+	/* 5: estilo 2, guarda com ataque rápido carregado */
+	fprintf( dump, "SCENE rs_hudStyle 2 - Postura no centro, ataque rapido carregado\n" );
+	setcv( &rs_hudStyle, "2" ); setcv( &rs_hudTiming, "0" );
+	CG_RsResetHUD(); cg.time = 150000; screen( 1920, 1080 ); cgs.gametype = GT_DUEL;
+	player( 84, 25, 80, 30, -1 ); draw(); cg.time += 50; draw();
+	snap.ps.stats[STAT_RS_POSTURE] = 45; snap.ps.stats[STAT_RS_GUARD] = 701;
+	snap.ps.stats[STAT_RS_FLAGS] = RS_FLAG_QUICKARMED | RS_FLAG_HEAVY; cg.predictedPlayerState = snap.ps;
+	ev( RS_EV_PERFECT, 0, 1, 95, 3, 20, 0 );
+	cg.time += 80;
+	fprintf( dump, "FRAME\n" ); draw();
+
 	fclose( dump );
 	dump = NULL;
 }
@@ -161,6 +172,19 @@ int main( void ) {
 	setcv( &rs_hudPosture, "0" ); draw();
 	CHECK( pics == 0 && texts == 0, "rs_hudStyle 0, rs_hudPosture 0 e sem guarda: nada do Resolve na tela" );
 	setcv( &rs_hudPosture, "1" ); setcv( &rs_hudStyle, "1" );
+
+	/* estilo 2: HUD completa e a Postura no centro (não em cima da vida) */
+	{
+		int p1, p2;
+		player( 100, 0, 100, 50, -1 );
+		draw(); p1 = pics;
+		setcv( &rs_hudStyle, "2" );
+		CHECK( CG_RsDrawFullHUD( &cg_entities[0] ), "rs_hudStyle 2 também usa a HUD completa" );
+		draw(); p2 = pics;
+		CHECK( p2 != p1 && strstr( allText, "FORTE" ) && strstr( allText, "50|" ), "estilo 2: cantos e a barra do centro (%d -> %d) %s", p1, p2, allText );
+		setcv( &rs_hudStyle, "1" );
+		player( 100, 0, 100, 0, -1 );
+	}
 
 	/* proporção: em 16:9 nada passa da tela e o canto esquerdo encosta mais na borda */
 	{

@@ -801,6 +801,8 @@ struct gclient_s {
 		int		prevPosture;	// postura no quadro anterior
 		int		decayMilli;		// milésimos de ponto de postura acumulados para cair
 		int		nextAutoParry;	// level.time em que a guarda pode trocar de aparada sozinha de novo
+		int		blockedSwing;	// STAT_RS_SWING do meu golpe quando ele foi defendido (o mesmo golpe não cobra duas vezes)
+		int		blockedTarget;	// quem defendeu esse golpe
 		int		prevGuard;		// valores do quadro anterior, para o rs_debug
 		int		prevBreak;		//   perceber quando algo começa ou termina
 		int		prevSwing;

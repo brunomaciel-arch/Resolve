@@ -461,6 +461,14 @@ static void RS_DrawRing( const playerState_t *ps ) {
 	if ( !rs_hudRing.integer || !RS_IsGuarding( ps ) )
 		return;
 
+	// ataque rápido carregado: losango âmbar em cima do anel, pulsando
+	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_QUICKARMED ) {
+		float pulse = 0.7f + 0.3f * sinf( cg.time * 0.015f );
+		RS_SetColor( c, rsAmber, pulse );
+		rsAnchor = RS_CENTER;
+		RS_DDiamond( cx, cy - radius - 6.0f * scale, 3.0f * scale, 4.5f * scale, c );
+	}
+
 	guardMs = RS_GuardMs( ps );
 	heavy = ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) ? qtrue : qfalse;
 	pb = rsParams.rs_pbWindow;
@@ -719,8 +727,9 @@ static void RS_DrawLeftCluster( centity_t *cent ) {
 		RS_DDiamondOutline( ox + 10.0f * scale, y + 13.0f * scale, 9.0f * scale, 14.0f * scale, 0.7f * scale, c );
 	}
 
-	// 1) Postura: linha fina em cima da vida (como o block meter do Fallen Order)
-	if ( rs_hudPosture.integer ) {
+	// 1) Postura: linha fina em cima da vida (como o block meter do Fallen Order).
+	//    Com rs_hudStyle 2 ela fica no centro da tela.
+	if ( rs_hudPosture.integer && rs_hudStyle.integer == 1 ) {
 		float	ph = 3.0f * scale, py = y - 1.0f * scale;
 		float	alpha = broken ? 1.0f : RS_IdleAlpha();
 		float	knock;
@@ -853,7 +862,7 @@ Chamado no começo de CG_DrawHUD. Com rs_hudStyle 1 desenha a HUD do
 Resolve e devolve qtrue (o JKA não desenha a dele).
 */
 qboolean CG_RsDrawFullHUD( centity_t *cent ) {
-	if ( !rsParams.rs_enable || rs_hudStyle.integer != 1 || !cg.snap )
+	if ( !rsParams.rs_enable || ( rs_hudStyle.integer != 1 && rs_hudStyle.integer != 2 ) || !cg.snap )
 		return qfalse;
 	if ( cg.predictedPlayerState.pm_type == PM_SPECTATOR )
 		return qtrue;
@@ -1054,7 +1063,7 @@ void CG_RsDrawHUD( void ) {
 
 	RS_DrawRing( ps );
 	if ( rs_hudPosture.integer && rs_hudStyle.integer != 1 )
-		RS_DrawPostureCenter( ps );
+		RS_DrawPostureCenter( ps );	// 0 (HUD do JKA) e 2 (HUD completa com a Postura no centro)
 	RS_DrawHistory();
 	RS_DrawLabel();
 	RS_DrawFloaters();

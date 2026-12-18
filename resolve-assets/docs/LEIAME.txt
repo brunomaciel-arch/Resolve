@@ -1,7 +1,7 @@
-RESOLVE 0.3.1-fase3 - mod de combate de sabre para OpenJK (um projeto SDG)
+RESOLVE 0.3.2-fase3 - mod de combate de sabre para OpenJK (um projeto SDG)
 ==========================================================================
 
-ESTA E A VERSAO DA FASE 3 (HUD E FEEDBACK), COM OS AJUSTES DO 1o TESTE.
+ESTA E A VERSAO DA FASE 3 (HUD E FEEDBACK), COM OS AJUSTES DOS TESTES.
 O mod agora se chama RESOLVE (antes CADENCE) e troca a stamina pela
 POSTURA, no estilo Sekiro. Tudo aparece na tela: barra de Postura, anel
 de guarda em volta da mira, etiqueta do resultado e sons proprios de cada
@@ -56,10 +56,10 @@ POSTURA (A BARRA EMBAIXO, NO CENTRO)
 - So quem DEFENDE enche a barra. Atacar e de graca.
 - Golpe que acerta o corpo tira vida, como no JKA, e nao mexe em barra
   nenhuma.
-- A barra esvazia sozinha 2 s depois da ultima vez que subiu, 5 pontos
-  por segundo (um ponto a cada 0,2 s):
-      guarda pesada (parado ou andando devagar) ... 7,5 por segundo
-      correndo ou atacando ......................... 2,5 por segundo
+- A barra esvazia sozinha 2 s depois da ultima vez que subiu, 3 pontos
+  por segundo:
+      guarda pesada (parado ou andando devagar) ... 4,5 por segundo
+      correndo ou atacando ......................... 1,5 por segundo
       com pouca vida ............................... bem mais devagar
 - Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima, os bracos
   ficam abertos e voce fica 3 s parado, sem bloquear, atacar nem usar a
@@ -82,6 +82,15 @@ COMO O BLOQUEIO FUNCIONA
 - Sem segurar o bloqueio, ninguem bloqueia nada (voce, bots e NPCs).
 - Na guarda, o sabre SEGUE SOZINHO o golpe que esta chegando: vai para o
   lado em que a lamina do adversario esta, antes do contato.
+- Na guarda, a mira nao importa: todo golpe que chega pela frente ou pelos
+  lados e defendido, mesmo que as laminas nao se encostem (no JKA original
+  era preciso o sabre estar no caminho).
+- ATAQUE RAPIDO: na guarda, aperte o ataque e continue segurando os dois.
+  O golpe fica carregado (um losango amarelo aparece em cima do anel) e a
+  guarda continua. Solte o BLOQUEIO com o ataque ainda seguro: o golpe sai
+  com a preparacao cortada pela metade. Custa 10 de postura. Depois de um
+  PERFEITO e o contra-ataque mais forte: rapido e com +25% de dano.
+  Soltar o ataque antes desfaz sem custo.
 - Soltar o bloqueio no meio de uma aparada libera o ataque na hora: e o
   jeito de contra-atacar.
 - O resultado depende de quanto tempo o bloqueio estava seguro quando o
@@ -113,8 +122,10 @@ COMO O BLOQUEIO FUNCIONA
 
 A TELA (HUD)
 ------------
-O Resolve troca a HUD do JKA por uma propria (desligue com /rs_hudStyle 0
-para voltar a do JKA; ai a barra de Postura fica embaixo, no centro).
+O Resolve troca a HUD do JKA por uma propria. /rs_hudStyle escolhe:
+  1 = HUD do Resolve, Postura em cima da vida (padrao)
+  2 = HUD do Resolve, Postura embaixo, no centro da tela
+  0 = HUD do JKA, Postura embaixo, no centro da tela
 - CANTO ESQUERDO: o cristal kyber tem a cor do seu estilo de luta (ciano
   rapido, amarelo medio, vermelho forte). Ao lado, de cima para baixo:
   a Postura (linha fina; a marca vermelha e o ponto em que a Forca passa a
@@ -134,7 +145,7 @@ para voltar a do JKA; ai a barra de Postura fica embaixo, no centro).
 - A HUD do Resolve nao estica em tela larga (16:9, 21:9).
 
 Opcoes da HUD (ficam salvas no seu config):
-/rs_hudStyle 0         HUD do JKA + barra de Postura no centro
+/rs_hudStyle 2         HUD do Resolve + Postura no centro (0 = HUD do JKA)
 /rs_hudTiming 1        modo treino: tempo exato de cada bloqueio e os
                        ultimos 10 em quadradinhos coloridos
 /rs_hudColorblind 1    modo daltonico: padroes no lugar das cores
@@ -173,7 +184,9 @@ COMANDOS
 
 Todos os numeros acima sao ajustaveis pelo console do servidor. Exemplos:
 /rs_pbWindow 200          janela do perfeito maior (treino)
-/rs_postureDecay 10       barra esvazia duas vezes mais rapido
+/rs_postureDecay 6        barra esvazia duas vezes mais rapido
+/rs_quickAttack 0         desliga o ataque rapido (/rs_quickAttackPosture 20
+                          o deixa mais caro)
 /rs_breakTime 2000        postura quebrada dura menos
 /rs_breakMode 1           postura quebrada tambem desarma (2 = queda do JKA)
 /rs_postureDelay 3000     a barra demora mais para comecar a esvaziar

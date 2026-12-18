@@ -54,12 +54,15 @@ RS_CVAR( rs_blockArc,				"240",		RS_RULE,	"Arco frontal, em graus, em que o bloq
 RS_CVAR( rs_autoParry,			"1",		RS_RULE,	"Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado)" )
 RS_CVAR( rs_autoParryRange,		"160",		RS_RULE,	"Distância, em unidades do jogo, em que a guarda começa a seguir o golpe do adversário" )
 RS_CVAR( rs_clashPosture,		"10",		RS_RULE,	"Choque de golpes: postura que cada um dos dois ganha quando as lâminas se chocam golpeando" )
+RS_CVAR( rs_quickAttack,			"1",		RS_RULE,	"Ataque rápido: segure o bloqueio e o ataque juntos; ao soltar o bloqueio (com o ataque ainda seguro) o golpe sai com a preparação cortada (1 = ligado)" )
+RS_CVAR( rs_quickAttackPosture,	"10",		RS_RULE,	"Postura que o ataque rápido custa a quem usa" )
+RS_CVAR( rs_quickAttackCut,		"50",		RS_RULE,	"Porcentagem da preparação do golpe que sobra no ataque rápido (50 = corta pela metade)" )
 RS_CVAR( rs_interrupt,			"1",		RS_RULE,	"Interrupção: golpe que acerta alguém no meio do próprio golpe cancela o golpe dele, e dois golpes que se chocam se cancelam (1 = ligado)" )
 
 // --- Postura -----------------------------------------------------------------
 RS_CVAR( rs_postureMax,			"100",		RS_RULE,	"Postura máxima. O jogador nasce com 0; ao chegar no máximo, a postura quebra" )
 RS_CVAR( rs_attackPosture,		"0",		RS_RULE,	"Postura que um golpe comum dá a quem golpeia (0 = de graça)" )
-RS_CVAR( rs_postureDecay,			"5",		RS_RULE,	"Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar (5 = um ponto a cada 0,2 s)" )
+RS_CVAR( rs_postureDecay,			"3",		RS_RULE,	"Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar" )
 RS_CVAR( rs_postureDelay,			"2000",		RS_RULE,	"Depois de ganhar postura, quantos ms até ela começar a cair" )
 RS_CVAR( rs_postureDecayHeavy,	"150",		RS_RULE,	"Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido" )
 RS_CVAR( rs_postureDecayMoving,	"50",		RS_RULE,	"Porcentagem da queda correndo ou atacando. 50 = cai a metade" )

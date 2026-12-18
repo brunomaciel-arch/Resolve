@@ -4025,7 +4025,7 @@ void PM_SetSaberMove(short newMove)
 			pm->ps->weaponTime = pm->ps->torsoTimer;
 		}
 
-		RS_OnSaberMove( pm->ps->saberMove, newMove );	// RESOLVE: golpe novo gasta stamina
+		RS_OnSaberMove( pm->ps->saberMove, newMove );	// RESOLVE: relógio do golpe e postura dos especiais
 
 		pm->ps->saberMove = newMove;
 		pm->ps->saberBlocking = saberMoveData[newMove].blocking;

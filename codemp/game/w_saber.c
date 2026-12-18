@@ -4605,12 +4605,19 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 
 		didHit = qtrue;
 
-		// RESOLVE: o golpe acertou o corpo; o tempo de guarda decide o que passa
-		if ( !d_saberSPStyleDamage.integer
-			&& g_entities[tr.entityNum].client
+		// RESOLVE: o golpe acertou o corpo; o tempo de guarda decide o que passa.
+		// Vale também com d_saberSPStyleDamage 1 (padrão do JKA), em que o jogo
+		// base só bloqueia quando as lâminas se encostam: com o Resolve, quem
+		// está na guarda defende o golpe que chega pela frente, mire onde mirar.
+		if ( g_entities[tr.entityNum].client
 			&& dmg > SABER_NONATTACK_DAMAGE )
 		{
 			rsResult = RS_SaberHit( self, &g_entities[tr.entityNum], tr.endpos, &dmg, unblockable );
+		}
+		else if ( g_entities[tr.entityNum].client
+			&& RS_GuardStopsTouch( self, &g_entities[tr.entityNum], unblockable ) )
+		{ // RESOLVE: toque fraco (começo do golpe) em quem está na guarda: não passa nada
+			return didHit;
 		}
 		if ( rsResult == RS_BLOCK_PERFECT || rsResult == RS_BLOCK_NORMAL || rsResult == RS_BLOCK_POOR )
 		{ // faíscas de choque de sabres

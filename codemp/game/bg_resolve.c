@@ -85,12 +85,66 @@ RS_FilterCmd
 Chamado em PmoveSingle antes do movimento. Com a postura quebrada (modos
 0 e 1) o jogador não anda, não pula e não usa a Força: fica aberto.
 */
+/*
+Ataque rápido (como no MB2 e no Serenity): na guarda, apertar o ataque não
+golpeia; o golpe fica "carregado" e a guarda continua. Ao soltar o
+bloqueio com o ataque ainda seguro, o golpe sai e a preparação dele
+(LS_S_*) é cortada (rs_quickAttackCut). Custa rs_quickAttackPosture.
+Soltar o ataque antes desarma sem custo.
+*/
+static void RS_QuickAttackCmd( playerState_t *ps ) {
+	int			*flags = &ps->stats[STAT_RS_FLAGS];
+	qboolean	blockBtn = ( pm->cmd.buttons & BUTTON_RS_BLOCK ) ? qtrue : qfalse;
+	qboolean	attackBtn = ( pm->cmd.buttons & BUTTON_ATTACK ) ? qtrue : qfalse;
+
+	*flags &= ~RS_FLAG_QUICKGO;	// o golpe não saiu no quadro passado: esquece
+
+	if ( !rsParams.rs_quickAttack || ps->weapon != WP_SABER ) {
+		*flags &= ~RS_FLAG_QUICKARMED;
+		return;
+	}
+
+	if ( *flags & RS_FLAG_QUICKARMED ) {
+		if ( !attackBtn ) {
+			*flags &= ~RS_FLAG_QUICKARMED;			// soltou o ataque: desarma
+		}
+		else if ( blockBtn ) {
+			if ( ps->stats[STAT_RS_GUARD] <= 0 )
+				*flags &= ~RS_FLAG_QUICKARMED;		// a guarda caiu por outro motivo
+			pm->cmd.buttons &= ~BUTTON_ATTACK;		// segura o golpe carregado
+		}
+		else {
+			// soltou o bloqueio com o ataque seguro: o golpe sai agora
+			*flags &= ~RS_FLAG_QUICKARMED;
+			*flags |= RS_FLAG_QUICKGO;
+			if ( rsParams.rs_quickAttackPosture > 0 )
+				RS_AddPosture( ps, rsParams.rs_quickAttackPosture );
+		}
+		return;
+	}
+
+	// carregar: na guarda, com o bloqueio seguro, aperta o ataque
+	if ( blockBtn && attackBtn && ps->stats[STAT_RS_GUARD] > 0 ) {
+		*flags |= RS_FLAG_QUICKARMED;
+		pm->cmd.buttons &= ~BUTTON_ATTACK;
+	}
+}
+
 void RS_FilterCmd( void ) {
 	playerState_t *ps = pm->ps;
 
-	if ( !rsParams.rs_enable || !RS_PostureBroken( ps ) || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN )
+	if ( !rsParams.rs_enable )
 		return;
 
+	if ( !RS_PostureBroken( ps ) || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN ) {
+		if ( !RS_PostureBroken( ps ) )
+			RS_QuickAttackCmd( ps );
+		else
+			ps->stats[STAT_RS_FLAGS] &= ~( RS_FLAG_QUICKARMED | RS_FLAG_QUICKGO );
+		return;
+	}
+
+	ps->stats[STAT_RS_FLAGS] &= ~( RS_FLAG_QUICKARMED | RS_FLAG_QUICKGO );
 	pm->cmd.forwardmove = 0;
 	pm->cmd.rightmove = 0;
 	if ( pm->cmd.upmove > 0 )
@@ -153,6 +207,16 @@ void RS_PmoveFrame( void ) {
 			if ( *flags & RS_FLAG_BROKEN )
 				ps->stats[STAT_RS_POSTURE] = 0;	// passou o cambaleio: postura volta ao calmo, como no Sekiro
 			*flags &= ~( RS_FLAG_EXPOSED | RS_FLAG_BROKEN | RS_FLAG_DECISIVE | RS_FLAG_BREAKPOSE );
+		}
+	}
+
+	// --- ataque rápido: corta a preparação do golpe que acabou de começar
+	if ( *flags & RS_FLAG_QUICKCUT ) {
+		*flags &= ~RS_FLAG_QUICKCUT;
+		if ( PM_SaberInStart( ps->saberMove ) ) {
+			int cut = RS_Clamp( rsParams.rs_quickAttackCut, 0, 100 );
+			ps->weaponTime = ( ps->weaponTime * cut ) / 100;
+			ps->torsoTimer = ( ps->torsoTimer * cut ) / 100;
 		}
 	}
 
@@ -280,6 +344,10 @@ void RS_OnSaberMove( int oldMove, int newMove ) {
 
 	ps->stats[STAT_RS_SWING] = 1;
 	RS_ReleaseGuard( ps );
+	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_QUICKGO ) {	// é o ataque rápido: o próximo quadro corta a preparação
+		ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_QUICKGO;
+		ps->stats[STAT_RS_FLAGS] |= RS_FLAG_QUICKCUT;
+	}
 	RS_AddPosture( ps, RS_IsSpecialMove( newMove ) ? rsParams.rs_specialPosture : rsParams.rs_attackPosture );
 }
 

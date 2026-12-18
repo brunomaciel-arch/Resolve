@@ -136,17 +136,16 @@ static void test_decay( void ) {
 	rsParams_t p;
 	RS_ParamsDefault( &p );
 
-	/* 5 pontos por segundo (um a cada 0,2 s), parado, vida cheia: 5000 milésimos */
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 5000, "parado: 5/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
-	CHECK( RS_PostureDecay( 200, qfalse, qfalse, 100, 100, &p ) == 1000, "um ponto a cada 0,2 s" );
-	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 7500, "guarda pesada: 150%%" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 2500, "correndo ou atacando: metade" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 0, 100, &p ) == 1500, "sem vida: 30%%" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) == 3250, "meia vida: 65%% (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) );
-	CHECK( RS_PostureDecay( 50, qfalse, qfalse, 100, 100, &p ) == 250, "um quadro de 50 ms = 0,25 ponto" );
+	/* 3 pontos por segundo, parado, vida cheia: 3000 milésimos */
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 3000, "parado: 3/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
+	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 4500, "guarda pesada: 150%%" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 1500, "correndo ou atacando: metade" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 0, 100, &p ) == 900, "sem vida: 30%%" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) == 1950, "meia vida: 65%% (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) );
+	CHECK( RS_PostureDecay( 50, qfalse, qfalse, 100, 100, &p ) == 150, "um quadro de 50 ms = 0,15 ponto" );
 	CHECK( RS_PostureDecay( 0, qfalse, qfalse, 100, 100, &p ) == 0, "0 ms não cai nada" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 500, 100, &p ) == 5000, "vida acima do máximo conta como cheia" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 0, &p ) == 5000, "vida máxima 0 não divide por zero" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 500, 100, &p ) == 3000, "vida acima do máximo conta como cheia" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 0, &p ) == 3000, "vida máxima 0 não divide por zero" );
 	{
 		int a = RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p );
 		int b = RS_PostureDecay( 1000, qfalse, qfalse, 70, 100, &p );
