@@ -1,105 +1,202 @@
-# OpenJK
+<p align="center">
+  <img src="docs/images/banner.png" alt="Resolve: timed saber combat for Jedi Academy" width="100%">
+</p>
 
-OpenJK is a community effort to maintain and improve the game and engine powering Jedi Academy and Jedi Outcast, while maintaining _full backwards compatibility_ with the existing games and mods.  
-This project does not intend to add major features, rebalance, or otherwise modify core gameplay.
+<p align="center">
+  <b>Timed saber combat for <i>Star Wars Jedi Knight: Jedi Academy</i> multiplayer.</b><br>
+  Raise your guard at the right moment, break your opponent's posture, land the decisive blow.
+</p>
 
-Our aims are to:
+<p align="center">
+  <a href="#install"><img alt="Version 1.0.3" src="https://img.shields.io/badge/version-1.0.3-3FE0FF?style=flat-square"></a>
+  <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
+  <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
+  <img alt="Windows and Linux, 64-bit" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20(64--bit)-8899AA?style=flat-square">
+  <img alt="English and Portuguese" src="https://img.shields.io/badge/language-EN%20%7C%20PT--BR-8899AA?style=flat-square">
+</p>
 
-- Improve the stability of the engine by fixing bugs and improving performance.
-- Support more hardware (x86_64, Arm, Apple Silicon) and software platforms (Linux, macOS)
-- Provide a clean base from which new code modifications can be made.
+<p align="center">
+  <a href="README.pt-BR.md">Português</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#how-it-plays">How it plays</a> ·
+  <a href="docs/CVARS.md">Settings</a> ·
+  <a href="docs/BUILDING.md">Building</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-[![discord](https://img.shields.io/badge/discord-join-7289DA.svg?logo=discord&longCache=true&style=flat)](https://discord.gg/dPNCfeQ)
-[![forum](https://img.shields.io/badge/forum-JKHub.org%20OpenJK-brightgreen.svg)](https://jkhub.org/forums/forum/49-openjk/)
+---
 
-[![build](https://github.com/JACoders/OpenJK/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/JACoders/OpenJK/actions/workflows/build.yml?query=branch%3Amaster)
-[![coverity](https://scan.coverity.com/projects/1153/badge.svg)](https://scan.coverity.com/projects/1153)
+**Resolve** replaces Jedi Academy's automatic saber blocking with **timed blocking**. Hold block
+just before the hit and you parry it perfectly; hold it too long and the guard weakens. Stamina gives
+way to **Posture**, in the spirit of *Sekiro*: only the defender's bar fills, and a full bar breaks
+the guard wide open. Bots and saber NPCs play by the same rules, and the whole interface (menus,
+loading screens, scoreboard and HUD) is new, in English and Portuguese.
 
-## Supported Games
+Resolve is a game mod on top of [OpenJK](https://github.com/JACoders/OpenJK). It only changes the
+`game`, `cgame` and `ui` modules; the engine is untouched.
 
-| Game | Single Player | Multi Player |
-| - | - | - |
-| Jedi Academy | ✅ Stable | ✅ Stable |
-| Jedi Outcast | 😧 Works, needs attention | 🙅 Not supported - consider [JK2MV](https://jk2mv.org) |
+## Screenshots
 
-Please direct support queries, discussions and feature requests to the JKHub sub-forum or Discord linked above.
+<table>
+  <tr>
+    <td><img src="docs/images/menu_main.jpg" alt="Main menu"></td>
+    <td><img src="docs/images/menu_resolve.jpg" alt="Resolve options: rule presets and bot difficulty"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Main menu</sub></td>
+    <td align="center"><sub>Rule presets and bot difficulty (F7)</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/menu_loading.jpg" alt="Map loading screen"></td>
+    <td><img src="docs/images/menu_scoreboard.jpg" alt="Scoreboard"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Map loading screen</sub></td>
+    <td align="center"><sub>Scoreboard</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/menu_servers.jpg" alt="Server browser"></td>
+    <td><img src="docs/images/menu_saber.jpg" alt="Saber customization"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Server browser</sub></td>
+    <td align="center"><sub>Character: saber</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/images/hud.png" alt="HUD elements" width="100%"></p>
+
+<sub>Menus and HUD rendered outside the game by the mod's own drawing code (the same programs the
+tests use). In game, the menu background is the map's artwork and the 3D character and saber
+models are shown.</sub>
+
+## How it plays
+
+<p align="center"><img src="docs/images/timing.png" alt="Block timing windows" width="100%"></p>
+
+- **Timed block.** Hold block (right mouse button with the recommended keys). The saber follows the
+  incoming swing on its own: aiming does not matter, only timing. Anything from the front or the
+  sides (240°) can be blocked; hits from behind always land.
+- **Posture.** Defending fills your Posture bar; attacking is free. A perfect block barely costs you
+  (+3) and pushes the attacker's posture up (+20) while staggering him for 0.4 s. Posture drains
+  again 2 s after the last hit.
+- **Broken posture.** A full bar leaves you open for 3 s: no blocking, no attacking, and the next
+  hit is a **decisive blow** (+50% damage).
+- **Heavy guard.** Standing still or walking (walk key) while guarding halves the posture cost,
+  extends the normal block to 3 s and lets only 25% through on a poor block. Running with the guard
+  up slows you to a walk, but without the heavy guard.
+- **Swingblock** (as in *Movie Battles II*). Hold block during your own swing and the guard comes up
+  the moment the swing ends. Meanwhile kicks and punches from the front do not get through. It does
+  not work in the air.
+- **Quick attack.** In guard, hold attack too and release block: the swing skips its wind-up
+  (costs 10 posture).
+- **Counter and disarm.** After a perfect block your next hit within 0.6 s deals 25% more; a perfect
+  against someone above 80 posture knocks the saber out of their hands.
+- **Feint.** In the first 0.6 s of a swing, the saber key cancels it.
+- **Specials** (lunge, kata, jumping attacks) go through the guard but cost their user 20 posture and
+  leave them open for a second. **Kicks** only knock down someone who is exposed, and the guard
+  stops them.
+- **The Force** cannot switch sabers off, and Push only knocks down a player whose posture is 80 or
+  higher.
+
+### Controls
+
+| Action | Recommended key |
+|---|---|
+| Block (hold) | Right mouse button |
+| Alternate attack | Mouse wheel button |
+| Feint / saber on-off | `1` |
+| Saber style | `L` |
+| Walk (heavy guard) | `Shift` |
+| Resolve menu | `F7` |
+
+Apply them once in **Settings › Keys › RESOLVE › Use recommended keys**.
+
+### Bots
+
+Bots and saber NPCs block with timing too, with a deliberate error that depends on their skill:
+**Apprentice**, **Knight**, **Master** and **Grand Master** (`/addbot <name> 5`). Bots fight like
+duelists: they keep their distance, step in when you open up, feint when you raise your guard too
+early, see through your feints at high skill and use swingblock to recover their guard. Skill follows
+the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
+
+## Install
+
+**Requirements**
+
+- *Star Wars Jedi Knight: Jedi Academy* (Steam, GOG or CD).
+- A recent **64-bit** [OpenJK](https://github.com/JACoders/OpenJK/releases) build. The 32-bit build
+  will not load the mod.
+- Online, the server and every player need Resolve.
+
+**Windows**
+
+1. Download `RESOLVE-1.0.3.zip` from the [Releases](../../releases) page.
+2. Extract OpenJK into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
+   local files).
+3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.
+4. Start the game with **Resolve.exe** (or `openjk.x86_64.exe +set fs_game resolve`).
+5. First time: **Settings › Keys › RESOLVE › Use recommended keys**.
+
+**Linux:** put the `resolve` folder next to OpenJK's `base` folder and start
+`openjk.x86_64 +set fs_game resolve`.
+
+The release zip also contains `LEIAME.txt` / `README.txt` with every option and command.
+
+## Configuration
+
+- **F7** (or `/rs_menu`) opens the Resolve menu: rule presets (Training, Standard, Hardcore), HUD,
+  bots and keys.
+- Every rule is a server cvar (`rs_*`). `/rs_info` shows the current values and explains each one.
+  The full list is in [docs/CVARS.md](docs/CVARS.md).
+- `/rs_debug 1` prints every block result in the console (2 also shows the bots' decisions).
+- `/rs_enable 0` turns the mod off and brings back Jedi Academy's original combat.
+
+## Building from source
+
+```sh
+sh resolve-assets/build.sh
+```
+
+This configures and builds the modules for Linux and Windows (MinGW), runs the test suites and writes
+`dist/RESOLVE-<version>.zip`. See [docs/BUILDING.md](docs/BUILDING.md) for the details and the
+requirements.
+
+## Repository layout
+
+| Path | What is there |
+|---|---|
+| `codemp/game/rs_*`, `bg_resolve.c` | Combat rules, posture, bots (server and shared movement code) |
+| `codemp/cgame/cg_resolve_*` | HUD, loading screen and scoreboard |
+| `codemp/ui/ui_rs.c`, `ui_resolve.c` | Menu design system, languages and commands |
+| `resolve-assets/` | Menu, font and art generators, `pk3` contents, docs, launcher and packaging |
+| `tests/resolve/` | Test suites and preview renderers that run outside the game |
+| `docs/` | Cvar reference, build guide, images and OpenJK's original docs |
+
+Every change to OpenJK's files is marked with a `RESOLVE:` comment.
+
+## Roadmap
+
+- **1.1:** firearms with aiming (right button to aim, left to fire; punch when not aiming), aim
+  reticle and zoom, extra damage for perfectly timed deflections.
+- **1.2 and later:** private isolated duels, a server admin system, RGB sabers and blade styles,
+  emotes.
+
+## Credits
+
+- **Bruno "Peregrino" Maciel** · SDG: design, direction and testing.
+- [OpenJK](https://github.com/JACoders/OpenJK) and its contributors; Raven Software for releasing the
+  Jedi Academy source code under GPLv2.
+- Fonts under the SIL Open Font License 1.1: [Rajdhani](https://fonts.google.com/specimen/Rajdhani)
+  (Indian Type Foundry), [Inter](https://rsms.me/inter/) (The Inter Project Authors) and
+  [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (JetBrains).
+- Inspired by *Sekiro: Shadows Die Twice* (posture) and *Movie Battles II* (swingblock).
 
 ## License
 
-OpenJK is licensed under GPLv2 as free software. You are free to use, modify and redistribute OpenJK following the terms in [LICENSE.txt](https://github.com/JACoders/OpenJK/blob/master/LICENSE.txt)
+Resolve's code is released under the **GNU General Public License v2**, like OpenJK and the Jedi
+Academy source code ([LICENSE.txt](LICENSE.txt)). The fonts keep their own license (SIL OFL 1.1,
+in `resolve-assets/fonts/src`).
 
-## For players
-
-To install OpenJK, you will first need Jedi Academy installed. If you don't already own the game you can buy it from online stores such as [Steam](https://store.steampowered.com/app/6020/), [Amazon](https://www.amazon.com/Star-Wars-Jedi-Knight-Academy-Pc/dp/B0000A2MCN) or [GOG](https://www.gog.com/game/star_wars_jedi_knight_jedi_academy).
-
-Download the [latest build](https://github.com/JACoders/OpenJK/releases/tag/latest) ([alt link](https://builds.openjk.org)) for your operating system.
-
-Installing and running OpenJK:
-
-1. Extract the contents of the file into the Jedi Academy `GameData/` folder. For Steam users, this will be in `<Steam Folder>/steamapps/common/Jedi Academy/GameData/`.
-1. Run `openjk.x86.exe` (Windows), `openjk.i386` (Linux 32-bit), `openjk.x86_64` (Linux 64-bit) or the `OpenJK` app bundle (macOS), depending on your operating system.
-
-### Linux Instructions
-
-If you do not have an existing JKA installation and need to download the base game:
-
-1. Download and Install SteamCMD [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD#Linux).
-1. Set the download path using steamCMD: `force_install_dir /path/to/install/jka/`
-1. Using SteamCMD Set the platform to windows to download any windows game on steam. @sSteamCmdForcePlatformType "windows"
-1. Using SteamCMD download the game, `app_update 6020`.
-
-Extract the contents of the file into the Jedi Academy `GameData/` folder. For Steam users, this will be in `<Steam Folder>/steamapps/common/Jedi Academy/GameData/`.
-
-### macOS Instructions
-
-If you have the Mac App Store Version of Jedi Academy, follow these steps to get OpenJK runnning under macOS:
-
-1. Install [Homebrew](https://brew.sh/) if you don't have it.
-1. Open the Terminal app, and enter the command `brew install sdl2`.
-1. Extract the contents of the OpenJK DMG into the game directory `/Applications/Star Wars Jedi Knight: Jedi Academy.app/Contents/`
-1. Run `OpenJK.app` or `OpenJK SP.app`
-1. Savegames, Config Files and Log Files are stored in `/Users/$USER/Library/Application Support/OpenJK/`
-
-## For Developers
-
-### Building OpenJK
-
-- [Compilation guide](https://github.com/JACoders/OpenJK/wiki/Compilation-guide)
-- [Debugging guide](https://github.com/JACoders/OpenJK/wiki/Debugging)
-
-### Contributing to OpenJK
-
-- [Fork](https://github.com/JACoders/OpenJK/fork) the project on GitHub
-- Create a new branch and make your changes
-- Send a [pull request](https://help.github.com/articles/creating-a-pull-request) to upstream (JACoders/OpenJK)
-
-### Using OpenJK as a base for a new mod
-
-- [Fork](https://github.com/JACoders/OpenJK/fork) the project on GitHub
-- Change the JK_VERSION define in codemp/qcommon/game_version.h from "OpenJK" to your project name
-- If you make a nice change, please consider back-porting to upstream via pull request as described above. This is so everyone benefits without having to reinvent the wheel for every project.
-
-## Maintainers (full list: [@JACoders](https://github.com/orgs/JACoders/people))
-
-Leads:
-
-- [Ensiform](https://github.com/ensiform)
-- [razor](https://github.com/Razish)
-- [Xycaleth](https://github.com/xycaleth)
-
-## Significant contributors ([full list](https://github.com/JACoders/OpenJK/graphs/contributors))
-
-- [bibendovsky](https://github.com/bibendovsky) (save games, platform support)
-- [BobaFett](https://github.com/Lrns123)
-- [BSzili](https://github.com/BSzili) (JK2, platform support)
-- [Cat](https://github.com/deepy) (infra)
-- [Didz](https://github.com/dionrhys)
-- [eezstreet](https://github.com/eezstreet)
-- exidl (SDL2, platform support)
-- [ImperatorPrime](https://github.com/ImperatorPrime) (JK2)
-- [mrwonko](https://github.com/mrwonko)
-- [redsaurus](https://github.com/redsaurus)
-- [Scooper](https://github.com/xScooper)
-- [Sil](https://github.com/TheSil)
-- [smcv](https://github.com/smcv) (debian packaging)
-- [Tristamus](https://tristamus.com>) (icon)
+*Star Wars* and *Jedi Academy* are trademarks of their respective owners. Resolve is a non-commercial
+fan project, not affiliated with or endorsed by Lucasfilm, Disney, Activision or Raven Software.

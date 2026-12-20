@@ -1,0 +1,19 @@
+name: Idea or balance feedback
+description: Suggest a feature or a change to the combat numbers
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? What situation does it improve?
+  - type: input
+    id: cvars
+    attributes:
+      label: Cvars you tried (if it is about balance)
+      placeholder: "rs_pbWindow 180, rs_postureDecay 4"

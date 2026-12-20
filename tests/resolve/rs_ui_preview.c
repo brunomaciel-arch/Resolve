@@ -180,12 +180,12 @@ static const char *Empty( void ) { return ""; }
 // navegador de servidores: dados falsos (no jogo vêm do ui_main.c)
 static const char *fakeServers[][5] = {
 	{ "^5Yavin ^7Saber Club | Resolve", "mp/ffa3", "9 (16)", "Duel", "38" },
-	{ "^1[JAPro] ^7Duel Academy", "mp/duel1", "4 (8)", "Duel", "52" },
+	{ "^1Crimson ^7Duel Academy", "mp/duel1", "4 (8)", "Duel", "52" },
 	{ "Bespin Nights ^3RPG", "mp/ffa1", "21 (32)", "FFA", "64" },
-	{ "KotOR Revival FFA", "mp/ffa5", "12 (24)", "FFA", "71" },
+	{ "Old Masters FFA", "mp/ffa5", "12 (24)", "FFA", "71" },
 	{ "^2Dagobah^7 Training Grounds", "mp/duel6", "2 (10)", "Duel", "88" },
 	{ "Clan [SDG] Private", "mp/duel4", "6 (12)", "Duel", "93" },
-	{ "Movie Battles II Brasil", "mb2_dotf", "28 (32)", "Siege", "104" },
+	{ "Outer Rim Siege League", "mb2_dotf", "28 (32)", "Siege", "104" },
 	{ "Classic CTF 24/7", "mp/ctf3", "16 (20)", "CTF", "119" },
 	{ "Hoth Siege Weekly", "mp/siege_hoth", "18 (24)", "Siege", "132" },
 	{ "Power Duel Arena", "mp/duel9", "3 (3)", "PowerDuel", "141" },
@@ -369,7 +369,7 @@ int main( int argc, char **argv ) {
 	// cvars da prévia
 	CvSet( "ui_rsTheme", "1" );
 	CvSet( "ui_rsLang", lang );
-	CvSet( "name", "^1Sol^7Vulpes" );
+	CvSet( "name", "^5Peregrino" );
 	CvSet( "model", "kyle/default" );
 	CvSet( "rs_pbWindow", "150" ); CvSet( "rs_botSkill", "0" ); CvSet( "rs_hudStyle", "2" ); CvSet( "ui_rsPreset", "2" );
 	CvSet( "rs_blockNormalMax", "2000" ); CvSet( "rs_postureDecay", "3" ); CvSet( "rs_breakDamageBonus", "50" );

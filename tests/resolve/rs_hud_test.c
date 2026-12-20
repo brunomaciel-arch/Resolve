@@ -53,7 +53,8 @@ void CG_Trace( trace_t *result, const vec3_t start, const vec3_t mins, const vec
 
 // fontes novas da HUD: o teste não tem o pk3, então a HUD volta para a fonte do jogo (CG_Text_Paint acima)
 static qhandle_t F_RegFont( const char *n ) { (void)n; return 0; }
-static void F_CvarBuf( const char *n, char *b, int sz ) { (void)n; if ( sz > 0 ) b[0] = 0; }
+static const char *fakeLang = "pt";
+static void F_CvarBuf( const char *n, char *b, int sz ) { if ( sz > 0 ) b[0] = 0; if ( !strcmp( n, "ui_rsLang" ) ) Q_strncpyz( b, fakeLang, sz ); }
 
 static void setcv( vmCvar_t *v, const char *s ) { Q_strncpyz( v->string, s, sizeof( v->string ) ); v->integer = atoi( s ); v->value = (float)atof( s ); }
 static void defaults( void ) {
@@ -256,6 +257,9 @@ int main( void ) {
 	cg.predictedPlayerState = snap.ps;
 	draw();
 	CHECK( strstr( allText, "POSTURA QUEBRADA" ) != NULL, "postura quebrada na tela: %s", allText );
+	fakeLang = "en"; cg.time += 1; draw();
+	CHECK( strstr( allText, "POSTURE BROKEN" ) && strstr( allText, "fighting style" ) && strstr( allText, "STRONG" ), "HUD em inglês com ui_rsLang en: %s", allText );
+	fakeLang = "pt"; cg.time += 1; draw();
 	pics = 0; CG_RsDrawFlash();
 	CHECK( pics > 0 && lastColor[0] > 0.9f && lastColor[1] < 0.3f, "flash vermelho" );
 	cg.time += 251; pics = 0; CG_RsDrawFlash();
@@ -338,8 +342,11 @@ int main( void ) {
 	CHECK( !CG_RsDrawFullHUD( &cg_entities[0] ), "servidor sem o Resolve: HUD do JKA" );
 	RS_ParamsDefault( &rsParams );
 
-	if ( getenv( "RS_HUD_DUMP" ) )
+	if ( getenv( "RS_HUD_DUMP" ) ) {
+		if ( getenv( "RS_HUD_LANG" ) )
+			fakeLang = getenv( "RS_HUD_LANG" );	/* idioma da prévia (pt ou en) */
 		scene_dump( getenv( "RS_HUD_DUMP" ) );
+	}
 
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;

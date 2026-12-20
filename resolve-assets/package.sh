@@ -32,9 +32,14 @@ cp "$MOD/README.txt" "$PKG/README.txt"
 sh "$ROOT/resolve-assets/launcher/build.sh" > /dev/null
 cp "$ROOT/build-win/Resolve.exe" "$PKG/Resolve.exe"
 
-# código-fonte das mudanças (GPLv2): patch sobre o OpenJK original
-( cd "$ROOT" && git format-patch -q --stdout "$(git merge-base HEAD origin/HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)"..HEAD > "$PKG/fonte/resolve.patch" )
-( cd "$ROOT" && git log -1 --format='Base OpenJK: %H' "$(git merge-base HEAD origin/HEAD 2>/dev/null || echo HEAD~0)" > "$PKG/fonte/BASE.txt" )
+# código-fonte das mudanças (GPLv2): patch sobre o OpenJK original.
+# A base é o commit do OpenJK de onde o Resolve partiu (resolve-assets/OPENJK_BASE);
+# num clone do repositório do Resolve, origin/HEAD já é o próprio Resolve.
+BASE=$(cat "$ROOT/resolve-assets/OPENJK_BASE" 2>/dev/null || true)
+( cd "$ROOT" && git cat-file -e "$BASE^{commit}" 2>/dev/null ) || \
+	BASE=$(cd "$ROOT" && { git merge-base HEAD origin/HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1; })
+( cd "$ROOT" && git format-patch -q --stdout "$BASE"..HEAD > "$PKG/fonte/resolve.patch" )
+( cd "$ROOT" && git log -1 --format='Base OpenJK: %H' "$BASE" > "$PKG/fonte/BASE.txt" )
 
 ( cd "$OUT" && zip -q -X -r "RESOLVE-$VER.zip" "RESOLVE-$VER" )
 echo "Pacote: $OUT/RESOLVE-$VER.zip"

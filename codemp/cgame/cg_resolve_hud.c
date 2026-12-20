@@ -366,6 +366,22 @@ Eventos (EV_RS_COMBAT)
 ===========================================================================
 */
 
+// RESOLVE 1.0.3: textos da HUD no idioma do menu (ui_rsLang: "pt" = português, o resto = inglês)
+static qboolean RS_HudPT( void ) {
+	static int		checked = -1;
+	static qboolean	pt = qfalse;
+	char			lang[8];
+
+	if ( checked != cg.time ) {
+		checked = cg.time;
+		lang[0] = 0;
+		trap->Cvar_VariableStringBuffer( "ui_rsLang", lang, sizeof( lang ) );
+		pt = ( !Q_stricmpn( lang, "pt", 2 ) ) ? qtrue : qfalse;
+	}
+	return pt;
+}
+#define RS_L( pt, en )	( RS_HudPT() ? ( pt ) : ( en ) )
+
 static void RS_SetLabel( const char *text, const char *detail, const vec4_t color, qboolean blink ) {
 	Q_strncpyz( rsHud.label.text, text, sizeof( rsHud.label.text ) );
 	Q_strncpyz( rsHud.label.detail, detail ? detail : "", sizeof( rsHud.label.detail ) );
@@ -427,7 +443,7 @@ void CG_RsCombatEvent( centity_t *cent ) {
 
 	if ( rs_hudTiming.integer && guardMs >= 0 && kind <= RS_EV_POOR ) {
 		Com_sprintf( detail, sizeof( detail ), "%d ms%s%s", guardMs,
-			( flags & RS_EVF_HEAVY ) ? " - pesada" : "",
+			( flags & RS_EVF_HEAVY ) ? RS_L( " - pesada", " - heavy" ) : "",
 			( flags & RS_EVF_MASHLOCK ) ? " - anti-spam" : "" );
 	}
 
@@ -438,9 +454,9 @@ void CG_RsCombatEvent( centity_t *cent ) {
 		if ( subject == me ) {
 			// eu defendi
 			if ( kind == RS_EV_PERFECT )
-				Q_strncpyz( buf, "PERFEITO", sizeof( buf ) );
+				Q_strncpyz( buf, RS_L( "PERFEITO", "PERFECT" ), sizeof( buf ) );
 			else
-				Com_sprintf( buf, sizeof( buf ), "%s +%d", kind == RS_EV_NORMAL ? "BLOQUEIO" : "RUIM", subjectGain );
+				Com_sprintf( buf, sizeof( buf ), "%s +%d", kind == RS_EV_NORMAL ? RS_L( "BLOQUEIO", "BLOCK" ) : RS_L( "RUIM", "POOR" ), subjectGain );
 			if ( rs_hudText.integer )
 				RS_SetLabel( buf, detail, RS_KindColor( kind ), qfalse );
 			RS_AddHistory( kind, guardMs );
@@ -456,7 +472,7 @@ void CG_RsCombatEvent( centity_t *cent ) {
 		else if ( other == me ) {
 			// meu golpe foi bloqueado
 			if ( kind == RS_EV_PERFECT && rs_hudText.integer ) {
-				Com_sprintf( buf, sizeof( buf ), "APARADO +%d", otherGain );
+				Com_sprintf( buf, sizeof( buf ), "%s +%d", RS_L( "APARADO", "PARRIED" ), otherGain );
 				RS_SetLabel( buf, NULL, rsAmber, qfalse );
 			}
 			if ( subjectGain > 0 ) {	// a postura dele subiu: estou pressionando
@@ -469,22 +485,22 @@ void CG_RsCombatEvent( centity_t *cent ) {
 	case RS_EV_BREAK:
 		if ( subject == me ) {
 			if ( rs_hudText.integer )
-				RS_SetLabel( "POSTURA QUEBRADA", "aberto: sem bloquear nem atacar", rsRed, qtrue );
+				RS_SetLabel( RS_L( "POSTURA QUEBRADA", "POSTURE BROKEN" ), RS_L( "aberto: sem bloquear nem atacar", "open: cannot block or attack" ), rsRed, qtrue );
 			rsHud.flashTime = cg.time;
 			rsHud.flashKind = 2;
 		}
 		else {
-			RS_AddFloater( subject, "POSTURA QUEBRADA", rsRed );
+			RS_AddFloater( subject, RS_L( "POSTURA QUEBRADA", "POSTURE BROKEN" ), rsRed );
 		}
 		break;
 
 	case RS_EV_DISARM:
 		if ( subject == me ) {
 			if ( rs_hudText.integer )
-				RS_SetLabel( "DESARMADO", "segure ataque para puxar o sabre", rsRed, qtrue );
+				RS_SetLabel( RS_L( "DESARMADO", "DISARMED" ), RS_L( "segure ataque para puxar o sabre", "hold attack to pull your saber back" ), rsRed, qtrue );
 		}
 		else {
-			RS_AddFloater( subject, "DESARMADO", rsRed );
+			RS_AddFloater( subject, RS_L( "DESARMADO", "DISARMED" ), rsRed );
 		}
 		break;
 
@@ -495,9 +511,9 @@ void CG_RsCombatEvent( centity_t *cent ) {
 
 			if ( rs_hudText.integer ) {
 				if ( mine > 0 )
-					Com_sprintf( buf, sizeof( buf ), "CHOQUE +%d", mine );
+					Com_sprintf( buf, sizeof( buf ), "%s +%d", RS_L( "CHOQUE", "CLASH" ), mine );
 				else
-					Q_strncpyz( buf, "CHOQUE", sizeof( buf ) );
+					Q_strncpyz( buf, RS_L( "CHOQUE", "CLASH" ), sizeof( buf ) );
 				RS_SetLabel( buf, NULL, rsWhite, qfalse );
 			}
 			if ( theirs > 0 ) {
@@ -509,7 +525,7 @@ void CG_RsCombatEvent( centity_t *cent ) {
 
 	case RS_EV_DECISIVE:
 		if ( other == me && rs_hudText.integer )
-			RS_SetLabel( "GOLPE DECISIVO", NULL, rsAmber, qfalse );
+			RS_SetLabel( RS_L( "GOLPE DECISIVO", "DECISIVE BLOW" ), NULL, rsAmber, qfalse );
 		break;
 
 	default:
@@ -711,7 +727,7 @@ static void RS_DrawPostureCenter( const playerState_t *ps ) {
 	RS_DText( cx + half + 6.0f * scale, y - 4.0f * scale, RS_FONT_SCALE_SMALL * scale, c, num, 0, qfalse );
 
 	if ( broken )
-		RS_DText( cx, y - 18.0f * scale, RS_FONT_SCALE * scale, rsRed, "POSTURA QUEBRADA", 1, qtrue );
+		RS_DText( cx, y - 18.0f * scale, RS_FONT_SCALE * scale, rsRed, RS_L( "POSTURA QUEBRADA", "POSTURE BROKEN" ), 1, qtrue );
 }
 
 /*
@@ -722,14 +738,14 @@ HUD completa (rs_hudStyle 1): canto inferior esquerdo e direito
 
 static const char *RS_StyleName( int style ) {
 	switch ( style ) {
-	case SS_FAST:	return "RAPIDO";
-	case SS_MEDIUM:	return "MEDIO";
-	case SS_STRONG:	return "FORTE";
+	case SS_FAST:	return RS_L( "RAPIDO", "FAST" );
+	case SS_MEDIUM:	return RS_L( "MEDIO", "MEDIUM" );
+	case SS_STRONG:	return RS_L( "FORTE", "STRONG" );
 	case SS_DESANN:	return "DESANN";
 	case SS_TAVION:	return "TAVION";
-	case SS_DUAL:	return "DUPLO";
-	case SS_STAFF:	return "BASTAO";
-	default:		return "SABRE";
+	case SS_DUAL:	return RS_L( "DUPLO", "DUAL" );
+	case SS_STAFF:	return RS_L( "BASTAO", "STAFF" );
+	default:		return RS_L( "SABRE", "SABER" );
 	}
 }
 
@@ -822,7 +838,7 @@ static void RS_DrawLeftCluster( centity_t *cent ) {
 			RS_DRect( bx + w * knock - 0.5f * scale, py - 1.5f * scale, scale, ph + 3.0f * scale, c );
 		}
 		if ( broken )
-			RS_DText( bx, py - 14.0f * scale, RS_FONT_SCALE_SMALL * scale, rsRed, "POSTURA QUEBRADA", 0, qtrue );
+			RS_DText( bx, py - 14.0f * scale, RS_FONT_SCALE_SMALL * scale, rsRed, RS_L( "POSTURA QUEBRADA", "POSTURE BROKEN" ), 0, qtrue );
 		else if ( ps->stats[STAT_RS_POSTURE] > 0 ) {
 			Com_sprintf( buf, sizeof( buf ), "%d", ps->stats[STAT_RS_POSTURE] );
 			RS_SetColor( c, pcol, alpha );
@@ -891,9 +907,9 @@ static void RS_DrawRightCluster( centity_t *cent ) {
 
 	// placar
 	if ( cgs.gametype == GT_DUEL )
-		Com_sprintf( buf, sizeof( buf ), "PLACAR %d/%d", cg.snap->ps.persistant[PERS_SCORE], cgs.fraglimit );
+		Com_sprintf( buf, sizeof( buf ), "%s %d/%d", RS_L( "PLACAR", "SCORE" ), cg.snap->ps.persistant[PERS_SCORE], cgs.fraglimit );
 	else if ( cgs.gametype != GT_POWERDUEL )
-		Com_sprintf( buf, sizeof( buf ), "PONTOS %d", cg.snap->ps.persistant[PERS_SCORE] );
+		Com_sprintf( buf, sizeof( buf ), "%s %d", RS_L( "PONTOS", "POINTS" ), cg.snap->ps.persistant[PERS_SCORE] );
 	else
 		buf[0] = 0;
 	if ( buf[0] ) {
@@ -908,7 +924,7 @@ static void RS_DrawRightCluster( centity_t *cent ) {
 		RS_SetColor( c, RS_StyleColor( style ), off ? 0.4f : 1.0f );
 		RS_DText( rx, y + 7.0f * scale, RS_FONT_SCALE * scale, c, RS_StyleName( style ), 2, qfalse );
 		RS_SetColor( c, rsWhite, 0.55f );
-		RS_DText( rx, y + 21.0f * scale, RS_FONT_SCALE_TINY * scale, c, off ? "sabre desligado" : "estilo de luta", 2, qfalse );
+		RS_DText( rx, y + 21.0f * scale, RS_FONT_SCALE_TINY * scale, c, off ? RS_L( "sabre desligado", "saber off" ) : RS_L( "estilo de luta", "fighting style" ), 2, qfalse );
 	}
 	else if ( weapon > WP_NONE && weapon < WP_NUM_WEAPONS && weapon != WP_MELEE
 		&& weaponData[weapon].ammoIndex > AMMO_NONE && weaponData[weapon].ammoIndex < AMMO_MAX )
@@ -1124,7 +1140,7 @@ static void RS_DrawEnemyBars( void ) {
 		RS_SetColor( c, broken ? rsRed : col, 1.0f );
 		RS_DDiamond( x, y + h * 0.5f, 2.0f * scale, 3.2f * scale, c );
 		if ( broken )
-			RS_DText( x, y - 11.0f * scale, RS_FONT_SCALE_TINY * scale, rsRed, "QUEBRADA", 1, qfalse );
+			RS_DText( x, y - 11.0f * scale, RS_FONT_SCALE_TINY * scale, rsRed, RS_L( "QUEBRADA", "BROKEN" ), 1, qfalse );
 	}
 }
 

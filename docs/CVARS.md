@@ -1,0 +1,126 @@
+# Resolve — cvar reference
+
+> Generated from `codemp/game/rs_cvars.h` and `codemp/cgame/rs_cg_cvars.h` by
+> `resolve-assets/github/gen_cvar_docs.py`. Descriptions are the ones the game prints
+> with `/rs_info` (Portuguese). Do not edit by hand.
+
+**Server rules** are archived and sent to every client through the system info, so a
+server sets them for everyone (in your own game they change at once). **Client** cvars
+are personal HUD options saved in each player's config.
+
+In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one and
+`/rs_info <cvar>` explains just one. The Resolve menu (F7) has presets for the rules.
+
+## Server rules
+
+### General
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_enable` | `1` | Liga (1) ou desliga (0) o combate do Resolve. Com 0, o jogo volta ao bloqueio automático do JKA |
+| `rs_debug` | `0` | Console: 1 = resultado de cada golpe, anti-spam, postura quebrada, finta; 2 = também cada aperto do bloqueio e cada golpe, com a postura |
+
+### Perfect block
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_pbWindow` | `150` | Janela do bloqueio perfeito, em ms: tempo de guarda até este valor conta como perfeito |
+| `rs_pbSelf` | `3` | Postura que o DEFENSOR ganha num bloqueio perfeito (quase nada) |
+| `rs_pbAttacker` | `20` | Postura que o ATACANTE ganha quando o golpe dele é bloqueado no perfeito |
+| `rs_pbStagger` | `400` | Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito |
+| `rs_pbMashLock` | `400` | Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito |
+| `rs_counterWindow` | `600` | Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano |
+| `rs_counterBonus` | `25` | Contra-ataque: porcentagem de dano a mais no golpe dentro da janela |
+| `rs_disarmPosture` | `80` | Desarme: um bloqueio perfeito contra quem está com a postura acima deste valor arranca o sabre dele (0 = sem desarme) |
+| `rs_pbReaction` | `1` | Reação de quem leva um bloqueio perfeito: 1 = desequilíbrio (braço jogado para trás, bem visível), 0 = quique curto do JKA |
+
+### Normal and poor block, guard
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_blockNormalMax` | `2000` | Tempo de guarda máximo, em ms, para o bloqueio normal. Acima disso o bloqueio é ruim |
+| `rs_blockNormalPosture` | `15` | Postura que o defensor ganha num bloqueio normal |
+| `rs_blockPoorDamage` | `50` | Porcentagem do dano que passa num bloqueio ruim (0 a 100) |
+| `rs_blockPoorPosture` | `40` | Postura que o defensor ganha num bloqueio ruim |
+| `rs_guardEnterPosture` | `0` | Postura que o jogador ganha toda vez que aperta a tecla de bloqueio (0 = de graça) |
+| `rs_heavyGuardPosture` | `50` | Guarda pesada (andando devagar ou parado na guarda): porcentagem da postura dos bloqueios que ainda é cobrada |
+| `rs_heavyNormalMax` | `3000` | Guarda pesada: tempo de guarda máximo, em ms, para o bloqueio ainda ser normal (em vez de ruim) |
+| `rs_heavyPoorDamage` | `25` | Guarda pesada: porcentagem do dano que passa num bloqueio ruim |
+| `rs_swingBlock` | `1` | Swingblock (MB2): bloqueio seguro no próprio golpe ergue a guarda quando ele acaba e segura chutes e socos. Não vale no ar (1 = ligado) |
+| `rs_meleeBlockPosture` | `5` | Postura que a guarda (ou o swingblock) ganha ao segurar um chute ou soco; metade na guarda pesada |
+| `rs_guardWalk` | `1` | Correndo com a guarda erguida, o personagem passa a andar. Só a tecla de andar (ou ficar parado) dá a guarda pesada (1 = ligado) |
+| `rs_blockArc` | `240` | Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre |
+| `rs_autoParry` | `1` | Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado) |
+| `rs_autoParryRange` | `160` | Distância, em unidades do jogo, em que a guarda começa a seguir o golpe do adversário |
+| `rs_clashPosture` | `10` | Choque de golpes: postura que cada um dos dois ganha quando as lâminas se chocam golpeando |
+| `rs_quickAttack` | `1` | Ataque rápido: segure o bloqueio e o ataque juntos; ao soltar o bloqueio (com o ataque ainda seguro) o golpe sai com a preparação cortada (1 = ligado) |
+| `rs_quickAttackPosture` | `10` | Postura que o ataque rápido custa a quem usa |
+| `rs_quickAttackCut` | `0` | Ataque rápido: 0 = pula a preparação e sai direto no golpe; 1 a 100 = porcentagem da preparação que sobra (60 = corta 40%) |
+| `rs_interrupt` | `1` | Interrupção: golpe que acerta alguém no meio do próprio golpe cancela o golpe dele, e dois golpes que se chocam se cancelam (1 = ligado) |
+
+### Posture
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_postureMax` | `100` | Postura máxima. O jogador nasce com 0; ao chegar no máximo, a postura quebra |
+| `rs_attackPosture` | `0` | Postura que um golpe comum dá a quem golpeia (0 = de graça) |
+| `rs_postureDecay` | `3` | Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar |
+| `rs_postureDelay` | `2000` | Depois de ganhar postura, quantos ms até ela começar a cair |
+| `rs_postureDecayHeavy` | `150` | Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido |
+| `rs_postureDecayMoving` | `50` | Porcentagem da queda correndo ou atacando. 50 = cai a metade |
+| `rs_postureDecayLowHP` | `30` | Porcentagem da queda quando a vida está quase no fim (sobe até 100% com a vida cheia) |
+| `rs_breakTime` | `3000` | Postura quebrada: por estes ms o jogador fica aberto, sem bloquear, atacar nem andar; depois a postura volta a 0 |
+| `rs_breakMode` | `0` | Postura quebrada: 0 = sabre jogado para cima, braços abertos; 1 = desarmado (o sabre voa) e aberto; 2 = queda do JKA |
+| `rs_breakDamageBonus` | `50` | Golpe decisivo: porcentagem de dano a mais no primeiro golpe que acerta quem está com a postura quebrada |
+| `rs_forceKnockPosture` | `80` | Força: Empurrão e Puxão só derrubam quem está com a postura neste valor ou acima; abaixo, o alvo só é empurrado (0 = como no JKA) |
+
+### Specials, feint and stance
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_specialsBlockable` | `0` | Golpes especiais (estocada, kata, salto) podem ser bloqueados pela guarda (1) ou são imbloqueáveis como no JKA (0) |
+| `rs_specialPosture` | `20` | Postura que quem usa um golpe especial (estocada, kata, salto) ganha |
+| `rs_specialOpening` | `1000` | Abertura depois de um golpe especial: por estes ms quem golpeou não pode bloquear nem atacar |
+| `rs_feintWindow` | `600` | Finta: até quantos ms depois do início do golpe a tecla de ligar o sabre ainda cancela o ataque |
+| `rs_feintRecover` | `100` | Finta: tempo, em ms, até poder atacar de novo depois de cancelar um golpe |
+| `rs_idleStance` | `1` | Parado com o sabre ligado, o personagem fica na pose de desarmado (1) ou na pose de prontidão do JKA (0) |
+| `rs_idleMove` | `1` | Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0) |
+| `rs_readyHold` | `300` | Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar |
+
+### Bots
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_botSkill` | `0` | Dificuldade dos bots: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 4 = Grão-Mestre, 0 = segue o nível do /addbot (1-2, 3, 4, 5) |
+| `rs_botErrMean1` | `400` | Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais) |
+| `rs_botErrVar1` | `300` | Aprendiz: variação do erro, em ms (mais ou menos) |
+| `rs_botErrMean2` | `150` | Cavaleiro: erro médio, em ms, no momento de apertar o bloqueio |
+| `rs_botErrVar2` | `150` | Cavaleiro: variação do erro, em ms |
+| `rs_botErrMean3` | `60` | Mestre: erro médio, em ms, no momento de apertar o bloqueio |
+| `rs_botErrVar3` | `70` | Mestre: variação do erro, em ms |
+| `rs_botErrMean4` | `25` | Grão-Mestre: erro médio, em ms, no momento de apertar o bloqueio |
+| `rs_botErrVar4` | `35` | Grão-Mestre: variação do erro, em ms |
+| `rs_botEarlyChance` | `5` | Bloqueio cedo de propósito (para o jogador punir): Aprendiz em 1 a cada N golpes, Cavaleiro 1 a cada 2N, Mestre 1 a cada 3N, Grão-Mestre nunca (0 = nunca) |
+| `rs_botHighPosture` | `70` | Acima desta postura o bot recua e ataca menos |
+| `rs_botDuel` | `1` | Bots lutam como duelistas: guardam distância, investem nas aberturas e fintam (1); 0 = movimento e ataque do bot do JKA, só com o bloqueio do Resolve |
+| `rs_botSpacing` | `112` | Distância, em unidades do jogo, que o bot guarda do adversário entre uma investida e outra (fora do alcance do sabre) |
+| `rs_botFeint` | `1` | Bots usam a finta: para conseguir defender e quando o adversário ergue a guarda cedo (1 = ligado) |
+| `rs_botReactRange` | `128` | Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo |
+
+## Client (HUD)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_hudStyle` | `1` | 1 = HUD completa do Resolve (Postura em cima da vida); 2 = HUD completa e a Postura no centro; 0 = HUD do JKA e a Postura no centro |
+| `rs_hudRing` | `1` | Anel de guarda em volta da mira enquanto o bloqueio está pressionado (1 = ligado) |
+| `rs_hudPosture` | `1` | Barra de Postura (1 = ligada) |
+| `rs_hudX` | `0` | Desloca a barra de Postura (ou o canto da vida, na HUD completa) na horizontal, em pixels da tela virtual 640x480 |
+| `rs_hudY` | `0` | Desloca a barra de Postura (ou os cantos de baixo, na HUD completa) na vertical, em pixels da tela virtual 640x480 |
+| `rs_hudEnemy` | `1` | Barra de Postura pequena sobre a cabeça dos adversários (1 = ligada) |
+| `rs_hudText` | `1` | Etiqueta de resultado abaixo da mira (PERFEITO, BLOQUEIO, RUIM) (1 = ligada) |
+| `rs_hudTextTime` | `600` | Tempo, em ms, que a etiqueta de resultado fica na tela |
+| `rs_hudFlash` | `1` | Flash na borda da tela no bloqueio perfeito e na postura quebrada (1 = ligado) |
+| `rs_hudTiming` | `0` | Modo treino: mostra o tempo exato de cada bloqueio e o histórico dos últimos 10 (1 = ligado) |
+| `rs_hudTimingHold` | `8` | Modo treino: segundos que o histórico de bloqueios fica na tela depois do último (0 = sempre) |
+| `rs_hudColorblind` | `0` | Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado) |
+| `rs_hudScale` | `1.0` | Tamanho de todos os elementos da HUD do Resolve (1.0 = normal) |

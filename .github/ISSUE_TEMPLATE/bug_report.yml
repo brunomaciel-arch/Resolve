@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as described (combat, bots, menus, HUD...)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! English or Portuguese is fine. / Pode escrever em português.
+  - type: input
+    id: version
+    attributes:
+      label: Resolve version
+      description: Shown by `/rs_info` in the console and at the bottom of the main menu.
+      placeholder: "1.0.3"
+    validations:
+      required: true
+  - type: input
+    id: openjk
+    attributes:
+      label: OpenJK build and system
+      placeholder: "OpenJK 64-bit, December 2026, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Offline / own game (with bots)
+        - Online server
+        - Menus
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce help a lot. Changed cvars or presets too.
+    validations:
+      required: true
+  - type: textarea
+    id: debug
+    attributes:
+      label: Console output, screenshots or demo
+      description: "`/rs_debug 1` prints every block result; `/record name` and `/stoprecord` record a demo."

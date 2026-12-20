@@ -1,0 +1,201 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="Resolve: combate de sabre por tempo para o Jedi Academy" width="100%">
+</p>
+
+<p align="center">
+  <b>Combate de sabre por tempo para o multiplayer de <i>Star Wars Jedi Knight: Jedi Academy</i>.</b><br>
+  Erga a guarda na hora certa, quebre a postura do adversário, acerte o golpe decisivo.
+</p>
+
+<p align="center">
+  <a href="#instalação"><img alt="Versão 1.0.3" src="https://img.shields.io/badge/versão-1.0.3-3FE0FF?style=flat-square"></a>
+  <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
+  <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
+  <img alt="Windows e Linux, 64 bits" src="https://img.shields.io/badge/plataforma-Windows%20%7C%20Linux%20(64%20bits)-8899AA?style=flat-square">
+  <img alt="Inglês e português" src="https://img.shields.io/badge/idioma-EN%20%7C%20PT--BR-8899AA?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="#instalação">Instalação</a> ·
+  <a href="#como-se-joga">Como se joga</a> ·
+  <a href="docs/CVARS.md">Opções</a> ·
+  <a href="docs/BUILDING.md">Compilar</a> ·
+  <a href="resolve-assets/docs/CHANGELOG.md">Histórico</a>
+</p>
+
+---
+
+O **Resolve** troca o bloqueio automático do sabre do Jedi Academy pelo **bloqueio por tempo**.
+Segure o bloqueio logo antes do golpe e a defesa é perfeita; segure tempo demais e a guarda
+enfraquece. A stamina dá lugar à **Postura**, no espírito de *Sekiro*: só a barra de quem defende
+enche, e a barra cheia quebra a guarda. Bots e NPCs com sabre seguem as mesmas regras, e toda a
+interface (menus, telas de carregamento, placar e HUD) é nova, em português e inglês.
+
+O Resolve é um mod sobre o [OpenJK](https://github.com/JACoders/OpenJK). Ele só mexe nos módulos
+`game`, `cgame` e `ui`; o motor continua o mesmo.
+
+## Imagens
+
+<table>
+  <tr>
+    <td><img src="docs/images/menu_main.jpg" alt="Menu principal"></td>
+    <td><img src="docs/images/menu_resolve.jpg" alt="Opções do Resolve: presets de regras e dificuldade dos bots"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Menu principal</sub></td>
+    <td align="center"><sub>Presets de regras e dificuldade dos bots (F7)</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/menu_loading.jpg" alt="Tela de carregamento do mapa"></td>
+    <td><img src="docs/images/menu_scoreboard.jpg" alt="Placar"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Carregamento do mapa</sub></td>
+    <td align="center"><sub>Placar</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/menu_servers.jpg" alt="Lista de servidores"></td>
+    <td><img src="docs/images/menu_saber.jpg" alt="Personalização do sabre"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Servidores</sub></td>
+    <td align="center"><sub>Personagem: sabre</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/images/hud.png" alt="Elementos da HUD" width="100%"></p>
+
+<sub>Menus e HUD desenhados fora do jogo pelo próprio código de desenho do mod (os mesmos programas
+dos testes). No jogo, o fundo dos menus é a arte do mapa e aparecem os modelos 3D do personagem e do
+sabre. As imagens estão em inglês; tudo existe também em português.</sub>
+
+## Como se joga
+
+<p align="center"><img src="docs/images/timing.png" alt="Janelas do bloqueio por tempo" width="100%"></p>
+
+- **Bloqueio por tempo.** Segure o bloqueio (botão direito com as teclas recomendadas). O sabre segue
+  o golpe sozinho: a mira não importa, só o tempo. Tudo o que vem pela frente ou pelos lados (240°)
+  pode ser defendido; golpes pelas costas sempre acertam.
+- **Perfeito** (até 150 ms de guarda): sem dano, sua postura sobe só +3 e a de quem atacou sobe +20,
+  com 0,4 s de desequilíbrio. **Bloqueio** (até 2 s): sem dano, +15 de postura. **Ruim** (mais de
+  2 s): metade do dano passa, +40 de postura. Soltar e apertar de novo em menos de 0,4 s nunca dá
+  perfeito.
+- **Postura.** Defender enche a sua barra; atacar é de graça. Ela volta a cair 2 s depois do último
+  ganho.
+- **Postura quebrada.** Barra cheia deixa você aberto por 3 s: sem bloquear nem atacar, e o próximo
+  golpe é **decisivo** (+50% de dano).
+- **Guarda pesada.** Parado ou andando (tecla de andar) na guarda, os bloqueios custam metade, o
+  normal vai até 3 s e o ruim deixa passar só 25%. Correndo com a guarda erguida o personagem passa a
+  andar, mas sem a guarda pesada.
+- **Swingblock** (como no *Movie Battles II*). Segure o bloqueio durante o seu golpe e a guarda sobe
+  assim que ele acaba. Nesse tempo, chutes e socos pela frente não entram. No ar não vale.
+- **Ataque rápido.** Na guarda, segure também o ataque e solte o bloqueio: o golpe sai sem a
+  preparação (custa 10 de postura).
+- **Contra-ataque e desarme.** Depois de um perfeito, o próximo golpe em 0,6 s tira 25% a mais; um
+  perfeito contra quem está acima de 80 de postura arranca o sabre da mão dele.
+- **Finta.** Nos primeiros 0,6 s do golpe, a tecla do sabre cancela o ataque.
+- **Especiais** (estocada, kata, ataques saltando) passam pela guarda, mas custam 20 de postura a
+  quem usa e o deixam aberto por 1 s. **Chutes** só derrubam quem está exposto, e a guarda os segura.
+- **A Força** não desliga sabres, e o Empurrão só derruba quem está com a postura em 80 ou mais.
+
+### Teclas
+
+| Ação | Tecla recomendada |
+|---|---|
+| Bloquear (segurar) | Botão direito do mouse |
+| Ataque alternativo | Botão da rodinha |
+| Finta / ligar e desligar o sabre | `1` |
+| Estilo do sabre | `L` |
+| Andar (guarda pesada) | `Shift` |
+| Menu do Resolve | `F7` |
+
+Aplique uma vez em **Configurações › Teclas › RESOLVE › Usar teclas recomendadas**.
+
+### Bots
+
+Bots e NPCs com sabre também bloqueiam por tempo, com um erro de propósito que depende do nível:
+**Aprendiz**, **Cavaleiro**, **Mestre** e **Grão-Mestre** (`/addbot <nome> 5`). Os bots lutam como
+duelistas: guardam distância, entram quando você se abre, fintam quando você ergue a guarda cedo,
+percebem as suas fintas nos níveis altos e usam o swingblock para voltar à guarda. O nível segue o do
+`/addbot`, ou fica fixo com `/rs_botSkill 1-4`.
+
+## Instalação
+
+**Requisitos**
+
+- *Star Wars Jedi Knight: Jedi Academy* (Steam, GOG ou CD).
+- O [OpenJK](https://github.com/JACoders/OpenJK/releases) **64 bits**, de uma versão recente. O de
+  32 bits não carrega o mod.
+- Online, o servidor e todos os jogadores precisam do Resolve.
+
+**Windows**
+
+1. Baixe o `RESOLVE-1.0.3.zip` na página de [Releases](../../releases).
+2. Extraia o OpenJK na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
+   arquivos locais).
+3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.
+4. Abra o jogo pelo **Resolve.exe** (ou `openjk.x86_64.exe +set fs_game resolve`).
+5. Na primeira vez: **Configurações › Teclas › RESOLVE › Usar teclas recomendadas**.
+
+**Linux:** a pasta `resolve` ao lado da pasta `base` do OpenJK, e o jogo aberto com
+`openjk.x86_64 +set fs_game resolve`.
+
+O zip também traz o `LEIAME.txt` / `README.txt` com todas as opções e comandos.
+
+## Opções
+
+- **F7** (ou `/rs_menu`) abre o menu do Resolve: presets de regras (Treino, Padrão, Hardcore), HUD,
+  bots e teclas.
+- Cada regra é uma cvar do servidor (`rs_*`). `/rs_info` mostra os valores e explica cada uma. A lista
+  completa está em [docs/CVARS.md](docs/CVARS.md).
+- `/rs_debug 1` mostra no console o resultado de cada bloqueio (2 mostra também as decisões dos bots).
+- `/rs_enable 0` desliga o mod e traz de volta o combate original do Jedi Academy.
+
+## Compilar
+
+```sh
+sh resolve-assets/build.sh
+```
+
+Configura e compila os módulos para Linux e Windows (MinGW), roda os testes e gera
+`dist/RESOLVE-<versão>.zip`. Detalhes e requisitos em [docs/BUILDING.md](docs/BUILDING.md).
+
+## Organização do repositório
+
+| Caminho | O que tem |
+|---|---|
+| `codemp/game/rs_*`, `bg_resolve.c` | Regras do combate, postura, bots (servidor e movimento compartilhado) |
+| `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento e placar |
+| `codemp/ui/ui_rs.c`, `ui_resolve.c` | Sistema de desenho dos menus, idiomas e comandos |
+| `resolve-assets/` | Geradores de menus, fontes e arte, conteúdo do `pk3`, documentos, lançador e pacote |
+| `tests/resolve/` | Testes e geradores de prévias que rodam fora do jogo |
+| `docs/` | Referência das cvars, guia de compilação, imagens e documentos originais do OpenJK |
+
+Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
+
+## Próximos passos
+
+- **1.1:** armas de fogo com mira (botão direito mira, esquerdo atira; soco sem mirar), mira na HUD e
+  zoom, dano extra no desvio de tiro no tempo perfeito.
+- **1.2 em diante:** duelos privados isolados, sistema de admin para servidores, sabres RGB e tipos de
+  lâmina, emotes.
+
+## Créditos
+
+- **Bruno "Peregrino" Maciel** · SDG: criação, direção e testes.
+- O [OpenJK](https://github.com/JACoders/OpenJK) e seus colaboradores; a Raven Software, por liberar o
+  código do Jedi Academy sob a GPLv2.
+- Fontes sob a SIL Open Font License 1.1: [Rajdhani](https://fonts.google.com/specimen/Rajdhani)
+  (Indian Type Foundry), [Inter](https://rsms.me/inter/) (The Inter Project Authors) e
+  [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (JetBrains).
+- Inspirado em *Sekiro: Shadows Die Twice* (postura) e *Movie Battles II* (swingblock).
+
+## Licença
+
+O código do Resolve é distribuído sob a **GNU General Public License v2**, como o OpenJK e o código do
+Jedi Academy ([LICENSE.txt](LICENSE.txt)). As fontes mantêm a licença delas (SIL OFL 1.1, em
+`resolve-assets/fonts/src`).
+
+*Star Wars* e *Jedi Academy* são marcas dos seus donos. O Resolve é um projeto de fã, sem fins
+comerciais, sem ligação nem aprovação da Lucasfilm, Disney, Activision ou Raven Software.
