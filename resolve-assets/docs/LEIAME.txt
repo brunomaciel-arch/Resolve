@@ -1,4 +1,4 @@
-RESOLVE 1.0.2 - combate de sabre por tempo para Jedi Academy (OpenJK)
+RESOLVE 1.0.3 - combate de sabre por tempo para Jedi Academy (OpenJK)
 =====================================================================
 Um projeto SDG.                                 (English: README.txt)
 
@@ -76,9 +76,19 @@ COMO O BLOQUEIO FUNCIONA
   seguro: o golpe sai direto, sem a preparacao. Custa 10 de postura.
 - DESARME: um perfeito contra quem esta com a postura acima de 80 arranca
   o sabre dele por 3 s.
-- GUARDA PESADA: na guarda parado ou andando devagar, os bloqueios enchem
-  metade da postura, o "normal" vai ate 3 s e o "ruim" deixa passar so 25%
-  do dano.
+- GUARDA PESADA: na guarda parado ou andando devagar (com a tecla de
+  andar), os bloqueios enchem metade da postura, o "normal" vai ate 3 s e
+  o "ruim" deixa passar so 25% do dano.
+- CORRER NA GUARDA: correndo com a guarda erguida, o personagem passa a
+  andar, mas a guarda e a normal. So a tecla de andar (ou ficar parado) da
+  a guarda pesada.
+- SWINGBLOCK (como no MB2): segure o bloqueio durante o seu golpe e a
+  guarda sobe sozinha assim que o golpe acaba, sem apertar de novo.
+  Nesse meio tempo, chutes e socos pela frente nao entram (como na
+  guarda). Com o bloqueio seguro o golpe nao encadeia o proximo: para
+  emendar, solte o bloqueio um instante. Nao vale pulando nem no ar.
+  Depois de levar um perfeito, a guarda so sobe sozinha quando o
+  desequilibrio acaba.
 - INTERRUPCAO e CHOQUE: levar um golpe no meio do seu cancela o seu; dois
   golpes que se chocam se cancelam e custam 10 de postura a cada um.
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
@@ -88,6 +98,9 @@ COMO O BLOQUEIO FUNCIONA
 - CHUTE (so no estilo bastao: direcao + ataque alternativo) so derruba
   quem esta exposto: postura quebrada, abertura de especial, desequilibrado
   ou com postura 80+.
+- A GUARDA SEGURA CHUTES E SOCOS pela frente, sem dano nem empurrao, mas
+  custa +5 de postura (metade na guarda pesada). O swingblock tambem
+  segura.
 
 
 POSTURA
@@ -106,15 +119,28 @@ POSTURA
 
 BOTS E NPCs
 -----------
-Bots e NPCs com sabre veem o golpe chegando, estimam quando ele acerta e
-erguem a guarda com um erro de proposito, conforme o nivel:
-- Aprendiz segura cedo demais e quase nunca faz perfeito.
-- Cavaleiro mistura bloqueio normal e perfeito.
-- Mestre faz perfeito com frequencia e contra-ataca com o ataque rapido.
-De vez em quando o bot segura a guarda cedo de proposito: e a hora de
-pegar o bloqueio ruim dele. Com a postura alta ele recua. Fintas enganam
-os bots. O nivel segue o do /addbot (1-2 Aprendiz, 3 Cavaleiro, 4-5
-Mestre); para fixar, /rs_botSkill 1, 2 ou 3 (0 volta a seguir o /addbot).
+Bots e NPCs com sabre veem o golpe chegando, estimam quando ele acerta
+(golpe com preparacao ou encadeado) e erguem a guarda com um erro de
+proposito, conforme o nivel:
+- Aprendiz segura cedo demais, quase nunca faz perfeito e cai nas fintas.
+- Cavaleiro mistura bloqueio normal e perfeito e ja usa a guarda pesada.
+- Mestre faz perfeito com frequencia, contra-ataca com o ataque rapido e
+  percebe metade das suas fintas.
+- Grao-Mestre quase sempre faz perfeito, quase nunca cai em finta e
+  nunca entrega um bloqueio ruim de graca.
+Os bots lutam como duelistas: guardam distancia fora do alcance do sabre
+(/rs_botSpacing), circulam andando devagar, entram para golpear e saem.
+Investem quando voce abre a guarda: postura quebrada, abertura de especial,
+golpe que passou no vazio, guarda segurada tempo demais ou postura alta.
+Do Mestre para cima, se voce erguer a guarda a tempo de um perfeito, o bot
+finta e espera; no meio do proprio golpe, finta para conseguir defender.
+Saem da frente de golpes especiais imbloqueaveis e nao arremessam o sabre
+de perto. Com a postura alta, recuam. De vez em quando (menos nos niveis
+altos) o bot segura a guarda cedo de proposito: e a hora de pegar o
+bloqueio ruim dele. O nivel segue o do /addbot (1-2 Aprendiz, 3 Cavaleiro,
+4 Mestre, 5 Grao-Mestre); para fixar, /rs_botSkill 1 a 4 (0 volta a seguir
+o /addbot). /rs_botDuel 0 devolve o movimento dos bots do JKA. Os NPCs
+usam o movimento da IA de Jedi deles, com a defesa do Resolve.
 
 
 A HUD

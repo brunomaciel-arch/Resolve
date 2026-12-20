@@ -20,6 +20,11 @@ Licença: GPLv2, a mesma do OpenJK.
 void PM_SetSaberMove( short newMove );
 qboolean BG_SabersOff( playerState_t *ps );
 qboolean PM_SaberInParry( int move );
+qboolean PM_SaberInBrokenParry( int move );
+
+// RESOLVE 1.0.3: este quadro do pmove reduziu a corrida na guarda a andar
+// (RS_FilterCmd marca; RS_PmoveFrame não dá a guarda pesada por isso)
+static qboolean rsForcedWalk;
 
 static int RS_Clamp( int v, int lo, int hi ) {
 	if ( v < lo )
@@ -130,15 +135,49 @@ static void RS_QuickAttackCmd( playerState_t *ps ) {
 	}
 }
 
+/*
+Guarda e movimento (1.0.3):
+- Swingblock (rs_swingBlock, como no MB2): com o bloqueio seguro no meio do
+  próprio golpe, no chão, o golpe não encadeia o próximo (para encadear,
+  solta o bloqueio um instante). A guarda sobe sozinha no fim (RS_PmoveFrame).
+- Correndo com a guarda erguida (rs_guardWalk), o movimento cai para o de
+  andar. A guarda pesada continua pedindo a tecla de andar (ou ficar parado).
+*/
+static void RS_GuardMoveCmd( playerState_t *ps ) {
+	qboolean	blockBtn = ( pm->cmd.buttons & BUTTON_RS_BLOCK ) ? qtrue : qfalse;
+	qboolean	onGround = ( ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
+	int			fm = pm->cmd.forwardmove, rm = pm->cmd.rightmove, big;
+
+	if ( rsParams.rs_swingBlock && blockBtn && onGround && ps->weapon == WP_SABER && ps->stats[STAT_RS_SWING] > 0 )
+		pm->cmd.buttons &= ~BUTTON_ATTACK;
+
+	if ( !rsParams.rs_guardWalk || !blockBtn || !onGround || ps->stats[STAT_RS_GUARD] <= 0 )
+		return;
+	if ( pm->cmd.buttons & BUTTON_WALKING )
+		return;	// já está andando pela tecla: guarda pesada de verdade
+	big = abs( fm ) > abs( rm ) ? abs( fm ) : abs( rm );
+	if ( big <= 64 )
+		return;
+	pm->cmd.forwardmove = (signed char)( fm * 64 / big );
+	pm->cmd.rightmove = (signed char)( rm * 64 / big );
+	pm->cmd.buttons |= BUTTON_WALKING;	// animação e velocidade de andar
+	ps->stats[STAT_RS_FLAGS2] |= RS_FLAG2_GUARDWALK;
+	rsForcedWalk = qtrue;
+}
+
 void RS_FilterCmd( void ) {
 	playerState_t *ps = pm->ps;
 
+	rsForcedWalk = qfalse;
+	ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GUARDWALK;
 	if ( !rsParams.rs_enable )
 		return;
 
 	if ( !RS_PostureBroken( ps ) || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN ) {
-		if ( !RS_PostureBroken( ps ) )
+		if ( !RS_PostureBroken( ps ) ) {
+			RS_GuardMoveCmd( ps );
 			RS_QuickAttackCmd( ps );
+		}
 		else
 			ps->stats[STAT_RS_FLAGS] &= ~( RS_FLAG_QUICKARMED | RS_FLAG_QUICKGO );
 		return;
@@ -187,13 +226,15 @@ void RS_PmoveFrame( void ) {
 	playerState_t	*ps = pm->ps;
 	int				msec = pml.msec;
 	int				*flags = &ps->stats[STAT_RS_FLAGS];
-	qboolean		blockBtn, feintBtn, blockPressed, feintPressed, canGuard;
+	int				*flags2 = &ps->stats[STAT_RS_FLAGS2];
+	qboolean		blockBtn, feintBtn, blockPressed, feintPressed, canGuard, onGround, autoGuard;
 
 	if ( !rsParams.rs_enable ) {
 		ps->stats[STAT_RS_GUARD] = 0;
 		ps->stats[STAT_RS_BREAK] = 0;
 		ps->stats[STAT_RS_SWING] = 0;
 		*flags = 0;
+		*flags2 = 0;
 		return;
 	}
 
@@ -260,13 +301,27 @@ void RS_PmoveFrame( void ) {
 	*flags = feintBtn ? ( *flags | RS_FLAG_BTN_FEINT ) : ( *flags & ~RS_FLAG_BTN_FEINT );
 
 	canGuard = RS_CanUseGuard( ps );
+	onGround = ( ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
 
-	// --- guarda pesada: andando devagar (tecla de andar) ou parado, no chão
-	if ( ( ( pm->cmd.buttons & BUTTON_WALKING ) || ( !pm->cmd.forwardmove && !pm->cmd.rightmove ) )
-		&& ps->groundEntityNum != ENTITYNUM_NONE )
+	// --- guarda pesada: andando devagar (tecla de andar) ou parado, no chão.
+	// A corrida reduzida a andar pela guarda (rs_guardWalk) não conta.
+	if ( ( ( ( pm->cmd.buttons & BUTTON_WALKING ) && !rsForcedWalk ) || ( !pm->cmd.forwardmove && !pm->cmd.rightmove ) )
+		&& onGround )
 		*flags |= RS_FLAG_HEAVY;
 	else
 		*flags &= ~RS_FLAG_HEAVY;
+
+	// --- swingblock (rs_swingBlock): bloqueio seguro durante o próprio golpe,
+	// no chão. Fica marcado até a guarda subir; soltar a tecla, sair do chão,
+	// quebrar a postura ou perder o sabre desfaz.
+	if ( !rsParams.rs_swingBlock || !blockBtn || !onGround || !canGuard || ps->stats[STAT_RS_BREAK] > 0 )
+		*flags2 &= ~RS_FLAG2_SWINGBLOCK;
+	else if ( ps->stats[STAT_RS_SWING] > 0 )
+		*flags2 |= RS_FLAG2_SWINGBLOCK;
+
+	// a guarda sobe sozinha no fim do golpe, mas não no desequilíbrio de quem levou um perfeito
+	autoGuard = ( ( *flags2 & RS_FLAG2_SWINGBLOCK ) && !( *flags & RS_FLAG_STAGGER )
+		&& !PM_SaberInBrokenParry( ps->saberMove ) ) ? qtrue : qfalse;
 
 	// --- guarda
 	if ( ps->stats[STAT_RS_GUARD] > 0 ) {
@@ -287,8 +342,9 @@ void RS_PmoveFrame( void ) {
 			ps->stats[STAT_RS_GUARD] = RS_Clamp( ps->stats[STAT_RS_GUARD] - msec, -RS_STAT_MAXVALUE, -1 );
 
 		// a guarda só começa num aperto novo: segurar a tecla durante a
-		// guarda quebrada ou durante o golpe não conta
-		if ( blockPressed && canGuard
+		// guarda quebrada não conta. Durante o golpe conta (swingblock):
+		// a guarda sobe assim que o golpe acaba.
+		if ( ( blockPressed || autoGuard ) && canGuard
 			&& ps->stats[STAT_RS_BREAK] <= 0
 			&& ps->stats[STAT_RS_SWING] <= 0
 			&& !BG_SaberInAttack( ps->saberMove ) )
@@ -299,6 +355,7 @@ void RS_PmoveFrame( void ) {
 				*flags &= ~RS_FLAG_MASHLOCK;
 
 			ps->stats[STAT_RS_GUARD] = 1;
+			*flags2 &= ~RS_FLAG2_SWINGBLOCK;
 			if ( RS_AddPosture( ps, RS_ScaleCost( rsParams.rs_guardEnterPosture, ( *flags & RS_FLAG_HEAVY ) ? qtrue : qfalse ) ) )
 				RS_ReleaseGuard( ps );	// entrar na guarda encheu a postura e ela quebrou
 		}

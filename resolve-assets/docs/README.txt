@@ -1,4 +1,4 @@
-RESOLVE 1.0.2 - timed saber combat for Jedi Academy (OpenJK)
+RESOLVE 1.0.3 - timed saber combat for Jedi Academy (OpenJK)
 ============================================================
 An SDG project.                            (Portugues: LEIAME.txt)
 
@@ -76,8 +76,19 @@ HOW BLOCKING WORKS
   posture.
 - DISARM: a perfect against someone above 80 posture knocks their saber
   away for 3 s.
-- HEAVY GUARD: guarding while standing or walking slowly, blocks fill half
-  the posture, "block" lasts up to 3 s and "poor" lets only 25% through.
+- HEAVY GUARD: guarding while standing or walking slowly (with the walk
+  key), blocks fill half the posture, "block" lasts up to 3 s and "poor"
+  lets only 25% through.
+- RUNNING IN GUARD: running with the guard up slows you to a walk, but it
+  is a normal guard. Only the walk key (or standing still) gives the heavy
+  guard.
+- SWINGBLOCK (as in MB2): hold block during your swing and the guard
+  comes up on its own the moment the swing ends, no new press needed.
+  Meanwhile, kicks and punches from the front do not get through (as in
+  guard). With block held the swing does not chain into the next one: to
+  chain, release block for an instant. Does not work while jumping or
+  airborne. After taking a perfect, the guard only comes up once the
+  stagger ends.
 - INTERRUPT and CLASH: getting hit mid-swing cancels your swing; two
   swings that meet cancel each other and cost 10 posture each.
 - SPECIAL MOVES (lunge, kata, jumping attacks) go through the guard, but
@@ -87,6 +98,8 @@ HOW BLOCKING WORKS
 - KICK (staff style only: direction + alt attack) only knocks down someone
   exposed: broken posture, special-move opening, off balance or 80+
   posture.
+- THE GUARD STOPS KICKS AND PUNCHES from the front, with no damage or push,
+  but costs +5 posture (half in heavy guard). Swingblock stops them too.
 
 
 POSTURE
@@ -105,15 +118,29 @@ POSTURE
 
 BOTS AND NPCs
 -------------
-Bots and saber NPCs see the swing coming, estimate when it lands and
-raise their guard with a deliberate error that depends on skill:
-- Apprentice holds too early and almost never gets a perfect.
-- Knight mixes normal and perfect blocks.
-- Master gets perfects often and counters with the quick attack.
-Now and then a bot raises its guard early on purpose: that is the time to
-catch its poor block. With high posture it backs off. Feints fool bots.
-Skill follows /addbot (1-2 Apprentice, 3 Knight, 4-5 Master); to force
-one, /rs_botSkill 1, 2 or 3 (0 goes back to /addbot).
+Bots and saber NPCs see the swing coming, estimate when it lands (full
+swing or chained) and raise their guard with a deliberate error that
+depends on skill:
+- Apprentice holds too early, almost never gets a perfect and falls for
+  feints.
+- Knight mixes normal and perfect blocks and already uses the heavy guard.
+- Master gets perfects often, counters with the quick attack and reads
+  half of your feints.
+- Grand Master almost always gets a perfect, rarely falls for a feint and
+  never gives away a free poor block.
+Bots fight like duelists: they keep their distance outside saber reach
+(/rs_botSpacing), circle at walking speed, step in to strike and step out.
+They commit when you open up: broken posture, special-move opening, a
+swing that whiffed, a guard held too long or high posture. From Master up,
+if you raise your guard in time for a perfect, the bot feints and waits;
+in the middle of its own swing, it feints so it can defend. They step out
+of the way of unblockable specials and do not throw the saber up close.
+With high posture they back off. Now and then (less at high skill) a bot
+raises its guard early on purpose: that is the time to catch its poor
+block. Skill follows /addbot (1-2 Apprentice, 3 Knight, 4 Master, 5 Grand
+Master); to force one, /rs_botSkill 1 to 4 (0 goes back to /addbot).
+/rs_botDuel 0 gives bots back the JKA movement. NPCs keep their own Jedi
+AI movement, with the Resolve defense.
 
 
 THE HUD

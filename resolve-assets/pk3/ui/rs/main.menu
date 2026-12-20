@@ -266,7 +266,7 @@
 			rsAnchor			1
 			text		@RS_ST_BOTS
 			cvar		"rs_botSkill"
-			cvarFloatList	{ @RS_BOTS_ADDBOT 0 @RS_BOTS_1 1 @RS_BOTS_2 2 @RS_BOTS_3 3 }
+			cvarFloatList	{ @RS_BOTS_ADDBOT 0 @RS_BOTS_1 1 @RS_BOTS_2 2 @RS_BOTS_3 3 @RS_BOTS_4 4 }
 			decoration
 			visible			1
 		}

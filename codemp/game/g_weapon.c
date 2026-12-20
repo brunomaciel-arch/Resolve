@@ -3516,6 +3516,9 @@ void WP_FireMelee( gentity_t *ent, qboolean alt_fire )
 	{ //hit something
 		tr_ent = &g_entities[tr.entityNum];
 
+		if ( RS_GuardStopsMelee( ent, tr_ent ) )	// RESOLVE: guarda e swingblock seguram o soco
+			return;
+
 		G_Sound( ent, CHAN_AUTO, G_SoundIndex( va("sound/weapons/melee/punch%d", Q_irand(1, 4)) ) );
 
 		if (tr_ent->takedamage && tr_ent->client)

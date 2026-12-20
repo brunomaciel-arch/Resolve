@@ -552,6 +552,13 @@ float RS_BotSkillOf( int clientNum ) {
 	return botstates[clientNum]->settings.skill;
 }
 
+// RESOLVE: o inimigo que a IA do bot escolheu (para o duelo do Resolve)
+gentity_t *RS_BotEnemyOf( int clientNum ) {
+	if ( clientNum < 0 || clientNum >= MAX_CLIENTS || !botstates[clientNum] || !botstates[clientNum]->inuse )
+		return NULL;
+	return botstates[clientNum]->currentEnemy;
+}
+
 /*
 ==============
 BotInputToUserCommand

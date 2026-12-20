@@ -45,6 +45,7 @@ qboolean BG_SabersOff( playerState_t *p ) { return p->saberHolstered ? qtrue : q
 qboolean PM_InKnockDown( playerState_t *p ) { (void)p; return qfalse; }
 qboolean PM_InSaberAnim( int anim ) { (void)anim; return qfalse; }
 qboolean PM_SaberInParry( int move ) { return ( move >= LS_PARRY_UP && move <= LS_PARRY_LL ) ? qtrue : qfalse; }
+qboolean PM_SaberInBrokenParry( int move ) { return ( move >= LS_V1_BR && move <= LS_H1_BL ) ? qtrue : qfalse; }
 /* PM_SetAnim falso: troca a animação e põe um tempo curto (o real usa o tamanho da animação) */
 static int setAnimCalls;
 void PM_SetAnim( int parts, int anim, int flags ) {
@@ -551,6 +552,138 @@ static void test_quick_attack( void ) {
 	CHECK( ps.saberMove == LS_S_T2B && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_QUICKARMED ), "desligado: golpeia na hora" );
 }
 
+/* 1.0.3: swingblock (como no MB2) e correr na guarda */
+static void test_swingblock( void ) {
+	reset();
+	/* golpe com o bloqueio seguro no chão: a guarda sobe sozinha quando o golpe acaba */
+	PM_SetSaberMove( LS_S_T2B );
+	frame( 50, B );
+	CHECK( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK, "bloqueio seguro no golpe: swingblock marcado" );
+	CHECK( !RS_IsGuarding( &ps ), "durante o golpe ainda não há guarda" );
+	PM_SetSaberMove( LS_A_T2B );
+	frame( 100, B );
+	PM_SetSaberMove( LS_R_T2B );	/* o golpe acabou (volta) */
+	frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ), "golpe acabou com o bloqueio seguro: guarda sobe sem apertar de novo" );
+	CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK ), "a guarda subiu: o swingblock sai" );
+	CHECK( RS_GuardMs( &ps ) == 0, "o tempo de guarda começa no fim do golpe (veio %d)", RS_GuardMs( &ps ) );
+
+	/* soltou no meio do golpe: no fim precisa apertar de novo */
+	reset();
+	PM_SetSaberMove( LS_S_T2B );
+	frame( 50, B );
+	frame( 50, 0 );
+	CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK ), "soltou: sem swingblock" );
+	frame( 50, B );	/* aperta de novo ainda no golpe */
+	PM_SetSaberMove( LS_R_T2B );
+	frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ), "apertou de novo no golpe: vale" );
+
+	/* no ar não vale */
+	reset();
+	ps.groundEntityNum = ENTITYNUM_NONE;
+	PM_SetSaberMove( LS_S_T2B );
+	frame( 50, B );
+	CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK ), "no ar: sem swingblock" );
+	PM_SetSaberMove( LS_R_T2B );
+	ps.groundEntityNum = 0;	/* aterrissou com a tecla segura */
+	frame( 16, B );
+	CHECK( !RS_IsGuarding( &ps ), "golpe no ar: a guarda não sobe sozinha ao aterrissar" );
+	frame( 16, 0 ); frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ), "apertando de novo, sobe" );
+
+	/* pulou no meio do golpe: desfaz */
+	reset();
+	PM_SetSaberMove( LS_S_T2B );
+	frame( 50, B );
+	ps.groundEntityNum = ENTITYNUM_NONE;
+	frame( 16, B );
+	CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK ), "pulou no meio do golpe: swingblock sai" );
+
+	/* desequilíbrio de quem levou um perfeito: a guarda não sobe sozinha nele */
+	reset();
+	PM_SetSaberMove( LS_S_T2B );
+	frame( 50, B );
+	PM_SetSaberMove( LS_V1_BR );
+	frame( 16, B );
+	CHECK( !RS_IsGuarding( &ps ), "desequilíbrio: sem guarda automática" );
+	PM_SetSaberMove( LS_READY );
+	frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ), "acabou o desequilíbrio, ainda segurando: a guarda sobe" );
+
+	/* rs_swingBlock 0: regra antiga (precisa apertar de novo) */
+	reset();
+	rsParams.rs_swingBlock = 0;
+	PM_SetSaberMove( LS_S_T2B );
+	frame( 50, B );
+	PM_SetSaberMove( LS_R_T2B );
+	frame( 16, B );
+	CHECK( !RS_IsGuarding( &ps ), "rs_swingBlock 0: segurar no golpe não conta" );
+
+	/* swingblock não encadeia o golpe seguinte (como no MB2): o ataque sai do comando */
+	reset();
+	PM_SetSaberMove( LS_S_T2B );
+	pm->cmd.buttons = B | A;
+	RS_FilterCmd();
+	CHECK( !( pm->cmd.buttons & A ), "no swingblock o ataque não encadeia" );
+	reset();
+	PM_SetSaberMove( LS_S_T2B );
+	pm->cmd.buttons = A;
+	RS_FilterCmd();
+	CHECK( pm->cmd.buttons & A, "sem o bloqueio, encadeia normal" );
+	reset();
+	ps.groundEntityNum = ENTITYNUM_NONE;
+	PM_SetSaberMove( LS_S_T2B );
+	pm->cmd.buttons = B | A;
+	RS_FilterCmd();
+	CHECK( pm->cmd.buttons & A, "no ar o bloqueio não segura o encadeamento" );
+}
+
+static void test_guard_walk( void ) {
+	/* correndo na guarda: anda, mas a guarda não é a pesada */
+	reset();
+	pm->cmd.forwardmove = 127; pm->cmd.rightmove = -127;
+	frame( 16, B );	/* ergue a guarda */
+	pm->cmd.buttons = B; pm->cmd.forwardmove = 127; pm->cmd.rightmove = -127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 64 && pm->cmd.rightmove == -64 && ( pm->cmd.buttons & BUTTON_WALKING ),
+		"correndo na guarda: anda (frente %d, lado %d)", pm->cmd.forwardmove, pm->cmd.rightmove );
+	CHECK( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUARDWALK, "marca a corrida reduzida" );
+	RS_PmoveFrame();
+	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ), "andar pela guarda não dá a guarda pesada" );
+
+	/* com a tecla de andar: pesada */
+	pm->cmd.buttons = B | BUTTON_WALKING; pm->cmd.forwardmove = 64; pm->cmd.rightmove = 0;
+	RS_FilterCmd();
+	CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUARDWALK ), "tecla de andar: não é reduzida" );
+	RS_PmoveFrame();
+	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY, "tecla de andar na guarda: pesada" );
+
+	/* sem a guarda (só o golpe ou nada): corre */
+	reset();
+	pm->cmd.buttons = 0; pm->cmd.forwardmove = 127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 127, "sem a guarda: corre" );
+	/* tecla apertada neste quadro, guarda ainda não erguida: corre neste quadro */
+	pm->cmd.buttons = B; pm->cmd.forwardmove = 127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 127, "a guarda ainda não subiu: corre" );
+	/* no ar: não mexe */
+	reset();
+	frame( 16, B );
+	ps.groundEntityNum = ENTITYNUM_NONE;
+	pm->cmd.buttons = B; pm->cmd.forwardmove = 127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 127, "no ar a guarda não freia" );
+	/* rs_guardWalk 0 */
+	reset();
+	rsParams.rs_guardWalk = 0;
+	frame( 16, B );
+	pm->cmd.buttons = B; pm->cmd.forwardmove = 127;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 127, "rs_guardWalk 0: corre na guarda" );
+}
+
 int main( void ) {
 	test_guard_timing();
 	test_mashlock();
@@ -564,6 +697,8 @@ int main( void ) {
 	test_break_pose();
 	test_release_parry();
 	test_quick_attack();
+	test_swingblock();
+	test_guard_walk();
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;
 }

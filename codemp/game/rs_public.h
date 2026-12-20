@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.0.2"
+#define RS_VERSION		"1.0.3"
 
 // RESOLVE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).
@@ -47,6 +47,8 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
   STAT_RS_SWING    > 0: golpe em andamento; valor = 1 + ms desde o início.
                     < 0: golpe acabou; faltam -valor ms de postura de prontidão.
                     0: parado, sabre relaxado.
+  STAT_RS_FLAGS2   bits RS_FLAG2_* abaixo (1.0.3; os 16 bits de STAT_RS_FLAGS
+                   acabaram, e o bit 0x8000 viraria sinal na rede).
 */
 #define RS_FLAG_MASHLOCK		0x0001	// esta pressão do bloqueio não pode dar perfeito (anti-spam)
 #define RS_FLAG_BTN_BLOCK		0x0002	// botão de bloqueio estava apertado no quadro anterior
@@ -63,6 +65,10 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG_QUICKARMED	0x1000	// ataque rápido carregado: bloqueio e ataque seguros juntos
 #define RS_FLAG_QUICKGO		0x2000	// soltou o bloqueio: o ataque rápido sai neste quadro
 #define RS_FLAG_QUICKCUT		0x4000	// o ataque rápido começou: cortar a preparação no próximo quadro
+
+// RESOLVE 1.0.3: STAT_RS_FLAGS2
+#define RS_FLAG2_SWINGBLOCK	0x0001	// swingblock (como no MB2): bloqueio seguro durante o próprio golpe, no chão; a guarda sobe sozinha quando o golpe acaba, e chutes e socos não entram
+#define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda: o movimento foi reduzido ao de andar (sem a guarda pesada)
 
 // modos da postura quebrada (rs_breakMode)
 #define RS_BREAK_OPEN			0	// sabre jogado para cima, braços abertos, parado

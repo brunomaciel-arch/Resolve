@@ -147,7 +147,7 @@
 			name		"bots_0"
 			group		"rs_rules"
 			type			1
-			rect			236 192 88.5 20
+			rect			236 192 69.6 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_ADDBOT
 			rsSel			"rs_botSkill=0"
@@ -160,7 +160,7 @@
 			name		"bots_1"
 			group		"rs_rules"
 			type			1
-			rect			330.5 192 88.5 20
+			rect			311.6 192 69.6 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_1
 			rsSel			"rs_botSkill=1"
@@ -173,7 +173,7 @@
 			name		"bots_2"
 			group		"rs_rules"
 			type			1
-			rect			425 192 88.5 20
+			rect			387.2 192 69.6 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_2
 			rsSel			"rs_botSkill=2"
@@ -186,13 +186,26 @@
 			name		"bots_3"
 			group		"rs_rules"
 			type			1
-			rect			519.5 192 88.5 20
+			rect			462.8 192 69.6 20
 			rsStyle			17		// SEGMENT
 			text		@RS_BOTS_3
 			rsSel			"rs_botSkill=3"
 			descText		@RS_BOTS_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 3 ; }
+		}
+		itemDef
+		{
+			name		"bots_4"
+			group		"rs_rules"
+			type			1
+			rect			538.4 192 69.6 20
+			rsStyle			17		// SEGMENT
+			text		@RS_BOTS_4
+			rsSel			"rs_botSkill=4"
+			descText		@RS_BOTS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar rs_botSkill 4 ; }
 		}
 		itemDef
 		{

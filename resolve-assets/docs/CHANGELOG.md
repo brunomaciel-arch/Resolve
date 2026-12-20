@@ -1,5 +1,23 @@
 # RESOLVE — histórico de versões
 
+## 1.0.3 — 20/12/2026
+Swingblock, guarda que anda e IA dos bots refeita para o combate do Resolve.
+
+- **Swingblock** (`rs_swingBlock`, como no MB2): segurar o bloqueio durante o próprio golpe, no chão, ergue a guarda assim que o golpe acaba, sem apertar de novo (antes a guarda só subia num aperto novo). Nesse tempo, chutes e socos pela frente não entram (como na guarda, abaixo). Com o bloqueio seguro o golpe não encadeia o próximo (para emendar, solta o bloqueio um instante; segurando o ataque também, sai o ataque rápido). Não vale pulando nem no ar, e no desequilíbrio de quem levou um perfeito a guarda só sobe quando ele acaba. Slot novo `STAT_RS_FLAGS2` (índice 14), bit `RS_FLAG2_SWINGBLOCK`.
+- **A guarda segura chutes e socos** (`RS_GuardStopsMelee`, que também cobre o swingblock): de frente, sem dano nem empurrão; custa `rs_meleeBlockPosture` (5) de postura, metade na guarda pesada, e pode quebrar a postura.
+- **Correr na guarda** (`rs_guardWalk`): com a guarda erguida, correr vira andar (movimento até 64, animação de andar). Não dá a guarda pesada, que continua pedindo a tecla de andar ou ficar parado.
+- Bots e NPCs usam o swingblock: no meio do próprio golpe, se não fintam, seguram o bloqueio e a guarda sobe no fim (no ar, esperam). Na investida, o último golpe vem com swingblock (Cavaleiro metade das vezes, Mestre 90%, Grão-Mestre sempre).
+- Correção da IA: o bot "andando devagar" mandava o movimento inteiro com a tecla de andar, e o pmove apagava a tecla (sem guarda pesada). Agora o movimento de andar vai até 64.
+- Dica nova na tela de carregamento sobre o swingblock.
+
+- **Defesa corrigida:** (1) no meio do próprio golpe o bot segurava a tecla de bloqueio e a guarda nunca subia (ela só começa num aperto novo, fora do golpe); agora ele finta o próprio golpe para defender (Cavaleiro às vezes, Mestre e Grão-Mestre quase sempre) ou espera o golpe acabar com a tecla solta. O Mestre e o Grão-Mestre não fintam quando o golpe deles chega antes (a interrupção é deles). (2) Golpes encadeados e ataques rápidos chegam bem antes que um golpe com preparação: a estimativa agora separa os dois tipos, e o bot erguia a guarda tarde. (3) O bot aprende o tempo dos golpes também quando é atingido, não só quando defende. (4) Se a tecla está apertada e a guarda não subiu, solta e aperta de novo.
+- **Nível novo, Grão-Mestre** (`/addbot` 5, ou `rs_botSkill 4`; erro `rs_botErrMean4`/`rs_botErrVar4`). O `/addbot` 4 continua Mestre. O "cedo de propósito" agora diminui com o nível (Aprendiz 1 em N, Cavaleiro 2N, Mestre 3N, Grão-Mestre nunca).
+- **Bots lutam como duelistas** (`rs_botDuel`, só bots; NPCs mantêm a IA de Jedi deles): guardam distância fora do alcance (`rs_botSpacing`, 112), circulam andando devagar (guarda pesada, do Cavaleiro para cima), entram para golpear só ao alcance e saem depois da investida. Investem nas aberturas (postura quebrada, abertura de especial, golpe que passou, guarda segurada além do perfeito, anti-spam, postura alta), com um tempo de reação por nível, ou depois de uma espera.
+- **Fintas** (`rs_botFeint`): finta de leitura (se o adversário ergue a guarda a tempo de um perfeito, o bot cancela o golpe e espera a guarda envelhecer) e finta para defender. Os níveis altos também percebem a finta do adversário e não erguem a guarda à toa.
+- Saem da frente de especiais imbloqueáveis, às vezes recuam para o golpe passar no vazio, não arremessam o sabre de perto, e com a postura alta recuam na guarda pesada.
+- Menus: Grão-Mestre na escolha da dificuldade dos bots.
+- Testes novos: duelo simulado quadro a quadro (distância, investidas, finta de leitura, finta para defender, golpe encadeado, especial, finta do adversário, postura alta, `rs_botDuel 0`, NPC).
+
 ## 1.0.2 — 20/12/2026
 - **Força: Luz e Lado Sombrio sobrepostos.** No jogo original, quem mostra só os poderes do lado escolhido é a função que desenha o valor "Lado" (UI_DrawForceSide). O desenho novo não passa por ela; agora `UI_RsOwnerDrawInfo(UI_FORCE_SIDE)` faz a mesma troca dos grupos `lightpowers`/`darkpowers` (e os de equipe).
 - **Fontes antigas fora:** com a interface nova, todos os textos do cgame que usavam as fontes do jogo (FPS, nome e placar do duelo, chat, avisos no centro, HUD de menus) passam para as fontes do Resolve (`CG_RsTextFont`, mesmos tamanhos que os menus usam). A grade de letras de largura fixa (`gfx/2d/charsgrid_med`, usada pelo console do motor, pelo FPS e pelos textos de caracteres fixos) foi refeita em JetBrains Mono, na mesma disposição da original (.png e .tga RLE de 32 bits).

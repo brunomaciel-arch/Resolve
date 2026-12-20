@@ -44,8 +44,9 @@ RS_BACK_MAIN	Main menu	Menu principal
 RS_BOTS_1	Apprentice	Aprendiz
 RS_BOTS_2	Knight	Cavaleiro
 RS_BOTS_3	Master	Mestre
+RS_BOTS_4	Grand Master	Grão-Mestre
 RS_BOTS_ADDBOT	/addbot level	nível do /addbot
-RS_BOTS_D	How well bots time their blocks. The /addbot level picks it per bot.	O quanto os bots acertam o tempo do bloqueio. O nível do /addbot escolhe por bot.
+RS_BOTS_D	How bots fight: block timing, spacing, feints. The /addbot level picks it per bot (5 = Grand Master).	Como os bots lutam: tempo do bloqueio, distância, fintas. O nível do /addbot escolhe por bot (5 = Grão-Mestre).
 RS_CG_ADVANCED	Advanced	Avançado
 RS_CG_CAPS	Capture limit	Limite de capturas
 RS_CG_CLOSED	Closed	Fechada
@@ -635,17 +636,18 @@ RS_TC_BLUE	Blue	Azul
 RS_TC_DEFAULT	Default	Padrão
 RS_TC_RED	Red	Vermelha
 RS_TIP_1	Hold block just before the hit lands: within 150 ms it is a PERFECT block.	Segure o bloqueio logo antes do golpe chegar: até 150 ms é um bloqueio PERFEITO.
-RS_TIP_10	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
-RS_TIP_11	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
-RS_TIP_12	Your guard covers 240 degrees in front. Hits from behind always land.	A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam.
+RS_TIP_10	Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.	Finta: aperte a tecla do sabre nos primeiros 0,6 s do golpe para cancelar. Os bots caem.
+RS_TIP_11	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
+RS_TIP_12	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
+RS_TIP_13	Your guard covers 240 degrees in front. Hits from behind always land.	A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam.
 RS_TIP_2	Only the defender's Posture fills. Attacking is free; being blocked perfectly is not.	Só a Postura de quem defende enche. Atacar é de graça; levar um perfeito, não.
 RS_TIP_3	Holding the guard too long turns it BAD: half the damage gets through.	Segurar a guarda tempo demais vira RUIM: metade do dano passa.
 RS_TIP_4	A full Posture bar breaks your guard for 3 seconds. The next hit is a DECISIVE BLOW.	Barra de Postura cheia quebra a guarda por 3 segundos. O próximo golpe é DECISIVO.
 RS_TIP_5	After a PERFECT block you have 0.6 s to counter for 25% more damage.	Depois de um PERFEITO você tem 0,6 s para contra-atacar com 25% a mais.
 RS_TIP_6	Quick attack: in guard, press and hold attack, then let go of block. The swing skips its wind-up.	Ataque rápido: na guarda, segure o ataque e solte o bloqueio. O golpe sai sem preparação.
 RS_TIP_7	Standing still or walking slowly in guard is a HEAVY guard: blocks cost half the Posture.	Parado ou andando devagar na guarda é GUARDA PESADA: os bloqueios custam metade da Postura.
-RS_TIP_8	Special moves go through any guard, but leave the attacker open for a second. Punish them.	Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna.
-RS_TIP_9	Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.	Finta: aperte a tecla do sabre nos primeiros 0,6 s do golpe para cancelar. Os bots caem.
+RS_TIP_8	Swingblock: hold block during your swing and the guard comes up the moment it ends. Not in the air.	Swingblock: segure o bloqueio no seu golpe e a guarda sobe assim que ele acaba. No ar não vale.
+RS_TIP_9	Special moves go through any guard, but leave the attacker open for a second. Punish them.	Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna.
 RS_TM_AUTO	Auto	Automática
 RS_TM_AUTO_D	Joins the team with fewer players.	Entra na equipe com menos jogadores.
 RS_TM_BLUE	Blue team	Equipe azul

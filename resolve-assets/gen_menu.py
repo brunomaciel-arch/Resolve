@@ -136,8 +136,8 @@ button("p_treino", "Treino", L + 99, y, 92, 'exec "exec resolve_treino.cfg" ;',
 button("p_hard", "Hardcore", L + 198, y, 92, 'exec "exec resolve_hardcore.cfg" ;',
        "Janela do perfeito menor (100 ms), postura recupera mais devagar e o golpe decisivo doi mais.")
 multi("m_bots", "Bots:", "rs_botSkill",
-      [("Nivel do /addbot", 0), ("Aprendiz", 1), ("Cavaleiro", 2), ("Mestre", 3)], R, y,
-      "Dificuldade dos bots no bloqueio. Nivel do /addbot: 1-2 Aprendiz, 3 Cavaleiro, 4-5 Mestre.")
+      [("Nivel do /addbot", 0), ("Aprendiz", 1), ("Cavaleiro", 2), ("Mestre", 3), ("Grao-Mestre", 4)], R, y,
+      "Dificuldade dos bots. Nivel do /addbot: 1-2 Aprendiz, 3 Cavaleiro, 4 Mestre, 5 Grao-Mestre.")
 y += 24
 item(name="aviso_regras", type="ITEM_TYPE_TEXT", rect=f"{L} {y} 600 14",
      text="As regras valem para o servidor: no seu proprio jogo (criar partida), mudam na hora.",

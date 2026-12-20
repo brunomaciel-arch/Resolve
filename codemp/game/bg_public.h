@@ -596,13 +596,14 @@ typedef enum {
 	STAT_DEAD_YAW,					// look this direction when dead (FIXME: get rid of?)
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
 	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
-	// RESOLVE: slots do mod (índices 9 a 13; o limite é 16 — ver MAX_STATS).
+	// RESOLVE: slots do mod (índices 9 a 14; o limite é 16 — ver MAX_STATS).
 	// O significado exato de cada valor está em rs_public.h.
 	STAT_RS_POSTURE,				// RESOLVE: postura atual, 0 a rs_postureMax (cheia = quebra)
 	STAT_RS_GUARD,					// RESOLVE: tempo de guarda (positivo) ou desde que soltou (negativo)
 	STAT_RS_BREAK,					// RESOLVE: ms restantes de postura quebrada ou da abertura de especial
 	STAT_RS_FLAGS,					// RESOLVE: bits RS_FLAG_*
-	STAT_RS_SWING					// RESOLVE: tempo de golpe (positivo) ou de postura pronta restante (negativo)
+	STAT_RS_SWING,					// RESOLVE: tempo de golpe (positivo) ou de postura pronta restante (negativo)
+	STAT_RS_FLAGS2					// RESOLVE: bits RS_FLAG2_* (1.0.3)
 } statIndex_t;
 
 

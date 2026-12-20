@@ -119,6 +119,8 @@ TIPS = [
 	 "Ataque rápido: na guarda, segure o ataque e solte o bloqueio. O golpe sai sem preparação."),
 	("Standing still or walking slowly in guard is a HEAVY guard: blocks cost half the Posture.",
 	 "Parado ou andando devagar na guarda é GUARDA PESADA: os bloqueios custam metade da Postura."),
+	("Swingblock: hold block during your swing and the guard comes up the moment it ends. Not in the air.",
+	 "Swingblock: segure o bloqueio no seu golpe e a guarda sobe assim que ele acaba. No ar não vale."),
 	("Special moves go through any guard, but leave the attacker open for a second. Punish them.",
 	 "Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna."),
 	("Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.",
@@ -381,7 +383,8 @@ def main_menu():
 	m.add(name="st_sec", style=SECTION, r=(x, 120, w, 14), rsAnchor=RIGHT, text=tr("MAIN_STATUS", "Resolve rules", "Regras do Resolve"), decoration=True)
 	preset = [(tr("PRESET_TRAIN", "Training", "Treino"), 1), (tr("PRESET_STD", "Standard", "Padrão"), 2), (tr("PRESET_HARD", "Hardcore", "Hardcore"), 3)]
 	bots = [(tr("BOTS_ADDBOT", "/addbot level", "nível do /addbot"), 0), (tr("BOTS_1", "Apprentice", "Aprendiz"), 1),
-			(tr("BOTS_2", "Knight", "Cavaleiro"), 2), (tr("BOTS_3", "Master", "Mestre"), 3)]
+			(tr("BOTS_2", "Knight", "Cavaleiro"), 2), (tr("BOTS_3", "Master", "Mestre"), 3),
+			(tr("BOTS_4", "Grand Master", "Grão-Mestre"), 4)]
 	hud = [(tr("HUD_0", "JKA + center bar", "JKA + barra central"), 0), (tr("HUD_1", "Full", "Completa"), 1),
 		   (tr("HUD_2", "Full + center bar", "Completa + barra central"), 2)]
 	rows = [
@@ -846,14 +849,15 @@ def resolve_menu():
 	m.add(group="rs_rules", style=SECTION, r=(X, 172, W, 14), visible=0, decoration=True,
 		  text=tr("RS_BOTS", "Bot difficulty", "Dificuldade dos bots"))
 	segs = [(tr("BOTS_ADDBOT", "/addbot level", "nível do /addbot"), 0), (tr("BOTS_1", "Apprentice", "Aprendiz"), 1),
-			(tr("BOTS_2", "Knight", "Cavaleiro"), 2), (tr("BOTS_3", "Master", "Mestre"), 3)]
+			(tr("BOTS_2", "Knight", "Cavaleiro"), 2), (tr("BOTS_3", "Master", "Mestre"), 3),
+			(tr("BOTS_4", "Grand Master", "Grão-Mestre"), 4)]
 	sx = X
 	for lab, v in segs:
-		w = (W - 3 * 6) / 4
+		w = (W - 4 * 6) / 5
 		m.add(name="bots_%d" % v, group="rs_rules", type=T_BUTTON, style=SEGMENT, r=(sx, 192, w, 20), visible=0, text=lab,
 			  rsSel=("rs_botSkill", str(v)),
-			  descText=tr("BOTS_D", "How well bots time their blocks. The /addbot level picks it per bot.",
-						  "O quanto os bots acertam o tempo do bloqueio. O nível do /addbot escolhe por bot."),
+			  descText=tr("BOTS_D", "How bots fight: block timing, spacing, feints. The /addbot level picks it per bot (5 = Grand Master).",
+						  "Como os bots lutam: tempo do bloqueio, distância, fintas. O nível do /addbot escolhe por bot (5 = Grão-Mestre)."),
 			  action=[SND, "setcvar rs_botSkill %d" % v])
 		sx += w + 6
 	m.add(group="rs_rules", style=SECTION, r=(X, 226, W, 14), visible=0, decoration=True,

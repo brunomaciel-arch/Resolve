@@ -7673,6 +7673,8 @@ static gentity_t *G_KickTrace( gentity_t *ent, vec3_t kickDir, float kickDist, v
 		ent->client->jediKickTime = level.time + ent->client->ps.legsTimer;
 
 		hitEnt = &g_entities[trace.entityNum];
+		if ( RS_GuardStopsMelee( ent, hitEnt ) )	// RESOLVE: guarda e swingblock seguram o chute (sem dano nem empurrão)
+			return NULL;
 		//FIXME: regardless of what we hit, do kick hit sound and impact effect
 		//G_PlayEffect( "misc/kickHit", trace.endpos, trace.plane.normal );
 		if ( ent->client->ps.torsoAnim == BOTH_A7_HILT )

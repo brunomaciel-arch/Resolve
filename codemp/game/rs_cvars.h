@@ -50,6 +50,9 @@ RS_CVAR( rs_guardEnterPosture,	"0",		RS_RULE,	"Postura que o jogador ganha toda 
 RS_CVAR( rs_heavyGuardPosture,	"50",		RS_RULE,	"Guarda pesada (andando devagar ou parado na guarda): porcentagem da postura dos bloqueios que ainda é cobrada" )
 RS_CVAR( rs_heavyNormalMax,		"3000",		RS_RULE,	"Guarda pesada: tempo de guarda máximo, em ms, para o bloqueio ainda ser normal (em vez de ruim)" )
 RS_CVAR( rs_heavyPoorDamage,		"25",		RS_RULE,	"Guarda pesada: porcentagem do dano que passa num bloqueio ruim" )
+RS_CVAR( rs_swingBlock,			"1",		RS_RULE,	"Swingblock (MB2): bloqueio seguro no próprio golpe ergue a guarda quando ele acaba e segura chutes e socos. Não vale no ar (1 = ligado)" )
+RS_CVAR( rs_meleeBlockPosture,	"5",		RS_RULE,	"Postura que a guarda (ou o swingblock) ganha ao segurar um chute ou soco; metade na guarda pesada" )
+RS_CVAR( rs_guardWalk,			"1",		RS_RULE,	"Correndo com a guarda erguida, o personagem passa a andar. Só a tecla de andar (ou ficar parado) dá a guarda pesada (1 = ligado)" )
 RS_CVAR( rs_blockArc,				"240",		RS_RULE,	"Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre" )
 RS_CVAR( rs_autoParry,			"1",		RS_RULE,	"Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado)" )
 RS_CVAR( rs_autoParryRange,		"160",		RS_RULE,	"Distância, em unidades do jogo, em que a guarda começa a seguir o golpe do adversário" )
@@ -83,15 +86,20 @@ RS_CVAR( rs_idleMove,				"1",		RS_RULE,	"Andando e correndo fora da guarda, usa 
 RS_CVAR( rs_readyHold,			"300",		RS_RULE,	"Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar" )
 
 // --- Bots --------------------------------------------------------------------
-RS_CVAR( rs_botSkill,				"0",		RS_BOT,		"Dificuldade dos bots no bloqueio: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 0 = segue o nível do /addbot (1-2, 3, 4-5)" )
+RS_CVAR( rs_botSkill,				"0",		RS_BOT,		"Dificuldade dos bots: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 4 = Grão-Mestre, 0 = segue o nível do /addbot (1-2, 3, 4, 5)" )
 RS_CVAR( rs_botErrMean1,			"400",		RS_BOT,		"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )
 RS_CVAR( rs_botErrVar1,			"300",		RS_BOT,		"Aprendiz: variação do erro, em ms (mais ou menos)" )
 RS_CVAR( rs_botErrMean2,			"150",		RS_BOT,		"Cavaleiro: erro médio, em ms, no momento de apertar o bloqueio" )
 RS_CVAR( rs_botErrVar2,			"150",		RS_BOT,		"Cavaleiro: variação do erro, em ms" )
 RS_CVAR( rs_botErrMean3,			"60",		RS_BOT,		"Mestre: erro médio, em ms, no momento de apertar o bloqueio" )
 RS_CVAR( rs_botErrVar3,			"70",		RS_BOT,		"Mestre: variação do erro, em ms" )
-RS_CVAR( rs_botEarlyChance,		"5",		RS_BOT,		"Em 1 a cada N golpes o bot segura o bloqueio cedo de propósito (0 = nunca)" )
+RS_CVAR( rs_botErrMean4,			"25",		RS_BOT,		"Grão-Mestre: erro médio, em ms, no momento de apertar o bloqueio" )
+RS_CVAR( rs_botErrVar4,			"35",		RS_BOT,		"Grão-Mestre: variação do erro, em ms" )
+RS_CVAR( rs_botEarlyChance,		"5",		RS_BOT,		"Bloqueio cedo de propósito (para o jogador punir): Aprendiz em 1 a cada N golpes, Cavaleiro 1 a cada 2N, Mestre 1 a cada 3N, Grão-Mestre nunca (0 = nunca)" )
 RS_CVAR( rs_botHighPosture,		"70",		RS_BOT,		"Acima desta postura o bot recua e ataca menos" )
+RS_CVAR( rs_botDuel,				"1",		RS_BOT,		"Bots lutam como duelistas: guardam distância, investem nas aberturas e fintam (1); 0 = movimento e ataque do bot do JKA, só com o bloqueio do Resolve" )
+RS_CVAR( rs_botSpacing,			"112",		RS_BOT,		"Distância, em unidades do jogo, que o bot guarda do adversário entre uma investida e outra (fora do alcance do sabre)" )
+RS_CVAR( rs_botFeint,				"1",		RS_BOT,		"Bots usam a finta: para conseguir defender e quando o adversário ergue a guarda cedo (1 = ligado)" )
 RS_CVAR( rs_botReactRange,		"128",		RS_BOT,		"Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo" )
 
 #undef RS_RULE

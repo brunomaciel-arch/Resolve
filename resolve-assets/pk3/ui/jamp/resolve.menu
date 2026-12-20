@@ -560,8 +560,8 @@
 			textaligny 0
 			forecolor 0.95 0.96 0.98 1
 			cvar "rs_botSkill"
-			cvarFloatList { "Nivel do /addbot" 0 "Aprendiz" 1 "Cavaleiro" 2 "Mestre" 3 }
-			desctext "Dificuldade dos bots no bloqueio. Nivel do /addbot: 1-2 Aprendiz, 3 Cavaleiro, 4-5 Mestre."
+			cvarFloatList { "Nivel do /addbot" 0 "Aprendiz" 1 "Cavaleiro" 2 "Mestre" 3 "Grao-Mestre" 4 }
+			desctext "Dificuldade dos bots. Nivel do /addbot: 1-2 Aprendiz, 3 Cavaleiro, 4 Mestre, 5 Grao-Mestre."
 			action { play "sound/interface/button1.wav" ; }
 			visible 1
 		}

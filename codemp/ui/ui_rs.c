@@ -2074,7 +2074,7 @@ qboolean RS_UI_DrawCursor( void ) {
 // ---------------------------------------------------------------------------
 // RESOLVE: tela de conexão (do "Iniciando" até o mapa começar a carregar)
 // ---------------------------------------------------------------------------
-#define RS_TIP_COUNT	12
+#define RS_TIP_COUNT	13
 #define RS_TIP_MS		7000
 #define RS_ART_ASPECT	( 16.0f / 9.0f )
 

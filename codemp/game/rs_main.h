@@ -26,6 +26,7 @@ void QDECL	RS_DebugPrint( gentity_t *a, gentity_t *b, const char *fmt, ... );
 
 // bots e NPCs (rs_bot.c)
 void		RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd );
+qboolean	RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target );
 void		RS_AILearnImpact( gentity_t *defender, gentity_t *attacker );
 void		RS_AIReset( int entityNum );
 

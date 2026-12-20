@@ -209,6 +209,7 @@ void RS_ClientSpawn( gentity_t *ent ) {
 	ps->stats[STAT_RS_BREAK] = 0;
 	ps->stats[STAT_RS_FLAGS] = 0;
 	ps->stats[STAT_RS_SWING] = 0;
+	ps->stats[STAT_RS_FLAGS2] = 0;
 	memset( &ent->client->rs, 0, sizeof( ent->client->rs ) );
 	ent->client->rs.prevGuard = ps->stats[STAT_RS_GUARD];
 	ent->client->rs.lastThink = level.time;
@@ -636,8 +637,8 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 	}
 
 	// bots e NPCs aprendem quanto o golpe deste estilo leva até chegar
-	if ( result != RS_BLOCK_NONE )
-		RS_AILearnImpact( defender, attacker );
+	// RESOLVE 1.0.3: também quando o golpe acerta (é quando a estimativa mais errou)
+	RS_AILearnImpact( defender, attacker );
 
 	// o mesmo golpe não é resolvido de novo logo em seguida; e, se ele
 	// continuar atravessando quem defendeu, segue defendido sem cobrar de novo
@@ -717,6 +718,55 @@ qboolean RS_KickCanKnockdown( gentity_t *target ) {
 	if ( rsParams.rs_forceKnockPosture > 0 && ps->stats[STAT_RS_POSTURE] >= rsParams.rs_forceKnockPosture )
 		return qtrue;
 	return qfalse;
+}
+
+/*
+RS_GuardStopsMelee (1.0.3)
+
+Chute ou soco de frente (RS_InBlockArc) em quem está:
+- na guarda erguida, ou
+- no swingblock (bloqueio seguro durante o próprio golpe, no chão;
+  RS_FLAG2_SWINGBLOCK), como no MB2.
+Não passa nada: nem dano nem empurrão. A guarda ganha
+rs_meleeBlockPosture de postura (metade na guarda pesada) e pode quebrar.
+A HUD mostra bloqueio.
+*/
+qboolean RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target ) {
+	playerState_t	*ps;
+	qboolean		swingBlock, guard;
+	int				gain, flags = 0;
+
+	if ( !rsParams.rs_enable )
+		return qfalse;
+	if ( !attacker || !attacker->client || !target || !target->client || target == attacker )
+		return qfalse;
+	ps = &target->client->ps;
+	if ( ps->stats[STAT_HEALTH] <= 0 || RS_PostureBroken( ps ) )
+		return qfalse;
+
+	guard = RS_IsGuarding( ps );
+	swingBlock = ( rsParams.rs_swingBlock && ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK )
+		&& ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
+	if ( !guard && !swingBlock )
+		return qfalse;
+	if ( !RS_InBlockArc( target, attacker ) )
+		return qfalse;
+
+	gain = rsParams.rs_meleeBlockPosture;
+	if ( gain < 0 )
+		gain = 0;
+	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) {
+		gain /= 2;
+		flags |= RS_FLAG_HEAVY;
+	}
+
+	RS_SendEvent( RS_EV_NORMAL, target, attacker, guard ? RS_GuardMs( ps ) : 0, gain, 0, flags );
+	G_Sound( target, CHAN_AUTO, G_SoundIndex( "sound/weapons/saber/saberblock3" ) );
+	RS_DebugPrint( target, attacker, "^3RESOLVE^7 %s | %s ^7segurou o golpe desarmado de %s ^7(+%d postura)",
+		swingBlock && !guard ? "SWINGBLOCK" : "GUARDA", RS_Name( target ), RS_Name( attacker ), gain );
+	if ( gain > 0 && RS_AddPosture( ps, gain ) )
+		RS_ApplyBreak( target, attacker );
+	return qtrue;
 }
 
 /*

@@ -3,7 +3,7 @@ Formato BBCode, para colar no editor do JKHub. Troque o que está entre [[ ]]
 (link do download e imagens) antes de publicar.
 =============================================================================
 
-Título: Resolve 1.0.2 - timed saber combat and Posture for OpenJK (MP)
+Título: Resolve 1.0.3 - timed saber combat and Posture for OpenJK (MP)
 
 [center][img][[link da imagem: abertura ou menu principal]][/img][/center]
 
@@ -15,7 +15,7 @@ Título: Resolve 1.0.2 - timed saber combat and Posture for OpenJK (MP)
 [*][b]Posture:[/b] only the defender fills it. A full bar breaks the guard: 3 seconds open, and the next hit is a decisive blow.
 [*][b]The saber follows the incoming swing[/b] while you guard, so blocking is about timing, not aim. Hits from behind always land.
 [*][b]Counters, quick attack, disarm, heavy guard, clashes and feints[/b]: a perfect opens a counter window, a held quick attack skips the wind-up, a perfect against someone at high posture knocks their saber away.
-[*][b]Bots and NPCs block with timing[/b], with a deliberate error by skill (Apprentice, Knight, Master). They learn each saber style's rhythm, back off at high posture and can be fooled by feints.
+[*][b]Bots and NPCs block with timing[/b], with a deliberate error by skill (Apprentice, Knight, Master, Grand Master). They learn each saber style's rhythm and back off at high posture. Bots fight like duelists: they keep their distance, strike when you open up, feint when you guard too soon and see through your feints at high skill.
 [*][b]No Force power turns sabers off[/b], and Push/Pull only knock down someone at high posture.
 [/list]
 
