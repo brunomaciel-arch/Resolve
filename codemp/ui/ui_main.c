@@ -10491,6 +10491,22 @@ const char *UI_RsOwnerDrawInfo( int ownerDraw, int *num ) {
 				uiForceSide = FORCE_LIGHTSIDE;
 		}
 		*num = uiForceSide;
+		// RESOLVE: no original, quem mostra só os poderes do lado escolhido é o próprio desenho
+		// do valor (UI_DrawForceSide); o desenho novo não passa por ele, então a troca vem aqui
+		{
+			static const char *menus[] = { "forcealloc", "ingame_playerforce" };
+			qboolean light = uiForceSide == FORCE_LIGHTSIDE;
+			int m;
+			for ( m = 0; m < 2; m++ ) {
+				menuDef_t *menu = Menus_FindByName( menus[m] );
+				if ( !menu )
+					continue;
+				Menu_ShowItemByName( menu, "lightpowers", light );
+				Menu_ShowItemByName( menu, "lightpowers_team", light );
+				Menu_ShowItemByName( menu, "darkpowers", !light );
+				Menu_ShowItemByName( menu, "darkpowers_team", !light );
+			}
+		}
 		return NULL;
 		}
 	case UI_JEDI_NONJEDI:

@@ -3,7 +3,7 @@ Formato BBCode, para colar no editor do JKHub. Troque o que está entre [[ ]]
 (link do download e imagens) antes de publicar.
 =============================================================================
 
-Título: Resolve 1.0.1 - timed saber combat and Posture for OpenJK (MP)
+Título: Resolve 1.0.2 - timed saber combat and Posture for OpenJK (MP)
 
 [center][img][[link da imagem: abertura ou menu principal]][/img][/center]
 

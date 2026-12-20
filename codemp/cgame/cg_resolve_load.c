@@ -709,3 +709,34 @@ qboolean CG_RsDrawScoreboard( float fade ) {
 	SC_Block( y, rowH, TEAM_SPECTATOR, LD_Str( "RS_SC_SPECTATORS", "Spectators" ), ldWhite, NULL, a * 0.8f );
 	return qtrue;
 }
+
+
+/*
+==================
+CG_RsTextFont
+
+Com a interface nova, os textos do cgame que usam as fontes do jogo (CG_Text_Paint: FPS, nome e
+placar do duelo, chat, avisos no centro) passam para as fontes do Resolve, nos mesmos tamanhos que
+o módulo de menus usa nos menus originais (RS_UI_FontHandle). Devolve 0 com a interface clássica.
+==================
+*/
+int CG_RsTextFont( int iMenuFont, float *scale ) {
+	static int checked = -1;
+	static qboolean on;
+	if ( checked != cg.time || checked < 0 ) {
+		char b[16];
+		trap->Cvar_VariableStringBuffer( "ui_rsTheme", b, sizeof( b ) );
+		on = atoi( b ) ? qtrue : qfalse;
+		checked = cg.time;
+	}
+	if ( !on || !LD_Init() )
+		return 0;
+	LD_Screen();
+	switch ( iMenuFont ) {
+	case FONT_SMALL:	*scale *= 1.05f; return ld.font[LDF_TEXT];
+	case FONT_MEDIUM:	*scale *= 1.10f; return ld.font[LDF_TEXT];
+	case FONT_LARGE:	*scale *= 0.92f; return ld.font[LDF_DISP];
+	case FONT_SMALL2:	*scale *= 0.95f; return ld.font[LDF_TEXT];
+	default:			*scale *= 1.10f; return ld.font[LDF_TEXT];
+	}
+}

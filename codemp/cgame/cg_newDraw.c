@@ -263,6 +263,7 @@ const char *CG_GetGameStatusText(void) {
 }
 
 extern int MenuFontToHandle(int iMenuFont);
+int CG_RsTextFont( int iMenuFont, float *scale );	// RESOLVE (cg_resolve_load.c)
 
 // maxX param is initially an X limit, but is also used as feedback. 0 = text was clipped to fit within, else maxX = next pos
 //
@@ -272,10 +273,14 @@ static void CG_Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4
 
 	// this is kinda dirty, but...
 	//
-	int iFontIndex = MenuFontToHandle(iMenuFont);
+	float mscale = scale;	// RESOLVE: mede com a mesma fonte que o CG_Text_Paint vai usar
+	int iFontIndex = CG_RsTextFont( iMenuFont, &mscale );
+
+	if ( !iFontIndex )
+		iFontIndex = MenuFontToHandle(iMenuFont);
 
 	//float fMax = *maxX;
-	int iPixelLen = trap->R_Font_StrLenPixels(text, iFontIndex, scale);
+	int iPixelLen = trap->R_Font_StrLenPixels(text, iFontIndex, mscale);
 	if (x + iPixelLen > *maxX)
 	{
 		// whole text won't fit, so we need to print just the amount that does...
@@ -287,7 +292,7 @@ static void CG_Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4
 		char *psOutLastGood = psOut;
 		unsigned int uiLetter;
 
-		while (*psText && (x + trap->R_Font_StrLenPixels(sTemp, iFontIndex, scale)<=*maxX)
+		while (*psText && (x + trap->R_Font_StrLenPixels(sTemp, iFontIndex, mscale)<=*maxX)
 			&& psOut < &sTemp[sizeof(sTemp)-1]	// sanity
 		)
 		{

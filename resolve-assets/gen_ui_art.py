@@ -279,12 +279,16 @@ def console_bg(w=512, h=512):
 
 
 def write_tga_rle(path, rgb):
-	"""TGA tipo 10 (RLE), 24 bits, de baixo para cima: o único RLE que o leitor do jogo aceita"""
+	"""TGA tipo 10 (RLE), 24 bits (RGB) ou 32 bits (RGBA), de baixo para cima: o único RLE que o leitor do jogo aceita"""
 	import struct
-	h, w, _ = rgb.shape
-	out = bytearray(struct.pack("<BBBHHBHHHHBB", 0, 0, 10, 0, 0, 0, 0, 0, w, h, 24, 0))
+	h, w, ch = rgb.shape
+	bits, desc = (32, 8) if ch == 4 else (24, 0)
+	out = bytearray(struct.pack("<BBBHHBHHHHBB", 0, 0, 10, 0, 0, 0, 0, 0, w, h, bits, desc))
 	for y in range(h - 1, -1, -1):
-		row = [bytes((int(p[2]), int(p[1]), int(p[0]))) for p in rgb[y]]
+		if ch == 4:
+			row = [bytes((int(p[2]), int(p[1]), int(p[0]), int(p[3]))) for p in rgb[y]]
+		else:
+			row = [bytes((int(p[2]), int(p[1]), int(p[0]))) for p in rgb[y]]
 		i = 0
 		while i < w:
 			j = i + 1
@@ -304,6 +308,42 @@ def write_tga_rle(path, rgb):
 			i = j
 	with open(path, "wb") as f:
 		f.write(out)
+
+
+def charset():
+	"""grade de letras gfx/2d/charsgrid_med (console do motor, FPS, chat e textos de caracteres fixos do cgame)
+	no lugar da do jogo. Mesma disposição da original: 16 x 16 células, o caractere N na linha N/16 e
+	coluna N%16, e a letra só na metade esquerda da célula (o motor lê 1/32 de largura por 1/16 de
+	altura: proporção 1:2, a do console de 8 x 16). JetBrains Mono, branca; a cor vem de quem desenha."""
+	import numpy as np
+	from PIL import Image
+	size, cell = 1024, 64
+	s = cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size)
+	c = cairo.Context(s)
+	c.select_font_face("JetBrains Mono")
+	adv = c.text_extents("M").x_advance or 1.0
+	em = 32.0 / adv * c.get_font_matrix().xx	# avanço de uma letra = meia célula (32 px)
+	c.set_font_size(em)
+	fo = cairo.FontOptions()
+	fo.set_antialias(cairo.ANTIALIAS_GRAY)
+	fo.set_hint_style(cairo.HINT_STYLE_NONE)
+	c.set_font_options(fo)
+	c.set_source_rgba(1, 1, 1, 1)
+	for code in list(range(33, 127)) + list(range(160, 256)):
+		ch = bytes([code]).decode("latin-1")
+		row, col = code >> 4, code & 15
+		x = col * cell + (32 - c.text_extents(ch).x_advance) / 2
+		c.move_to(x, row * cell + 50)
+		c.show_text(ch)
+	s.flush()
+	a = np.ndarray((size, size, 4), np.uint8, s.get_data())
+	img = np.zeros((size, size, 4), np.uint8)
+	img[..., :3] = 255
+	img[..., 3] = a[..., 3]
+	d = os.path.join(HERE, "pk3", "gfx", "2d")
+	os.makedirs(d, exist_ok=True)
+	Image.fromarray(img, "RGBA").save(os.path.join(d, "charsgrid_med.png"))
+	write_tga_rle(os.path.join(d, "charsgrid_med.tga"), img)
 
 
 def console_logo(path, w=1024, h=512):
@@ -374,8 +414,8 @@ def main():
 	logo = os.path.join(HERE, "pk3", "gfx", "interface")
 	os.makedirs(logo, exist_ok=True)
 	console_logo(os.path.join(logo, "console_jediacademy.jpg"))
-	# a mesma marca com nome próprio: o ui copia para o nome que o shader do jogo usar (ui_rs.c, RS_InstallSplash)
-	console_logo(os.path.join(OUT, "console_logo.jpg"))
+	# grade de letras do console e dos textos de caracteres fixos (gfx/2d/charsgrid_med)
+	charset()
 	os.makedirs(os.path.dirname(SHADER), exist_ok=True)
 	with open(SHADER, "w", newline="\r\n") as f:
 		f.write("\n".join(shaders))

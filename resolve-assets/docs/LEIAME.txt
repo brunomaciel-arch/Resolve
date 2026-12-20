@@ -1,4 +1,4 @@
-RESOLVE 1.0.1 - combate de sabre por tempo para Jedi Academy (OpenJK)
+RESOLVE 1.0.2 - combate de sabre por tempo para Jedi Academy (OpenJK)
 =====================================================================
 Um projeto SDG.                                 (English: README.txt)
 

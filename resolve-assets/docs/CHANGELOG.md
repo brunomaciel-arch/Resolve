@@ -1,5 +1,10 @@
 # RESOLVE — histórico de versões
 
+## 1.0.2 — 20/12/2026
+- **Força: Luz e Lado Sombrio sobrepostos.** No jogo original, quem mostra só os poderes do lado escolhido é a função que desenha o valor "Lado" (UI_DrawForceSide). O desenho novo não passa por ela; agora `UI_RsOwnerDrawInfo(UI_FORCE_SIDE)` faz a mesma troca dos grupos `lightpowers`/`darkpowers` (e os de equipe).
+- **Fontes antigas fora:** com a interface nova, todos os textos do cgame que usavam as fontes do jogo (FPS, nome e placar do duelo, chat, avisos no centro, HUD de menus) passam para as fontes do Resolve (`CG_RsTextFont`, mesmos tamanhos que os menus usam). A grade de letras de largura fixa (`gfx/2d/charsgrid_med`, usada pelo console do motor, pelo FPS e pelos textos de caracteres fixos) foi refeita em JetBrains Mono, na mesma disposição da original (.png e .tga RLE de 32 bits).
+- Saíram as cópias `gfx/rs/console_logo.*`, que só serviam à gravação de abertura retirada na 0.7.2.
+
 ## 1.0.1 — 18/12/2026
 - **Placar (TAB) no desenho do Resolve.** Ele nunca tinha entrado na reforma da interface: o `cg_scoreboard.c` desenhava o do JKA. Agora `CG_RsDrawScoreboard` (cg_resolve_load.c, junto com a tela de carregamento) desenha modo e mapa, a sua colocação ou o placar das equipes, quem te derrotou, e a tabela com a sua linha em destaque, bots, quem está pronto no fim da partida, bandeiras, sinais do duelo de poder e da classe do Siege, e os espectadores à parte. Mesmas regras do original para aparecer (TAB, morte, fim da partida) e para esmaecer; todos os jogadores cabem (a altura das linhas se ajusta). Com a interface clássica (`ui_rsTheme 0`), volta o placar do JKA. Textos RS_SC_* em inglês e português.
 - Teste novo: o placar é desenhado pelo código de verdade com jogadores falsos (todos contra todos e equipes, nos dois idiomas).
