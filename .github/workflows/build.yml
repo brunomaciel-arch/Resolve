@@ -17,7 +17,7 @@ jobs:
     name: Build, test and package
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0  # the source patch in the package needs the OpenJK base commit
 
@@ -33,7 +33,7 @@ jobs:
         id: ver
         run: echo "v=$(sed -n 's/.*#define RS_VERSION[^"]*"\([^"]*\)".*/\1/p' codemp/game/rs_public.h)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: RESOLVE-${{ steps.ver.outputs.v }}
           path: dist/RESOLVE-${{ steps.ver.outputs.v }}.zip
@@ -43,7 +43,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ZIP="dist/RESOLVE-${{ steps.ver.outputs.v }}.zip"
           NOTES="docs/releases/${GITHUB_REF_NAME}.md"
           [ -f "$NOTES" ] || NOTES=/dev/null
-          gh release create "$GITHUB_REF_NAME" "dist/RESOLVE-${{ steps.ver.outputs.v }}.zip" \
-            --title "Resolve ${{ steps.ver.outputs.v }}" --notes-file "$NOTES"
+          # o checkout cria a tag local apontando para o commit; o gh acha que ela
+          # difere da tag do GitHub ("exists locally but has not been pushed").
+          # Sem a cópia local, ele usa a do GitHub.
+          git tag -d "$GITHUB_REF_NAME" > /dev/null 2>&1 || true
+          # a release pode já existir (criada à mão ou por uma execução anterior): só atualiza
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "Resolve ${{ steps.ver.outputs.v }}" --notes-file "$NOTES"
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --verify-tag \
+              --title "Resolve ${{ steps.ver.outputs.v }}" --notes-file "$NOTES"
+          fi
