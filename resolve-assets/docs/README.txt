@@ -228,8 +228,10 @@ changed.
 
 LICENSES AND CREDITS
 --------------------
-- Code: the "fonte" folder in this package, a patch over OpenJK (GPLv2,
-  the same license as OpenJK and Raven's released Jedi Academy code).
+- Code: https://github.com/brunomaciel-arch/Resolve
+  (and the "fonte" folder in this package, a patch over OpenJK). GPLv2,
+  the same license as OpenJK and Raven's released Jedi Academy code.
+- Bugs and ideas: https://github.com/brunomaciel-arch/Resolve/issues
 - Interface fonts: Rajdhani (Indian Type Foundry), Inter (The Inter
   Project Authors) and JetBrains Mono (JetBrains), under the SIL Open Font
   License 1.1 (fonts/licencas inside zz_resolve.pk3).

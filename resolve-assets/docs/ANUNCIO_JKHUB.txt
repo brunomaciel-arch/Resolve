@@ -45,7 +45,7 @@ Full instructions in README.txt (English) and LEIAME.txt (Portuguese) inside the
 [size=4][b]Credits and license[/b][/size]
 [list]
 [*]Made by SDG.
-[*]Built on OpenJK (GPLv2). The source code of all changes is included in the download (fonte/resolve.patch).
+[*]Built on OpenJK (GPLv2). Source code, bug reports and ideas: [url=https://github.com/brunomaciel-arch/Resolve]github.com/brunomaciel-arch/Resolve[/url] (also included in the download as fonte/resolve.patch).
 [*]Interface fonts: Rajdhani, Inter and JetBrains Mono (SIL Open Font License 1.1).
 [*]Inspired by Sekiro's posture system and by the saber systems of Movie Battles II and the Serenity mods.
 [/list]

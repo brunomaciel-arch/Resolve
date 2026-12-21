@@ -229,9 +229,10 @@ alterados.
 
 LICENCAS E CREDITOS
 -------------------
-- Codigo: pasta "fonte" deste pacote, um patch sobre o OpenJK (GPLv2, a
-  mesma licenca do OpenJK e do codigo do Jedi Academy publicado pela
-  Raven).
+- Codigo: https://github.com/brunomaciel-arch/Resolve
+  (e a pasta "fonte" deste pacote, um patch sobre o OpenJK). GPLv2, a
+  mesma licenca do OpenJK e do codigo do Jedi Academy publicado pela Raven.
+- Erros e sugestoes: https://github.com/brunomaciel-arch/Resolve/issues
 - Fontes da interface: Rajdhani (Indian Type Foundry), Inter (The Inter
   Project Authors) e JetBrains Mono (JetBrains), na licenca SIL Open Font
   License 1.1 (fonts/licencas dentro do zz_resolve.pk3).

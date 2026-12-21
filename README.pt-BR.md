@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="#instalação"><img alt="Versão 1.0.3" src="https://img.shields.io/badge/versão-1.0.3-3FE0FF?style=flat-square"></a>
+  <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
   <img alt="Windows e Linux, 64 bits" src="https://img.shields.io/badge/plataforma-Windows%20%7C%20Linux%20(64%20bits)-8899AA?style=flat-square">
