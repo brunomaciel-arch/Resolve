@@ -533,6 +533,7 @@ void CG_RsCombatEvent( centity_t *cent ) {
 		break;
 
 	case RS_EV_DECISIVE:
+		CG_RsDecisiveHit( subject );	// RESOLVE 1.0.4: se for fatal, o corpo voa mais
 		if ( other == me && rs_hudText.integer )
 			RS_SetLabel( RS_L( "GOLPE DECISIVO", "DECISIVE BLOW" ), NULL, rsAmber, qfalse );
 		break;

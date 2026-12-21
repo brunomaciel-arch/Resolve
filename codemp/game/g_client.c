@@ -1972,6 +1972,8 @@ static userinfoValidate_t userinfoFields[] = {
 	UIF( forcepowers,		1, 1 ),
 	UIF( color1,			1, 1 ),
 	UIF( color2,			1, 1 ),
+	UIF( rs_rgb1,			0, 1 ),	// RESOLVE 1.0.4: cor livre das lâminas
+	UIF( rs_rgb2,			0, 1 ),
 	UIF( handicap,			1, 1 ),
 	UIF( sex,				0, 1 ),
 	UIF( cg_predictItems,	1, 1 ),
@@ -2330,6 +2332,14 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	Q_strcat( buf, sizeof( buf ), va( "st2\\%s\\", client->pers.saber2 ) );
 	Q_strcat( buf, sizeof( buf ), va( "c1\\%s\\", color1 ) );
 	Q_strcat( buf, sizeof( buf ), va( "c2\\%s\\", color2 ) );
+	{	// RESOLVE 1.0.4: cor livre das lâminas; só passa adiante um RRGGBB válido
+		int rgb;
+		for ( rgb = 1; rgb <= 2; rgb++ ) {
+			const char *hex = Info_ValueForKey( userinfo, va( "rs_rgb%i", rgb ) );
+			if ( RS_ValidRGB( hex ) )
+				Q_strcat( buf, sizeof( buf ), va( "rg%i\\%s\\", rgb, hex ) );
+		}
+	}
 	Q_strcat( buf, sizeof( buf ), va( "hc\\%i\\", client->pers.maxHealth ) );
 	if ( ent->r.svFlags & SVF_BOT )
 		Q_strcat( buf, sizeof( buf ), va( "skill\\%s\\", Info_ValueForKey( userinfo, "skill" ) ) );

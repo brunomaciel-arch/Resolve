@@ -131,6 +131,20 @@ duelists: they keep their distance, step in when you open up, feint when you rai
 early, see through your feints at high skill and use swingblock to recover their guard. Skill follows
 the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 
+### Saber look, trail and color
+
+White core, colored glow and a bright fan with a glowing edge on every swing, in the style of the SFX
+Sabers family. The trail lasts a fixed time, so it looks the same at 60 or 250 FPS, and only swings
+draw it. In **Character › Saber** each color is a kyber crystal, and the rainbow one opens **RGB sliders
+for your own blade color**, seen by the other players too. The original JKA blade and trail are one option away.
+
+### Ragdoll and dismemberment
+
+Bodies go limp and are thrown by the blow that killed them, harder on a decisive blow (human skeletons
+only, and nobody collides with a body). Saber kills can cut limbs, head or torso, with a glowing cut
+that cools down and no blood. Both are on by default; **F7 › Effects** has the options, and servers have
+`rs_dismember`, `rs_dismemberChance` and `rs_deathPush`.
+
 ### Camera and Photo mode
 
 **Esc › Camera** opens a side panel with the game in view: distance, height, shoulder, angle, tilt,
@@ -203,7 +217,7 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 - **1.1:** firearms with aiming (right button to aim, left to fire; punch when not aiming), aim
   reticle and zoom, extra damage for perfectly timed deflections.
-- **1.2 and later:** private isolated duels, a server admin system, RGB sabers and blade styles,
+- **1.2 and later:** private isolated duels, a server admin system, more blade styles,
   emotes.
 
 ## Credits
@@ -214,7 +228,8 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 - Fonts under the SIL Open Font License 1.1: [Rajdhani](https://fonts.google.com/specimen/Rajdhani)
   (Indian Type Foundry), [Inter](https://rsms.me/inter/) (The Inter Project Authors) and
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (JetBrains).
-- Inspired by *Sekiro: Shadows Die Twice* (posture) and *Movie Battles II* (swingblock).
+- Inspired by *Sekiro: Shadows Die Twice* (posture), *Movie Battles II* (swingblock) and the SFX Sabers
+  family of mods (saber look).
 
 ## License
 

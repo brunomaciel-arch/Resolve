@@ -76,6 +76,12 @@ qboolean	UI_RsForceDisabledAll( int fdisable );
 const char	*UI_RsOwnerDrawInfo( int ownerDraw, int *num );
 qboolean	UI_RsCurrentMap( char *name, int size, qhandle_t *shot );
 void		RS_UI_Frame( void );
+// RESOLVE 1.0.4: cor livre das lâminas
+void RS_UI_SliderRGB( int n, vec3_t rgb );
+qboolean RS_UI_BladeRGB( int n, vec3_t rgb );
+void RS_UI_LoadRGB( void );
+const char *RS_UI_ApplyRGB( int n, const char *color );
+const char *RS_UI_NearestColor( const vec3_t rgb );
 qboolean	RS_UI_ThemeOn( void );
 const char	*RS_UI_MenuSet( const char *def, qboolean ingame );
 

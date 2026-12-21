@@ -136,6 +136,7 @@ typedef enum rsEventKind_e {
 
 // RESOLVE: utilidades compartilhadas (rs_shared.c)
 void		RS_ToAscii( char *s );
+qboolean	RS_ValidRGB( const char *hex );	// RESOLVE 1.0.4: exatamente RRGGBB
 void		RS_ParamsDefault( rsParams_t *p );
 void		RS_ParamsFromInfo( rsParams_t *p, const char *systemInfo );
 const char	*RS_ResultName( rsBlockResult_t result );

@@ -1183,6 +1183,35 @@ int main( void ) {
 	RS_ClientThink( def );
 	CHECK( lastPrint[0] == 0, "eventos de bot não vão para o console" );
 
+	// RESOLVE 1.0.4: morte por sabre (corte, empurrão) e cor livre
+	{
+		vec3_t vel; gclient_t *a = atk->client, *d = def->client; float sp, big;
+		CHECK( RS_ValidRGB( "00FFC8" ) && RS_ValidRGB( "abcdef" ), "cor RGB válida recusada" );
+		CHECK( !RS_ValidRGB( "" ) && !RS_ValidRGB( NULL ) && !RS_ValidRGB( "00FFC" ) && !RS_ValidRGB( "00FFC8\\" ) && !RS_ValidRGB( "GG0000" ) && !RS_ValidRGB( "00 FFC" ), "cor RGB inválida aceita" );
+		rsParams.rs_dismember = 2; rsParams.rs_dismemberChance = 30; d->ps.stats[STAT_RS_FLAGS] = 0;
+		CHECK( RS_DismemberChance( def ) == 30, "chance do corte: %d", RS_DismemberChance( def ) );
+		d->ps.stats[STAT_RS_FLAGS] = RS_FLAG_DECISIVE; CHECK( RS_DismemberChance( def ) == 100, "golpe decisivo sempre corta" );
+		CHECK( RS_DismemberAllowed( G2_MODELPART_HEAD ) && RS_DismemberAllowed( G2_MODELPART_RARM ), "completo corta tudo" );
+		rsParams.rs_dismember = 1; CHECK( !RS_DismemberAllowed( G2_MODELPART_HEAD ) && !RS_DismemberAllowed( G2_MODELPART_WAIST ) && RS_DismemberAllowed( G2_MODELPART_LLEG ), "só membros" );
+		rsParams.rs_dismember = 0; CHECK( RS_DismemberChance( def ) == 0 && !RS_DismemberAllowed( G2_MODELPART_LARM ), "desligado não corta" );
+		rsParams.rs_dismember = 2;
+		// lâmina parada na mão, ponta indo para y negativo: 20 unidades em 50 ms no meio da lâmina
+		level.time = 50000; a->ps.weapon = WP_SABER; a->olderIsValid = qtrue; a->lastSaberStorageTime = level.time; a->rs.saberMs = 50; a->saber[0].blade[0].lengthMax = 40;
+		VectorSet( a->olderSaberBase, 0, 0, 0 ); VectorSet( a->lastSaberBase_Always, 0, 0, 0 );
+		VectorSet( a->rs.olderSaberDir, 1, 0, 0 ); VectorSet( a->lastSaberDir_Always, 0.6f, -0.8f, 0 );
+		CHECK( RS_BladeVelocity( atk, vel ) && vel[1] < -300 && vel[1] > -450, "velocidade da lâmina: %.0f %.0f %.0f", vel[0], vel[1], vel[2] );
+		VectorSet( atk->r.currentOrigin, 0, 0, 0 ); VectorSet( def->r.currentOrigin, 50, 0, 0 );
+		rsParams.rs_deathPush = 160; d->ps.stats[STAT_RS_FLAGS] = 0; VectorClear( d->ps.velocity );
+		RS_DeathPush( def, atk, MOD_SABER ); sp = sqrtf( d->ps.velocity[0] * d->ps.velocity[0] + d->ps.velocity[1] * d->ps.velocity[1] );
+		CHECK( fabsf( sp - 160 ) < 1 && d->ps.velocity[0] > 30 && d->ps.velocity[1] < -60 && d->ps.velocity[2] > 60, "empurrão: %.0f %.0f %.0f", d->ps.velocity[0], d->ps.velocity[1], d->ps.velocity[2] );
+		d->ps.stats[STAT_RS_FLAGS] = RS_FLAG_DECISIVE; VectorClear( d->ps.velocity ); RS_DeathPush( def, atk, MOD_SABER );
+		big = sqrtf( d->ps.velocity[0] * d->ps.velocity[0] + d->ps.velocity[1] * d->ps.velocity[1] ); CHECK( fabsf( big - 240 ) < 1, "empurrão do decisivo: %.0f", big );
+		VectorClear( d->ps.velocity ); RS_DeathPush( def, atk, MOD_ROCKET ); RS_DeathPush( def, def, MOD_SABER ); RS_DeathPush( def, NULL, MOD_SABER );
+		rsParams.rs_deathPush = 0; RS_DeathPush( def, atk, MOD_SABER ); CHECK( VectorLength( d->ps.velocity ) == 0, "empurrão fora de hora" );
+		rsParams.rs_deathPush = 160; level.time += 500; CHECK( !RS_BladeVelocity( atk, vel ), "medida velha da lâmina usada" );
+		RS_DeathPush( def, atk, MOD_SABER ); CHECK( d->ps.velocity[0] > 200 && fabsf( d->ps.velocity[1] ) < 1, "sem medida, empurra para longe: %.0f %.0f", d->ps.velocity[0], d->ps.velocity[1] );
+	}
+
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;
 }

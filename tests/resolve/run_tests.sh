@@ -63,6 +63,16 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRS_PHOTO_TEST $INC -I"$ROO
 echo "== rs_photo_test"
 [ -x "$OUT/rs_photo_test" ] && "$OUT/rs_photo_test" "$ROOT/resolve-assets/pk3" || { echo "FALHOU: rs_photo_test"; FAIL=1; }
 
+# 1.0.4: lâmina e rastro (igual em qualquer taxa de quadros, limite de polígonos, RGB) e morte (ragdoll, corte)
+gcc $FLAGS -O2 -U_GAME -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_trail_test" \
+	"$ROOT/tests/resolve/rs_trail_test.c" "$ROOT/codemp/cgame/cg_resolve_trail.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_trail_test
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_death_test" \
+	"$ROOT/tests/resolve/rs_death_test.c" "$ROOT/codemp/cgame/cg_resolve_death.c" "$ROOT/codemp/cgame/cg_resolve_trail.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_death_test
+
 # Fase 5: menu de opções e presets, conferidos contra o parser de menus do jogo
 echo "== menu_check"
 python3 "$ROOT/tests/resolve/menu_check.py" "$ROOT" || FAIL=1
@@ -95,6 +105,7 @@ for spec in main.menu:main servers.menu:joinserver create.menu:createserver char
 		[ -s "$OUT/ui.dump" ] || { echo "FALHOU: $m ($lang) não desenhou nada"; UIOK=1; }
 	done
 done
+"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 en "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @rgb || UIOK=1	# 1.0.4: cor livre
 for lang in en pt; do	# 0.6.1: tela de conexão
 	"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @connect >/dev/null 2>&1 \
 		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }

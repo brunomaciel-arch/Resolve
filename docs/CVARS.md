@@ -6,7 +6,7 @@
 
 **Server rules** are archived and sent to every client through the system info, so a
 server sets them for everyone (in your own game they change at once). **Client** cvars
-are personal HUD options saved in each player's config.
+are personal options saved in each player's config.
 
 In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one and
 `/rs_info <cvar>` explains just one. The Resolve menu (F7) has presets for the rules.
@@ -87,7 +87,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_idleMove` | `1` | Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0) |
 | `rs_readyHold` | `300` | Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar |
 
-### Câmera e Photo mode (1.0.4)
+### Camera and Photo mode (1.0.4)
 
 | Cvar | Default | Descrição (pt-BR) |
 |---|---|---|
@@ -95,6 +95,14 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_camMaxSide` | `64` | Câmera de ombro: deslocamento lateral máximo (cg_thirdPersonHorzOffset), em unidades do jogo |
 | `rs_photoOnline` | `1` | Photo mode em servidor de outra pessoa: 1 = liberado, sem congelar a tela; 0 = desligado (no próprio jogo e em demos é sempre liberado) |
 | `rs_photoMaxRange` | `160` | Photo mode em servidor de outra pessoa: distância máxima, em unidades do jogo, entre a câmera livre e o jogador |
+
+### Death: dismemberment and push (1.0.4)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_dismember` | `2` | Desmembramento em mortes por sabre: 0 = desligado, 1 = só braços, mãos e pernas, 2 = tudo, com cabeça e tronco (no lugar de g_dismember) |
+| `rs_dismemberChance` | `100` | Chance, em %, de uma morte por sabre cortar alguma parte (o golpe decisivo sempre corta) |
+| `rs_deathPush` | `160` | Empurrão no corpo de quem morre por sabre, em unidades por segundo, na direção do golpe (0 = como no JKA; golpe decisivo empurra 50% mais) |
 
 ### Bots
 
@@ -116,7 +124,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_botFeint` | `1` | Bots usam a finta: para conseguir defender e quando o adversário ergue a guarda cedo (1 = ligado) |
 | `rs_botReactRange` | `128` | Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo |
 
-## Client (HUD)
+## Client (HUD, camera, saber and death effects)
 
 | Cvar | Default | Descrição (pt-BR) |
 |---|---|---|
@@ -145,3 +153,12 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_photoMark` | `0` | Photo mode: marca RESOLVE no canto da foto e do vídeo (1 = ligada) |
 | `rs_photoVideoTime` | `6` | Photo mode: duração do vídeo do caminho de câmera, em segundos (2 a 20) |
 | `rs_photoVideoFps` | `30` | Photo mode: quadros por segundo do vídeo gravado (cl_aviFrameRate durante a gravação) |
+| `rs_trail` | `2` | Sabre: 2 = lâmina e rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro |
+| `rs_trailTime` | `18` | Duração do rastro do Resolve, em ms (8 a 60; igual em qualquer taxa de quadros) |
+| `rs_bladeGlow` | `1.0` | Tamanho do brilho em volta da lâmina do Resolve (0.2 a 3.0) |
+| `rs_bladeCore` | `1.0` | Grossura do núcleo branco da lâmina do Resolve (0.3 a 3.0) |
+| `rs_ragdoll` | `1` | Corpo solto (ragdoll) na morte de personagens humanos, empurrado pelo golpe (1 = ligado) |
+| `rs_ragdollPush` | `1.0` | Força do empurrão do golpe no corpo solto (0 = nenhuma, 1.0 = normal, até 3.0) |
+| `rs_dismemberView` | `2` | Desmembramento que você vê: 0 = nada, 1 = só braços, mãos e pernas, 2 = tudo; o servidor decide se há corte (rs_dismember) |
+| `rs_rgb1` | (empty) | Cor livre da lâmina do sabre 1, em RRGGBB (exemplo: 00FFC8); vazio = cor normal |
+| `rs_rgb2` | (empty) | Cor livre da lâmina do sabre 2, em RRGGBB; vazio = cor normal |

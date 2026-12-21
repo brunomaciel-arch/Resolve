@@ -1022,7 +1022,7 @@ static void CG_General( centity_t *cent ) {
 		cent->currentState.weapon == G2_MODEL_PART)
 	{ //special case for client limbs
 		centity_t *clEnt;
-		int dismember_settings = cg_dismember.integer;
+		int dismember_settings = rs_dismemberView.integer;	// RESOLVE 1.0.4: era cg_dismember
 		float smoothFactor = 0.5f*timescale.value;
 		int k = 0;
 		vec3_t posDif;
@@ -1251,6 +1251,7 @@ static void CG_General( centity_t *cent ) {
 				}
 			}
 
+			CG_RsLimbMade( cent, clEnt, newBolt );	// RESOLVE 1.0.4: corte quente e giro no ar
 			clEnt->torsoBolt |= limbBit; //reinit model after copying limbless one to queue
 			//This causes issues after respawning.. just keep track of limbs cut/made on server or something.
 			/*
@@ -1306,6 +1307,8 @@ static void CG_General( centity_t *cent ) {
 				cent->trailTime = cg.time + 400;
 			}
 		}
+
+		CG_RsLimbFrame( cent );	// RESOLVE 1.0.4
 
 		ent.radius = cent->currentState.g2radius;
 		ent.hModel = 0;

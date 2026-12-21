@@ -20,6 +20,17 @@ qboolean BG_SabersOff( playerState_t *ps );
 // Parâmetros de combate deste módulo (servidor ou cliente).
 rsParams_t rsParams;
 
+// RESOLVE 1.0.4: cor livre de lâmina, exatamente "RRGGBB" em hexadecimal
+qboolean RS_ValidRGB( const char *hex ) {
+	int i;
+	if ( !hex )
+		return qfalse;
+	for ( i = 0; i < 6; i++ )
+		if ( !( ( hex[i] >= '0' && hex[i] <= '9' ) || ( hex[i] >= 'a' && hex[i] <= 'f' ) || ( hex[i] >= 'A' && hex[i] <= 'F' ) ) )
+			return qfalse;
+	return hex[6] ? qfalse : qtrue;
+}
+
 /*
 RS_ToAscii
 

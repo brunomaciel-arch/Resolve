@@ -11,7 +11,7 @@
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
 		itemDef
@@ -45,7 +45,7 @@
 			text		@RS_RC_RULES
 			rsGroupSel		"rs_rules"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		}
 		itemDef
 		{
@@ -56,40 +56,51 @@
 			text		@RS_RC_HUD
 			rsGroupSel		"rs_hud"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
+		}
+		itemDef
+		{
+			name		"cat_fx"
+			type			1
+			rect			58 142 150 24
+			rsStyle			14		// CAT
+			text		@RS_RC_FX
+			rsGroupSel		"rs_fx"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_fx ; }
 		}
 		itemDef
 		{
 			name		"cat_camera"
 			type			1
-			rect			58 142 150 24
+			rect			58 167 150 24
 			rsStyle			14		// CAT
 			text		@RS_IG_CAMERA
 			rsGroupSel		"rs_camera"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
 		}
 		itemDef
 		{
 			name		"cat_keys"
 			type			1
-			rect			58 167 150 24
+			rect			58 192 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_KEYS
 			rsGroupSel		"rs_keys"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
 		}
 		itemDef
 		{
 			name		"cat_screen"
 			type			1
-			rect			58 192 150 24
+			rect			58 217 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_VIDEO
 			rsGroupSel		"rs_screen"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
 		}
 		itemDef
 		{
@@ -441,6 +452,135 @@
 			descText		@RS_H_CHAT_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_fx"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_FX_BLADE
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"fx_1"
+			group		"rs_fx"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_TRAIL
+			cvar		"rs_trail"
+			cvarFloatList	{ @RS_TRAIL_RS 2 @RS_TRAIL_JKA 1 @RS_TRAIL_OFF 0 }
+			descText		@RS_FX_TRAIL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"fx_2"
+			group		"rs_fx"
+			type			10
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_TIME
+			cvarFloat		"rs_trailTime" 18 8 60
+			rsUnit		"ms"
+			descText		@RS_FX_TIME_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"fx_3"
+			group		"rs_fx"
+			type			10
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_GLOW
+			cvarFloat		"rs_bladeGlow" 1 0.4 2
+			descText		@RS_FX_GLOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"fx_4"
+			group		"rs_fx"
+			type			10
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_CORE
+			cvarFloat		"rs_bladeCore" 1 0.5 2
+			descText		@RS_FX_CORE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_fx"
+			type			0
+			rect			236 206 372 14
+			rsStyle			6		// SECTION
+			text		@RS_FX_DEATH
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"fx_6"
+			group		"rs_fx"
+			type			12
+			rect			236 224 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_DISM
+			cvar		"rs_dismemberView"
+			cvarFloatList	{ @RS_DISM_FULL 2 @RS_DISM_LIMBS 1 @RS_OFF 0 }
+			descText		@RS_FX_DISM_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_dismember ; }
+		}
+		itemDef
+		{
+			name		"fx_7"
+			group		"rs_fx"
+			type			12
+			rect			236 245 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_RAG
+			cvar		"rs_ragdoll"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_FX_RAG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"fx_8"
+			group		"rs_fx"
+			type			10
+			rect			236 266 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_PUSH
+			cvarFloat		"rs_ragdollPush" 1 0 2.5
+			descText		@RS_FX_PUSH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_fx"
+			type			0
+			rect			236 293 372 24
+			rsStyle			7		// TEXT
+			text		@RS_FX_NOTE
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.5
+			autowrapped
+			decoration
+			visible			0
 		}
 		itemDef
 		{

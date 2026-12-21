@@ -19,6 +19,13 @@ float		RS_BlockArcDot( void );
 int			RS_ForceCanKnockdown( gentity_t *target );
 qboolean	RS_GuardStopsTouch( gentity_t *attacker, gentity_t *defender, qboolean unblockable );
 void		RS_ClientThink( gentity_t *ent );
+
+// RESOLVE 1.0.4: morte por sabre (rs_main.c)
+qboolean	RS_BladeVelocity( const gentity_t *ent, vec3_t vel );	// meio da lâmina, em unidades por segundo
+int			RS_DismemberChance( const gentity_t *ent );			// 0 a 100
+qboolean	RS_DismemberAllowed( int limbType );					// rs_dismember 1 = só membros
+void		RS_DeathPush( gentity_t *self, gentity_t *attacker, int mod );
+
 qboolean	RS_InBlockArc( gentity_t *defender, gentity_t *attacker );
 qboolean	RS_KickCanKnockdown( gentity_t *target );
 const char	*RS_Name( gentity_t *ent );

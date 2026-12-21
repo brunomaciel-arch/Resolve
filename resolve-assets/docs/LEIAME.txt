@@ -227,6 +227,37 @@ Foto em resolucao maior que a da tela: ative o DSR (NVIDIA) ou o VSR (AMD)
 e escolha a resolucao maior no jogo.
 
 
+SABRE: VISUAL, RASTRO E COR (1.0.4)
+-----------------------------------
+A lamina tem nucleo branco com brilho colorido, e o golpe deixa um leque
+claro com a borda acesa, no estilo da familia SFX Sabers. O rastro dura um
+tempo fixo (18 ms), entao fica igual em qualquer taxa de quadros, e so o
+golpe risca a tela: correr ou virar nao.
+Personagem > Sabre (menu principal ou dentro do jogo):
+- um cristal kyber para cada cor. O multicolorido e a cor livre, com barras
+  de Vermelho, Verde e Azul (uma para cada sabre, com dois sabres). Os
+  outros jogadores tambem veem; em jogo de equipe continua vermelho e azul.
+- Rastro: Resolve, Classico (JKA) ou nenhum, e a duracao.
+F7 > Efeitos tambem tem o tamanho do brilho e do nucleo.
+Console: /rs_rgb1 00FFC8 (sabre 1) e /rs_rgb2 (sabre 2); "" volta ao normal.
+
+
+MORTE: RAGDOLL E DESMEMBRAMENTO (1.0.4)
+---------------------------------------
+Ligados de fabrica; opcoes em F7 > Efeitos.
+- Ragdoll: logo depois da morte o corpo fica solto e e jogado na direcao do
+  golpe, mais forte no golpe decisivo. So no esqueleto humano (as outras
+  especies continuam com a animacao de morte). E so visual: ninguem esbarra
+  no corpo, e quem esta vivo nunca entra no ragdoll.
+- Desmembramento: a morte por sabre pode cortar mao, braco, perna, cabeca ou
+  tronco. Sem sangue: o corte brilha e esfria. Completo, So membros ou
+  Desligado. No seu jogo o menu tambem muda a regra do servidor
+  (rs_dismember); nos outros, so o que voce ve. Modelo sem tampa de corte
+  nao e cortado. /rs_dismemberChance diz com que frequencia (100 = sempre).
+- O servidor tambem da um pequeno empurrao no corpo (rs_deathPush 160;
+  0 = desligado).
+
+
 DEMOS
 -----
 Dentro de uma partida, no console:

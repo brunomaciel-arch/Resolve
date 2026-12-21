@@ -63,7 +63,9 @@ static void test_list( const entry_t *list, size_t n, const char *label ) {
 		CHECK( strlen( e->name ) <= 26, "%s: nome '%s' longo demais para a coluna do /rs_info", label, e->name );
 		CHECK( e->desc && strlen( e->desc ) >= 10, "%s: '%s' sem descrição", label, e->name );
 		CHECK( strlen( e->desc ) < 200, "%s: descrição de '%s' longa demais", label, e->name );
-		if ( strcmp( e->name, "rs_version" ) )
+		if ( !strcmp( e->name, "rs_rgb1" ) || !strcmp( e->name, "rs_rgb2" ) )	// cor livre: vazia de fábrica
+			CHECK( !e->defVal[0], "%s: %s deveria nascer vazia", label, e->name );
+		else if ( strcmp( e->name, "rs_version" ) )
 			CHECK( is_number( e->defVal ), "%s: padrão de '%s' não é número: '%s'", label, e->name, e->defVal );
 		CHECK( !strchr( e->desc, '"' ), "%s: descrição de '%s' tem aspas (quebraria o print)", label, e->name );
 		for ( j = i + 1; j < n; j++ )

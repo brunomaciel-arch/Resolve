@@ -429,6 +429,141 @@ def photo_shaders():
 					"\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "\t\trgbGen vertex", "\t\talphaGen vertex", "\t}", "}", ""])
 
 
+def saber_art():
+	"""lâmina e rastro do Resolve (cg_resolve_trail.c): brilho, núcleo, leque e borda.
+	Tudo branco; a cor do sabre vai nos vértices, então qualquer RGB serve"""
+	import numpy as np
+	from PIL import Image
+	os.makedirs(OUT, exist_ok=True)
+
+	def halo(d):
+		v = 0.78 * np.exp(-6.0 * d * d) + 0.22 * np.exp(-1.8 * d * d)
+		return v * np.clip((1.0 - d) / 0.35, 0, 1) ** 1.2
+
+	def ramp(d, edge, soft):
+		return np.clip((edge + soft - d) / (2 * soft), 0, 1)
+
+	def put(name, arr):
+		Image.fromarray(np.clip(arr * 255 + 0.5, 0, 255).astype(np.uint8)).save(os.path.join(OUT, name + ".png"))
+
+	# brilho: bolinhas somadas ao longo da lâmina (RT_SABER_GLOW, espaçadas em 0,65 raio)
+	n = 64
+	c = (np.arange(n) + 0.5) / n * 2 - 1
+	x, y = np.meshgrid(c, c)
+	g = halo(np.hypot(x, y)) * 0.60
+	put("saber_glow", np.repeat(g[..., None], 3, axis=2))
+
+	# núcleo: cápsula branca com a ponta arredondada (RT_LINE; vertical = comprimento)
+	w, h = 32, 256
+	x = np.abs((np.arange(w) + 0.5) / w * 2 - 1)[None, :]
+	t = (np.arange(h) + 0.5) / h
+	end = np.minimum(t, 1 - t)[:, None]			# distância até a ponta, em fração do comprimento
+	body = np.sqrt(np.clip(end / 0.045, 0, 1) * (2 - np.clip(end / 0.045, 0, 1)))
+	a = ramp(x, 0.70 * body, 0.22) * np.clip(end / 0.006, 0, 1)
+	put("saber_core", np.repeat(a[..., None], 3, axis=2))
+
+	# borda do leque: horizontal = de lado a lado da fita, vertical = comprimento, com as
+	# pontas da cápsula no primeiro e no último quarto (1,5 raio cada)
+	w, h = 64, 128
+	x = np.abs((np.arange(w) + 0.5) / w * 2 - 1)[None, :]
+	t = (np.arange(h) + 0.5) / h
+	out = np.clip(1.0 - np.minimum(t, 1 - t) / 0.25 * 1.5, 0, 1)[:, None]		# quanto passou da ponta, em raios
+	d = np.hypot(x, out)
+	put("saber_edge", np.repeat((halo(d) * 0.82)[..., None], 3, axis=2))
+	core = ramp(d, 0.17, 0.10)
+	put("saber_edgecore", np.dstack([np.ones((h, w))] * 3 + [core]))
+
+	def shader(name, *stages):
+		shaders.extend(["gfx/rs/" + name, "{", "\tnopicmip", "\tnoTC", "\tcull\ttwosided"])
+		for st in stages:
+			shaders.extend(["\t{"] + ["\t\t" + l for l in st] + ["\t}"])
+		shaders.extend(["}", ""])
+
+	add = "blendFunc GL_ONE GL_ONE"
+	shader("saber_glow", ("clampmap gfx/rs/saber_glow.png", add, "glow", "rgbGen vertex"))
+	shader("saber_core", ("clampmap gfx/rs/saber_core.png", add, "rgbGen vertex"))
+	shader("saber_fan", ("map $whiteimage", add, "rgbGen vertex"))
+	shader("saber_edge", ("clampmap gfx/rs/saber_edge.png", add, "glow", "rgbGen vertex"),
+		   ("clampmap gfx/rs/saber_edgecore.png", "blendFunc GL_SRC_ALPHA GL_ONE", "rgbGen identityLighting", "alphaGen vertex"))
+
+
+def kyber_art():
+	"""cristal kyber da tela do sabre: corpo facetado em tons de cinza (a cor vem do código),
+	luzes brancas por cima e uma versão multicolorida para a cor livre"""
+	import colorsys
+	N = 128
+
+	def pts(raw, ang=0.20, sc=1.0):
+		# desenhado de pé e inclinado um pouco
+		ca, sa = math.cos(ang), math.sin(ang)
+		return [((x * ca - y * sa) * sc * N + N / 2, (x * sa + y * ca) * sc * N + N / 2) for x, y in raw]
+
+	# contorno e arestas internas, em frações do lado, com a origem no centro
+	top, tl, tr_, tm = (0.03, -0.47), (-0.17, -0.27), (0.18, -0.24), (0.045, -0.20)
+	bl, br, bm, bot = (-0.20, 0.22), (0.16, 0.26), (0.01, 0.30), (-0.05, 0.47)
+	ml, mr = (-0.205, -0.02), (0.205, 0.02)
+	facets = [
+		([top, tl, tm], 0.80), ([top, tm, tr_], 0.52),
+		([tl, ml, bl, bm, tm], 0.62), ([tm, bm, br, mr, tr_], 0.36),
+		([bl, bot, bm], 0.44), ([bm, bot, br], 0.24),
+	]
+	chip = [([(-0.33, 0.10), (-0.25, 0.02), (-0.24, 0.34), (-0.31, 0.38)], 0.50), ([(0.25, 0.14), (0.32, 0.20), (0.28, 0.40), (0.22, 0.36)], 0.34)]
+
+	def path(c, poly):
+		p = pts(poly)
+		c.move_to(*p[0])
+		for q in p[1:]:
+			c.line_to(*q)
+		c.close_path()
+
+	def body(tone):
+		s, c = surface(N, N)
+		for poly, lum in chip + facets:
+			path(c, poly)
+			c.set_source(tone(poly, lum))
+			c.fill_preserve()
+			c.set_line_width(1.0)	# fecha a emenda entre as facetas
+			c.stroke()
+		return s
+
+	def gray(poly, lum):
+		ys = [p[1] for p in pts(poly)]
+		g = cairo.LinearGradient(0, min(ys), 0, max(ys))
+		g.add_color_stop_rgb(0, *[min(1, lum * 1.25 + 0.08)] * 3)
+		g.add_color_stop_rgb(1, *[lum * 0.82] * 3)
+		return g
+
+	def rainbow(poly, lum):
+		ys = [p[1] for p in pts(poly)]
+		g = cairo.LinearGradient(0, 0.05 * N, N * 0.25, 0.95 * N)
+		for i in range(9):
+			r, gg, b = colorsys.hsv_to_rgb(i / 8 * 0.86, 0.80, 1.0)
+			k = 0.45 + 0.75 * lum
+			g.add_color_stop_rgb(i / 8, min(1, r * k + 0.05), min(1, gg * k + 0.05), min(1, b * k + 0.05))
+		return g
+
+	save(body(gray), "kyber")
+	save(body(rainbow), "kyber_rgb")
+
+	# luzes: arestas claras e um reflexo na faceta da esquerda
+	s, c = surface(N, N)
+	c.set_line_cap(cairo.LINE_CAP_ROUND)
+	c.set_line_join(cairo.LINE_JOIN_ROUND)
+	for line, w, a in (([top, tm, bm, bot], 2.2, 0.85), ([tl, tm, tr_], 1.6, 0.55), ([bl, bm, br], 1.5, 0.35),
+					   ([top, tl, ml, bl, bot], 1.6, 0.55), ([top, tr_, mr, br, bot], 1.4, 0.28)):
+		p = pts(line)
+		c.move_to(*p[0])
+		for q in p[1:]:
+			c.line_to(*q)
+		c.set_line_width(w)
+		c.set_source_rgba(1, 1, 1, a)
+		c.stroke()
+	path(c, [(-0.13, -0.20), (-0.07, -0.18), (-0.11, 0.14), (-0.165, 0.12)])
+	c.set_source_rgba(1, 1, 1, 0.55)
+	c.fill()
+	save(s, "kyber_light")
+
+
 def main():
 	shaders.extend(["// RESOLVE: gerado por resolve-assets/gen_ui_art.py", ""])
 	save(diamond(), "diamond")
@@ -443,6 +578,8 @@ def main():
 	save(photo_vignette(), "photo_vignette", mip=False)
 	photo_grain()
 	photo_shaders()
+	saber_art()
+	kyber_art()
 	save(cursor(), "cursor")
 	save(solid(INK), "ink", mip=False)
 	save(solid((0, 0, 0), 0.0), "empty", mip=False)

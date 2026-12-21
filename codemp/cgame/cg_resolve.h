@@ -39,3 +39,26 @@ qboolean CG_RsPhotoHidePlayer( centity_t *cent );
 qboolean CG_RsPhotoDraw2D( void );
 qboolean CG_RsPhotoKey( int key, qboolean down );
 qboolean CG_RsPhotoMouse( int dx, int dy );
+
+// RESOLVE 1.0.4: lâmina e rastro do sabre (cg_resolve_trail.c)
+void CG_RsTrailRegister( void );
+void CG_RsSaberColor( int color, vec3_t rgb );
+qboolean CG_RsParseRGB( const char *s, vec3_t rgb );
+void CG_RsTrailNote( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, const vec3_t dir, float len, qboolean thrown, qboolean attacking );
+qboolean CG_RsBladeMotion( int entNum, vec3_t tip, vec3_t vel );
+int CG_RsTrailPolys( void );
+void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, const vec3_t dir, float len, float lenMax, float radius, const vec3_t rgb, int rfx, qboolean trail, qboolean doLight );
+void CG_RsClassicShaders( qhandle_t *glow, qhandle_t *core );
+
+// RESOLVE 1.0.4: ragdoll e corte quente (cg_resolve_death.c)
+void CG_RsDeathRegister( void );
+void CG_RsDeathTrack( centity_t *cent );
+void CG_RsDecisiveHit( int entNum );
+qboolean CG_RsRagAllowed( void );
+qboolean CG_RsRagNow( centity_t *cent );
+void CG_RsRagBegin( centity_t *cent );
+qboolean CG_RsRagSkip( centity_t *cent );
+void CG_RsRagKick( centity_t *cent );
+void CG_RsLimbMade( centity_t *limb, centity_t *owner, int stubBolt );
+void CG_RsLimbFrame( centity_t *limb );
+void CG_RsCutColor( float f, vec3_t rgb );

@@ -170,6 +170,98 @@ gfx/rs/photo_grain
 	}
 }
 
+gfx/rs/saber_glow
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		clampmap gfx/rs/saber_glow.png
+		blendFunc GL_ONE GL_ONE
+		glow
+		rgbGen vertex
+	}
+}
+
+gfx/rs/saber_core
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		clampmap gfx/rs/saber_core.png
+		blendFunc GL_ONE GL_ONE
+		rgbGen vertex
+	}
+}
+
+gfx/rs/saber_fan
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		map $whiteimage
+		blendFunc GL_ONE GL_ONE
+		rgbGen vertex
+	}
+}
+
+gfx/rs/saber_edge
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		clampmap gfx/rs/saber_edge.png
+		blendFunc GL_ONE GL_ONE
+		glow
+		rgbGen vertex
+	}
+	{
+		clampmap gfx/rs/saber_edgecore.png
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen identityLighting
+		alphaGen vertex
+	}
+}
+
+gfx/rs/kyber
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/kyber.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/kyber_rgb
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/kyber_rgb.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/kyber_light
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/kyber_light.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 gfx/rs/cursor
 {
 	nopicmip

@@ -264,6 +264,9 @@ static uiImport_t imp;
 uiImport_t *trap;
 static displayContextDef_t dc;
 
+// prévia 3D do sabre: só no jogo
+void UI_SaberDrawBlades( itemDef_t *item, vec3_t origin, vec3_t angles ) { (void)item; (void)origin; (void)angles; }
+
 int main( int argc, char **argv ) {
 	const char *overlayName = NULL;
 	const char *menuFile, *menuName, *focus = NULL;
@@ -286,6 +289,7 @@ int main( int argc, char **argv ) {
 	imp.Cvar_Register = CvRegister;
 	imp.Cvar_Update = CvUpdate;
 	imp.Cvar_Set = CvSet;
+	imp.Cvar_VariableValue = CvGetVal;
 	imp.Cvar_VariableStringBuffer = CvGetStr;
 	imp.Cvar_VariableValue = CvGetVal;
 	imp.R_RegisterFont = RegisterFont;
@@ -377,7 +381,18 @@ int main( int argc, char **argv ) {
 	CvSet( "rs_hudScale", "1" ); CvSet( "rs_hudChatScale", "1" ); CvSet( "r_mode", "-2" ); CvSet( "r_fullscreen", "1" ); CvSet( "com_maxfps", "125" );
 	CvSet( "cg_fov", "97" ); CvSet( "r_gamma", "1.2" ); CvSet( "s_volume", "0.8" ); CvSet( "s_musicvolume", "0.25" );
 	CvSet( "sensitivity", "6" ); CvSet( "cl_run", "1" ); CvSet( "g_gametype", "3" ); CvSet( "sv_running", "1" );
+	CvSet( "ui_saber_type", "single" ); CvSet( "ui_saber_color", "blue" ); CvSet( "ui_saber2_color", "red" ); CvSet( "ui_rsRgbShow", "0" );
+	CvSet( "rs_trail", "2" ); CvSet( "rs_trailTime", "18" ); CvSet( "rs_bladeGlow", "1" ); CvSet( "rs_bladeCore", "1" );
+	CvSet( "rs_dismemberView", "2" ); CvSet( "rs_ragdoll", "1" ); CvSet( "rs_ragdollPush", "1" );
+	CvSet( "ui_rsR1", "0" ); CvSet( "ui_rsG1", "255" ); CvSet( "ui_rsB1", "200" ); CvSet( "ui_rsR2", "255" ); CvSet( "ui_rsG2", "60" ); CvSet( "ui_rsB2", "200" );
 	CvSet( "r_ext_texture_filter_anisotropic", "16" ); CvSet( "r_textureMode", "GL_LINEAR_MIPMAP_LINEAR" );
+	{	// RS_CVARS="nome=valor;nome=valor": outros valores para uma prévia
+		static char ov[1024];
+		char *t, *eq;
+		Q_strncpyz( ov, getenv( "RS_CVARS" ) ? getenv( "RS_CVARS" ) : "", sizeof( ov ) );
+		for ( t = strtok( ov, ";" ); t; t = strtok( NULL, ";" ) )
+			if ( ( eq = strchr( t, '=' ) ) != NULL ) { *eq = 0; CvSet( t, eq + 1 ); }
+	}
 	keyNames[200] = "MOUSE1"; keyNames[201] = "MOUSE2"; keyNames[202] = "MOUSE3"; keyNames['w'] = "W"; keyNames['s'] = "S";
 	keyNames['a'] = "A"; keyNames['d'] = "D"; keyNames[' '] = "SPACE"; keyNames['c'] = "C"; keyNames['1'] = "1"; keyNames['l'] = "L";
 	keyNames[150] = "F7"; keyNames['e'] = "E"; keyNames['f'] = "F";
@@ -388,6 +403,27 @@ int main( int argc, char **argv ) {
 
 	RS_UI_Init();
 	LoadDefines( va( "%s/../../codemp/ui/menudef.h", pk3 ) );
+
+	// "@rgb": confere a cor livre das lâminas (carregar, aplicar, cor comum mais parecida)
+	if ( !strcmp( menuName, "@rgb" ) ) {
+		static const struct { float c[3]; const char *want; } near[] = {
+			{ { 1, 0, 0 }, "red" }, { { 0, 1, 0 }, "green" }, { { 0, 0, 1 }, "blue" }, { { 0.5f, 0.45f, 0 }, "yellow" }, { { 1, 0.5f, 0 }, "orange" }, { { 0.4f, 0, 0.6f }, "purple" }, { { 0, 0, 0 }, "blue" } };
+		char b[64]; vec3_t rgb; int bad = 0, k;
+		for ( k = 0; k < 7; k++ ) if ( strcmp( RS_UI_NearestColor( near[k].c ), near[k].want ) ) { printf( "FALHOU: cor parecida %d: %s\n", k, RS_UI_NearestColor( near[k].c ) ); bad++; }
+		CvSet( "rs_rgb1", "10ff80" ); CvSet( "rs_rgb2", "xyz" ); CvSet( "ui_saber_color", "blue" ); CvSet( "ui_saber2_color", "red" );
+		RS_UI_LoadRGB();
+		CvGetStr( "ui_saber_color", b, sizeof( b ) ); if ( strcmp( b, "rgb" ) || CvGetVal( "ui_rsR1" ) != 16 || CvGetVal( "ui_rsG1" ) != 255 || CvGetVal( "ui_rsB1" ) != 128 ) { printf( "FALHOU: carregar a cor livre\n" ); bad++; }
+		CvGetStr( "ui_saber2_color", b, sizeof( b ) ); if ( strcmp( b, "red" ) || RS_UI_BladeRGB( 1, rgb ) ) { printf( "FALHOU: cor inválida virou cor livre\n" ); bad++; }
+		CvSet( "ui_rsR1", "255" ); CvSet( "ui_rsG1", "7" ); CvSet( "ui_rsB1", "300" );
+		if ( strcmp( RS_UI_ApplyRGB( 0, "rgb" ), "purple" ) ) { printf( "FALHOU: cor comum ao aplicar: %s\n", RS_UI_ApplyRGB( 0, "rgb" ) ); bad++; }
+		CvGetStr( "rs_rgb1", b, sizeof( b ) ); if ( strcmp( b, "FF07FF" ) ) { printf( "FALHOU: rs_rgb1 = %s\n", b ); bad++; }
+		if ( strcmp( RS_UI_ApplyRGB( 0, "green" ), "green" ) ) bad++;
+		CvGetStr( "rs_rgb1", b, sizeof( b ) ); if ( b[0] ) { printf( "FALHOU: cor comum não apagou a cor livre\n" ); bad++; }
+		CvSet( "ui_saber_type", "dual" ); CvSet( "ui_saber_color", "rgb" ); CvSet( "ui_saber2_color", "rgb" ); RS_UI_Frame(); CvGetStr( "ui_rsRgbShow", b, sizeof( b ) ); if ( strcmp( b, "d12" ) ) { printf( "FALHOU: barras %s\n", b ); bad++; }
+		CvSet( "ui_saber_type", "staff" ); RS_UI_Frame(); CvGetStr( "ui_rsRgbShow", b, sizeof( b ) ); if ( strcmp( b, "s1" ) ) { printf( "FALHOU: barras do bastão %s\n", b ); bad++; }
+		printf( "cor livre no menu: %s\n", bad ? "falhas" : "ok" );
+		return bad ? 1 : 0;
+	}
 
 	// tela de conexão: "@connect" no lugar do menu
 	if ( !strcmp( menuName, "@connect" ) ) {

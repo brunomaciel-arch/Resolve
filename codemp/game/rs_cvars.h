@@ -91,6 +91,11 @@ RS_CVAR( rs_camMaxSide,			"64",		RS_RULE,	"Câmera de ombro: deslocamento latera
 RS_CVAR( rs_photoOnline,			"1",		RS_RULE,	"Photo mode em servidor de outra pessoa: 1 = liberado, sem congelar a tela; 0 = desligado (no próprio jogo e em demos é sempre liberado)" )
 RS_CVAR( rs_photoMaxRange,		"160",		RS_RULE,	"Photo mode em servidor de outra pessoa: distância máxima, em unidades do jogo, entre a câmera livre e o jogador" )
 
+// --- Morte (1.0.4) ----------------------------------------------------------------
+RS_CVAR( rs_dismember,			"2",		RS_BOT,		"Desmembramento em mortes por sabre: 0 = desligado, 1 = só braços, mãos e pernas, 2 = tudo, com cabeça e tronco (no lugar de g_dismember)" )
+RS_CVAR( rs_dismemberChance,		"100",		RS_BOT,		"Chance, em %, de uma morte por sabre cortar alguma parte (o golpe decisivo sempre corta)" )
+RS_CVAR( rs_deathPush,			"160",		RS_BOT,		"Empurrão no corpo de quem morre por sabre, em unidades por segundo, na direção do golpe (0 = como no JKA; golpe decisivo empurra 50% mais)" )
+
 // --- Bots --------------------------------------------------------------------
 RS_CVAR( rs_botSkill,				"0",		RS_BOT,		"Dificuldade dos bots: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 4 = Grão-Mestre, 0 = segue o nível do /addbot (1-2, 3, 4, 5)" )
 RS_CVAR( rs_botErrMean1,			"400",		RS_BOT,		"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )

@@ -1598,6 +1598,10 @@ void CG_NewClientInfo( int clientNum, qboolean entitiesInitialized ) {
 
 	newInfo.icolor2 = atoi(v);
 
+	// RESOLVE 1.0.4: cor livre das lâminas
+	newInfo.rsCustom[0] = CG_RsParseRGB( Info_ValueForKey( configstring, "rg1" ), newInfo.rsRgb[0] );
+	newInfo.rsCustom[1] = CG_RsParseRGB( Info_ValueForKey( configstring, "rg2" ), newInfo.rsRgb[1] );
+
 	// bot skill
 	v = Info_ValueForKey( configstring, "skill" );
 	// players have -1 skill so you can determine the bots from the scoreboard code
@@ -1729,12 +1733,14 @@ void CG_NewClientInfo( int clientNum, qboolean entitiesInitialized ) {
 					newInfo.icolor1 = siegeClass->forcedSaberColor;
 
 					CG_ColorFromInt( newInfo.icolor1, newInfo.color1 );
+					newInfo.rsCustom[0] = qfalse;	// RESOLVE 1.0.4: a classe manda na cor
 				}
 				if (siegeClass->hasForcedSaber2Color)
 				{
 					newInfo.icolor2 = siegeClass->forcedSaber2Color;
 
 					CG_ColorFromInt( newInfo.icolor2, newInfo.color2 );
+					newInfo.rsCustom[1] = qfalse;	// RESOLVE 1.0.4
 				}
 			}
 		}
@@ -3538,7 +3544,7 @@ qboolean CG_RagDoll(centity_t *cent, vec3_t forcedAngles)
 	qboolean inSomething = qfalse;
 	int ragAnim;//BOTH_DEAD1; //BOTH_DEATH1;
 
-	if (!broadsword.integer)
+	if (!CG_RsRagAllowed())	// RESOLVE 1.0.4: rs_ragdoll no lugar da broadsword
 	{
 		return qfalse;
 	}
@@ -3573,11 +3579,17 @@ qboolean CG_RagDoll(centity_t *cent, vec3_t forcedAngles)
 			if (cent->ownerRagging)
 			{
 				cent->isRagging = qtrue;
+				CG_RsRagBegin( cent );	// RESOLVE 1.0.4
 				return qfalse;
 			}
 		}
 
 		if (broadsword.integer > 1)
+		{
+			inSomething = qtrue;
+		}
+
+		if ( !inSomething && CG_RsRagNow( cent ) )	// RESOLVE 1.0.4: solta o corpo logo depois do golpe
 		{
 			inSomething = qtrue;
 		}
@@ -3674,6 +3686,7 @@ qboolean CG_RagDoll(centity_t *cent, vec3_t forcedAngles)
 		if (inSomething)
 		{
 			cent->isRagging = qtrue;
+			CG_RsRagBegin( cent );	// RESOLVE 1.0.4
 #if 0
 			VectorClear(cent->lerpOriginOffset);
 #endif
@@ -3684,6 +3697,15 @@ qboolean CG_RagDoll(centity_t *cent, vec3_t forcedAngles)
 	{ //We're in a ragdoll state, so make the call to keep our positions updated and whatnot.
 		sharedRagDollParams_t tParms;
 		sharedRagDollUpdateParams_t tuParms;
+
+		if ( CG_RsRagSkip( cent ) )
+		{	// RESOLVE 1.0.4: mesma velocidade de queda em qualquer taxa de quadros, e parado com o jogo congelado
+			cent->turAngles[YAW] =
+			cent->lerpAngles[YAW] =
+			cent->pe.torso.yawAngle =
+			cent->pe.legs.yawAngle = forcedAngles[YAW];
+			return qtrue;
+		}
 
 		ragAnim = CG_RagAnimForPositioning(cent);
 
@@ -3774,6 +3796,7 @@ qboolean CG_RagDoll(centity_t *cent, vec3_t forcedAngles)
 		}
 
 		trap->G2API_AnimateG2Models(cent->ghoul2, cg.time, &tuParms);
+		CG_RsRagKick( cent );	// RESOLVE 1.0.4: empurrão do golpe
 
 		//So if we try to get a bolt point it's still correct
 		cent->turAngles[YAW] =
@@ -5273,7 +5296,18 @@ static void CG_RGBForSaberColor( saber_colors_t color, vec3_t rgb )
 	}
 }
 
-static void CG_DoSaberLight( saberInfo_t *saber )
+// RESOLVE 1.0.4: cor livre de um sabre, ou NULL (cor normal, NPC, ou equipe com cor obrigatória)
+static const float *CG_RsCustomColor( centity_t *cent, clientInfo_t *ci, int saberNum ) {
+	if ( !ci || saberNum < 0 || saberNum > 1 || !ci->rsCustom[saberNum] || cent->currentState.eType == ET_NPC )
+		return NULL;
+	if ( cgs.gametype >= GT_TEAM && cgs.gametype != GT_SIEGE && !cgs.jediVmerc && ( ci->team == TEAM_RED || ci->team == TEAM_BLUE ) )
+		return NULL;
+	return ci->rsRgb[saberNum];
+}
+
+static const float *rsSaberRGB;	// RESOLVE 1.0.4: cor livre da lâmina que CG_DoSaber vai desenhar
+
+static void CG_DoSaberLight( saberInfo_t *saber, const float *rsRgb )	// RESOLVE 1.0.4: rsRgb
 {
 	vec3_t		positions[MAX_BLADES*2], mid={0}, rgbs[MAX_BLADES*2], rgb={0};
 	float		lengths[MAX_BLADES*2]={0}, totallength = 0, numpositions = 0, dist, diameter = 0;
@@ -5295,6 +5329,9 @@ static void CG_DoSaberLight( saberInfo_t *saber )
 		if ( saber->blade[i].length >= 0.5f )
 		{
 			//FIXME: make RGB sabers
+			if ( rsRgb )	// RESOLVE 1.0.4
+				VectorCopy( rsRgb, rgbs[i] );
+			else
 			CG_RGBForSaberColor( saber->blade[i].color, rgbs[i] );
 			lengths[i] = saber->blade[i].length;
 			if ( saber->blade[i].length*2.0f > diameter )
@@ -5408,11 +5445,15 @@ void CG_DoSaber( vec3_t origin, vec3_t dir, float length, float lengthMax, float
 			blade = cgs.media.blueSaberCoreShader;
 			break;
 	}
+	if ( rsSaberRGB )	// RESOLVE 1.0.4: cor livre no desenho clássico
+		CG_RsClassicShaders( &glow, &blade );
 
 	if (doLight)
 	{	// always add a light because sabers cast a nice glow before they slice you in half!!  or something...
 		vec3_t rgb={1,1,1};
 		CG_RGBForSaberColor( color, rgb );
+		if ( rsSaberRGB )	// RESOLVE 1.0.4
+			VectorCopy( rsSaberRGB, rgb );
 		trap->R_AddLightToScene( mid, (length*1.4f) + (Q_flrand(0.0f, 1.0f)*3.0f), rgb[0], rgb[1], rgb[2] );
 	}
 
@@ -5449,6 +5490,11 @@ void CG_DoSaber( vec3_t origin, vec3_t dir, float length, float lengthMax, float
 	saber.reType = RT_SABER_GLOW;
 	saber.customShader = glow;
 	saber.shaderRGBA[0] = saber.shaderRGBA[1] = saber.shaderRGBA[2] = saber.shaderRGBA[3] = 0xff;
+	if ( rsSaberRGB ) {	// RESOLVE 1.0.4
+		saber.shaderRGBA[0] = (byte)( rsSaberRGB[0] * 255.0f );
+		saber.shaderRGBA[1] = (byte)( rsSaberRGB[1] * 255.0f );
+		saber.shaderRGBA[2] = (byte)( rsSaberRGB[2] * 255.0f );
+	}
 	saber.renderfx = rfx;
 
 	trap->R_AddRefEntityToScene( &saber );
@@ -6048,6 +6094,7 @@ void CG_AddSaberBlade( centity_t *cent, centity_t *scent, refEntity_t *saber, in
 	effectTrailArgStruct_t fx;
 	int scolor = 0;
 	int	useModelIndex = 0;
+	int rsStyle;	// RESOLVE 1.0.4: trailStyle do sabre (0 = luz, 1 = lâmina de metal, 2 = sem rastro)
 
 	if (cent->currentState.eType == ET_NPC)
 	{
@@ -6284,6 +6331,16 @@ void CG_AddSaberBlade( centity_t *cent, centity_t *scent, refEntity_t *saber, in
 	}
 CheckTrail:
 
+	// RESOLVE 1.0.4: lâmina e rastro do Resolve (cg_resolve_trail.c); rs_trail 1 e sabre de metal seguem no desenho do JKA
+	rsStyle = WP_SaberBladeUseSecondBladeStyle( &client->saber[saberNum], bladeNum ) ? client->saber[saberNum].trailStyle2 : client->saber[saberNum].trailStyle;
+	rsSaberRGB = CG_RsCustomColor( cent, client, saberNum );
+	if ( saberLen > 0 )
+		CG_RsTrailNote( cent, saberNum, bladeNum, org_, axis_[0], saberLen, fromSaber,
+			(qboolean)( BG_SaberInAttack( cent->currentState.saberMove ) || BG_SuperBreakWinAnim( cent->currentState.torsoAnim )
+				|| saberMoveData[cent->currentState.saberMove].trailLength > 0 || ( cent->currentState.saberInFlight && saberNum == 0 ) ) );
+	if ( rs_trail.integer != 1 && rsStyle != 1 && !( client->saber[saberNum].saberFlags2 & SFL2_NO_BLADE ) )
+		goto JustDoIt;
+
 	if (!cg_saberTrail.integer)
 	{ //don't do the trail in this case
 		goto JustDoIt;
@@ -6395,6 +6452,8 @@ CheckTrail:
 							VectorSet( rgb1, 0.0f, 64.0f, 255.0f );
 							break;
 					}
+					if ( rsSaberRGB )	// RESOLVE 1.0.4
+						VectorScale( rsSaberRGB, 255.0f, rgb1 );
 
 					//Here we will use the happy process of filling a struct in with arguments and passing it to a trap function
 					//so that we can take the struct and fill in an actual CTrail type using the data within it once we get it
@@ -6522,8 +6581,19 @@ JustDoIt:
 		if ( client->saber[saberNum].numBlades < 3
 			&& !(client->saber[saberNum].saberFlags2&SFL2_NO_DLIGHT) )
 		{//hmm, but still add the dlight
-			CG_DoSaberLight( &client->saber[saberNum] );
+			CG_DoSaberLight( &client->saber[saberNum], CG_RsCustomColor( cent, client, saberNum ) );
 		}
+		return;
+	}
+	if ( rs_trail.integer != 1 )
+	{	// RESOLVE 1.0.4
+		vec3_t rsRgb;
+		if ( rsSaberRGB )
+			VectorCopy( rsSaberRGB, rsRgb );
+		else
+			CG_RsSaberColor( scolor, rsRgb );
+		CG_RsBlade( cent, saberNum, bladeNum, org_, axis_[0], saberLen, client->saber[saberNum].blade[bladeNum].lengthMax, client->saber[saberNum].blade[bladeNum].radius,
+			rsRgb, renderfx, (qboolean)( rsStyle == 0 ), (qboolean)(client->saber[saberNum].numBlades < 3 && !(client->saber[saberNum].saberFlags2&SFL2_NO_DLIGHT)) );
 		return;
 	}
 	// Pass in the renderfx flags attached to the saber weapon model...this is done so that saber glows
@@ -8465,6 +8535,7 @@ void CG_Player( centity_t *cent ) {
 	qboolean		drawPlayerSaber = qfalse;
 	qboolean		checkDroidShields = qfalse;
 
+	CG_RsDeathTrack( cent );	// RESOLVE 1.0.4: ragdoll
 	if ( CG_RsPhotoHidePlayer( cent ) ) {	// RESOLVE 1.0.4: Photo mode escondendo os outros personagens
 		return;
 	}
@@ -10310,7 +10381,7 @@ stillDoSaber:
 					}
 					if ( ci->saber[l].numBlades > 2 )
 					{//add a single glow for the saber based on all the blade colors combined
-						CG_DoSaberLight( &ci->saber[l] );
+						CG_DoSaberLight( &ci->saber[l], CG_RsCustomColor( cent, ci, l ) );
 					}
 
 					l++;
@@ -10521,7 +10592,7 @@ stillDoSaber:
 			}
 			if ( ci->saber[l].numBlades > 2 )
 			{//add a single glow for the saber based on all the blade colors combined
-				CG_DoSaberLight( &ci->saber[l] );
+				CG_DoSaberLight( &ci->saber[l], CG_RsCustomColor( cent, ci, l ) );
 			}
 
 			l++;

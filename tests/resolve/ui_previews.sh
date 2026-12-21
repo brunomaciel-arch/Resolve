@@ -6,7 +6,7 @@ OUTDIR="${1:-/tmp/rs-previews}"; W="${2:-1920}"; H="${3:-1080}"
 BIN="${TMPDIR:-/tmp}/rs_ui_preview"
 mkdir -p "$OUTDIR"
 INC="-I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/ui"
-gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INC -o "$BIN" "$ROOT/tests/resolve/rs_ui_preview.c" \
+gcc -std=gnu99 -w -g -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INC -o "$BIN" "$ROOT/tests/resolve/rs_ui_preview.c" \
 	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/shared/qcommon/q_string.c" "$ROOT/codemp/qcommon/q_shared.c" \
 	"$ROOT/shared/qcommon/q_math.c" "$ROOT/shared/qcommon/q_color.c" -lm -Wl,--unresolved-symbols=ignore-all || exit 1
 P="$ROOT/resolve-assets/pk3"; M="$P/ui/rs"
@@ -33,9 +33,13 @@ shot 12_servers_en en servers.menu joinserver col_4
 shot 17_criar_partida_pt pt create.menu createserver maplist
 shot 18_personagem_pt pt character.menu playerMenu headlist
 shot 19_personalizar_pt pt character.menu playerMenu2 - -torso -lower
-shot 20_sabre_en en character.menu saberMenu - -hiltbut_staves -hiltbut1 -hiltbut2 -saber2 -bluecolor2
+shot 20_sabre_en en character.menu saberMenu - -saber -saber2
+RS_CVARS="ui_saber_type=dual;ui_saber_color=rgb;ui_saber2_color=rgb;ui_rsRgbShow=d12" shot 40_sabre_rgb_dois_pt pt character.menu saberMenu greenicon -saber -saber2
+RS_CVARS="ui_saber_color=rgb;ui_rsRgbShow=s1;ui_rsR1=255;ui_rsG1=110;ui_rsB1=180" shot 41_sabre_rgb_um_pt pt character.menu saberMenu rgb_g -saber -saber2
+shot 42_efeitos_pt pt resolve.menu resolve fx_7 -rs_rules rs_fx
+shot 43_effects_en en resolve.menu resolve fx_1 -rs_rules rs_fx
 shot 26_personagem_jogo_pt pt ingame_char.menu ingame_player headlist -applyjoin
-shot 27_sabre_jogo_pt pt ingame_char.menu ingame_saber - -hiltbut_staves -hiltbut1 -hiltbut2 -saber2 -bluecolor2
+shot 27_sabre_jogo_pt pt ingame_char.menu ingame_saber redicon -saber -saber2
 shot 28_forca_pt pt ingame_char.menu ingame_playerforce setfp_push -darkpowers -darkpowers_team -lightpowers_team
 shot 29_adicionar_bot_pt pt ingame_team.menu ingame_addbot botname
 shot 30_avancado_pt pt create.menu advancedcreateserver -
@@ -52,7 +56,7 @@ shot 13_conexao_pt pt main.menu @connect
 shot 14_connect_en en main.menu @connect
 # tela de carregamento do mapa (cgame)
 LBIN="${TMPDIR:-/tmp}/rs_load_preview"
-gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -D_CGAME -I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/cgame \
+gcc -std=gnu99 -w -g -O1 -DARCH_STRING=\"x86_64\" -D_CGAME -I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/cgame \
 	-o "$LBIN" "$ROOT/tests/resolve/rs_load_preview.c" "$ROOT/codemp/cgame/cg_resolve_load.c" "$ROOT/shared/qcommon/q_string.c" \
 	"$ROOT/codemp/qcommon/q_shared.c" "$ROOT/shared/qcommon/q_math.c" "$ROOT/shared/qcommon/q_color.c" -lm -Wl,--unresolved-symbols=ignore-all || exit 1
 for spec in 15_carregando_pt:pt:5 16_loading_en:en:7; do

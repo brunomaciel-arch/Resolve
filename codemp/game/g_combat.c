@@ -2791,6 +2791,7 @@ extern void RunEmplacedWeapon( gentity_t *ent, usercmd_t **ucmd );
 			{ //update the anim on the actual skeleton (so bolt point will reflect the correct position) and then check for dismem
 				G_UpdateClientAnims(self, 1.0f);
 				G_CheckForDismemberment(self, attacker, self->pos1, damage, anim, qfalse);
+				RS_DeathPush( self, attacker, meansOfDeath );	// RESOLVE 1.0.4: o corpo vai com o golpe
 			}
 		}
 		else if (self->NPC && self->client && self->client->NPC_class != CLASS_MARK1 &&
@@ -3398,6 +3399,12 @@ void G_Dismember( gentity_t *ent, gentity_t *enemy, vec3_t point, int limbType, 
 		return;
 	}
 
+	// RESOLVE 1.0.4: modelo sem a tampa do corte ficaria oco; melhor não cortar
+	if (ent->ghoul2 && trap->G2API_GetSurfaceRenderStatus(ent->ghoul2, 0, stubCapName) == -1)
+	{
+		return;
+	}
+
 	VectorCopy( point, newPoint );
 	limb = G_Spawn();
 	limb->classname = "playerlimb";
@@ -3486,6 +3493,15 @@ void G_Dismember( gentity_t *ent, gentity_t *enemy, vec3_t point, int limbType, 
 		totalDistance = VectorNormalize(dif);
 
 		VectorScale(dif, totalDistance*distScale, dif);
+		{	// RESOLVE 1.0.4: o pedaço sai na direção e na força da lâmina, não só da mão de quem golpeou
+			vec3_t blade;
+			if ( RS_BladeVelocity( enemy, blade ) )
+			{
+				float sp = VectorNormalize( blade ) * 0.11f;	// escala do ExPhys: 10 = 1 unidade por passo
+				VectorScale( blade, Com_Clamp( 0.0f, 100.0f, sp ), dif );
+				dif[2] = Com_Clamp( -10.0f, 45.0f, dif[2] + 22.0f );
+			}
+		}
 		VectorAdd(limb->epVelocity, dif, limb->epVelocity);
 
 		if (ent->client && (ent->client->ps.torsoTimer > 0 || !BG_InDeathAnim(ent->client->ps.torsoAnim)))
@@ -4150,7 +4166,7 @@ void G_CheckForDismemberment(gentity_t *ent, gentity_t *enemy, vec3_t point, int
 {
 	int hitLoc = -1, hitLocUse = -1;
 	vec3_t boltPoint;
-	int dismember = g_dismember.integer;
+	int dismember = RS_DismemberChance( ent );	// RESOLVE 1.0.4: era g_dismember
 
 	if (ent->localAnimIndex > 1)
 	{
@@ -4177,7 +4193,7 @@ void G_CheckForDismemberment(gentity_t *ent, gentity_t *enemy, vec3_t point, int
 
 	if (gGAvoidDismember != 2)
 	{ //this means do the dismemberment regardless of randomness and damage
-		if (Q_irand(0, 100) > dismember)
+		if (Q_irand(1, 100) > dismember)	// RESOLVE 1.0.4: era de 0 a 100
 		{
 			return;
 		}
@@ -4254,6 +4270,11 @@ void G_CheckForDismemberment(gentity_t *ent, gentity_t *enemy, vec3_t point, int
 	}
 
 	if (hitLocUse == -1)
+	{
+		return;
+	}
+
+	if (!RS_DismemberAllowed( hitLocUse ))	// RESOLVE 1.0.4: rs_dismember 1 = só membros
 	{
 		return;
 	}

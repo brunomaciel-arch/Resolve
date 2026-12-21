@@ -2576,6 +2576,8 @@ Ghoul2 Insert End
 	CG_RsParseParams();	// RESOLVE: regras de combate do servidor
 	CG_RsResetHUD();	// RESOLVE: HUD limpa a cada mapa
 	CG_RsRegisterMedia();	// RESOLVE: sons dos resultados
+	CG_RsTrailRegister();	// RESOLVE 1.0.4: lâmina e rastro
+	CG_RsDeathRegister();	// RESOLVE 1.0.4: ragdoll e corte quente
 
 	// load the new map
 //	CG_LoadingString( "collision map" );

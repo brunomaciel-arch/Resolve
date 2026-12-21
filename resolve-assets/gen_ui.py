@@ -912,6 +912,7 @@ def resolve_menu():
 	title(m, "Resolve", tr("BACK", "Back", "Voltar"), esc,
 		  tr("RS_SUB", "saber combat options", "opções do combate de sabre"))
 	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("hud", tr("RC_HUD", "HUD", "HUD")),
+			("fx", tr("RC_FX", "Effects", "Efeitos")),
 			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
 	groups = ["rs_" + c for c, _ in cats]
@@ -1000,6 +1001,44 @@ def resolve_menu():
 		m.add(name="hud_%d" % i, group="rs_hud", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
 			  action=[SND], **extra)
 		yy += 21
+	# efeitos: lâmina, rastro e morte (1.0.4)
+	yy = 94
+	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),
+		  (T_MULTI, tr("FX_TRAIL", "Trail", "Rastro"), dict(cvar="rs_trail", cvarFloatList=trail_styles()),
+		   tr("FX_TRAIL_D", "Resolve: white core with a glowing edge, always the same length at any frame rate. Classic: the original JKA blade and trail.",
+			  "Resolve: miolo branco com a borda acesa, sempre do mesmo tamanho em qualquer taxa de quadros. Clássico: lâmina e rastro originais do JKA.")),
+		  (T_SLIDER, tr("FX_TIME", "Trail length", "Duração do rastro"), dict(cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms"),
+		   tr("FX_TIME_D", "How long the blade stays lit behind the swing.", "Quanto tempo a lâmina fica acesa atrás do golpe.")),
+		  (T_SLIDER, tr("FX_GLOW", "Glow", "Brilho"), dict(cvarFloat=("rs_bladeGlow", 1, 0.4, 2)),
+		   tr("FX_GLOW_D", "Size of the colored glow around the blade.", "Tamanho do brilho colorido em volta da lâmina.")),
+		  (T_SLIDER, tr("FX_CORE", "Core", "Núcleo"), dict(cvarFloat=("rs_bladeCore", 1, 0.5, 2)),
+		   tr("FX_CORE_D", "Thickness of the white core.", "Grossura do núcleo branco.")),
+		  ("sec", tr("FX_DEATH", "Death", "Morte")),
+		  (T_MULTI, tr("FX_DISM", "Dismemberment", "Desmembramento"), dict(cvar="rs_dismemberView",
+			cvarFloatList=[(tr("DISM_FULL", "Full", "Completo"), 2), (tr("DISM_LIMBS", "Limbs only", "Só membros"), 1), (tr("OFF", "Off", "Desligado"), 0)],
+			action=[SND, "uiScript rs_dismember"]),
+		   tr("FX_DISM_D", "Full: head and torso too. No blood, the cut glows and cools down. In your own game it also sets the server rule; on other servers it only changes what you see.",
+			  "Completo: também cabeça e tronco. Sem sangue, o corte brilha e esfria. No seu próprio jogo vale também como regra do servidor; nos outros, muda só o que você vê.")),
+		  (T_MULTI, tr("FX_RAG", "Ragdoll", "Ragdoll"), dict(cvar="rs_ragdoll", cvarFloatList=on_off),
+		   tr("FX_RAG_D", "The body goes limp on death and is thrown by the blow. Human characters only. Bodies never block anyone.",
+			  "O corpo fica solto na morte e é jogado pelo golpe. Só em personagens humanos. O corpo nunca bloqueia ninguém.")),
+		  (T_SLIDER, tr("FX_PUSH", "Ragdoll push", "Empurrão no corpo"), dict(cvarFloat=("rs_ragdollPush", 1, 0, 2.5)),
+		   tr("FX_PUSH_D", "How hard the blow throws the limbs of the body.", "Com que força o golpe joga os membros do corpo."))]
+	for i, it in enumerate(fx):
+		if it[0] == "sec":
+			yy += 10 if i else 0
+			m.add(group="rs_fx", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
+			yy += 18
+			continue
+		t, lab, extra, desc = it
+		extra = dict(extra)
+		extra.setdefault("action", [SND])
+		m.add(name="fx_%d" % i, group="rs_fx", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, **extra)
+		yy += 21
+	m.add(group="rs_fx", style=TEXT, r=(X, yy + 6, W, 24), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
+		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
+		  text=tr("FX_NOTE", "Blade color, including your own RGB color: Character > Saber.",
+				  "Cor da lâmina, inclusive a cor livre em RGB: Personagem > Sabre."))
 	# câmera (1.0.4)
 	yy = camera_block(m, X, 94, W, group="rs_camera")
 	m.add(group="rs_camera", style=TEXT, r=(X, yy + 6, W, 24), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
@@ -1494,6 +1533,10 @@ def player2_menu(N=CHAR_MAIN):
 	return m
 
 
+def trail_styles():
+	return [(tr("TRAIL_RS", "Resolve", "Resolve"), 2), (tr("TRAIL_JKA", "Classic (JKA)", "Clássico (JKA)"), 1), (tr("TRAIL_OFF", "No trail", "Sem rastro"), 0)]
+
+
 def saber_menu(N=CHAR_MAIN):
 	ing = N["ingame"]
 	m = Menu(N["saber"], not ing, "Sabre: tipo, cabo e cor da lamina" + (" (no jogo)" if ing else ""))
@@ -1524,23 +1567,41 @@ def saber_menu(N=CHAR_MAIN):
 		tx += 100
 	m.add(name="sec_hilt", style=SECTION, r=(x, 148, w, 14), text=tr("SB2_HILT", "Hilt", "Cabo"), decoration=True)
 	hl = dict(type=T_LISTBOX, style=LIST, elementwidth=120, elementheight=18, elementtype=0, cvarTest="ui_saber_type")
-	m.add(name="hiltbut", r=(x, 168, w, 126), feeder=0x2b, hideCvar=["staff", "dual"],
+	m.add(name="hiltbut", r=(x, 168, w, 108), feeder=0x2b, hideCvar=["staff", "dual"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut_staves", r=(x, 168, w, 126), feeder=0x2c, hideCvar=["single", "dual"],
+	m.add(name="hiltbut_staves", r=(x, 168, w, 108), feeder=0x2c, hideCvar=["single", "dual"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberstaff"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut1", r=(x, 168, w // 2 - 3, 126), feeder=0x2b, hideCvar=["single", "staff"],
+	m.add(name="hiltbut1", r=(x, 168, w // 2 - 3, 108), feeder=0x2b, hideCvar=["single", "staff"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt1"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut2", r=(x + w // 2 + 3, 168, w // 2 - 3, 126), feeder=0x2b, hideCvar=["single", "staff"],
+	m.add(name="hiltbut2", r=(x + w // 2 + 3, 168, w // 2 - 3, 108), feeder=0x2b, hideCvar=["single", "staff"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt2"', 'uiScript "saber2_hilt"'], **hl)
-	m.add(name="sec_color", style=SECTION, r=(x, 306, w, 14), text=tr("SB2_COLOR", "Blade", "Lâmina"), decoration=True)
+	m.add(name="sec_color", style=SECTION, r=(x, 286, w, 14), text=tr("SB2_KYBER", "Kyber crystal", "Cristal kyber"), decoration=True)
 	colors = [("blue", "0.25 0.55 1 1"), ("green", "0.25 1 0.35 1"), ("orange", "1 0.55 0.1 1"), ("purple", "0.75 0.3 1 1"),
-			  ("yellow", "1 0.92 0.2 1"), ("red", "1 0.15 0.18 1")]
+			  ("yellow", "1 0.92 0.2 1"), ("red", "1 0.15 0.18 1"), ("rgb", "1 1 1 1")]
 	for row, (cv, suffix) in enumerate((("ui_saber_color", ""), ("ui_saber2_color", "2"))):
-		yy = 326 + row * 36
+		yy = 304 + row * 38
 		extra = dict(cvarTest="ui_saber_type", hideCvar=["single", "staff"]) if row else {}
 		for i, (cn, rgb) in enumerate(colors):
-			m.add(name="%sicon%s" % (cn, suffix), type=T_BUTTON, style=SWATCH, r=(x + i * 36, yy, 30, 26), rsColor=rgb,
+			m.add(name="%sicon%s" % (cn, suffix), type=T_BUTTON, style=SWATCH, r=(x + i * 43, yy, 38, 30), rsColor=rgb,
 				  rsSel=(cv, cn), action=['play "sound/interface/choose_blade.wav"', 'setcvar %s "%s"' % (cv, cn)], **extra)
+	# cor livre: barras embaixo da prévia, na coluna do sabre que está com o cristal RGB
+	rx, rw, ry = 372, 284, 352
+	rgbs = [("R", "0.95 0.25 0.25 1", tr("SB2_RED", "Red", "Vermelho")), ("G", "0.3 0.9 0.35 1", tr("SB2_GREEN", "Green", "Verde")),
+			("B", "0.35 0.55 1 1", tr("SB2_BLUE", "Blue", "Azul"))]
+	m.add(name="sec_rgb", style=SECTION, r=(rx, ry, rw, 14), decoration=True, text=tr("SB2_RGB", "Your own color (RGB)", "Cor livre (RGB)"),
+		  cvarTest="ui_rsRgbShow", hideCvar=["0"])
+	half = (rw - 12) // 2
+	for i, (ch, col, lab) in enumerate(rgbs):
+		for suffix, n, sx, sw, when in (("", 1, rx, rw, ["s1"]), ("_l", 1, rx, half, ["d1", "d12"]), ("_r", 2, rx + half + 12, half, ["d2", "d12"])):
+			m.add(name="rgb_%s%s" % (ch.lower(), suffix), type=T_SLIDER, style=ROW, r=(sx, ry + 18 + i * 20, sw, 19), rsColor=col,
+				  text=lab if suffix == "" else "%s%d" % (ch, n), cvarFloat=("ui_rs%s%d" % (ch, n), 0, 0, 255),
+				  cvarTest="ui_rsRgbShow", showCvar=when, action=['play "sound/interface/button1.wav"'])
+	# rastro
+	m.add(name="sec_trail", style=SECTION, r=(x, 382, w, 14), text=tr("SB2_TRAIL", "Trail", "Rastro"), decoration=True)
+	m.add(name="trail", type=T_MULTI, style=ROW, r=(x, 399, w, 20), text=tr("SB2_TRAIL_STYLE", "Style", "Estilo"), cvar="rs_trail",
+		  cvarFloatList=trail_styles(), action=['play "sound/interface/button1.wav"'])
+	m.add(name="trail_time", type=T_SLIDER, style=ROW, r=(x, 420, w, 20), text=tr("SB2_TRAIL_TIME", "Length", "Duração"),
+		  cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms", cvarTest="rs_trail", showCvar=["2"], action=['play "sound/interface/button1.wav"'])
 	if ing:
 		char_done(m, N, 'uiScript "updatesabercvars"')
 	else:

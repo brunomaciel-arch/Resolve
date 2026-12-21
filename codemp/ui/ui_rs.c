@@ -51,6 +51,10 @@ static const vec4_t RS_RED		= { 1.000f, 0.231f, 0.306f, 1.0f };	// #FF3B4E
 #define RS_APPEAR_STEP	14.0f		// atraso entre itens na entrada
 
 static vmCvar_t ui_rsTheme;
+// RESOLVE 1.0.4: cor livre das lâminas (ver RS_UI_RgbSync)
+static const char *rsRgbCvars[2][3] = { { "ui_rsR1", "ui_rsG1", "ui_rsB1" }, { "ui_rsR2", "ui_rsG2", "ui_rsB2" } };
+static const char *rsColorCvars[2] = { "ui_saber_color", "ui_saber2_color" };
+static vmCvar_t ui_rsRgbShow;
 static vmCvar_t ui_rsLang;
 static vmCvar_t ui_rsBgCycle;
 static vmCvar_t ui_rsVersion;
@@ -62,6 +66,7 @@ static float rsSx = 3.0f, rsSy = 2.25f;	// tela virtual -> pixels
 
 typedef struct {
 	qhandle_t white, diamond, diamondLine, triBR, triTL, arrowR, arrowD, gradH, gradV, vignette, cursor, ink;
+	qhandle_t kyber, kyberLight, kyberRgb, saberGlow;	// RESOLVE 1.0.4: cristais da tela do sabre
 } rsShaders_t;
 static rsShaders_t rsSh;
 
@@ -258,6 +263,20 @@ void RS_UI_Init( void ) {
 		trap->Cvar_Register( &preset, "ui_rsPreset", "2", CVAR_ARCHIVE );
 		trap->Cvar_Register( &preset, "ui_rsCamPreset", "1", CVAR_ARCHIVE );	// RESOLVE 1.0.4: preset de câmera (resolve_cam_*.cfg)
 	}
+	{	// RESOLVE 1.0.4: cor livre das lâminas e opções do cgame (as mesmas cvars são registradas lá)
+		vmCvar_t c;
+		static const char *def[2][3] = { { "0", "255", "200" }, { "255", "60", "200" } };
+		int n, i;
+		// todas as opções pessoais do cgame: no menu principal, antes da primeira partida, elas ainda
+		// não existiam, e as linhas de liga/desliga apareciam com o valor errado
+		#define RS_CVAR( name, defVal, flags, desc ) trap->Cvar_Register( &c, #name, defVal, flags );
+		#include "cgame/rs_cg_cvars.h"
+		#undef RS_CVAR
+		for ( n = 0; n < 2; n++ )
+			for ( i = 0; i < 3; i++ )
+				trap->Cvar_Register( &c, rsRgbCvars[n][i], def[n][i], CVAR_ARCHIVE );
+		trap->Cvar_Register( &ui_rsRgbShow, "ui_rsRgbShow", "0", CVAR_TEMP );
+	}
 	trap->Cvar_Register( &ui_rsVersion, "ui_rsVersion", RS_VERSION, CVAR_ROM );
 	trap->Cvar_Set( "ui_rsVersion", RS_VERSION );
 
@@ -291,10 +310,113 @@ void RS_UI_Init( void ) {
 	rsSh.gradV = trap->R_RegisterShaderNoMip( "gfx/rs/grad_v" );
 	rsSh.vignette = trap->R_RegisterShaderNoMip( "gfx/rs/vignette" );
 	rsSh.cursor = trap->R_RegisterShaderNoMip( "gfx/rs/cursor" );
+	rsSh.kyber = trap->R_RegisterShaderNoMip( "gfx/rs/kyber" );
+	rsSh.kyberLight = trap->R_RegisterShaderNoMip( "gfx/rs/kyber_light" );
+	rsSh.kyberRgb = trap->R_RegisterShaderNoMip( "gfx/rs/kyber_rgb" );
+	rsSh.saberGlow = trap->R_RegisterShaderNoMip( "gfx/rs/saber_glow" );
 	RS_FindShots();
 }
 
+/*
+===========================================================================
+RESOLVE 1.0.4: cor livre (RGB) das lâminas
+
+A tela do sabre trabalha com ui_saber_color / ui_saber2_color; "rgb" é a sétima
+opção. As barras escrevem em ui_rsR1..ui_rsB2 (0 a 255). Ao aplicar, a cor vai
+para rs_rgb1 / rs_rgb2 ("RRGGBB", enviadas ao servidor) e color1 / color2
+guardam a cor comum mais parecida, para servidores e jogadores sem o Resolve.
+===========================================================================
+*/
+
+static qboolean RS_UI_IsRgb( int n ) {
+	char buf[32];
+	trap->Cvar_VariableStringBuffer( rsColorCvars[n], buf, sizeof( buf ) );
+	return Q_stricmp( buf, "rgb" ) ? qfalse : qtrue;
+}
+
+// cor das barras do sabre n (0 ou 1), de 0 a 1
+void RS_UI_SliderRGB( int n, vec3_t rgb ) {
+	int i;
+	for ( i = 0; i < 3; i++ )
+		rgb[i] = Com_Clamp( 0, 255, trap->Cvar_VariableValue( rsRgbCvars[n][i] ) ) / 255.0f;
+}
+
+// cor da lâmina na prévia 3D; qfalse = cor comum
+qboolean RS_UI_BladeRGB( int n, vec3_t rgb ) {
+	if ( !RS_UI_IsRgb( n ) )
+		return qfalse;
+	RS_UI_SliderRGB( n, rgb );
+	return qtrue;
+}
+
+// a cor comum mais parecida, para quem não tem o Resolve
+const char *RS_UI_NearestColor( const vec3_t rgb ) {
+	static const struct { const char *name; float c[3]; } basic[] = {
+		{ "red", { 1, 0.08f, 0.08f } }, { "orange", { 1, 0.45f, 0.05f } }, { "yellow", { 1, 0.9f, 0.1f } },
+		{ "green", { 0.1f, 1, 0.1f } }, { "blue", { 0.1f, 0.35f, 1 } }, { "purple", { 0.7f, 0.1f, 1 } } };
+	int i, k, best = 4;
+	float m = rgb[0] > rgb[1] ? rgb[0] : rgb[1], bd = 1e9f;
+	if ( rgb[2] > m )
+		m = rgb[2];
+	if ( m < 0.02f )
+		return basic[4].name;
+	for ( i = 0; i < 6; i++ ) {
+		float d = 0;
+		for ( k = 0; k < 3; k++ )
+			d += ( rgb[k] / m - basic[i].c[k] ) * ( rgb[k] / m - basic[i].c[k] );
+		if ( d < bd ) {
+			bd = d;
+			best = i;
+		}
+	}
+	return basic[best].name;
+}
+
+// ao abrir a tela do sabre: cor livre em uso vira a opção "rgb" e enche as barras
+void RS_UI_LoadRGB( void ) {
+	int n, i, v[3];
+	char hex[16];
+	for ( n = 0; n < 2; n++ ) {
+		trap->Cvar_VariableStringBuffer( n ? "rs_rgb2" : "rs_rgb1", hex, sizeof( hex ) );
+		if ( strlen( hex ) != 6 || strspn( hex, "0123456789abcdefABCDEF" ) != 6 || sscanf( hex, "%2x%2x%2x", (unsigned *)&v[0], (unsigned *)&v[1], (unsigned *)&v[2] ) != 3 )
+			continue;
+		for ( i = 0; i < 3; i++ )
+			trap->Cvar_Set( rsRgbCvars[n][i], va( "%i", v[i] ) );
+		trap->Cvar_Set( rsColorCvars[n], "rgb" );
+	}
+}
+
+// ao aplicar: devolve a cor comum que vai em color1 / color2
+const char *RS_UI_ApplyRGB( int n, const char *color ) {
+	vec3_t rgb;
+	const char *cv = n ? "rs_rgb2" : "rs_rgb1";
+	if ( Q_stricmp( color, "rgb" ) ) {
+		trap->Cvar_Set( cv, "" );
+		return color;
+	}
+	RS_UI_SliderRGB( n, rgb );
+	trap->Cvar_Set( cv, va( "%02X%02X%02X", (int)( rgb[0] * 255 + 0.5f ), (int)( rgb[1] * 255 + 0.5f ), (int)( rgb[2] * 255 + 0.5f ) ) );
+	return RS_UI_NearestColor( rgb );
+}
+
+// quais barras aparecem: s1 = um sabre; d1, d2, d12 = dois sabres
+static void RS_UI_RgbSync( void ) {
+	char type[32];
+	const char *want = "0";
+	qboolean one = RS_UI_IsRgb( 0 ), two = RS_UI_IsRgb( 1 );
+	trap->Cvar_VariableStringBuffer( "ui_saber_type", type, sizeof( type ) );
+	if ( Q_stricmp( type, "dual" ) )
+		want = one ? "s1" : "0";
+	else if ( one || two )
+		want = one && two ? "d12" : one ? "d1" : "d2";
+	if ( Q_stricmp( ui_rsRgbShow.string, want ) ) {
+		trap->Cvar_Set( "ui_rsRgbShow", want );
+		trap->Cvar_Update( &ui_rsRgbShow );
+	}
+}
+
 void RS_UI_Frame( void ) {
+	RS_UI_RgbSync();
 	trap->Cvar_Update( &ui_rsTheme );
 	trap->Cvar_Update( &ui_rsLang );
 	trap->Cvar_Update( &ui_rsBgCycle );
@@ -882,7 +1004,9 @@ qboolean RS_UI_SliderGeom( itemDef_t *item, float *x, float *w ) {
 	if ( !m || !m->rsWide || item->rsStyle != RSS_ROW )
 		return qfalse;
 	*w = RS_SLIDER_W * rsXs;
-	*x = item->window.rect.x + item->window.rect.w - ( 12.0f + RS_SLIDER_VAL + RS_SLIDER_W ) * rsXs;
+	if ( item->rsHasColor )		// RESOLVE 1.0.4: barras de cor (RGB) ocupam a linha toda, larga ou estreita
+		*w = item->window.rect.w - ( 12.0f + RS_SLIDER_VAL + ( item->window.rect.w > 200.0f * rsXs ? 78.0f : 34.0f ) ) * rsXs;
+	*x = item->window.rect.x + item->window.rect.w - ( 12.0f + RS_SLIDER_VAL ) * rsXs - *w;
 	return qtrue;
 }
 
@@ -900,7 +1024,7 @@ static void RS_ValueSlider( itemDef_t *item, float cy, float a, float h ) {
 		if ( f > 1 ) f = 1;
 	}
 	RS_HLine( x, cy, w, RS_WHITE, 0.2f * a );
-	RS_Blade( x, cy - 1.8f, w * f, 3.6f, RS_CYAN, a, 3.6f );
+	RS_Blade( x, cy - 1.8f, w * f, 3.6f, RS_Accent( item ), a, 3.6f );
 	RS_Diamond( x + w * f, cy, 3.6f + 0.8f * h, RS_WHITE, a, qfalse );
 	if ( ed && ed->maxVal <= 1.0f )
 		Com_sprintf( num, sizeof( num ), "%d%%", (int)( f * 100 + 0.5f ) );
@@ -1944,16 +2068,40 @@ static void RS_PaintImageList( itemDef_t *item, float a ) {
 }
 
 // cor de lâmina: um pedaço de lâmina acesa; escolhida = moldura ciano e losango
+/*
+Cristal kyber na cor do sabre (1.0.4). A cor da lâmina ilumina a célula por trás; o
+cristal da cor livre é multicolorido até ser escolhido e então fica na cor das barras.
+*/
 static void RS_PaintSwatch( itemDef_t *item, float a, float h ) {
 	rectDef_t *r = &item->window.rect;
 	const float *col = RS_Accent( item );
 	qboolean sel = RS_Selected( item );
-	float cx = r->x + r->w / 2, cy = r->y + r->h / 2, bw = r->w * 0.32f, bh = r->h * 0.72f;
-	vec4_t core;
-	core[0] = 0.7f + 0.3f * col[0]; core[1] = 0.7f + 0.3f * col[1]; core[2] = 0.7f + 0.3f * col[2]; core[3] = 1;
+	qboolean rgbItem = ( item->rsSelValue && !Q_stricmp( item->rsSelValue, "rgb" ) ) ? qtrue : qfalse;
+	float cx = r->x + r->w / 2, cy = r->y + r->h / 2, ch = r->h * ( 0.88f + 0.05f * h ), cw = ch * rsXs, g;
+	vec4_t tint;
+
+	tint[0] = col[0]; tint[1] = col[1]; tint[2] = col[2]; tint[3] = 1;
+	if ( rgbItem )
+		RS_UI_SliderRGB( ( item->rsSelCvar && !Q_stricmp( item->rsSelCvar, rsColorCvars[1] ) ) ? 1 : 0, tint );
 	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.7f * a );
-	RS_Fill( cx - bw, cy - bh / 2, bw * 2, bh, col, ( 0.25f + 0.15f * h ) * a );	// brilho
-	RS_Fill( cx - bw * 0.45f, cy - bh / 2, bw * 0.9f, bh, core, a );					// núcleo
+	RS_Fill( r->x, r->y, r->w, r->h, tint, ( sel ? 0.20f : 0.05f + 0.10f * h ) * a );
+	if ( rsSh.saberGlow && ( !rgbItem || sel ) ) {	// brilho por trás (mistura aditiva: a força vai na cor)
+		vec4_t c;
+		g = ( sel ? 0.85f : 0.30f + 0.35f * h ) * a;
+		VectorScale( tint, g, c );
+		c[3] = 1;
+		trap->R_SetColor( c );
+		trap->R_DrawStretchPic( r->x, r->y, r->w, r->h, 0, 0, 1, 1, rsSh.saberGlow );
+		trap->R_SetColor( NULL );
+	}
+	if ( rgbItem && !sel ) {
+		RS_Pic( cx - cw / 2, cy - ch / 2, cw, ch, RS_WHITE, a, rsSh.kyberRgb, 0, 0, 1, 1 );
+	} else {
+		vec4_t body;	// cor escura demais ainda precisa mostrar o cristal
+		body[0] = 0.12f + 0.88f * tint[0]; body[1] = 0.12f + 0.88f * tint[1]; body[2] = 0.12f + 0.88f * tint[2]; body[3] = 1;
+		RS_Pic( cx - cw / 2, cy - ch / 2, cw, ch, body, a, rsSh.kyber, 0, 0, 1, 1 );
+	}
+	RS_Pic( cx - cw / 2, cy - ch / 2, cw, ch, RS_WHITE, ( sel ? 1.0f : 0.7f + 0.3f * h ) * a, rsSh.kyberLight, 0, 0, 1, 1 );
 	if ( sel ) {
 		RS_Frame( r->x, r->y, r->w, r->h, RS_WHITE, a );
 		RS_Diamond( cx, r->y + r->h + 3.5f, 2.2f, RS_WHITE, a, qfalse );

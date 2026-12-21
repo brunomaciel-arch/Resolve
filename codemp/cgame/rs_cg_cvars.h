@@ -42,3 +42,16 @@ RS_CVAR( rs_photoGuide,		"0",	CVAR_ARCHIVE,	"Photo mode: guia de composição, s
 RS_CVAR( rs_photoMark,		"0",	CVAR_ARCHIVE,	"Photo mode: marca RESOLVE no canto da foto e do vídeo (1 = ligada)" )
 RS_CVAR( rs_photoVideoTime,	"6",	CVAR_ARCHIVE,	"Photo mode: duração do vídeo do caminho de câmera, em segundos (2 a 20)" )
 RS_CVAR( rs_photoVideoFps,	"30",	CVAR_ARCHIVE,	"Photo mode: quadros por segundo do vídeo gravado (cl_aviFrameRate durante a gravação)" )
+
+// RESOLVE 1.0.4: lâmina, rastro, ragdoll e desmembramento (só o que você vê)
+RS_CVAR( rs_trail,			"2",	CVAR_ARCHIVE,	"Sabre: 2 = lâmina e rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro" )
+RS_CVAR( rs_trailTime,		"18",	CVAR_ARCHIVE,	"Duração do rastro do Resolve, em ms (8 a 60; igual em qualquer taxa de quadros)" )
+RS_CVAR( rs_bladeGlow,		"1.0",	CVAR_ARCHIVE,	"Tamanho do brilho em volta da lâmina do Resolve (0.2 a 3.0)" )
+RS_CVAR( rs_bladeCore,		"1.0",	CVAR_ARCHIVE,	"Grossura do núcleo branco da lâmina do Resolve (0.3 a 3.0)" )
+RS_CVAR( rs_ragdoll,			"1",	CVAR_ARCHIVE,	"Corpo solto (ragdoll) na morte de personagens humanos, empurrado pelo golpe (1 = ligado)" )
+RS_CVAR( rs_ragdollPush,		"1.0",	CVAR_ARCHIVE,	"Força do empurrão do golpe no corpo solto (0 = nenhuma, 1.0 = normal, até 3.0)" )
+RS_CVAR( rs_dismemberView,	"2",	CVAR_ARCHIVE,	"Desmembramento que você vê: 0 = nada, 1 = só braços, mãos e pernas, 2 = tudo; o servidor decide se há corte (rs_dismember)" )
+
+// RESOLVE 1.0.4: cor livre das lâminas ("RRGGBB"; vazio = cor normal). Vai ao servidor e aos outros jogadores.
+RS_CVAR( rs_rgb1,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do sabre 1, em RRGGBB (exemplo: 00FFC8); vazio = cor normal" )
+RS_CVAR( rs_rgb2,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do sabre 2, em RRGGBB; vazio = cor normal" )

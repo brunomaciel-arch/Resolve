@@ -92,7 +92,7 @@ MENUS = [
 	("menu_resolve", "en", "resolve.menu", "resolve", ["card_hardcore"]),
 	("menu_hud", "en", "resolve.menu", "resolve", ["-", "-rs_rules", "rs_hud"]),
 	("menu_servers", "en", "servers.menu", "joinserver", ["serverlist"]),
-	("menu_saber", "en", "character.menu", "saberMenu", ["-", "-hiltbut_staves", "-hiltbut1", "-hiltbut2", "-saber2", "-bluecolor2"]),
+	("menu_saber", "en", "character.menu", "saberMenu", ["-", "-saber", "-saber2"]),
 	("menu_keys", "en", "settings.menu", "controlsMenu", ["rs_defaultkeys", "-keys_move", "keys_resolve"]),
 ]
 

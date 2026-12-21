@@ -14,7 +14,7 @@ import os
 import re
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 pk3, dump, out = sys.argv[1], sys.argv[2], sys.argv[3]
 W, H = int(sys.argv[4]), int(sys.argv[5])
@@ -22,12 +22,15 @@ bgfile = sys.argv[6] if len(sys.argv) > 6 else None
 
 # nome do shader -> arquivo de imagem
 shmap = {}
+additive = set()	# mistura GL_ONE GL_ONE (brilhos)
 for fn in os.listdir(os.path.join(pk3, "shaders")):
 	txt = open(os.path.join(pk3, "shaders", fn), encoding="latin-1").read()
 	for m in re.finditer(r"^(\S+)\s*\r?\n\{(.*?)\r?\n\}", txt, re.M | re.S):
 		img = re.search(r"(?:clampmap|map)\s+(\S+)", m.group(2))
 		if img:
 			shmap[m.group(1).lower()] = img.group(1)
+		if re.search(r"blendFunc\s+GL_ONE\s+GL_ONE", m.group(2)):
+			additive.add(m.group(1).lower())
 
 cache = {}
 
@@ -112,6 +115,10 @@ for line in open(dump):
 			continue
 		part = part.crop((cx0, cy0, cx1, cy1))
 		ox, oy = ox + cx0, oy + cy0
+	if p[13].lower() in additive:
+		spot = canvas.crop((ox, oy, ox + part.width, oy + part.height)).convert("RGB")
+		canvas.paste(ImageChops.add(spot, part.convert("RGB")), (ox, oy))
+		continue
 	canvas.alpha_composite(part, (ox, oy))
 canvas.convert("RGB").save(out)
 print("ok", out)

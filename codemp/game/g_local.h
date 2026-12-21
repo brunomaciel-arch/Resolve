@@ -806,6 +806,8 @@ struct gclient_s {
 		int		prevGuard;		// valores do quadro anterior, para o rs_debug
 		int		prevBreak;		//   perceber quando algo começa ou termina
 		int		prevSwing;
+		vec3_t	olderSaberDir;	// RESOLVE 1.0.4: direção da lâmina na medida anterior (o JKA só guardava a base)
+		int		saberMs;		// ms entre as duas medidas
 		int		counterUntil;	// level.time até quando vale o contra-ataque depois de um perfeito
 	} rs;
 };

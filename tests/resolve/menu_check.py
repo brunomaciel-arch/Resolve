@@ -265,6 +265,9 @@ for key in ("padrao", "treino", "hardcore"):
 for name, v in defaults.items():
     if name in ("rs_version", "rs_debug"):
         continue
+    if name in ("rs_dismember", "rs_dismemberChance", "rs_deathPush"):  # gosto de quem joga: preset não mexe
+        check(all(name not in p for p in presets.values()), f"preset não deveria mudar {name}")
+        continue
     check(presets.get("padrao", {}).get(name) == v, f"preset padrao: {name} deveria ser {v}")
 check(int(presets["treino"]["rs_pbWindow"]) > int(defaults["rs_pbWindow"]) > int(presets["hardcore"]["rs_pbWindow"]),
       "treino com janela maior e hardcore com janela menor que o padrao")

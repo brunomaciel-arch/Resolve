@@ -223,6 +223,8 @@ typedef struct clientInfo_s {
 
 	int				icolor1;
 	int				icolor2;
+	qboolean		rsCustom[2];	// RESOLVE 1.0.4: cor livre (RGB) dos dois sabres
+	vec3_t			rsRgb[2];
 
 	int				score;			// updated by score servercmds
 	int				location;		// location index for team mode

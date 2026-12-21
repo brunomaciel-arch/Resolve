@@ -25,9 +25,26 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
   row and four presets (`/rs_cam padrao|ombro|cinematica|duelo`). The shoulder offset is no longer a
   cheat cvar; the server caps distance and shoulder (`rs_camMaxRange`, `rs_camMaxSide`), and the
   shoulder offset no longer goes through walls.
+- **New saber blade and trail**, in the style of the SFX Sabers family (new code and textures): white
+  core, colored glow, and a bright fan with a glowing edge on swings. The trail lasts a fixed time
+  (`rs_trailTime`, 18 ms), so its length does not change with the frame rate; the arc is curved even at
+  low FPS; running or turning the camera does not draw it. `rs_trail 1` brings back the JKA blade and
+  trail, `0` removes the trail. Size options: `rs_bladeGlow`, `rs_bladeCore`.
+- **Your own blade color (RGB)** for each saber, seen by the other players (`rs_rgb1`, `rs_rgb2`).
+  Players and servers without Resolve see the closest standard color. Team games still use red and blue.
+- **Kyber crystals** replace the color swatches in the saber menu, with the trail options and RGB
+  sliders on the same screen.
+- **Ragdoll on death** (`rs_ragdoll`), thrown by the blade that killed, harder on a decisive blow. Human
+  skeletons only; same fall speed at any frame rate; up to eight bodies fall at once.
+- **Full dismemberment** (`rs_dismember`, `rs_dismemberChance`, client view `rs_dismemberView`): limbs
+  fly with the blade, spin, and the cut glows and cools down. No blood. Decisive blows always cut.
+- **Effects** tab in the Resolve menu (F7).
 
 ### Changed
 - "Use recommended keys" also binds Photo mode to F8.
+- Saber kills push the body in the direction of the blow (`rs_deathPush`, 160; 0 = as in JKA).
+- In the main menu, before the first match, the Resolve options now show their real default values.
+- `g_dismember` and `cg_dismember` are no longer used: `rs_dismember` and `rs_dismemberView` replace them.
 
 ## [1.0.3] - 2026-12-20
 

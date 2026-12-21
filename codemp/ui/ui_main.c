@@ -5274,13 +5274,17 @@ static void UI_UpdateSaberCvars ( void )
 	trap->Cvar_Set ( "saber1", UI_Cvar_VariableString ( "ui_saber" ) );
 	trap->Cvar_Set ( "saber2", UI_Cvar_VariableString ( "ui_saber2" ) );
 
-	colorI = TranslateSaberColor( UI_Cvar_VariableString ( "ui_saber_color" ) );
-	trap->Cvar_Set ( "color1", va("%d",colorI));
-	trap->Cvar_Set ( "g_saber_color", UI_Cvar_VariableString ( "ui_saber_color" ));
+	{	// RESOLVE 1.0.4: cor livre (RGB); color1 e color2 ficam com a cor comum mais parecida
+		const char *name = RS_UI_ApplyRGB( 0, UI_Cvar_VariableString ( "ui_saber_color" ) );
+		colorI = TranslateSaberColor( name );
+		trap->Cvar_Set ( "color1", va("%d",colorI));
+		trap->Cvar_Set ( "g_saber_color", name );
 
-	colorI = TranslateSaberColor( UI_Cvar_VariableString ( "ui_saber2_color" ) );
-	trap->Cvar_Set ( "color2", va("%d",colorI) );
-	trap->Cvar_Set ( "g_saber2_color", UI_Cvar_VariableString ( "ui_saber2_color" ));
+		name = RS_UI_ApplyRGB( 1, UI_Cvar_VariableString ( "ui_saber2_color" ) );
+		colorI = TranslateSaberColor( name );
+		trap->Cvar_Set ( "color2", va("%d",colorI) );
+		trap->Cvar_Set ( "g_saber2_color", name );
+	}
 }
 
 // More hard coded goodness for the menus.
@@ -5450,6 +5454,7 @@ static void UI_GetSaberCvars ( void )
 
 	trap->Cvar_Set ( "ui_saber_color", UI_Cvar_VariableString ( "g_saber_color" ) );
 	trap->Cvar_Set ( "ui_saber2_color", UI_Cvar_VariableString ( "g_saber2_color" ) );
+	RS_UI_LoadRGB();	// RESOLVE 1.0.4: cor livre
 }
 
 extern qboolean ItemParse_model_g2anim_go( itemDef_t *item, const char *animName );
@@ -6194,6 +6199,8 @@ static void UI_RunMenuScript(char **args)
 			UI_StartSkirmish(qfalse);
 		} else if (Q_stricmp(name, "rs_reloadMenus") == 0) {	// RESOLVE: troca entre menus novos e originais
 			trap->Cmd_ExecuteText( EXEC_APPEND, "ui_load\n" );
+		} else if (Q_stricmp(name, "rs_dismember") == 0) {	// RESOLVE 1.0.4: no próprio jogo, a opção do menu vale também para o servidor
+			trap->Cvar_Set( "rs_dismember", UI_Cvar_VariableString( "rs_dismemberView" ) );
 		} else if (Q_stricmp(name, "rs_defaultKeys") == 0) {	// RESOLVE: teclas recomendadas (aba RESOLVE do menu de teclas)
 			UI_RsDefaultKeys();
 		} else if (Q_stricmp(name, "rs_close") == 0) {	// RESOLVE: fecha o menu do Resolve (volta ao jogo ou ao menu principal)

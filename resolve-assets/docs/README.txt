@@ -226,6 +226,36 @@ Photos larger than your screen: turn on DSR (NVIDIA) or VSR (AMD) and pick
 the bigger resolution in game.
 
 
+SABER LOOK, TRAIL AND COLOR (1.0.4)
+-----------------------------------
+The blade has a white core with a colored glow, and swings leave a bright
+fan with a glowing edge, in the style of the SFX Sabers family. The trail
+lasts a fixed time (18 ms), so it looks the same at any frame rate, and
+only swings draw it: running or turning does not.
+Character > Saber (main menu or in game):
+- a kyber crystal for each color. The rainbow one is your own color, with
+  Red, Green and Blue sliders (one set per saber with two sabers). The
+  other players see it too; team games still force red and blue.
+- Trail: Resolve, Classic (JKA) or none, and its length.
+F7 > Effects also has the glow and core size.
+Console: /rs_rgb1 00FFC8 (saber 1) and /rs_rgb2 (saber 2); "" goes back.
+
+
+DEATH: RAGDOLL AND DISMEMBERMENT (1.0.4)
+----------------------------------------
+On by default; options in F7 > Effects.
+- Ragdoll: right after death the body goes limp and is thrown in the
+  direction of the blow, harder on a decisive blow. Only human skeletons
+  (other species keep the death animation). It is only visual: nobody
+  collides with a body, and a living player never ragdolls.
+- Dismemberment: a saber kill can cut hands, arms, legs, head or torso.
+  No blood: the cut glows and cools down. Full, Limbs only or Off.
+  In your own game the menu also sets the server rule (rs_dismember); on
+  other servers it only changes what you see. Models without cut caps are
+  not cut. /rs_dismemberChance sets how often (100 = always).
+- The server also gives the body a small push (rs_deathPush 160, 0 = off).
+
+
 DEMOS
 -----
 In a match, in the console:

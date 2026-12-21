@@ -22,6 +22,8 @@ SECTIONS_EN = {
 	"Bloqueio normal e ruim": "Normal and poor block, guard",
 	"Postura": "Posture",
 	"Especiais, finta e pose": "Specials, feint and stance",
+	"Câmera e Photo mode (1.0.4)": "Camera and Photo mode (1.0.4)",
+	"Morte (1.0.4)": "Death: dismemberment and push (1.0.4)",
 	"Bots": "Bots",
 }
 
@@ -48,7 +50,7 @@ def table(rows, kind):
 	out = ["| Cvar | Default | Descrição (pt-BR) |", "|---|---|---|"]
 	for name, default, flags, desc in rows:
 		desc = desc.replace("|", "\\|")
-		out.append(f"| `{name}` | `{default}` | {desc} |")
+		out.append(f"| `{name}` | {f'`{default}`' if default else '(empty)'} | {desc} |")
 	return out
 
 
@@ -62,14 +64,14 @@ def build():
 		"",
 		"**Server rules** are archived and sent to every client through the system info, so a",
 		"server sets them for everyone (in your own game they change at once). **Client** cvars",
-		"are personal HUD options saved in each player's config.",
+		"are personal options saved in each player's config.",
 		"",
 		"In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one and",
 		"`/rs_info <cvar>` explains just one. The Resolve menu (F7) has presets for the rules.",
 		"",
 	]
 	for title, path, who in (("Server rules", "codemp/game/rs_cvars.h", "server"),
-							 ("Client (HUD)", "codemp/cgame/rs_cg_cvars.h", "client")):
+							 ("Client (HUD, camera, saber and death effects)", "codemp/cgame/rs_cg_cvars.h", "client")):
 		lines += [f"## {title}", ""]
 		for sec, rows in parse(os.path.join(ROOT, path)):
 			if not rows:

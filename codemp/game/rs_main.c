@@ -1091,3 +1091,73 @@ void RS_ClientThink( gentity_t *ent ) {
 
 	RS_DebugEvents( ent );
 }
+
+/*
+===========================================================================
+RESOLVE 1.0.4 — morte por sabre: corte e empurrão
+===========================================================================
+*/
+
+// velocidade do meio da lâmina de quem golpeou, pelas duas últimas medidas do servidor
+qboolean RS_BladeVelocity( const gentity_t *ent, vec3_t vel ) {
+	const gclient_t	*cl;
+	vec3_t			a, b;
+	float			half;
+
+	VectorClear( vel );
+	if ( !ent || !ent->client )
+		return qfalse;
+	cl = ent->client;
+	if ( cl->ps.weapon != WP_SABER || !cl->olderIsValid || cl->rs.saberMs <= 0 || cl->rs.saberMs > 200 || level.time - cl->lastSaberStorageTime >= 200 )
+		return qfalse;
+	half = cl->saber[0].blade[0].lengthMax * 0.6f;
+	VectorMA( cl->olderSaberBase, half, cl->rs.olderSaberDir, a );
+	VectorMA( cl->lastSaberBase_Always, half, cl->lastSaberDir_Always, b );
+	VectorSubtract( b, a, vel );
+	VectorScale( vel, 1000.0f / cl->rs.saberMs, vel );
+	return qtrue;
+}
+
+int RS_DismemberChance( const gentity_t *ent ) {
+	if ( rsParams.rs_dismember <= 0 )
+		return 0;
+	if ( ent && ent->client && ( ent->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_DECISIVE ) )
+		return 100;		// morreu no golpe decisivo
+	return Com_Clampi( 0, 100, rsParams.rs_dismemberChance );
+}
+
+qboolean RS_DismemberAllowed( int limbType ) {
+	if ( rsParams.rs_dismember <= 0 )
+		return qfalse;
+	if ( rsParams.rs_dismember == 1 && ( limbType == G2_MODELPART_HEAD || limbType == G2_MODELPART_WAIST ) )
+		return qfalse;
+	return qtrue;
+}
+
+// o corpo vai na direção do golpe e para longe de quem bateu
+void RS_DeathPush( gentity_t *self, gentity_t *attacker, int mod ) {
+	vec3_t	dir, away;
+	float	push = rsParams.rs_deathPush;
+
+	if ( push <= 0.0f || mod != MOD_SABER || !self || !self->client || !attacker || !attacker->client || attacker == self )
+		return;
+	if ( push > 600.0f )
+		push = 600.0f;
+	if ( self->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_DECISIVE )
+		push *= 1.5f;
+
+	VectorSubtract( self->r.currentOrigin, attacker->r.currentOrigin, away );
+	away[2] = 0;
+	VectorNormalize( away );
+	if ( RS_BladeVelocity( attacker, dir ) ) {
+		dir[2] = 0;
+		if ( VectorNormalize( dir ) < 60.0f )
+			VectorClear( dir );		// lâmina quase parada: só para longe
+	}
+	VectorScale( dir, 0.65f, dir );
+	VectorMA( dir, 0.7f, away, dir );
+	if ( VectorNormalize( dir ) < 0.01f )
+		return;
+	VectorMA( self->client->ps.velocity, push, dir, self->client->ps.velocity );
+	self->client->ps.velocity[2] += push * 0.55f;
+}

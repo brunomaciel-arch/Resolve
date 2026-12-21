@@ -153,6 +153,8 @@ RS_DEFAULT_KEYS	Use recommended keys	Usar teclas recomendadas
 RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7, Photo mode on F8.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7, Photo mode no F8.
 RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · F7 · F8	Mouse 2 · Mouse 3 · F7 · F8
 RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
+RS_DISM_FULL	Full	Completo
+RS_DISM_LIMBS	Limbs only	Só membros
 RS_DM_EMPTY	No demos yet. Record one in a game with /record and stop with /stoprecord.	Nenhuma demo ainda. Grave numa partida com /record e pare com /stoprecord.
 RS_DM_HOW	Recording	Gravando
 RS_DM_HOW_D	Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.	Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui.
@@ -208,6 +210,23 @@ RS_FV_ADD	Add	Adicionar
 RS_FV_ADDRESS	Address (IP:port)	Endereço (IP:porta)
 RS_FV_NAME	Name	Nome
 RS_FV_TITLE	New favorite	Novo favorito
+RS_FX_BLADE	Saber blade	Lâmina do sabre
+RS_FX_CORE	Core	Núcleo
+RS_FX_CORE_D	Thickness of the white core.	Grossura do núcleo branco.
+RS_FX_DEATH	Death	Morte
+RS_FX_DISM	Dismemberment	Desmembramento
+RS_FX_DISM_D	Full: head and torso too. No blood, the cut glows and cools down. In your own game it also sets the server rule; on other servers it only changes what you see.	Completo: também cabeça e tronco. Sem sangue, o corte brilha e esfria. No seu próprio jogo vale também como regra do servidor; nos outros, muda só o que você vê.
+RS_FX_GLOW	Glow	Brilho
+RS_FX_GLOW_D	Size of the colored glow around the blade.	Tamanho do brilho colorido em volta da lâmina.
+RS_FX_NOTE	Blade color, including your own RGB color: Character > Saber.	Cor da lâmina, inclusive a cor livre em RGB: Personagem > Sabre.
+RS_FX_PUSH	Ragdoll push	Empurrão no corpo
+RS_FX_PUSH_D	How hard the blow throws the limbs of the body.	Com que força o golpe joga os membros do corpo.
+RS_FX_RAG	Ragdoll	Ragdoll
+RS_FX_RAG_D	The body goes limp on death and is thrown by the blow. Human characters only. Bodies never block anyone.	O corpo fica solto na morte e é jogado pelo golpe. Só em personagens humanos. O corpo nunca bloqueia ninguém.
+RS_FX_TIME	Trail length	Duração do rastro
+RS_FX_TIME_D	How long the blade stays lit behind the swing.	Quanto tempo a lâmina fica acesa atrás do golpe.
+RS_FX_TRAIL	Trail	Rastro
+RS_FX_TRAIL_D	Resolve: white core with a glowing edge, always the same length at any frame rate. Classic: the original JKA blade and trail.	Resolve: miolo branco com a borda acesa, sempre do mesmo tamanho em qualquer taxa de quadros. Clássico: lâmina e rastro originais do JKA.
 RS_GT_CTF	Capture the flag	Capture a bandeira
 RS_GT_CTY	Capture the Ysalamiri	Capture o Ysalamiri
 RS_GT_DUEL	Duel	Duelo
@@ -570,6 +589,7 @@ RS_QG_START	Play	Jogar
 RS_QG_TITLE	Quick game	Jogo rápido
 RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
 RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
+RS_RC_FX	Effects	Efeitos
 RS_RC_HUD	HUD	HUD
 RS_RC_RULES	Rules	Regras
 RS_RS_BOTS	Bot difficulty	Dificuldade dos bots
@@ -587,11 +607,18 @@ RS_RULES_POWERDUEL	One strong duelist against two weaker ones.	Um duelista forte
 RS_RULES_SIEGE	Complete the objectives, or stop the other team from doing it.	Cumpra os objetivos ou impeça a outra equipe.
 RS_RULES_TEAM	Score points for your team by defeating the other team.	Marque pontos para a sua equipe derrotando a outra.
 RS_SB2_APPLY	Apply	Aplicar
-RS_SB2_COLOR	Blade	Lâmina
+RS_SB2_BLUE	Blue	Azul
 RS_SB2_DUAL	Two sabers	Dois sabres
+RS_SB2_GREEN	Green	Verde
 RS_SB2_HILT	Hilt	Cabo
+RS_SB2_KYBER	Kyber crystal	Cristal kyber
+RS_SB2_RED	Red	Vermelho
+RS_SB2_RGB	Your own color (RGB)	Cor livre (RGB)
 RS_SB2_SINGLE	One saber	Um sabre
 RS_SB2_STAFF	Staff	Bastão
+RS_SB2_TRAIL	Trail	Rastro
+RS_SB2_TRAIL_STYLE	Style	Estilo
+RS_SB2_TRAIL_TIME	Length	Duração
 RS_SB2_TYPE	Type	Tipo
 RS_SB_ADDFAV	Add favorite	Favoritar
 RS_SB_ALL	All	Todos
@@ -702,6 +729,9 @@ RS_TM_SINGLE_D	Fight alone against the pair.	Lute sozinho contra a dupla.
 RS_TM_SPEC	Spectate	Assistir
 RS_TM_SPEC_D	Watch without playing.	Acompanhe sem jogar.
 RS_TM_TITLE	Team	Equipe
+RS_TRAIL_JKA	Classic (JKA)	Clássico (JKA)
+RS_TRAIL_OFF	No trail	Sem rastro
+RS_TRAIL_RS	Resolve	Resolve
 RS_T_DESK	Desktop resolution, full screen	Resolução da área de trabalho, tela cheia
 RS_T_DESK_D	Uses your monitor's resolution, the sharpest option. Restarts the video.	Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.
 RS_T_INFO	Show screen info	Ver informações da tela

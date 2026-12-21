@@ -8677,6 +8677,11 @@ nextStep:
 	if (self->client->lastSaberStorageTime && (level.time - self->client->lastSaberStorageTime) < 200)
 	{ //alright
 		VectorCopy(self->client->lastSaberBase_Always, self->client->olderSaberBase);
+		if ( level.time > self->client->lastSaberStorageTime )
+		{	// RESOLVE 1.0.4: para a direção do corpo e dos pedaços na morte
+			VectorCopy( self->client->lastSaberDir_Always, self->client->rs.olderSaberDir );
+			self->client->rs.saberMs = level.time - self->client->lastSaberStorageTime;
+		}
 		self->client->olderIsValid = qtrue;
 	}
 	else

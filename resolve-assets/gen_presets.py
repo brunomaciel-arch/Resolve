@@ -10,7 +10,9 @@ here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 src = open(os.path.join(root, "codemp", "game", "rs_cvars.h"), encoding="utf-8").read()
 cvars = re.findall(r'RS_CVAR\(\s*([a-zA-Z0-9_]+),\s*"([^"]*)",\s*(RS_[A-Z]+|[A-Z_|]+)', src)
-rules = [(n, v) for n, v, f in cvars if n not in ("rs_version", "rs_debug")]
+rules = [(n, v) for n, v, f in cvars if n not in ("rs_version", "rs_debug",
+         # 1.0.4: aparencia da morte e gosto de quem joga; trocar de preset nao mexe nela
+         "rs_dismember", "rs_dismemberChance", "rs_deathPush")]
 
 PRESETS = {
     "padrao": ("Regras padrao: perfeito em 150 ms.", {}, {}),

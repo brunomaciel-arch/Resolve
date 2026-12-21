@@ -30,6 +30,7 @@ USER INTERFACE SABER LOADING & DISPLAY CODE
 
 #include "ui_local.h"
 #include "ui_shared.h"
+#include "ui_rs.h"	// RESOLVE 1.0.4: cor livre das lâminas
 
 void WP_SaberLoadParms( void );
 qboolean WP_SaberParseParm( const char *saberName, const char *parmname, char *saberData );
@@ -52,6 +53,7 @@ static qhandle_t blueSaberGlowShader;
 static qhandle_t blueSaberCoreShader;
 static qhandle_t purpleSaberGlowShader;
 static qhandle_t purpleSaberCoreShader;
+static qhandle_t rsSaberGlowShader, rsSaberCoreShader;	// RESOLVE 1.0.4: lâmina do Resolve, com a cor nos vértices
 
 void UI_CacheSaberGlowGraphics( void )
 {//FIXME: these get fucked by vid_restarts
@@ -67,6 +69,8 @@ void UI_CacheSaberGlowGraphics( void )
 	blueSaberCoreShader			= trap->R_RegisterShaderNoMip( "gfx/effects/sabers/blue_line" );
 	purpleSaberGlowShader		= trap->R_RegisterShaderNoMip( "gfx/effects/sabers/purple_glow" );
 	purpleSaberCoreShader		= trap->R_RegisterShaderNoMip( "gfx/effects/sabers/purple_line" );
+	rsSaberGlowShader			= trap->R_RegisterShaderNoMip( "gfx/rs/saber_glow" );	// RESOLVE 1.0.4
+	rsSaberCoreShader			= trap->R_RegisterShaderNoMip( "gfx/rs/saber_core" );
 }
 
 qboolean UI_SaberModelForSaber( const char *saberName, char *saberModel )
@@ -241,7 +245,20 @@ void UI_SaberLoadParms( void )
 	WP_SaberLoadParms();
 }
 
-void UI_DoSaber( vec3_t origin, vec3_t dir, float length, float lengthMax, float radius, saber_colors_t color )
+// RESOLVE 1.0.4: cores do halo iguais às do jogo (CG_RsSaberColor)
+static void UI_RsSaberColor( saber_colors_t color, vec3_t rgb ) {
+	switch ( color ) {
+	case SABER_RED:		VectorSet( rgb, 1.0f, 0.09f, 0.07f ); break;
+	case SABER_ORANGE:	VectorSet( rgb, 1.0f, 0.42f, 0.05f ); break;
+	case SABER_YELLOW:	VectorSet( rgb, 1.0f, 0.82f, 0.10f ); break;
+	case SABER_GREEN:	VectorSet( rgb, 0.10f, 1.0f, 0.14f ); break;
+	case SABER_PURPLE:	VectorSet( rgb, 0.66f, 0.12f, 1.0f ); break;
+	default:			VectorSet( rgb, 0.10f, 0.32f, 1.0f ); break;
+	}
+}
+
+// RESOLVE 1.0.4: custom = cor livre, ou NULL. Com rs_trail 1 a cor comum usa o desenho do JKA
+void UI_DoSaber( vec3_t origin, vec3_t dir, float length, float lengthMax, float radius, saber_colors_t color, const float *custom )
 {
 	vec3_t		mid, rgb={1,1,1};
 	qhandle_t	blade = 0, glow = 0;
@@ -295,6 +312,35 @@ void UI_DoSaber( vec3_t origin, vec3_t dir, float length, float lengthMax, float
 			break;
 	}
 
+	if ( custom || trap->Cvar_VariableValue( "rs_trail" ) != 1 )
+	{	// RESOLVE 1.0.4
+		vec3_t c;
+		int i;
+		if ( custom )
+			VectorCopy( custom, c );
+		else
+			UI_RsSaberColor( color, c );
+		memset( &saber, 0, sizeof( refEntity_t ));
+		saber.saberLength = length;
+		saber.radius = radius * 1.6f;
+		VectorCopy( origin, saber.origin );
+		VectorCopy( dir, saber.axis[0] );
+		saber.reType = RT_SABER_GLOW;
+		saber.customShader = rsSaberGlowShader;
+		for ( i = 0; i < 3; i++ )
+			saber.shaderRGBA[i] = (byte)( c[i] * 255.0f );
+		saber.shaderRGBA[3] = 0xff;
+		trap->R_AddRefEntityToScene( &saber );
+		VectorMA( origin, length, dir, saber.origin );
+		VectorMA( origin, -1, dir, saber.oldorigin );
+		saber.customShader = rsSaberCoreShader;
+		saber.reType = RT_LINE;
+		saber.radius = radius * 0.4f;
+		saber.shaderRGBA[0] = saber.shaderRGBA[1] = saber.shaderRGBA[2] = 0xff;
+		trap->R_AddRefEntityToScene( &saber );
+		return;
+	}
+
 	memset( &saber, 0, sizeof( refEntity_t ));
 
 	// Saber glow is it's own ref type because it uses a ton of sprites, otherwise it would eat up too many
@@ -344,6 +390,8 @@ void UI_SaberDrawBlade( itemDef_t *item, char *saberName, int saberModel, saberT
 	char bladeColorString[MAX_QPATH];
 	saber_colors_t bladeColor;
 	float bladeLength,bladeRadius;
+	vec3_t rsRgb;		// RESOLVE 1.0.4
+	qboolean rsCustom;
 	vec3_t	bladeOrigin={0};
 	matrix3_t	axis;
 //	vec3_t	angles={0};
@@ -370,6 +418,7 @@ void UI_SaberDrawBlade( itemDef_t *item, char *saberName, int saberModel, saberT
 	}
 
 	bladeColor = TranslateSaberColor( bladeColorString );
+	rsCustom = RS_UI_BladeRGB( ( (item->flags&ITF_ISSABER) && saberModel < 2 ) ? 0 : 1, rsRgb );	// RESOLVE 1.0.4: cor livre
 
 	bladeLength = UI_SaberBladeLengthForSaber( saberName, bladeNum );
 	bladeRadius = UI_SaberBladeRadiusForSaber( saberName, bladeNum );
@@ -572,7 +621,7 @@ void UI_SaberDrawBlade( itemDef_t *item, char *saberName, int saberModel, saberT
 		return;
 	}
 
-	UI_DoSaber( bladeOrigin, axis[0], bladeLength, bladeLength, bladeRadius, bladeColor );
+	UI_DoSaber( bladeOrigin, axis[0], bladeLength, bladeLength, bladeRadius, bladeColor, rsCustom ? rsRgb : NULL );
 }
 
 void UI_GetSaberForMenu( char *saber, int saberNum )
