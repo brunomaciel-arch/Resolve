@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.0.3" src="https://img.shields.io/badge/versão-1.0.3-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.0.4" src="https://img.shields.io/badge/versão-1.0.4-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -117,6 +117,7 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 | Estilo do sabre | `L` |
 | Andar (guarda pesada) | `Shift` |
 | Menu do Resolve | `F7` |
+| Photo mode | `F8` |
 
 Aplique uma vez em **Configurações › Teclas › RESOLVE › Usar teclas recomendadas**.
 
@@ -130,6 +131,19 @@ duelistas: guardam distância, entram quando você se abre, fintam quando você 
 percebem as suas fintas nos níveis altos e usam o swingblock para voltar à guarda. O nível segue o do
 `/addbot`, ou fica fixo com `/rs_botSkill 1-4`.
 
+### Câmera e Photo mode
+
+**Esc › Câmera** abre um painel ao lado, com o jogo à vista: distância, altura, ombro, ângulo,
+inclinação, campo de visão e suavidade, com os presets Padrão, Ombro, Cinemática e Duelo
+(`/rs_cam ombro`). O servidor limita distância e ombro (`rs_camMaxRange`, `rs_camMaxSide`).
+
+O **Photo mode** (`F8` ou `/rs_photo`) esconde a interface e solta a câmera: voe pela cena ou gire em
+volta de qualquer personagem, troque a lente e a inclinação, use filtros de cor, vinheta, grão de
+filme, faixas de cinema e luzes de estúdio, esconda personagens, guarde enquadramentos e tire fotos
+limpas em JPG ou PNG. Marque um caminho de câmera e grave um vídeo curto em AVI. A cena congela de
+verdade em demos e no seu jogo contra bots; em servidor de outra pessoa o jogo continua, a câmera fica
+perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
+
 ## Instalação
 
 **Requisitos**
@@ -141,7 +155,7 @@ percebem as suas fintas nos níveis altos e usam o swingblock para voltar à gua
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.0.3.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.0.4.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.

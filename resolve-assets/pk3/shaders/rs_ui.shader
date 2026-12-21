@@ -111,6 +111,65 @@ gfx/rs/vignette
 	}
 }
 
+gfx/rs/photo_vignette
+{
+	nopicmip
+	noTC
+	nomipmaps
+	{
+		clampmap gfx/rs/photo_vignette.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/photo_mul
+{
+	nopicmip
+	nomipmaps
+	{
+		map $whiteimage
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen vertex
+	}
+}
+
+gfx/rs/photo_add
+{
+	nopicmip
+	nomipmaps
+	{
+		map $whiteimage
+		blendFunc GL_ONE GL_ONE
+		rgbGen vertex
+	}
+}
+
+gfx/rs/photo_dbl
+{
+	nopicmip
+	nomipmaps
+	{
+		map $whiteimage
+		blendFunc GL_DST_COLOR GL_SRC_COLOR
+		rgbGen vertex
+	}
+}
+
+gfx/rs/photo_grain
+{
+	nopicmip
+	nomipmaps
+	noTC
+	{
+		map gfx/rs/photo_grain.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 gfx/rs/cursor
 {
 	nopicmip

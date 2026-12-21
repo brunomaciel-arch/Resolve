@@ -1,4 +1,4 @@
-RESOLVE 1.0.3 - timed saber combat for Jedi Academy (OpenJK)
+RESOLVE 1.0.4 - timed saber combat for Jedi Academy (OpenJK)
 ============================================================
 An SDG project.                            (Portugues: LEIAME.txt)
 
@@ -183,6 +183,43 @@ MENUS
   Classic (or /ui_rsTheme 0 and /ui_load).
 
 
+CAMERA AND PHOTO MODE (1.0.4)
+-----------------------------
+Third-person camera: Esc > Camera opens a side panel with the game in view
+to set distance, height, shoulder (side camera), angle, tilt, field of
+view and smoothing, with Standard, Shoulder, Cinematic and Duel presets
+(also in F7, Camera tab, and in the console: /rs_cam ombro). The server
+caps distance and shoulder (rs_camMaxRange, rs_camMaxSide).
+
+Photo mode: F8 (recommended keys) or /rs_photo. The interface goes away
+and the camera is free:
+  WASD move, Space and C up and down, Shift fast, Ctrl slow
+  mouse look, wheel changes the lens, Q and E roll, R resets
+  F orbits around a character, T switches the target
+  1, 2, 3 recall a framing; Ctrl+1, 2, 3 save one
+  left click takes the photo; right button (or Tab) hides the panel
+  arrows work the panel: color filter, vignette, grain, letterbox,
+  composition guide, lights, blade glow, hide yourself or the others,
+  RESOLVE mark, JPG or PNG
+  Esc (or F8) leaves
+The scene really freezes in demos ("." steps a little) and in your own
+game against bots. On someone else's server nothing freezes: the game goes
+on and your character can be hit; the camera stays close to you
+(rs_photoMaxRange) and the server can turn the mode off (rs_photoOnline 0).
+Photos go to Documents\My Games\OpenJK\resolve\screenshots.
+
+Short videos: in Photo mode, mark points with K (2 to 16), check with L
+and record with V. The camera flies through the points in 6 seconds (2 to
+20 in the panel) and the game writes an AVI to ...\resolve\videos, with
+no interface. In demos or against bots time can stay frozen (the camera
+moves through a frozen scene) or run. To turn it into a GIF or MP4, use
+ffmpeg:
+  ffmpeg -i video.avi -c:v libx264 -crf 18 -pix_fmt yuv420p video.mp4
+  ffmpeg -i video.avi -vf "fps=20,scale=960:-1:flags=lanczos" video.gif
+Photos larger than your screen: turn on DSR (NVIDIA) or VSR (AMD) and pick
+the bigger resolution in game.
+
+
 DEMOS
 -----
 In a match, in the console:
@@ -199,6 +236,8 @@ COMMANDS AND TWEAKS
                     each; /rs_info rs_pbWindow explains just that one)
 /rs_debug 1 or 2    the console prints every result (2: bots too)
 +rs_block           hold to block (bind it to a key)
+/rs_photo           Photo mode (F8 with the recommended keys)
+/rs_cam name        camera: padrao, ombro, cinematica or duelo
 Every rule number is a server rs_* cvar. Examples:
   /rs_pbWindow 200          bigger perfect window
   /rs_postureDecay 6        posture drains twice as fast

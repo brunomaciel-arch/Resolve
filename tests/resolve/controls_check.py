@@ -50,7 +50,7 @@ for fname in ("controls.menu", "ingame_controls.menu"):
 	# itens da aba
 	blocks = re.findall(r"itemDef\s*\{((?:[^{}]|\{[^{}]*\})*)\}", nocomment)
 	rs = [b for b in blocks if re.search(r"group\s+resolvecontrols\b", b)]
-	check(len(rs) == 6, f"{fname}: esperava 6 itens na aba RESOLVE, achou {len(rs)}")
+	check(len(rs) == 7, f"{fname}: esperava 7 itens na aba RESOLVE (1.0.4: Photo mode), achou {len(rs)}")
 	names = set(re.findall(r"^\s*name\s+\"?([A-Za-z0-9_]+)", nocomment, re.M))
 	for b in rs:
 		t = re.search(r"type\s+(\S+)", b).group(1)
@@ -62,7 +62,7 @@ for fname in ("controls.menu", "ingame_controls.menu"):
 		for h in re.findall(r"(?:show|hide)\s+(highlight\d+)", b):
 			check(h in names, f"{fname}: {h} nao existe")
 	cmds = [re.search(r'cvar\s+"([^"]+)"', b).group(1) for b in rs if re.search(r'cvar\s+"', b)]
-	for c in ("+rs_block", "+altattack", "weapon 1", "rs_menu"):
+	for c in ("+rs_block", "+altattack", "weapon 1", "rs_menu", "rs_photo"):
 		check(c in cmds, f"{fname}: a aba RESOLVE deveria ter '{c}'")
 
 	# cada aba antiga esconde a do Resolve; a do Resolve esconde todas as outras

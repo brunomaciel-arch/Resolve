@@ -156,9 +156,26 @@
 
 		itemDef
 		{
+			name "b_photo"
+			type 13	// ITEM_TYPE_BIND
+			rect 20 182 290 18
+			text "Photo mode:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvar "rs_photo"
+			desctext "Camera livre para fotos e videos sem a interface (1.0.4)."
+			visible 1
+		}
+
+		itemDef
+		{
 			name "h_tela"
 			type 0	// ITEM_TYPE_TEXT
-			rect 20 196 290 18
+			rect 20 212 290 18
 			text "TELA"
 			font 2
 			textscale 0.75
@@ -174,7 +191,7 @@
 		{
 			name "h_tela_line"
 			type 0	// ITEM_TYPE_TEXT
-			rect 20 215 290 1
+			rect 20 231 290 1
 			style 1	// WINDOW_STYLE_FILLED
 			backcolor 0.25 0.88 1 0.45
 			decoration
@@ -185,7 +202,7 @@
 		{
 			name "t_desktop"
 			type 1	// ITEM_TYPE_BUTTON
-			rect 20 224 290 20
+			rect 20 240 290 20
 			style 1	// WINDOW_STYLE_FILLED
 			backcolor 0.04 0.06 0.08 0.9
 			border 1
@@ -207,7 +224,7 @@
 		{
 			name "t_janela"
 			type 1	// ITEM_TYPE_BUTTON
-			rect 20 250 290 20
+			rect 20 266 290 20
 			style 1	// WINDOW_STYLE_FILLED
 			backcolor 0.04 0.06 0.08 0.9
 			border 1
@@ -229,7 +246,7 @@
 		{
 			name "t_nitida"
 			type 1	// ITEM_TYPE_BUTTON
-			rect 20 276 290 20
+			rect 20 292 290 20
 			style 1	// WINDOW_STYLE_FILLED
 			backcolor 0.04 0.06 0.08 0.9
 			border 1

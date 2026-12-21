@@ -22,6 +22,8 @@ shot 04_tela_pt pt settings.menu setup_menu -
 shot 05_jogo_dentro_pt pt ingame.menu ingame resolve
 RS_OVERLAY="$ROOT/resolve-assets/orig/ui/jamp/ingame_player2.menu:ingame_player2" shot 25_tela_antiga_por_cima_pt pt ingame.menu ingame -
 shot 06_resolve_pt pt resolve.menu resolve card_hardcore
+shot 38_camera_jogo_pt pt ingame.menu ingame_camera cam_0
+shot 39_camera_resolve_en en resolve.menu resolve campre_ombro -rs_rules rs_camera
 shot 07_resolve_hud_en en resolve.menu resolve - -rs_rules rs_hud
 shot 08_sair_pt pt quit.menu quitMenu btn_0
 shot 09_teclas_en en settings.menu controlsMenu tab_keys_action -keys_move keys_action

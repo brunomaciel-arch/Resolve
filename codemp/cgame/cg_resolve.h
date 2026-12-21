@@ -21,3 +21,21 @@ void CG_RsDrawFlash( void );
 void CG_RsResetHUD( void );
 qboolean CG_RsDrawFullHUD( centity_t *cent );
 float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData );
+float CG_RsTextWidth( const char *text, float scale );
+void CG_RsTextPaint( float x, float y, float scale, vec4_t color, const char *text );
+
+// RESOLVE 1.0.4: câmera e Photo mode (cg_resolve_photo.c)
+float CG_RsCamRange( float want );
+float CG_RsCamSide( float want );
+qboolean CG_RsCamFrozen( void );
+void CG_RsCam_f( void );
+void CG_RsPhoto_f( void );
+void CG_RsPhotoExit( void );
+qboolean CG_RsPhotoActive( void );
+void CG_RsPhotoFrame( void );
+void CG_RsPhotoView( void );
+void CG_RsPhotoAddLights( void );
+qboolean CG_RsPhotoHidePlayer( centity_t *cent );
+qboolean CG_RsPhotoDraw2D( void );
+qboolean CG_RsPhotoKey( int key, qboolean down );
+qboolean CG_RsPhotoMouse( int dx, int dy );

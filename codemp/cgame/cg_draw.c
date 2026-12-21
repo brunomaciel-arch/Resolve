@@ -7967,6 +7967,11 @@ static void CG_Draw2D( void ) {
 		return;
 	}
 
+	// RESOLVE 1.0.4: no Photo mode só os efeitos da imagem e o painel dele
+	if ( CG_RsPhotoDraw2D() ) {
+		return;
+	}
+
 	if (cgs.clientinfo[cg.snap->ps.clientNum].team == TEAM_SPECTATOR)
 	{
 		cgRageTime = 0;

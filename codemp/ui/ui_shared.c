@@ -4909,6 +4909,7 @@ static const char *g_bindCommands[] = {
 	"invprev",
 	"meditate",
 	"rs_menu",	// RESOLVE: abre o menu do Resolve
+	"rs_photo",	// RESOLVE 1.0.4: Photo mode
 	"messagemode",
 	"messagemode2",
 	"messagemode3",

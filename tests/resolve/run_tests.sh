@@ -55,6 +55,14 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" 
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hud_test
 
+# 1.0.4: Photo mode e câmera (entrar e sair, congelar, mover, foto, vídeo, limites) com um motor falso
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRS_PHOTO_TEST $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_photo_test" \
+	"$ROOT/tests/resolve/rs_photo_test.c" "$ROOT/codemp/cgame/cg_resolve_photo.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" \
+	"$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/bg_weapons.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+echo "== rs_photo_test"
+[ -x "$OUT/rs_photo_test" ] && "$OUT/rs_photo_test" "$ROOT/resolve-assets/pk3" || { echo "FALHOU: rs_photo_test"; FAIL=1; }
+
 # Fase 5: menu de opções e presets, conferidos contra o parser de menus do jogo
 echo "== menu_check"
 python3 "$ROOT/tests/resolve/menu_check.py" "$ROOT" || FAIL=1
@@ -74,7 +82,7 @@ gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INCUI -o "$OUT/rs_ui_
 UIOK=0
 for spec in main.menu:main servers.menu:joinserver create.menu:createserver character.menu:playerMenu character.menu:playerMenu2 \
 	character.menu:saberMenu demos.menu:demo ingame_team.menu:ingame_join ingame_team.menu:ingame_vote ingame_team.menu:ingame_callvote \
-	settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame \
+	settings.menu:setup_menu settings.menu:controlsMenu ingame.menu:ingame ingame.menu:ingame_camera \
 	ingame_settings.menu:ingame_setup ingame_settings.menu:ingame_controls resolve.menu:resolve quit.menu:quitMenu leave.menu:ingame_leave \
 	ingame_char.menu:ingame_player ingame_char.menu:ingame_player2 ingame_char.menu:ingame_saber \
 	ingame_char.menu:ingame_playerforce ingame_team.menu:ingame_addbot create.menu:advancedcreateserver create.menu:quickgame \
@@ -91,7 +99,7 @@ for lang in en pt; do	# 0.6.1: tela de conexão
 	"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @connect >/dev/null 2>&1 \
 		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
 done
-[ "$UIOK" = 0 ] && echo "31 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
+[ "$UIOK" = 0 ] && echo "32 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
 # 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa
 echo "== png_pot (o leitor de PNG do motor recusa lados que não são potência de dois)"

@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.0.3"
+#define RS_VERSION		"1.0.4"
 
 // RESOLVE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).

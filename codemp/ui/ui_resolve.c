@@ -177,6 +177,7 @@ void UI_RsDefaultKeys( void ) {
 	trap->Key_SetBinding( A_MOUSE2, "+rs_block" );
 	trap->Key_SetBinding( A_MOUSE3, "+altattack" );
 	trap->Key_SetBinding( A_F7, "rs_menu" );
+	trap->Key_SetBinding( A_F8, "rs_photo" );	// RESOLVE 1.0.4
 	Controls_GetConfig();
-	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, menu do Resolve no F7.\n" );
+	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, menu do Resolve no F7, Photo mode no F8.\n" );
 }

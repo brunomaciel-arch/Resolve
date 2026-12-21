@@ -8465,6 +8465,10 @@ void CG_Player( centity_t *cent ) {
 	qboolean		drawPlayerSaber = qfalse;
 	qboolean		checkDroidShields = qfalse;
 
+	if ( CG_RsPhotoHidePlayer( cent ) ) {	// RESOLVE 1.0.4: Photo mode escondendo os outros personagens
+		return;
+	}
+
 	//first if we are not an npc and we are using an emplaced gun then make sure our
 	//angles are visually capped to the constraints (otherwise it's possible to lerp
 	//a little outside and look kind of twitchy)

@@ -87,6 +87,15 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_idleMove` | `1` | Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0) |
 | `rs_readyHold` | `300` | Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar |
 
+### Câmera e Photo mode (1.0.4)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_camMaxRange` | `300` | Câmera em 3ª pessoa: distância máxima, em unidades do jogo, que este servidor permite (cg_thirdPersonRange acima disso é cortado) |
+| `rs_camMaxSide` | `64` | Câmera de ombro: deslocamento lateral máximo (cg_thirdPersonHorzOffset), em unidades do jogo |
+| `rs_photoOnline` | `1` | Photo mode em servidor de outra pessoa: 1 = liberado, sem congelar a tela; 0 = desligado (no próprio jogo e em demos é sempre liberado) |
+| `rs_photoMaxRange` | `160` | Photo mode em servidor de outra pessoa: distância máxima, em unidades do jogo, entre a câmera livre e o jogador |
+
 ### Bots
 
 | Cvar | Default | Descrição (pt-BR) |
@@ -125,3 +134,14 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_hudColorblind` | `0` | Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado) |
 | `rs_hudChatScale` | `1.0` | Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica) |
 | `rs_hudScale` | `1.0` | Tamanho de todos os elementos da HUD do Resolve (1.0 = normal) |
+| `rs_photoFormat` | `0` | Photo mode: formato das fotos (0 = JPG qualidade 95, com a correção de brilho da tela; 1 = PNG sem perda) |
+| `rs_photoRange` | `2000` | Photo mode no próprio jogo e em demos: distância máxima da câmera até o jogador, em unidades (0 = sem limite) |
+| `rs_photoSpeed` | `220` | Photo mode: velocidade da câmera livre, em unidades por segundo (Shift = 3x, Ctrl = 1/4) |
+| `rs_photoFilter` | `0` | Photo mode: filtro de cor (0 nenhum, 1 quente, 2 frio, 3 sépia, 4 noir, 5 Sith, 6 Jedi, 7 vívido) |
+| `rs_photoVignette` | `0` | Photo mode: força da vinheta, de 0 a 100 |
+| `rs_photoGrain` | `0` | Photo mode: grão de filme (0 desligado, 1 leve, 2 forte) |
+| `rs_photoBars` | `0` | Photo mode: faixas de cinema (0 nenhuma, 1 2.39:1, 2 1.85:1, 3 4:3, 4 1:1, 5 vertical 9:16) |
+| `rs_photoGuide` | `0` | Photo mode: guia de composição, só na tela (0 nenhum, 1 terços, 2 proporção áurea, 3 centro) |
+| `rs_photoMark` | `0` | Photo mode: marca RESOLVE no canto da foto e do vídeo (1 = ligada) |
+| `rs_photoVideoTime` | `6` | Photo mode: duração do vídeo do caminho de câmera, em segundos (2 a 20) |
+| `rs_photoVideoFps` | `30` | Photo mode: quadros por segundo do vídeo gravado (cl_aviFrameRate durante a gravação) |

@@ -47,6 +47,39 @@ RS_BOTS_3	Master	Mestre
 RS_BOTS_4	Grand Master	Grão-Mestre
 RS_BOTS_ADDBOT	/addbot level	nível do /addbot
 RS_BOTS_D	How bots fight: block timing, spacing, feints. The /addbot level picks it per bot (5 = Grand Master).	Como os bots lutam: tempo do bloqueio, distância, fintas. O nível do /addbot escolhe por bot (5 = Grão-Mestre).
+RS_CAM_ADJUST	Adjust	Ajustes
+RS_CAM_ANGLE	Angle	Ângulo
+RS_CAM_ANGLE_D	Turns the camera around you (180 = from the front).	Gira a câmera em volta de você (180 = de frente).
+RS_CAM_DAMP	Camera smoothing	Suavidade da câmera
+RS_CAM_DAMP_D	Lower = the camera follows you more softly. 100% = no smoothing.	Menor = a câmera segue você mais macia. 100% = sem suavizar.
+RS_CAM_FOV	Field of view	Campo de visão
+RS_CAM_FOV_D	How much of the scene fits on screen.	Quanto da cena cabe na tela.
+RS_CAM_NOTE	In game, Esc > Camera shows these settings with the game in view. Photo mode: F8 in game.	No jogo, Esc > Câmera mostra estes ajustes com o jogo à vista. Photo mode: F8 dentro do jogo.
+RS_CAM_P1	Standard	Padrão
+RS_CAM_P1_D	Jedi Academy's camera.	A câmera do Jedi Academy.
+RS_CAM_P2	Shoulder	Ombro
+RS_CAM_P2_D	Close and to the side, over the shoulder.	Perto e de lado, por cima do ombro.
+RS_CAM_P3	Cinematic	Cinemática
+RS_CAM_P3_D	Farther and smoother.	Mais longe e mais suave.
+RS_CAM_P4	Duel	Duelo
+RS_CAM_P4_D	Higher, to see the whole opponent.	Mais alta, para ver o adversário inteiro.
+RS_CAM_PHOTO	Photo mode	Photo mode
+RS_CAM_PHOTO_D	Free camera, filters, lights, clean photos and short videos. In demos and against bots the scene freezes.	Câmera livre, filtros, luzes, fotos limpas e vídeos curtos. Em demos e contra bots a cena congela.
+RS_CAM_PHOTO_S	F8	F8
+RS_CAM_PITCH	Tilt	Inclinação
+RS_CAM_PITCH_D	Looks a bit from above (positive) or from below (negative).	Olha um pouco de cima (positivo) ou de baixo (negativo).
+RS_CAM_PRESETS	Presets	Presets
+RS_CAM_RANGE	Distance	Distância
+RS_CAM_RANGE_D	How far the camera stays. The server sets the maximum.	Quanto a câmera fica longe. O servidor define o máximo.
+RS_CAM_RESET	Reset	Restaurar
+RS_CAM_SIDE	Shoulder	Ombro
+RS_CAM_SIDE_D	Moves the camera to the side: positive goes right, negative goes left. The server sets the maximum.	Leva a câmera para o lado: positivo vai para a direita, negativo para a esquerda. O servidor define o máximo.
+RS_CAM_TDAMP	Aim smoothing	Suavidade da mira
+RS_CAM_TDAMP_D	Lower = the point the camera looks at moves more softly.	Menor = o ponto para onde a câmera olha anda mais macio.
+RS_CAM_THIRD	Third person	Terceira pessoa
+RS_CAM_THIRD_D	Camera behind the character also with guns and Force (the saber is always in third person).	Câmera atrás do personagem também com armas e Força (com o sabre ela é sempre em terceira pessoa).
+RS_CAM_VERT	Height	Altura
+RS_CAM_VERT_D	Height of the point the camera looks at.	Altura do ponto para onde a câmera olha.
 RS_CG_ADVANCED	Advanced	Avançado
 RS_CG_CAPS	Capture limit	Limite de capturas
 RS_CG_CLOSED	Closed	Fechada
@@ -117,8 +150,8 @@ RS_C_SOUND	Sound	Som
 RS_C_UI	Interface	Interface
 RS_C_VIDEO	Display	Tela
 RS_DEFAULT_KEYS	Use recommended keys	Usar teclas recomendadas
-RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7.
-RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · F7	Mouse 2 · Mouse 3 · F7
+RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7, Photo mode on F8.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7, Photo mode no F8.
+RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · F7 · F8	Mouse 2 · Mouse 3 · F7 · F8
 RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
 RS_DM_EMPTY	No demos yet. Record one in a game with /record and stop with /stoprecord.	Nenhuma demo ainda. Grave numa partida com /record e pare com /stoprecord.
 RS_DM_HOW	Recording	Gravando
@@ -185,6 +218,7 @@ RS_GT_POWERDUEL	Power duel	Duelo de poder
 RS_GT_SIEGE	Siege	Cerco
 RS_GT_SINGLE	Single player	Um jogador
 RS_GT_TEAM	Team FFA	Equipes
+RS_HINTS_CAMERA	UP DOWN:choose|LEFT RIGHT:change|Esc:back	UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar
 RS_HINTS_CHAR	Enter:choose|Esc:back	Enter:escolher|Esc:voltar
 RS_HINTS_CREATE	Enter:change|Esc:back	Enter:mudar|Esc:voltar
 RS_HINTS_DEMOS	UP DOWN:choose|Enter:play|Esc:back	UP DOWN:escolher|Enter:assistir|Esc:voltar
@@ -219,6 +253,8 @@ RS_IG_BOTS	Add bot	Adicionar bot
 RS_IG_BOTS_D	Only on your own server.	Só no seu próprio servidor.
 RS_IG_CALLVOTE	Call a vote	Pedir votação
 RS_IG_CALLVOTE_D	Ask the players to change map, mode or limits, or to kick someone.	Peça aos jogadores para trocar mapa, modo ou limites, ou expulsar alguém.
+RS_IG_CAMERA	Camera	Câmera
+RS_IG_CAMERA_D	Distance, height, shoulder and field of view, with the game in view. Photo mode for pictures and videos.	Distância, altura, ombro e campo de visão, vendo o jogo. Photo mode para fotos e vídeos.
 RS_IG_CLASS	Class	Classe
 RS_IG_CLASS_D	Pick your Siege team and class.	Escolha a equipe e a classe do Siege.
 RS_IG_JOIN	Team	Equipe
@@ -306,6 +342,8 @@ RS_K_MIND	Mind trick	Truque mental
 RS_K_MIND_D	Jedi Mind Trick.	Truque mental Jedi.
 RS_K_MLOOK	Mouse look	Olhar com o mouse
 RS_K_MLOOK_D	Held: the mouse turns the view.	Segurando: o mouse vira a visão.
+RS_K_PHOTO	Photo mode	Photo mode
+RS_K_PHOTO_D	Free camera for photos and short videos without the interface. Freezes demos and games against bots.	Câmera livre para fotos e vídeos curtos sem a interface. Congela demos e partidas contra bots.
 RS_K_PROTECT	Protect	Proteção
 RS_K_PROTECT_D	Force Protect.	Proteção da Força.
 RS_K_PULL	Pull	Puxar
@@ -642,6 +680,7 @@ RS_TIP_10	Feint: press the saber key in the first 0.6 s of a swing to cancel it.
 RS_TIP_11	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
 RS_TIP_12	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
 RS_TIP_13	Your guard covers 240 degrees in front. Hits from behind always land.	A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam.
+RS_TIP_14	F8 opens Photo mode: free camera, filters and clean photos. Against bots and in demos the scene freezes.	F8 abre o Photo mode: câmera livre, filtros e fotos limpas. Contra bots e em demos a cena congela.
 RS_TIP_2	Only the defender's Posture fills. Attacking is free; being blocked perfectly is not.	Só a Postura de quem defende enche. Atacar é de graça; levar um perfeito, não.
 RS_TIP_3	Holding the guard too long turns it BAD: half the damage gets through.	Segurar a guarda tempo demais vira RUIM: metade do dano passa.
 RS_TIP_4	A full Posture bar breaks your guard for 3 seconds. The next hit is a DECISIVE BLOW.	Barra de Postura cheia quebra a guarda por 3 segundos. O próximo golpe é DECISIVO.

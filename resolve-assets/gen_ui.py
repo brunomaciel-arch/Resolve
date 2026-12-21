@@ -131,6 +131,8 @@ TIPS = [
 	 "Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots."),
 	("Your guard covers 240 degrees in front. Hits from behind always land.",
 	 "A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam."),
+	("F8 opens Photo mode: free camera, filters and clean photos. Against bots and in demos the scene freezes.",
+	 "F8 abre o Photo mode: câmera livre, filtros e fotos limpas. Contra bots e em demos a cena congela."),
 ]
 for i, (en, pt) in enumerate(TIPS):
 	tr("TIP_%d" % (i + 1), en, pt)
@@ -452,6 +454,10 @@ def ingame_menu():
 		dict(name="resolve", text=tr("NAV_RESOLVE", "Resolve", "Resolve"),
 			 descText=tr("NAV_RESOLVE_D", "Combat rules, HUD, bots and the Resolve keys.", "Regras do combate, HUD, bots e as teclas do Resolve."),
 			 action=[SND, "close ingame", "open resolve"]),
+		dict(name="camera", text=tr("IG_CAMERA", "Camera", "Câmera"),
+			 descText=tr("IG_CAMERA_D", "Distance, height, shoulder and field of view, with the game in view. Photo mode for pictures and videos.",
+						 "Distância, altura, ombro e campo de visão, vendo o jogo. Photo mode para fotos e vídeos."),
+			 action=[SND, "close ingame", "open ingame_camera"]),
 		dict(name="vote", text=tr("IG_VOTE", "Vote", "Votar"),
 			 descText=tr("IG_VOTE_D", "Vote yes or no on the current vote.", "Vote sim ou não na votação aberta."),
 			 action=[SND, "open ingame_vote"], cvarTest="ui_singleplayeractive", disableCvar=["1"]),
@@ -483,6 +489,91 @@ def ingame_menu():
 	m.add(name="caption", style=CAPTION, r=(70, 412, 280, 36), decoration=True)
 	m.add(name="server", style=SERVERINFO, r=(590, 104, 216, 200), rsAnchor=RIGHT, decoration=True)
 	hints(m, tr("HINTS_INGAME", "UP DOWN:choose|Enter:open|Esc:resume", "UP DOWN:escolher|Enter:abrir|Esc:voltar ao jogo"))
+	return m
+
+
+# ------------------------------------------------------------------ câmera (1.0.4)
+CAM_PRESETS = [("padrao", tr("CAM_P1", "Standard", "Padrão"), 1, tr("CAM_P1_D", "Jedi Academy's camera.", "A câmera do Jedi Academy.")),
+			   ("ombro", tr("CAM_P2", "Shoulder", "Ombro"), 2, tr("CAM_P2_D", "Close and to the side, over the shoulder.", "Perto e de lado, por cima do ombro.")),
+			   ("cinematica", tr("CAM_P3", "Cinematic", "Cinemática"), 3, tr("CAM_P3_D", "Farther and smoother.", "Mais longe e mais suave.")),
+			   ("duelo", tr("CAM_P4", "Duel", "Duelo"), 4, tr("CAM_P4_D", "Higher, to see the whole opponent.", "Mais alta, para ver o adversário inteiro."))]
+
+
+def cam_rows():
+	"""(cvar, rótulo, mínimo, máximo, padrão, descrição)"""
+	return [
+		("cg_thirdPersonRange", tr("CAM_RANGE", "Distance", "Distância"), 40, 300, 80,
+		 tr("CAM_RANGE_D", "How far the camera stays. The server sets the maximum.", "Quanto a câmera fica longe. O servidor define o máximo.")),
+		("cg_thirdPersonVertOffset", tr("CAM_VERT", "Height", "Altura"), -40, 80, 16,
+		 tr("CAM_VERT_D", "Height of the point the camera looks at.", "Altura do ponto para onde a câmera olha.")),
+		("cg_thirdPersonHorzOffset", tr("CAM_SIDE", "Shoulder", "Ombro"), -64, 64, 0,
+		 tr("CAM_SIDE_D", "Moves the camera to the side: positive goes right, negative goes left. The server sets the maximum.",
+			"Leva a câmera para o lado: positivo vai para a direita, negativo para a esquerda. O servidor define o máximo.")),
+		("cg_thirdPersonAngle", tr("CAM_ANGLE", "Angle", "Ângulo"), -180, 180, 0,
+		 tr("CAM_ANGLE_D", "Turns the camera around you (180 = from the front).", "Gira a câmera em volta de você (180 = de frente).")),
+		("cg_thirdPersonPitchOffset", tr("CAM_PITCH", "Tilt", "Inclinação"), -45, 45, 0,
+		 tr("CAM_PITCH_D", "Looks a bit from above (positive) or from below (negative).", "Olha um pouco de cima (positivo) ou de baixo (negativo).")),
+		("cg_fov", tr("CAM_FOV", "Field of view", "Campo de visão"), 60, 120, 80,
+		 tr("CAM_FOV_D", "How much of the scene fits on screen.", "Quanto da cena cabe na tela.")),
+		("cg_thirdPersonCameraDamp", tr("CAM_DAMP", "Camera smoothing", "Suavidade da câmera"), 0, 1, 0.3,
+		 tr("CAM_DAMP_D", "Lower = the camera follows you more softly. 100% = no smoothing.", "Menor = a câmera segue você mais macia. 100% = sem suavizar.")),
+		("cg_thirdPersonTargetDamp", tr("CAM_TDAMP", "Aim smoothing", "Suavidade da mira"), 0, 1, 0.5,
+		 tr("CAM_TDAMP_D", "Lower = the point the camera looks at moves more softly.", "Menor = o ponto para onde a câmera olha anda mais macio.")),
+	]
+
+
+def camera_block(m, X, y, W, group=None, anchor=None):
+	"""presets e linhas da câmera; devolve o y depois da última linha"""
+	g = dict(group=group, visible=0) if group else {}
+	a = dict(rsAnchor=anchor) if anchor is not None else {}
+	m.add(style=SECTION, r=(X, y, W, 14), decoration=True, text=tr("CAM_PRESETS", "Presets", "Presets"), **g, **a)
+	y += 18
+	sw = (W - 3 * 6) / 4
+	sx = X
+	for key, lab, val, desc in CAM_PRESETS:
+		m.add(name="campre_" + key, type=T_BUTTON, style=SEGMENT, r=(sx, y, sw, 20), text=lab, rsSel=("ui_rsCamPreset", str(val)),
+			  descText=desc, action=[SND, 'exec "exec resolve_cam_%s.cfg"' % key], **g, **a)
+		sx += sw + 6
+	y += 30
+	m.add(style=SECTION, r=(X, y, W, 14), decoration=True, text=tr("CAM_ADJUST", "Adjust", "Ajustes"), **g, **a)
+	y += 18
+	on_off = [(tr("OFF", "Off", "Desligado"), 0), (tr("ON", "On", "Ligado"), 1)]
+	m.add(name="cam_third", type=T_MULTI, style=ROW, r=(X, y, W, 20), text=tr("CAM_THIRD", "Third person", "Terceira pessoa"),
+		  cvar="cg_thirdPerson", cvarFloatList=on_off,
+		  descText=tr("CAM_THIRD_D", "Camera behind the character also with guns and Force (the saber is always in third person).",
+					  "Câmera atrás do personagem também com armas e Força (com o sabre ela é sempre em terceira pessoa)."),
+		  action=[SND], **g, **a)
+	y += 21
+	rw = W - 62
+	for i, (cv, lab, lo, hi, dv, desc) in enumerate(cam_rows()):
+		m.add(name="cam_%d" % i, type=T_SLIDER, style=ROW, r=(X, y, rw, 20), text=lab, cvarFloat=(cv, dv, lo, hi), descText=desc,
+			  action=[SND, "setcvar ui_rsCamPreset 0"], **g, **a)
+		m.add(name="camr_%d" % i, type=T_BUTTON, style=GHOST, r=(X + rw + 6, y + 1, 56, 18), text=tr("CAM_RESET", "Reset", "Restaurar"),
+			  descText=desc, action=[SND, "setcvar %s %g" % (cv, dv), "setcvar ui_rsCamPreset 0"], **g, **a)
+		y += 21
+	return y
+
+
+def camera_menu():
+	"""painel de câmera dentro do jogo: fica à esquerda e deixa o jogo à vista para ver o ajuste na hora"""
+	m = Menu("ingame_camera", False, "Câmera (dentro do jogo): painel lateral, o jogo continua visível")
+	m.props.append("outOfBoundsClick")
+	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_camera", "open ingame"]
+	X, W = 30, 350
+	bg = m.add(name="cam_bg", style=PANEL, r=(X - 14, 52, W + 28, 400), rsAnchor=LEFT, decoration=True)
+	m.add(name="cam_title", style=TEXT, r=(X, 62, W, 22), rsAnchor=LEFT, text=tr("IG_CAMERA", "Camera", "Câmera"),
+		  font=F_DISPB, textscale=1.4, forecolor="0.949 0.965 0.98 1", decoration=True)
+	y = camera_block(m, X, 94, W, anchor=LEFT)
+	y += 8
+	m.add(name="cam_photo", type=T_BUTTON, style=PRIMARY, r=(X, y, W, 24), rsAnchor=LEFT,
+		  text=tr("CAM_PHOTO", "Photo mode", "Photo mode"), rsSub=tr("CAM_PHOTO_S", "F8", "F8"),
+		  descText=tr("CAM_PHOTO_D", "Free camera, filters, lights, clean photos and short videos. In demos and against bots the scene freezes.",
+					  "Câmera livre, filtros, luzes, fotos limpas e vídeos curtos. Em demos e contra bots a cena congela."),
+		  action=[SND, "close ingame_camera", "uiScript closeingame", 'exec "rs_photo"'])
+	y += 30
+	m.add(name="caption", style=CAPTION, r=(X, y, W, 36), rsAnchor=LEFT, decoration=True)
+	bg["r"] = (X - 14, 52, W + 28, y + 44 - 52)	# o painel termina logo depois da legenda
+	hints(m, tr("HINTS_CAMERA", "UP DOWN:choose|LEFT RIGHT:change|Esc:back", "UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar"))
 	return m
 
 
@@ -582,6 +673,8 @@ def bind_rows():
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
 			B("rs_menu", "RSMENU", "Resolve menu", "Menu do Resolve", "Opens the Resolve options, in the main menu and in game.",
 			  "Abre as opções do Resolve, no menu principal e no jogo."),
+			B("rs_photo", "PHOTO", "Photo mode", "Photo mode", "Free camera for photos and short videos without the interface. Freezes demos and games against bots.",
+			  "Câmera livre para fotos e vídeos curtos sem a interface. Congela demos e partidas contra bots."),
 		]),
 	]
 
@@ -753,9 +846,9 @@ def settings_menu(name, ingame, start):
 		yend = rows(g, 106, items, rh=20)
 		if g == "keys_resolve":
 			m.add(name="rs_defaultkeys", group=g, type=T_BUTTON, style=GHOST, r=(X, yend + 8, W, 24), visible=0, rsColor=AMBER,
-				  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7"),
-				  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7.",
-							  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7."),
+				  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8"),
+				  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7, Photo mode on F8.",
+							  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7, Photo mode no F8."),
 				  action=[SND, "uiScript rs_defaultKeys"])
 	# --- jogo
 	rows("set_game", 92, [
@@ -819,6 +912,7 @@ def resolve_menu():
 	title(m, "Resolve", tr("BACK", "Back", "Voltar"), esc,
 		  tr("RS_SUB", "saber combat options", "opções do combate de sabre"))
 	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("hud", tr("RC_HUD", "HUD", "HUD")),
+			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
 	groups = ["rs_" + c for c, _ in cats]
 
@@ -906,6 +1000,12 @@ def resolve_menu():
 		m.add(name="hud_%d" % i, group="rs_hud", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
 			  action=[SND], **extra)
 		yy += 21
+	# câmera (1.0.4)
+	yy = camera_block(m, X, 94, W, group="rs_camera")
+	m.add(group="rs_camera", style=TEXT, r=(X, yy + 6, W, 24), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
+		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
+		  text=tr("CAM_NOTE", "In game, Esc > Camera shows these settings with the game in view. Photo mode: F8 in game.",
+				  "No jogo, Esc > Câmera mostra estes ajustes com o jogo à vista. Photo mode: F8 dentro do jogo."))
 	# teclas
 	m.add(group="rs_keys", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("C_KEYS", "Keys", "Teclas"))
 	yy = 112
@@ -913,9 +1013,9 @@ def resolve_menu():
 		m.add(group="rs_keys", type=T_BIND, style=ROW, r=(X, yy, W, 20), visible=0, cvar=c, text=l, descText=d, action=[SND])
 		yy += 21
 	m.add(name="rs_defaultkeys", group="rs_keys", type=T_BUTTON, style=GHOST, r=(X, yy + 8, W, 24), visible=0, rsColor=AMBER,
-		  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7"),
-		  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7.",
-					  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7."),
+		  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8"),
+		  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7, Photo mode on F8.",
+					  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7, Photo mode no F8."),
 		  action=[SND, "uiScript rs_defaultKeys"])
 	# tela
 	m.add(group="rs_screen", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("C_VIDEO", "Display", "Tela"))
@@ -1835,7 +1935,7 @@ def write_strings():
 def main():
 	write_menu("main.menu", [main_menu()], assets=True)
 	write_menu("settings.menu", [settings_menu("setup_menu", False, "video"), settings_menu("controlsMenu", False, "keys")])
-	write_menu("ingame.menu", [ingame_menu()], assets=True)
+	write_menu("ingame.menu", [ingame_menu(), camera_menu()], assets=True)
 	write_menu("ingame_settings.menu", [settings_menu("ingame_setup", True, "video"), settings_menu("ingame_controls", True, "keys")])
 	write_menu("resolve.menu", [resolve_menu()])
 	write_menu("servers.menu", [servers_menu()])

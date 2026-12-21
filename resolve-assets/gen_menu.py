@@ -83,8 +83,10 @@ bind("b_finta", "Finta / ligar sabre:", "weapon 1", L, y,
      "No comeco do golpe (ate 0,6 s), cancela o ataque. Fora dele, liga e desliga o sabre.")
 y += 20
 bind("b_menu", "Este menu:", "rs_menu", L, y, "Tecla para abrir este menu dentro do jogo.")
+y += 20
+bind("b_photo", "Photo mode:", "rs_photo", L, y, "Camera livre para fotos e videos sem a interface (1.0.4).")
 
-y += 34
+y += 30
 header("h_tela", "TELA", L, y)
 y += 28
 button("t_desktop", "Resolucao da area de trabalho", L, y, 290, 'exec "rs_tela" ;',

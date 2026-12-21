@@ -32,3 +32,4 @@ resolve-assets/pk3/ui/rs/*.txt text eol=crlf
 resolve-assets/pk3/resolve_padrao.cfg text eol=crlf
 resolve-assets/pk3/resolve_treino.cfg text eol=crlf
 resolve-assets/pk3/resolve_hardcore.cfg text eol=crlf
+resolve-assets/pk3/resolve_cam_*.cfg text eol=crlf

@@ -1401,10 +1401,22 @@
 		}
 		itemDef
 		{
+			group		"keys_resolve"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PHOTO
+			cvar		"rs_photo"
+			descText		@RS_K_PHOTO_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 214 372 24
+			rect			236 234 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S
@@ -3063,10 +3075,22 @@
 		}
 		itemDef
 		{
+			group		"keys_resolve"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_PHOTO
+			cvar		"rs_photo"
+			descText		@RS_K_PHOTO_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 214 372 24
+			rect			236 234 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S

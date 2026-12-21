@@ -1,4 +1,4 @@
-RESOLVE 1.0.3 - combate de sabre por tempo para Jedi Academy (OpenJK)
+RESOLVE 1.0.4 - combate de sabre por tempo para Jedi Academy (OpenJK)
 =====================================================================
 Um projeto SDG.                                 (English: README.txt)
 
@@ -184,6 +184,42 @@ MENUS
   > Classico (ou /ui_rsTheme 0 e /ui_load).
 
 
+CAMERA E PHOTO MODE (1.0.4)
+---------------------------
+Camera em 3a pessoa: Esc > Camera abre um painel ao lado, com o jogo a
+vista, para ajustar distancia, altura, ombro (camera de lado), angulo,
+inclinacao, campo de visao e suavidade, com presets Padrao, Ombro,
+Cinematica e Duelo (tambem no F7, aba Camera, e no console: /rs_cam ombro).
+O servidor limita a distancia e o ombro (rs_camMaxRange, rs_camMaxSide).
+
+Photo mode: F8 (teclas recomendadas) ou /rs_photo. A interface some e a
+camera fica livre:
+  WASD mover, Espaco e C subir e descer, Shift rapido, Ctrl devagar
+  mouse olhar, rodinha muda a lente, Q e E inclinam, R volta ao normal
+  F orbita em volta de um personagem, T troca o alvo
+  1, 2, 3 voltam a um enquadramento; Ctrl+1, 2, 3 guardam
+  clique esquerdo tira a foto; botao direito (ou Tab) esconde o painel
+  setas mexem no painel: filtro de cor, vinheta, grao, faixas de cinema,
+  guia de composicao, luzes, brilho das laminas, esconder voce ou os
+  outros, marca RESOLVE, formato JPG ou PNG
+  Esc (ou F8) sai
+A cena congela de verdade em demos (o "." avanca um pouco) e no seu proprio
+jogo contra bots. Em servidor de outra pessoa nada congela: o jogo segue e
+o seu personagem pode ser atingido; a camera fica perto de voce
+(rs_photoMaxRange) e o servidor pode desligar o modo (rs_photoOnline 0).
+As fotos vao para Documentos\My Games\OpenJK\resolve\screenshots.
+
+Videos curtos: no Photo mode, marque pontos com K (2 a 16), confira com
+L e grave com V. A camera passa pelos pontos em 6 segundos (2 a 20 no
+painel) e o jogo grava um AVI em ...\resolve\videos, sem a interface. Em
+demo ou contra bots o tempo pode ficar parado (a camera anda pela cena
+congelada) ou andar. Para virar GIF ou MP4, use o ffmpeg:
+  ffmpeg -i video.avi -c:v libx264 -crf 18 -pix_fmt yuv420p video.mp4
+  ffmpeg -i video.avi -vf "fps=20,scale=960:-1:flags=lanczos" video.gif
+Foto em resolucao maior que a da tela: ative o DSR (NVIDIA) ou o VSR (AMD)
+e escolha a resolucao maior no jogo.
+
+
 DEMOS
 -----
 Dentro de uma partida, no console:
@@ -200,6 +236,8 @@ COMANDOS E AJUSTES
                     /rs_info rs_pbWindow explica so esse)
 /rs_debug 1 ou 2    o console mostra cada resultado (2: tambem os bots)
 +rs_block           segurar para bloquear (ligue a uma tecla com bind)
+/rs_photo           Photo mode (F8 nas teclas recomendadas)
+/rs_cam nome        camera: padrao, ombro, cinematica ou duelo
 Todos os numeros das regras sao cvars rs_* do servidor. Exemplos:
   /rs_pbWindow 200          janela do perfeito maior
   /rs_postureDecay 6        postura esvazia duas vezes mais rapido

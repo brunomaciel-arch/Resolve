@@ -62,6 +62,7 @@ set(MPCGameCgameFiles
 	"${MPDir}/cgame/cg_resolve.c" # RESOLVE
 	"${MPDir}/cgame/cg_resolve_hud.c" # RESOLVE
 	"${MPDir}/cgame/cg_resolve_load.c" # RESOLVE
+	"${MPDir}/cgame/cg_resolve_photo.c" # RESOLVE 1.0.4: câmera e Photo mode
 	"${MPDir}/cgame/cg_consolecmds.c"
 	"${MPDir}/cgame/cg_cvar.c"
 	"${MPDir}/cgame/cg_draw.c"

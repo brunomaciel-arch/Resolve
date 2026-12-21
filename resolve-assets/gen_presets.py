@@ -40,3 +40,24 @@ for key, (msg, over, client) in PRESETS.items():
     with open(path, "w", encoding="ascii", newline="\r\n") as f:
         f.write("\n".join(lines) + "\n")
     print(path)
+
+# RESOLVE 1.0.4: presets de câmera em 3ª pessoa (/rs_cam <nome> ou o menu de câmera)
+CAM = ["cg_thirdPersonRange", "cg_thirdPersonVertOffset", "cg_thirdPersonHorzOffset", "cg_thirdPersonAngle",
+       "cg_thirdPersonPitchOffset", "cg_thirdPersonCameraDamp", "cg_thirdPersonTargetDamp", "cg_smoothCamera"]
+CAM_PRESETS = {
+    "padrao":     (1, "Camera padrao do JKA.",                       ["80", "16", "0", "0", "0", "0.3", "0.5", "0"]),
+    "ombro":      (2, "Camera de ombro: perto e de lado.",           ["65", "6", "22", "0", "0", "0.35", "0.6", "1"]),
+    "cinematica": (3, "Camera cinematica: mais longe e mais suave.", ["120", "8", "14", "0", "4", "0.15", "0.35", "1"]),
+    "duelo":      (4, "Camera de duelo: alta, ve o adversario todo.", ["105", "22", "0", "0", "8", "0.4", "0.65", "1"]),
+}
+for key, (num, msg, vals) in CAM_PRESETS.items():
+    lines = [f"// RESOLVE - camera {key} (gerado por resolve-assets/gen_presets.py)",
+             f"// Uso no console: rs_cam {key}  (ou exec resolve_cam_{key}.cfg). O servidor limita distancia e ombro."]
+    for n, v in zip(CAM, vals):
+        lines.append(f'seta {n} "{v}"')
+    lines.append(f'seta ui_rsCamPreset "{num}"')
+    lines.append(f'echo "^3RESOLVE^7 {msg}"')
+    path = os.path.join(here, "pk3", f"resolve_cam_{key}.cfg")
+    with open(path, "w", encoding="ascii", newline="\r\n") as f:
+        f.write("\n".join(lines) + "\n")
+    print(path)

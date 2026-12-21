@@ -329,6 +329,15 @@ static void RS_HudTextPaint( float x, float y, float scale, vec4_t c, const char
 		text, c, rsHudFont[k] | STYLE_DROPSHADOW | ( blink ? STYLE_BLINK : 0 ), -1, sc );
 }
 
+// RESOLVE 1.0.4: as mesmas fontes para o Photo mode (cg_resolve_photo.c)
+float CG_RsTextWidth( const char *text, float scale ) {
+	return RS_HudTextWidth( text, scale );
+}
+
+void CG_RsTextPaint( float x, float y, float scale, vec4_t color, const char *text ) {
+	RS_HudTextPaint( x, y, scale, color, text, qfalse );
+}
+
 // Texto com x em medidas de desenho. align: 0 esquerda, 1 centro, 2 direita.
 static void RS_DText( float x, float y, float scale, const vec4_t color, const char *text, int align, qboolean blink ) {
 	vec4_t	c;

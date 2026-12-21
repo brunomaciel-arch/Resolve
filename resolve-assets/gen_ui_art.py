@@ -389,6 +389,46 @@ def console_logo(path, w=1024, h=512):
 	im.save(base + ".png")
 
 
+# RESOLVE 1.0.4: Photo mode
+def photo_vignette(n=512):
+	"""vinheta do Photo mode: transparente no meio, preta na borda; a força vem da cor (alfa)"""
+	s, c = surface(n, n)
+	g = cairo.RadialGradient(n / 2, n / 2, n * 0.18, n / 2, n / 2, n * 0.72)
+	for i in range(13):
+		t = i / 12
+		g.add_color_stop_rgba(t, 0, 0, 0, 0.92 * t ** 1.8)
+	c.set_source(g)
+	c.paint()
+	return s
+
+
+def photo_grain(n=256, seed=7):
+	"""ruído de filme que se repete sem emenda: cinza com alfa variando, preto e branco misturados"""
+	import numpy as np
+	from PIL import Image
+	rng = np.random.default_rng(seed)
+	v = rng.normal(0.0, 1.0, (n, n))
+	# grão um pouco mais grosso que um pixel: média com os vizinhos (com volta nas bordas)
+	v = (v + np.roll(v, 1, 0) * 0.5 + np.roll(v, 1, 1) * 0.5) / 2.0
+	v = np.clip(v / 2.2, -1.0, 1.0)
+	rgb = np.where(v[..., None] > 0, 255, 0).astype(np.uint8).repeat(3, axis=2)
+	a = (np.abs(v) * 150).astype(np.uint8)
+	im = np.dstack([rgb, a])
+	os.makedirs(OUT, exist_ok=True)
+	Image.fromarray(im, "RGBA").save(os.path.join(OUT, "photo_grain.png"))
+
+
+def photo_shaders():
+	"""filtros de cor do Photo mode: misturas sobre a tela inteira, a cor vem do R_SetColor"""
+	blends = (("photo_mul", "GL_DST_COLOR GL_ZERO"), ("photo_add", "GL_ONE GL_ONE"), ("photo_dbl", "GL_DST_COLOR GL_SRC_COLOR"))
+	for name, bf in blends:
+		shaders.extend(["gfx/rs/" + name, "{", "\tnopicmip", "\tnomipmaps", "\t{", "\t\tmap $whiteimage",
+						"\t\tblendFunc " + bf, "\t\trgbGen vertex", "\t}", "}", ""])
+	# grão: textura repetida (map, não clampmap), sem mipmap para não virar cinza
+	shaders.extend(["gfx/rs/photo_grain", "{", "\tnopicmip", "\tnomipmaps", "\tnoTC", "\t{", "\t\tmap gfx/rs/photo_grain.png",
+					"\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "\t\trgbGen vertex", "\t\talphaGen vertex", "\t}", "}", ""])
+
+
 def main():
 	shaders.extend(["// RESOLVE: gerado por resolve-assets/gen_ui_art.py", ""])
 	save(diamond(), "diamond")
@@ -400,6 +440,9 @@ def main():
 	save(gradient(256, 8, True), "grad_h", mip=False)
 	save(gradient(8, 256, False), "grad_v", mip=False)
 	save(vignette(), "vignette", mip=False)
+	save(photo_vignette(), "photo_vignette", mip=False)
+	photo_grain()
+	photo_shaders()
 	save(cursor(), "cursor")
 	save(solid(INK), "ink", mip=False)
 	save(solid((0, 0, 0), 0.0), "empty", mip=False)

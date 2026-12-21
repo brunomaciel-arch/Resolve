@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.0.3" src="https://img.shields.io/badge/version-1.0.3-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.0.4" src="https://img.shields.io/badge/version-1.0.4-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -117,6 +117,7 @@ models are shown.</sub>
 | Saber style | `L` |
 | Walk (heavy guard) | `Shift` |
 | Resolve menu | `F7` |
+| Photo mode | `F8` |
 
 Apply them once in **Settings › Keys › RESOLVE › Use recommended keys**.
 
@@ -130,6 +131,19 @@ duelists: they keep their distance, step in when you open up, feint when you rai
 early, see through your feints at high skill and use swingblock to recover their guard. Skill follows
 the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 
+### Camera and Photo mode
+
+**Esc › Camera** opens a side panel with the game in view: distance, height, shoulder, angle, tilt,
+field of view and smoothing, with Standard, Shoulder, Cinematic and Duel presets (`/rs_cam ombro`).
+Servers cap distance and shoulder (`rs_camMaxRange`, `rs_camMaxSide`).
+
+**Photo mode** (`F8` or `/rs_photo`) hides the interface and frees the camera: fly through the scene
+or orbit any character, change the lens and roll, add color filters, vignette, film grain, letterbox
+and studio lights, hide characters, save framings and take clean JPG or PNG photos. Mark a camera path
+and record it as a short AVI video. The scene really freezes in demos and in your own game against
+bots; on other people's servers the game goes on, the camera stays close to you and the server can
+turn the mode off (`rs_photoOnline 0`).
+
 ## Install
 
 **Requirements**
@@ -141,7 +155,7 @@ the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 
 **Windows**
 
-1. Download `RESOLVE-1.0.3.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.0.4.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.

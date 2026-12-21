@@ -3312,19 +3312,20 @@
 
 		itemDef 
 		{
-			name				rs_defaultkeys
+			name				rs_bind6
 			group				resolvecontrols
-			type				ITEM_TYPE_BUTTON
-			text				"Usar teclas recomendadas"
-			rect				260 272 340 14
-			textalign			ITEM_ALIGN_CENTER
-			textalignx			170
+			type				ITEM_TYPE_BIND
+			text				"Photo mode:"
+			cvar				"rs_photo"
+			rect				260 258 340 14
+			textalign			ITEM_ALIGN_RIGHT
+			textalignx			174 
 			textaligny			0
 			font				4
 			textscale			1
 			forecolor			.615 .615 .956 1
 			visible				0
-			descText			"Bloqueio no botao direito, ataque alternativo na rodinha, menu no F7."
+			descText			"Fotos e videos curtos sem a interface, com a camera livre."
 			action 
 			{ 
 				play			sound/interface/button1
@@ -3332,11 +3333,43 @@
 
 			mouseenter 
 			{
-				show			highlight7
+				show			highlight6
+				show			keybindstatus
 			}
 			mouseexit 
 			{ 
-				hide			highlight7
+				hide			highlight6
+				hide			keybindstatus
+			}
+		}
+
+		itemDef 
+		{
+			name				rs_defaultkeys
+			group				resolvecontrols
+			type				ITEM_TYPE_BUTTON
+			text				"Usar teclas recomendadas"
+			rect				260 286 340 14
+			textalign			ITEM_ALIGN_CENTER
+			textalignx			170
+			textaligny			0
+			font				4
+			textscale			1
+			forecolor			.615 .615 .956 1
+			visible				0
+			descText			"Bloqueio no botao direito, ataque alternativo na rodinha, menu no F7, Photo mode no F8."
+			action 
+			{ 
+				play			sound/interface/button1
+			}
+
+			mouseenter 
+			{
+				show			highlight8
+			}
+			mouseexit 
+			{ 
+				hide			highlight8
 			}
 		}
 

@@ -5,6 +5,29 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.0.4] - 2026-12-21
+
+### Added
+- **Photo mode** (`/rs_photo`, F8 with the recommended keys): free camera with collision, orbit around
+  any character, lens in mm and roll, eight color filters, vignette, film grain, letterbox
+  (2.39:1 to vertical 9:16), composition guides, up to three studio lights, blade glow, hide yourself
+  or the other characters, an optional RESOLVE mark, three saved framings, and JPG or PNG photos with
+  no interface.
+- **Short videos from a camera path**: mark 2 to 16 points (K), preview (L) and record (V). The game
+  writes an AVI with the engine's own recorder at a fixed frame rate, with no interface.
+- The scene **really freezes in demos** (`cl_freezeDemo`, "." steps a little) **and in your own game
+  against bots** (the engine pauses a local server with a single human). On other people's servers
+  Photo mode only adjusts the camera and the image: the game goes on, the camera stays close to you
+  (`rs_photoMaxRange`) and the server can turn it off (`rs_photoOnline 0`).
+- **Camera settings with the game in view**: Esc › Camera opens a side panel (also a Camera tab in the
+  Resolve menu) with distance, height, shoulder, angle, tilt, field of view and smoothing, a reset per
+  row and four presets (`/rs_cam padrao|ombro|cinematica|duelo`). The shoulder offset is no longer a
+  cheat cvar; the server caps distance and shoulder (`rs_camMaxRange`, `rs_camMaxSide`), and the
+  shoulder offset no longer goes through walls.
+
+### Changed
+- "Use recommended keys" also binds Photo mode to F8.
+
 ## [1.0.3] - 2026-12-20
 
 ### Added

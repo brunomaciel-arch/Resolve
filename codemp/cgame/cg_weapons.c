@@ -788,6 +788,10 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	weaponInfo_t	*weapon;
 	float cgFov = cg_fovViewmodel.integer ? cg_fovViewmodel.value : cg_fov.value;
 
+	if ( CG_RsPhotoActive() ) {	// RESOLVE 1.0.4: o Photo mode não mostra a arma na mão
+		return;
+	}
+
 	if (cgFov < 1)
 		cgFov = 1;
 	if (cgFov > 130)

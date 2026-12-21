@@ -256,6 +256,7 @@ void RS_UI_Init( void ) {
 	{
 		vmCvar_t preset;	// preset de regras escolhido por último (os resolve_*.cfg gravam)
 		trap->Cvar_Register( &preset, "ui_rsPreset", "2", CVAR_ARCHIVE );
+		trap->Cvar_Register( &preset, "ui_rsCamPreset", "1", CVAR_ARCHIVE );	// RESOLVE 1.0.4: preset de câmera (resolve_cam_*.cfg)
 	}
 	trap->Cvar_Register( &ui_rsVersion, "ui_rsVersion", RS_VERSION, CVAR_ROM );
 	trap->Cvar_Set( "ui_rsVersion", RS_VERSION );
@@ -2074,7 +2075,7 @@ qboolean RS_UI_DrawCursor( void ) {
 // ---------------------------------------------------------------------------
 // RESOLVE: tela de conexão (do "Iniciando" até o mapa começar a carregar)
 // ---------------------------------------------------------------------------
-#define RS_TIP_COUNT	13
+#define RS_TIP_COUNT	14	// RESOLVE 1.0.4: dica do Photo mode
 #define RS_TIP_MS		7000
 #define RS_ART_ASPECT	( 16.0f / 9.0f )
 

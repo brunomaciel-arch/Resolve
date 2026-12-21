@@ -352,7 +352,7 @@ CG_CalcTargetThirdPersonViewLocation
 */
 static void CG_CalcIdealThirdPersonViewLocation(void)
 {
-	float thirdPersonRange = cg_thirdPersonRange.value;
+	float thirdPersonRange = CG_RsCamRange( cg_thirdPersonRange.value );	// RESOLVE 1.0.4: limite do servidor (rs_camMaxRange)
 
 	if (cg.snap && cg.snap->ps.m_iVehicleNum)
 	{
@@ -627,7 +627,7 @@ extern qboolean BG_UnrestrainedPitchRoll( playerState_t *ps, Vehicle_t *pVeh );
 static void CG_OffsetThirdPersonView( void )
 {
 	vec3_t diff;
-	float thirdPersonHorzOffset = cg_thirdPersonHorzOffset.value;
+	float thirdPersonHorzOffset = CG_RsCamSide( cg_thirdPersonHorzOffset.value );	// RESOLVE 1.0.4: limite do servidor (rs_camMaxSide)
 	float deltayaw;
 
 	if (cg.snap && cg.snap->ps.m_iVehicleNum)
@@ -726,7 +726,9 @@ static void CG_OffsetThirdPersonView( void )
 	// The next thing to do is to see if we need to calculate a new camera target location.
 
 	// If we went back in time for some reason, or if we just started, reset the sample.
-	if (cameraLastFrame == 0 || cameraLastFrame > cg.time)
+	// RESOLVE 1.0.4: com o tempo parado (pausa, demo congelada) a suavização não anda; vai direto
+	// para a posição pedida, para os ajustes do menu de câmera aparecerem na hora
+	if (cameraLastFrame == 0 || cameraLastFrame > cg.time || CG_RsCamFrozen())
 	{
 		CG_ResetThirdPersonViewDamp();
 	}
@@ -808,8 +810,13 @@ static void CG_OffsetThirdPersonView( void )
 	// Temp: just move the camera to the side a bit
 	if ( thirdPersonHorzOffset != 0.0f )
 	{
+		// RESOLVE 1.0.4: o deslocamento de ombro também não atravessa parede
+		trace_t trace;
+		vec3_t side;
 		AnglesToAxis( cg.refdef.viewangles, cg.refdef.viewaxis );
-		VectorMA( cameraCurLoc, thirdPersonHorzOffset, cg.refdef.viewaxis[1], cameraCurLoc );
+		VectorMA( cameraCurLoc, thirdPersonHorzOffset, cg.refdef.viewaxis[1], side );
+		CG_Trace( &trace, cameraCurLoc, cameramins, cameramaxs, side, cg.snap->ps.clientNum, MASK_CAMERACLIP );
+		VectorCopy( trace.endpos, cameraCurLoc );
 	}
 
 	// ...and of course we should copy the new view location to the proper spot too.
@@ -2610,8 +2617,11 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		cg.renderingThirdPerson = 0;
 	}
 
+	CG_RsPhotoFrame();	// RESOLVE 1.0.4: Photo mode (teclas, congelar, câmera; decide se você aparece)
+
 	// build cg.refdef
 	inwater = CG_CalcViewValues();
+	CG_RsPhotoView();	// RESOLVE 1.0.4: a vista do Photo mode no lugar da do jogo
 	CG_SetupFrustum();
 
 	if (cg_linearFogOverride)
@@ -2640,7 +2650,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	CG_CalcScreenEffects();
 
 	// first person blend blobs, done after AnglesToAxis
-	if ( !cg.renderingThirdPerson && cg.predictedPlayerState.pm_type != PM_SPECTATOR ) {
+	if ( !cg.renderingThirdPerson && cg.predictedPlayerState.pm_type != PM_SPECTATOR && !CG_RsPhotoActive() ) {	// RESOLVE 1.0.4
 		CG_DamageBlendBlob();
 	}
 
@@ -2677,7 +2687,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	// if there are any entities flagged as sound trackers and attached to other entities, update their sound pos
 	CG_UpdateSoundTrackers();
 
-	if (gCGHasFallVector)
+	if (gCGHasFallVector && !CG_RsPhotoActive())	// RESOLVE 1.0.4: o Photo mode manda na câmera
 	{
 		vec3_t lookAng;
 
@@ -2724,6 +2734,8 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 			trap->Cvar_Set("timescale", va("%f", timescale.value));
 		}
 	}
+
+	CG_RsPhotoAddLights();	// RESOLVE 1.0.4: luzes de estúdio do Photo mode
 
 	// actually issue the rendering calls
 	CG_DrawActive( stereoView );

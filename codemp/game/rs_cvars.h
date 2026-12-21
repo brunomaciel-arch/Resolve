@@ -85,6 +85,12 @@ RS_CVAR( rs_idleStance,			"1",		RS_RULE,	"Parado com o sabre ligado, o personage
 RS_CVAR( rs_idleMove,				"1",		RS_RULE,	"Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0)" )
 RS_CVAR( rs_readyHold,			"300",		RS_RULE,	"Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar" )
 
+// --- Câmera e Photo mode (1.0.4) ------------------------------------------------
+RS_CVAR( rs_camMaxRange,			"300",		RS_RULE,	"Câmera em 3ª pessoa: distância máxima, em unidades do jogo, que este servidor permite (cg_thirdPersonRange acima disso é cortado)" )
+RS_CVAR( rs_camMaxSide,			"64",		RS_RULE,	"Câmera de ombro: deslocamento lateral máximo (cg_thirdPersonHorzOffset), em unidades do jogo" )
+RS_CVAR( rs_photoOnline,			"1",		RS_RULE,	"Photo mode em servidor de outra pessoa: 1 = liberado, sem congelar a tela; 0 = desligado (no próprio jogo e em demos é sempre liberado)" )
+RS_CVAR( rs_photoMaxRange,		"160",		RS_RULE,	"Photo mode em servidor de outra pessoa: distância máxima, em unidades do jogo, entre a câmera livre e o jogador" )
+
 // --- Bots --------------------------------------------------------------------
 RS_CVAR( rs_botSkill,				"0",		RS_BOT,		"Dificuldade dos bots: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 4 = Grão-Mestre, 0 = segue o nível do /addbot (1-2, 3, 4, 5)" )
 RS_CVAR( rs_botErrMean1,			"400",		RS_BOT,		"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )

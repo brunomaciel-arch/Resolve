@@ -37,9 +37,11 @@ BINDS = [
 	 "Troca o estilo de luta do sabre."),
 	("Menu do Resolve:", "rs_menu",
 	 "Abre o menu de opcoes do Resolve."),
+	("Photo mode:", "rs_photo",
+	 "Fotos e videos curtos sem a interface, com a camera livre."),
 ]
 DEFAULT_TEXT = "Usar teclas recomendadas"
-DEFAULT_DESC = "Bloqueio no botao direito, ataque alternativo na rodinha, menu no F7."
+DEFAULT_DESC = "Bloqueio no botao direito, ataque alternativo na rodinha, menu no F7, Photo mode no F8."
 
 
 def find_item(text, name):

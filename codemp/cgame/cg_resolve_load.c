@@ -19,7 +19,7 @@ enum { LDF_DISP, LDF_DISPB, LDF_TEXT, LDF_TEXTB, LDF_MONO, LDF_CAPS };
 
 #define RS_LD_STR_MAX	160
 #define RS_LD_BUF		36000
-#define RS_LD_TIPS		13
+#define RS_LD_TIPS		14	// RESOLVE 1.0.4: dica do Photo mode
 #define RS_LD_TIP_MS	7000
 #define LD_MIN( a, b ) ( ( a ) < ( b ) ? ( a ) : ( b ) )
 

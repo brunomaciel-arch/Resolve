@@ -166,9 +166,21 @@
 		}
 		itemDef
 		{
-			name		"vote"
+			name		"camera"
 			type			1
 			rect			70 254 230 25
+			rsStyle			1		// NAV
+			text		@RS_IG_CAMERA
+			textscale			0.47
+			descText		@RS_IG_CAMERA_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_camera ; }
+		}
+		itemDef
+		{
+			name		"vote"
+			type			1
+			rect			70 279 230 25
 			rsStyle			1		// NAV
 			text		@RS_IG_VOTE
 			textscale			0.47
@@ -182,7 +194,7 @@
 		{
 			name		"callvote"
 			type			1
-			rect			70 279 230 25
+			rect			70 304 230 25
 			rsStyle			1		// NAV
 			text		@RS_IG_CALLVOTE
 			textscale			0.47
@@ -196,7 +208,7 @@
 		{
 			name		"addbot"
 			type			1
-			rect			70 304 230 25
+			rect			70 329 230 25
 			rsStyle			1		// NAV
 			text		@RS_IG_BOTS
 			textscale			0.47
@@ -210,7 +222,7 @@
 		{
 			name		"chat"
 			type			1
-			rect			70 329 230 25
+			rect			70 354 230 25
 			rsStyle			1		// NAV
 			text		@RS_IG_VOICE
 			textscale			0.47
@@ -224,7 +236,7 @@
 		{
 			name		"leave"
 			type			1
-			rect			70 354 230 25
+			rect			70 379 230 25
 			rsStyle			1		// NAV
 			text		@RS_IG_LEAVE
 			textscale			0.47
@@ -260,6 +272,363 @@
 			rsStyle			13		// HINTS
 			rsAnchor			1
 			text		@RS_HINTS_INGAME
+			decoration
+			visible			1
+		}
+	}
+	// Camera (dentro do jogo): painel lateral, o jogo continua visivel
+	menuDef
+	{
+		name			"ingame_camera"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		outOfBoundsClick
+		onESC { play "sound/interface/esc.wav" ; close ingame_camera ; open ingame ; }
+		itemDef
+		{
+			name		"cam_bg"
+			type			0
+			rect			16 52 378 379
+			rsStyle			8		// PANEL
+			rsAnchor			0
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"cam_title"
+			type			0
+			rect			30 62 350 22
+			rsStyle			7		// TEXT
+			rsAnchor			0
+			text		@RS_IG_CAMERA
+			font			6
+			textscale			1.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			30 94 350 14
+			rsStyle			6		// SECTION
+			rsAnchor			0
+			text		@RS_CAM_PRESETS
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"campre_padrao"
+			type			1
+			rect			30 112 83 20
+			rsStyle			17		// SEGMENT
+			rsAnchor			0
+			text		@RS_CAM_P1
+			rsSel			"ui_rsCamPreset=1"
+			descText		@RS_CAM_P1_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_cam_padrao.cfg" ; }
+		}
+		itemDef
+		{
+			name		"campre_ombro"
+			type			1
+			rect			119 112 83 20
+			rsStyle			17		// SEGMENT
+			rsAnchor			0
+			text		@RS_CAM_P2
+			rsSel			"ui_rsCamPreset=2"
+			descText		@RS_CAM_P2_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_cam_ombro.cfg" ; }
+		}
+		itemDef
+		{
+			name		"campre_cinematica"
+			type			1
+			rect			208 112 83 20
+			rsStyle			17		// SEGMENT
+			rsAnchor			0
+			text		@RS_CAM_P3
+			rsSel			"ui_rsCamPreset=3"
+			descText		@RS_CAM_P3_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_cam_cinematica.cfg" ; }
+		}
+		itemDef
+		{
+			name		"campre_duelo"
+			type			1
+			rect			297 112 83 20
+			rsStyle			17		// SEGMENT
+			rsAnchor			0
+			text		@RS_CAM_P4
+			rsSel			"ui_rsCamPreset=4"
+			descText		@RS_CAM_P4_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "exec resolve_cam_duelo.cfg" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			30 142 350 14
+			rsStyle			6		// SECTION
+			rsAnchor			0
+			text		@RS_CAM_ADJUST
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"cam_third"
+			type			12
+			rect			30 160 350 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_THIRD
+			cvar		"cg_thirdPerson"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_CAM_THIRD_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cam_0"
+			type			10
+			rect			30 181 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_RANGE
+			cvarFloat		"cg_thirdPersonRange" 80 40 300
+			descText		@RS_CAM_RANGE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_0"
+			type			1
+			rect			324 182 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_RANGE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonRange 80 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_1"
+			type			10
+			rect			30 202 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_VERT
+			cvarFloat		"cg_thirdPersonVertOffset" 16 -40 80
+			descText		@RS_CAM_VERT_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_1"
+			type			1
+			rect			324 203 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_VERT_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonVertOffset 16 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_2"
+			type			10
+			rect			30 223 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_SIDE
+			cvarFloat		"cg_thirdPersonHorzOffset" 0 -64 64
+			descText		@RS_CAM_SIDE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_2"
+			type			1
+			rect			324 224 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_SIDE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonHorzOffset 0 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_3"
+			type			10
+			rect			30 244 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_ANGLE
+			cvarFloat		"cg_thirdPersonAngle" 0 -180 180
+			descText		@RS_CAM_ANGLE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_3"
+			type			1
+			rect			324 245 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_ANGLE_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonAngle 0 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_4"
+			type			10
+			rect			30 265 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_PITCH
+			cvarFloat		"cg_thirdPersonPitchOffset" 0 -45 45
+			descText		@RS_CAM_PITCH_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_4"
+			type			1
+			rect			324 266 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_PITCH_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonPitchOffset 0 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_5"
+			type			10
+			rect			30 286 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_FOV
+			cvarFloat		"cg_fov" 80 60 120
+			descText		@RS_CAM_FOV_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_5"
+			type			1
+			rect			324 287 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_FOV_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_fov 80 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_6"
+			type			10
+			rect			30 307 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_DAMP
+			cvarFloat		"cg_thirdPersonCameraDamp" 0.3 0 1
+			descText		@RS_CAM_DAMP_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_6"
+			type			1
+			rect			324 308 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_DAMP_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonCameraDamp 0.3 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_7"
+			type			10
+			rect			30 328 288 20
+			rsStyle			3		// ROW
+			rsAnchor			0
+			text		@RS_CAM_TDAMP
+			cvarFloat		"cg_thirdPersonTargetDamp" 0.5 0 1
+			descText		@RS_CAM_TDAMP_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"camr_7"
+			type			1
+			rect			324 329 56 18
+			rsStyle			5		// GHOST
+			rsAnchor			0
+			text		@RS_CAM_RESET
+			descText		@RS_CAM_TDAMP_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonTargetDamp 0.5 ; setcvar ui_rsCamPreset 0 ; }
+		}
+		itemDef
+		{
+			name		"cam_photo"
+			type			1
+			rect			30 357 350 24
+			rsStyle			4		// PRIMARY
+			rsAnchor			0
+			text		@RS_CAM_PHOTO
+			rsSub		@RS_CAM_PHOTO_S
+			descText		@RS_CAM_PHOTO_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_camera ; uiScript closeingame ; exec "rs_photo" ; }
+		}
+		itemDef
+		{
+			name		"caption"
+			type			0
+			rect			30 387 350 36
+			rsStyle			19		// CAPTION
+			rsAnchor			0
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_CAMERA
 			decoration
 			visible			1
 		}
