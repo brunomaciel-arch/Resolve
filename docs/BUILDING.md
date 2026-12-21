@@ -70,7 +70,8 @@ Several files in the repository are produced by scripts. Edit the script, run it
 | `resolve-assets/pk3/fonts/` | `resolve-assets/gen_fonts.py` |
 | Menu art, charset, startup screen | `resolve-assets/gen_ui_art.py`, `resolve-assets/art/*.py` |
 | `docs/CVARS.md` | `resolve-assets/github/gen_cvar_docs.py` |
-| `docs/images/` | `resolve-assets/github/gen_readme_images.py` |
+| `docs/images/` (menus, HUD, diagram, banner) | `resolve-assets/github/gen_readme_images.py` |
+| `docs/images/trailer.gif`, `hero_*.jpg`, `social-preview.png`, `dist/trailer*.mp4` | `resolve-assets/github/make_trailer.py <recording.mp4>` |
 
 ## Tests
 

@@ -24,6 +24,11 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
+<p align="center">
+  <img src="docs/images/trailer.gif" alt="Gameplay: perfect blocks, a parried attack and saber clashes against a Desann bot" width="100%">
+</p>
+<p align="center"><sub>Recorded in game against a Desann bot. Color grade, slow motion and depth of field added in editing.</sub></p>
+
 ---
 
 **Resolve** replaces Jedi Academy's automatic saber blocking with **timed blocking**. Hold block
@@ -72,6 +77,8 @@ models are shown.</sub>
 
 ## How it plays
 
+<p align="center"><img src="docs/images/hero_perfect.jpg" alt="A perfect block: 27 ms of guard, heavy guard, +20 posture for the attacker" width="100%"></p>
+
 <p align="center"><img src="docs/images/timing.png" alt="Block timing windows" width="100%"></p>
 
 - **Timed block.** Hold block (right mouse button with the recommended keys). The saber follows the
@@ -113,6 +120,8 @@ models are shown.</sub>
 Apply them once in **Settings › Keys › RESOLVE › Use recommended keys**.
 
 ### Bots
+
+<p align="center"><img src="docs/images/hero_clash.jpg" alt="Blades locked against Desann" width="100%"></p>
 
 Bots and saber NPCs block with timing too, with a deliberate error that depends on their skill:
 **Apprentice**, **Knight**, **Master** and **Grand Master** (`/addbot <name> 5`). Bots fight like

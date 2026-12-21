@@ -24,6 +24,11 @@
   <a href="resolve-assets/docs/CHANGELOG.md">Histórico</a>
 </p>
 
+<p align="center">
+  <img src="docs/images/trailer.gif" alt="Jogo: bloqueios perfeitos, um ataque aparado e choques de sabre contra um bot Desann" width="100%">
+</p>
+<p align="center"><sub>Gravado no jogo contra um bot Desann. Cor, câmera lenta e profundidade de campo feitas na edição.</sub></p>
+
 ---
 
 O **Resolve** troca o bloqueio automático do sabre do Jedi Academy pelo **bloqueio por tempo**.
@@ -72,6 +77,8 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 
 ## Como se joga
 
+<p align="center"><img src="docs/images/hero_perfect.jpg" alt="Um bloqueio perfeito: 27 ms de guarda, guarda pesada, +20 de postura para quem atacou" width="100%"></p>
+
 <p align="center"><img src="docs/images/timing.png" alt="Janelas do bloqueio por tempo" width="100%"></p>
 
 - **Bloqueio por tempo.** Segure o bloqueio (botão direito com as teclas recomendadas). O sabre segue
@@ -113,6 +120,8 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 Aplique uma vez em **Configurações › Teclas › RESOLVE › Usar teclas recomendadas**.
 
 ### Bots
+
+<p align="center"><img src="docs/images/hero_clash.jpg" alt="Lâminas travadas contra o Desann" width="100%"></p>
 
 Bots e NPCs com sabre também bloqueiam por tempo, com um erro de propósito que depende do nível:
 **Aprendiz**, **Cavaleiro**, **Mestre** e **Grão-Mestre** (`/addbot <nome> 5`). Os bots lutam como

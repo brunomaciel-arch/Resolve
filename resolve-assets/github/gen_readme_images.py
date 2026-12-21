@@ -3,7 +3,7 @@ RESOLVE — imagens do repositório (README do GitHub)
 
 Gera em docs/images/:
   banner.png            faixa com a marca, para o topo do README
-  social-preview.png    1280x640, para "Social preview" nas configurações do repositório
+  social-preview-logo.png 1280x640, versão só com a marca (a principal, social-preview.png, vem do make_trailer.py)
   timing.png            diagrama da janela do bloqueio
   hud.png               elementos da HUD (desenhados pelo teste da HUD, com as fontes do mod)
   menu_*.jpg            menus desenhados pelo código de verdade dos menus (fora do jogo)
@@ -57,7 +57,7 @@ def brand():
 	band = im.crop((0, 250, 1920, 935)).resize((1280, 457), Image.LANCZOS)
 	band.save(os.path.join(OUT, "banner.png"), optimize=False)
 	soc = im.resize((1280, 720), Image.LANCZOS).crop((0, 30, 1280, 670))
-	soc.save(os.path.join(OUT, "social-preview.png"))
+	soc.save(os.path.join(OUT, "social-preview-logo.png"))
 
 
 # --------------------------------------------------------------------------
