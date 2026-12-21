@@ -122,6 +122,8 @@ y += 20
 onoff("m_dalt", "Modo daltonico:", "rs_hudColorblind", R, y, "Padroes no lugar das cores.")
 y += 20
 slider("s_escala", "Tamanho:", "rs_hudScale", 1, 0.5, 2, R, y, "Tamanho de todos os elementos da HUD do Resolve.")
+y += 20
+slider("s_chat", "Tamanho do chat:", "rs_hudChatScale", 1, 0.5, 2, R, y, "Tamanho do texto do chat.")
 
 # embaixo: regras do servidor e bots
 y = 330

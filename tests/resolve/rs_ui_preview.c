@@ -374,7 +374,7 @@ int main( int argc, char **argv ) {
 	CvSet( "rs_pbWindow", "150" ); CvSet( "rs_botSkill", "0" ); CvSet( "rs_hudStyle", "2" ); CvSet( "ui_rsPreset", "2" );
 	CvSet( "rs_blockNormalMax", "2000" ); CvSet( "rs_postureDecay", "3" ); CvSet( "rs_breakDamageBonus", "50" );
 	CvSet( "rs_hudRing", "1" ); CvSet( "rs_hudPosture", "1" ); CvSet( "rs_hudEnemy", "1" ); CvSet( "rs_hudText", "1" );
-	CvSet( "rs_hudScale", "1" ); CvSet( "r_mode", "-2" ); CvSet( "r_fullscreen", "1" ); CvSet( "com_maxfps", "125" );
+	CvSet( "rs_hudScale", "1" ); CvSet( "rs_hudChatScale", "1" ); CvSet( "r_mode", "-2" ); CvSet( "r_fullscreen", "1" ); CvSet( "com_maxfps", "125" );
 	CvSet( "cg_fov", "97" ); CvSet( "r_gamma", "1.2" ); CvSet( "s_volume", "0.8" ); CvSet( "s_musicvolume", "0.25" );
 	CvSet( "sensitivity", "6" ); CvSet( "cl_run", "1" ); CvSet( "g_gametype", "3" ); CvSet( "sv_running", "1" );
 	CvSet( "r_ext_texture_filter_anisotropic", "16" ); CvSet( "r_textureMode", "GL_LINEAR_MIPMAP_LINEAR" );

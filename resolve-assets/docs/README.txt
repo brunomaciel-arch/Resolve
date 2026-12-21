@@ -162,6 +162,7 @@ Options (in the Resolve menu, F7, or the console):
                          the last 10 (they fade /rs_hudTimingHold s later)
   /rs_hudColorblind 1    patterns instead of colors
   /rs_hudScale 1.5       everything bigger (0.5 smaller)
+  /rs_hudChatScale 1.5   bigger chat text (0.5 smaller)
   /rs_hudRing 0, /rs_hudPosture 0, /rs_hudEnemy 0, /rs_hudText 0,
   /rs_hudFlash 0         turn each part off
 

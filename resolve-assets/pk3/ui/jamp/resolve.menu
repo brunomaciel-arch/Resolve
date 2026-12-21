@@ -445,6 +445,23 @@
 
 		itemDef
 		{
+			name "s_chat"
+			type 10	// ITEM_TYPE_SLIDER
+			rect 330 282 290 18
+			text "Tamanho do chat:"
+			font 2
+			textscale 0.6
+			textalign 2	// ITEM_ALIGN_RIGHT
+			textalignx 150
+			textaligny 0
+			forecolor 0.95 0.96 0.98 1
+			cvarFloat "rs_hudChatScale" 1 0.5 2
+			desctext "Tamanho do texto do chat."
+			visible 1
+		}
+
+		itemDef
+		{
 			name "h_regras"
 			type 0	// ITEM_TYPE_TEXT
 			rect 20 330 290 18

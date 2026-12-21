@@ -162,6 +162,7 @@ Opcoes (no menu do Resolve, F7, ou no console):
                          ultimos 10 (somem /rs_hudTimingHold s depois)
   /rs_hudColorblind 1    padroes no lugar das cores
   /rs_hudScale 1.5       tudo maior (0.5 menor)
+  /rs_hudChatScale 1.5   texto do chat maior (0.5 menor)
   /rs_hudRing 0, /rs_hudPosture 0, /rs_hudEnemy 0, /rs_hudText 0,
   /rs_hudFlash 0         desligam cada parte
 

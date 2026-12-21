@@ -27,4 +27,5 @@ RS_CVAR( rs_hudFlash,			"1",	CVAR_ARCHIVE,	"Flash na borda da tela no bloqueio p
 RS_CVAR( rs_hudTiming,		"0",	CVAR_ARCHIVE,	"Modo treino: mostra o tempo exato de cada bloqueio e o histórico dos últimos 10 (1 = ligado)" )
 RS_CVAR( rs_hudTimingHold,	"8",	CVAR_ARCHIVE,	"Modo treino: segundos que o histórico de bloqueios fica na tela depois do último (0 = sempre)" )
 RS_CVAR( rs_hudColorblind,	"0",	CVAR_ARCHIVE,	"Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado)" )
+RS_CVAR( rs_hudChatScale,		"1.0",	CVAR_ARCHIVE,	"Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica)" )
 RS_CVAR( rs_hudScale,			"1.0",	CVAR_ARCHIVE,	"Tamanho de todos os elementos da HUD do Resolve (1.0 = normal)" )

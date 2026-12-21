@@ -21,6 +21,7 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
   distance, commit on openings, read early guards with feints, see through feints at high skill and
   swingblock their last swing.
 - HUD texts follow the menu language (English or Portuguese).
+- `rs_hudChatScale` (also in the Resolve menu, HUD tab) sets the chat text size.
 - Repository: README with screenshots, generated cvar reference, build guide, one-command build
   script and GitHub Actions build.
 
@@ -28,6 +29,7 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - Bots holding block during their own swing never raised the guard; they now feint or swingblock.
 - Bots raised their guard late against chained swings and quick attacks; chained swings now have
   their own timing estimate, and bots also learn from the hits they take.
+- The chat became tiny with the Resolve fonts; it now has a readable default size.
 - Bots "walking" for the heavy guard sent full movement, so the walk key was dropped by the movement
   code.
 

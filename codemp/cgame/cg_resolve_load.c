@@ -713,6 +713,33 @@ qboolean CG_RsDrawScoreboard( float fade ) {
 
 /*
 ==================
+CG_RsChatScale (1.0.3)
+
+Tamanho do texto do chat. O jogo usava 0,65 fixo com a ocr_a; na mesma
+escala, a fonte de texto do Resolve sai bem menor, então com a interface
+nova o tamanho base sobe (RS_CHAT_THEME_SCALE). rs_hudChatScale multiplica
+por cima, nas duas interfaces.
+==================
+*/
+int CG_RsTextFont( int iMenuFont, float *scale );	// logo abaixo
+
+#define RS_CHAT_BASE_SCALE	0.65f
+#define RS_CHAT_THEME_SCALE	1.5f
+
+float CG_RsChatScale( void ) {
+	float	s = rs_hudChatScale.value, d = 1.0f;
+
+	if ( s < 0.5f )
+		s = 0.5f;
+	else if ( s > 3.0f )
+		s = 3.0f;
+	if ( CG_RsTextFont( FONT_SMALL, &d ) )
+		s *= RS_CHAT_THEME_SCALE;
+	return RS_CHAT_BASE_SCALE * s;
+}
+
+/*
+==================
 CG_RsTextFont
 
 Com a interface nova, os textos do cgame que usam as fontes do jogo (CG_Text_Paint: FPS, nome e

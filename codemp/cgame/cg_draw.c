@@ -136,6 +136,7 @@ int MenuFontToHandle(int iMenuFont)
 
 
 int CG_RsTextFont( int iMenuFont, float *scale );	// RESOLVE: fontes novas com a interface nova (cg_resolve_load.c)
+float CG_RsChatScale( void );	// RESOLVE 1.0.3: tamanho do chat (rs_hudChatScale; cg_resolve_load.c)
 
 int CG_Text_Width(const char *text, float scale, int iMenuFont)
 {
@@ -7415,7 +7416,7 @@ void CG_ChatBox_AddString(char *chatStr)
 
 	chat->lines = 1;
 
-	chatLen = CG_Text_Width(chat->string, 1.0f, FONT_SMALL);
+	chatLen = CG_Text_Width(chat->string, CG_RsChatScale(), FONT_SMALL);	// RESOLVE: era 1.0 (corta pelo tamanho que vai ser desenhado)
 	if (chatLen > CHATBOX_CUTOFF_LEN)
 	{ //we have to break it into segments...
         int i = 0;
@@ -7427,7 +7428,7 @@ void CG_ChatBox_AddString(char *chatStr)
 		{
 			s[0] = chat->string[i];
 			s[1] = 0;
-			chatLen += CG_Text_Width(s, 0.65f, FONT_SMALL);
+			chatLen += CG_Text_Width(s, CG_RsChatScale(), FONT_SMALL);	// RESOLVE: era 0.65 fixo
 
 			if (chatLen >= CHATBOX_CUTOFF_LEN)
 			{
@@ -7487,7 +7488,7 @@ static QINLINE void CG_ChatBox_DrawStrings(void)
 	int i = 0;
 	int x = 30;
 	float y = cg.scoreBoardShowing ? 475 : cg_chatBoxHeight.integer;
-	float fontScale = 0.65f;
+	float fontScale = CG_RsChatScale();	// RESOLVE: era 0.65 fixo (rs_hudChatScale)
 
 	if (!cg_chatBox.integer)
 	{

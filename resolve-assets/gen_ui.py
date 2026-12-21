@@ -899,6 +899,8 @@ def resolve_menu():
 		 tr("H_CB_D", "Patterns instead of colors.", "Padrões no lugar das cores.")),
 		(T_SLIDER, tr("H_SCALE", "Size", "Tamanho"), dict(cvarFloat=("rs_hudScale", 1, 0.5, 2)),
 		 tr("H_SCALE_D", "Size of every Resolve HUD element.", "Tamanho de todos os elementos da HUD do Resolve.")),
+		(T_SLIDER, tr("H_CHAT", "Chat size", "Tamanho do chat"), dict(cvarFloat=("rs_hudChatScale", 1, 0.5, 2)),
+		 tr("H_CHAT_D", "Size of the chat text (/rs_hudChatScale).", "Tamanho do texto do chat (/rs_hudChatScale).")),
 	]
 	for i, (t, lab, extra, desc) in enumerate(hud_rows):
 		m.add(name="hud_%d" % i, group="rs_hud", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,

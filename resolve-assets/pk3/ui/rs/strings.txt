@@ -199,6 +199,8 @@ RS_HUD_1	Full	Completa
 RS_HUD_2	Full + center bar	Completa + barra central
 RS_H_CB	Colorblind mode	Modo daltônico
 RS_H_CB_D	Patterns instead of colors.	Padrões no lugar das cores.
+RS_H_CHAT	Chat size	Tamanho do chat
+RS_H_CHAT_D	Size of the chat text (/rs_hudChatScale).	Tamanho do texto do chat (/rs_hudChatScale).
 RS_H_ENEMY	Others' posture	Postura dos outros
 RS_H_ENEMY_D	Small posture bar above opponents.	Barra pequena de postura sobre os adversários.
 RS_H_FLASH	Edge flash	Flash na borda
