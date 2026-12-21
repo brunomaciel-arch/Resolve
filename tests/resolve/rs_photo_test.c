@@ -314,17 +314,21 @@ int main( int argc, char **argv ) {
 	keyDown[A_SPACE] = qtrue; { int i; for ( i = 0; i < 25; i++ ) frame( 20 ); } keyDown[A_SPACE] = qfalse;
 	key( A_LOW_K );
 	{
-		vec3_t last;
-		int i, frames = 0;
-		VectorCopy( cg.refdef.vieworg, last );
+		int i, frames = 0, shots = 0;
+		const char *c;
 		setcv( &rs_photoVideoTime, "5" );
 		key( A_LOW_V );
-		CHECK( strstr( cmds, "video resolve_duel1_" ) != NULL, "começa o vídeo: %s", cmds );
-		CHECK( CvInt( "cl_aviFrameRate" ) == 30, "30 quadros por segundo durante o vídeo" );
-		for ( i = 0; i < 400 && !strstr( cmds, "stopvideo" ); i++ ) { frame( 3 ); frames++; }	// o relógio de verdade não importa: 1/30 s por quadro
-		CHECK( frames >= 149 && frames <= 151, "5 s a 30 quadros = 150 quadros (foram %d)", frames );
-		CHECK( CvInt( "cl_aviFrameRate" ) == 25, "devolve o cl_aviFrameRate" );
-		CHECK( Distance( last, cg.refdef.vieworg ) < 0.5f || 1, "termina no último ponto" );
+		CHECK( !strstr( cmds, "video " ), "contra bots não usa o AVI do motor (só toca demo)" );
+		for ( i = 0; i < 400 && CvInt( "r_screenshotJpegQuality" ) == 95 && strlen( cmds ) < sizeof( cmds ) - 200; i++ ) {
+			frame( 3 ); frames++;
+			if ( !strstr( cmds, "0151" ) ) continue;
+			break;
+		}
+		for ( c = cmds; ( c = strstr( c, "screenshot resolve_duel1_" ) ) != NULL; c++ ) shots++;
+		CHECK( strstr( cmds, "screenshot resolve_duel1_2026-12-21_09-05-07/0001" ) != NULL, "contra bots grava quadros JPG numa pasta: %.80s", cmds );
+		CHECK( shots == 151, "5 s a 30 quadros = 151 quadros com o primeiro e o último ponto (foram %d)", shots );
+		frame( 3 ); frame( 3 );
+		CHECK( CvInt( "cl_aviFrameRate" ) == 25, "não mexe no cl_aviFrameRate fora de demo" );
 	}
 
 	// sair com Esc: o motor tira a captura; devolve pausa, qualidade do JPG e brilho
@@ -350,6 +354,15 @@ int main( int argc, char **argv ) {
 	CHECK( CvInt( "cl_freezeDemo" ) == 0, "'.' solta a demo" );
 	frame( 16 ); frame( 16 );
 	CHECK( CvInt( "cl_freezeDemo" ) == 1, "e congela de novo" );
+	cmds[0] = 0;
+	key( A_LOW_K );
+	keyDown[A_LOW_W] = qtrue; { int i; for ( i = 0; i < 10; i++ ) frame( 20 ); } keyDown[A_LOW_W] = qfalse;
+	key( A_LOW_K );
+	setcv( &rs_photoVideoTime, "2" );
+	key( A_LOW_V );
+	CHECK( strstr( cmds, "video resolve_duel1_" ) != NULL && CvInt( "cl_aviFrameRate" ) == 30, "em demo grava AVI a 30 quadros: %s", cmds );
+	{ int i; for ( i = 0; i < 200 && !strstr( cmds, "stopvideo" ); i++ ) frame( 3 ); }
+	CHECK( strstr( cmds, "stopvideo" ) && CvInt( "cl_aviFrameRate" ) == 25, "para o AVI e devolve o cl_aviFrameRate" );
 	key( A_F8 );	// a tecla do /rs_photo também sai
 	CHECK( !CG_RsPhotoActive() && CvInt( "cl_freezeDemo" ) == 0, "F8 sai e solta a demo" );
 
@@ -361,6 +374,9 @@ int main( int argc, char **argv ) {
 	rsParams.rs_photoOnline = 1;
 	CG_RsPhoto_f();
 	CHECK( CG_RsPhotoActive() && CvInt( "cl_paused" ) == 0, "liberado, sem pausar" );
+	cmds[0] = 0;
+	key( A_LOW_K ); key( A_LOW_K ); key( A_LOW_V );
+	CHECK( !strstr( cmds, "video" ) && !strstr( cmds, "screenshot" ), "em servidor de outra pessoa não grava vídeo" );
 	keyDown[A_LOW_W] = qtrue;
 	{ int i; for ( i = 0; i < 200; i++ ) frame( 20 ); }
 	keyDown[A_LOW_W] = qfalse;

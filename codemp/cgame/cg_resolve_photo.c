@@ -145,10 +145,14 @@ static struct {
 	int			pathN;
 	rsPlay_t	play;
 	float		playMs;
-	qboolean	videoLive;			// vídeo com o tempo andando
+	qboolean	videoLive;			// vídeo com o tempo andando (só em demo)
 	int			videoUnfrozen;		// o que foi descongelado para o vídeo
 	char		videoFile[MAX_QPATH];
 	char		aviFps[16];
+	qboolean	playStarted;		// o primeiro quadro do caminho é o ponto 1, sem avançar
+	qboolean	seq;				// fora de demo: quadros JPG em vez do AVI do motor
+	int			seqFrame;
+	int			hideUi;				// quadros sem interface depois de gravar (o último quadro gravado sai limpo)
 
 	vec3_t		lightOrg[RS_PH_LIGHTS];
 	int			lightColor[RS_PH_LIGHTS];
@@ -403,12 +407,20 @@ static void RS_PhSetGlow( float v ) {
 
 static void RS_PhStopPlay( qboolean finished ) {
 	if ( ph.play == RS_PLAY_RECORD ) {
-		trap->SendConsoleCommand( "stopvideo\n" );
-		if ( ph.aviFps[0] )
-			trap->Cvar_Set( "cl_aviFrameRate", ph.aviFps );
-		if ( finished )
-			RS_PhMessage( "%s videos/%s.avi", RS_PL( "Vídeo salvo em", "Video saved to" ), ph.videoFile );
+		if ( ph.seq ) {
+			if ( finished )
+				RS_PhMessage( RS_PL( "%d quadros JPG em screenshots/%s/", "%d JPG frames in screenshots/%s/" ), ph.seqFrame, ph.videoFile );
+		} else {
+			trap->SendConsoleCommand( "stopvideo\n" );
+			if ( ph.aviFps[0] )
+				trap->Cvar_Set( "cl_aviFrameRate", ph.aviFps );
+			if ( finished )
+				RS_PhMessage( "%s videos/%s.avi", RS_PL( "Vídeo salvo em", "Video saved to" ), ph.videoFile );
+		}
+		ph.hideUi = 3;
 	}
+	ph.seq = qfalse;
+	ph.playStarted = qfalse;
 	// o tempo que andou para o vídeo volta a parar
 	if ( ph.videoUnfrozen == RS_FREEZE_DEMO )
 		trap->Cvar_Set( "cl_freezeDemo", "1" );
@@ -636,30 +648,40 @@ static void RS_PhStartPlay( qboolean record ) {
 	}
 	if ( ph.shot || ph.play )
 		return;
+	// o gravador de AVI do motor só funciona tocando demo; contra bots, com a cena congelada, cada
+	// quadro vira um JPG (o tempo não anda, então a demora para gravar não aparece no vídeo)
+	if ( record && !cg.demoPlayback && ph.freeze != RS_FREEZE_PAUSE ) {
+		RS_PhMessage( "%s", RS_PL( "Vídeo: grave uma demo (/record) e use o Photo mode nela, ou jogue contra bots",
+			"Video: record a demo (/record) and use Photo mode on it, or play against bots" ) );
+		return;
+	}
 	ph.playMs = 0;
+	ph.playStarted = qfalse;
 	ph.orbit = qfalse;
 	ph.videoUnfrozen = RS_FREEZE_NONE;
+	ph.seq = qfalse;
+	ph.seqFrame = 0;
 	if ( record ) {
-		int fps = rs_photoVideoFps.integer;
-		if ( fps < 10 ) fps = 10;
-		if ( fps > 60 ) fps = 60;
+		int fps = Com_Clampi( 10, 60, rs_photoVideoFps.integer );
 		RS_PhFileName( ph.videoFile, sizeof( ph.videoFile ) );
-		trap->Cvar_VariableStringBuffer( "cl_aviFrameRate", ph.aviFps, sizeof( ph.aviFps ) );
-		trap->Cvar_Set( "cl_aviFrameRate", va( "%d", fps ) );
-		trap->SendConsoleCommand( va( "video %s\n", ph.videoFile ) );
+		if ( cg.demoPlayback ) {
+			trap->Cvar_VariableStringBuffer( "cl_aviFrameRate", ph.aviFps, sizeof( ph.aviFps ) );
+			trap->Cvar_Set( "cl_aviFrameRate", va( "%d", fps ) );
+			trap->SendConsoleCommand( va( "video %s\n", ph.videoFile ) );
+		} else {
+			ph.seq = qtrue;
+			if ( !ph.jpegQuality[0] )
+				trap->Cvar_VariableStringBuffer( "r_screenshotJpegQuality", ph.jpegQuality, sizeof( ph.jpegQuality ) );
+			trap->Cvar_Set( "r_screenshotJpegQuality", "95" );
+		}
 		ph.play = RS_PLAY_RECORD;
 	} else {
 		ph.play = RS_PLAY_PREVIEW;
 	}
-	// vídeo com o tempo andando: solta a demo ou a pausa só enquanto o caminho toca
-	if ( ph.videoLive ) {
-		if ( ph.freeze == RS_FREEZE_DEMO ) {
-			trap->Cvar_Set( "cl_freezeDemo", "0" );
-			ph.videoUnfrozen = RS_FREEZE_DEMO;
-		} else if ( ph.freeze == RS_FREEZE_PAUSE ) {
-			trap->Cvar_Set( "cl_paused", "0" );
-			ph.videoUnfrozen = RS_FREEZE_PAUSE;
-		}
+	// vídeo com o tempo andando (demo): solta a demo só enquanto o caminho toca
+	if ( ph.videoLive && ph.freeze == RS_FREEZE_DEMO ) {
+		trap->Cvar_Set( "cl_freezeDemo", "0" );
+		ph.videoUnfrozen = RS_FREEZE_DEMO;
 	}
 }
 
@@ -695,7 +717,7 @@ Painel: valores e mudanças
 static qboolean RS_PhRowEnabled( int row ) {
 	switch ( row ) {
 	case RS_ROW_TARGET:		return ph.orbit;
-	case RS_ROW_VIDEOTIME:	return ph.freeze != RS_FREEZE_NONE;
+	case RS_ROW_VIDEOTIME:	return ph.freeze == RS_FREEZE_DEMO;
 	case RS_ROW_GLOW:		return RS_PhCvarInt( "r_DynamicGlow" ) ? qtrue : qfalse;
 	default:				return qtrue;
 	}
@@ -838,7 +860,7 @@ static void RS_PhRowText( int row, const char **label, char *val, int size ) {
 	case RS_ROW_DURATION:	*label = pt ? "Duração do vídeo" : "Video length"; Com_sprintf( val, size, "%d s", rs_photoVideoTime.integer ); break;
 	case RS_ROW_VIDEOTIME:
 		*label = pt ? "Tempo no vídeo" : "Time in video";
-		if ( ph.freeze == RS_FREEZE_NONE ) Q_strncpyz( val, pt ? "ao vivo" : "live", size );
+		if ( ph.freeze != RS_FREEZE_DEMO ) Q_strncpyz( val, ph.freeze == RS_FREEZE_PAUSE ? ( pt ? "congelado" : "frozen" ) : ( pt ? "só em demo" : "demos only" ), size );
 		else Q_strncpyz( val, ph.videoLive ? ( pt ? "Andando" : "Running" ) : ( pt ? "Congelado" : "Frozen" ), size );
 		break;
 	case RS_ROW_PREVIEW:	*label = pt ? "Prévia do caminho  (L)" : "Preview path  (L)"; break;
@@ -1037,20 +1059,27 @@ void CG_RsPhotoFrame( void ) {
 
 	RS_PhShotFrame();
 
+	if ( ph.hideUi > 0 )
+		ph.hideUi--;
+
 	if ( ph.play ) {
 		rsCamKey_t k;
 		float total = 1000.0f * Com_Clampi( 2, 20, rs_photoVideoTime.integer );
-		ph.playMs += playStep;
-		if ( ph.playMs >= total ) {
+		if ( ph.playStarted )
+			ph.playMs += playStep;
+		ph.playStarted = qtrue;
+		ph.mdx = ph.mdy = 0.0f;
+		if ( ph.playMs > total + 0.5f ) {
 			RS_PhPathEval( ph.path, ph.pathN, 1.0f, &k );
 			RS_PhLoadKey( &k );
 			RS_PhStopPlay( qtrue );
-			ph.mdx = ph.mdy = 0.0f;
 			return;
 		}
 		RS_PhPathEval( ph.path, ph.pathN, ph.playMs / total, &k );
 		RS_PhLoadKey( &k );
-		ph.mdx = ph.mdy = 0.0f;
+		// quadros JPG: o comando roda no começo do próximo quadro e lê este, já desenhado sem interface
+		if ( ph.play == RS_PLAY_RECORD && ph.seq )
+			trap->SendConsoleCommand( va( "screenshot %s/%04d\n", ph.videoFile, ++ph.seqFrame ) );
 		return;
 	}
 
@@ -1404,7 +1433,7 @@ qboolean CG_RsPhotoDraw2D( void ) {
 	RS_PhDrawImageEffects();
 
 	// a foto e o vídeo não levam a interface
-	if ( ph.shot || ph.play == RS_PLAY_RECORD )
+	if ( ph.shot || ph.play == RS_PLAY_RECORD || ph.hideUi )
 		return qtrue;
 	if ( ph.play == RS_PLAY_PREVIEW ) {
 		static const vec4_t amber = { RS_COL_AMBER };

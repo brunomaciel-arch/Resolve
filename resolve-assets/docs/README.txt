@@ -210,12 +210,18 @@ Photos go to Documents\My Games\OpenJK\resolve\screenshots.
 
 Short videos: in Photo mode, mark points with K (2 to 16), check with L
 and record with V. The camera flies through the points in 6 seconds (2 to
-20 in the panel) and the game writes an AVI to ...\resolve\videos, with
-no interface. In demos or against bots time can stay frozen (the camera
-moves through a frozen scene) or run. To turn it into a GIF or MP4, use
-ffmpeg:
+20 in the panel), with no interface, at 30 frames per second.
+- In a demo: the game writes an AVI to ...\resolve\videos. Time can stay
+  frozen (the camera moves through a frozen scene) or run ("Time in video").
+- Against bots: the scene stays frozen and each frame becomes a JPG in a
+  folder inside ...\resolve\screenshots (the engine only records AVI from
+  demos).
+- On someone else's server it does not record: record a demo (/record)
+  and use Photo mode on it.
+To turn it into an MP4 or GIF, use ffmpeg:
   ffmpeg -i video.avi -c:v libx264 -crf 18 -pix_fmt yuv420p video.mp4
-  ffmpeg -i video.avi -vf "fps=20,scale=960:-1:flags=lanczos" video.gif
+  ffmpeg -framerate 30 -i %04d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p video.mp4
+  ffmpeg -i video.mp4 -vf "fps=20,scale=960:-1:flags=lanczos" video.gif
 Photos larger than your screen: turn on DSR (NVIDIA) or VSR (AMD) and pick
 the bigger resolution in game.
 

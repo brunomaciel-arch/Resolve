@@ -13,8 +13,9 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
   (2.39:1 to vertical 9:16), composition guides, up to three studio lights, blade glow, hide yourself
   or the other characters, an optional RESOLVE mark, three saved framings, and JPG or PNG photos with
   no interface.
-- **Short videos from a camera path**: mark 2 to 16 points (K), preview (L) and record (V). The game
-  writes an AVI with the engine's own recorder at a fixed frame rate, with no interface.
+- **Short videos from a camera path**: mark 2 to 16 points (K), preview (L) and record (V), with no
+  interface and at a fixed frame rate: an AVI from the engine's own recorder in demos, or a JPG per
+  frame over a frozen scene against bots (the engine only records AVI from demos).
 - The scene **really freezes in demos** (`cl_freezeDemo`, "." steps a little) **and in your own game
   against bots** (the engine pauses a local server with a single human). On other people's servers
   Photo mode only adjusts the camera and the image: the game goes on, the camera stays close to you
