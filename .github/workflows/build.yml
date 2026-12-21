@@ -43,7 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="docs/release/${GITHUB_REF_NAME}.md"
+          NOTES="docs/releases/${GITHUB_REF_NAME}.md"
           [ -f "$NOTES" ] || NOTES=/dev/null
           gh release create "$GITHUB_REF_NAME" "dist/RESOLVE-${{ steps.ver.outputs.v }}.zip" \
             --title "Resolve ${{ steps.ver.outputs.v }}" --notes-file "$NOTES"
