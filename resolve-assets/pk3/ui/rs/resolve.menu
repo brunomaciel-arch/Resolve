@@ -472,7 +472,7 @@
 			rsStyle			3		// ROW
 			text		@RS_FX_TRAIL
 			cvar		"rs_trail"
-			cvarFloatList	{ @RS_TRAIL_RS 2 @RS_TRAIL_JKA 1 @RS_TRAIL_OFF 0 }
+			cvarFloatList	{ @RS_TRAIL_RS 2 @RS_TRAIL_SHARP 3 @RS_TRAIL_JKA 1 @RS_TRAIL_OFF 0 }
 			descText		@RS_FX_TRAIL_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -488,6 +488,24 @@
 			cvarFloat		"rs_trailTime" 18 8 60
 			rsUnit		"ms"
 			descText		@RS_FX_TIME_D
+			cvarTest		"rs_trail"
+			hideCvar		{ "3" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"fx_time_sharp"
+			group		"rs_fx"
+			type			10
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_TIME
+			cvarFloat		"rs_trailTimeSharp" 10 3 40
+			rsUnit		"ms"
+			descText		@RS_FX_TIME_D
+			cvarTest		"rs_trail"
+			showCvar		{ "3" }
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
 		}

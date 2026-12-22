@@ -11,8 +11,8 @@ with open(tmp + "/t.raw", "wb") as f:
 		im = Image.open(os.path.join(G, n + ".png")).convert("RGBA")
 		f.write(struct.pack("<ii", *im.size) + im.tobytes())
 B, R, V = ("0.10", "0.32", "1"), ("1", "0.09", "0.07"), ("0", "1", "0.78")
-cells = [[("30 fps", 30, B, 105, 2), ("60 fps", 60, B, 105, 2), ("250 fps", 250, B, 105, 2)],
-		 [("sem rastro", 125, R, 105, 0), ("inicio do golpe", 125, R, 75, 2), ("RGB 00FFC8", 125, V, 140, 2)]]
+cells = [[("Resolve", 125, B, 105, 2), ("Resolve, 30 fps", 30, B, 105, 2), ("Resolve", 125, R, 75, 2)],
+		 [("Preciso", 125, B, 105, 3), ("Preciso, 30 fps", 30, B, 105, 3), ("Preciso", 125, R, 75, 3)]]
 W, H = 640, 560
 out = Image.new("RGB", (W * 3, H * 2))
 d = ImageDraw.Draw(out)

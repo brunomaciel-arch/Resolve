@@ -1005,9 +1005,9 @@ def resolve_menu():
 	yy = 94
 	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),
 		  (T_MULTI, tr("FX_TRAIL", "Trail", "Rastro"), dict(cvar="rs_trail", cvarFloatList=trail_styles()),
-		   tr("FX_TRAIL_D", "Resolve: white core with a glowing edge, always the same length at any frame rate. Classic: the original JKA blade and trail.",
-			  "Resolve: miolo branco com a borda acesa, sempre do mesmo tamanho em qualquer taxa de quadros. Clássico: lâmina e rastro originais do JKA.")),
-		  (T_SLIDER, tr("FX_TIME", "Trail length", "Duração do rastro"), dict(cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms"),
+		   tr("FX_TRAIL_D", "Resolve: a wide, soft fan with a glowing edge. Precise: short and sharp, the blade itself stretched along the swing, like SFX Sabers. Classic: the original JKA blade and trail.",
+			  "Resolve: leque largo e suave, com a borda acesa. Preciso: curto e nítido, a própria lâmina esticada pelo golpe, como no SFX Sabers. Clássico: lâmina e rastro originais do JKA.")),
+		  (T_SLIDER, tr("FX_TIME", "Trail length", "Duração do rastro"), dict(cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms", cvarTest="rs_trail", hideCvar=["3"]),
 		   tr("FX_TIME_D", "How long the blade stays lit behind the swing.", "Quanto tempo a lâmina fica acesa atrás do golpe.")),
 		  (T_SLIDER, tr("FX_GLOW", "Glow", "Brilho"), dict(cvarFloat=("rs_bladeGlow", 1, 0.4, 2)),
 		   tr("FX_GLOW_D", "Size of the colored glow around the blade.", "Tamanho do brilho colorido em volta da lâmina.")),
@@ -1034,6 +1034,9 @@ def resolve_menu():
 		extra = dict(extra)
 		extra.setdefault("action", [SND])
 		m.add(name="fx_%d" % i, group="rs_fx", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, **extra)
+		if lab == "@RS_FX_TIME":	# o rastro preciso tem a sua própria duração, na mesma linha
+			m.add(name="fx_time_sharp", group="rs_fx", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND],
+				  cvarFloat=("rs_trailTimeSharp", 10, 3, 40), rsUnit="ms", cvarTest="rs_trail", showCvar=["3"])
 		yy += 21
 	m.add(group="rs_fx", style=TEXT, r=(X, yy + 6, W, 24), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
 		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
@@ -1534,7 +1537,7 @@ def player2_menu(N=CHAR_MAIN):
 
 
 def trail_styles():
-	return [(tr("TRAIL_RS", "Resolve", "Resolve"), 2), (tr("TRAIL_JKA", "Classic (JKA)", "Clássico (JKA)"), 1), (tr("TRAIL_OFF", "No trail", "Sem rastro"), 0)]
+	return [(tr("TRAIL_RS", "Resolve", "Resolve"), 2), (tr("TRAIL_SHARP", "Precise", "Preciso"), 3), (tr("TRAIL_JKA", "Classic (JKA)", "Clássico (JKA)"), 1), (tr("TRAIL_OFF", "No trail", "Sem rastro"), 0)]
 
 
 def saber_menu(N=CHAR_MAIN):
@@ -1602,6 +1605,8 @@ def saber_menu(N=CHAR_MAIN):
 		  cvarFloatList=trail_styles(), action=['play "sound/interface/button1.wav"'])
 	m.add(name="trail_time", type=T_SLIDER, style=ROW, r=(x, 420, w, 20), text=tr("SB2_TRAIL_TIME", "Length", "Duração"),
 		  cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms", cvarTest="rs_trail", showCvar=["2"], action=['play "sound/interface/button1.wav"'])
+	m.add(name="trail_time_sharp", type=T_SLIDER, style=ROW, r=(x, 420, w, 20), text="@RS_SB2_TRAIL_TIME",
+		  cvarFloat=("rs_trailTimeSharp", 10, 3, 40), rsUnit="ms", cvarTest="rs_trail", showCvar=["3"], action=['play "sound/interface/button1.wav"'])
 	if ing:
 		char_done(m, N, 'uiScript "updatesabercvars"')
 	else:

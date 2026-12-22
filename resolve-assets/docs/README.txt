@@ -236,7 +236,8 @@ Character > Saber (main menu or in game):
 - a kyber crystal for each color. The rainbow one is your own color, with
   Red, Green and Blue sliders (one set per saber with two sabers). The
   other players see it too; team games still force red and blue.
-- Trail: Resolve, Classic (JKA) or none, and its length.
+- Trail and its length: Resolve (wide, soft fan), Precise (short and sharp,
+  the blade stretched along the swing, 10 ms), Classic (JKA) or none.
 F7 > Effects also has the glow and core size.
 Console: /rs_rgb1 00FFC8 (saber 1) and /rs_rgb2 (saber 2); "" goes back.
 

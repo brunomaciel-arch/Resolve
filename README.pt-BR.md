@@ -136,8 +136,8 @@ percebem as suas fintas nos níveis altos e usam o swingblock para voltar à gua
 Núcleo branco, brilho colorido e um leque claro com a borda acesa em cada golpe, no estilo da família
 SFX Sabers. O rastro dura um tempo fixo, então fica igual a 60 ou a 250 FPS, e só o golpe risca a tela.
 Em **Personagem › Sabre** cada cor é um cristal kyber, e o multicolorido abre as **barras de RGB para a
-sua própria cor de lâmina**, que os outros jogadores também veem. A lâmina e o rastro originais do JKA
-continuam como opção.
+sua própria cor de lâmina**, que os outros jogadores também veem. São dois rastros: o leque largo e suave e
+o **Preciso**, curto e nítido. A lâmina e o rastro originais do JKA continuam como opção.
 
 ### Ragdoll e desmembramento
 

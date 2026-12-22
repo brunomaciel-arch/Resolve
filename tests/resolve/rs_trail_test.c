@@ -216,10 +216,14 @@ static int Render( char **v ) {
 }
 
 int main( int argc, char **argv ) {
-	int i, k; vec3_t o, d, z = { 0, 0, 0 }, tip, vel;
+	int i, k, style; vec3_t o, d, z = { 0, 0, 0 }, tip, vel;
 	Setup();
 	if ( argc >= 9 ) return Render( argv );
 
+	// 1 a 6 valem para os dois rastros do Resolve: 2 (leque) e 3 (preciso)
+	for ( style = 2; style <= 3; style++ ) {
+	vmCvar_t *timeCv = style == 3 ? &rs_trailTimeSharp : &rs_trailTime;
+	setcv( &rs_trail, va( "%d", style ) );
 	// 1. mesma área de rastro em qualquer taxa de quadros
 	{
 		static const float dts[] = { 33.33f, 16.67f, 8, 4, 3, 1 };
@@ -228,19 +232,19 @@ int main( int argc, char **argv ) {
 			CG_RsTrailRegister();
 			PlaySwing( 3, dts[i], 100000, 115 );
 			if ( i == 5 ) ref = fanArea;
-			CHECK( ref > 150, "rastro pequeno demais no meio do golpe: %.0f", ref );
+			CHECK( ref > ( style == 3 ? 60 : 150 ), "rastro pequeno demais no meio do golpe: %.0f", ref );
 			CHECK( fabsf( fanArea - ref ) < ref * 0.12f, "área do rastro a %.0f fps: %.0f, a 1000 fps: %.0f", 1000 / dts[i], fanArea, ref );
-			CHECK( polys <= 37, "polígonos por lâmina: %d", polys );
+			CHECK( polys <= ( style == 3 ? 48 : 37 ), "polígonos por lâmina: %d", polys );
 			CHECK( ents == 2 && lights == 1, "lâmina com %d entidades e %d luzes", ents, lights );
 		}
 	}
 	// 2. a duração manda no tamanho
 	{
 		float a, b;
-		CG_RsTrailRegister(); setcv( &rs_trailTime, "10" ); PlaySwing( 3, 8, 200000, 115 ); a = fanArea;
-		CG_RsTrailRegister(); setcv( &rs_trailTime, "30" ); PlaySwing( 3, 8, 200000, 115 ); b = fanArea;
+		CG_RsTrailRegister(); setcv( timeCv, "10" ); PlaySwing( 3, 8, 200000, 115 ); a = fanArea;
+		CG_RsTrailRegister(); setcv( timeCv, "30" ); PlaySwing( 3, 8, 200000, 115 ); b = fanArea;
 		CHECK( b > a * 2.3f && b < a * 3.6f, "30 ms / 10 ms = %.2f", b / a );
-		setcv( &rs_trailTime, "18" );
+		setcv( timeCv, style == 3 ? "10" : "18" );
 	}
 	// 3. andar com o sabre parado, e virar a câmera (jogador desta tela): sem rastro
 	CG_RsTrailRegister();
@@ -279,16 +283,26 @@ int main( int argc, char **argv ) {
 		CHECK( polys == n && fabsf( fanArea - a ) < 0.01f, "congelado mudou: %d/%d polígonos, %.1f/%.1f", polys, n, fanArea, a );
 	}
 	// 6. 16 lutadores com dois sabres: dentro do limite
-	CG_RsTrailRegister(); setcv( &rs_trailTime, "60" );
+	CG_RsTrailRegister(); setcv( timeCv, "60" );
 	for ( k = 0; k < 14; k++ ) {
 		cg.time = 370000 + k * 8; cg.clientFrame++; Swing( k * 8 + 10, o, d ); Reset();
 		for ( i = 0; i < 32; i++ ) { CG_RsTrailNote( Ent( i / 2 ), i & 1, 0, o, d, 40, qfalse, qtrue ); CG_RsBlade( Ent( i / 2 ), i & 1, 0, o, d, 40, 40, 3, col, 0, qtrue, qtrue ); }
 	}
 	CHECK( polys <= 300 && polys > 150, "polígonos com 32 sabres: %d", polys );
-	setcv( &rs_trailTime, "18" );
+	setcv( timeCv, style == 3 ? "10" : "18" );
+	}
 	// 7. estilos: 0 sem rastro, com lâmina
 	setcv( &rs_trail, "0" ); CG_RsTrailRegister(); PlaySwing( 3, 8, 380000, 112 ); CHECK( polys == 0 && ents == 2, "rs_trail 0: %d polígonos, %d entidades", polys, ents );
 	setcv( &rs_trail, "2" );
+	// 7b. o preciso é mais curto que o leque, e a passada lenta só engrossa a lâmina
+	{
+		float fan, sharp;
+		CG_RsTrailRegister(); PlaySwing( 3, 8, 382000, 115 ); fan = fanArea;
+		setcv( &rs_trail, "3" ); CG_RsTrailRegister(); PlaySwing( 3, 8, 384000, 115 ); sharp = fanArea;
+		CHECK( sharp > fan * 0.25f && sharp < fan * 0.65f, "preciso %.0f, leque %.0f", sharp, fan );
+		CG_RsTrailRegister(); PlaySwing( 3, 8, 386000, 24 ); CHECK( fanArea < sharp * 0.6f, "começo do golpe já aberto: %.0f de %.0f", fanArea, sharp );
+		setcv( &rs_trail, "2" );
+	}
 	// 8. cor RGB
 	{
 		vec3_t c;

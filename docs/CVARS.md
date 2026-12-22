@@ -153,8 +153,9 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_photoMark` | `0` | Photo mode: marca RESOLVE no canto da foto e do vídeo (1 = ligada) |
 | `rs_photoVideoTime` | `6` | Photo mode: duração do vídeo do caminho de câmera, em segundos (2 a 20) |
 | `rs_photoVideoFps` | `30` | Photo mode: quadros por segundo do vídeo gravado (cl_aviFrameRate durante a gravação) |
-| `rs_trail` | `2` | Sabre: 2 = lâmina e rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro |
+| `rs_trail` | `2` | Sabre: 3 = rastro preciso, curto e nítido (como SFX Sabers); 2 = rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro |
 | `rs_trailTime` | `18` | Duração do rastro do Resolve, em ms (8 a 60; igual em qualquer taxa de quadros) |
+| `rs_trailTimeSharp` | `10` | Duração do rastro preciso (rs_trail 3), em ms (3 a 40; igual em qualquer taxa de quadros) |
 | `rs_bladeGlow` | `1.0` | Tamanho do brilho em volta da lâmina do Resolve (0.2 a 3.0) |
 | `rs_bladeCore` | `1.0` | Grossura do núcleo branco da lâmina do Resolve (0.3 a 3.0) |
 | `rs_ragdoll` | `1` | Corpo solto (ragdoll) na morte de personagens humanos, empurrado pelo golpe (1 = ligado) |

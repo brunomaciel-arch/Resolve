@@ -5,7 +5,7 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
-## [1.0.4] - 2026-12-21
+## [1.0.4] - 2026-12-22
 
 ### Added
 - **Photo mode** (`/rs_photo`, F8 with the recommended keys): free camera with collision, orbit around
@@ -28,8 +28,9 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **New saber blade and trail**, in the style of the SFX Sabers family (new code and textures): white
   core, colored glow, and a bright fan with a glowing edge on swings. The trail lasts a fixed time
   (`rs_trailTime`, 18 ms), so its length does not change with the frame rate; the arc is curved even at
-  low FPS; running or turning the camera does not draw it. `rs_trail 1` brings back the JKA blade and
-  trail, `0` removes the trail. Size options: `rs_bladeGlow`, `rs_bladeCore`.
+  low FPS; running or turning the camera does not draw it. `rs_trail 3` is the **Precise**
+  trail: short (`rs_trailTimeSharp`, 10 ms) and sharp on every edge, the blade itself stretched along the
+  swing. `rs_trail 1` brings back the JKA blade and trail, `0` removes the trail. Size options: `rs_bladeGlow`, `rs_bladeCore`.
 - **Your own blade color (RGB)** for each saber, seen by the other players (`rs_rgb1`, `rs_rgb2`).
   Players and servers without Resolve see the closest standard color. Team games still use red and blue.
 - **Kyber crystals** replace the color swatches in the saber menu, with the trail options and RGB

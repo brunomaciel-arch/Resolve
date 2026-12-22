@@ -16,7 +16,9 @@ O que muda em relação a eles e ao JKA:
     risca a tela, só o golpe risca;
   - qualquer cor serve (a cor vai nos vértices), o que permite o RGB livre.
 
-rs_trail 0 = só a lâmina, sem rastro; 1 = lâmina e rastro originais do JKA; 2 = este.
+rs_trail 0 = só a lâmina, sem rastro; 1 = lâmina e rastro originais do JKA; 2 = o leque
+do Resolve (RsFan); 3 = preciso (RsSweep): a própria lâmina esticada pelo caminho que fez
+nos últimos rs_trailTimeSharp ms, curta e com todas as bordas nítidas.
 
 O renderizador aceita 600 polígonos soltos por quadro, divididos com os efeitos.
 RsBudget limita quanto o rastro gasta: com muita gente lutando os arcos usam menos
@@ -484,13 +486,136 @@ static void RsFan( rsBladeHist_t *h, centity_t *cent, const vec3_t org, const ve
 }
 
 /*
-Desenha a lâmina (núcleo + halo) e, com rs_trail 2, o leque do golpe.
+Núcleo branco ao longo de pts[0..n], com a mesma grossura da lâmina. caps = pontas
+arredondadas da textura (para a lâmina de trás, que é uma reta só).
+*/
+static void RsCoreStrip( vec3_t *pts, int n, float r, float ext, qboolean caps ) {
+	static const vec3_t	white = { 1, 1, 1 };
+	polyVert_t	v[RS_TR_STEPS * 4];
+	vec3_t		p, u, side, a, b, prev = { 0, 0, 0 }, la, lb;
+	int			i, q = 0;
+
+	for ( i = 0; i <= n; i++ ) {
+		float t = caps ? i / (float)n : 0.5f, lt = caps ? ( i - 1 ) / (float)n : 0.5f;
+		VectorSubtract( pts[i < n ? i + 1 : n], pts[i > 0 ? i - 1 : 0], u );
+		VectorNormalize( u );
+		VectorCopy( pts[i], p );
+		if ( i == 0 )
+			VectorMA( p, -ext, u, p );	// passa um pouco da lâmina, para o canto fechar
+		if ( i == n )
+			VectorMA( p, ext, u, p );
+		RsSide( p, u, r, prev, side );
+		VectorAdd( p, side, a );
+		VectorSubtract( p, side, b );
+		if ( i ) {
+			RsVert( &v[q++], la, 0, lt, white, 1, 1 );
+			RsVert( &v[q++], lb, 1, lt, white, 1, 1 );
+			RsVert( &v[q++], b, 1, t, white, 1, 1 );
+			RsVert( &v[q++], a, 0, t, white, 1, 1 );
+		}
+		VectorCopy( a, la );
+		VectorCopy( b, lb );
+	}
+	trap->R_AddPolysToScene( rsShCore, 4, v, n );
+}
+
+/*
+rs_trail 3: a lâmina esticada. Diferenças para o leque (RsFan):
+  - exposição curta (rs_trailTimeSharp), então o rastro fica colado na lâmina;
+  - corpo todo branco e as quatro bordas com o núcleo na grossura exata da lâmina: a
+    lâmina de trás é tão nítida quanto a da frente, sem esmaecer;
+  - perto do punho o rastro anda só metade: abre da mão para a ponta, sem um degrau na base;
+  - sem limiar de velocidade: em movimento lento a lâmina só engrossa um pouco.
+*/
+static void RsSweep( rsBladeHist_t *h, centity_t *cent, const vec3_t org, const vec3_t dir, float len, float rGlow, float rCore, float dist, const vec3_t rgb, float bright ) {
+	static const vec3_t	white = { 1, 1, 1 };
+	vec3_t		base[RS_TR_STEPS + 1], tip[RS_TR_STEPS + 1], d, last[2];
+	polyVert_t	v[RS_TR_STEPS * 4];
+	float		expo = Com_Clamp( 3, 40, rs_trailTimeSharp.value ) * h->expo, have, l, l0, ang, pathTip = 0, pathBase = 0, wTip, wBase;
+	int			i, n;
+
+	if ( h->count < 2 )
+		return;
+	have = (float)( RsPos( h, 0 )->t - RsPos( h, h->count - 1 )->t );
+	if ( expo > have )
+		expo = have;
+	if ( expo < 1.0f )
+		return;
+
+	RsPosAt( h, cg.time - expo, base[0], d, &l );
+	ang = RAD2DEG( acosf( Com_Clamp( -1, 1, DotProduct( d, RsPos( h, 0 )->dir ) ) ) );
+	n = 1 + (int)( ang / 5.0f );
+	if ( n > 8 )
+		n = 8;
+	if ( dist > 900 || ( rsPolyFrame == cg.clientFrame && rsPolys > RS_TR_BUDGET / 2 ) )
+		n = ( n + 1 ) / 2;
+
+	l0 = len - rCore * 0.9f;	// a borda da ponta fica por dentro do arredondado da lâmina
+	if ( l0 < 1.0f )
+		return;
+	VectorCopy( org, base[0] );
+	VectorMA( org, l0, dir, tip[0] );
+	for ( i = 1; i <= n; i++ ) {
+		vec3_t wb, wt;
+		RsPosAt( h, cg.time - expo * i / (float)n, wb, d, &l );
+		if ( l > rCore )
+			l -= rCore * 0.9f;
+		VectorMA( wb, l, d, wt );
+		RsToWorld( cent, h->thrown, wb, wb );
+		RsToWorld( cent, h->thrown, wt, wt );
+		if ( !h->thrown ) {
+			// metade do caminho da base, com a lâmina no mesmo comprimento
+			VectorAdd( wb, org, wb );
+			VectorScale( wb, 0.5f, wb );
+			VectorSubtract( wt, wb, d );
+			VectorNormalize( d );
+			VectorMA( wb, l, d, wt );
+		}
+		VectorCopy( wb, base[i] );
+		VectorCopy( wt, tip[i] );
+		pathTip += Distance( tip[i], tip[i - 1] );
+		pathBase += Distance( base[i], base[i - 1] );
+	}
+	if ( pathTip < rCore * 0.25f && pathBase < rCore * 0.25f )
+		return;		// parada
+	if ( !RsBudget( n * 5 + 8 ) )
+		return;
+
+	for ( i = 0; i < n; i++ ) {
+		RsVert( &v[i * 4 + 0], base[i], 0, 0, white, 1, 1 );
+		RsVert( &v[i * 4 + 1], tip[i], 0, 0, white, 1, 1 );
+		RsVert( &v[i * 4 + 2], tip[i + 1], 0, 0, white, 1, 1 );
+		RsVert( &v[i * 4 + 3], base[i + 1], 0, 0, white, 1, 1 );
+	}
+	trap->R_AddPolysToScene( rsShFan, 4, v, n );
+
+	// núcleo nas bordas, com a grossura da lâmina
+	VectorCopy( base[n], last[0] );
+	VectorCopy( tip[n], last[1] );
+	RsCoreStrip( last, 1, rCore, rCore * 0.9f, qtrue );
+	RsCoreStrip( tip, n, rCore, rCore * 0.1f, qfalse );
+	if ( pathBase > rCore * 0.5f )
+		RsCoreStrip( base, n, rCore, 0, qfalse );
+
+	// halo em volta; cresce com a distância entre as duas lâminas, para não dobrar o brilho quando estão juntas
+	wTip = Com_Clamp( 0, 1, pathTip / ( rGlow * 1.5f ) ) * bright;
+	wBase = Com_Clamp( 0, 1, pathBase / ( rGlow * 1.5f ) ) * bright;
+	if ( wTip > 0.02f ) {
+		RsCapsule( base[n], tip[n], rGlow, rgb, wTip, 0 );
+		RsRibbon( tip, n, rGlow, rgb, wTip, wTip, 0, 0 );
+	}
+	if ( wBase > 0.02f )
+		RsRibbon( base, n, rGlow, rgb, wBase, wBase, 0, 0 );
+}
+
+/*
+Desenha a lâmina (núcleo + halo) e, com rs_trail 2 ou 3, o rastro do golpe.
 rgb: cor do halo e da luz, de 0 a 1.
 */
 void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, const vec3_t dir, float len, float lenMax, float radius, const vec3_t rgb, int rfx, qboolean trail, qboolean doLight ) {
 	refEntity_t	re;
 	vec3_t		mid;
-	float		mult, dist, px, rGlow, rCore, flick;
+	float		mult, dist, px, rGlow, rCore, flick, bright = 1.0f;
 	int			i, seed = cent->currentState.number * 7 + saberNum * 3 + bladeNum;
 
 	if ( len < 0.5f )
@@ -509,6 +634,16 @@ void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, 
 	if ( rGlow > radius * 5.0f * Com_Clamp( 0.2f, 3.0f, rs_bladeGlow.value ) * mult )
 		rGlow = radius * 5.0f * Com_Clamp( 0.2f, 3.0f, rs_bladeGlow.value ) * mult;
 
+	if ( rs_trail.integer == 3 ) {
+		// apontada para a câmera, a lâmina junta todo o brilho num ponto: diminui, para o miolo continuar nítido
+		vec3_t	tip;
+		float	a;
+		VectorMA( org, len, dir, tip );
+		a = ( Distance( tip, cg.refdef.vieworg ) - Distance( org, cg.refdef.vieworg ) ) / len;
+		bright = Com_Clamp( 0.45f, 1.0f, 1.35f - a * a );
+		rGlow *= Com_Clamp( 0.7f, 1.0f, 1.6f - a * a );
+	}
+
 	if ( doLight )
 		trap->R_AddLightToScene( mid, len * 1.4f + 1.5f + 1.5f * flick, 0.15f + 0.85f * rgb[0], 0.15f + 0.85f * rgb[1], 0.15f + 0.85f * rgb[2] );
 
@@ -521,7 +656,7 @@ void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, 
 	VectorCopy( org, re.origin );
 	VectorCopy( dir, re.axis[0] );
 	for ( i = 0; i < 3; i++ )
-		re.shaderRGBA[i] = (byte)Com_Clamp( 0, 255, rgb[i] * 255.0f );
+		re.shaderRGBA[i] = (byte)Com_Clamp( 0, 255, rgb[i] * bright * 255.0f );
 	re.shaderRGBA[3] = 255;
 	trap->R_AddRefEntityToScene( &re );
 
@@ -538,7 +673,9 @@ void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, 
 
 	if ( trail && rs_trail.integer >= 2 ) {
 		rsBladeHist_t *h = RsHist( cent->currentState.number, saberNum, bladeNum, qfalse );
-		if ( h )
+		if ( h && rs_trail.integer == 3 )
+			RsSweep( h, cent, org, dir, len, rGlow, rCore, dist, rgb, bright );
+		else if ( h )
 			RsFan( h, cent, org, dir, len, rGlow, rCore, dist, rgb );
 	}
 }

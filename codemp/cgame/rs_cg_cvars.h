@@ -44,8 +44,9 @@ RS_CVAR( rs_photoVideoTime,	"6",	CVAR_ARCHIVE,	"Photo mode: duração do vídeo 
 RS_CVAR( rs_photoVideoFps,	"30",	CVAR_ARCHIVE,	"Photo mode: quadros por segundo do vídeo gravado (cl_aviFrameRate durante a gravação)" )
 
 // RESOLVE 1.0.4: lâmina, rastro, ragdoll e desmembramento (só o que você vê)
-RS_CVAR( rs_trail,			"2",	CVAR_ARCHIVE,	"Sabre: 2 = lâmina e rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro" )
+RS_CVAR( rs_trail,			"2",	CVAR_ARCHIVE,	"Sabre: 3 = rastro preciso, curto e nítido (como SFX Sabers); 2 = rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro" )
 RS_CVAR( rs_trailTime,		"18",	CVAR_ARCHIVE,	"Duração do rastro do Resolve, em ms (8 a 60; igual em qualquer taxa de quadros)" )
+RS_CVAR( rs_trailTimeSharp,	"10",	CVAR_ARCHIVE,	"Duração do rastro preciso (rs_trail 3), em ms (3 a 40; igual em qualquer taxa de quadros)" )
 RS_CVAR( rs_bladeGlow,		"1.0",	CVAR_ARCHIVE,	"Tamanho do brilho em volta da lâmina do Resolve (0.2 a 3.0)" )
 RS_CVAR( rs_bladeCore,		"1.0",	CVAR_ARCHIVE,	"Grossura do núcleo branco da lâmina do Resolve (0.3 a 3.0)" )
 RS_CVAR( rs_ragdoll,			"1",	CVAR_ARCHIVE,	"Corpo solto (ragdoll) na morte de personagens humanos, empurrado pelo golpe (1 = ligado)" )

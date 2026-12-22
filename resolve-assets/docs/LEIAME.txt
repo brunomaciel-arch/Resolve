@@ -237,7 +237,8 @@ Personagem > Sabre (menu principal ou dentro do jogo):
 - um cristal kyber para cada cor. O multicolorido e a cor livre, com barras
   de Vermelho, Verde e Azul (uma para cada sabre, com dois sabres). Os
   outros jogadores tambem veem; em jogo de equipe continua vermelho e azul.
-- Rastro: Resolve, Classico (JKA) ou nenhum, e a duracao.
+- Rastro e duracao: Resolve (leque largo e suave), Preciso (curto e nitido,
+  a lamina esticada pelo golpe, 10 ms), Classico (JKA) ou nenhum.
 F7 > Efeitos tambem tem o tamanho do brilho e do nucleo.
 Console: /rs_rgb1 00FFC8 (sabre 1) e /rs_rgb2 (sabre 2); "" volta ao normal.
 

@@ -136,7 +136,8 @@ the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 White core, colored glow and a bright fan with a glowing edge on every swing, in the style of the SFX
 Sabers family. The trail lasts a fixed time, so it looks the same at 60 or 250 FPS, and only swings
 draw it. In **Character › Saber** each color is a kyber crystal, and the rainbow one opens **RGB sliders
-for your own blade color**, seen by the other players too. The original JKA blade and trail are one option away.
+for your own blade color**, seen by the other players too. There are two trails, a wide soft fan and
+a **Precise** one, short and sharp; the original JKA blade and trail are one option away.
 
 ### Ragdoll and dismemberment
 

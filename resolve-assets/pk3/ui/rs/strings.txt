@@ -226,7 +226,7 @@ RS_FX_RAG_D	The body goes limp on death and is thrown by the blow. Human charact
 RS_FX_TIME	Trail length	Duração do rastro
 RS_FX_TIME_D	How long the blade stays lit behind the swing.	Quanto tempo a lâmina fica acesa atrás do golpe.
 RS_FX_TRAIL	Trail	Rastro
-RS_FX_TRAIL_D	Resolve: white core with a glowing edge, always the same length at any frame rate. Classic: the original JKA blade and trail.	Resolve: miolo branco com a borda acesa, sempre do mesmo tamanho em qualquer taxa de quadros. Clássico: lâmina e rastro originais do JKA.
+RS_FX_TRAIL_D	Resolve: a wide, soft fan with a glowing edge. Precise: short and sharp, the blade itself stretched along the swing, like SFX Sabers. Classic: the original JKA blade and trail.	Resolve: leque largo e suave, com a borda acesa. Preciso: curto e nítido, a própria lâmina esticada pelo golpe, como no SFX Sabers. Clássico: lâmina e rastro originais do JKA.
 RS_GT_CTF	Capture the flag	Capture a bandeira
 RS_GT_CTY	Capture the Ysalamiri	Capture o Ysalamiri
 RS_GT_DUEL	Duel	Duelo
@@ -732,6 +732,7 @@ RS_TM_TITLE	Team	Equipe
 RS_TRAIL_JKA	Classic (JKA)	Clássico (JKA)
 RS_TRAIL_OFF	No trail	Sem rastro
 RS_TRAIL_RS	Resolve	Resolve
+RS_TRAIL_SHARP	Precise	Preciso
 RS_T_DESK	Desktop resolution, full screen	Resolução da área de trabalho, tela cheia
 RS_T_DESK_D	Uses your monitor's resolution, the sharpest option. Restarts the video.	Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.
 RS_T_INFO	Show screen info	Ver informações da tela
