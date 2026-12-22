@@ -35,7 +35,8 @@
 O **Resolve** troca o bloqueio automático do sabre do Jedi Academy pelo **bloqueio por tempo**.
 Segure o bloqueio logo antes do golpe e a defesa é perfeita; segure tempo demais e a guarda
 enfraquece. A stamina dá lugar à **Postura**, no espírito de *Sekiro*: só a barra de quem defende
-enche, e a barra cheia quebra a guarda. Bots e NPCs com sabre seguem as mesmas regras, e toda a
+enche, e a barra cheia quebra a guarda. Bots e NPCs com sabre seguem as mesmas regras, o
+sabre tem lâmina, rastro e cores RGB novos, e toda a
 interface (menus, telas de carregamento, placar e HUD) é nova, em português e inglês.
 
 O Resolve é um mod sobre o [OpenJK](https://github.com/JACoders/OpenJK). Ele só mexe nos módulos
@@ -66,7 +67,7 @@ O Resolve é um mod sobre o [OpenJK](https://github.com/JACoders/OpenJK). Ele s�
   </tr>
   <tr>
     <td align="center"><sub>Servidores</sub></td>
-    <td align="center"><sub>Personagem: sabre</sub></td>
+    <td align="center"><sub>Personagem: sabre, com cristais kyber e rastro</sub></td>
   </tr>
 </table>
 
@@ -133,11 +134,30 @@ percebem as suas fintas nos níveis altos e usam o swingblock para voltar à gua
 
 ### Sabre: visual, rastro e cor
 
+<table>
+  <tr>
+    <td><img src="docs/images/menu_saber_rgb.jpg" alt="Menu do sabre com dois sabres, cada um com sua cor RGB"></td>
+    <td><img src="docs/images/menu_effects.jpg" alt="Aba Efeitos: lâmina, rastro, desmembramento e ragdoll"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Cor RGB própria para cada sabre</sub></td>
+    <td align="center"><sub>F7 › Efeitos</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/images/trail.jpg" alt="Os dois rastros do sabre, Resolve e Preciso (Precise), em azul e numa cor RGB" width="100%"></p>
+<p align="center"><sub>Os dois rastros no mesmo golpe (Precise = Preciso), desenhados fora do jogo pelo próprio código do mod.</sub></p>
+
 Núcleo branco, brilho colorido e um leque claro com a borda acesa em cada golpe, no estilo da família
 SFX Sabers. O rastro dura um tempo fixo, então fica igual a 60 ou a 250 FPS, e só o golpe risca a tela.
-Em **Personagem › Sabre** cada cor é um cristal kyber, e o multicolorido abre as **barras de RGB para a
-sua própria cor de lâmina**, que os outros jogadores também veem. São dois rastros: o leque largo e suave e
-o **Preciso**, curto e nítido. A lâmina e o rastro originais do JKA continuam como opção.
+
+- **Rastro** (**Personagem › Sabre** ou **F7 › Efeitos**): **Resolve**, um leque largo e suave (18 ms);
+  **Preciso**, curto e nítido em todas as bordas, a própria lâmina esticada pelo golpe (10 ms);
+  **Clássico**, a lâmina e o rastro originais do JKA; ou nenhum. A duração tem barra própria.
+- **Cor**: cada cor é um cristal kyber, e o multicolorido abre as **barras de RGB para a sua própria cor
+  de lâmina**, uma para cada sabre, que os outros jogadores também veem. Jogos de equipe continuam em
+  vermelho e azul.
+- **Console**: `/rs_trail 0-3`, `/rs_rgb1 00FFC8`, `/rs_rgb2`, `/rs_bladeGlow`, `/rs_bladeCore`.
 
 ### Ragdoll e desmembramento
 
@@ -205,7 +225,7 @@ Configura e compila os módulos para Linux e Windows (MinGW), roda os testes e g
 | Caminho | O que tem |
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Regras do combate, postura, bots (servidor e movimento compartilhado) |
-| `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento e placar |
+| `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento, placar, Photo mode, lâmina e rastro do sabre, ragdoll |
 | `codemp/ui/ui_rs.c`, `ui_resolve.c` | Sistema de desenho dos menus, idiomas e comandos |
 | `resolve-assets/` | Geradores de menus, fontes e arte, conteúdo do `pk3`, documentos, lançador e pacote |
 | `tests/resolve/` | Testes e geradores de prévias que rodam fora do jogo |

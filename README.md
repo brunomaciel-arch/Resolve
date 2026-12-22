@@ -35,7 +35,8 @@
 **Resolve** replaces Jedi Academy's automatic saber blocking with **timed blocking**. Hold block
 just before the hit and you parry it perfectly; hold it too long and the guard weakens. Stamina gives
 way to **Posture**, in the spirit of *Sekiro*: only the defender's bar fills, and a full bar breaks
-the guard wide open. Bots and saber NPCs play by the same rules, and the whole interface (menus,
+the guard wide open. Bots and saber NPCs play by the same rules, sabers
+have a new blade, trail and RGB colors, and the whole interface (menus,
 loading screens, scoreboard and HUD) is new, in English and Portuguese.
 
 Resolve is a game mod on top of [OpenJK](https://github.com/JACoders/OpenJK). It only changes the
@@ -66,7 +67,7 @@ Resolve is a game mod on top of [OpenJK](https://github.com/JACoders/OpenJK). It
   </tr>
   <tr>
     <td align="center"><sub>Server browser</sub></td>
-    <td align="center"><sub>Character: saber</sub></td>
+    <td align="center"><sub>Character: saber, with kyber crystals and trail</sub></td>
   </tr>
 </table>
 
@@ -133,11 +134,30 @@ the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 
 ### Saber look, trail and color
 
+<table>
+  <tr>
+    <td><img src="docs/images/menu_saber_rgb.jpg" alt="Saber menu with two sabers, each with its own RGB color"></td>
+    <td><img src="docs/images/menu_effects.jpg" alt="Effects tab: blade, trail, dismemberment and ragdoll"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Your own RGB color for each saber</sub></td>
+    <td align="center"><sub>F7 › Effects</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/images/trail.jpg" alt="The two saber trails, Resolve and Precise, in blue and in a custom RGB color" width="100%"></p>
+<p align="center"><sub>The two trails in the same swing, drawn outside the game by the mod's own code.</sub></p>
+
 White core, colored glow and a bright fan with a glowing edge on every swing, in the style of the SFX
 Sabers family. The trail lasts a fixed time, so it looks the same at 60 or 250 FPS, and only swings
-draw it. In **Character › Saber** each color is a kyber crystal, and the rainbow one opens **RGB sliders
-for your own blade color**, seen by the other players too. There are two trails, a wide soft fan and
-a **Precise** one, short and sharp; the original JKA blade and trail are one option away.
+draw it.
+
+- **Trail** (**Character › Saber** or **F7 › Effects**): **Resolve**, a wide and soft fan (18 ms);
+  **Precise**, short and sharp on every edge, the blade itself stretched along the swing (10 ms);
+  **Classic**, the original JKA blade and trail; or none. The length has its own slider.
+- **Color**: each color is a kyber crystal, and the rainbow one opens **RGB sliders for your own blade
+  color**, one set per saber, seen by the other players too. Team games keep red and blue.
+- **Console**: `/rs_trail 0-3`, `/rs_rgb1 00FFC8`, `/rs_rgb2`, `/rs_bladeGlow`, `/rs_bladeCore`.
 
 ### Ragdoll and dismemberment
 
@@ -206,7 +226,7 @@ requirements.
 | Path | What is there |
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Combat rules, posture, bots (server and shared movement code) |
-| `codemp/cgame/cg_resolve_*` | HUD, loading screen and scoreboard |
+| `codemp/cgame/cg_resolve_*` | HUD, loading screen, scoreboard, Photo mode, saber blade and trail, ragdoll |
 | `codemp/ui/ui_rs.c`, `ui_resolve.c` | Menu design system, languages and commands |
 | `resolve-assets/` | Menu, font and art generators, `pk3` contents, docs, launcher and packaging |
 | `tests/resolve/` | Test suites and preview renderers that run outside the game |

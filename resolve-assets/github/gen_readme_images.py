@@ -7,6 +7,7 @@ Gera em docs/images/:
   timing.png            diagrama da janela do bloqueio
   hud.png               elementos da HUD (desenhados pelo teste da HUD, com as fontes do mod)
   menu_*.jpg            menus desenhados pelo código de verdade dos menus (fora do jogo)
+  trail.jpg             os dois rastros do sabre, desenhados pelo código do jogo (rs_trail_test)
 
 Os menus e a HUD são desenhados fora do jogo pelos mesmos programas dos
 testes (tests/resolve). O fundo dos menus, no jogo, é a foto do mapa; aqui
@@ -24,7 +25,7 @@ import tempfile
 
 import cairo
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -92,7 +93,11 @@ MENUS = [
 	("menu_resolve", "en", "resolve.menu", "resolve", ["card_hardcore"]),
 	("menu_hud", "en", "resolve.menu", "resolve", ["-", "-rs_rules", "rs_hud"]),
 	("menu_servers", "en", "servers.menu", "joinserver", ["serverlist"]),
-	("menu_saber", "en", "character.menu", "saberMenu", ["-", "-saber", "-saber2"]),
+	("menu_saber", "en", "character.menu", "saberMenu", ["trail", "-saber", "-saber2"],
+	 "ui_saber_color=purple;rs_trail=3;rs_trailTimeSharp=10"),
+	("menu_saber_rgb", "en", "character.menu", "saberMenu", ["greenicon", "-saber", "-saber2"],
+	 "ui_saber_type=dual;ui_saber_color=rgb;ui_saber2_color=rgb;ui_rsRgbShow=d12;ui_rsR2=255;ui_rsG2=110;ui_rsB2=180"),
+	("menu_effects", "en", "resolve.menu", "resolve", ["fx_7", "-rs_rules", "rs_fx"]),
 	("menu_keys", "en", "settings.menu", "controlsMenu", ["rs_defaultkeys", "-keys_move", "keys_resolve"]),
 ]
 
@@ -108,10 +113,10 @@ def menus(tmp, bg):
 		os.path.join(ROOT, "codemp/qcommon/q_shared.c"), os.path.join(ROOT, "shared/qcommon/q_math.c"),
 		os.path.join(ROOT, "shared/qcommon/q_color.c"), "-lm", "-Wl,--unresolved-symbols=ignore-all"])
 	pv = os.path.join(ROOT, "tests/resolve/ui_preview.py")
-	for name, lang, f, menu, rest in MENUS:
+	for name, lang, f, menu, rest, *cv in MENUS:
 		dump = os.path.join(tmp, name + ".dump")
 		png = os.path.join(tmp, name + ".png")
-		run([ub, P, dump, "1920", "1080", lang, os.path.join(M, f), menu] + rest)
+		run([ub, P, dump, "1920", "1080", lang, os.path.join(M, f), menu] + rest, {"RS_CVARS": cv[0]} if cv else {})
 		run([sys.executable, pv, P, dump, png, "1920", "1080", bg])
 		Image.open(png).convert("RGB").save(os.path.join(OUT, name + ".jpg"), quality=90, subsampling=0)
 
@@ -311,6 +316,34 @@ def timing():
 	s.write_to_png(os.path.join(OUT, "timing.png"))
 
 
+# --------------------------------------------------------------------------
+# rastro: o código do jogo (cg_resolve_trail.c) num golpe de mentira
+# --------------------------------------------------------------------------
+def trail(tmp):
+	import struct
+	inc = ["-I" + os.path.join(ROOT, d) for d in ("codemp", "shared", "build-linux/shared", "codemp/cgame")]
+	tb, raw, ppm = (os.path.join(tmp, n) for n in ("rs_trail_test", "tex.raw", "o.ppm"))
+	run(["gcc", "-std=gnu99", "-w", "-O2", '-DARCH_STRING="x86_64"', "-D_CGAME"] + inc + ["-o", tb,
+		os.path.join(ROOT, "tests/resolve/rs_trail_test.c"), os.path.join(ROOT, "codemp/cgame/cg_resolve_trail.c"),
+		os.path.join(ROOT, "shared/qcommon/q_string.c"), os.path.join(ROOT, "codemp/qcommon/q_shared.c"),
+		os.path.join(ROOT, "shared/qcommon/q_math.c"), os.path.join(ROOT, "shared/qcommon/q_color.c"),
+		"-lm", "-Wl,--unresolved-symbols=ignore-all"])
+	with open(raw, "wb") as f:
+		for n in ("saber_glow", "saber_core", "saber_edge", "saber_edgecore"):
+			im = Image.open(os.path.join(ROOT, "resolve-assets/pk3/gfx/rs", n + ".png")).convert("RGBA")
+			f.write(struct.pack("<ii", *im.size) + im.tobytes())
+	W, H = 400, 330
+	out = Image.new("RGB", (W * 4, H))
+	d = ImageDraw.Draw(out)
+	font = ImageFont.truetype(os.path.join(ROOT, "resolve-assets/fonts/src/inter-latin-600-normal.ttf"), 22)
+	blue, custom = ("0.10", "0.32", "1"), ("0", "1", "0.78")
+	for i, (label, rgb, st) in enumerate((("Resolve", blue, 2), ("Precise", blue, 3), ("Resolve, RGB", custom, 2), ("Precise, RGB", custom, 3))):
+		run([tb, raw, ppm, "125", *rgb, "105", str(st)])
+		out.paste(Image.open(ppm).crop((130, 80, 130 + W, 80 + H)), (i * W, 0))
+		d.text((i * W + 20, H - 46), label, fill=(200, 208, 216), font=font)
+	out.save(os.path.join(OUT, "trail.jpg"), quality=92, subsampling=0)
+
+
 def main():
 	os.makedirs(OUT, exist_ok=True)
 	with tempfile.TemporaryDirectory() as tmp:
@@ -320,6 +353,7 @@ def main():
 		menu_background(bg)
 		menus(tmp, bg)
 		hud(tmp)
+		trail(tmp)
 	for f in sorted(os.listdir(OUT)):
 		print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, "KB")
 
