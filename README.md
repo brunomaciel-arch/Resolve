@@ -236,9 +236,11 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 ## Roadmap
 
-- **1.1:** firearms with aiming (right button to aim, left to fire; punch when not aiming), aim
+- **1.1:** every saber style in multiplayer, including Tavion and Desann; hilts visible on the belt
+  or back; support for EternalJK alongside OpenJK.
+- **1.2:** firearms with aiming (right button to aim, left to fire; punch when not aiming), aim
   reticle and zoom, extra damage for perfectly timed deflections.
-- **1.2 and later:** private isolated duels, a server admin system, more blade styles,
+- **1.3 and later:** private isolated duels, a server admin system, more blade styles,
   emotes.
 
 ## Credits

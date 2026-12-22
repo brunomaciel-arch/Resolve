@@ -235,9 +235,11 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 
 ## Próximos passos
 
-- **1.1:** armas de fogo com mira (botão direito mira, esquerdo atira; soco sem mirar), mira na HUD e
+- **1.1:** todos os estilos de sabre no multiplayer, com Tavion e Desann; cabo visível na cintura ou
+  nas costas; suporte ao EternalJK além do OpenJK.
+- **1.2:** armas de fogo com mira (botão direito mira, esquerdo atira; soco sem mirar), mira na HUD e
   zoom, dano extra no desvio de tiro no tempo perfeito.
-- **1.2 em diante:** duelos privados isolados, sistema de admin para servidores, mais tipos de
+- **1.3 em diante:** duelos privados isolados, sistema de admin para servidores, mais tipos de
   lâmina, emotes.
 
 ## Créditos
