@@ -173,7 +173,12 @@ void WP_InitForcePowers( gentity_t *ent ) {
 	ent->client->ps.fd.saberAnimLevel = ent->client->sess.saberLevel;
 
 	if ( ent->client->ps.fd.saberAnimLevel < FORCE_LEVEL_1 || ent->client->ps.fd.saberAnimLevel > FORCE_LEVEL_3 )
-		ent->client->ps.fd.saberAnimLevel = FORCE_LEVEL_1;
+	{	// RESOLVE 1.1.0: Desann e Tavion valem se estiverem no conjunto do jogador
+		if ( RS_StyleKit( ent ) )
+			ent->client->ps.fd.saberAnimLevel = RS_StyleFor( ent, ent->client->ps.fd.saberAnimLevel );
+		else
+			ent->client->ps.fd.saberAnimLevel = FORCE_LEVEL_1;
+	}
 
 	// so that the client configstring is already modified with this when we need it
 	if ( !speedLoopSound )

@@ -8465,6 +8465,10 @@ void BG_AdjustClientSpeed(playerState_t *ps, usercmd_t *cmd, int svTime)
 		case FORCE_LEVEL_3:
 			ps->speed *= 0.55f;
 			break;
+		case SS_DESANN:	// RESOLVE 1.1.0: golpe pesado: correndo, freia entre o Médio e o Forte
+			if ( rsParams.rs_enable )
+				ps->speed *= 0.7f;
+			break;
 		default:
 			break;
 		}

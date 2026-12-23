@@ -10856,6 +10856,7 @@ stillDoSaber:
 	{ //don't add the normal model if cloaked
 		CG_CheckThirdPersonAlpha( cent, &legs );
 		trap->R_AddRefEntityToScene(&legs);
+		CG_RsHolster( cent, ci, &legs );	// RESOLVE 1.1.0: sabre guardado no cinto ou nas costas
 	}
 
 	//cent->frame_minus2 = cent->frame_minus1;

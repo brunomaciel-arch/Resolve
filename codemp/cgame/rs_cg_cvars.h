@@ -56,3 +56,11 @@ RS_CVAR( rs_dismemberView,	"2",	CVAR_ARCHIVE,	"Desmembramento que você vê: 0 =
 // RESOLVE 1.0.4: cor livre das lâminas ("RRGGBB"; vazio = cor normal). Vai ao servidor e aos outros jogadores.
 RS_CVAR( rs_rgb1,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do sabre 1, em RRGGBB (exemplo: 00FFC8); vazio = cor normal" )
 RS_CVAR( rs_rgb2,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do sabre 2, em RRGGBB; vazio = cor normal" )
+
+// RESOLVE 1.1.0: conjunto de estilos de luta, com um sabre (vai para o servidor no userinfo)
+RS_CVAR( rs_styleMain,		"0",	CVAR_ARCHIVE|CVAR_USERINFO,	"Estilos de luta com um sabre: 0 = Rápido, Médio e Forte; 4 = Desann e mais um; 5 = Tavion e mais um" )
+RS_CVAR( rs_stylePair,		"2",	CVAR_ARCHIVE|CVAR_USERINFO,	"O estilo que acompanha Desann ou Tavion: 1 = Rápido, 2 = Médio, 3 = Forte" )
+
+// RESOLVE 1.1.0: coldre (cg_resolve_holster.c)
+RS_CVAR( rs_holster,			"1",	CVAR_ARCHIVE,	"Sabre guardado à mostra quando você está com outra arma: cintura, um de cada lado com dois sabres, costas com o bastão (1 = ligado)" )
+RS_CVAR( rs_holsterStaff,		"0",	CVAR_ARCHIVE,	"Onde fica o bastão guardado: 0 = nas costas, 1 = na cintura" )

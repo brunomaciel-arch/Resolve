@@ -45,6 +45,7 @@ set(MPCGameGameFiles
 	"${MPDir}/game/bg_weapons.c"
 	"${MPDir}/game/bg_resolve.c" # RESOLVE
 	"${MPDir}/game/rs_shared.c" # RESOLVE
+	"${MPDir}/game/rs_text.c" # RESOLVE
 	"${MPDir}/game/FighterNPC.c"
 	"${MPDir}/game/SpeederNPC.c"
 	"${MPDir}/game/WalkerNPC.c"
@@ -64,6 +65,8 @@ set(MPCGameCgameFiles
 	"${MPDir}/cgame/cg_resolve_load.c" # RESOLVE
 	"${MPDir}/cgame/cg_resolve_photo.c" # RESOLVE 1.0.4: câmera e Photo mode
 	"${MPDir}/cgame/cg_resolve_trail.c" # RESOLVE 1.0.4: lâmina e rastro do sabre
+	"${MPDir}/cgame/cg_resolve_engine.c" # RESOLVE 1.1.0: OpenJK e EternalJK
+	"${MPDir}/cgame/cg_resolve_holster.c" # RESOLVE 1.1.0: coldre
 	"${MPDir}/cgame/cg_resolve_death.c" # RESOLVE 1.0.4: ragdoll e corte quente
 	"${MPDir}/cgame/cg_consolecmds.c"
 	"${MPDir}/cgame/cg_cvar.c"

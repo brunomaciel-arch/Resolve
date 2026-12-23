@@ -14,7 +14,13 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.0.4"
+#define RS_VERSION		"1.1.0"
+
+// RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
+#define RS_ENGINE_CVAR		"rs_engine"
+#define RS_ENGINE_OPENJK		0
+#define RS_ENGINE_ETERNALJK	1	// oficial (eternalcodes)
+#define RS_ENGINE_JOF			2	// Jedi of Freedom
 
 // RESOLVE: botões.
 // O cliente do OpenJK envia 16 bits de botões (+button0 a +button15).

@@ -3923,7 +3923,7 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 			VectorSet(saberTrMaxs, saberBoxSize*3, saberBoxSize*3, saberBoxSize*3);
 		}
 	}
-	else if (self->client->ps.fd.saberAnimLevel < FORCE_LEVEL_2)
+	else if (self->client->ps.fd.saberAnimLevel < FORCE_LEVEL_2 || self->client->ps.fd.saberAnimLevel == SS_TAVION)	// RESOLVE 1.1.0: Tavion é tão rápido quanto o Rápido
 	{ //box trace for fast, because it doesn't get updated so often
 		VectorSet(saberTrMins, -saberBoxSize, -saberBoxSize, -saberBoxSize);
 		VectorSet(saberTrMaxs, saberBoxSize, saberBoxSize, saberBoxSize);

@@ -755,6 +755,9 @@ qboolean PM_SaberKataDone(int curmove, int newmove)
 		}
 	}
 
+	if ( RS_ComboDone( pm->ps ) )	// RESOLVE 1.1.0: nenhum estilo encadeia golpes sem fim
+		return qtrue;
+
 	if ( pm->ps->fd.saberAnimLevel == SS_DESANN || pm->ps->fd.saberAnimLevel == SS_TAVION )
 	{//desann and tavion can link up as many attacks as they want
 		return qfalse;
@@ -1808,7 +1811,8 @@ saberMoveName_t PM_SaberLungeAttackMove( qboolean noSpecials )
 		return LS_A_T2B;//LS_NONE;
 	}
 	//just do it
-	if (pm->ps->fd.saberAnimLevel == SS_FAST)
+	if (pm->ps->fd.saberAnimLevel == SS_FAST
+		|| ( rsParams.rs_enable && pm->ps->fd.saberAnimLevel == SS_TAVION ))	// RESOLVE 1.1.0: Tavion tem a investida do Rápido
 	{
 		VectorCopy( pm->ps->viewangles, fwdAngles );
 		fwdAngles[PITCH] = fwdAngles[ROLL] = 0;
@@ -2419,7 +2423,7 @@ saberMoveName_t PM_SaberAttackForMovement(saberMoveName_t curmove)
 				}
 			}
 			else if (!noSpecials&&
-				pm->ps->fd.saberAnimLevel == SS_STRONG &&
+				(pm->ps->fd.saberAnimLevel == SS_STRONG || ( rsParams.rs_enable && pm->ps->fd.saberAnimLevel == SS_DESANN )) &&	// RESOLVE 1.1.0: Desann tem o golpe com salto do Forte
 				pm->ps->velocity[2] > 100 &&
 				PM_GroundDistance() < 32 &&
 				!BG_InSpecialJump(pm->ps->legsAnim) &&
@@ -2438,7 +2442,7 @@ saberMoveName_t PM_SaberAttackForMovement(saberMoveName_t curmove)
 					}
 				}
 			}
-			else if ((pm->ps->fd.saberAnimLevel == SS_FAST || pm->ps->fd.saberAnimLevel == SS_DUAL || pm->ps->fd.saberAnimLevel == SS_STAFF) &&
+			else if ((pm->ps->fd.saberAnimLevel == SS_FAST || ( rsParams.rs_enable && pm->ps->fd.saberAnimLevel == SS_TAVION ) || pm->ps->fd.saberAnimLevel == SS_DUAL || pm->ps->fd.saberAnimLevel == SS_STAFF) &&
 				pm->ps->groundEntityNum != ENTITYNUM_NONE &&
 				(pm->ps->pm_flags & PMF_DUCKED) &&
 				pm->ps->weaponTime <= 0 &&

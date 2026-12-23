@@ -1,5 +1,6 @@
-RESOLVE 1.0.4 - combate de sabre por tempo para Jedi Academy (OpenJK)
-=====================================================================
+RESOLVE 1.1.0 - combate de sabre por tempo para Jedi Academy
+(OpenJK e EternalJK)
+============================================================
 Um projeto SDG.                                 (English: README.txt)
 
 O Resolve troca o bloqueio automatico do Jedi Academy multiplayer por um
@@ -18,7 +19,10 @@ O QUE PRECISA
   https://github.com/JACoders/OpenJK/releases
   No Windows, baixe o arquivo que tem "windows" e "x86_64" no nome.
   A versao de 32 bits (x86) NAO carrega este mod.
-- Para jogar online: o servidor e os jogadores precisam do Resolve.
+  OU o EternalJK de 64 bits (testado com o do Jedi of Freedom de novembro
+  de 2026): https://github.com/JediofFreedom/JoF_EJK/releases
+- Para jogar online: o servidor e os jogadores precisam do Resolve. Quem
+  usa OpenJK e quem usa EternalJK jogam juntos.
 
 
 INSTALACAO (WINDOWS)
@@ -34,6 +38,13 @@ INSTALACAO (WINDOWS)
    de tarefas). Ele abre o OpenJK ja no mod.
    Sem o Resolve.exe: atalho para o openjk.x86_64.exe com
    +set fs_game resolve no fim do campo Destino.
+   COM O ETERNALJK: o Resolve.exe tambem o abre (eternaljk.x86_64.exe). Se
+   os dois estiverem na pasta, ele pergunta uma vez qual usar; segure Shift
+   ao abrir para trocar, ou use Resolve.exe -openjk / -eternaljk. Sem o
+   Resolve.exe, o atalho precisa de
+   +set fs_game resolve +set fs_globalcfg 0
+   porque o EternalJK ignora a pasta do mod sem isso. So o motor dele e
+   usado: menus, HUD e recursos proprios do EternalJK nao aparecem aqui.
 6. Na primeira vez: menu principal > Configuracoes > Teclas, aba RESOLVE,
    botao "Usar teclas recomendadas" (bloqueio no botao direito, ataque
    alternativo na rodinha, menu do Resolve no F7).
@@ -243,6 +254,29 @@ F7 > Efeitos tambem tem o tamanho do brilho e do nucleo.
 Console: /rs_rgb1 00FFC8 (sabre 1) e /rs_rgb2 (sabre 2); "" volta ao normal.
 
 
+ESTILOS DE LUTA (1.1.0)
+-----------------------
+Com UM sabre, escolha o seu conjunto em Personagem > Sabre:
+- Classico: Rapido, Medio e Forte.
+- Desann + 1 ou Tavion + 1: mais um dos tres, a sua escolha.
+A tecla de estilo (L) passa so pelo conjunto, e o nivel de Ataque de sabre
+nao limita mais. /rs_style desann (rapido, medio, forte, tavion) vai direto;
+da para ligar a uma tecla: /bind h rs_style desann
+Com dois sabres e no bastao a tecla continua apagando a segunda lamina.
+COMBOS: nenhum estilo encadeia golpes sem fim. Rapido, Tavion, dois sabres e
+bastao param em 5; Desann, em 4; Medio e Forte sao os do jogo original.
+Servidor: /rs_allStyles 0 (regra do JKA), /rs_comboFast, /rs_comboTavion,
+/rs_comboDesann, /rs_comboDual e /rs_comboStaff (0 = sem limite).
+
+
+COLDRE (1.1.0)
+--------------
+Com outra arma na mao, o sabre fica a mostra: um no cinto, dois um de cada
+lado, bastao nas costas ou atras da cintura. Na morte ele vai junto com o
+corpo. F7 > Efeitos liga, desliga e escolhe o lugar do bastao (/rs_holster e
+/rs_holsterStaff). So aparece em personagens humanos.
+
+
 MORTE: RAGDOLL E DESMEMBRAMENTO (1.0.4)
 ---------------------------------------
 Ligados de fabrica; opcoes em F7 > Efeitos.
@@ -295,7 +329,7 @@ LIMITES CONHECIDOS
 - As telas do Siege (classe, objetivos, comandos de voz) e os avisos de
   video ainda sao as do jogo original, com as cores e fontes novas.
 - A HUD do Resolve nao estica em telas mais largas que 16:9.
-- O nome e o icone da janela sao do OpenJK.
+- O nome e o icone da janela sao do OpenJK ou do EternalJK.
 
 
 PARA DESINSTALAR
@@ -315,5 +349,7 @@ LICENCAS E CREDITOS
   License 1.1 (fonts/licencas dentro do zz_resolve.pk3).
 - Os menus de teclas partem dos menus originais do jogo publicados pela
   Raven (GPLv2), com a aba RESOLVE acrescentada.
+- O coldre partiu da ideia do EternalJK do Jedi of Freedom (lumaya e
+  JoFKypdurron, GPLv2).
 - Star Wars e Jedi Academy sao marcas dos seus donos. O Resolve e um mod
   feito por fas, sem fins lucrativos.

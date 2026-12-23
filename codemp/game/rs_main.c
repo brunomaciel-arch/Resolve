@@ -1019,7 +1019,8 @@ static void RS_DebugEvents( gentity_t *ent ) {
 				RS_DebugSelf( ent, 1, "^3RESOLVE^7 ATAQUE RAPIDO | soltou o bloqueio com o ataque seguro: preparacao cortada, +%d de postura | postura %d",
 					rsParams.rs_quickAttackPosture, posture );
 			else
-				RS_DebugSelf( ent, 2, "^3RESOLVE^7 golpe%s | postura %d", RS_IsSpecialMove( client->ps.saberMove ) ? " especial" : "", posture );
+				RS_DebugSelf( ent, 2, "^3RESOLVE^7 golpe%s | %do do combo | estilo %d | postura %d", RS_IsSpecialMove( client->ps.saberMove ) ? " especial" : "",
+					client->ps.saberAttackChainCount > 0 ? client->ps.saberAttackChainCount : 1, client->ps.fd.saberAnimLevel, posture );
 		}
 	}
 

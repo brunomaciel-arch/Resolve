@@ -10819,7 +10819,7 @@ Q_EXPORT uiExport_t* QDECL GetModuleAPI( int apiVersion, uiImport_t *import )
 	static uiExport_t uie = {0};
 
 	assert( import );
-	trap = import;
+	trap = RS_UI_EngineTable( import );	// RESOLVE 1.1.0: OpenJK e EternalJK
 	Com_Printf	= trap->Print;
 	Com_Error	= trap->Error;
 
@@ -10841,7 +10841,7 @@ Q_EXPORT uiExport_t* QDECL GetModuleAPI( int apiVersion, uiImport_t *import )
 	uie.DrawConnectScreen	= UI_DrawConnectScreen;
 	uie.MenuReset			= Menu_Reset;
 
-	return &uie;
+	return RS_UI_EngineExport( &uie );	// RESOLVE 1.1.0
 }
 
 /*

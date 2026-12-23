@@ -37,6 +37,8 @@ shot 20_sabre_en en character.menu saberMenu - -saber -saber2
 RS_CVARS="ui_saber_type=dual;ui_saber_color=rgb;ui_saber2_color=rgb;ui_rsRgbShow=d12" shot 40_sabre_rgb_dois_pt pt character.menu saberMenu greenicon -saber -saber2
 RS_CVARS="ui_saber_color=rgb;ui_rsRgbShow=s1;ui_rsR1=255;ui_rsG1=110;ui_rsB1=180" shot 41_sabre_rgb_um_pt pt character.menu saberMenu rgb_g -saber -saber2
 RS_CVARS="rs_trail=3;rs_trailTimeSharp=10;ui_saber_color=purple" shot 44_sabre_preciso_pt pt character.menu saberMenu trail -saber -saber2
+RS_CVARS="rs_styleMain=0;rs_stylePair=2;ui_rsStyleShow=1" shot 45_estilos_classico_en en character.menu saberMenu style_0 -saber -saber2
+RS_CVARS="rs_styleMain=4;rs_stylePair=1;ui_rsStyleShow=2" shot 46_estilos_desann_pt pt character.menu saberMenu style_4 -saber -saber2
 shot 42_efeitos_pt pt resolve.menu resolve fx_7 -rs_rules rs_fx
 shot 43_effects_en en resolve.menu resolve fx_1 -rs_rules rs_fx
 shot 26_personagem_jogo_pt pt ingame_char.menu ingame_player headlist -applyjoin

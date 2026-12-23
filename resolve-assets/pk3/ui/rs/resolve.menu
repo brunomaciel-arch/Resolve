@@ -590,7 +590,45 @@
 		{
 			group		"rs_fx"
 			type			0
-			rect			236 293 372 24
+			rect			236 297 372 14
+			rsStyle			6		// SECTION
+			text		@RS_FX_HOLSTER
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"fx_10"
+			group		"rs_fx"
+			type			12
+			rect			236 315 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_HOLS
+			cvar		"rs_holster"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_FX_HOLS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"fx_11"
+			group		"rs_fx"
+			type			12
+			rect			236 336 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_STAFFPOS
+			cvar		"rs_holsterStaff"
+			cvarFloatList	{ @RS_HOLS_BACK 0 @RS_HOLS_BELT 1 }
+			descText		@RS_FX_STAFFPOS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_fx"
+			type			0
+			rect			236 363 372 24
 			rsStyle			7		// TEXT
 			text		@RS_FX_NOTE
 			font			7

@@ -1023,7 +1023,14 @@ def resolve_menu():
 		   tr("FX_RAG_D", "The body goes limp on death and is thrown by the blow. Human characters only. Bodies never block anyone.",
 			  "O corpo fica solto na morte e é jogado pelo golpe. Só em personagens humanos. O corpo nunca bloqueia ninguém.")),
 		  (T_SLIDER, tr("FX_PUSH", "Ragdoll push", "Empurrão no corpo"), dict(cvarFloat=("rs_ragdollPush", 1, 0, 2.5)),
-		   tr("FX_PUSH_D", "How hard the blow throws the limbs of the body.", "Com que força o golpe joga os membros do corpo."))]
+		   tr("FX_PUSH_D", "How hard the blow throws the limbs of the body.", "Com que força o golpe joga os membros do corpo.")),
+		  ("sec", tr("FX_HOLSTER", "Holster", "Coldre")),
+		  (T_MULTI, tr("FX_HOLS", "Holstered saber", "Sabre guardado à mostra"), dict(cvar="rs_holster", cvarFloatList=on_off),
+		   tr("FX_HOLS_D", "With another weapon in hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.",
+			  "Com outra arma na mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.")),
+		  (T_MULTI, tr("FX_STAFFPOS", "Staff goes on", "Lugar do bastão"), dict(cvar="rs_holsterStaff",
+			cvarFloatList=[(tr("HOLS_BACK", "Back", "Costas"), 0), (tr("HOLS_BELT", "Belt", "Cintura"), 1)]),
+		   tr("FX_STAFFPOS_D", "Where the staff hilt rests while you use another weapon.", "Onde fica o cabo do bastão enquanto você usa outra arma."))]
 	for i, it in enumerate(fx):
 		if it[0] == "sec":
 			yy += 10 if i else 0
@@ -1570,23 +1577,34 @@ def saber_menu(N=CHAR_MAIN):
 		tx += 100
 	m.add(name="sec_hilt", style=SECTION, r=(x, 148, w, 14), text=tr("SB2_HILT", "Hilt", "Cabo"), decoration=True)
 	hl = dict(type=T_LISTBOX, style=LIST, elementwidth=120, elementheight=18, elementtype=0, cvarTest="ui_saber_type")
-	m.add(name="hiltbut", r=(x, 168, w, 108), feeder=0x2b, hideCvar=["staff", "dual"],
+	m.add(name="hiltbut", r=(x, 167, w, 78), feeder=0x2b, hideCvar=["staff", "dual"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut_staves", r=(x, 168, w, 108), feeder=0x2c, hideCvar=["single", "dual"],
+	m.add(name="hiltbut_staves", r=(x, 167, w, 78), feeder=0x2c, hideCvar=["single", "dual"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberstaff"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut1", r=(x, 168, w // 2 - 3, 108), feeder=0x2b, hideCvar=["single", "staff"],
+	m.add(name="hiltbut1", r=(x, 167, w // 2 - 3, 78), feeder=0x2b, hideCvar=["single", "staff"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt1"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut2", r=(x + w // 2 + 3, 168, w // 2 - 3, 108), feeder=0x2b, hideCvar=["single", "staff"],
+	m.add(name="hiltbut2", r=(x + w // 2 + 3, 167, w // 2 - 3, 78), feeder=0x2b, hideCvar=["single", "staff"],
 		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt2"', 'uiScript "saber2_hilt"'], **hl)
-	m.add(name="sec_color", style=SECTION, r=(x, 286, w, 14), text=tr("SB2_KYBER", "Kyber crystal", "Cristal kyber"), decoration=True)
+	m.add(name="sec_color", style=SECTION, r=(x, 250, w, 14), text=tr("SB2_KYBER", "Kyber crystal", "Cristal kyber"), decoration=True)
 	colors = [("blue", "0.25 0.55 1 1"), ("green", "0.25 1 0.35 1"), ("orange", "1 0.55 0.1 1"), ("purple", "0.75 0.3 1 1"),
 			  ("yellow", "1 0.92 0.2 1"), ("red", "1 0.15 0.18 1"), ("rgb", "1 1 1 1")]
 	for row, (cv, suffix) in enumerate((("ui_saber_color", ""), ("ui_saber2_color", "2"))):
-		yy = 304 + row * 38
+		yy = 268 + row * 38
 		extra = dict(cvarTest="ui_saber_type", hideCvar=["single", "staff"]) if row else {}
 		for i, (cn, rgb) in enumerate(colors):
 			m.add(name="%sicon%s" % (cn, suffix), type=T_BUTTON, style=SWATCH, r=(x + i * 43, yy, 38, 30), rsColor=rgb,
 				  rsSel=(cv, cn), action=['play "sound/interface/choose_blade.wav"', 'setcvar %s "%s"' % (cv, cn)], **extra)
+	# 1.1.0: conjunto de estilos de luta, só com um sabre (no lugar da segunda fila de cristais)
+	m.add(name="sec_style", style=SECTION, r=(x, 311, w, 14), decoration=True, text=tr("SB2_STYLES", "Fighting styles", "Estilos de luta"),
+		  cvarTest="ui_rsStyleShow", hideCvar=["0"])
+	for i, (val, lab) in enumerate((("0", tr("ST_CLASSIC", "Classic", "Clássico")), ("4", "Desann + 1"), ("5", "Tavion + 1"))):
+		m.add(name="style_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + i * 100, 329, 96, 20), text=lab, rsSel=("rs_styleMain", val),
+			  cvarTest="ui_rsStyleShow", hideCvar=["0"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_styleMain "%s"' % val])
+	m.add(name="style_note", style=TEXT, r=(x + 2, 355, w, 16), decoration=True, font=F_TEXT, textscale=0.68, forecolor="0.949 0.965 0.98 0.5", cvarTest="ui_rsStyleShow", showCvar=["1"],
+		  text=tr("ST_CLASSIC_D", "The style key goes through Fast, Medium and Strong.", "A tecla de estilo passa por Rápido, Médio e Forte."))
+	for i, (val, lab) in enumerate((("1", tr("ST_FAST", "Fast", "Rápido")), ("2", tr("ST_MEDIUM", "Medium", "Médio")), ("3", tr("ST_STRONG", "Strong", "Forte")))):
+		m.add(name="stylepair_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + i * 100, 353, 96, 20), text=lab, rsSel=("rs_stylePair", val),
+			  cvarTest="ui_rsStyleShow", showCvar=["2"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_stylePair "%s"' % val])
 	# cor livre: barras embaixo da prévia, na coluna do sabre que está com o cristal RGB
 	rx, rw, ry = 372, 284, 352
 	rgbs = [("R", "0.95 0.25 0.25 1", tr("SB2_RED", "Red", "Vermelho")), ("G", "0.3 0.9 0.35 1", tr("SB2_GREEN", "Green", "Verde")),

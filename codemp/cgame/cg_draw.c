@@ -4274,7 +4274,7 @@ static void CG_DrawDisconnect( void ) {
 	}
 
 	// draw the phone jack if we are completely past our buffers
-	cmdNum = trap->GetCurrentCmdNumber() - CMD_BACKUP + 1;
+	cmdNum = trap->GetCurrentCmdNumber() - CG_RsCmdBackup( trap->GetCurrentCmdNumber() ) + 1;	// RESOLVE 1.1.0: EternalJK guarda mais comandos
 	trap->GetUserCmd( cmdNum, &cmd );
 	if ( cmd.serverTime <= cg.snap->ps.commandTime
 		|| cmd.serverTime > cg.time ) {	// special check for map_restart // bk 0102165 - FIXME

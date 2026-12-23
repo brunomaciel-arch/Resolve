@@ -466,3 +466,29 @@ int RS_RelaxedLocomotion( int anim ) {
 qboolean RS_UseRelaxedStance( void ) {
 	return ( rsParams.rs_idleStance && RS_SaberRelaxed( pm->ps ) ) ? qtrue : qfalse;
 }
+
+/*
+RS_ComboDone
+
+1.1.0: o combo acabou? No JKA, Desann, Tavion, dois sabres e bastão encadeiam golpes sem fim, e
+o Rápido quase. Aqui cada um tem um limite; passou dele, o sabre volta à prontidão antes de poder
+golpear de novo, como já acontece no Médio e no Forte.
+*/
+int RS_ComboMax( int style ) {
+	if ( !rsParams.rs_enable )
+		return 0;
+	switch ( style ) {
+	case SS_FAST:	return rsParams.rs_comboFast;
+	case SS_TAVION:	return rsParams.rs_comboTavion;
+	case SS_DESANN:	return rsParams.rs_comboDesann;
+	case SS_DUAL:	return rsParams.rs_comboDual;
+	case SS_STAFF:	return rsParams.rs_comboStaff;
+	default:		return 0;	// Médio e Forte já têm limite no JKA
+	}
+}
+
+qboolean RS_ComboDone( const playerState_t *ps ) {
+	int max = RS_ComboMax( ps->fd.saberAnimLevel );
+
+	return ( max > 0 && ps->saberAttackChainCount >= max ) ? qtrue : qfalse;
+}

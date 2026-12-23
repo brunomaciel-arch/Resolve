@@ -8,7 +8,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 
 INC="-I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared"
 FLAGS="-std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DARCH_STRING=\"x86_64\" -D_GAME"
-QSHARED="$ROOT/shared/qcommon/q_string.c $ROOT/codemp/qcommon/q_shared.c $ROOT/shared/qcommon/q_math.c $ROOT/shared/qcommon/q_color.c"
+QSHARED="$ROOT/codemp/game/rs_text.c $ROOT/shared/qcommon/q_string.c $ROOT/codemp/qcommon/q_shared.c $ROOT/shared/qcommon/q_math.c $ROOT/shared/qcommon/q_color.c"
 FAIL=0
 
 run() {
@@ -72,6 +72,30 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" 
 	"$ROOT/tests/resolve/rs_death_test.c" "$ROOT/codemp/cgame/cg_resolve_death.c" "$ROOT/codemp/cgame/cg_resolve_trail.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_death_test
+
+# 1.1.0: conjuntos de estilo (Desann e Tavion) e limite de combo
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_style_test" \
+	"$ROOT/tests/resolve/rs_style_test.c" "$ROOT/codemp/game/rs_styles.c" "$ROOT/codemp/game/bg_resolve.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/rs_block.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_style_test
+
+# 1.1.0: o mesmo mod no OpenJK e no EternalJK (tabelas dos motores) e o lançador do Windows
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -DUI_BUILD -DRS_TEST_UI $INC -I"$ROOT/codemp/ui" -o "$OUT/rs_engine_ui_test" \
+	"$ROOT/tests/resolve/rs_engine_test.c" "$ROOT/codemp/ui/ui_rs_engine.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_engine_ui_test
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_engine_cg_test" \
+	"$ROOT/tests/resolve/rs_engine_test.c" "$ROOT/codemp/cgame/cg_resolve_engine.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_engine_cg_test
+gcc -std=gnu99 -Wall -Wextra -I"$ROOT/tests/resolve/fakewin" -o "$OUT/rs_launcher_test" "$ROOT/tests/resolve/rs_launcher_test.c"
+run rs_launcher_test
+
+# módulos compilados sem função faltando (o motor recusaria carregar)
+echo "== símbolos dos módulos"
+for m in game/jampgame cgame/cgame ui/ui; do
+	f="$ROOT/build-linux/codemp/${m}x86_64.so"
+	[ -f "$f" ] || continue
+	if ldd -r "$f" 2>/dev/null | grep "undefined symbol"; then echo "FALHOU: $m"; FAIL=1; fi
+done
 
 # Fase 5: menu de opções e presets, conferidos contra o parser de menus do jogo
 echo "== menu_check"

@@ -91,6 +91,8 @@ static struct {
 
 static const vec4_t rsBg		= { RS_COL_BG };
 static const vec4_t rsCyan		= { RS_COL_CYAN };
+static const vec4_t rsViolet = { 0.74f, 0.52f, 1.0f, 1.0f };
+static const vec4_t rsOrange = { 1.0f, 0.48f, 0.16f, 1.0f };
 static const vec4_t rsWhite		= { RS_COL_WHITE };
 static const vec4_t rsAmber		= { RS_COL_AMBER };
 static const vec4_t rsRed		= { RS_COL_RED };
@@ -275,6 +277,8 @@ static void RS_HudFonts( void ) {
 
 	// com r_aspectCorrectFonts o motor já aperta o espaçamento: usa as larguras de 4:3
 	trap->Cvar_VariableStringBuffer( "r_aspectCorrectFonts", acf, sizeof( acf ) );
+	if ( !atoi( acf ) )	// RESOLVE 1.1.0: no EternalJK a mesma correção é cl_ratioFix
+		trap->Cvar_VariableStringBuffer( "cl_ratioFix", acf, sizeof( acf ) );
 	if ( atoi( acf ) )
 		want = 100.0f;
 	key = cgs.glconfig.vidWidth * 10000 + cgs.glconfig.vidHeight + ( atoi( acf ) ? 1 : 0 ) * 100000000;
@@ -761,12 +765,12 @@ static const char *RS_StyleName( int style ) {
 
 static const float *RS_StyleColor( int style ) {
 	switch ( style ) {
-	case SS_FAST:
-	case SS_TAVION:	return rsCyan;
+	case SS_FAST:	return rsCyan;
+	case SS_TAVION:	return rsViolet;	// 1.1.0: cor própria, para não confundir com o Rápido
 	case SS_MEDIUM:
 	case SS_STAFF:	return rsAmber;
-	case SS_STRONG:
-	case SS_DESANN:	return rsRed;
+	case SS_STRONG:	return rsRed;
+	case SS_DESANN:	return rsOrange;	// idem, com o Forte
 	default:		return rsWhite;
 	}
 }

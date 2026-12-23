@@ -2932,8 +2932,9 @@ void Cmd_SaberAttackCycle_f(gentity_t *ent)
 	}
 	else
 	{
-		selectLevel++;
-		if ( selectLevel > ent->client->ps.fd.forcePowerLevel[FP_SABER_OFFENSE] )
+		if ( RS_StyleKit( ent ) )	// RESOLVE 1.1.0: a tecla passa pelo conjunto escolhido
+			selectLevel = RS_StyleNext( ent, selectLevel );
+		else if ( ++selectLevel > ent->client->ps.fd.forcePowerLevel[FP_SABER_OFFENSE] )
 		{
 			selectLevel = FORCE_LEVEL_1;
 		}
@@ -3392,6 +3393,7 @@ int cmdcmp( const void *a, const void *b ) {
 command_t commands[] = {
 	{ "addbot",				Cmd_AddBot_f,				0 },
 	{ "rs_info",			Cmd_RsInfo_f,				0 },	// RESOLVE: versão e valores do mod
+	{ "rs_style",			Cmd_RsStyle_f,				CMD_NOINTERMISSION|CMD_ALIVE },	// RESOLVE 1.1.0: vai direto a um estilo
 	{ "callteamvote",		Cmd_CallTeamVote_f,			CMD_NOINTERMISSION },
 	{ "callvote",			Cmd_CallVote_f,				CMD_NOINTERMISSION },
 	{ "debugBMove_Back",	Cmd_BotMoveBack_f,			CMD_CHEAT|CMD_ALIVE },

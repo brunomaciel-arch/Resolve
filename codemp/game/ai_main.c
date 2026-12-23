@@ -7031,7 +7031,10 @@ void StandardBotAI(bot_state_t *bs, float thinktime)
 				bs->saberPowerTime = level.time + Q_irand(3000, 15000);
 			}
 
-			if ( g_entities[bs->client].client->ps.fd.saberAnimLevel != SS_STAFF
+			if ( RS_BotStyle( &g_entities[bs->client], bs->currentEnemy->health > 75 ? ( bs->saberPower ? 2 : -1 ) : bs->currentEnemy->health > 40 ? 1 : 0 ) )
+			{ // RESOLVE 1.1.0: o bot escolhe dentro do conjunto dele, com Desann e Tavion nos níveis altos
+			}
+			else if ( g_entities[bs->client].client->ps.fd.saberAnimLevel != SS_STAFF
 				&& g_entities[bs->client].client->ps.fd.saberAnimLevel != SS_DUAL )
 			{
 				if (bs->currentEnemy->health > 75

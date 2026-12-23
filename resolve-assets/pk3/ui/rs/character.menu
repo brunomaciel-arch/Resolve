@@ -589,7 +589,7 @@
 		{
 			name		"hiltbut"
 			type			6
-			rect			40 168 300 108
+			rect			40 167 300 78
 			rsStyle			26		// LIST
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "staff" ; "dual" }
@@ -604,7 +604,7 @@
 		{
 			name		"hiltbut_staves"
 			type			6
-			rect			40 168 300 108
+			rect			40 167 300 78
 			rsStyle			26		// LIST
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "dual" }
@@ -619,7 +619,7 @@
 		{
 			name		"hiltbut1"
 			type			6
-			rect			40 168 147 108
+			rect			40 167 147 78
 			rsStyle			26		// LIST
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
@@ -634,7 +634,7 @@
 		{
 			name		"hiltbut2"
 			type			6
-			rect			193 168 147 108
+			rect			193 167 147 78
 			rsStyle			26		// LIST
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
@@ -649,7 +649,7 @@
 		{
 			name		"sec_color"
 			type			0
-			rect			40 286 300 14
+			rect			40 250 300 14
 			rsStyle			6		// SECTION
 			text		@RS_SB2_KYBER
 			decoration
@@ -659,7 +659,7 @@
 		{
 			name		"blueicon"
 			type			1
-			rect			40 304 38 30
+			rect			40 268 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=blue"
 			rsColor			0.25 0.55 1 1
@@ -670,7 +670,7 @@
 		{
 			name		"greenicon"
 			type			1
-			rect			83 304 38 30
+			rect			83 268 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=green"
 			rsColor			0.25 1 0.35 1
@@ -681,7 +681,7 @@
 		{
 			name		"orangeicon"
 			type			1
-			rect			126 304 38 30
+			rect			126 268 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=orange"
 			rsColor			1 0.55 0.1 1
@@ -692,7 +692,7 @@
 		{
 			name		"purpleicon"
 			type			1
-			rect			169 304 38 30
+			rect			169 268 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=purple"
 			rsColor			0.75 0.3 1 1
@@ -703,7 +703,7 @@
 		{
 			name		"yellowicon"
 			type			1
-			rect			212 304 38 30
+			rect			212 268 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=yellow"
 			rsColor			1 0.92 0.2 1
@@ -714,7 +714,7 @@
 		{
 			name		"redicon"
 			type			1
-			rect			255 304 38 30
+			rect			255 268 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=red"
 			rsColor			1 0.15 0.18 1
@@ -725,7 +725,7 @@
 		{
 			name		"rgbicon"
 			type			1
-			rect			298 304 38 30
+			rect			298 268 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=rgb"
 			rsColor			1 1 1 1
@@ -736,7 +736,7 @@
 		{
 			name		"blueicon2"
 			type			1
-			rect			40 342 38 30
+			rect			40 306 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=blue"
 			rsColor			0.25 0.55 1 1
@@ -749,7 +749,7 @@
 		{
 			name		"greenicon2"
 			type			1
-			rect			83 342 38 30
+			rect			83 306 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=green"
 			rsColor			0.25 1 0.35 1
@@ -762,7 +762,7 @@
 		{
 			name		"orangeicon2"
 			type			1
-			rect			126 342 38 30
+			rect			126 306 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=orange"
 			rsColor			1 0.55 0.1 1
@@ -775,7 +775,7 @@
 		{
 			name		"purpleicon2"
 			type			1
-			rect			169 342 38 30
+			rect			169 306 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=purple"
 			rsColor			0.75 0.3 1 1
@@ -788,7 +788,7 @@
 		{
 			name		"yellowicon2"
 			type			1
-			rect			212 342 38 30
+			rect			212 306 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=yellow"
 			rsColor			1 0.92 0.2 1
@@ -801,7 +801,7 @@
 		{
 			name		"redicon2"
 			type			1
-			rect			255 342 38 30
+			rect			255 306 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=red"
 			rsColor			1 0.15 0.18 1
@@ -814,7 +814,7 @@
 		{
 			name		"rgbicon2"
 			type			1
-			rect			298 342 38 30
+			rect			298 306 38 30
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=rgb"
 			rsColor			1 1 1 1
@@ -822,6 +822,111 @@
 			hideCvar		{ "single" ; "staff" }
 			visible			1
 			action { play "sound/interface/choose_blade.wav" ; setcvar ui_saber2_color "rgb" ; }
+		}
+		itemDef
+		{
+			name		"sec_style"
+			type			0
+			rect			40 311 300 14
+			rsStyle			6		// SECTION
+			text		@RS_SB2_STYLES
+			cvarTest		"ui_rsStyleShow"
+			hideCvar		{ "0" }
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"style_0"
+			type			1
+			rect			40 329 96 20
+			rsStyle			17		// SEGMENT
+			text		@RS_ST_CLASSIC
+			rsSel			"rs_styleMain=0"
+			cvarTest		"ui_rsStyleShow"
+			hideCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_styleMain "0" ; }
+		}
+		itemDef
+		{
+			name		"style_4"
+			type			1
+			rect			140 329 96 20
+			rsStyle			17		// SEGMENT
+			text		"Desann + 1"
+			rsSel			"rs_styleMain=4"
+			cvarTest		"ui_rsStyleShow"
+			hideCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_styleMain "4" ; }
+		}
+		itemDef
+		{
+			name		"style_5"
+			type			1
+			rect			240 329 96 20
+			rsStyle			17		// SEGMENT
+			text		"Tavion + 1"
+			rsSel			"rs_styleMain=5"
+			cvarTest		"ui_rsStyleShow"
+			hideCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_styleMain "5" ; }
+		}
+		itemDef
+		{
+			name		"style_note"
+			type			0
+			rect			42 355 300 16
+			rsStyle			7		// TEXT
+			text		@RS_ST_CLASSIC_D
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.5
+			cvarTest		"ui_rsStyleShow"
+			showCvar		{ "1" }
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"stylepair_1"
+			type			1
+			rect			40 353 96 20
+			rsStyle			17		// SEGMENT
+			text		@RS_ST_FAST
+			rsSel			"rs_stylePair=1"
+			cvarTest		"ui_rsStyleShow"
+			showCvar		{ "2" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_stylePair "1" ; }
+		}
+		itemDef
+		{
+			name		"stylepair_2"
+			type			1
+			rect			140 353 96 20
+			rsStyle			17		// SEGMENT
+			text		@RS_ST_MEDIUM
+			rsSel			"rs_stylePair=2"
+			cvarTest		"ui_rsStyleShow"
+			showCvar		{ "2" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_stylePair "2" ; }
+		}
+		itemDef
+		{
+			name		"stylepair_3"
+			type			1
+			rect			240 353 96 20
+			rsStyle			17		// SEGMENT
+			text		@RS_ST_STRONG
+			rsSel			"rs_stylePair=3"
+			cvarTest		"ui_rsStyleShow"
+			showCvar		{ "2" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_stylePair "3" ; }
 		}
 		itemDef
 		{

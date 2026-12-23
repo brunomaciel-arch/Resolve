@@ -124,6 +124,17 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_botFeint` | `1` | Bots usam a finta: para conseguir defender e quando o adversário ergue a guarda cedo (1 = ligado) |
 | `rs_botReactRange` | `128` | Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo |
 
+### Estilos de luta (1.1.0)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_allStyles` | `1` | Com um sabre, todos podem usar qualquer estilo, com Desann e Tavion, no conjunto escolhido no menu do sabre (1 = ligado; 0 = como no JKA) |
+| `rs_comboFast` | `5` | Golpes seguidos, no máximo, no estilo Rápido; depois o combo termina (0 = como no JKA) |
+| `rs_comboTavion` | `5` | Golpes seguidos, no máximo, no estilo Tavion (0 = sem limite, como no JKA) |
+| `rs_comboDesann` | `4` | Golpes seguidos, no máximo, no estilo Desann (0 = sem limite, como no JKA) |
+| `rs_comboDual` | `5` | Golpes seguidos, no máximo, com dois sabres (0 = sem limite, como no JKA) |
+| `rs_comboStaff` | `5` | Golpes seguidos, no máximo, com o bastão (0 = sem limite, como no JKA) |
+
 ## Client (HUD, camera, saber and death effects)
 
 | Cvar | Default | Descrição (pt-BR) |
@@ -163,3 +174,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_dismemberView` | `2` | Desmembramento que você vê: 0 = nada, 1 = só braços, mãos e pernas, 2 = tudo; o servidor decide se há corte (rs_dismember) |
 | `rs_rgb1` | (empty) | Cor livre da lâmina do sabre 1, em RRGGBB (exemplo: 00FFC8); vazio = cor normal |
 | `rs_rgb2` | (empty) | Cor livre da lâmina do sabre 2, em RRGGBB; vazio = cor normal |
+| `rs_styleMain` | `0` | Estilos de luta com um sabre: 0 = Rápido, Médio e Forte; 4 = Desann e mais um; 5 = Tavion e mais um |
+| `rs_stylePair` | `2` | O estilo que acompanha Desann ou Tavion: 1 = Rápido, 2 = Médio, 3 = Forte |
+| `rs_holster` | `1` | Sabre guardado à mostra quando você está com outra arma: cintura, um de cada lado com dois sabres, costas com o bastão (1 = ligado) |
+| `rs_holsterStaff` | `0` | Onde fica o bastão guardado: 0 = nas costas, 1 = na cintura |

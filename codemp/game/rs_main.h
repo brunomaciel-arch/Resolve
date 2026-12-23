@@ -37,5 +37,16 @@ qboolean	RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target );
 void		RS_AILearnImpact( gentity_t *defender, gentity_t *attacker );
 void		RS_AIReset( int entityNum );
 
+int			RS_BotSkillLevel( int entityNum );
+
+// RESOLVE 1.1.0: estilos de luta (rs_styles.c)
+int			RS_StyleKit( const gentity_t *ent );
+int			RS_StyleFor( const gentity_t *ent, int style );
+int			RS_StyleNext( const gentity_t *ent, int style );
+void		RS_SetStyle( gentity_t *ent, int style );
+void		RS_StyleUserinfo( gentity_t *ent, const char *userinfo );
+qboolean	RS_BotStyle( gentity_t *ent, int want );
+void		Cmd_RsStyle_f( gentity_t *ent );
+
 void	Cmd_RsInfo_f( gentity_t *ent );
 void	Svcmd_RsInfo_f( void );

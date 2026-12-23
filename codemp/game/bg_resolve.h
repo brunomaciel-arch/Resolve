@@ -12,4 +12,6 @@ void		RS_FilterCmd( void );
 void		RS_OnSaberMove( int oldMove, int newMove );
 short		RS_RemapSaberMove( short newMove );
 int			RS_RelaxedLocomotion( int anim );
+int			RS_ComboMax( int style );					// 1.1.0: golpes seguidos por estilo (0 = sem limite do mod)
+qboolean	RS_ComboDone( const playerState_t *ps );
 qboolean	RS_UseRelaxedStance( void );

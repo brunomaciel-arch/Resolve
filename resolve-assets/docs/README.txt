@@ -1,5 +1,6 @@
-RESOLVE 1.0.4 - timed saber combat for Jedi Academy (OpenJK)
-============================================================
+RESOLVE 1.1.0 - timed saber combat for Jedi Academy
+(OpenJK and EternalJK)
+===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
 
 Resolve replaces Jedi Academy multiplayer's automatic blocking with
@@ -18,7 +19,10 @@ REQUIREMENTS
   https://github.com/JACoders/OpenJK/releases
   On Windows, get the file with "windows" and "x86_64" in its name.
   The 32-bit (x86) build will NOT load this mod.
-- Online: the server and the players all need Resolve.
+  OR 64-bit EternalJK (tested with the November 2026 Jedi of Freedom one):
+  https://github.com/JediofFreedom/JoF_EJK/releases
+- Online: the server and the players all need Resolve. OpenJK and EternalJK
+  players can play together.
 
 
 INSTALL (WINDOWS)
@@ -34,6 +38,13 @@ INSTALL (WINDOWS)
    taskbar). It opens OpenJK straight into the mod.
    Without Resolve.exe: a shortcut to openjk.x86_64.exe with
    +set fs_game resolve at the end of the Target field.
+   WITH ETERNALJK: Resolve.exe opens it too (eternaljk.x86_64.exe). If both
+   are in the folder it asks once which one to use; hold Shift while opening
+   it to change, or use Resolve.exe -openjk / -eternaljk. Without
+   Resolve.exe the shortcut needs
+   +set fs_game resolve +set fs_globalcfg 0
+   because EternalJK ignores the mod folder otherwise. Only its engine is
+   used: EternalJK's own menus, HUD and features do not show up here.
 6. First time: main menu > Settings > Keys, RESOLVE tab, "Use recommended
    keys" (block on the right mouse button, alt attack on the wheel,
    Resolve menu on F7).
@@ -242,6 +253,29 @@ F7 > Effects also has the glow and core size.
 Console: /rs_rgb1 00FFC8 (saber 1) and /rs_rgb2 (saber 2); "" goes back.
 
 
+FIGHTING STYLES (1.1.0)
+-----------------------
+With ONE saber, pick your set in Character > Saber:
+- Classic: Fast, Medium and Strong.
+- Desann + 1 or Tavion + 1: plus one of those three, your choice.
+The style key (L) only goes through your set, and the Saber Offense level no
+longer limits it. /rs_style desann (fast, medium, strong, tavion) jumps
+straight to one; you can bind it: /bind h rs_style desann
+With two sabers or a staff the key still turns off the second blade.
+COMBOS: no style chains swings forever. Fast, Tavion, two sabers and the
+staff stop at 5; Desann at 4; Medium and Strong are the original ones.
+Server: /rs_allStyles 0 (JKA rule), /rs_comboFast, /rs_comboTavion,
+/rs_comboDesann, /rs_comboDual and /rs_comboStaff (0 = no limit).
+
+
+HOLSTER (1.1.0)
+---------------
+With another weapon in hand, the saber stays in sight: one on the belt, two
+on each side, the staff across the back or behind the waist. On death it goes
+with the body. F7 > Effects turns it on or off and picks the staff's place
+(/rs_holster and /rs_holsterStaff). Human characters only.
+
+
 DEATH: RAGDOLL AND DISMEMBERMENT (1.0.4)
 ----------------------------------------
 On by default; options in F7 > Effects.
@@ -293,7 +327,7 @@ KNOWN LIMITS
 - The Siege screens (class, objectives, voice commands) and the video
   warnings are still the game's originals, with the new colors and fonts.
 - The Resolve HUD does not stretch past 16:9.
-- The window's name and icon come from OpenJK.
+- The window's name and icon come from OpenJK or EternalJK.
 
 
 UNINSTALL
@@ -313,5 +347,7 @@ LICENSES AND CREDITS
   License 1.1 (fonts/licencas inside zz_resolve.pk3).
 - The key menus start from the game's original menus released by Raven
   (GPLv2), with the RESOLVE tab added.
+- The holster started from the idea in Jedi of Freedom's EternalJK (lumaya
+  and JoFKypdurron, GPLv2).
 - Star Wars and Jedi Academy are trademarks of their owners. Resolve is a
   non-commercial fan mod.

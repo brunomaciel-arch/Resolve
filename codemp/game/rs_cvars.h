@@ -113,5 +113,13 @@ RS_CVAR( rs_botSpacing,			"112",		RS_BOT,		"Distância, em unidades do jogo, que
 RS_CVAR( rs_botFeint,				"1",		RS_BOT,		"Bots usam a finta: para conseguir defender e quando o adversário ergue a guarda cedo (1 = ligado)" )
 RS_CVAR( rs_botReactRange,		"128",		RS_BOT,		"Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo" )
 
+// --- Estilos de luta (1.1.0) ---------------------------------------------------
+RS_CVAR( rs_allStyles,			"1",		RS_RULE,	"Com um sabre, todos podem usar qualquer estilo, com Desann e Tavion, no conjunto escolhido no menu do sabre (1 = ligado; 0 = como no JKA)" )
+RS_CVAR( rs_comboFast,			"5",		RS_RULE,	"Golpes seguidos, no máximo, no estilo Rápido; depois o combo termina (0 = como no JKA)" )
+RS_CVAR( rs_comboTavion,			"5",		RS_RULE,	"Golpes seguidos, no máximo, no estilo Tavion (0 = sem limite, como no JKA)" )
+RS_CVAR( rs_comboDesann,			"4",		RS_RULE,	"Golpes seguidos, no máximo, no estilo Desann (0 = sem limite, como no JKA)" )
+RS_CVAR( rs_comboDual,			"5",		RS_RULE,	"Golpes seguidos, no máximo, com dois sabres (0 = sem limite, como no JKA)" )
+RS_CVAR( rs_comboStaff,			"5",		RS_RULE,	"Golpes seguidos, no máximo, com o bastão (0 = sem limite, como no JKA)" )
+
 #undef RS_RULE
 #undef RS_BOT

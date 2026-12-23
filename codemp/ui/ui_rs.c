@@ -55,6 +55,7 @@ static vmCvar_t ui_rsTheme;
 static const char *rsRgbCvars[2][3] = { { "ui_rsR1", "ui_rsG1", "ui_rsB1" }, { "ui_rsR2", "ui_rsG2", "ui_rsB2" } };
 static const char *rsColorCvars[2] = { "ui_saber_color", "ui_saber2_color" };
 static vmCvar_t ui_rsRgbShow;
+static vmCvar_t ui_rsStyleShow;		// RESOLVE 1.1.0: linhas de estilo do menu do sabre
 static vmCvar_t ui_rsLang;
 static vmCvar_t ui_rsBgCycle;
 static vmCvar_t ui_rsVersion;
@@ -276,6 +277,7 @@ void RS_UI_Init( void ) {
 			for ( i = 0; i < 3; i++ )
 				trap->Cvar_Register( &c, rsRgbCvars[n][i], def[n][i], CVAR_ARCHIVE );
 		trap->Cvar_Register( &ui_rsRgbShow, "ui_rsRgbShow", "0", CVAR_TEMP );
+		trap->Cvar_Register( &ui_rsStyleShow, "ui_rsStyleShow", "0", CVAR_TEMP );
 	}
 	trap->Cvar_Register( &ui_rsVersion, "ui_rsVersion", RS_VERSION, CVAR_ROM );
 	trap->Cvar_Set( "ui_rsVersion", RS_VERSION );
@@ -296,6 +298,9 @@ void RS_UI_Init( void ) {
 
 	// as fontes novas já vêm corrigidas para a proporção; a correção do motor apertaria de novo
 	trap->Cvar_Set( "r_aspectCorrectFonts", "0" );
+	// RESOLVE 1.1.0: no EternalJK é cl_ratioFix que aperta as letras; fica salvo só no config da pasta resolve
+	if ( trap->Cvar_VariableValue( RS_ENGINE_CVAR ) != RS_ENGINE_OPENJK )
+		trap->Cvar_Set( "cl_ratioFix", "0" );
 
 	RS_RegisterFonts();
 	rsSh.white = DC->whiteShader;
@@ -412,6 +417,13 @@ static void RS_UI_RgbSync( void ) {
 	if ( Q_stricmp( ui_rsRgbShow.string, want ) ) {
 		trap->Cvar_Set( "ui_rsRgbShow", want );
 		trap->Cvar_Update( &ui_rsRgbShow );
+	}
+
+	// RESOLVE 1.1.0: estilos de luta: 0 = dois sabres ou bastão (não aparece); 1 = clássico; 2 = Desann ou Tavion e mais um
+	want = Q_stricmp( type, "single" ) ? "0" : trap->Cvar_VariableValue( "rs_styleMain" ) != 0.0f ? "2" : "1";
+	if ( Q_stricmp( ui_rsStyleShow.string, want ) ) {
+		trap->Cvar_Set( "ui_rsStyleShow", want );
+		trap->Cvar_Update( &ui_rsStyleShow );
 	}
 }
 

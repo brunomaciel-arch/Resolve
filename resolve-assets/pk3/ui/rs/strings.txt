@@ -218,11 +218,16 @@ RS_FX_DISM	Dismemberment	Desmembramento
 RS_FX_DISM_D	Full: head and torso too. No blood, the cut glows and cools down. In your own game it also sets the server rule; on other servers it only changes what you see.	Completo: também cabeça e tronco. Sem sangue, o corte brilha e esfria. No seu próprio jogo vale também como regra do servidor; nos outros, muda só o que você vê.
 RS_FX_GLOW	Glow	Brilho
 RS_FX_GLOW_D	Size of the colored glow around the blade.	Tamanho do brilho colorido em volta da lâmina.
+RS_FX_HOLS	Holstered saber	Sabre guardado à mostra
+RS_FX_HOLSTER	Holster	Coldre
+RS_FX_HOLS_D	With another weapon in hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.	Com outra arma na mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.
 RS_FX_NOTE	Blade color, including your own RGB color: Character > Saber.	Cor da lâmina, inclusive a cor livre em RGB: Personagem > Sabre.
 RS_FX_PUSH	Ragdoll push	Empurrão no corpo
 RS_FX_PUSH_D	How hard the blow throws the limbs of the body.	Com que força o golpe joga os membros do corpo.
 RS_FX_RAG	Ragdoll	Ragdoll
 RS_FX_RAG_D	The body goes limp on death and is thrown by the blow. Human characters only. Bodies never block anyone.	O corpo fica solto na morte e é jogado pelo golpe. Só em personagens humanos. O corpo nunca bloqueia ninguém.
+RS_FX_STAFFPOS	Staff goes on	Lugar do bastão
+RS_FX_STAFFPOS_D	Where the staff hilt rests while you use another weapon.	Onde fica o cabo do bastão enquanto você usa outra arma.
 RS_FX_TIME	Trail length	Duração do rastro
 RS_FX_TIME_D	How long the blade stays lit behind the swing.	Quanto tempo a lâmina fica acesa atrás do golpe.
 RS_FX_TRAIL	Trail	Rastro
@@ -247,6 +252,8 @@ RS_HINTS_MAIN	UP DOWN:choose|Enter:open|F7:Resolve menu	UP DOWN:escolher|Enter:a
 RS_HINTS_RESOLVE	UP DOWN:choose|Enter:change|Esc:back	UP DOWN:escolher|Enter:mudar|Esc:voltar
 RS_HINTS_SERVERS	UP DOWN:choose|Enter:join|Esc:back	UP DOWN:escolher|Enter:entrar|Esc:voltar
 RS_HINTS_SETTINGS	UP DOWN:choose|Enter:change|Backspace:clear key|Esc:back	UP DOWN:escolher|Enter:mudar|Backspace:apagar tecla|Esc:voltar
+RS_HOLS_BACK	Back	Costas
+RS_HOLS_BELT	Belt	Cintura
 RS_HUD_0	JKA + center bar	JKA + barra central
 RS_HUD_1	Full	Completa
 RS_HUD_2	Full + center bar	Completa + barra central
@@ -616,6 +623,7 @@ RS_SB2_RED	Red	Vermelho
 RS_SB2_RGB	Your own color (RGB)	Cor livre (RGB)
 RS_SB2_SINGLE	One saber	Um sabre
 RS_SB2_STAFF	Staff	Bastão
+RS_SB2_STYLES	Fighting styles	Estilos de luta
 RS_SB2_TRAIL	Trail	Rastro
 RS_SB2_TRAIL_STYLE	Style	Estilo
 RS_SB2_TRAIL_TIME	Length	Duração
@@ -689,9 +697,14 @@ RS_SKILL_3	Jedi	Jedi
 RS_SKILL_4	Jedi Knight	Cavaleiro Jedi
 RS_SKILL_5	Jedi Master	Mestre Jedi
 RS_ST_BOTS	Bots	Bots
+RS_ST_CLASSIC	Classic	Clássico
+RS_ST_CLASSIC_D	The style key goes through Fast, Medium and Strong.	A tecla de estilo passa por Rápido, Médio e Forte.
+RS_ST_FAST	Fast	Rápido
 RS_ST_HUD	HUD	HUD
+RS_ST_MEDIUM	Medium	Médio
 RS_ST_PERFECT	Perfect block	Bloqueio perfeito
 RS_ST_PRESET	Rules	Regras
+RS_ST_STRONG	Strong	Forte
 RS_S_DISPLAY	Display	Tela
 RS_S_GAME	Game	Jogo
 RS_S_GFX	Graphics	Gráficos

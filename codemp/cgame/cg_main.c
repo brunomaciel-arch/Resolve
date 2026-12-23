@@ -2701,6 +2701,7 @@ void CG_Shutdown( void )
 {
 	BG_ClearAnimsets(); //free all dynamic allocations made through the engine
 
+	CG_RsHolsterShutdown();	// RESOLVE 1.1.0: modelos dos cabos guardados
     CG_DestroyAllGhoul2();
 
 //	Com_Printf("... FX System Cleanup\n");
@@ -2961,7 +2962,7 @@ Q_EXPORT cgameExport_t* QDECL GetModuleAPI( int apiVersion, cgameImport_t *impor
 	static cgameExport_t cge = {0};
 
 	assert( import );
-	trap = import;
+	trap = CG_RsEngineTable( import );	// RESOLVE 1.1.0: OpenJK e EternalJK
 	Com_Printf	= trap->Print;
 	Com_Error	= trap->Error;
 
@@ -3000,7 +3001,7 @@ Q_EXPORT cgameExport_t* QDECL GetModuleAPI( int apiVersion, cgameImport_t *impor
 	cge.MiscEnt					= CG_MiscEnt;
 	cge.CameraShake				= CG_FX_CameraShake;
 
-	return &cge;
+	return CG_RsEngineExport( &cge );	// RESOLVE 1.1.0
 }
 
 /*

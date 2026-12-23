@@ -38,6 +38,7 @@ set(MPUIGameFiles
 	"${MPDir}/game/bg_saga.c"
 	"${MPDir}/game/bg_vehicleLoad.c"
 	"${MPDir}/game/bg_weapons.c"
+	"${MPDir}/game/rs_text.c" # RESOLVE 1.1.0
 	"${MPDir}/game/anims.h"
 	"${MPDir}/game/bg_local.h"
 	"${MPDir}/game/bg_public.h"
@@ -72,6 +73,7 @@ set(MPUIUIFiles
 	"${MPDir}/ui/ui_resolve.c"
 	"${MPDir}/ui/ui_rs.c"
 	"${MPDir}/ui/ui_rs.h"
+	"${MPDir}/ui/ui_rs_engine.c" # RESOLVE 1.1.0: OpenJK e EternalJK
 	"${MPDir}/ui/rs_fonts.h" # RESOLVE
 	"${MPDir}/ui/ui_cvar.c"
 	"${MPDir}/ui/ui_force.c"

@@ -62,3 +62,15 @@ void CG_RsRagKick( centity_t *cent );
 void CG_RsLimbMade( centity_t *limb, centity_t *owner, int stubBolt );
 void CG_RsLimbFrame( centity_t *limb );
 void CG_RsCutColor( float f, vec3_t rgb );
+
+// RESOLVE 1.1.0: OpenJK e EternalJK (cg_resolve_engine.c)
+int CG_RsProbeShift( cgameImport_t *import );
+cgameImport_t *CG_RsEngineTable( cgameImport_t *import );
+int CG_RsCmdBackup( int current );
+cgameExport_t *CG_RsEngineExport( const cgameExport_t *exports );
+
+// RESOLVE 1.1.0: coldre (cg_resolve_holster.c)
+void CG_RsHolster( centity_t *cent, clientInfo_t *ci, const refEntity_t *body );
+void CG_RsHolsterBody( centity_t *body, int clientNum );
+void CG_RsHolsterShutdown( void );
+void CG_RsHolsterBodyDraw( centity_t *body, const refEntity_t *ent );

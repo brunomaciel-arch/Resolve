@@ -1639,6 +1639,8 @@ Ghoul2 Insert End
 
 	// add to refresh list
 	trap->R_AddRefEntityToScene (&ent);
+	if ( cent->currentState.eType == ET_BODY )
+		CG_RsHolsterBodyDraw( cent, &ent );	// RESOLVE 1.1.0: o corpo no chão continua com o coldre
 
 	if (cent->bolt3 == 999)
 	{ //this is an in-flight saber being rendered manually

@@ -50,7 +50,9 @@ set(MPGameGameFiles
 	"${MPDir}/game/rs_block.c" # RESOLVE
 	"${MPDir}/game/rs_main.c"
 	"${MPDir}/game/rs_bot.c" # RESOLVE
+	"${MPDir}/game/rs_styles.c" # RESOLVE 1.1.0: estilos de luta
 	"${MPDir}/game/rs_shared.c" # RESOLVE
+	"${MPDir}/game/rs_text.c" # RESOLVE
 	"${MPDir}/game/FighterNPC.c"
 	"${MPDir}/game/g_active.c"
 	"${MPDir}/game/g_bot.c"

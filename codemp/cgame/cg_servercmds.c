@@ -1218,6 +1218,7 @@ static void CG_BodyQueueCopy(centity_t *cent, int clientNum, int knownWeapon)
 		return;
 	}
 
+	CG_RsHolsterBody( cent, clientNum );	// RESOLVE 1.1.0: coldre
 	cent->isRagging = qfalse; //reset in case it's still set from another body that was in this cent slot.
 	cent->ownerRagging = source->isRagging; //if the owner was in ragdoll state, then we want to go into it too right away.
 

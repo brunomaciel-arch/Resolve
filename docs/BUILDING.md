@@ -29,7 +29,7 @@ sudo apt install cmake build-essential mingw-w64 zip git python3-pil python3-cai
 
 ```sh
 sh resolve-assets/build.sh            # version from codemp/game/rs_public.h
-sh resolve-assets/build.sh 1.0.4      # or an explicit version
+sh resolve-assets/build.sh 1.1.0      # or an explicit version
 ```
 
 It configures `build-linux/` and `build-win/` (first run only), builds both, runs every test suite,
@@ -51,7 +51,7 @@ cmake --build build-linux -j
 cmake --build build-win -j
 
 sh tests/resolve/run_tests.sh          # all suites; prints TUDO OK when everything passes
-sh resolve-assets/package.sh 1.0.4     # dist/RESOLVE-1.0.4.zip
+sh resolve-assets/package.sh 1.1.0     # dist/RESOLVE-1.1.0.zip
 ```
 
 `-DCMAKE_SIZEOF_VOID_P=8` is needed with the MinGW toolchain, otherwise the DLLs come out named

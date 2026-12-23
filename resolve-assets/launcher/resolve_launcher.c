@@ -1,10 +1,14 @@
 /*
-RESOLVE: Resolve.exe — abre o OpenJK já no mod.
+RESOLVE: Resolve.exe — abre o OpenJK ou o EternalJK já no mod.
 
-Fica em GameData, ao lado de openjk.x86_64.exe. Não é atalho: é um programa próprio, com
-ícone e nome do Resolve, que inicia o motor do OpenJK com "+set fs_game resolve" e repassa
-tudo o que receber na linha de comando (ex.: Resolve.exe +connect 1.2.3.4).
+Fica em GameData, ao lado de openjk.x86_64.exe ou eternaljk.x86_64.exe. Não é atalho: é um
+programa próprio, com ícone e nome do Resolve, que inicia o motor com "+set fs_game resolve" e
+repassa tudo o que receber na linha de comando (ex.: Resolve.exe +connect 1.2.3.4).
 O motor não é alterado.
+
+Com os dois motores na pasta, pergunta uma vez qual usar e guarda em resolve\resolve_motor.txt.
+Para trocar: segure Shift ao abrir, ou use Resolve.exe -openjk / Resolve.exe -eternaljk.
+O EternalJK ignora a pasta do mod por padrão (fs_globalcfg 1); aqui ele abre com fs_globalcfg 0.
 
 Compilar (Linux, MinGW): sh resolve-assets/launcher/build.sh
 */
@@ -21,7 +25,13 @@ Compilar (Linux, MinGW): sh resolve-assets/launcher/build.sh
 #define RS_MOD		L"resolve"
 #define RS_CMDMAX	8192
 
-static const wchar_t *rsEngines[] = { L"openjk.x86_64.exe", L"openjk.exe", NULL };
+enum { RS_OPENJK, RS_ETERNALJK, RS_NUMENGINES };
+static const wchar_t *rsEngines[RS_NUMENGINES][3] = {
+	{ L"openjk.x86_64.exe", L"openjk.exe", NULL },
+	{ L"eternaljk.x86_64.exe", L"eternaljk.exe", NULL },
+};
+static const wchar_t *rsNames[RS_NUMENGINES] = { L"openjk", L"eternaljk" };
+static const wchar_t *rsOnly32[] = { L"openjk.x86.exe", L"eternaljk.x86.exe", NULL };
 
 static int RS_Exists( const wchar_t *path, int wantDir ) {
 	DWORD a = GetFileAttributesW( path );
@@ -56,13 +66,63 @@ static const wchar_t *RS_Args( void ) {
 	return p;
 }
 
+/* tira uma palavra do começo da linha de comando, se for ela */
+static int RS_TakeArg( const wchar_t **args, const wchar_t *word ) {
+	size_t n = wcslen( word );
+	const wchar_t *p = *args;
+	if ( _wcsnicmp( p, word, n ) || ( p[n] && p[n] != L' ' && p[n] != L'\t' ) )
+		return 0;
+	p += n;
+	while ( *p == L' ' || *p == L'\t' )
+		p++;
+	*args = p;
+	return 1;
+}
+
+static int RS_ReadChoice( const wchar_t *file ) {
+	char buf[32];
+	DWORD n = 0;
+	int i;
+	HANDLE h = CreateFileW( file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL );
+	if ( h == INVALID_HANDLE_VALUE )
+		return -1;
+	if ( !ReadFile( h, buf, sizeof( buf ) - 1, &n, NULL ) )
+		n = 0;
+	CloseHandle( h );
+	buf[n] = 0;
+	for ( i = 0; i < RS_NUMENGINES; i++ ) {
+		char name[16];
+		size_t k, len = wcslen( rsNames[i] );
+		for ( k = 0; k <= len; k++ )
+			name[k] = (char)rsNames[i][k];
+		if ( !_strnicmp( buf, name, len ) )
+			return i;
+	}
+	return -1;
+}
+
+static void RS_SaveChoice( const wchar_t *file, int which ) {
+	char buf[32];
+	DWORD n = 0;
+	const wchar_t *p;
+	HANDLE h = CreateFileW( file, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
+	if ( h == INVALID_HANDLE_VALUE )
+		return;	/* pasta sem permissão: pergunta de novo na próxima vez */
+	for ( p = rsNames[which]; *p; p++ )
+		buf[n++] = (char)*p;
+	buf[n++] = '\r';
+	buf[n++] = '\n';
+	WriteFile( h, buf, n, &n, NULL );
+	CloseHandle( h );
+}
+
 int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
-	wchar_t dir[MAX_PATH], path[MAX_PATH], engine[MAX_PATH], cmd[RS_CMDMAX];
+	wchar_t dir[MAX_PATH], path[MAX_PATH], engine[RS_NUMENGINES][MAX_PATH], choice[MAX_PATH], cmd[RS_CMDMAX];
 	wchar_t *slash;
 	const wchar_t *args;
 	STARTUPINFOW si;
 	PROCESS_INFORMATION pi;
-	int i;
+	int i, k, use = -1, shift = GetAsyncKeyState( VK_SHIFT ) & 0x8000;
 
 	(void)inst; (void)prev; (void)cmdLine; (void)show;
 
@@ -74,18 +134,29 @@ int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
 	if ( slash )
 		*slash = 0;
 
-	engine[0] = 0;
-	for ( i = 0; rsEngines[i]; i++ ) {
-		_snwprintf( path, MAX_PATH, L"%s\\%s", dir, rsEngines[i] );
-		path[MAX_PATH - 1] = 0;
-		if ( RS_Exists( path, 0 ) ) {
-			wcscpy( engine, path );
-			break;
+	for ( k = 0; k < RS_NUMENGINES; k++ ) {
+		engine[k][0] = 0;
+		for ( i = 0; rsEngines[k][i]; i++ ) {
+			_snwprintf( path, MAX_PATH, L"%s\\%s", dir, rsEngines[k][i] );
+			path[MAX_PATH - 1] = 0;
+			if ( RS_Exists( path, 0 ) ) {
+				wcscpy( engine[k], path );
+				break;
+			}
 		}
 	}
-	if ( !engine[0] ) {
-		RS_Error( L"openjk.x86_64.exe não foi encontrado.\n\nColoque o Resolve.exe na pasta GameData do Jedi Academy, junto do OpenJK.",
-			L"openjk.x86_64.exe was not found.\n\nPut Resolve.exe in the Jedi Academy GameData folder, next to OpenJK." );
+	if ( !engine[RS_OPENJK][0] && !engine[RS_ETERNALJK][0] ) {
+		for ( i = 0; rsOnly32[i]; i++ ) {
+			_snwprintf( path, MAX_PATH, L"%s\\%s", dir, rsOnly32[i] );
+			path[MAX_PATH - 1] = 0;
+			if ( RS_Exists( path, 0 ) ) {
+				RS_Error( L"Só encontrei a versão de 32 bits do OpenJK ou do EternalJK.\n\nO Resolve precisa da versão de 64 bits (x86_64).",
+					L"Only the 32-bit version of OpenJK or EternalJK was found.\n\nResolve needs the 64-bit version (x86_64)." );
+				return 1;
+			}
+		}
+		RS_Error( L"Não encontrei o OpenJK (openjk.x86_64.exe) nem o EternalJK (eternaljk.x86_64.exe).\n\nColoque o Resolve.exe na pasta GameData do Jedi Academy, junto de um deles.",
+			L"Neither OpenJK (openjk.x86_64.exe) nor EternalJK (eternaljk.x86_64.exe) was found.\n\nPut Resolve.exe in the Jedi Academy GameData folder, next to one of them." );
 		return 1;
 	}
 
@@ -98,7 +169,31 @@ int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
 	}
 
 	args = RS_Args();
-	if ( _snwprintf( cmd, RS_CMDMAX, L"\"%s\" +set fs_game " RS_MOD L"%s%s", engine, *args ? L" " : L"", args ) < 0 ) {
+	_snwprintf( choice, MAX_PATH, L"%s\\" RS_MOD L"\\resolve_motor.txt", dir );
+	choice[MAX_PATH - 1] = 0;
+	if ( RS_TakeArg( &args, L"-openjk" ) )
+		use = RS_OPENJK;
+	else if ( RS_TakeArg( &args, L"-eternaljk" ) )
+		use = RS_ETERNALJK;
+	if ( use >= 0 && !engine[use][0] )
+		use = -1;	/* pediu um que não está na pasta: abre o outro */
+	if ( use < 0 && ( !engine[RS_OPENJK][0] || !engine[RS_ETERNALJK][0] ) )
+		use = engine[RS_OPENJK][0] ? RS_OPENJK : RS_ETERNALJK;
+	if ( use < 0 && !shift )
+		use = RS_ReadChoice( choice );
+	if ( use < 0 ) {
+		int r = MessageBoxW( NULL, RS_Portuguese() ?
+			L"Encontrei o OpenJK e o EternalJK.\n\nAbrir o Resolve no OpenJK?\n\nSim: OpenJK\nNão: EternalJK\n\nA escolha fica salva. Para trocar, segure Shift ao abrir o Resolve." :
+			L"Both OpenJK and EternalJK were found.\n\nOpen Resolve with OpenJK?\n\nYes: OpenJK\nNo: EternalJK\n\nThe choice is saved. To change it, hold Shift while opening Resolve.",
+			L"Resolve", MB_YESNOCANCEL | MB_ICONQUESTION );
+		if ( r != IDYES && r != IDNO )
+			return 0;
+		use = r == IDYES ? RS_OPENJK : RS_ETERNALJK;
+		RS_SaveChoice( choice, use );
+	}
+
+	if ( _snwprintf( cmd, RS_CMDMAX, L"\"%s\" +set fs_game " RS_MOD L"%s%s%s", engine[use],
+			use == RS_ETERNALJK ? L" +set fs_globalcfg 0" : L"", *args ? L" " : L"", args ) < 0 ) {
 		RS_Error( L"Linha de comando longa demais.", L"Command line too long." );
 		return 1;
 	}
@@ -107,8 +202,8 @@ int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
 	ZeroMemory( &si, sizeof( si ) );
 	si.cb = sizeof( si );
 	ZeroMemory( &pi, sizeof( pi ) );
-	if ( !CreateProcessW( engine, cmd, NULL, NULL, FALSE, 0, NULL, dir, &si, &pi ) ) {
-		RS_Error( L"Não foi possível iniciar o OpenJK.", L"Could not start OpenJK." );
+	if ( !CreateProcessW( engine[use], cmd, NULL, NULL, FALSE, 0, NULL, dir, &si, &pi ) ) {
+		RS_Error( L"Não foi possível iniciar o jogo.", L"Could not start the game." );
 		return 1;
 	}
 	/* o motor assume o primeiro plano no lugar do lançador */

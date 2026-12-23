@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.0.4" src="https://img.shields.io/badge/versão-1.0.4-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.1.0" src="https://img.shields.io/badge/versão-1.1.0-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -40,7 +40,8 @@ sabre tem lâmina, rastro e cores RGB novos, e toda a
 interface (menus, telas de carregamento, placar e HUD) é nova, em português e inglês.
 
 O Resolve é um mod sobre o [OpenJK](https://github.com/JACoders/OpenJK). Ele só mexe nos módulos
-`game`, `cgame` e `ui`; o motor continua o mesmo.
+`game`, `cgame` e `ui`; o motor continua o mesmo, e o mod roda igual no
+[EternalJK](https://github.com/JediofFreedom/JoF_EJK).
 
 ## Imagens
 
@@ -67,7 +68,7 @@ O Resolve é um mod sobre o [OpenJK](https://github.com/JACoders/OpenJK). Ele s�
   </tr>
   <tr>
     <td align="center"><sub>Servidores</sub></td>
-    <td align="center"><sub>Personagem: sabre, com cristais kyber e rastro</sub></td>
+    <td align="center"><sub>Personagem: sabre, com cristais kyber, estilos e rastro</sub></td>
   </tr>
 </table>
 
@@ -107,6 +108,20 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 - **Especiais** (estocada, kata, ataques saltando) passam pela guarda, mas custam 20 de postura a
   quem usa e o deixam aberto por 1 s. **Chutes** só derrubam quem está exposto, e a guarda os segura.
 - **A Força** não desliga sabres, e o Empurrão só derruba quem está com a postura em 80 ou mais.
+
+### Estilos de luta
+
+Com um sabre, escolha o seu conjunto em **Personagem › Sabre**: o clássico (Rápido, Médio e Forte),
+**Desann + 1** ou **Tavion + 1**. A tecla de estilo passa só pelos estilos do conjunto, e
+`/rs_style tavion` vai direto a um deles.
+
+Nenhum combo é sem fim: o Rápido, o Tavion, os dois sabres e o bastão param em 5 golpes, e o Desann em
+4. O servidor pode mudar (`rs_combo*`) ou voltar à regra do jogo original (`rs_allStyles 0`).
+
+### Coldre
+
+Com outra arma na mão, o sabre fica à mostra: no cinto, um de cada lado com dois sabres, ou nas costas
+(ou atrás da cintura) com o bastão. O cabo acompanha o corpo no ragdoll. Opções em **F7 › Efeitos**.
 
 ### Teclas
 
@@ -184,21 +199,27 @@ perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 **Requisitos**
 
 - *Star Wars Jedi Knight: Jedi Academy* (Steam, GOG ou CD).
-- O [OpenJK](https://github.com/JACoders/OpenJK/releases) **64 bits**, de uma versão recente. O de
-  32 bits não carrega o mod.
-- Online, o servidor e todos os jogadores precisam do Resolve.
+- O [OpenJK](https://github.com/JACoders/OpenJK/releases) ou o
+  [EternalJK](https://github.com/JediofFreedom/JoF_EJK/releases), **64 bits**, de uma versão recente. Os
+  de 32 bits não carregam o mod.
+- Online, o servidor e todos os jogadores precisam do Resolve. OpenJK e EternalJK jogam juntos.
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.0.4.zip` na página de [Releases](../../releases).
-2. Extraia o OpenJK na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
+1. Baixe o `RESOLVE-1.1.0.zip` na página de [Releases](../../releases).
+2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.
-4. Abra o jogo pelo **Resolve.exe** (ou `openjk.x86_64.exe +set fs_game resolve`).
+4. Abra o jogo pelo **Resolve.exe**. Com o OpenJK e o EternalJK na mesma pasta, ele pergunta qual usar
+   (segure Shift ao abrir para trocar). Sem ele: `openjk.x86_64.exe +set fs_game resolve` ou
+   `eternaljk.x86_64.exe +set fs_game resolve +set fs_globalcfg 0`.
 5. Na primeira vez: **Configurações › Teclas › RESOLVE › Usar teclas recomendadas**.
 
 **Linux:** a pasta `resolve` ao lado da pasta `base` do OpenJK, e o jogo aberto com
-`openjk.x86_64 +set fs_game resolve`.
+`openjk.x86_64 +set fs_game resolve` (no EternalJK, também `+set fs_globalcfg 0`).
+
+No EternalJK vale só o motor dele: os menus, a HUD e os recursos próprios do EternalJK não aparecem
+dentro do Resolve.
 
 O zip também traz o `LEIAME.txt` / `README.txt` com todas as opções e comandos.
 
@@ -225,7 +246,7 @@ Configura e compila os módulos para Linux e Windows (MinGW), roda os testes e g
 | Caminho | O que tem |
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Regras do combate, postura, bots (servidor e movimento compartilhado) |
-| `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento, placar, Photo mode, lâmina e rastro do sabre, ragdoll |
+| `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento, placar, Photo mode, lâmina e rastro do sabre, ragdoll, coldre |
 | `codemp/ui/ui_rs.c`, `ui_resolve.c` | Sistema de desenho dos menus, idiomas e comandos |
 | `resolve-assets/` | Geradores de menus, fontes e arte, conteúdo do `pk3`, documentos, lançador e pacote |
 | `tests/resolve/` | Testes e geradores de prévias que rodam fora do jogo |
@@ -235,8 +256,6 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 
 ## Próximos passos
 
-- **1.1:** todos os estilos de sabre no multiplayer, com Tavion e Desann; cabo visível na cintura ou
-  nas costas; suporte ao EternalJK além do OpenJK.
 - **1.2:** armas de fogo com mira (botão direito mira, esquerdo atira; soco sem mirar), mira na HUD e
   zoom, dano extra no desvio de tiro no tempo perfeito.
 - **1.3 em diante:** duelos privados isolados, sistema de admin para servidores, mais tipos de
@@ -251,7 +270,8 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
   (Indian Type Foundry), [Inter](https://rsms.me/inter/) (The Inter Project Authors) e
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (JetBrains).
 - Inspirado em *Sekiro: Shadows Die Twice* (postura), *Movie Battles II* (swingblock) e na família de mods
-  SFX Sabers (visual do sabre).
+  SFX Sabers (visual do sabre). O coldre partiu da ideia do
+  [EternalJK do Jedi of Freedom](https://github.com/JediofFreedom/JoF_EJK) (lumaya e JoFKypdurron).
 
 ## Licença
 

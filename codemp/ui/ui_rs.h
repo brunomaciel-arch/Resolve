@@ -99,3 +99,8 @@ qboolean	RS_UI_DrawCursor( void );
 void		RS_GetBindKeys( const char *command, int *k1, int *k2 );
 qboolean	RS_IsBinding( struct itemDef_s *item );
 qboolean	RS_IsEditing( struct itemDef_s *item );
+
+// RESOLVE 1.1.0: OpenJK e EternalJK (ui_rs_engine.c)
+int			RS_UI_ProbeShift( uiImport_t *import );
+uiImport_t	*RS_UI_EngineTable( uiImport_t *import );
+uiExport_t	*RS_UI_EngineExport( const uiExport_t *exports );

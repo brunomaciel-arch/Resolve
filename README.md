@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.0.4" src="https://img.shields.io/badge/version-1.0.4-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -40,7 +40,8 @@ have a new blade, trail and RGB colors, and the whole interface (menus,
 loading screens, scoreboard and HUD) is new, in English and Portuguese.
 
 Resolve is a game mod on top of [OpenJK](https://github.com/JACoders/OpenJK). It only changes the
-`game`, `cgame` and `ui` modules; the engine is untouched.
+`game`, `cgame` and `ui` modules; the engine is untouched, and the mod runs the same on
+[EternalJK](https://github.com/JediofFreedom/JoF_EJK).
 
 ## Screenshots
 
@@ -67,7 +68,7 @@ Resolve is a game mod on top of [OpenJK](https://github.com/JACoders/OpenJK). It
   </tr>
   <tr>
     <td align="center"><sub>Server browser</sub></td>
-    <td align="center"><sub>Character: saber, with kyber crystals and trail</sub></td>
+    <td align="center"><sub>Character: saber, with kyber crystals, styles and trail</sub></td>
   </tr>
 </table>
 
@@ -107,6 +108,21 @@ models are shown.</sub>
   stops them.
 - **The Force** cannot switch sabers off, and Push only knocks down a player whose posture is 80 or
   higher.
+
+### Fighting styles
+
+With one saber, pick your set in **Character › Saber**: classic (Fast, Medium and Strong),
+**Desann + 1** or **Tavion + 1**. The style key only goes through your set, and `/rs_style tavion`
+jumps straight to one of its styles.
+
+No combo is endless: Fast, Tavion, two sabers and the staff stop at 5 swings, Desann at 4. Servers can
+change that (`rs_combo*`) or go back to the original style rule (`rs_allStyles 0`).
+
+### Holster
+
+With another weapon in hand, the saber stays in sight: on the belt, one on each side with two sabers,
+or across the back (or behind the waist) with the staff. The hilt follows the body in the ragdoll.
+Options in **F7 › Effects**.
 
 ### Controls
 
@@ -184,21 +200,27 @@ turn the mode off (`rs_photoOnline 0`).
 **Requirements**
 
 - *Star Wars Jedi Knight: Jedi Academy* (Steam, GOG or CD).
-- A recent **64-bit** [OpenJK](https://github.com/JACoders/OpenJK/releases) build. The 32-bit build
-  will not load the mod.
-- Online, the server and every player need Resolve.
+- A recent **64-bit** build of [OpenJK](https://github.com/JACoders/OpenJK/releases) or
+  [EternalJK](https://github.com/JediofFreedom/JoF_EJK/releases). The 32-bit builds will not load the
+  mod.
+- Online, the server and every player need Resolve. OpenJK and EternalJK can play together.
 
 **Windows**
 
-1. Download `RESOLVE-1.0.4.zip` from the [Releases](../../releases) page.
-2. Extract OpenJK into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
+1. Download `RESOLVE-1.1.0.zip` from the [Releases](../../releases) page.
+2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.
-4. Start the game with **Resolve.exe** (or `openjk.x86_64.exe +set fs_game resolve`).
+4. Start the game with **Resolve.exe**. With both OpenJK and EternalJK in the folder it asks which one to
+   use (hold Shift while opening it to change). Without it: `openjk.x86_64.exe +set fs_game resolve` or
+   `eternaljk.x86_64.exe +set fs_game resolve +set fs_globalcfg 0`.
 5. First time: **Settings › Keys › RESOLVE › Use recommended keys**.
 
 **Linux:** put the `resolve` folder next to OpenJK's `base` folder and start
-`openjk.x86_64 +set fs_game resolve`.
+`openjk.x86_64 +set fs_game resolve` (on EternalJK, also `+set fs_globalcfg 0`).
+
+On EternalJK only its engine is used: EternalJK's own menus, HUD and features do not show up inside
+Resolve.
 
 The release zip also contains `LEIAME.txt` / `README.txt` with every option and command.
 
@@ -226,7 +248,7 @@ requirements.
 | Path | What is there |
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Combat rules, posture, bots (server and shared movement code) |
-| `codemp/cgame/cg_resolve_*` | HUD, loading screen, scoreboard, Photo mode, saber blade and trail, ragdoll |
+| `codemp/cgame/cg_resolve_*` | HUD, loading screen, scoreboard, Photo mode, saber blade and trail, ragdoll, holster |
 | `codemp/ui/ui_rs.c`, `ui_resolve.c` | Menu design system, languages and commands |
 | `resolve-assets/` | Menu, font and art generators, `pk3` contents, docs, launcher and packaging |
 | `tests/resolve/` | Test suites and preview renderers that run outside the game |
@@ -236,8 +258,6 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 ## Roadmap
 
-- **1.1:** every saber style in multiplayer, including Tavion and Desann; hilts visible on the belt
-  or back; support for EternalJK alongside OpenJK.
 - **1.2:** firearms with aiming (right button to aim, left to fire; punch when not aiming), aim
   reticle and zoom, extra damage for perfectly timed deflections.
 - **1.3 and later:** private isolated duels, a server admin system, more blade styles,
@@ -252,7 +272,8 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
   (Indian Type Foundry), [Inter](https://rsms.me/inter/) (The Inter Project Authors) and
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (JetBrains).
 - Inspired by *Sekiro: Shadows Die Twice* (posture), *Movie Battles II* (swingblock) and the SFX Sabers
-  family of mods (saber look).
+  family of mods (saber look). The holster started from the idea in
+  [Jedi of Freedom's EternalJK](https://github.com/JediofFreedom/JoF_EJK) (lumaya and JoFKypdurron).
 
 ## License
 

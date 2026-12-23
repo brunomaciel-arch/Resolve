@@ -216,6 +216,11 @@ static int RS_AISkill( gentity_t *ent ) {
 	return s;
 }
 
+// nível 1 a 4 (Aprendiz a Grão-Mestre), para quem está fora deste arquivo
+int RS_BotSkillLevel( int entityNum ) {
+	return RS_AISkill( &g_entities[entityNum] );
+}
+
 static void RS_AIError( int skill, int *mean, int *var ) {
 	switch ( skill ) {
 	case 1:		*mean = rsParams.rs_botErrMean1; *var = rsParams.rs_botErrVar1; break;
