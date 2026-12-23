@@ -135,7 +135,7 @@ A tap on `1` still turns the blade on and off, and mid-swing it is still the fei
 |---|---|
 | Block (hold) | Right mouse button |
 | Alternate attack | Mouse wheel button |
-| Feint / saber on-off | `1` |
+| Feint / saber on-off / put away (hold) | `1` |
 | Saber style | `L` |
 | Walk (heavy guard) | `Shift` |
 | Resolve menu | `F7` |
@@ -158,7 +158,7 @@ the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 <table>
   <tr>
     <td><img src="docs/images/menu_saber_rgb.jpg" alt="Saber menu with two sabers, each with its own RGB color"></td>
-    <td><img src="docs/images/menu_effects.jpg" alt="Effects tab: blade, trail, dismemberment and ragdoll"></td>
+    <td><img src="docs/images/menu_effects.jpg" alt="Effects tab: blade, trail, dismemberment, ragdoll and holster"></td>
   </tr>
   <tr>
     <td align="center"><sub>Your own RGB color for each saber</sub></td>

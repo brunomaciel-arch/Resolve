@@ -5,6 +5,34 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- **OpenJK and EternalJK**: the same mod runs on both, and their players can share a server.
+  `Resolve.exe` opens either engine and asks once when both are in the folder (hold Shift to be asked
+  again; `-openjk` or `-eternaljk` to choose directly).
+- **Desann and Tavion styles for everyone** (`rs_allStyles`): with one saber, pick a set in Character ›
+  Saber: classic (Fast, Medium, Strong), Desann + 1 or Tavion + 1. The style key goes through that set,
+  and `/rs_style <name>` jumps to one of its styles. Master and Grand Master bots use them too.
+- **Combo limits** (`rs_combo*`): Fast, Tavion, two sabers and the staff stop at 5 swings, Desann at 4.
+  Medium and Strong already had a limit and are unchanged. 0 brings back the original behavior.
+- **Visible holster** (`rs_holster`): the hilt hangs on the belt, one on each side with two sabers, or
+  across the back or behind the waist with the staff (`rs_holsterStaff`). It follows the body in the
+  ragdoll. Human characters only.
+- **Three ways to put the saber away**: take another weapon; wait 3 seconds with the blade off
+  (`rs_holsterAuto`); or hold the saber key for 0.4 s (`rs_holsterHold`, or `/rs_stow` on a key of its
+  own) to free your hands: attack punches, and a tap on the key or blocking draws. Servers can turn the
+  free hands off (`rs_fists 0`).
+
+### Changed
+- With the blade off, the saber key ignites it when released, to tell a tap from a hold. Turning the
+  blade off and the feint work as before, and a press during a swing never puts the saber away.
+
+### Fixed
+- Crash when opening the menu on Jedi of Freedom's EternalJK.
+- Holding the saber key no longer switches the blade on and off repeatedly.
+- Changing weapons with the blade already off no longer plays the switch-off sound again.
+
 ## [1.0.4] - 2026-12-22
 
 ### Added
@@ -103,4 +131,6 @@ First complete version.
 - New HUD, menus, loading screens and startup screen in English and Portuguese, rule presets,
   `Resolve.exe` launcher.
 
+[1.1.0]: ../../releases/tag/v1.1.0
+[1.0.4]: ../../releases/tag/v1.0.4
 [1.0.3]: ../../releases/tag/v1.0.3

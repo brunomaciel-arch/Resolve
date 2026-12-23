@@ -1,6 +1,6 @@
 # RESOLVE — histórico de versões
 
-## 1.1.0 — 22/12/2026
+## 1.1.0 — 23/12/2026
 Desann e Tavion para todos, combos com limite, sabre guardado à mostra e o mesmo mod no OpenJK e no EternalJK. Tudo em game, cgame, ui e no lançador, sem mexer no motor.
 
 - **OpenJK e EternalJK** (`ui_rs_engine.c`, `cg_resolve_engine.c`): o EternalJK do Jedi of Freedom (JoF) tem funções novas no meio da tabela que o motor entrega ao menu, e a 1.0.4 caía nele ao abrir. O mod agora descobre a tabela na hora (chama a posição de `Key_GetCatcher` com os argumentos de `Key_GetBindingBuf` e vê se o texto muda), sem depender de nome ou versão do motor, e monta uma cópia na ordem certa. No cgame, `GetRadialMenuState` e o texto com fração. As funções a mais que os EternalJK chamam sem conferir existem (`CvarHelp` mostra a descrição das `rs_*` no console; `LastWhisperer`). A previsão usa `cl_commandsize` quando o motor guarda mais de 64 comandos. `cl_ratioFix` desligado no mod, para as letras não saírem estreitas.

@@ -136,7 +136,7 @@ O toque no `1` continua ligando e apagando a lâmina e, durante o golpe, continu
 |---|---|
 | Bloquear (segurar) | Botão direito do mouse |
 | Ataque alternativo | Botão da rodinha |
-| Finta / ligar e desligar o sabre | `1` |
+| Finta / ligar e desligar o sabre / guardar (segurar) | `1` |
 | Estilo do sabre | `L` |
 | Andar (guarda pesada) | `Shift` |
 | Menu do Resolve | `F7` |
@@ -159,7 +159,7 @@ percebem as suas fintas nos níveis altos e usam o swingblock para voltar à gua
 <table>
   <tr>
     <td><img src="docs/images/menu_saber_rgb.jpg" alt="Menu do sabre com dois sabres, cada um com sua cor RGB"></td>
-    <td><img src="docs/images/menu_effects.jpg" alt="Aba Efeitos: lâmina, rastro, desmembramento e ragdoll"></td>
+    <td><img src="docs/images/menu_effects.jpg" alt="Aba Efeitos: lâmina, rastro, desmembramento, ragdoll e coldre"></td>
   </tr>
   <tr>
     <td align="center"><sub>Cor RGB própria para cada sabre</sub></td>
