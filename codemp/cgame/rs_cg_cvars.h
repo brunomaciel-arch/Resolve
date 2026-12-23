@@ -63,4 +63,6 @@ RS_CVAR( rs_stylePair,		"2",	CVAR_ARCHIVE|CVAR_USERINFO,	"O estilo que acompanha
 
 // RESOLVE 1.1.0: coldre (cg_resolve_holster.c)
 RS_CVAR( rs_holster,			"1",	CVAR_ARCHIVE,	"Sabre guardado à mostra quando você está com outra arma: cintura, um de cada lado com dois sabres, costas com o bastão (1 = ligado)" )
+RS_CVAR( rs_holsterAuto,		"3",	CVAR_ARCHIVE,	"Segundos com a lâmina apagada até o cabo ir sozinho da mão para o coldre. Atacar ou acender traz de volta na hora (0 = fica na mão)" )
+RS_CVAR( rs_holsterHold,		"400",	CVAR_ARCHIVE,	"Segurar a tecla do sabre por estes ms guarda o cabo de verdade e deixa as mãos livres (0 = desligado, a tecla só liga e apaga)" )
 RS_CVAR( rs_holsterStaff,		"0",	CVAR_ARCHIVE,	"Onde fica o bastão guardado: 0 = nas costas, 1 = na cintura" )

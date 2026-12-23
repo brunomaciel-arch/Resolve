@@ -2519,6 +2519,8 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		return;
 	}
 
+	CG_RsSaberKeyFrame();	// RESOLVE 1.1.0: tecla do sabre segura guarda o cabo
+
 	// let the client system know what our weapon and zoom settings are
 	if (cg.snap && cg.snap->ps.saberLockTime > cg.time)
 	{

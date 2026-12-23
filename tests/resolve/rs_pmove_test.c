@@ -684,7 +684,32 @@ static void test_guard_walk( void ) {
 	CHECK( pm->cmd.forwardmove == 127, "rs_guardWalk 0: corre na guarda" );
 }
 
+/* segurar a tecla do sabre (1.1.0): mãos vazias só entram na lista de armas enquanto o sabre está guardado */
+static void ask( int weapon ) { pm->cmd.weapon = weapon; pm->cmd.serverTime = serverTime; pm->cmd.buttons = 0; RS_FilterCmd(); }
+#define FISTS ( ps.stats[STAT_WEAPONS] & ( 1 << WP_MELEE ) )
+
+static void test_fists( void ) {
+	reset(); ps.stats[STAT_WEAPONS] = ( 1 << WP_SABER ) | ( 1 << WP_BLASTER );
+	ask( WP_SABER ); CHECK( !FISTS, "com o sabre: sem mãos vazias na lista" );
+	ask( WP_MELEE ); CHECK( FISTS, "pediu: entra na lista" );
+	ps.weapon = WP_MELEE; ask( WP_MELEE ); CHECK( FISTS, "guardado: continua" );
+	ask( WP_SABER ); CHECK( FISTS, "sacando: continua até a troca acabar" );
+	ps.weapon = WP_SABER; ask( WP_SABER ); CHECK( !FISTS, "sacou: sai da lista" );
+	ps.weapon = WP_BLASTER; ask( WP_MELEE ); CHECK( !FISTS, "com o blaster o pedido não vale" );
+
+	ps.weapon = WP_SABER; ps.duelInProgress = qtrue; ask( WP_MELEE ); CHECK( !FISTS, "em duelo não guarda" );
+	ps.duelInProgress = qfalse; ps.saberInFlight = qtrue; ask( WP_MELEE ); CHECK( !FISTS, "sabre arremessado não guarda" );
+	ps.saberInFlight = qfalse; ps.saberEntityNum = 0; ask( WP_MELEE ); CHECK( !FISTS, "sabre arrancado não guarda" );
+	ps.saberEntityNum = 1; rsParams.rs_fists = 0; ask( WP_MELEE ); CHECK( !FISTS, "rs_fists 0" );
+	rsParams.rs_fists = 1; rsParams.rs_enable = 0; ask( WP_MELEE ); CHECK( !FISTS, "rs_enable 0" );
+	rsParams.rs_enable = 1; ps.clientNum = MAX_CLIENTS + 5; ask( WP_MELEE ); CHECK( !FISTS, "NPC não" );
+	/* quem não tem sabre, e o Siege, ficam como no jogo */
+	reset(); ps.stats[STAT_WEAPONS] = 1 << WP_MELEE; ps.weapon = WP_MELEE; ask( WP_MELEE ); CHECK( FISTS, "sem sabre: não mexe" );
+	reset(); ps.stats[STAT_WEAPONS] = ( 1 << WP_SABER ) | ( 1 << WP_MELEE ); pm->gametype = GT_SIEGE; ask( WP_SABER ); CHECK( FISTS, "Siege: não mexe" );
+}
+
 int main( void ) {
+	test_fists();
 	test_guard_timing();
 	test_mashlock();
 	test_guard_break();

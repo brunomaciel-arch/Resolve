@@ -58,6 +58,7 @@ Uso: bind mouse2 +rs_block
 */
 
 void CG_RsBlockDown_f( void ) {
+	CG_RsStowDraw();	// 1.1.0: com o sabre guardado, bloquear saca
 	trap->SendConsoleCommand( va( "+button%i %s %s\n", RS_BLOCK_BUTTON_INDEX, CG_Argv( 1 ), CG_Argv( 2 ) ) );
 }
 

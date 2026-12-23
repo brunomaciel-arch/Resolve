@@ -165,11 +165,39 @@ static void RS_GuardMoveCmd( playerState_t *ps ) {
 	rsForcedWalk = qtrue;
 }
 
+
+/*
+Guardar o sabre de verdade (rs_fists, 1.1.0): o cliente pede "mãos vazias"
+(WP_MELEE) na escolha de arma, e a troca é a mesma de qualquer outra arma.
+Quem tem sabre não carrega "mãos vazias" no JKA; elas só entram na lista
+enquanto o sabre está guardado, para não aparecerem na roda do mouse.
+*/
+static void RS_FistsCmd( playerState_t *ps ) {
+	const int fists = 1 << WP_MELEE;
+
+	if ( ps->clientNum >= MAX_CLIENTS || !( ps->stats[STAT_WEAPONS] & ( 1 << WP_SABER ) ) )
+		return;
+	if ( pm->gametype == GT_SIEGE || pm->gametype == GT_JEDIMASTER )
+		return;	// nestes modos a lista de armas é da classe ou do papel
+
+	if ( pm->cmd.weapon == WP_MELEE && ps->weapon == WP_SABER ) {
+		if ( rsParams.rs_enable && rsParams.rs_fists && ps->stats[STAT_HEALTH] > 0
+			&& !ps->saberInFlight && ps->saberEntityNum && !ps->duelInProgress && !ps->m_iVehicleNum
+			&& ps->saberLockTime <= pm->cmd.serverTime && !RS_PostureBroken( ps ) )
+			ps->stats[STAT_WEAPONS] |= fists;
+		else if ( ps->weaponstate != WEAPON_DROPPING )
+			ps->stats[STAT_WEAPONS] &= ~fists;
+	}
+	else if ( pm->cmd.weapon != WP_MELEE && ps->weapon != WP_MELEE )
+		ps->stats[STAT_WEAPONS] &= ~fists;
+}
+
 void RS_FilterCmd( void ) {
 	playerState_t *ps = pm->ps;
 
 	rsForcedWalk = qfalse;
 	ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GUARDWALK;
+	RS_FistsCmd( ps );
 	if ( !rsParams.rs_enable )
 		return;
 

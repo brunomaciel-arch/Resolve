@@ -3378,7 +3378,7 @@ static void CG_PlayerAnimation( centity_t *cent, int *legsOld, int *legs, float 
 	// If this is not a vehicle, you may lerm the frame (since vehicles never have a torso anim). -AReis
 	if ( cent->currentState.NPC_class != CLASS_VEHICLE )
 	{
-		CG_RunLerpFrame( cent, ci, &cent->pe.torso, cent->currentState.torsoFlip, cent->currentState.torsoAnim, speedScale, qtrue );
+		CG_RunLerpFrame( cent, ci, &cent->pe.torso, cent->currentState.torsoFlip, CG_RsHolsterTorso( cent ), speedScale, qtrue );
 
 		*torsoOld = cent->pe.torso.oldFrame;
 		*torso = cent->pe.torso.frame;
@@ -8532,6 +8532,7 @@ void CG_Player( centity_t *cent ) {
 	int				doAlpha = 0;
 	qboolean		gotLHandMatrix = qfalse;
 	qboolean		g2HasWeapon = qfalse;
+	qboolean		rsStowed;	// RESOLVE 1.1.0
 	qboolean		drawPlayerSaber = qfalse;
 	qboolean		checkDroidShields = qfalse;
 
@@ -8887,9 +8888,10 @@ void CG_Player( centity_t *cent ) {
 		trap->G2API_RemoveGhoul2Model(&(cent->ghoul2), 3);
 	}
 
+	rsStowed = CG_RsHolsterHand( cent, ci );	// RESOLVE 1.1.0: apagado há um tempo, o cabo sai da mão e vai para o coldre
 	g2HasWeapon = trap->G2API_HasGhoul2ModelOnIndex(&(cent->ghoul2), 1);
 
-	if (!g2HasWeapon)
+	if (!g2HasWeapon && !rsStowed)
 	{ //force a redup of the weapon instance onto the client instance
 		cent->ghoul2weapon = NULL;
 		cent->weapon = 0;
@@ -9031,7 +9033,8 @@ void CG_Player( centity_t *cent ) {
 			{
 				if (cent->weapon == WP_SABER
 					&& cent->weapon != cent->currentState.weapon
-					&& !cent->currentState.saberHolstered)
+					&& !cent->currentState.saberHolstered
+					&& !CG_RsBladeWasOff( cent ))	// RESOLVE 1.1.0: já estava apagada, sem outro som
 				{ //switching away from the saber
 					//trap->S_StartSound(cent->lerpOrigin, cent->currentState.number, CHAN_AUTO, trap->S_RegisterSound( "sound/weapons/saber/saberoffquick.wav" ));
 					if (ci->saber[0].soundOff
@@ -10509,7 +10512,7 @@ stillDoSaber:
 		{
 			saberEnt = &cg_entities[cent->currentState.saberEntityNum];
 
-			if (/*cent->bolt4 && */!g2HasWeapon)
+			if (/*cent->bolt4 && */!g2HasWeapon && !rsStowed)
 			{
 				trap->G2API_CopySpecificGhoul2Model(CG_G2WeaponInstance(cent, WP_SABER), 0, cent->ghoul2, 1);
 

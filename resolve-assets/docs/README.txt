@@ -270,10 +270,21 @@ Server: /rs_allStyles 0 (JKA rule), /rs_comboFast, /rs_comboTavion,
 
 HOLSTER (1.1.0)
 ---------------
-With another weapon in hand, the saber stays in sight: one on the belt, two
-on each side, the staff across the back or behind the waist. On death it goes
-with the body. F7 > Effects turns it on or off and picks the staff's place
-(/rs_holster and /rs_holsterStaff). Human characters only.
+Out of your hand, the saber stays in sight: one on the belt, two on each side,
+the staff across the back or behind the waist. On death it goes with the body.
+Human characters only. Three ways to put it away:
+
+- Take another weapon.
+- By itself: 3 seconds after the blade goes off. Attacking or igniting brings
+  it back at once (/rs_holsterAuto, in seconds; 0 = off).
+- Hold the saber key (1) for 0.4 s: hands free. Attack punches; a tap on 1 or
+  blocking draws, blade already lit (/rs_holsterHold, in ms; 0 = off). For a
+  key of its own: bind h rs_stow
+
+A tap on 1 still turns the blade on and off. Mid-swing it is still the feint
+and never puts the saber away. With the blade off, it ignites when you RELEASE
+1. F7 > Effects has every option, with the staff's place (/rs_holster and
+/rs_holsterStaff). Server: /rs_fists 0 turns the free hands off.
 
 
 DEATH: RAGDOLL AND DISMEMBERMENT (1.0.4)

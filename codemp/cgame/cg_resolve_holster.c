@@ -2,9 +2,15 @@
 ===========================================================================
 RESOLVE 1.1.0 — coldre: o sabre guardado à mostra
 
-Com outra arma na mão, o cabo fica no corpo: um sabre do lado esquerdo do
-cinto, dois sabres um de cada lado, bastão atravessado nas costas ou atrás
-da cintura. Só desenho: não muda regra nenhuma.
+O cabo fica no corpo: um sabre do lado esquerdo do cinto, dois sabres um de
+cada lado, bastão atravessado nas costas ou atrás da cintura. Três jeitos:
+
+  1. com outra arma na mão;
+  2. sozinho, com a lâmina apagada há rs_holsterAuto segundos. Só desenho: a
+     arma continua sendo o sabre, e atacar ou acender responde como sempre;
+  3. segurando a tecla do sabre (rs_holsterHold): guarda de verdade. A arma
+     vira "mãos vazias" (WP_MELEE, regra rs_fists no pmove): socos no ataque;
+     tocar a tecla ou bloquear saca o sabre já aceso.
 
 A ideia veio do EternalJK do Jedi of Freedom (CG_DrawHolsteredSaber, de
 lumaya e JoFKypdurron, GPLv2). O que muda aqui:
@@ -27,12 +33,20 @@ lumaya e JoFKypdurron, GPLv2). O que muda aqui:
 #include "cg_resolve.h"
 #include "game/bg_saga.h"
 
+extern qboolean BG_InSlopeAnim( int anim );	// bg_panimate.c
+
 typedef struct rsHolster_s {
 	void		*g2;			// ghoul2 a que os ossos abaixo pertencem
 	int			hipL, hipR, kneeL, kneeR, spine, chest, armL, armR, back;
 	qboolean	worn;			// estava com o sabre guardado no último quadro vivo
 	qboolean	wornDead;		// o mesmo, na última morte (o corpo no chão é criado depois de renascer)
 	int			owner;			// corpo no chão: de quem é
+	// guardar sozinho (rs_holsterAuto)
+	int			seenTime;		// último quadro em que apareceu
+	int			offTime;		// quando a lâmina apagou (0 = acesa ou com outra arma)
+	int			gestureTime;	// quando o braço começou a guardar (0 = não começou)
+	qboolean	stowed;			// o cabo saiu da mão, ainda com o sabre escolhido
+	qboolean	bladeOff;		// no último quadro o sabre estava na mão e apagado
 } rsHolster_t;
 
 static rsHolster_t rsHolster[MAX_GENTITIES];
@@ -284,21 +298,27 @@ static void RsWear( rsHolster_t *h, const rsPose_t *p, clientInfo_t *ci, const r
 	}
 }
 
-// Está vivo, com outra arma, e tem sabre?
+static qboolean RsIsJediNPC( const entityState_t *s ) {
+	switch ( s->NPC_class ) {
+	case CLASS_JEDI: case CLASS_KYLE: case CLASS_LUKE: case CLASS_DESANN: case CLASS_TAVION: case CLASS_REBORN: case CLASS_SHADOWTROOPER:
+		return qtrue;
+	default:
+		return qfalse;
+	}
+}
+
+// Está vivo, com o sabre fora da mão, e tem sabre?
 static qboolean RsHolstered( const centity_t *cent, const clientInfo_t *ci ) {
 	const entityState_t *s = &cent->currentState;
 
-	if ( s->weapon == WP_SABER || s->weapon <= WP_NONE || s->weapon >= WP_NUM_WEAPONS )
+	if ( s->weapon == WP_SABER )
+		return rsHolster[s->number].stowed;
+	if ( s->weapon <= WP_NONE || s->weapon >= WP_NUM_WEAPONS )
 		return qfalse;
 	if ( s->saberInFlight || s->m_iVehicleNum || !ci->saber[0].model[0] )
 		return qfalse;
 	if ( s->eType == ET_NPC ) {
-		switch ( s->NPC_class ) {
-		case CLASS_JEDI: case CLASS_KYLE: case CLASS_LUKE: case CLASS_DESANN: case CLASS_TAVION: case CLASS_REBORN: case CLASS_SHADOWTROOPER:
-			return qtrue;
-		default:
-			return qfalse;
-		}
+		return RsIsJediNPC( s );
 	}
 	if ( s->number == cg.predictedPlayerState.clientNum )
 		return ( cg.predictedPlayerState.stats[STAT_WEAPONS] & ( 1 << WP_SABER ) ) ? qtrue : qfalse;
@@ -307,6 +327,249 @@ static qboolean RsHolstered( const centity_t *cent, const clientInfo_t *ci ) {
 	if ( cgs.gametype == GT_SIEGE )
 		return ( ci->siegeIndex >= 0 && ( bgSiegeClasses[ci->siegeIndex].weapons & ( 1 << WP_SABER ) ) ) ? qtrue : qfalse;
 	return qtrue;
+}
+
+/*
+===========================================================================
+Guardar sozinho (rs_holsterAuto)
+
+Lâmina apagada, parado ou andando sem fazer nada com os braços: depois de
+rs_holsterAuto segundos o braço faz o gesto de guardar (o mesmo da troca de
+arma) e o cabo passa da mão para o coldre. É desenho deste cliente: nada
+muda no servidor, então vale também para os outros jogadores e em qualquer
+servidor. Quando a lâmina acende, o cabo está na mão no mesmo quadro.
+===========================================================================
+*/
+
+#define RS_STOW_GESTURE	200		// TORSO_DROPWEAP1: 4 quadros a 20 por segundo
+
+static qboolean RsBladeOff( const entityState_t *s ) {
+	return ( s->weapon == WP_SABER && s->saberHolstered == 2 && !s->saberInFlight && s->saberEntityNum
+		&& !s->m_iVehicleNum && !( s->eFlags & EF_DEAD ) ) ? qtrue : qfalse;
+}
+
+// Um passo da contagem. Separada do desenho para poder ser testada.
+static void RsStowThink( rsHolster_t *h, const entityState_t *s ) {
+	const qboolean	first = ( h->seenTime <= 0 || cg.time < h->seenTime || cg.time - h->seenTime > 1000 ) ? qtrue : qfalse;
+	const int		wait = (int)( rs_holsterAuto.value * 1000.0f );
+	const qboolean	allowed = ( rs_holster.integer && rs_holsterAuto.value > 0.0f && RsBladeOff( s )
+		&& ( s->eType != ET_NPC || RsIsJediNPC( s ) ) ) ? qtrue : qfalse;
+
+	h->seenTime = cg.time;
+	if ( !allowed ) {
+		h->offTime = h->gestureTime = 0;
+		h->stowed = qfalse;
+		return;
+	}
+	if ( h->stowed )
+		return;
+	if ( first ) {	// já estava apagada quando apareceu: não faz o gesto na sua frente
+		h->offTime = h->gestureTime = cg.time;
+		h->stowed = qtrue;
+		return;
+	}
+	if ( !h->offTime || cg.time < h->offTime )
+		h->offTime = cg.time;
+	if ( s->torsoAnim != s->legsAnim && !BG_InSlopeAnim( s->legsAnim ) ) {	// braço ocupado (Força, gesto, provocação)
+		h->gestureTime = 0;
+		return;
+	}
+	if ( !h->gestureTime ) {
+		if ( cg.time - h->offTime >= wait - RS_STOW_GESTURE )
+			h->gestureTime = cg.time;
+	}
+	else if ( cg.time - h->gestureTime >= RS_STOW_GESTURE )
+		h->stowed = qtrue;
+}
+
+// Antes de montar o corpo: qtrue = o cabo não fica na mão neste quadro
+qboolean CG_RsHolsterHand( centity_t *cent, clientInfo_t *ci ) {
+	rsHolster_t		*h = &rsHolster[cent->currentState.number];
+	const qboolean	was = h->stowed;
+	int				i;
+
+	if ( cent->currentState.eFlags & EF_DEAD ) {	// morto fica como estava
+		if ( !was )
+			return qfalse;
+	}
+	else {
+		RsStowThink( h, &cent->currentState );
+		h->bladeOff = RsBladeOff( &cent->currentState );
+	}
+	if ( !cent->ghoul2 )
+		return qfalse;
+
+	if ( h->stowed ) {
+		for ( i = MAX_SABERS; i >= 1; i-- ) {
+			if ( trap->G2API_HasGhoul2ModelOnIndex( &cent->ghoul2, i ) )
+				trap->G2API_RemoveGhoul2Model( &cent->ghoul2, i );
+		}
+		// conta como já entregue, senão o jogo devolve o cabo à mão a cada quadro
+		cent->ghoul2weapon = CG_G2WeaponInstance( cent, WP_SABER );
+		cent->weapon = WP_SABER;
+		return qtrue;
+	}
+	if ( was && cent->currentState.weapon == WP_SABER && !cent->currentState.saberInFlight ) {	// volta à mão, sem o som de sacar
+		CG_CopyG2WeaponInstance( cent, WP_SABER, cent->ghoul2 );
+		cent->ghoul2weapon = CG_G2WeaponInstance( cent, WP_SABER );
+		cent->weapon = WP_SABER;
+	}
+	return qfalse;
+}
+
+// Animação do tronco: o gesto de guardar por cima da pose parada ou da corrida
+int CG_RsHolsterTorso( const centity_t *cent ) {
+	const rsHolster_t *h = &rsHolster[cent->currentState.number];
+
+	if ( h->gestureTime && !h->stowed && !( cent->currentState.eFlags & EF_DEAD ) )
+		return TORSO_DROPWEAP1;
+	return cent->currentState.torsoAnim;
+}
+
+// Trocar de arma com a lâmina já apagada não toca o som de apagar de novo
+qboolean CG_RsBladeWasOff( const centity_t *cent ) {
+	return rsHolster[cent->currentState.number].bladeOff;
+}
+
+/*
+===========================================================================
+Tecla do sabre ("weapon 1"): toque ou segurar (rs_holsterHold)
+
+A finta vem antes de tudo: quem chama já tentou CG_RsTryFeint, e um aperto
+que virou finta nunca chega aqui. Fora de golpe:
+
+  lâmina acesa   apaga no aperto, na hora, como sempre; se a tecla continuar
+                 segura, o cabo vai para o coldre
+  lâmina apagada acende ao soltar (um toque), ou guarda se ficar segura
+
+Atacar ou bloquear durante a espera cancela o guardar. O comando chega sem
+aviso de "soltou", então a tecla é procurada no motor; se não for achada
+(duas teclas para o mesmo comando, script), a tecla só liga e apaga.
+===========================================================================
+*/
+
+typedef struct rsSaberKey_s {
+	int			key;		// tecla que está segura (0 = nenhuma)
+	qboolean	armed;		// este aperto ainda pode guardar
+	qboolean	light;		// soltar acende a lâmina
+	int			pressTime;
+	int			askTime;	// pedido de mãos vazias esperando o servidor
+	int			lastKey;	// última tecla solta, e quando
+	int			upTime;
+} rsSaberKey_t;
+
+#define RS_KEY_BOUNCE	60	// ms: no Linux a repetição do teclado às vezes chega como "soltou e apertou"
+
+static rsSaberKey_t rsSaberKey;
+
+// Pode guardar de verdade agora? (as mesmas condições do RS_FistsCmd, no pmove)
+static qboolean RsCanStow( void ) {
+	const playerState_t *ps = &cg.predictedPlayerState;
+
+	return ( cg.snap && !( cg.snap->ps.pm_flags & PMF_FOLLOW ) && rsParams.rs_enable && rsParams.rs_fists
+		&& cgs.gametype != GT_SIEGE && cgs.gametype != GT_JEDIMASTER
+		&& ps->weapon == WP_SABER && ps->stats[STAT_HEALTH] > 0 && !ps->saberInFlight && ps->saberEntityNum
+		&& !ps->duelInProgress && !ps->m_iVehicleNum && ps->saberLockTime <= cg.time ) ? qtrue : qfalse;
+}
+
+static void RsStowNow( void ) {
+	cg.weaponSelect = WP_MELEE;
+	rsSaberKey.askTime = cg.time;
+}
+
+static qboolean RsFistsOut( void ) {
+	return ( cg.snap && !( cg.snap->ps.pm_flags & PMF_FOLLOW ) && cgs.gametype != GT_SIEGE
+		&& ( cg.snap->ps.weapon == WP_MELEE || cg.weaponSelect == WP_MELEE )
+		&& ( cg.snap->ps.stats[STAT_WEAPONS] & ( 1 << WP_SABER ) ) ) ? qtrue : qfalse;
+}
+
+// Com o sabre guardado: volta à mão, já aceso
+void CG_RsStowDraw( void ) {
+	if ( !RsFistsOut() )
+		return;
+	cg.weaponSelect = WP_SABER;
+	rsSaberKey.askTime = 0;
+}
+
+// /rs_stow: guarda e saca, para quem quer uma tecla só para isso
+void CG_RsStow_f( void ) {
+	if ( RsFistsOut() )
+		CG_RsStowDraw();
+	else if ( RsCanStow() )
+		RsStowNow();
+}
+
+// Chamado em todo "weapon 1". qtrue = é a repetição do teclado, ignorar.
+qboolean CG_RsSaberKeyHeld( void ) {
+	int	key, lastKey = rsSaberKey.lastKey, upTime = rsSaberKey.upTime;
+
+	if ( rs_holsterHold.integer <= 0 )
+		return qfalse;
+	if ( rsSaberKey.key )	// CG_RsSaberKeyFrame zera quando a tecla sobe
+		return qtrue;
+
+	memset( &rsSaberKey, 0, sizeof( rsSaberKey ) );
+	key = trap->Key_GetKey( "weapon 1" );
+	if ( key <= 0 || !trap->Key_IsDown( key ) )
+		key = trap->Key_GetKey( "weaponclean 1" );
+	if ( key > 0 && trap->Key_IsDown( key ) )
+		rsSaberKey.key = key;
+	return ( rsSaberKey.key && key == lastKey && cg.time >= upTime && cg.time - upTime < RS_KEY_BOUNCE ) ? qtrue : qfalse;
+}
+
+// Aperto fora de golpe, com o sabre na mão
+void CG_RsSaberKey( void ) {
+	const qboolean lit = ( cg.predictedPlayerState.saberHolstered != 2 ) ? qtrue : qfalse;
+
+	if ( rsSaberKey.key && RsCanStow() ) {
+		rsSaberKey.armed = qtrue;
+		rsSaberKey.light = !lit;
+		rsSaberKey.pressTime = cg.time;
+		if ( !lit )
+			return;
+	}
+	trap->SendConsoleCommand( "sv_saberswitch\n" );
+}
+
+// Todo quadro, antes de o motor receber a arma escolhida
+void CG_RsSaberKeyFrame( void ) {
+	rsSaberKey_t	*k = &rsSaberKey;
+	usercmd_t		cmd;
+
+	// o servidor não aceitou (duelo, trava de sabres...): esquece o pedido, para não guardar mais tarde de surpresa
+	if ( k->askTime && ( cg.weaponSelect != WP_MELEE || cg.predictedPlayerState.weapon == WP_MELEE ) )
+		k->askTime = 0;
+	else if ( k->askTime && ( cg.time < k->askTime || cg.time - k->askTime > 1500 ) ) {
+		k->askTime = 0;
+		if ( cg.predictedPlayerState.weapon == WP_SABER )
+			cg.weaponSelect = WP_SABER;
+	}
+
+	if ( !k->key )
+		return;
+	if ( !trap->Key_IsDown( k->key ) ) {
+		if ( k->armed && k->light && RsCanStow() && !trap->Key_GetCatcher() )
+			trap->SendConsoleCommand( "sv_saberswitch\n" );
+		k->lastKey = k->key;
+		k->upTime = cg.time;
+		k->key = 0;
+		k->armed = qfalse;
+		return;
+	}
+	if ( !k->armed )
+		return;
+
+	memset( &cmd, 0, sizeof( cmd ) );
+	trap->GetUserCmd( trap->GetCurrentCmdNumber(), &cmd );
+	if ( !RsCanStow() || trap->Key_GetCatcher() || cg.weaponSelect != WP_SABER || cg.time < k->pressTime
+		|| ( cmd.buttons & ( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_RS_BLOCK ) ) ) {
+		k->armed = qfalse;
+		return;
+	}
+	if ( cg.time - k->pressTime >= rs_holsterHold.integer ) {
+		k->armed = qfalse;
+		RsStowNow();
+	}
 }
 
 // Jogador ou NPC, depois de desenhar o corpo

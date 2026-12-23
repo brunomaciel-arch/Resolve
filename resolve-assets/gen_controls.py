@@ -32,7 +32,7 @@ BINDS = [
 	("Ataque alternativo:", "+altattack",
 	 "Bastao: com uma direcao, chuta. Outros estilos: arremessa o sabre."),
 	("Sabre e finta:", "weapon 1",
-	 "Liga e desliga o sabre. Durante a preparacao do golpe: finta."),
+	 "Liga e desliga. Segurar: guarda. Na preparacao do golpe: finta."),
 	("Estilo de luta:", "saberAttackCycle",
 	 "Troca o estilo de luta do sabre."),
 	("Menu do Resolve:", "rs_menu",

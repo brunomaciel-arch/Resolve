@@ -120,8 +120,15 @@ Nenhum combo é sem fim: o Rápido, o Tavion, os dois sabres e o bastão param e
 
 ### Coldre
 
-Com outra arma na mão, o sabre fica à mostra: no cinto, um de cada lado com dois sabres, ou nas costas
-(ou atrás da cintura) com o bastão. O cabo acompanha o corpo no ragdoll. Opções em **F7 › Efeitos**.
+Fora da mão, o sabre fica à mostra: no cinto, um de cada lado com dois sabres, ou nas costas (ou atrás da
+cintura) com o bastão. O cabo acompanha o corpo no ragdoll. São três jeitos de guardar:
+
+- **Pegar outra arma.**
+- **Sozinho**: 3 segundos depois de apagar a lâmina. Atacar ou acender traz de volta na hora.
+- **Segurar a tecla do sabre** (`1`): mãos livres. O ataque dá socos; um toque no `1` ou o bloqueio saca, já aceso.
+
+O toque no `1` continua ligando e apagando a lâmina e, durante o golpe, continua sendo a finta. Opções em
+**F7 › Efeitos**.
 
 ### Teclas
 

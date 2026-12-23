@@ -271,10 +271,21 @@ Servidor: /rs_allStyles 0 (regra do JKA), /rs_comboFast, /rs_comboTavion,
 
 COLDRE (1.1.0)
 --------------
-Com outra arma na mao, o sabre fica a mostra: um no cinto, dois um de cada
-lado, bastao nas costas ou atras da cintura. Na morte ele vai junto com o
-corpo. F7 > Efeitos liga, desliga e escolhe o lugar do bastao (/rs_holster e
-/rs_holsterStaff). So aparece em personagens humanos.
+Fora da mao, o sabre fica a mostra: um no cinto, dois um de cada lado, bastao
+nas costas ou atras da cintura. Na morte ele vai junto com o corpo. So aparece
+em personagens humanos. Tres jeitos de guardar:
+
+- Pegar outra arma.
+- Sozinho: 3 segundos depois de apagar a lamina. Atacar ou acender traz de
+  volta na hora (/rs_holsterAuto, em segundos; 0 = desligado).
+- Segurar a tecla do sabre (1) por 0,4 s: maos livres. O ataque da socos; um
+  toque no 1 ou o bloqueio saca o sabre ja aceso (/rs_holsterHold, em ms;
+  0 = desligado). Para uma tecla so disso: bind h rs_stow
+
+O toque no 1 continua ligando e apagando. No meio do golpe, o 1 continua sendo
+a finta e nunca guarda. Com a lamina apagada, ela acende ao SOLTAR o 1.
+F7 > Efeitos tem todas as opcoes, com o lugar do bastao (/rs_holster e
+/rs_holsterStaff). Servidor: /rs_fists 0 desliga as maos livres.
 
 
 MORTE: RAGDOLL E DESMEMBRAMENTO (1.0.4)

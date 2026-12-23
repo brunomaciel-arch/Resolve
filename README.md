@@ -120,9 +120,14 @@ change that (`rs_combo*`) or go back to the original style rule (`rs_allStyles 0
 
 ### Holster
 
-With another weapon in hand, the saber stays in sight: on the belt, one on each side with two sabers,
-or across the back (or behind the waist) with the staff. The hilt follows the body in the ragdoll.
-Options in **F7 › Effects**.
+Out of your hand, the saber stays in sight: on the belt, one on each side with two sabers, or across the
+back (or behind the waist) with the staff. The hilt follows the body in the ragdoll. Three ways to put it away:
+
+- **Take another weapon.**
+- **By itself**: 3 seconds after the blade goes off. Attacking or igniting brings it back at once.
+- **Hold the saber key** (`1`): your hands are free. Attack punches; tap `1` or block to draw, blade already lit.
+
+A tap on `1` still turns the blade on and off, and mid-swing it is still the feint. Options in **F7 › Effects**.
 
 ### Controls
 

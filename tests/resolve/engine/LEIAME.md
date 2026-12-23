@@ -11,4 +11,6 @@ são os da máquina de trabalho. Servem de receita.
   (`assets/japro/models/players/default` e `_humanoid`), cabos feitos por `make_hilts.py`, um mapa de CTF com a
   lista de entidades reduzida a pontos de nascimento, e arquivos de Siege, som e HUD de mentira.
 - `combo.sh`: segura o ataque e lê do `rs_debug 2` o tamanho dos combos.
+- `keys.sh` e `keys_hold.sh`: teclas de verdade (xdotool) para o toque, o segurar, a finta e o saque; o Xvfb repete a
+  tecla segura como um teclado comum.
 - `holster.sh`: fotos do coldre em quatro ângulos. `cross.sh`: um jogador de cada motor na mesma partida.

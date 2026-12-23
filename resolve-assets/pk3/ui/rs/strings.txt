@@ -218,16 +218,20 @@ RS_FX_DISM	Dismemberment	Desmembramento
 RS_FX_DISM_D	Full: head and torso too. No blood, the cut glows and cools down. In your own game it also sets the server rule; on other servers it only changes what you see.	Completo: também cabeça e tronco. Sem sangue, o corte brilha e esfria. No seu próprio jogo vale também como regra do servidor; nos outros, muda só o que você vê.
 RS_FX_GLOW	Glow	Brilho
 RS_FX_GLOW_D	Size of the colored glow around the blade.	Tamanho do brilho colorido em volta da lâmina.
+RS_FX_HAUTO	Put away by itself	Guardar sozinho
+RS_FX_HAUTO_D	With the blade off, the hilt goes to the belt after a while. Attacking or igniting brings it back at once, exactly as fast as before.	Com a lâmina apagada, o cabo vai sozinho para o cinto depois de um tempo. Atacar ou acender traz de volta na hora, tão rápido quanto antes.
+RS_FX_HHOLD	Hold saber key	Segurar a tecla do sabre
+RS_FX_HHOLD_D	Holding the saber key puts the saber away and frees your hands: attack punches; tapping the key or blocking draws. Mid-swing the key is still the feint.	Segurar a tecla do sabre guarda o cabo e deixa as mãos livres: ataque dá socos; tocar a tecla ou bloquear saca. No golpe, ela continua sendo a finta.
 RS_FX_HOLS	Holstered saber	Sabre guardado à mostra
 RS_FX_HOLSTER	Holster	Coldre
-RS_FX_HOLS_D	With another weapon in hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.	Com outra arma na mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.
+RS_FX_HOLS_D	When the saber is not in your hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.	Com o sabre fora da mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.
 RS_FX_NOTE	Blade color, including your own RGB color: Character > Saber.	Cor da lâmina, inclusive a cor livre em RGB: Personagem > Sabre.
 RS_FX_PUSH	Ragdoll push	Empurrão no corpo
 RS_FX_PUSH_D	How hard the blow throws the limbs of the body.	Com que força o golpe joga os membros do corpo.
 RS_FX_RAG	Ragdoll	Ragdoll
 RS_FX_RAG_D	The body goes limp on death and is thrown by the blow. Human characters only. Bodies never block anyone.	O corpo fica solto na morte e é jogado pelo golpe. Só em personagens humanos. O corpo nunca bloqueia ninguém.
 RS_FX_STAFFPOS	Staff goes on	Lugar do bastão
-RS_FX_STAFFPOS_D	Where the staff hilt rests while you use another weapon.	Onde fica o cabo do bastão enquanto você usa outra arma.
+RS_FX_STAFFPOS_D	Where the staff hilt rests while it is put away.	Onde fica o cabo do bastão enquanto está guardado.
 RS_FX_TIME	Trail length	Duração do rastro
 RS_FX_TIME_D	How long the blade stays lit behind the swing.	Quanto tempo a lâmina fica acesa atrás do golpe.
 RS_FX_TRAIL	Trail	Rastro
@@ -242,6 +246,12 @@ RS_GT_POWERDUEL	Power duel	Duelo de poder
 RS_GT_SIEGE	Siege	Cerco
 RS_GT_SINGLE	Single player	Um jogador
 RS_GT_TEAM	Team FFA	Equipes
+RS_HA_1	After 1.5 s	Após 1,5 s
+RS_HA_3	After 3 s	Após 3 s
+RS_HA_6	After 6 s	Após 6 s
+RS_HH_25	0.25 s	0,25 s
+RS_HH_40	0.4 s	0,4 s
+RS_HH_60	0.6 s	0,6 s
 RS_HINTS_CAMERA	UP DOWN:choose|LEFT RIGHT:change|Esc:back	UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar
 RS_HINTS_CHAR	Enter:choose|Esc:back	Enter:escolher|Esc:voltar
 RS_HINTS_CREATE	Enter:change|Esc:back	Enter:mudar|Esc:voltar
@@ -417,7 +427,7 @@ RS_K_W10	Explosives	Explosivos
 RS_K_W10_D	Cycles detonators, mines and charges.	Troca entre detonadores, minas e cargas.
 RS_K_W13	Concussion rifle	Rifle de concussão
 RS_K_W13_D	Readies the concussion rifle.	Pega o rifle de concussão.
-RS_K_W1_D	Draws the saber; with it drawn, turns it on and off. In Resolve, pressing it while a swing winds up is a feint.	Saca o sabre; com ele na mão, liga e desliga. No Resolve, apertar durante a preparação do golpe é uma finta.
+RS_K_W1_D	Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.	Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta.
 RS_K_W2	Blaster pistol	Pistola blaster
 RS_K_W2_D	Readies the blaster pistol.	Pega a pistola blaster.
 RS_K_W3	E-11 rifle	Rifle E-11

@@ -49,6 +49,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_swingBlock` | `1` | Swingblock (MB2): bloqueio seguro no próprio golpe ergue a guarda quando ele acaba e segura chutes e socos. Não vale no ar (1 = ligado) |
 | `rs_meleeBlockPosture` | `5` | Postura que a guarda (ou o swingblock) ganha ao segurar um chute ou soco; metade na guarda pesada |
 | `rs_guardWalk` | `1` | Correndo com a guarda erguida, o personagem passa a andar. Só a tecla de andar (ou ficar parado) dá a guarda pesada (1 = ligado) |
+| `rs_fists` | `1` | Segurar a tecla do sabre guarda o cabo de verdade e deixa as mãos livres: ataque dá socos, tocar a tecla ou bloquear saca o sabre (1 = ligado) |
 | `rs_blockArc` | `240` | Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre |
 | `rs_autoParry` | `1` | Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado) |
 | `rs_autoParryRange` | `160` | Distância, em unidades do jogo, em que a guarda começa a seguir o golpe do adversário |
@@ -177,4 +178,6 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_styleMain` | `0` | Estilos de luta com um sabre: 0 = Rápido, Médio e Forte; 4 = Desann e mais um; 5 = Tavion e mais um |
 | `rs_stylePair` | `2` | O estilo que acompanha Desann ou Tavion: 1 = Rápido, 2 = Médio, 3 = Forte |
 | `rs_holster` | `1` | Sabre guardado à mostra quando você está com outra arma: cintura, um de cada lado com dois sabres, costas com o bastão (1 = ligado) |
+| `rs_holsterAuto` | `3` | Segundos com a lâmina apagada até o cabo ir sozinho da mão para o coldre. Atacar ou acender traz de volta na hora (0 = fica na mão) |
+| `rs_holsterHold` | `400` | Segurar a tecla do sabre por estes ms guarda o cabo de verdade e deixa as mãos livres (0 = desligado, a tecla só liga e apaga) |
 | `rs_holsterStaff` | `0` | Onde fica o bastão guardado: 0 = nas costas, 1 = na cintura |

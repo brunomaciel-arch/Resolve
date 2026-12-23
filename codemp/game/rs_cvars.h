@@ -53,6 +53,7 @@ RS_CVAR( rs_heavyPoorDamage,		"25",		RS_RULE,	"Guarda pesada: porcentagem do dan
 RS_CVAR( rs_swingBlock,			"1",		RS_RULE,	"Swingblock (MB2): bloqueio seguro no próprio golpe ergue a guarda quando ele acaba e segura chutes e socos. Não vale no ar (1 = ligado)" )
 RS_CVAR( rs_meleeBlockPosture,	"5",		RS_RULE,	"Postura que a guarda (ou o swingblock) ganha ao segurar um chute ou soco; metade na guarda pesada" )
 RS_CVAR( rs_guardWalk,			"1",		RS_RULE,	"Correndo com a guarda erguida, o personagem passa a andar. Só a tecla de andar (ou ficar parado) dá a guarda pesada (1 = ligado)" )
+RS_CVAR( rs_fists,				"1",		RS_RULE,	"Segurar a tecla do sabre guarda o cabo de verdade e deixa as mãos livres: ataque dá socos, tocar a tecla ou bloquear saca o sabre (1 = ligado)" )
 RS_CVAR( rs_blockArc,				"240",		RS_RULE,	"Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre" )
 RS_CVAR( rs_autoParry,			"1",		RS_RULE,	"Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado)" )
 RS_CVAR( rs_autoParryRange,		"160",		RS_RULE,	"Distância, em unidades do jogo, em que a guarda começa a seguir o golpe do adversário" )

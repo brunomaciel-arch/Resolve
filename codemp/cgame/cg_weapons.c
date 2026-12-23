@@ -1539,6 +1539,11 @@ void CG_Weapon_f( void ) {
 		return;
 	}
 
+	if ( num == 1 && CG_RsSaberKeyHeld() )
+	{ // RESOLVE 1.1.0: repetição do teclado com a tecla ainda segura
+		return;
+	}
+
 	if (num == 1 && cg.snap->ps.weapon == WP_SABER)
 	{
 		if ( CG_RsTryFeint() )
@@ -1548,7 +1553,7 @@ void CG_Weapon_f( void ) {
 		if (cg.predictedPlayerState.weaponTime < 1)
 	//	if (cg.snap->ps.weaponTime < 1)
 		{
-			trap->SendConsoleCommand("sv_saberswitch\n");
+			CG_RsSaberKey();	// RESOLVE 1.1.0: toque liga e apaga; segurar guarda
 		}
 		return;
 	}
@@ -1667,6 +1672,11 @@ void CG_WeaponClean_f( void ) {
 		return;
 	}
 
+	if ( num == 1 && CG_RsSaberKeyHeld() )
+	{ // RESOLVE 1.1.0: repetição do teclado com a tecla ainda segura
+		return;
+	}
+
 	if (num == 1 && cg.snap->ps.weapon == WP_SABER)
 	{
 		if ( CG_RsTryFeint() )
@@ -1675,7 +1685,7 @@ void CG_WeaponClean_f( void ) {
 		}
 		if (cg.snap->ps.weaponTime < 1)
 		{
-			trap->SendConsoleCommand("sv_saberswitch\n");
+			CG_RsSaberKey();	// RESOLVE 1.1.0: toque liga e apaga; segurar guarda
 		}
 		return;
 	}
@@ -2557,7 +2567,7 @@ void CG_CheckPlayerG2Weapons(playerState_t *ps, centity_t *cent)
 	{
 		CG_CopyG2WeaponInstance(cent, ps->weapon, cent->ghoul2);
 		cent->ghoul2weapon = CG_G2WeaponInstance(cent, ps->weapon);
-		if (cent->weapon == WP_SABER && cent->weapon != ps->weapon && !ps->saberHolstered)
+		if (cent->weapon == WP_SABER && cent->weapon != ps->weapon && !ps->saberHolstered && !CG_RsBladeWasOff( cent ))	// RESOLVE 1.1.0: já estava apagada
 		{ //switching away from the saber
 			//trap->S_StartSound(cent->lerpOrigin, cent->currentState.number, CHAN_AUTO, trap->S_RegisterSound( "sound/weapons/saber/saberoffquick.wav" ));
 			if (cgs.clientinfo[ps->clientNum].saber[0].soundOff && !ps->saberHolstered)

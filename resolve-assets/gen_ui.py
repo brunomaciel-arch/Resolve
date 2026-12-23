@@ -610,8 +610,8 @@ def bind_rows():
 			B("centerview", "CENTER", "Center view", "Centralizar visão", "Levels the view.", "Nivela a visão."),
 		]),
 		("keys_weapons", tr("KT_WEAPONS", "Weapons", "Armas"), [
-			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. In Resolve, pressing it while a swing winds up is a feint.",
-			  "Saca o sabre; com ele na mão, liga e desliga. No Resolve, apertar durante a preparação do golpe é uma finta."),
+			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
+			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("weapon 2", "W2", "Blaster pistol", "Pistola blaster", "Readies the blaster pistol.", "Pega a pistola blaster."),
 			B("weapon 3", "W3", "E-11 rifle", "Rifle E-11", "Readies the E-11 blaster rifle.", "Pega o rifle blaster E-11."),
 			B("weapon 4", "W4", "Disruptor", "Disruptor", "Readies the disruptor rifle.", "Pega o rifle disruptor."),
@@ -668,8 +668,8 @@ def bind_rows():
 			  "Segure para defender. O perfeito é apertar perto do impacto: enche a postura de quem atacou e abre o contra-ataque."),
 			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Staff style with a direction: kick. Other styles: throws the saber.",
 			  "Estilo bastão com uma direção: chute. Outros estilos: arremessa o sabre."),
-			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. In Resolve, pressing it while a swing winds up is a feint.",
-			  "Saca o sabre; com ele na mão, liga e desliga. No Resolve, apertar durante a preparação do golpe é uma finta."),
+			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
+			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
 			B("rs_menu", "RSMENU", "Resolve menu", "Menu do Resolve", "Opens the Resolve options, in the main menu and in game.",
 			  "Abre as opções do Resolve, no menu principal e no jogo."),
@@ -1026,11 +1026,20 @@ def resolve_menu():
 		   tr("FX_PUSH_D", "How hard the blow throws the limbs of the body.", "Com que força o golpe joga os membros do corpo.")),
 		  ("sec", tr("FX_HOLSTER", "Holster", "Coldre")),
 		  (T_MULTI, tr("FX_HOLS", "Holstered saber", "Sabre guardado à mostra"), dict(cvar="rs_holster", cvarFloatList=on_off),
-		   tr("FX_HOLS_D", "With another weapon in hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.",
-			  "Com outra arma na mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.")),
+		   tr("FX_HOLS_D", "When the saber is not in your hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.",
+			  "Com o sabre fora da mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.")),
+		  (T_MULTI, tr("FX_HAUTO", "Put away by itself", "Guardar sozinho"), dict(cvar="rs_holsterAuto",
+			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("HA_1", "After 1.5 s", "Após 1,5 s"), 1.5), (tr("HA_3", "After 3 s", "Após 3 s"), 3), (tr("HA_6", "After 6 s", "Após 6 s"), 6)],
+			cvarTest="rs_holster", hideCvar=["0"]),
+		   tr("FX_HAUTO_D", "With the blade off, the hilt goes to the belt after a while. Attacking or igniting brings it back at once, exactly as fast as before.",
+			  "Com a lâmina apagada, o cabo vai sozinho para o cinto depois de um tempo. Atacar ou acender traz de volta na hora, tão rápido quanto antes.")),
+		  (T_MULTI, tr("FX_HHOLD", "Hold saber key", "Segurar a tecla do sabre"), dict(cvar="rs_holsterHold",
+			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("HH_25", "0.25 s", "0,25 s"), 250), (tr("HH_40", "0.4 s", "0,4 s"), 400), (tr("HH_60", "0.6 s", "0,6 s"), 600)]),
+		   tr("FX_HHOLD_D", "Holding the saber key puts the saber away and frees your hands: attack punches; tapping the key or blocking draws. Mid-swing the key is still the feint.",
+			  "Segurar a tecla do sabre guarda o cabo e deixa as mãos livres: ataque dá socos; tocar a tecla ou bloquear saca. No golpe, ela continua sendo a finta.")),
 		  (T_MULTI, tr("FX_STAFFPOS", "Staff goes on", "Lugar do bastão"), dict(cvar="rs_holsterStaff",
 			cvarFloatList=[(tr("HOLS_BACK", "Back", "Costas"), 0), (tr("HOLS_BELT", "Belt", "Cintura"), 1)]),
-		   tr("FX_STAFFPOS_D", "Where the staff hilt rests while you use another weapon.", "Onde fica o cabo do bastão enquanto você usa outra arma."))]
+		   tr("FX_STAFFPOS_D", "Where the staff hilt rests while it is put away.", "Onde fica o cabo do bastão enquanto está guardado."))]
 	for i, it in enumerate(fx):
 		if it[0] == "sec":
 			yy += 10 if i else 0

@@ -73,6 +73,12 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" 
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_death_test
 
+# 1.1.0: coldre (guardar sozinho, segurar a tecla do sabre)
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_holster_test" \
+	"$ROOT/tests/resolve/rs_holster_test.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_holster_test
+
 # 1.1.0: conjuntos de estilo (Desann e Tavion) e limite de combo
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_style_test" \
 	"$ROOT/tests/resolve/rs_style_test.c" "$ROOT/codemp/game/rs_styles.c" "$ROOT/codemp/game/bg_resolve.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/rs_block.c" $QSHARED \

@@ -3226,7 +3226,7 @@
 			textscale			1
 			forecolor			.615 .615 .956 1
 			visible				0
-			descText			"Liga e desliga o sabre. Durante a preparacao do golpe: finta."
+			descText			"Liga e desliga. Segurar: guarda. Na preparacao do golpe: finta."
 			action 
 			{ 
 				play			sound/interface/button1
