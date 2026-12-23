@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.1.0" src="https://img.shields.io/badge/versão-1.1.0-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.1.1" src="https://img.shields.io/badge/versão-1.1.1-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -125,10 +125,18 @@ cintura) com o bastão. O cabo acompanha o corpo no ragdoll. São três jeitos d
 
 - **Pegar outra arma.**
 - **Sozinho**: 3 segundos depois de apagar a lâmina. Atacar ou acender traz de volta na hora.
-- **Segurar a tecla do sabre** (`1`): mãos livres. O ataque dá socos; um toque no `1` ou o bloqueio saca, já aceso.
+- **Segurar a tecla do sabre** (`1`): mãos livres. O ataque dá socos e o ataque alternativo chuta
+  para o lado em que você anda; um toque no `1` ou o bloqueio saca, já aceso.
 
 O toque no `1` continua ligando e apagando a lâmina e, durante o golpe, continua sendo a finta. Opções em
 **F7 › Efeitos**.
+
+### Mira
+
+**F7 › Mira** tem as miras do jogo, 16 novas e as que você instalar, com tamanho, opacidade e cor RGB própria. Mods de
+mira em `.pk3` vão em `base` ou `resolve` e aparecem sozinhos. Para usar uma imagem sua, ponha um PNG ou TGA (com
+transparência, 64x64 ou 128x128) em `GameData/resolve/gfx/crosshairs`. O flash do bloqueio perfeito pode ficar na
+borda da tela, na mira, ou desligado.
 
 ### Teclas
 
@@ -213,7 +221,7 @@ perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.1.0.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.1.1.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.

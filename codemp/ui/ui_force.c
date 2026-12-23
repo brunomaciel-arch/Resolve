@@ -32,6 +32,7 @@ FORCE INTERFACE
 #include "ui_local.h"
 #include "qcommon/qfiles.h"
 #include "ui_force.h"
+#include "ui_rs.h"	// RESOLVE
 
 int uiForceSide = FORCE_LIGHTSIDE;
 int uiJediNonJedi = -1;
@@ -807,7 +808,10 @@ qboolean UI_SkinColor_HandleKey(int flags, float *special, int key, int num, int
 
 	uiHoldSkinColor = uiSkinColor;
 
-	UI_FeederSelection(FEEDER_Q3HEADS, uiInfo.q3SelectedHead, NULL);
+	{ // RESOLVE 1.1.1: o mesmo personagem na outra equipe, não a mesma posição da lista
+		int same = UI_RsHeadIndex( uiSkinColor, qtrue );
+		UI_FeederSelection(FEEDER_Q3HEADS, same >= 0 ? same : uiInfo.q3SelectedHead, NULL);
+	}
 
     return qtrue;
   }

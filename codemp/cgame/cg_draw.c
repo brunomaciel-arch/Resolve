@@ -4945,6 +4945,9 @@ static void CG_DrawCrosshair( vec3_t worldPoint, int chEntValid ) {
 		return;
 	}
 
+	if ( CG_RsCrosshairHidden() )	// RESOLVE 1.1.1
+		return;
+
 	if ( cg_crosshairHealth.integer )
 	{
 		vec4_t		hcolor;
@@ -5191,6 +5194,7 @@ static void CG_DrawCrosshair( vec3_t worldPoint, int chEntValid ) {
 			trap->R_SetColor( ecolor );
 		}
 	}
+	CG_RsCrosshairColor( ecolor );	// RESOLVE 1.1.1: cor e opacidade escolhidas
 
 	if ( cg.predictedPlayerState.m_iVehicleNum )
 	{//I'm in a vehicle
@@ -5237,9 +5241,15 @@ static void CG_DrawCrosshair( vec3_t worldPoint, int chEntValid ) {
 
 	if ( !hShader )
 	{
+		hShader = CG_RsCrosshairImage();	// RESOLVE 1.1.1: a escolhida no menu
+	}
+	if ( !hShader )
+	{
 		hShader = cgs.media.crosshairShader[Com_Clampi( 1, NUM_CROSSHAIRS, cg_drawCrosshair.integer ) - 1];
 	}
 
+	CG_RsCrosshairDrawn( x + cg.refdef.x + 320.0f, y + cg.refdef.y + 240.0f, h );
+	w *= CG_RsCrosshairAspect();	// RESOLVE 1.1.1: sem esticar em tela larga
 	chX = x + cg.refdef.x + 0.5 * (640 - w);
 	chY = y + cg.refdef.y + 0.5 * (480 - h);
 	trap->R_DrawStretchPic( chX, chY, w, h, 0, 0, 1, 1, hShader );

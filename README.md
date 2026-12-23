@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.1.1" src="https://img.shields.io/badge/version-1.1.1-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -125,9 +125,17 @@ back (or behind the waist) with the staff. The hilt follows the body in the ragd
 
 - **Take another weapon.**
 - **By itself**: 3 seconds after the blade goes off. Attacking or igniting brings it back at once.
-- **Hold the saber key** (`1`): your hands are free. Attack punches; tap `1` or block to draw, blade already lit.
+- **Hold the saber key** (`1`): your hands are free. Attack punches and alternate attack kicks
+  the way you are moving; tap `1` or block to draw, blade already lit.
 
 A tap on `1` still turns the blade on and off, and mid-swing it is still the feint. Options in **F7 › Effects**.
+
+### Crosshair
+
+**F7 › Crosshair** has the game's crosshairs, 16 new ones and any you install, with size, opacity and your own RGB
+color. Crosshair mods in `.pk3` go in `base` or `resolve` and show up by themselves. For your own image, put a PNG or
+TGA (transparent, 64x64 or 128x128) in `GameData/resolve/gfx/crosshairs`. The perfect block flash can be around the
+screen, on the crosshair, or off.
 
 ### Controls
 
@@ -212,7 +220,7 @@ turn the mode off (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Download `RESOLVE-1.1.0.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.1.1.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.

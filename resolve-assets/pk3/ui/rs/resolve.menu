@@ -11,7 +11,7 @@
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
 		itemDef
@@ -45,7 +45,7 @@
 			text		@RS_RC_RULES
 			rsGroupSel		"rs_rules"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		}
 		itemDef
 		{
@@ -56,51 +56,62 @@
 			text		@RS_RC_HUD
 			rsGroupSel		"rs_hud"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
+		}
+		itemDef
+		{
+			name		"cat_crosshair"
+			type			1
+			rect			58 142 150 24
+			rsStyle			14		// CAT
+			text		@RS_RC_CROSS
+			rsGroupSel		"rs_crosshair"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_crosshair ; }
 		}
 		itemDef
 		{
 			name		"cat_fx"
 			type			1
-			rect			58 142 150 24
+			rect			58 167 150 24
 			rsStyle			14		// CAT
 			text		@RS_RC_FX
 			rsGroupSel		"rs_fx"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_fx ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_fx ; }
 		}
 		itemDef
 		{
 			name		"cat_camera"
 			type			1
-			rect			58 167 150 24
+			rect			58 192 150 24
 			rsStyle			14		// CAT
 			text		@RS_IG_CAMERA
 			rsGroupSel		"rs_camera"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
 		}
 		itemDef
 		{
 			name		"cat_keys"
 			type			1
-			rect			58 192 150 24
+			rect			58 217 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_KEYS
 			rsGroupSel		"rs_keys"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
 		}
 		itemDef
 		{
 			name		"cat_screen"
 			type			1
-			rect			58 217 150 24
+			rect			58 242 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_VIDEO
 			rsGroupSel		"rs_screen"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
 		}
 		itemDef
 		{
@@ -394,7 +405,7 @@
 			rsStyle			3		// ROW
 			text		@RS_H_FLASH
 			cvar		"rs_hudFlash"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			cvarFloatList	{ @RS_OFF 0 @RS_FLASH_1 1 @RS_FLASH_2 2 }
 			descText		@RS_H_FLASH_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -450,6 +461,159 @@
 			text		@RS_H_CHAT
 			cvarFloat		"rs_hudChatScale" 1 0.5 2
 			descText		@RS_H_CHAT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_crosshair"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_RC_CROSS
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"crosslist"
+			group		"rs_crosshair"
+			type			6
+			rect			236 112 372 110
+			rsStyle			30		// IMAGELIST
+			text		@RS_X_LIST
+			descText		@RS_X_LIST_D
+			feeder			96
+			elementwidth			36
+			elementheight			36
+			elementtype			1
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_0"
+			group		"rs_crosshair"
+			type			10
+			rect			236 229 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_SIZE
+			cvarFloat		"cg_crosshairSize" 24 6 64
+			descText		@RS_X_SIZE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_1"
+			group		"rs_crosshair"
+			type			10
+			rect			236 250 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_ALPHA
+			cvarFloat		"rs_crosshairAlpha" 1 0.1 1
+			descText		@RS_X_ALPHA_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_2"
+			group		"rs_crosshair"
+			type			12
+			rect			236 271 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_DYN
+			cvar		"cg_dynamicCrosshair"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_X_DYN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_3"
+			group		"rs_crosshair"
+			type			12
+			rect			236 292 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_ATTACK
+			cvar		"rs_crosshairAttack"
+			cvarFloatList	{ @RS_X_HIDE 0 @RS_X_SHOW 1 }
+			descText		@RS_X_ATTACK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_4"
+			group		"rs_crosshair"
+			type			12
+			rect			236 313 372 20
+			rsStyle			3		// ROW
+			text		@RS_H_FLASH
+			cvar		"rs_hudFlash"
+			cvarFloatList	{ @RS_OFF 0 @RS_FLASH_1 1 @RS_FLASH_2 2 }
+			descText		@RS_H_FLASH_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_5"
+			group		"rs_crosshair"
+			type			12
+			rect			236 334 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_COLOR
+			cvar		"rs_crosshairColor"
+			cvarFloatList	{ @RS_X_C0 0 @RS_X_C1 1 @RS_X_C2 2 }
+			descText		@RS_X_COLOR_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_6"
+			group		"rs_crosshair"
+			type			10
+			rect			236 355 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_R
+			cvarFloat		"rs_crosshairR" 63 0 255
+			descText		@RS_X_RGB_D
+			cvarTest		"rs_crosshairColor"
+			hideCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_7"
+			group		"rs_crosshair"
+			type			10
+			rect			236 376 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_G
+			cvarFloat		"rs_crosshairG" 224 0 255
+			descText		@RS_X_RGB_D
+			cvarTest		"rs_crosshairColor"
+			hideCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"cross_8"
+			group		"rs_crosshair"
+			type			10
+			rect			236 397 372 20
+			rsStyle			3		// ROW
+			text		@RS_X_B
+			cvarFloat		"rs_crosshairB" 255 0 255
+			descText		@RS_X_RGB_D
+			cvarTest		"rs_crosshairColor"
+			hideCvar		{ "0" }
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
 		}

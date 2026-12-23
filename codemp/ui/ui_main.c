@@ -7314,26 +7314,13 @@ UI_HeadCountByColor
 */
 static int UI_HeadCountByColor(void) {
 	int i, c;
-	char *teamname;
 
 	c = 0;
-
-	switch(uiSkinColor)
-	{
-		case TEAM_BLUE:
-			teamname = "/blue";
-			break;
-		case TEAM_RED:
-			teamname = "/red";
-			break;
-		default:
-			teamname = "/default";
-	}
 
 	// Count each head with this color
 	for (i=0; i<uiInfo.q3HeadCount; i++)
 	{
-		if (uiInfo.q3HeadNames[i][0] && strstr(uiInfo.q3HeadNames[i], teamname))
+		if (UI_RsHeadForTeam(uiInfo.q3HeadNames[i], uiSkinColor))	// RESOLVE 1.1.1
 		{
 			c++;
 		}
@@ -7973,6 +7960,9 @@ static int UI_FeederCount(float feederID)
 		case FEEDER_Q3HEADS:
 			return UI_HeadCountByColor();
 
+		case FEEDER_RS_CROSSHAIRS:	// RESOLVE 1.1.1
+			return UI_RsCrosshairCount();
+
 		case FEEDER_SIEGE_TEAM1:
 			if (!siegeTeam1)
 			{
@@ -8159,27 +8149,13 @@ UI_HeadCountByColor
 ==================
 */
 static const char *UI_SelectedTeamHead(int index, int *actual) {
-	char *teamname;
 	int i,c=0;
-
-	switch(uiSkinColor)
-	{
-		case TEAM_BLUE:
-			teamname = "/blue";
-			break;
-		case TEAM_RED:
-			teamname = "/red";
-			break;
-		default:
-			teamname = "/default";
-			break;
-	}
 
 	// Count each head with this color
 
 	for (i=0; i<uiInfo.q3HeadCount; i++)
 	{
-		if (uiInfo.q3HeadNames[i][0] && strstr(uiInfo.q3HeadNames[i], teamname))
+		if (UI_RsHeadForTeam(uiInfo.q3HeadNames[i], uiSkinColor))	// RESOLVE 1.1.1
 		{
 			if (c==index)
 			{
@@ -8193,6 +8169,32 @@ static const char *UI_SelectedTeamHead(int index, int *actual) {
 		}
 	}
 	return "";
+}
+
+// RESOLVE 1.1.1: nome do personagem sem ícone, para escrever no lugar do retrato
+const char *UI_RsHeadLabel( int index )
+{
+	static char	name[MAX_QPATH];
+	char		*slash;
+	int			actual = -1;
+
+	if ( !UI_SelectedTeamHead( index, &actual )[0] || !UI_RsHeadNoIcon( actual ) )
+		return NULL;
+	Q_strncpyz( name, uiInfo.q3HeadNames[actual], sizeof( name ) );
+	slash = strchr( name, '/' );
+	if ( slash )
+		*slash = 0;
+	return name;
+}
+
+// RESOLVE 1.1.1: item em uso nas listas ligadas a uma cvar; -1 = nenhum, -2 = a lista guarda a própria seleção
+int UI_RsFeederCurrent( int feeder )
+{
+	if ( feeder == FEEDER_Q3HEADS )
+		return UI_RsHeadIndex( uiSkinColor, qfalse );
+	if ( feeder == FEEDER_RS_CROSSHAIRS )
+		return UI_RsCrosshairIndex();
+	return -2;
 }
 
 static int UI_GetIndexFromSelection(int actual) {
@@ -8556,6 +8558,10 @@ static qhandle_t UI_FeederItemImage(float feederID, int index) {
 	{
 		return 0;
 	}
+	else if (feederID == FEEDER_RS_CROSSHAIRS)
+	{ // RESOLVE 1.1.1
+		return UI_RsCrosshairImage( index );
+	}
 	else if (feederID == FEEDER_Q3HEADS)
 	{
 		int actual = 0;
@@ -8565,7 +8571,7 @@ static qhandle_t UI_FeederItemImage(float feederID, int index) {
 		if (index >= 0 && index < uiInfo.q3HeadCount)
 		{ //we want it to load them as it draws them, like the TA feeder
 		      //return uiInfo.q3HeadIcons[index];
-			int selModel = trap->Cvar_VariableValue("ui_selectedModelIndex");
+			int selModel = UI_RsHeadIndex( uiSkinColor, qfalse );	// RESOLVE 1.1.1: pelo nome, não pela posição guardada
 
 			if (selModel != -1)
 			{
@@ -8577,7 +8583,11 @@ static qhandle_t UI_FeederItemImage(float feederID, int index) {
 				}
 			}
 
-			if (!uiInfo.q3HeadIcons[index])
+			if (!uiInfo.q3HeadIcons[index] && UI_RsHeadNoIcon( index ))
+			{ // RESOLVE 1.1.1: personagem sem ícone
+				uiInfo.q3HeadIcons[index] = trap->R_RegisterShaderNoMip( "gfx/rs/no_icon" );
+			}
+			else if (!uiInfo.q3HeadIcons[index])
 			{ //this isn't the best way of doing this I guess, but I didn't want a whole seperate string array
 			  //for storing shader names. I can't just replace q3HeadNames with the shader name, because we
 			  //print what's in q3HeadNames and the icon name would look funny.
@@ -8812,7 +8822,11 @@ qboolean UI_FeederSelection(float feederFloat, int index, itemDef_t *item)
 	static char info[MAX_STRING_CHARS];
 	const int feederID = feederFloat;
 
-	if (feederID == FEEDER_Q3HEADS)
+	if (feederID == FEEDER_RS_CROSSHAIRS)
+	{ // RESOLVE 1.1.1
+		UI_RsCrosshairSelect( index );
+	}
+	else if (feederID == FEEDER_Q3HEADS)
 	{
 		int actual = 0;
 		UI_SelectedTeamHead(index, &actual);
@@ -9473,111 +9487,7 @@ PlayerModel_BuildList
 */
 static void UI_BuildQ3Model_List( void )
 {
-	int		numdirs;
-	int		numfiles;
-	char	dirlist[2048];
-	char	filelist[2048];
-	char	skinname[64];
-	char*	dirptr;
-	char*	fileptr;
-	char*	check;
-	int		i;
-	int		j, k, p, s;
-	int		dirlen;
-	int		filelen;
-
-	uiInfo.q3HeadCount = 0;
-
-	// iterate directory of all player models
-	numdirs = trap->FS_GetFileList("models/players", "/", dirlist, 2048 );
-	dirptr  = dirlist;
-	for (i=0; i<numdirs && uiInfo.q3HeadCount < MAX_Q3PLAYERMODELS; i++,dirptr+=dirlen+1)
-	{
-		dirlen = strlen(dirptr);
-
-		if (dirlen && dirptr[dirlen-1]=='/') dirptr[dirlen-1]='\0';
-
-		if (!strcmp(dirptr,".") || !strcmp(dirptr,".."))
-			continue;
-
-
-		numfiles = trap->FS_GetFileList( va("models/players/%s",dirptr), "skin", filelist, 2048 );
-		fileptr  = filelist;
-		for (j=0; j<numfiles && uiInfo.q3HeadCount < MAX_Q3PLAYERMODELS;j++,fileptr+=filelen+1)
-		{
-			int skinLen = 0;
-
-			filelen = strlen(fileptr);
-
-			COM_StripExtension(fileptr,skinname, sizeof( skinname ) );
-
-			skinLen = strlen(skinname);
-			k = 0;
-			while (k < skinLen && skinname[k] && skinname[k] != '_')
-			{
-				k++;
-			}
-			if (skinname[k] == '_')
-			{
-				p = 0;
-
-				while (skinname[k])
-				{
-					skinname[p] = skinname[k];
-					k++;
-					p++;
-				}
-				skinname[p] = '\0';
-			}
-
-			/*
-			Com_sprintf(fpath, 2048, "models/players/%s/icon%s.jpg", dirptr, skinname);
-
-			trap->FS_Open(fpath, &f, FS_READ);
-
-			if (f)
-			*/
-			check = &skinname[1];
-			if (bIsImageFile(dirptr, check))
-			{ //if it exists
-				qboolean iconExists = qfalse;
-
-				//trap->FS_Close(f);
-
-				if (skinname[0] == '_')
-				{ //change character to append properly
-					skinname[0] = '/';
-				}
-
-				s = 0;
-
-				while (s < uiInfo.q3HeadCount)
-				{ //check for dupes
-					if (!Q_stricmp(va("%s%s", dirptr, skinname), uiInfo.q3HeadNames[s]))
-					{
-						iconExists = qtrue;
-						break;
-					}
-					s++;
-				}
-
-				if (iconExists)
-				{
-					continue;
-				}
-
-				Com_sprintf( uiInfo.q3HeadNames[uiInfo.q3HeadCount], sizeof(uiInfo.q3HeadNames[uiInfo.q3HeadCount]), va("%s%s", dirptr, skinname));
-				uiInfo.q3HeadIcons[uiInfo.q3HeadCount++] = 0;//trap->R_RegisterShaderNoMip(fpath);
-				//rww - we are now registering them as they are drawn like the TA feeder, so as to decrease UI load time.
-			}
-
-			if (uiInfo.q3HeadCount >= MAX_Q3PLAYERMODELS)
-			{
-				return;
-			}
-		}
-	}
-
+	UI_RsBuildHeads();	// RESOLVE 1.1.1: todo personagem instalado aparece (ui_rs_models.c)
 }
 
 void UI_SiegeInit(void)
@@ -9710,7 +9620,7 @@ static void UI_BuildPlayerModel_List( qboolean inGameLoad )
 	uiInfo.playerSpecies = (playerSpeciesInfo_t *)malloc(uiInfo.playerSpeciesMax * sizeof(playerSpeciesInfo_t));
 
 	// iterate directory of all player models
-	numdirs = trap->FS_GetFileList("models/players", "/", dirlist, dirListSize );
+	numdirs = UI_RsModelDirs( dirlist, (int)dirListSize );	// RESOLVE 1.1.1: também pk3 sem o registro das pastas
 	dirptr  = dirlist;
 	for (i=0; i<numdirs; i++,dirptr+=dirlen+1)
 	{
@@ -10021,6 +9931,7 @@ void UI_Init( qboolean inGameLoad ) {
 	trap->LAN_LoadCachedServers();
 
 	UI_BuildQ3Model_List();
+	UI_RsBuildCrosshairs();	// RESOLVE 1.1.1
 	UI_LoadBots();
 
 	UI_LoadForceConfig_List();

@@ -207,6 +207,7 @@ static int FeederCount( float f ) {
 	case 12: return 22;
 	case 20: case 21: case 22: return 7;
 	case 23: return 9;
+	case 0x60: return 26;	// miras
 	case 0x2b: case 0x2c: return ARRAY_LEN( fakeHilts );
 	default: return 0;
 	}
@@ -223,7 +224,11 @@ static const char *FeederText( float f, int i, int col, qhandle_t *h1, qhandle_t
 	default: return "";
 	}
 }
-static qhandle_t FeederImage( float f, int i ) { return Sh( va( "fake/icon_%d", i % 5 ) ); }
+static qhandle_t FeederImage( float f, int i ) {
+	static const char *cross[] = { "01_dot", "02_cross", "03_gap", "04_gap_dot", "05_tee", "06_tee_dot", "07_circle", "08_circle_dot", "09_arcs", "10_scope", "11_x", "12_chevron", "13_chevron_dot", "14_diamond", "15_brackets", "16_guard" };
+	if ( f == 0x60 ) return i == 0 ? Sh( "gfx/rs/crosshair_none" ) : i < 10 ? Sh( va( "gfx/2d/crosshair%c", 'a' + i - 1 ) ) : Sh( va( "gfx/rs/crosshair/%s", cross[i - 10] ) );
+	return Sh( va( "fake/icon_%d", i % 5 ) );
+}
 const char *UI_RsOwnerDrawInfo( int od, int *num ) {
 	static const char *bots[] = { "Desann", "Tavion", "Kyle", "Luke", "Jan", "Rosh" };
 	*num = 0;
@@ -240,6 +245,9 @@ const char *UI_RsOwnerDrawInfo( int od, int *num ) {
 	}
 	return NULL;
 }
+uiInfo_t uiInfo;	// o ui_shared.c lê a lista de espécies daqui: vazia
+int UI_RsFeederCurrent( int f ) { return f == 0x60 ? 5 : -2; }
+const char *UI_RsHeadLabel( int index ) { return getenv( "RS_NOICON" ) && index == atoi( getenv( "RS_NOICON" ) ) ? "darth_revan" : NULL; }	// personagem sem ícone
 qboolean UI_RsCurrentMap( char *name, int size, qhandle_t *shot ) {
 	Q_strncpyz( name, "Bespin Courtyard", size );
 	*shot = Sh( "levelshots/mp/duel1" );

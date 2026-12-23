@@ -192,6 +192,16 @@ static void RS_FistsCmd( playerState_t *ps ) {
 		ps->stats[STAT_WEAPONS] &= ~fists;
 }
 
+/*
+Chute com as mãos livres (rs_fistsKick, 1.1.1). O chute é o do bastão do JKA
+(mesmas animações, dano e empurrão, G_KickSomeMofos); só jogadores, e não no
+Siege, onde o soco é da classe.
+*/
+qboolean RS_FistsKick( void ) {
+	return ( rsParams.rs_enable && rsParams.rs_fistsKick && pm->ps->weapon == WP_MELEE
+		&& pm->ps->clientNum < MAX_CLIENTS && pm->gametype != GT_SIEGE ) ? qtrue : qfalse;
+}
+
 void RS_FilterCmd( void ) {
 	playerState_t *ps = pm->ps;
 

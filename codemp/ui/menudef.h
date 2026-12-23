@@ -134,6 +134,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 
 // Xbox specific, hope no one minds
+#define FEEDER_RS_CROSSHAIRS				0x60			// RESOLVE 1.1.1: miras (ui_rs_crosshair.c)
 #define FEEDER_XBL_ACCOUNTS					0xA0			// list of available XBL accounts
 #define FEEDER_XBL_PLAYERS					0xA1			// players (current and recent)
 #define FEEDER_XBL_FRIENDS					0xA2			// friends

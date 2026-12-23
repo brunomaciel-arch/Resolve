@@ -22,7 +22,7 @@ cgameImport_t *trap; static cgameImport_t fake;
 static int failures, checks;
 #define CHECK( cond, ... ) do { checks++; if ( !( cond ) ) { failures++; printf( "FALHOU (linha %d): ", __LINE__ ); printf( __VA_ARGS__ ); printf( "\n" ); } } while ( 0 )
 
-static int pics, sounds, texts; static char allText[4096]; static float lastColor[4] = { 1, 1, 1, 1 };
+static float lastX, lastY, lastW, lastH; static int pics, sounds, texts; static char allText[4096]; static float lastColor[4] = { 1, 1, 1, 1 };
 static float minX, maxX;
 static FILE *dump;
 static float textAspect = 1.0f;
@@ -31,6 +31,7 @@ static void F_Start( const vec3_t o, int e, int c, sfxHandle_t s ) { (void)o;(vo
 static float curColor[4] = { 1, 1, 1, 1 };
 static void F_SetColor( const float *c ) { if ( c ) memcpy( curColor, c, sizeof( curColor ) ); else { curColor[0] = curColor[1] = curColor[2] = curColor[3] = 1; } }
 void CG_DrawPic( float x, float y, float w, float h, qhandle_t s ) {
+	lastX = x; lastY = y; lastW = w; lastH = h;
 	(void)s; pics++;
 	memcpy( lastColor, curColor, sizeof( lastColor ) );
 	if ( x < minX ) minX = x;
@@ -159,7 +160,7 @@ static void scene_dump( const char *path ) {
 }
 
 int main( void ) {
-	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.R_SetColor = (void *)F_SetColor;
+	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.R_SetColor = (void *)F_SetColor; fake.R_RegisterShaderNoMip = (void *)F_Reg;
 	fake.R_RegisterFont = F_RegFont; fake.Cvar_VariableStringBuffer = F_CvarBuf;
 	trap = &fake;
 	defaults();
@@ -266,6 +267,14 @@ int main( void ) {
 	CHECK( pics == 0, "flash da quebra dura 250 ms" );
 	setcv( &rs_hudFlash, "0" ); ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 ); pics = 0; CG_RsDrawFlash();
 	CHECK( pics == 0, "rs_hudFlash 0 desliga o flash" );
+	/* 1.1.1: na mira: um desenho só, onde a mira estava, abrindo e sumindo */
+	setcv( &rs_hudFlash, "2" ); ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 );
+	CG_RsCrosshairDrawn( 400, 200, 24 ); pics = 0; CG_RsDrawFlash();
+	CHECK( pics == 1 && fabs( lastX + lastW * 0.5f - 400 ) < 0.1f && fabs( lastY + lastH * 0.5f - 200 ) < 0.1f, "clarão na mira (%d desenhos, %.0f %.0f)", pics, lastX + lastW * 0.5f, lastY + lastH * 0.5f );
+	{ float w0 = lastW; cg.time += 140; CG_RsCrosshairDrawn( 400, 200, 24 ); CG_RsDrawFlash(); CHECK( lastW > w0 * 1.5f, "o anel abre" ); }
+	cg.time += 200; pics = 0; CG_RsDrawFlash(); CHECK( pics == 0, "clarão na mira dura 280 ms" );
+	cg.time += 5000; ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 ); CG_RsDrawFlash();
+	CHECK( fabs( lastX + lastW * 0.5f - 320 ) < 0.1f, "sem mira na tela: no centro" );
 	setcv( &rs_hudFlash, "1" );
 
 	/* animação do sabre jogado para cima esticada para a quebra toda */

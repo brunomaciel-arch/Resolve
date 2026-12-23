@@ -1166,7 +1166,8 @@ static void RS_DrawEnemyBars( void ) {
 
 void CG_RsDrawFlash( void ) {
 	int		age = cg.time - rsHud.flashTime;
-	int		life = rsHud.flashKind == 2 ? 250 : 120;
+	const qboolean onCross = ( rs_hudFlash.integer == 2 ) ? qtrue : qfalse;	// 1.1.1: na mira
+	int		life = onCross ? ( rsHud.flashKind == 2 ? 400 : 280 ) : ( rsHud.flashKind == 2 ? 250 : 120 );
 	float	alpha, edge;
 	vec4_t	c;
 	int		i;
@@ -1174,6 +1175,10 @@ void CG_RsDrawFlash( void ) {
 	if ( !rsParams.rs_enable || !rs_hudFlash.integer || !rsHud.flashKind || age < 0 || age > life )
 		return;
 
+	if ( onCross ) {
+		CG_RsCrosshairFlash( (float)age / (float)life, rsHud.flashKind == 2 ? rsRed : rsCyan );
+		return;
+	}
 	alpha = 1.0f - (float)age / (float)life;
 
 	// três faixas cada vez mais claras para dentro: uma vinheta sem gradiente de verdade

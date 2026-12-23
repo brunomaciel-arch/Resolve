@@ -177,6 +177,8 @@ RS_FC_SIDE	Side	Lado
 RS_FC_SIDE_D	Light or dark side: each one opens its own powers.	Lado da Luz ou Sombrio: cada um abre os seus poderes.
 RS_FC_TEMPLATES	Saved setups	Montagens salvas
 RS_FC_TEMPLATES_D	Load a saved setup of powers.	Carrega uma montagem de poderes salva.
+RS_FLASH_1	Screen edge	Borda da tela
+RS_FLASH_2	Crosshair	Mira
 RS_FM_0	Uninitiated	Não iniciado
 RS_FM_1	Initiate	Iniciado
 RS_FM_2	Padawan	Padawan
@@ -221,7 +223,7 @@ RS_FX_GLOW_D	Size of the colored glow around the blade.	Tamanho do brilho colori
 RS_FX_HAUTO	Put away by itself	Guardar sozinho
 RS_FX_HAUTO_D	With the blade off, the hilt goes to the belt after a while. Attacking or igniting brings it back at once, exactly as fast as before.	Com a lâmina apagada, o cabo vai sozinho para o cinto depois de um tempo. Atacar ou acender traz de volta na hora, tão rápido quanto antes.
 RS_FX_HHOLD	Hold saber key	Segurar a tecla do sabre
-RS_FX_HHOLD_D	Holding the saber key puts the saber away and frees your hands: attack punches; tapping the key or blocking draws. Mid-swing the key is still the feint.	Segurar a tecla do sabre guarda o cabo e deixa as mãos livres: ataque dá socos; tocar a tecla ou bloquear saca. No golpe, ela continua sendo a finta.
+RS_FX_HHOLD_D	Holding the saber key puts the saber away and frees your hands: attack punches, alternate attack kicks; tapping the key or blocking draws. Mid-swing the key is still the feint.	Segurar a tecla do sabre guarda o cabo e deixa as mãos livres: ataque dá socos, ataque alternativo chuta; tocar a tecla ou bloquear saca. No golpe, ela continua sendo a finta.
 RS_FX_HOLS	Holstered saber	Sabre guardado à mostra
 RS_FX_HOLSTER	Holster	Coldre
 RS_FX_HOLS_D	When the saber is not in your hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.	Com o sabre fora da mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.
@@ -273,8 +275,8 @@ RS_H_CHAT	Chat size	Tamanho do chat
 RS_H_CHAT_D	Size of the chat text (/rs_hudChatScale).	Tamanho do texto do chat (/rs_hudChatScale).
 RS_H_ENEMY	Others' posture	Postura dos outros
 RS_H_ENEMY_D	Small posture bar above opponents.	Barra pequena de postura sobre os adversários.
-RS_H_FLASH	Edge flash	Flash na borda
-RS_H_FLASH_D	Screen edge flashes on a perfect block and on a posture break.	A borda da tela pisca no perfeito e na postura quebrada.
+RS_H_FLASH	Perfect block flash	Flash do perfeito
+RS_H_FLASH_D	Flash on a perfect block, and in red when your posture breaks: around the screen, a ring opening from the crosshair, or none.	Clarão no bloqueio perfeito, e em vermelho quando a sua postura quebra: na borda da tela, um anel que abre a partir da mira, ou nenhum.
 RS_H_POSTURE	Posture bar	Barra de postura
 RS_H_POSTURE_D	Your posture bar.	A sua barra de postura.
 RS_H_RING	Guard ring	Anel de guarda
@@ -518,7 +520,8 @@ RS_O_BGCYCLE_D	Seconds between map pictures in the main menu.	Segundos entre as 
 RS_O_BORDER	Window border	Borda da janela
 RS_O_BORDER_D	Only for windowed mode. Needs Apply.	Só para o modo janela. Precisa aplicar.
 RS_O_CROSS	Crosshair	Mira
-RS_O_CROSS_D	Shows the crosshair.	Mostra a mira.
+RS_O_CROSS_D	Choose the crosshair, its size and color.	Escolher a mira, o tamanho e a cor.
+RS_O_CROSS_S	F7 > Crosshair	F7 > Mira
 RS_O_DL	Download files	Baixar arquivos
 RS_O_DLIGHT	Dynamic lights	Luzes dinâmicas
 RS_O_DLIGHT_D	Lightsabers and shots light up the scene.	Sabres e tiros iluminam o cenário.
@@ -606,6 +609,7 @@ RS_QG_START	Play	Jogar
 RS_QG_TITLE	Quick game	Jogo rápido
 RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
 RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
+RS_RC_CROSS	Crosshair	Mira
 RS_RC_FX	Effects	Efeitos
 RS_RC_HUD	HUD	HUD
 RS_RC_RULES	Rules	Regras
@@ -782,3 +786,24 @@ RS_V_SAFE	Best safe weapon	Melhor arma segura
 RS_V_SOUNDS	Sounds	Sons
 RS_V_SOUNDSFX	Sounds and effects	Sons e efeitos
 RS_V_TRILINEAR	Trilinear	Trilinear
+RS_X_ALPHA	Opacity	Opacidade
+RS_X_ALPHA_D	How solid the crosshair looks.	O quanto a mira é opaca.
+RS_X_ATTACK	During saber swings	Durante o golpe
+RS_X_ATTACK_D	Hides the crosshair while you swing the saber.	Esconde a mira enquanto você golpeia com o sabre.
+RS_X_B	Blue	Azul
+RS_X_C0	By target	Pelo alvo
+RS_X_C1	Mine	Minha
+RS_X_C2	Mine + target	Minha + alvo
+RS_X_COLOR	Color	Cor
+RS_X_COLOR_D	By target: white, red on enemies, green on allies. Mine: always your color. Mine + target: yours, and by target when someone is in sight.	Pelo alvo: branca, vermelha no inimigo, verde no aliado. Minha: sempre a sua cor. Minha + alvo: a sua, e pelo alvo quando há alguém na mira.
+RS_X_DYN	Follows the aim point	Acompanha o ponto mirado
+RS_X_DYN_D	On: sits where your attack really goes, in third person too. Off: always in the center.	Ligado: fica onde o ataque vai de verdade, também em terceira pessoa. Desligado: sempre no centro.
+RS_X_G	Green	Verde
+RS_X_HIDE	Hidden	Escondida
+RS_X_LIST	Crosshair	Mira
+RS_X_LIST_D	Click to choose; the first one hides it. Your own images: PNG or TGA in resolve/gfx/crosshairs. Crosshair mods (.pk3) also show up here.	Clique para escolher; a primeira esconde a mira. Suas imagens: PNG ou TGA em resolve/gfx/crosshairs. Mods de mira (.pk3) também aparecem aqui.
+RS_X_R	Red	Vermelho
+RS_X_RGB_D	Your crosshair color.	A cor da sua mira.
+RS_X_SHOW	Shown	À mostra
+RS_X_SIZE	Size	Tamanho
+RS_X_SIZE_D	Size of the crosshair.	Tamanho da mira.

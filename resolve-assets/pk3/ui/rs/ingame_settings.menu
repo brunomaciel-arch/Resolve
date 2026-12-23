@@ -1475,15 +1475,14 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
+			type			1
 			rect			236 175 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_CROSS
-			cvar		"cg_drawCrosshair"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			rsSub		@RS_O_CROSS_S
 			descText		@RS_O_CROSS_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; }
+			action { play "sound/interface/button1.wav" ; exec "rs_menu crosshair" ; }
 		}
 		itemDef
 		{
@@ -3149,15 +3148,14 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
+			type			1
 			rect			236 175 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_CROSS
-			cvar		"cg_drawCrosshair"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			rsSub		@RS_O_CROSS_S
 			descText		@RS_O_CROSS_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; }
+			action { play "sound/interface/button1.wav" ; exec "rs_menu crosshair" ; }
 		}
 		itemDef
 		{

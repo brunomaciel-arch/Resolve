@@ -51,7 +51,7 @@ run rs_hit_test
 
 # Fase 3: HUD do cliente (eventos, etiquetas, flash, cvars) com um motor falso
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_hud_test" \
-	"$ROOT/tests/resolve/rs_hud_test.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/bg_weapons.c" $QSHARED \
+	"$ROOT/tests/resolve/rs_hud_test.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" "$ROOT/codemp/cgame/cg_resolve_crosshair.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/bg_weapons.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hud_test
 
@@ -84,6 +84,16 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o
 	"$ROOT/tests/resolve/rs_style_test.c" "$ROOT/codemp/game/rs_styles.c" "$ROOT/codemp/game/bg_resolve.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/rs_block.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_style_test
+
+# 1.1.1: lista de personagens
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -DUI_BUILD $INC -I"$ROOT/codemp/ui" -o "$OUT/rs_models_test" \
+	"$ROOT/tests/resolve/rs_models_test.c" "$ROOT/codemp/ui/ui_rs_models.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_models_test
+
+# 1.1.1: miras (lista do menu)
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -DUI_BUILD $INC -I"$ROOT/codemp/ui" -o "$OUT/rs_crosshair_test" \
+	"$ROOT/tests/resolve/rs_crosshair_test.c" "$ROOT/codemp/ui/ui_rs_crosshair.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_crosshair_test
 
 # 1.1.0: o mesmo mod no OpenJK e no EternalJK (tabelas dos motores) e o lançador do Windows
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -DUI_BUILD -DRS_TEST_UI $INC -I"$ROOT/codemp/ui" -o "$OUT/rs_engine_ui_test" \

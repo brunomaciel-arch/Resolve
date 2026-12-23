@@ -274,6 +274,234 @@ gfx/rs/cursor
 	}
 }
 
+gfx/rs/no_icon
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/no_icon.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/01_dot
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/01_dot.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/02_cross
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/02_cross.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/03_gap
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/03_gap.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/04_gap_dot
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/04_gap_dot.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/05_tee
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/05_tee.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/06_tee_dot
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/06_tee_dot.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/07_circle
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/07_circle.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/08_circle_dot
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/08_circle_dot.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/09_arcs
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/09_arcs.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/10_scope
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/10_scope.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/11_x
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/11_x.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/12_chevron
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/12_chevron.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/13_chevron_dot
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/13_chevron_dot.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/14_diamond
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/14_diamond.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/15_brackets
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/15_brackets.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair/16_guard
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair/16_guard.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair_none
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair_none.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/crosshair_flash
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/crosshair_flash.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 gfx/rs/ink
 {
 	nopicmip

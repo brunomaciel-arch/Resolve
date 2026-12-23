@@ -7519,13 +7519,18 @@ static void PM_Weapon( void )
 	#endif
 #endif
 			}
-			else if (pm->debugMelee &&
+			else if ((pm->debugMelee || RS_FistsKick()) &&	// RESOLVE 1.1.1: mãos livres, ataque alternativo chuta
 				(pm->cmd.buttons & BUTTON_ALT_ATTACK))
 			{ //kicks
 				if (!BG_KickingAnim(pm->ps->torsoAnim) &&
-					!BG_KickingAnim(pm->ps->legsAnim))
+					!BG_KickingAnim(pm->ps->legsAnim) &&
+					!(RS_FistsKick() && ((pm->ps->pm_flags & PMF_DUCKED) || pm->cmd.upmove < 0 || BG_InRoll(pm->ps, pm->ps->legsAnim))))	// RESOLVE: agachado não, como no bastão
 				{
 					int kickMove = PM_KickMoveForConditions();
+					if (kickMove == -1 && RS_FistsKick())
+					{ // RESOLVE: parado, chuta para a frente
+						kickMove = LS_KICK_F;
+					}
 					if (kickMove == LS_HILT_BASH)
 					{ //yeah.. no hilt to bash with!
 						kickMove = LS_KICK_F;

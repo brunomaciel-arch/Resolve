@@ -151,7 +151,11 @@ void UI_RsLoadMenus( void ) {
 }
 
 // /rs_menu: abre o menu de opções do Resolve (no menu principal ou no jogo)
+extern void Menu_ShowItemByName( menuDef_t *menu, const char *p, qboolean bShow );	// ui_shared.c
+
 void UI_RsMenu_f( void ) {
+	menuDef_t *menu;
+
 	if ( !Menus_FindByName( RS_MENU_NAME ) )
 		UI_RsLoadMenus();
 	if ( !Menus_FindByName( RS_MENU_NAME ) ) {
@@ -159,8 +163,24 @@ void UI_RsMenu_f( void ) {
 		return;
 	}
 	Menus_CloseAll();
-	if ( Menus_ActivateByName( RS_MENU_NAME ) )
-		trap->Key_SetCatcher( KEYCATCH_UI );
+	menu = Menus_ActivateByName( RS_MENU_NAME );
+	if ( !menu )
+		return;
+	trap->Key_SetCatcher( KEYCATCH_UI );
+	if ( trap->Cmd_Argc() > 1 ) {	// 1.1.1: /rs_menu crosshair abre direto na aba
+		static const char *const tabs[] = { "rules", "hud", "crosshair", "fx", "camera", "keys", "screen" };
+		char	tab[32];
+		size_t	i;
+
+		trap->Cmd_Argv( 1, tab, sizeof( tab ) );
+		for ( i = 0; i < ARRAY_LEN( tabs ) && Q_stricmp( tab, tabs[i] ); i++ )
+			;
+		if ( i < ARRAY_LEN( tabs ) ) {
+			size_t j;
+			for ( j = 0; j < ARRAY_LEN( tabs ); j++ )
+				Menu_ShowItemByName( menu, va( "rs_%s", tabs[j] ), j == i ? qtrue : qfalse );
+		}
+	}
 }
 
 /*

@@ -708,8 +708,20 @@ static void test_fists( void ) {
 	reset(); ps.stats[STAT_WEAPONS] = ( 1 << WP_SABER ) | ( 1 << WP_MELEE ); pm->gametype = GT_SIEGE; ask( WP_SABER ); CHECK( FISTS, "Siege: não mexe" );
 }
 
+/* 1.1.1: chute com as mãos livres */
+static void test_fists_kick( void ) {
+	reset(); ps.weapon = WP_MELEE; CHECK( RS_FistsKick(), "mãos livres: chuta" );
+	ps.weapon = WP_SABER; CHECK( !RS_FistsKick(), "com o sabre: o ataque alternativo não muda" );
+	ps.weapon = WP_BLASTER; CHECK( !RS_FistsKick(), "com o blaster: não muda" );
+	ps.weapon = WP_MELEE; rsParams.rs_fistsKick = 0; CHECK( !RS_FistsKick(), "rs_fistsKick 0: soco nos dois" );
+	rsParams.rs_fistsKick = 1; rsParams.rs_enable = 0; CHECK( !RS_FistsKick(), "rs_enable 0" );
+	rsParams.rs_enable = 1; pm->gametype = GT_SIEGE; CHECK( !RS_FistsKick(), "Siege não" );
+	pm->gametype = GT_FFA; ps.clientNum = MAX_CLIENTS + 1; CHECK( !RS_FistsKick(), "NPC não" );
+}
+
 int main( void ) {
 	test_fists();
+	test_fists_kick();
 	test_guard_timing();
 	test_mashlock();
 	test_guard_break();

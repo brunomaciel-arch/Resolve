@@ -67,6 +67,20 @@ void		RS_UI_ConsoleRemap( void );
 
 // navegador de servidores (ui_main.c)
 int			UI_RsNetSource( int *num );
+// RESOLVE 1.1.1: lista de personagens (ui_rs_models.c)
+int			UI_RsModelDirs( char *list, int size );
+void		UI_RsBuildHeads( void );
+qboolean	UI_RsHeadForTeam( const char *name, int team );
+int			UI_RsHeadIndex( int team, qboolean sameModel );
+qboolean	UI_RsHeadNoIcon( int actual );
+const char	*UI_RsHeadLabel( int index );
+int			UI_RsFeederCurrent( int feeder );
+// RESOLVE 1.1.1: miras (ui_rs_crosshair.c)
+void		UI_RsBuildCrosshairs( void );
+int			UI_RsCrosshairCount( void );
+qhandle_t	UI_RsCrosshairImage( int index );
+int			UI_RsCrosshairIndex( void );
+void		UI_RsCrosshairSelect( int index );
 const char	*UI_RsNetFilter( void );
 int			UI_RsJoinGametype( void );
 int			UI_RsServerSort( qboolean *descending );

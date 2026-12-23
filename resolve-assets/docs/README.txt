@@ -1,4 +1,4 @@
-RESOLVE 1.1.0 - timed saber combat for Jedi Academy
+RESOLVE 1.1.1 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
@@ -277,14 +277,34 @@ Human characters only. Three ways to put it away:
 - Take another weapon.
 - By itself: 3 seconds after the blade goes off. Attacking or igniting brings
   it back at once (/rs_holsterAuto, in seconds; 0 = off).
-- Hold the saber key (1) for 0.4 s: hands free. Attack punches; a tap on 1 or
-  blocking draws, blade already lit (/rs_holsterHold, in ms; 0 = off). For a
+- Hold the saber key (1) for 0.4 s: hands free. Attack punches; alternate
+  attack kicks the way you are moving (forward when standing still). A tap on
+  1 or blocking draws, blade already lit (/rs_holsterHold, in ms; 0 = off). For a
   key of its own: bind h rs_stow
 
 A tap on 1 still turns the blade on and off. Mid-swing it is still the feint
 and never puts the saber away. With the blade off, it ignites when you RELEASE
 1. F7 > Effects has every option, with the staff's place (/rs_holster and
-/rs_holsterStaff). Server: /rs_fists 0 turns the free hands off.
+/rs_holsterStaff). Server: /rs_fists 0 turns the free hands off,
+/rs_fistsKick 0 makes both attacks punch.
+
+
+CROSSHAIR (1.1.1)
+-----------------
+F7 > Crosshair: the game's crosshairs, 16 new ones and any you install, with
+size, opacity and your own color. Your own images: PNG or TGA, transparent,
+with sides of 32, 64, 128 or 256, in GameData/resolve/gfx/crosshairs.
+Crosshair mods (.pk3) go in base or resolve and show up by themselves; two
+mods that replace the same image cannot both appear.
+Servers with sv_pure 1 only accept files they also have: there, your own
+images may be replaced by the game's crosshair.
+Perfect block flash (/rs_hudFlash): 1 screen edge, 2 crosshair, 0 off.
+
+
+CUSTOM CHARACTERS (1.1.1)
+-------------------------
+Every character in base or resolve appears in Character > Model, even with no
+icon or in packages the original game did not list.
 
 
 DEATH: RAGDOLL AND DISMEMBERMENT (1.0.4)

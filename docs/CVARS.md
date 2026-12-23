@@ -49,7 +49,8 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_swingBlock` | `1` | Swingblock (MB2): bloqueio seguro no próprio golpe ergue a guarda quando ele acaba e segura chutes e socos. Não vale no ar (1 = ligado) |
 | `rs_meleeBlockPosture` | `5` | Postura que a guarda (ou o swingblock) ganha ao segurar um chute ou soco; metade na guarda pesada |
 | `rs_guardWalk` | `1` | Correndo com a guarda erguida, o personagem passa a andar. Só a tecla de andar (ou ficar parado) dá a guarda pesada (1 = ligado) |
-| `rs_fists` | `1` | Segurar a tecla do sabre guarda o cabo de verdade e deixa as mãos livres: ataque dá socos, tocar a tecla ou bloquear saca o sabre (1 = ligado) |
+| `rs_fists` | `1` | Segurar a tecla do sabre guarda o cabo de verdade e deixa as mãos livres: ataque dá socos, ataque alternativo chuta, tocar a tecla ou bloquear saca o sabre (1 = ligado) |
+| `rs_fistsKick` | `1` | Com as mãos livres, o ataque alternativo chuta para o lado em que você anda (parado, para a frente); o ataque comum continua soco (0 = soco nos dois, como no JKA) |
 | `rs_blockArc` | `240` | Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre |
 | `rs_autoParry` | `1` | Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado) |
 | `rs_autoParryRange` | `160` | Distância, em unidades do jogo, em que a guarda começa a seguir o golpe do adversário |
@@ -148,7 +149,14 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_hudEnemy` | `1` | Barra de Postura pequena sobre a cabeça dos adversários (1 = ligada) |
 | `rs_hudText` | `1` | Etiqueta de resultado abaixo da mira (PERFEITO, BLOQUEIO, RUIM) (1 = ligada) |
 | `rs_hudTextTime` | `600` | Tempo, em ms, que a etiqueta de resultado fica na tela |
-| `rs_hudFlash` | `1` | Flash na borda da tela no bloqueio perfeito e na postura quebrada (1 = ligado) |
+| `rs_hudFlash` | `1` | Flash no bloqueio perfeito e na postura quebrada: 0 = desligado, 1 = na borda da tela, 2 = na mira |
+| `rs_crosshair` | (empty) | Mira: nome de uma imagem de gfx/crosshairs ou caminho sem extensão. Vazio = a do jogo (cg_drawCrosshair 1 a 9). Escolha no F7, Mira |
+| `rs_crosshairColor` | `0` | Cor da mira: 0 = pelo alvo (JKA), 1 = a sua, 2 = a sua, e pelo alvo quando há alguém na mira |
+| `rs_crosshairR` | `63` | Vermelho da sua cor de mira (0 a 255) |
+| `rs_crosshairG` | `224` | Verde da sua cor de mira (0 a 255) |
+| `rs_crosshairB` | `255` | Azul da sua cor de mira (0 a 255) |
+| `rs_crosshairAlpha` | `1` | Opacidade da mira (0.05 a 1) |
+| `rs_crosshairAttack` | `1` | Mostra a mira durante o golpe de sabre (0 = esconde) |
 | `rs_hudTiming` | `0` | Modo treino: mostra o tempo exato de cada bloqueio e o histórico dos últimos 10 (1 = ligado) |
 | `rs_hudTimingHold` | `8` | Modo treino: segundos que o histórico de bloqueios fica na tela depois do último (0 = sempre) |
 | `rs_hudColorblind` | `0` | Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado) |

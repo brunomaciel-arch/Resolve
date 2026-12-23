@@ -1,5 +1,14 @@
 # RESOLVE — histórico de versões
 
+## 1.1.1 — 23/12/2026
+Chute com as mãos livres, escolha de mira, flash do perfeito em três modos e todo personagem instalado na lista.
+
+- **Chute** (`RS_FistsKick`, `rs_fistsKick` 1): com o sabre guardado, o ataque comum é soco e o alternativo é chute, para o lado em que o jogador anda (parado, para a frente) e também no ar. É o chute do bastão do JKA: 10 a 15 de dano e empurrão; a guarda e o swingblock seguram, e só derruba quem está exposto. Agachado, rolando, no Siege e em veículo não sai. 0 = soco nos dois, como no JKA.
+- **Lista de personagens** (`ui_rs_models.c`): o motor só lista uma pasta de pk3 que tenha entrada própria no zip, e o `zz_serath.pk3` (como muitos outros) não tem. O menu agora acha também as pastas pelo `model.glm` ("/model.glm" como extensão no FS_GetFileList); essas vêm primeiro. A lista passou de 2048 para 65536 letras. Personagem sem ícone ganha silhueta e nome (só esqueleto `_humanoid`, fora as criaturas e NPCs do jogo). Variações com ícone entram, red e blue só nas equipes. O escolhido é achado pela cvar `model`, não pela posição guardada em `ui_selectedModelIndex`, que trocava o personagem quando a lista mudava. "Personagem próprio" usa a mesma busca de pastas.
+- **Mira** (`ui_rs_crosshair.c`, `cg_resolve_crosshair.c`, F7 > Mira, `/rs_menu crosshair`): grade com as do jogo (`cg_drawCrosshair` 1 a 9), `gfx/2d/crosshair` com letras a mais (MB2 e outros), 16 do Resolve e tudo que estiver em `gfx/crosshairs`. `rs_crosshair`, `rs_crosshairColor` (0 alvo, 1 minha, 2 minha + alvo), `rs_crosshairR/G/B`, `rs_crosshairAlpha`, `rs_crosshairAttack`. Sem esticar em tela larga. Imagem que não carrega avisa no console.
+- **Flash do perfeito** (`rs_hudFlash`): 0 desligado, 1 borda da tela (padrão), 2 anel que abre a partir da mira. Vale também, em vermelho, para a postura quebrada.
+- Testes novos: `rs_models_test`, `rs_crosshair_test`, chute no `rs_pmove_test` e o flash na mira no `rs_hud_test`.
+
 ## 1.1.0 — 23/12/2026
 Desann e Tavion para todos, combos com limite, sabre guardado à mostra e o mesmo mod no OpenJK e no EternalJK. Tudo em game, cgame, ui e no lançador, sem mexer no motor.
 

@@ -73,6 +73,8 @@ set(MPUIUIFiles
 	"${MPDir}/ui/ui_resolve.c"
 	"${MPDir}/ui/ui_rs.c"
 	"${MPDir}/ui/ui_rs.h"
+	"${MPDir}/ui/ui_rs_models.c" # RESOLVE 1.1.1: lista de personagens
+	"${MPDir}/ui/ui_rs_crosshair.c" # RESOLVE 1.1.1: miras
 	"${MPDir}/ui/ui_rs_engine.c" # RESOLVE 1.1.0: OpenJK e EternalJK
 	"${MPDir}/ui/rs_fonts.h" # RESOLVE
 	"${MPDir}/ui/ui_cvar.c"

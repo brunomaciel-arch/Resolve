@@ -1992,6 +1992,9 @@ static void RS_PaintImageList( itemDef_t *item, float a ) {
 	float x, y, ew, eh, sizeW, sizeH, pad = 1.5f;
 	vec4_t tint = { 1, 1, 1, 1 };
 	qboolean over = ( item->window.flags & WINDOW_MOUSEOVER ) ? qtrue : qfalse;
+	const char *label;
+	int cur;
+	const vec4_t nameCol = { RS_WHITE[0], RS_WHITE[1], RS_WHITE[2], 0.9f * a };
 
 	if ( !lp )
 		return;
@@ -2009,14 +2012,24 @@ static void RS_PaintImageList( itemDef_t *item, float a ) {
 	}
 	ew = lp->elementWidth;
 	eh = lp->elementHeight;
+	cur = UI_RsFeederCurrent( (int)item->special );	// 1.1.1: marca o que está em uso, não o primeiro da lista
+	if ( cur == -2 )
+		cur = item->cursorPos;
+	if ( item->special == FEEDER_RS_CROSSHAIRS && DC->getCVarValue( "rs_crosshairColor" ) ) {	// miras na cor escolhida
+		tint[0] = DC->getCVarValue( "rs_crosshairR" ) / 255.0f;
+		tint[1] = DC->getCVarValue( "rs_crosshairG" ) / 255.0f;
+		tint[2] = DC->getCVarValue( "rs_crosshairB" ) / 255.0f;
+	}
 	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.45f * a );
 
 #define RS_CELL( ix ) do { \
 		qhandle_t img = DC->feederItemImage( item->special, ( ix ) ); \
-		qboolean sel = ( ( ix ) == item->cursorPos ), hov = over && ( ix ) == lp->cursorPos; \
+		qboolean sel = ( ( ix ) == cur ), hov = over && ( ix ) == lp->cursorPos; \
 		RS_Fill( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_WHITE, ( hov ? 0.09f : 0.035f ) * a ); \
 		if ( img ) \
 			RS_Pic( x + ( pad + 1 ) * rsXs, y + pad + 1, ew - ( 2 * pad + 2 ) * rsXs, eh - 2 * pad - 2, tint, a * ( sel || hov ? 1.0f : 0.8f ), img, 0, 0, 1, 1 ); \
+		if ( item->special == FEEDER_Q3HEADS && ( label = UI_RsHeadLabel( ix ) ) != NULL )	/* 1.1.1: sem ícone, o nome */ \
+			RS_TextFit( x + ew * 0.5f, y + eh - pad - 5.0f, RS_FONT_TEXT, 6.6f, nameCol, label, 1, ew - ( 2 * pad + 6 ) * rsXs ); \
 		if ( sel ) { \
 			RS_Frame( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_CYAN, a ); \
 			RS_Frame( x + ( pad + 1 ) * rsXs, y + pad + 1, ew - ( 2 * pad + 2 ) * rsXs, eh - 2 * pad - 2, RS_CYAN, 0.5f * a ); \

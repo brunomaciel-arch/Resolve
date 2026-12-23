@@ -1,4 +1,4 @@
-RESOLVE 1.1.0 - combate de sabre por tempo para Jedi Academy
+RESOLVE 1.1.1 - combate de sabre por tempo para Jedi Academy
 (OpenJK e EternalJK)
 ============================================================
 Um projeto SDG.                                 (English: README.txt)
@@ -278,14 +278,34 @@ em personagens humanos. Tres jeitos de guardar:
 - Pegar outra arma.
 - Sozinho: 3 segundos depois de apagar a lamina. Atacar ou acender traz de
   volta na hora (/rs_holsterAuto, em segundos; 0 = desligado).
-- Segurar a tecla do sabre (1) por 0,4 s: maos livres. O ataque da socos; um
-  toque no 1 ou o bloqueio saca o sabre ja aceso (/rs_holsterHold, em ms;
+- Segurar a tecla do sabre (1) por 0,4 s: maos livres. O ataque da socos; o
+  ataque alternativo chuta para o lado em que voce anda (parado, para a
+  frente). Um toque no 1 ou o bloqueio saca o sabre ja aceso (/rs_holsterHold, em ms;
   0 = desligado). Para uma tecla so disso: bind h rs_stow
 
 O toque no 1 continua ligando e apagando. No meio do golpe, o 1 continua sendo
 a finta e nunca guarda. Com a lamina apagada, ela acende ao SOLTAR o 1.
 F7 > Efeitos tem todas as opcoes, com o lugar do bastao (/rs_holster e
-/rs_holsterStaff). Servidor: /rs_fists 0 desliga as maos livres.
+/rs_holsterStaff). Servidor: /rs_fists 0 desliga as maos livres e
+/rs_fistsKick 0 volta ao soco nos dois ataques.
+
+
+MIRA (1.1.1)
+------------
+F7 > Mira: as miras do jogo, 16 novas e as que voce instalar, com tamanho,
+opacidade e cor propria. Suas imagens: PNG ou TGA, com transparencia e lados
+de 32, 64, 128 ou 256, em GameData/resolve/gfx/crosshairs.
+Mods de mira (.pk3) vao em base ou resolve e aparecem sozinhos; dois mods que
+trocam a mesma imagem nao aparecem ao mesmo tempo.
+Servidores com sv_pure 1 so aceitam arquivos que eles tambem tem: neles, a
+sua imagem pode dar lugar a mira do jogo.
+Flash do perfeito (/rs_hudFlash): 1 borda da tela, 2 mira, 0 desligado.
+
+
+PERSONAGENS INSTALADOS (1.1.1)
+------------------------------
+Todo personagem em base ou resolve aparece em Personagem > Modelo, mesmo sem
+icone ou em pacotes que o jogo original nao listava.
 
 
 MORTE: RAGDOLL E DESMEMBRAMENTO (1.0.4)

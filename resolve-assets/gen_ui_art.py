@@ -564,6 +564,110 @@ def kyber_art():
 	save(s, "kyber_light")
 
 
+def crosshair_art():
+	"""miras do Resolve (1.1.1): branco, para receber cor, com contorno escuro para aparecer em fundo claro"""
+	import numpy as np
+	from PIL import Image
+	N = 128
+	C = N / 2
+
+	def draw(name, strokes, w=7.0):
+		s, c = surface(N, N)
+		c.set_line_cap(cairo.LINE_CAP_BUTT)
+		for grow, rgba in ((5.0, (0, 0, 0, 0.75)), (0.0, (1, 1, 1, 1))):
+			c.set_source_rgba(*rgba)
+			for st in strokes:
+				kind = st[0]
+				c.new_path()
+				if kind == "line":	# x0 y0 x1 y1 em frações a partir do centro
+					x0, y0, x1, y1 = [C + v * N for v in st[1:5]]
+					d = math.hypot(x1 - x0, y1 - y0)
+					ex, ey = (x1 - x0) / d * grow / 2, (y1 - y0) / d * grow / 2
+					c.move_to(x0 - ex, y0 - ey)
+					c.line_to(x1 + ex, y1 + ey)
+					c.set_line_width((st[5] if len(st) > 5 else w) + grow)
+					c.stroke()
+				elif kind == "dot":
+					c.arc(C, C, st[1] * N + grow / 2, 0, 2 * math.pi)
+					c.fill()
+				elif kind == "arc":
+					r, a0, a1 = st[1] * N, math.radians(st[2]), math.radians(st[3])
+					e = grow / 2 / r if a1 - a0 < 6.2 else 0
+					c.arc(C, C, r, a0 - e, a1 + e)
+					c.set_line_width(w + grow)
+					c.stroke()
+				elif kind == "poly":
+					c.set_line_join(cairo.LINE_JOIN_MITER)
+					for i, (px, py) in enumerate(st[1]):
+						(c.line_to if i else c.move_to)(C + px * N, C + py * N)
+					if st[2]:
+						c.close_path()
+					c.set_line_width(w + grow)
+					c.stroke()
+		save(s, "crosshair/" + name)
+
+	def cross(a, b, sides="lrud"):
+		d = {"l": (-b, 0, -a, 0), "r": (a, 0, b, 0), "u": (0, -b, 0, -a), "d": (0, a, 0, b)}
+		return [("line",) + d[k] for k in sides]
+
+	os.makedirs(os.path.join(OUT, "crosshair"), exist_ok=True)
+	dot = [("dot", 0.05)]
+	draw("01_dot", [("dot", 0.09)])
+	draw("02_cross", [("line", -0.30, 0, 0.30, 0), ("line", 0, -0.30, 0, 0.30)])
+	draw("03_gap", cross(0.12, 0.38))
+	draw("04_gap_dot", cross(0.15, 0.40) + dot)
+	draw("05_tee", cross(0.12, 0.38, "lrd"))
+	draw("06_tee_dot", cross(0.15, 0.40, "lrd") + dot)
+	draw("07_circle", [("arc", 0.34, 0, 360)])
+	draw("08_circle_dot", [("arc", 0.34, 0, 360)] + dot)
+	draw("09_arcs", [("arc", 0.36, a - 28, a + 28) for a in (0, 90, 180, 270)] + dot)
+	draw("10_scope", [("arc", 0.30, 0, 360)] + cross(0.22, 0.44))
+	draw("11_x", [("line", s * 0.12, t * 0.12, s * 0.30, t * 0.30) for s in (-1, 1) for t in (-1, 1)])
+	draw("12_chevron", [("poly", [(-0.24, 0.24), (0, 0.0), (0.24, 0.24)], False)])
+	draw("13_chevron_dot", [("poly", [(-0.28, 0.36), (0, 0.10), (0.28, 0.36)], False)] + dot)
+	draw("14_diamond", [("poly", [(0, -0.32), (0.32, 0), (0, 0.32), (-0.32, 0)], True)] + dot)
+	draw("15_brackets", [("poly", [(s * 0.20, -0.32), (s * 0.34, -0.32), (s * 0.34, 0.32), (s * 0.20, 0.32)], False) for s in (-1, 1)] + dot)
+	draw("16_guard", [("arc", 0.36, 150, 210), ("arc", 0.36, -30, 30)] + dot)
+
+	# "sem mira", para a lista
+	s, c = surface(N, N)
+	c.set_source_rgba(0.60, 0.68, 0.76, 0.6)
+	c.set_line_width(6)
+	c.arc(C, C, 0.26 * N, 0, 2 * math.pi)
+	c.stroke()
+	c.move_to(C - 0.18 * N, C + 0.18 * N)
+	c.line_to(C + 0.18 * N, C - 0.18 * N)
+	c.stroke()
+	save(s, "crosshair_none")
+
+	# anel do bloqueio perfeito na mira
+	n = 256
+	yy, xx = np.mgrid[0:n, 0:n]
+	d = np.hypot(xx - (n - 1) / 2, yy - (n - 1) / 2) / (n / 2)
+	a = np.exp(-((d - 0.80) / 0.035) ** 2) + 0.45 * np.exp(-((d - 0.76) / 0.12) ** 2)
+	a[d > 0.98] = 0
+	im = np.zeros((n, n, 4))
+	im[..., :3] = 255
+	im[..., 3] = np.clip(a, 0, 1) * 255
+	s, _ = surface(n, n)
+	save(s, "crosshair_flash")
+	Image.fromarray(im.astype(np.uint8), "RGBA").save(os.path.join(OUT, "crosshair_flash.png"))
+
+
+def no_icon(n=128):
+	"""silhueta para personagem sem icon_default (lista de personagens, 1.1.1)"""
+	s, c = surface(n, n)
+	c.set_source_rgba(0.60, 0.68, 0.76, 0.55)
+	c.arc(n * 0.5, n * 0.33, n * 0.15, 0, 2 * math.pi)
+	c.fill()
+	c.move_to(n * 0.20, n * 0.80)
+	c.curve_to(n * 0.21, n * 0.58, n * 0.34, n * 0.53, n * 0.5, n * 0.53)
+	c.curve_to(n * 0.66, n * 0.53, n * 0.79, n * 0.58, n * 0.80, n * 0.80)
+	c.close_path()
+	c.fill()
+	return s
+
+
 def main():
 	shaders.extend(["// RESOLVE: gerado por resolve-assets/gen_ui_art.py", ""])
 	save(diamond(), "diamond")
@@ -581,6 +685,8 @@ def main():
 	saber_art()
 	kyber_art()
 	save(cursor(), "cursor")
+	save(no_icon(), "no_icon")
+	crosshair_art()
 	save(solid(INK), "ink", mip=False)
 	save(solid((0, 0, 0), 0.0), "empty", mip=False)
 	save(hl_row(CYAN), "hl_row", mip=False)

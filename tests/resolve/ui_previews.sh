@@ -41,6 +41,8 @@ RS_CVARS="rs_styleMain=0;rs_stylePair=2;ui_rsStyleShow=1" shot 45_estilos_classi
 RS_CVARS="rs_styleMain=4;rs_stylePair=1;ui_rsStyleShow=2" shot 46_estilos_desann_pt pt character.menu saberMenu style_4 -saber -saber2
 shot 42_efeitos_pt pt resolve.menu resolve fx_7 -rs_rules rs_fx
 shot 43_effects_en en resolve.menu resolve fx_1 -rs_rules rs_fx
+shot 44_crosshair_en en resolve.menu resolve cross_5 -rs_rules rs_crosshair
+shot 45_mira_pt pt resolve.menu resolve crosslist -rs_rules rs_crosshair
 shot 26_personagem_jogo_pt pt ingame_char.menu ingame_player headlist -applyjoin
 shot 27_sabre_jogo_pt pt ingame_char.menu ingame_saber redicon -saber -saber2
 shot 28_forca_pt pt ingame_char.menu ingame_playerforce setfp_push -darkpowers -darkpowers_team -lightpowers_team

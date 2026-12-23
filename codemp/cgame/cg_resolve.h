@@ -18,6 +18,13 @@ void CG_RsRegisterMedia( void );
 void CG_RsCombatEvent( centity_t *cent );
 void CG_RsDrawHUD( void );
 void CG_RsDrawFlash( void );
+// 1.1.1: mira (cg_resolve_crosshair.c)
+qhandle_t CG_RsCrosshairImage( void );
+void CG_RsCrosshairColor( const vec4_t target );
+qboolean CG_RsCrosshairHidden( void );
+float CG_RsCrosshairAspect( void );
+void CG_RsCrosshairDrawn( float cx, float cy, float size );
+void CG_RsCrosshairFlash( float frac, const vec4_t color );
 void CG_RsResetHUD( void );
 qboolean CG_RsDrawFullHUD( centity_t *cent );
 float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData );

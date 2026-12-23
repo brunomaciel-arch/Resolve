@@ -5,6 +5,29 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.1.1] - 2026-12-23
+
+### Added
+- **Kicks with free hands** (`rs_fistsKick`): with the saber put away, attack punches and alternate attack
+  kicks forward, back, left or right, the way you are moving (forward when standing still), and also in
+  the air. Same damage and push as the staff kick; the guard and swingblock stop it, and it only knocks
+  down exposed players.
+- **Crosshair tab** in the F7 menu: a grid with the game's crosshairs, 16 new ones and any you install, plus
+  size, opacity, your own RGB color (always, or tinted by target), and hiding it during saber swings. Crosshair
+  mods in `.pk3` show up by themselves; loose PNG or TGA files go in `resolve/gfx/crosshairs`.
+- **Perfect block flash** (`rs_hudFlash`): around the screen edge, a ring opening from the crosshair, or off.
+- Characters with no icon appear in the character list with a silhouette and their name, and so do skin variants
+  that have an icon.
+
+### Changed
+- The crosshair is no longer stretched on widescreen.
+
+### Fixed
+- **Custom characters missing from the character list**: packages (`.pk3`) made without folder entries were
+  never listed, and long lists were cut short.
+- Opening the character menu could switch your character after installing or removing another one.
+- The character list marked the first character when yours was not in it.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
@@ -131,6 +154,7 @@ First complete version.
 - New HUD, menus, loading screens and startup screen in English and Portuguese, rule presets,
   `Resolve.exe` launcher.
 
+[1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0
 [1.0.4]: ../../releases/tag/v1.0.4
 [1.0.3]: ../../releases/tag/v1.0.3

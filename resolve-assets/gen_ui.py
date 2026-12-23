@@ -860,8 +860,8 @@ def settings_menu(name, ingame, start):
 			 descText=tr("O_AUTOSW_D", "What happens when you pick up a weapon.", "O que acontece ao pegar uma arma.")),
 		dict(kind="yesno", text=tr("O_3RD", "Third person", "Terceira pessoa"), cvar="cg_thirdPerson",
 			 descText=tr("O_3RD_D", "Camera behind the character. Best for saber combat.", "Câmera atrás do personagem. A melhor para o sabre.")),
-		dict(kind="multi", text=tr("O_CROSS", "Crosshair", "Mira"), cvar="cg_drawCrosshair", cvarFloatList=on_off,
-			 descText=tr("O_CROSS_D", "Shows the crosshair.", "Mostra a mira.")),
+		dict(kind="button", text=tr("O_CROSS", "Crosshair", "Mira"), rsSub=tr("O_CROSS_S", "F7 > Crosshair", "F7 > Mira"),
+			 descText=tr("O_CROSS_D", "Choose the crosshair, its size and color.", "Escolher a mira, o tamanho e a cor."), action=[SND, 'exec "rs_menu crosshair"']),
 		dict(kind="multi", text=tr("O_NAMES", "Names on aim", "Nome de quem você mira"), cvar="cg_drawCrosshairNames", cvarFloatList=on_off,
 			 descText=tr("O_NAMES_D", "Shows the name of the player under the crosshair.", "Mostra o nome do jogador na mira.")),
 		dict(kind="multi", text=tr("O_FOOT", "Footsteps", "Passos"), cvar="cg_footsteps",
@@ -912,6 +912,7 @@ def resolve_menu():
 	title(m, "Resolve", tr("BACK", "Back", "Voltar"), esc,
 		  tr("RS_SUB", "saber combat options", "opções do combate de sabre"))
 	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("hud", tr("RC_HUD", "HUD", "HUD")),
+			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
 			("fx", tr("RC_FX", "Effects", "Efeitos")),
 			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
@@ -986,8 +987,10 @@ def resolve_menu():
 		 tr("H_ENEMY_D", "Small posture bar above opponents.", "Barra pequena de postura sobre os adversários.")),
 		(T_MULTI, tr("H_TEXT", "Labels", "Etiquetas"), dict(cvar="rs_hudText", cvarFloatList=on_off),
 		 tr("H_TEXT_D", "PERFECT, BLOCK +15, POOR +40 under the crosshair.", "PERFEITO, BLOQUEIO +15, RUIM +40 abaixo da mira.")),
-		(T_MULTI, tr("H_FLASH", "Edge flash", "Flash na borda"), dict(cvar="rs_hudFlash", cvarFloatList=on_off),
-		 tr("H_FLASH_D", "Screen edge flashes on a perfect block and on a posture break.", "A borda da tela pisca no perfeito e na postura quebrada.")),
+		(T_MULTI, tr("H_FLASH", "Perfect block flash", "Flash do perfeito"), dict(cvar="rs_hudFlash",
+			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("FLASH_1", "Screen edge", "Borda da tela"), 1), (tr("FLASH_2", "Crosshair", "Mira"), 2)]),
+		 tr("H_FLASH_D", "Flash on a perfect block, and in red when your posture breaks: around the screen, a ring opening from the crosshair, or none.",
+			"Clarão no bloqueio perfeito, e em vermelho quando a sua postura quebra: na borda da tela, um anel que abre a partir da mira, ou nenhum.")),
 		(T_MULTI, tr("H_TIMING", "Training display", "Modo treino"), dict(cvar="rs_hudTiming", cvarFloatList=on_off),
 		 tr("H_TIMING_D", "Shows the block timing and the last 10 blocks.", "Mostra o tempo de cada bloqueio e os últimos 10.")),
 		(T_MULTI, tr("H_CB", "Colorblind mode", "Modo daltônico"), dict(cvar="rs_hudColorblind", cvarFloatList=on_off),
@@ -999,6 +1002,35 @@ def resolve_menu():
 	]
 	for i, (t, lab, extra, desc) in enumerate(hud_rows):
 		m.add(name="hud_%d" % i, group="rs_hud", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
+			  action=[SND], **extra)
+		yy += 21
+	# mira (1.1.1)
+	m.add(group="rs_crosshair", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("RC_CROSS", "Crosshair", "Mira"))
+	m.add(name="crosslist", group="rs_crosshair", type=T_LISTBOX, style=IMAGELIST, r=(X, 112, W, 110), visible=0, feeder=0x60, elementwidth=36,
+		  elementheight=36, elementtype=1, text=tr("X_LIST", "Crosshair", "Mira"),
+		  descText=tr("X_LIST_D", "Click to choose; the first one hides it. Your own images: PNG or TGA in resolve/gfx/crosshairs. Crosshair mods (.pk3) also show up here.",
+					  "Clique para escolher; a primeira esconde a mira. Suas imagens: PNG ou TGA em resolve/gfx/crosshairs. Mods de mira (.pk3) também aparecem aqui."), action=[SND])
+	yy = 229
+	own = dict(cvarTest="rs_crosshairColor", hideCvar=["0"])
+	cross_rows = [
+		(T_SLIDER, tr("X_SIZE", "Size", "Tamanho"), dict(cvarFloat=("cg_crosshairSize", 24, 6, 64)), tr("X_SIZE_D", "Size of the crosshair.", "Tamanho da mira.")),
+		(T_SLIDER, tr("X_ALPHA", "Opacity", "Opacidade"), dict(cvarFloat=("rs_crosshairAlpha", 1, 0.1, 1)), tr("X_ALPHA_D", "How solid the crosshair looks.", "O quanto a mira é opaca.")),
+		(T_MULTI, tr("X_DYN", "Follows the aim point", "Acompanha o ponto mirado"), dict(cvar="cg_dynamicCrosshair", cvarFloatList=on_off),
+		 tr("X_DYN_D", "On: sits where your attack really goes, in third person too. Off: always in the center.", "Ligado: fica onde o ataque vai de verdade, também em terceira pessoa. Desligado: sempre no centro.")),
+		(T_MULTI, tr("X_ATTACK", "During saber swings", "Durante o golpe"), dict(cvar="rs_crosshairAttack",
+			cvarFloatList=[(tr("X_HIDE", "Hidden", "Escondida"), 0), (tr("X_SHOW", "Shown", "À mostra"), 1)]),
+		 tr("X_ATTACK_D", "Hides the crosshair while you swing the saber.", "Esconde a mira enquanto você golpeia com o sabre.")),
+		(T_MULTI, tr("H_FLASH", "Perfect block flash", "Flash do perfeito"), hud_rows[5][2], hud_rows[5][3]),
+		(T_MULTI, tr("X_COLOR", "Color", "Cor"), dict(cvar="rs_crosshairColor",
+			cvarFloatList=[(tr("X_C0", "By target", "Pelo alvo"), 0), (tr("X_C1", "Mine", "Minha"), 1), (tr("X_C2", "Mine + target", "Minha + alvo"), 2)]),
+		 tr("X_COLOR_D", "By target: white, red on enemies, green on allies. Mine: always your color. Mine + target: yours, and by target when someone is in sight.",
+			"Pelo alvo: branca, vermelha no inimigo, verde no aliado. Minha: sempre a sua cor. Minha + alvo: a sua, e pelo alvo quando há alguém na mira.")),
+		(T_SLIDER, tr("X_R", "Red", "Vermelho"), dict(cvarFloat=("rs_crosshairR", 63, 0, 255), **own), tr("X_RGB_D", "Your crosshair color.", "A cor da sua mira.")),
+		(T_SLIDER, tr("X_G", "Green", "Verde"), dict(cvarFloat=("rs_crosshairG", 224, 0, 255), **own), tr("X_RGB_D", "Your crosshair color.", "A cor da sua mira.")),
+		(T_SLIDER, tr("X_B", "Blue", "Azul"), dict(cvarFloat=("rs_crosshairB", 255, 0, 255), **own), tr("X_RGB_D", "Your crosshair color.", "A cor da sua mira.")),
+	]
+	for i, (t, lab, extra, desc) in enumerate(cross_rows):
+		m.add(name="cross_%d" % i, group="rs_crosshair", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
 			  action=[SND], **extra)
 		yy += 21
 	# efeitos: lâmina, rastro e morte (1.0.4)
@@ -1035,8 +1067,8 @@ def resolve_menu():
 			  "Com a lâmina apagada, o cabo vai sozinho para o cinto depois de um tempo. Atacar ou acender traz de volta na hora, tão rápido quanto antes.")),
 		  (T_MULTI, tr("FX_HHOLD", "Hold saber key", "Segurar a tecla do sabre"), dict(cvar="rs_holsterHold",
 			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("HH_25", "0.25 s", "0,25 s"), 250), (tr("HH_40", "0.4 s", "0,4 s"), 400), (tr("HH_60", "0.6 s", "0,6 s"), 600)]),
-		   tr("FX_HHOLD_D", "Holding the saber key puts the saber away and frees your hands: attack punches; tapping the key or blocking draws. Mid-swing the key is still the feint.",
-			  "Segurar a tecla do sabre guarda o cabo e deixa as mãos livres: ataque dá socos; tocar a tecla ou bloquear saca. No golpe, ela continua sendo a finta.")),
+		   tr("FX_HHOLD_D", "Holding the saber key puts the saber away and frees your hands: attack punches, alternate attack kicks; tapping the key or blocking draws. Mid-swing the key is still the feint.",
+			  "Segurar a tecla do sabre guarda o cabo e deixa as mãos livres: ataque dá socos, ataque alternativo chuta; tocar a tecla ou bloquear saca. No golpe, ela continua sendo a finta.")),
 		  (T_MULTI, tr("FX_STAFFPOS", "Staff goes on", "Lugar do bastão"), dict(cvar="rs_holsterStaff",
 			cvarFloatList=[(tr("HOLS_BACK", "Back", "Costas"), 0), (tr("HOLS_BELT", "Belt", "Cintura"), 1)]),
 		   tr("FX_STAFFPOS_D", "Where the staff hilt rests while it is put away.", "Onde fica o cabo do bastão enquanto está guardado."))]
