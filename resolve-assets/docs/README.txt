@@ -1,4 +1,4 @@
-RESOLVE 1.1.1 - timed saber combat for Jedi Academy
+RESOLVE 1.2.0 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
@@ -287,6 +287,27 @@ and never puts the saber away. With the blade off, it ignites when you RELEASE
 1. F7 > Effects has every option, with the staff's place (/rs_holster and
 /rs_holsterStaff). Server: /rs_fists 0 turns the free hands off,
 /rs_fistsKick 0 makes both attacks punch.
+
+
+FIREARMS (1.2.0)
+----------------
+Hold BLOCK to aim.
+- Aiming: attack shoots, alternate attack is the gun's special shot.
+- Not aiming: attack punches, alternate attack kicks.
+- Letting go of the aim during a charged shot does not waste it: it fires when
+  you release the button. With the Disruptor, alternate attack while aiming
+  opens the scope; letting go of the aim closes it.
+- Standing or walking, shots fly as in JKA. Running or in the air they stray
+  up to 3 degrees (/rs_gunRunSpread), and the reticle opens with them.
+- Saber: a shot returned with the guard up for less than 150 ms goes back with
+  50% more damage (/rs_gunPerfectMult). Whether it returns, and where, still
+  depends only on the Saber Defense level.
+- 8 seconds without aiming or shooting and the gun goes to the holster: pistol
+  on the leg, others on the back (/rs_gunHolster; 0 = never). Visual only.
+- Grenades, mines, emplaced guns and vehicles: as in JKA. The DL-44 pistol
+  uses no ammo, as in the original multiplayer.
+Options in F7 > Firearms: zoom, reticle, shoulder camera, holster and the
+weapon strip. Server: /rs_gunAim 0 goes back to the JKA way.
 
 
 CROSSHAIR (1.1.1)

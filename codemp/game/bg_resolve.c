@@ -202,12 +202,57 @@ qboolean RS_FistsKick( void ) {
 		&& pm->ps->clientNum < MAX_CLIENTS && pm->gametype != GT_SIEGE ) ? qtrue : qfalse;
 }
 
+int RS_GunTorsoAnim( const playerState_t *ps ) {
+	if ( !RS_GunRule( ps ) || RS_GunAiming( ps ) )
+		return WeaponReadyAnim[ps->weapon];
+	return ( ps->weapon == WP_BRYAR_PISTOL || ps->weapon == WP_BRYAR_OLD ) ? TORSO_WEAPONIDLE2 : TORSO_WEAPONIDLE3;
+}
+
+/*
+Armas de fogo (1.2.0): decide, antes do tiro, se o quadro é de mira. Mirando,
+os botões seguem para o jogo. Sem mirar, saem do comando e viram soco ou chute
+(feitos no PM_Weapon, que tem os tempos da arma).
+*/
+static void RS_GunCmd( playerState_t *ps ) {
+	int				*flags2 = &ps->stats[STAT_RS_FLAGS2];
+	const int		fire = pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_ALT_ATTACK );
+	const qboolean	charging = ( ps->weaponstate == WEAPON_CHARGING || ps->weaponstate == WEAPON_CHARGING_ALT ) ? qtrue : qfalse;
+
+	*flags2 &= ~( RS_FLAG2_GUNPUNCH | RS_FLAG2_GUNKICK );
+	if ( !RS_GunRule( ps ) ) {
+		*flags2 &= ~( RS_FLAG2_GUNAIM | RS_FLAG2_GUNHELD );
+		return;
+	}
+
+	// soltar a mira no meio de um tiro carregado não o desperdiça: vale até o tiro sair
+	if ( ( pm->cmd.buttons & BUTTON_RS_BLOCK ) || ( charging && ( *flags2 & RS_FLAG2_GUNAIM ) ) ) {
+		*flags2 |= RS_FLAG2_GUNAIM;
+		*flags2 = fire ? ( *flags2 | RS_FLAG2_GUNHELD ) : ( *flags2 & ~RS_FLAG2_GUNHELD );
+		return;
+	}
+	*flags2 &= ~RS_FLAG2_GUNAIM;
+
+	if ( ps->weapon == WP_DISRUPTOR && ps->zoomMode == 1 ) {	// a luneta sai junto com a mira
+		ps->zoomMode = 0;
+		ps->zoomTime = ps->commandTime;
+		ps->zoomLocked = qfalse;
+		ps->zoomLockTime = 0;
+		PM_AddEvent( EV_DISRUPTOR_ZOOMSOUND );
+	}
+	if ( !fire )
+		*flags2 &= ~RS_FLAG2_GUNHELD;
+	else if ( !( *flags2 & RS_FLAG2_GUNHELD ) )
+		*flags2 |= ( fire & BUTTON_ALT_ATTACK ) ? RS_FLAG2_GUNKICK : RS_FLAG2_GUNPUNCH;
+	pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK );
+}
+
 void RS_FilterCmd( void ) {
 	playerState_t *ps = pm->ps;
 
 	rsForcedWalk = qfalse;
 	ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GUARDWALK;
 	RS_FistsCmd( ps );
+	RS_GunCmd( ps );
 	if ( !rsParams.rs_enable )
 		return;
 

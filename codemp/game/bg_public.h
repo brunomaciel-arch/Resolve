@@ -1055,6 +1055,7 @@ typedef enum {
 
 	EV_SIEGESPEC,
 
+	EV_RS_BASH,			// RESOLVE 1.2.0: soco com a arma de fogo na mão
 	EV_RS_COMBAT,		// RESOLVE: resultado de bloqueio, postura quebrada, desarme... (ver rs_public.h)
 
 	EV_NUM_ENTITY_EVENTS

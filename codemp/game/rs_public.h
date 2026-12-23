@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.1.1"
+#define RS_VERSION		"1.2.0"
 
 // RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
 #define RS_ENGINE_CVAR		"rs_engine"
@@ -74,6 +74,10 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 
 // RESOLVE 1.0.3: STAT_RS_FLAGS2
 #define RS_FLAG2_SWINGBLOCK	0x0001	// swingblock (como no MB2): bloqueio seguro durante o próprio golpe, no chão; a guarda sobe sozinha quando o golpe acaba, e chutes e socos não entram
+#define RS_FLAG2_GUNAIM		0x0004	// 1.2.0: arma de fogo na mira (bloqueio seguro, ou terminando um tiro carregado)
+#define RS_FLAG2_GUNPUNCH	0x0008	// 1.2.0: neste quadro, soco com a arma de fogo na mão
+#define RS_FLAG2_GUNKICK	0x0010	// 1.2.0: neste quadro, chute com a arma de fogo na mão
+#define RS_FLAG2_GUNHELD	0x0020	// 1.2.0: soltou a mira com o gatilho apertado: não vira soco até soltar
 #define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda: o movimento foi reduzido ao de andar (sem a guarda pesada)
 
 // modos da postura quebrada (rs_breakMode)
@@ -139,6 +143,7 @@ typedef enum rsEventKind_e {
 #define RS_EVF_HEAVY		0x0001	// o bloqueio foi na guarda pesada
 #define RS_EVF_MASHLOCK		0x0002	// o perfeito virou normal por causa do anti-spam
 #define RS_EVF_COUNTER		0x0004	// o golpe foi um contra-ataque
+#define RS_EVF_SHOT			0x0008	// 1.2.0: tiro devolvido no tempo perfeito (sem postura)
 
 // RESOLVE: utilidades compartilhadas (rs_shared.c)
 void		RS_ToAscii( char *s );
@@ -161,4 +166,9 @@ qboolean	RS_PostureBroken( const playerState_t *ps );	// está no tempo de postu
 void		RS_PackPosture( entityState_t *s, const playerState_t *ps );	// postura nos 7 bits user* do entityState
 float		RS_UnpackPosture( const entityState_t *s );						// postura de outro jogador, 0..1
 int			RS_ScaleCost( int cost, qboolean heavy );		// postura com o desconto da guarda pesada
+qboolean	RS_IsFirearm( int weapon );						// 1.2.0: arma de fogo da regra da mira (granadas, minas e fixas não)
+qboolean	RS_GunRule( const playerState_t *ps );			// a regra da mira vale para este jogador agora
+qboolean	RS_GunAiming( const playerState_t *ps );		// está mirando com a arma de fogo
+qboolean	RS_GunSteady( const playerState_t *ps );		// parado ou andando devagar, no chão: tiro sem dispersão extra
+int			RS_GunTorsoAnim( const playerState_t *ps );		// pose do tronco com a arma: pronta ou abaixada
 void		RS_HeavyParams( rsParams_t *p );				// troca os limites pelos da guarda pesada

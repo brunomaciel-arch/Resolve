@@ -43,6 +43,8 @@ shot 42_efeitos_pt pt resolve.menu resolve fx_7 -rs_rules rs_fx
 shot 43_effects_en en resolve.menu resolve fx_1 -rs_rules rs_fx
 shot 44_crosshair_en en resolve.menu resolve cross_5 -rs_rules rs_crosshair
 shot 45_mira_pt pt resolve.menu resolve crosslist -rs_rules rs_crosshair
+shot 47_armas_pt pt resolve.menu resolve guns_1 -rs_rules rs_guns
+shot 48_firearms_en en resolve.menu resolve guns_6 -rs_rules rs_guns
 shot 26_personagem_jogo_pt pt ingame_char.menu ingame_player headlist -applyjoin
 shot 27_sabre_jogo_pt pt ingame_char.menu ingame_saber redicon -saber -saber2
 shot 28_forca_pt pt ingame_char.menu ingame_playerforce setfp_push -darkpowers -darkpowers_team -lightpowers_team

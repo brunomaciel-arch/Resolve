@@ -168,7 +168,7 @@ void UI_RsMenu_f( void ) {
 		return;
 	trap->Key_SetCatcher( KEYCATCH_UI );
 	if ( trap->Cmd_Argc() > 1 ) {	// 1.1.1: /rs_menu crosshair abre direto na aba
-		static const char *const tabs[] = { "rules", "hud", "crosshair", "fx", "camera", "keys", "screen" };
+		static const char *const tabs[] = { "rules", "hud", "crosshair", "guns", "fx", "camera", "keys", "screen" };
 		char	tab[32];
 		size_t	i;
 

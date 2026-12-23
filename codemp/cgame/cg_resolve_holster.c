@@ -47,6 +47,9 @@ typedef struct rsHolster_s {
 	int			gestureTime;	// quando o braço começou a guardar (0 = não começou)
 	qboolean	stowed;			// o cabo saiu da mão, ainda com o sabre escolhido
 	qboolean	bladeOff;		// no último quadro o sabre estava na mão e apagado
+	// arma de fogo (rs_gunHolster); divide "stowed" e "gestureTime" com o sabre: só há uma arma na mão
+	int			gun;			// arma de fogo na mão no último quadro (0 = nenhuma)
+	int			gunTime;		// última vez que foi usada
 } rsHolster_t;
 
 static rsHolster_t rsHolster[MAX_GENTITIES];
@@ -66,14 +69,14 @@ typedef struct rsHilt_s {
 static rsHilt_t	rsHilts[RS_MAXHILTS];
 static int		rsNumHilts;
 
-static void *RsHiltModel( const saberInfo_t *saber ) {
+static void *RsHiltModel( const char *model, qhandle_t skin ) {
 	rsHilt_t	*h;
 	int			i;
 
-	if ( !saber->model[0] )
+	if ( !model || !model[0] )
 		return NULL;
 	for ( i = 0; i < rsNumHilts; i++ ) {
-		if ( rsHilts[i].skin == saber->skin && !Q_stricmp( rsHilts[i].model, saber->model ) )
+		if ( rsHilts[i].skin == skin && !Q_stricmp( rsHilts[i].model, model ) )
 			return rsHilts[i].g2;
 	}
 	if ( rsNumHilts >= RS_MAXHILTS )
@@ -81,8 +84,8 @@ static void *RsHiltModel( const saberInfo_t *saber ) {
 
 	h = &rsHilts[rsNumHilts++];
 	memset( h, 0, sizeof( *h ) );
-	Q_strncpyz( h->model, saber->model, sizeof( h->model ) );
-	h->skin = saber->skin;
+	Q_strncpyz( h->model, model, sizeof( h->model ) );
+	h->skin = skin;
 	trap->G2API_InitGhoul2Model( &h->g2, h->model, 0, h->skin, 0, 0, 0 );
 	if ( h->g2 && !trap->G2_HaveWeGhoul2Models( h->g2 ) )
 		h->g2 = NULL;
@@ -134,16 +137,45 @@ static void RsFindBones( rsHolster_t *h, void *g2 ) {
 }
 
 /*
+Põe um modelo no mundo: o ponto "mid" dele em "at", e os três eixos "model"
+dele (ortogonais, de tamanho 1) sobre os três "world".
+*/
+static void RsPlace( void *g2, vec3_t model[3], vec3_t world[3], const vec3_t mid, const vec3_t at, float scale, const refEntity_t *parent ) {
+	refEntity_t	re;
+	int			i, k;
+
+	memset( &re, 0, sizeof( re ) );
+	for ( i = 0; i < 3; i++ )
+		for ( k = 0; k < 3; k++ )
+			re.axis[i][k] = model[0][i] * world[0][k] + model[1][i] * world[1][k] + model[2][i] * world[2][k];
+	for ( k = 0; k < 3; k++ )
+		re.origin[k] = at[k] - scale * ( mid[0] * re.axis[0][k] + mid[1] * re.axis[1][k] + mid[2] * re.axis[2][k] );
+
+	re.reType = RT_MODEL;
+	re.ghoul2 = g2;
+	re.radius = 30.0f;
+	re.renderfx = parent->renderfx;
+	re.customShader = parent->customShader;
+	memcpy( re.shaderRGBA, parent->shaderRGBA, sizeof( re.shaderRGBA ) );
+	VectorCopy( parent->lightingOrigin, re.lightingOrigin );
+	if ( scale != 1.0f ) {
+		VectorSet( re.modelScale, scale, scale, scale );
+		ScaleModelAxis( &re );
+		VectorClear( re.modelScale );	// só pelos eixos: o modelo é dividido, e a escala do Ghoul2 valeria para todos
+	}
+	trap->R_AddRefEntityToScene( &re );
+}
+
+/*
 Desenha um cabo: "at" é o ponto do corpo, "up" para onde a boca da lâmina
 aponta, "out" o lado de fora do corpo. "hang" é quanto do cabo fica acima do
 ponto (0 = o ponto é o meio do cabo).
 */
 static void RsDrawHilt( clientInfo_t *ci, int num, const vec3_t at, const vec3_t up, const vec3_t out, float hang, float scale, const refEntity_t *parent ) {
-	void		*g2 = RsHiltModel( &ci->saber[num] );
-	refEntity_t	re;
+	void		*g2 = RsHiltModel( ci->saber[num].model, ci->saber[num].skin );
 	mdxaBone_t	m;
 	vec3_t		model[3], world[3], mouth, tail, mid, one = { 1.0f, 1.0f, 1.0f };
-	int			i, k, bolt;
+	int			bolt;
 
 	if ( !g2 )
 		return;
@@ -184,26 +216,7 @@ static void RsDrawHilt( clientInfo_t *ci, int num, const vec3_t at, const vec3_t
 		return;
 	CrossProduct( world[0], world[1], world[2] );
 
-	memset( &re, 0, sizeof( re ) );
-	for ( i = 0; i < 3; i++ )
-		for ( k = 0; k < 3; k++ )
-			re.axis[i][k] = model[0][i] * world[0][k] + model[1][i] * world[1][k] + model[2][i] * world[2][k];
-	for ( k = 0; k < 3; k++ )
-		re.origin[k] = at[k] - scale * ( mid[0] * re.axis[0][k] + mid[1] * re.axis[1][k] + mid[2] * re.axis[2][k] );
-
-	re.reType = RT_MODEL;
-	re.ghoul2 = g2;
-	re.radius = 30.0f;
-	re.renderfx = parent->renderfx;
-	re.customShader = parent->customShader;
-	memcpy( re.shaderRGBA, parent->shaderRGBA, sizeof( re.shaderRGBA ) );
-	VectorCopy( parent->lightingOrigin, re.lightingOrigin );
-	if ( scale != 1.0f ) {
-		VectorSet( re.modelScale, scale, scale, scale );
-		ScaleModelAxis( &re );
-		VectorClear( re.modelScale );	// só pelos eixos: o modelo é dividido, e a escala do Ghoul2 valeria para todos
-	}
-	trap->R_AddRefEntityToScene( &re );
+	RsPlace( g2, model, world, mid, at, scale, parent );
 }
 
 static qboolean RsPartOn( void *g2, const char *surface ) {
@@ -298,6 +311,133 @@ static void RsWear( rsHolster_t *h, const rsPose_t *p, clientInfo_t *ci, const r
 	}
 }
 
+/*
+===========================================================================
+Arma de fogo no coldre (1.2.0)
+
+Pistola na coxa direita, cano para baixo; as outras nas costas, na diagonal
+contrária à do bastão. No modelo de cada arma a origem é a empunhadura, o
+cano sai pelo +X da marca *flash e o alto da arma é o +Z (é assim que o JKA
+as mostra no chão).
+===========================================================================
+*/
+
+static void RsDrawGun( int weapon, const vec3_t at, const vec3_t barrel, const vec3_t top, float middle, float scale, const refEntity_t *parent ) {
+	const gitem_t	*item = BG_FindItemForWeapon( (weapon_t)weapon );
+	void			*g2 = item ? RsHiltModel( item->world_model[0], 0 ) : NULL;
+	mdxaBone_t		m;
+	vec3_t			model[3], world[3], muzzle, mid, one = { 1.0f, 1.0f, 1.0f };
+	int				bolt;
+
+	if ( !g2 )
+		return;
+	VectorSet( muzzle, 12.0f, 0.0f, 2.0f );
+	VectorSet( model[0], 1.0f, 0.0f, 0.0f );
+	bolt = trap->G2API_AddBolt( g2, 0, "*flash" );
+	if ( bolt >= 0 && trap->G2API_GetBoltMatrix( g2, 0, bolt, &m, vec3_origin, vec3_origin, cg.time, cgs.gameModels, one ) ) {
+		BG_GiveMeVectorFromMatrix( &m, ORIGIN, muzzle );
+		BG_GiveMeVectorFromMatrix( &m, POSITIVE_X, model[0] );
+	}
+	model[0][2] = 0.0f;		// o cano é deitado; a inclinação da marca não conta
+	if ( VectorNormalize( model[0] ) < 0.3f )
+		VectorSet( model[0], 1.0f, 0.0f, 0.0f );
+	if ( DotProduct( muzzle, model[0] ) < 0.0f )	// a boca do cano está sempre à frente da empunhadura
+		VectorScale( model[0], -1.0f, model[0] );
+	VectorSet( model[1], 0.0f, 0.0f, 1.0f );
+	CrossProduct( model[0], model[1], model[2] );
+	VectorScale( model[0], DotProduct( muzzle, model[0] ) * middle, mid );
+	mid[2] += muzzle[2] * 0.5f * ( middle > 0.0f ? 1.0f : 0.0f );
+
+	VectorCopy( barrel, world[0] );
+	VectorNormalize( world[0] );
+	VectorMA( top, -DotProduct( top, world[0] ), world[0], world[1] );
+	if ( VectorNormalize( world[1] ) < 0.01f )
+		return;
+	CrossProduct( world[0], world[1], world[2] );
+	RsPlace( g2, model, world, mid, at, scale, parent );
+}
+
+static void RsWearGun( rsHolster_t *h, const rsPose_t *p, const clientInfo_t *ci, int weapon, qboolean saberWorn, const refEntity_t *parent ) {
+	const qboolean	two = ( saberWorn && ci->saber[1].model[0] ) ? qtrue : qfalse;
+	const float		scale = p->scale[0] ? p->scale[0] : 1.0f;
+	vec3_t			hip[2], spine, side, up, fwd, at, dir, back;
+	float			width;
+
+	if ( h->g2 != p->g2 )
+		RsFindBones( h, p->g2 );
+	if ( !RsBone( p, h->hipR, hip[0] ) || !RsBone( p, h->hipL, hip[1] ) || !RsBone( p, h->spine, spine ) )
+		return;
+
+	if ( weapon == WP_BRYAR_PISTOL || weapon == WP_BRYAR_OLD ) {
+		vec3_t knee, mid;
+
+		if ( !RsPartOn( p->g2, "hips" ) )
+			return;
+		VectorSubtract( hip[1], hip[0], side );
+		width = VectorNormalize( side );
+		VectorAdd( hip[0], hip[1], mid );
+		VectorScale( mid, 0.5f, mid );
+		VectorSubtract( spine, mid, up );
+		VectorMA( up, -DotProduct( up, side ), side, up );
+		if ( width < 0.5f || VectorNormalize( up ) < 0.01f )
+			return;
+		CrossProduct( side, up, fwd );
+
+		if ( two ) {	// os dois lados do cinto têm sabre: atrás da cintura, deitada
+			VectorMA( mid, 0.50f * width, up, at );
+			VectorMA( at, -0.66f * width, fwd, at );
+			VectorMA( at, -0.25f * width, side, at );
+			VectorMA( side, -0.25f, up, dir );
+			RsDrawGun( weapon, at, dir, up, 0.0f, scale, parent );
+			return;
+		}
+		// na coxa: acompanha a perna. O cabo fica virado para trás, à mão para sacar.
+		VectorScale( up, -1.0f, dir );
+		if ( RsBone( p, h->kneeR, knee ) ) {
+			VectorSubtract( knee, hip[0], dir );
+			if ( VectorNormalize( dir ) < 0.01f )
+				VectorScale( up, -1.0f, dir );
+		}
+		VectorMA( hip[0], -0.50f * width, side, at );
+		VectorMA( at, 0.18f * width, dir, at );
+		VectorMA( at, 0.06f * width, fwd, at );
+		RsDrawGun( weapon, at, dir, fwd, 0.0f, scale, parent );
+		return;
+	}
+
+	{
+		const qboolean	staff = ( saberWorn && !ci->saber[1].model[0] && !rs_holsterStaff.integer
+			&& ( ci->saber[0].type == SABER_STAFF || ( ci->saber[0].numBlades > 1 && ( ci->saber[0].saberFlags & SFL_TWO_HANDED ) ) ) ) ? qtrue : qfalse;
+		vec3_t			chest, arm[2];
+		float			depth;
+
+		if ( !RsPartOn( p->g2, "torso" ) || !RsBone( p, h->chest, chest ) || !RsBone( p, h->armR, arm[0] ) || !RsBone( p, h->armL, arm[1] ) )
+			return;
+		VectorSubtract( arm[1], arm[0], side );
+		width = VectorNormalize( side );
+		VectorSubtract( chest, spine, up );
+		VectorMA( up, -DotProduct( up, side ), side, up );
+		if ( width < 0.5f || VectorNormalize( up ) < 0.01f )
+			return;
+		CrossProduct( side, up, fwd );
+
+		depth = 0.22f * width;
+		if ( RsBone( p, h->back, back ) ) {
+			VectorSubtract( back, chest, dir );
+			if ( -DotProduct( dir, fwd ) > 0.0f && -DotProduct( dir, fwd ) < width )
+				depth = -DotProduct( dir, fwd );
+		}
+		depth += ( staff ? 4.4f : 2.4f ) * scale;	// metade da largura da arma, e por cima do bastão
+		VectorMA( chest, -depth, fwd, at );
+		VectorMA( at, -0.10f * width, up, at );
+		// cano para baixo e para a direita, coronha no ombro esquerdo
+		VectorScale( up, -0.80f, dir );
+		VectorMA( dir, -0.60f, side, dir );
+		VectorScale( side, -1.0f, back );	// o alto da arma para fora: a empunhadura fica do lado da coluna
+		RsDrawGun( weapon, at, dir, back, 0.35f, scale, parent );
+	}
+}
+
 static qboolean RsIsJediNPC( const entityState_t *s ) {
 	switch ( s->NPC_class ) {
 	case CLASS_JEDI: case CLASS_KYLE: case CLASS_LUKE: case CLASS_DESANN: case CLASS_TAVION: case CLASS_REBORN: case CLASS_SHADOWTROOPER:
@@ -382,11 +522,114 @@ static void RsStowThink( rsHolster_t *h, const entityState_t *s ) {
 		h->stowed = qtrue;
 }
 
+/*
+A arma de fogo vai sozinha para o coldre: rs_gunHolster segundos sem mirar,
+atirar nem trocar de arma. Soco, chute, pulo e Força não contam como uso: com
+a arma guardada, saem de mãos livres.
+*/
+static qboolean RsGunIdleAnim( int weapon, int anim ) {
+	if ( !rsParams.rs_enable || !rsParams.rs_gunAim )
+		return anim == WeaponReadyAnim[weapon] ? qtrue : qfalse;	// sem a regra da mira, a pose parada do JKA
+	return anim == ( ( weapon == WP_BRYAR_PISTOL || weapon == WP_BRYAR_OLD ) ? TORSO_WEAPONIDLE2 : TORSO_WEAPONIDLE3 ) ? qtrue : qfalse;
+}
+
+static qboolean RsGunInUse( const entityState_t *s, qboolean local ) {
+	const int anim = s->torsoAnim;
+
+	if ( ( s->eFlags & ( EF_FIRING | EF_ALT_FIRING ) ) || s->modelindex2 == WEAPON_CHARGING || s->modelindex2 == WEAPON_CHARGING_ALT )
+		return qtrue;
+	if ( local && RS_GunAiming( &cg.predictedPlayerState ) )
+		return qtrue;	// a sua volta no aperto, mesmo no meio de um soco
+	if ( local && !cg.renderingThirdPerson && ( anim == BOTH_MELEE1 || anim == BOTH_MELEE2 ) )
+		return qtrue;	// na primeira pessoa o soco é com a arma: sem ela, nada apareceria
+	if ( RsGunIdleAnim( s->weapon, anim ) )
+		return qfalse;
+	return ( anim == WeaponReadyAnim[s->weapon] || anim == WeaponAttackAnim[s->weapon] || anim == TORSO_WEAPONREADY4
+		|| anim == BOTH_ATTACK4 || anim == TORSO_RAISEWEAP1 || anim == TORSO_DROPWEAP1 ) ? qtrue : qfalse;
+}
+
+static void RsGunThink( rsHolster_t *h, const entityState_t *s, qboolean local ) {
+	const qboolean	first = ( h->seenTime <= 0 || cg.time < h->seenTime || cg.time - h->seenTime > 1000 ) ? qtrue : qfalse;
+	const qboolean	changed = ( h->gun != s->weapon ) ? qtrue : qfalse;
+	const int		wait = (int)( rs_gunHolster.value * 1000.0f );
+
+	h->seenTime = cg.time;
+	h->offTime = 0;
+	h->gun = s->weapon;
+	if ( !rs_holster.integer || wait <= 0 || s->m_iVehicleNum || RsGunInUse( s, local ) || ( changed && !first ) ) {
+		h->gunTime = cg.time;
+		h->gestureTime = 0;
+		h->stowed = qfalse;
+		return;
+	}
+	if ( first ) {
+		// os outros já aparecem de arma guardada; a sua conta o tempo desde que você nasceu
+		h->gunTime = cg.time;
+		h->gestureTime = 0;
+		h->stowed = local ? qfalse : qtrue;
+		return;
+	}
+	if ( h->stowed )
+		return;
+	if ( cg.time < h->gunTime )
+		h->gunTime = cg.time;
+	// também conta quem está parado há tempo (o corpo inteiro se mexe) e quem só anda
+	if ( !RsGunIdleAnim( s->weapon, s->torsoAnim ) && ( s->torsoAnim != s->legsAnim || BG_InSlopeAnim( s->legsAnim ) ) ) {	// braço ocupado: o gesto espera
+		h->gestureTime = 0;
+		return;
+	}
+	if ( !h->gestureTime ) {
+		if ( cg.time - h->gunTime >= wait - RS_STOW_GESTURE )
+			h->gestureTime = cg.time;
+	}
+	else if ( cg.time - h->gestureTime >= RS_STOW_GESTURE )
+		h->stowed = qtrue;
+}
+
+static qboolean RsGunHolder( const entityState_t *s ) {
+	return ( s->eType == ET_PLAYER && s->number < MAX_CLIENTS && RS_IsFirearm( s->weapon ) ) ? qtrue : qfalse;
+}
+
+qboolean CG_RsGunStowed( int entityNum ) {
+	if ( entityNum < 0 || entityNum >= MAX_CLIENTS )
+		return qfalse;
+	return ( rsHolster[entityNum].gun && rsHolster[entityNum].stowed ) ? qtrue : qfalse;
+}
+
 // Antes de montar o corpo: qtrue = o cabo não fica na mão neste quadro
 qboolean CG_RsHolsterHand( centity_t *cent, clientInfo_t *ci ) {
 	rsHolster_t		*h = &rsHolster[cent->currentState.number];
 	const qboolean	was = h->stowed;
+	const int		weapon = cent->currentState.weapon, wasGun = h->gun;
 	int				i;
+
+	if ( RsGunHolder( &cent->currentState ) && !( cent->currentState.eFlags & EF_DEAD ) ) {	// 1.2.0
+		RsGunThink( h, &cent->currentState, cent->currentState.number == cg.predictedPlayerState.clientNum ? qtrue : qfalse );
+		h->bladeOff = qfalse;
+		if ( !cent->ghoul2 )
+			return qfalse;
+		if ( h->stowed ) {
+			for ( i = MAX_SABERS; i >= 1; i-- ) {
+				if ( trap->G2API_HasGhoul2ModelOnIndex( &cent->ghoul2, i ) )
+					trap->G2API_RemoveGhoul2Model( &cent->ghoul2, i );
+			}
+			cent->ghoul2weapon = CG_G2WeaponInstance( cent, weapon );
+			cent->weapon = weapon;
+			return qtrue;
+		}
+		if ( was && wasGun == weapon ) {	// volta à mão
+			CG_CopyG2WeaponInstance( cent, weapon, cent->ghoul2 );
+			cent->ghoul2weapon = CG_G2WeaponInstance( cent, weapon );
+			cent->weapon = weapon;
+		}
+		return qfalse;
+	}
+	if ( wasGun ) {	// largou a arma de fogo (trocou, morreu): o estado do sabre começa do zero
+		h->gun = 0;
+		h->stowed = qfalse;
+		h->gestureTime = h->offTime = 0;
+		return qfalse;
+	}
 
 	if ( cent->currentState.eFlags & EF_DEAD ) {	// morto fica como estava
 		if ( !was )
@@ -423,6 +666,8 @@ int CG_RsHolsterTorso( const centity_t *cent ) {
 
 	if ( h->gestureTime && !h->stowed && !( cent->currentState.eFlags & EF_DEAD ) )
 		return TORSO_DROPWEAP1;
+	if ( h->gun && h->stowed && RsGunIdleAnim( h->gun, cent->currentState.torsoAnim ) )
+		return cent->currentState.legsAnim;		// 1.2.0: mãos livres, os braços acompanham as pernas
 	return cent->currentState.torsoAnim;
 }
 
@@ -581,14 +826,17 @@ void CG_RsHolster( centity_t *cent, clientInfo_t *ci, const refEntity_t *body ) 
 		h->worn = RsHolstered( cent, ci );
 	else
 		h->wornDead = h->worn;	// morto fica como estava: a arma da mão vai a zero na morte
-	if ( !rs_holster.integer || !h->worn || !cent->ghoul2 || ( body->renderfx & RF_THIRD_PERSON ) )
+	if ( !rs_holster.integer || !( h->worn || ( h->gun && h->stowed ) ) || !cent->ghoul2 || ( body->renderfx & RF_THIRD_PERSON ) )
 		return;
 
 	p.g2 = cent->ghoul2;
 	VectorCopy( cent->turAngles, p.angles );
 	VectorCopy( cent->lerpOrigin, p.origin );
 	VectorCopy( cent->modelScale, p.scale );
-	RsWear( h, &p, ci, body );
+	if ( h->worn )
+		RsWear( h, &p, ci, body );
+	if ( h->gun && h->stowed )
+		RsWearGun( h, &p, ci, h->gun, h->worn, body );	// 1.2.0
 }
 
 // O corpo que fica no chão herda o coldre de quem morreu (CG_BodyQueueCopy)

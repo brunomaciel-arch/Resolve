@@ -719,7 +719,64 @@ static void test_fists_kick( void ) {
 	pm->gametype = GT_FFA; ps.clientNum = MAX_CLIENTS + 1; CHECK( !RS_FistsKick(), "NPC não" );
 }
 
+/* 1.2.0: arma de fogo só atira na mira; sem mirar, soco e chute */
+static int		events, lastEvent;
+void PM_AddEvent( int e ) { events++; lastEvent = e; }
+int				WeaponReadyAnim[WP_NUM_WEAPONS] = { [WP_BRYAR_PISTOL] = TORSO_WEAPONREADY2, [WP_BLASTER] = TORSO_WEAPONREADY3, [WP_DISRUPTOR] = TORSO_WEAPONREADY3 };
+#define F2 ps.stats[STAT_RS_FLAGS2]
+static int gun( int buttons ) { pm->cmd.buttons = buttons; pm->cmd.weapon = ps.weapon; pm->cmd.serverTime = serverTime += 16; ps.commandTime = serverTime; RS_FilterCmd(); return pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_ALT_ATTACK ); }
+
+static void test_guns( void ) {
+	const int atk = BUTTON_ATTACK, alt = BUTTON_ALT_ATTACK, blk = BUTTON_RS_BLOCK;
+	int w;
+
+	reset(); ps.weapon = WP_BLASTER; ps.weaponstate = WEAPON_READY; ps.saberEntityNum = 0; ps.pm_type = PM_NORMAL;
+	CHECK( gun( 0 ) == 0 && !( F2 & 0x3c ), "parado: nada" );
+	CHECK( RS_GunTorsoAnim( &ps ) == TORSO_WEAPONIDLE3, "sem mirar: arma baixa" );
+	CHECK( gun( atk ) == 0 && ( F2 & RS_FLAG2_GUNPUNCH ) && !( F2 & RS_FLAG2_GUNKICK ), "ataque sem mirar: soco, e não atira" );
+	CHECK( gun( alt ) == 0 && ( F2 & RS_FLAG2_GUNKICK ) && !( F2 & RS_FLAG2_GUNPUNCH ), "alternativo sem mirar: chute, e não atira" );
+	gun( 0 );
+	CHECK( gun( blk ) == 0 && RS_GunAiming( &ps ), "bloqueio: na mira" );
+	CHECK( RS_GunTorsoAnim( &ps ) == TORSO_WEAPONREADY3, "mirando: arma erguida" );
+	CHECK( !RS_IsGuarding( &ps ), "mirar não é guarda de sabre" );
+	CHECK( gun( blk | atk ) == atk && !( F2 & ( RS_FLAG2_GUNPUNCH | RS_FLAG2_GUNKICK ) ), "mirando: ataque atira" );
+	CHECK( gun( blk | alt ) == alt && !( F2 & RS_FLAG2_GUNKICK ), "mirando: alternativo é o tiro especial" );
+	/* soltar a mira com o gatilho apertado não vira soco até soltar */
+	gun( blk | atk );
+	CHECK( gun( atk ) == 0 && !( F2 & RS_FLAG2_GUNPUNCH ), "soltou a mira atirando: para, sem soco" );
+	CHECK( gun( atk ) == 0 && !( F2 & RS_FLAG2_GUNPUNCH ), "e continua sem soco enquanto o botão está apertado" );
+	gun( 0 ); gun( atk ); CHECK( F2 & RS_FLAG2_GUNPUNCH, "apertou de novo: soco" );
+	/* tiro carregado */
+	ps.weapon = WP_BRYAR_PISTOL; gun( 0 ); gun( blk | alt ); ps.weaponstate = WEAPON_CHARGING_ALT;
+	CHECK( gun( alt ) == alt && RS_GunAiming( &ps ), "soltou a mira carregando: a carga continua" );
+	CHECK( gun( 0 ) == 0 && RS_GunAiming( &ps ), "soltou o gatilho: o tiro sai ainda na mira" );
+	ps.weaponstate = WEAPON_FIRING; gun( 0 ); CHECK( !RS_GunAiming( &ps ), "tiro saiu: arma abaixa" );
+	CHECK( RS_GunTorsoAnim( &ps ) == TORSO_WEAPONIDLE2, "pistola baixa" );
+	/* luneta do Disruptor */
+	ps.weapon = WP_DISRUPTOR; ps.weaponstate = WEAPON_READY; gun( blk ); ps.zoomMode = 1; events = 0;
+	gun( blk ); CHECK( ps.zoomMode == 1 && !events, "luneta fica enquanto mira" );
+	gun( 0 ); CHECK( ps.zoomMode == 0 && events == 1 && lastEvent == EV_DISRUPTOR_ZOOMSOUND, "soltou a mira: a luneta sai" );
+	ps.zoomMode = 2; gun( 0 ); CHECK( ps.zoomMode == 2, "binóculo não é a luneta" ); ps.zoomMode = 0;
+	/* quem fica de fora */
+	for ( w = WP_NONE; w < WP_NUM_WEAPONS; w++ ) {
+		int out = ( w == WP_NONE || w == WP_STUN_BATON || w == WP_MELEE || w == WP_SABER || w == WP_THERMAL || w == WP_TRIP_MINE || w == WP_DET_PACK || w == WP_EMPLACED_GUN || w == WP_TURRET );
+		CHECK( RS_IsFirearm( w ) == !out, "lista de armas de fogo" );
+	}
+	ps.weapon = WP_THERMAL; CHECK( gun( atk ) == atk, "granada: como no JKA" );
+	ps.weapon = WP_BLASTER; ps.m_iVehicleNum = 7; CHECK( gun( atk ) == atk, "no veículo: como no JKA" ); ps.m_iVehicleNum = 0;
+	ps.emplacedIndex = 7; CHECK( gun( atk ) == atk, "arma fixa" ); ps.emplacedIndex = 0;
+	ps.clientNum = MAX_CLIENTS + 1; CHECK( gun( atk ) == atk && RS_GunTorsoAnim( &ps ) == TORSO_WEAPONREADY3, "NPC atira como sempre" ); ps.clientNum = 0;
+	rsParams.rs_gunAim = 0; CHECK( gun( atk ) == atk && !( F2 & 0x3c ), "rs_gunAim 0: como no JKA" ); rsParams.rs_gunAim = 1;
+	rsParams.rs_enable = 0; CHECK( gun( atk ) == atk, "rs_enable 0" ); rsParams.rs_enable = 1;
+	/* firmeza do tiro */
+	ps.groundEntityNum = 0; VectorSet( ps.velocity, 0, 0, 0 ); CHECK( RS_GunSteady( &ps ), "parado: firme" );
+	VectorSet( ps.velocity, 125, 0, 0 ); CHECK( RS_GunSteady( &ps ), "andando: firme" );
+	VectorSet( ps.velocity, 180, 180, 0 ); CHECK( !RS_GunSteady( &ps ), "correndo: abre" );
+	VectorSet( ps.velocity, 0, 0, 0 ); ps.groundEntityNum = ENTITYNUM_NONE; CHECK( !RS_GunSteady( &ps ), "no ar: abre" );
+}
+
 int main( void ) {
+	test_guns();
 	test_fists();
 	test_fists_kick();
 	test_guard_timing();

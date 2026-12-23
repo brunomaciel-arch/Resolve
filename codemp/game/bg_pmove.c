@@ -3824,7 +3824,7 @@ static void PM_CrashLand( void ) {
 			}
 			else
 			{
-				PM_StartTorsoAnim( WeaponReadyAnim[pm->ps->weapon] );
+				PM_StartTorsoAnim( RS_GunTorsoAnim( pm->ps ) );
 			}
 		}
 	}
@@ -6013,6 +6013,110 @@ void PM_RocketLock( float lockDist, qboolean vehicleLock )
 }
 
 //---------------------------------------
+extern int PM_KickMoveForConditions(void);
+/*
+RESOLVE: chute com as mãos livres (1.1.1) ou com a arma de fogo na mão (1.2.0).
+O do JKA (g_debugMelee), numa função só. qtrue = o chute começou.
+*/
+static qboolean PM_RsKick( void )
+{
+	const qboolean rsKick = ( RS_FistsKick() || ( pm->ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK ) ) ? qtrue : qfalse;
+
+	if (!BG_KickingAnim(pm->ps->torsoAnim) &&
+		!BG_KickingAnim(pm->ps->legsAnim) &&
+		!(rsKick && ((pm->ps->pm_flags & PMF_DUCKED) || pm->cmd.upmove < 0 || BG_InRoll(pm->ps, pm->ps->legsAnim))))	// RESOLVE: agachado não, como no bastão
+	{
+		int kickMove = PM_KickMoveForConditions();
+		if (kickMove == -1 && rsKick)
+		{ // RESOLVE: parado, chuta para a frente
+			kickMove = LS_KICK_F;
+		}
+		if (kickMove == LS_HILT_BASH)
+		{ //yeah.. no hilt to bash with!
+			kickMove = LS_KICK_F;
+		}
+
+		if (kickMove != -1)
+		{
+			if ( pm->ps->groundEntityNum == ENTITYNUM_NONE )
+			{//if in air, convert kick to an in-air kick
+				float gDist = PM_GroundDistance();
+				//let's only allow air kicks if a certain distance from the ground
+				//it's silly to be able to do them right as you land.
+				//also looks wrong to transition from a non-complete flip anim...
+				if ((!BG_FlippingAnim( pm->ps->legsAnim ) || pm->ps->legsTimer <= 0) &&
+					gDist > 64.0f && //strict minimum
+					gDist > (-pm->ps->velocity[2])-64.0f //make sure we are high to ground relative to downward velocity as well
+					)
+				{
+					switch ( kickMove )
+					{
+					case LS_KICK_F:
+						kickMove = LS_KICK_F_AIR;
+						break;
+					case LS_KICK_B:
+						kickMove = LS_KICK_B_AIR;
+						break;
+					case LS_KICK_R:
+						kickMove = LS_KICK_R_AIR;
+						break;
+					case LS_KICK_L:
+						kickMove = LS_KICK_L_AIR;
+						break;
+					default: //oh well, can't do any other kick move while in-air
+						kickMove = -1;
+						break;
+					}
+				}
+				else
+				{ //off ground, but too close to ground
+					kickMove = -1;
+				}
+			}
+		}
+
+		if (kickMove != -1)
+		{
+			int kickAnim = saberMoveData[kickMove].animToUse;
+
+			if (kickAnim != -1)
+			{
+				PM_SetAnim(SETANIM_BOTH, kickAnim, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_HOLD);
+				if (pm->ps->legsAnim == kickAnim)
+				{
+					pm->ps->weaponTime = pm->ps->legsTimer;
+					return qtrue;
+				}
+			}
+		}
+	}
+	return qfalse;
+}
+
+/*
+RESOLVE 1.2.0: soco e chute com a arma de fogo na mão, sem mirar. O dano do
+soco sai no servidor pelo evento EV_RS_BASH. qtrue = o quadro foi do corpo a corpo.
+*/
+static qboolean PM_RsGunMelee( void )
+{
+	const int flags2 = pm->ps->stats[STAT_RS_FLAGS2];
+
+	if ( !( flags2 & ( RS_FLAG2_GUNPUNCH | RS_FLAG2_GUNKICK ) ) || pm->ps->forceHandExtend != HANDEXTEND_NONE )
+		return qfalse;
+	if ( flags2 & RS_FLAG2_GUNKICK )
+		return PM_RsKick();
+
+	// o ritmo do soco de mãos livres. A animação é segura: sem isso o tempo que
+	// sobrou de outra (a de quem está parado há muito) valeria para o soco
+	PM_SetAnim( SETANIM_TORSO, pm->ps->torsoAnim == BOTH_MELEE1 ? BOTH_MELEE2 : BOTH_MELEE1, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_RESTART|SETANIM_FLAG_HOLD );
+	pm->ps->weaponTime = weaponData[WP_MELEE].fireTime;
+	if ( pm->ps->fd.forcePowersActive & (1 << FP_RAGE) )
+		pm->ps->weaponTime *= 0.75f;
+	pm->ps->weaponstate = WEAPON_READY;
+	PM_AddEvent( EV_RS_BASH );
+	return qtrue;
+}
+
 static qboolean PM_DoChargedWeapons( qboolean vehicleRocketLock, bgEntity_t *veh )
 //---------------------------------------
 {
@@ -6666,7 +6770,6 @@ PM_Weapon
 Generates weapon events and modifes the weapon counter
 ==============
 */
-extern int PM_KickMoveForConditions(void);
 static void PM_Weapon( void )
 {
 	int		addTime;
@@ -7038,7 +7141,7 @@ static void PM_Weapon( void )
 				if ((pm->ps->torsoAnim) == WeaponAttackAnim[pm->ps->weapon] &&
 					(pm->ps->weaponTime-200) <= 0)
 				{
-					PM_StartTorsoAnim( WeaponReadyAnim[pm->ps->weapon] );
+					PM_StartTorsoAnim( RS_GunTorsoAnim( pm->ps ) );
 				}
 			}
 			else
@@ -7046,7 +7149,7 @@ static void PM_Weapon( void )
 				if ((pm->ps->torsoAnim) == WeaponAttackAnim[pm->ps->weapon] &&
 					(pm->ps->weaponTime-700) <= 0)
 				{
-					PM_StartTorsoAnim( WeaponReadyAnim[pm->ps->weapon] );
+					PM_StartTorsoAnim( RS_GunTorsoAnim( pm->ps ) );
 				}
 			}
 		}
@@ -7281,7 +7384,7 @@ static void PM_Weapon( void )
 					}
 					else
 					{
-						PM_StartTorsoAnim( WeaponReadyAnim[pm->ps->weapon] );
+						PM_StartTorsoAnim( RS_GunTorsoAnim( pm->ps ) );
 					}
 				}
 			}
@@ -7294,11 +7397,11 @@ static void PM_Weapon( void )
 		pm->ps->weaponstate == WEAPON_READY && pm->ps->weaponTime <= 0 &&
 		(pm->ps->weapon >= WP_BRYAR_PISTOL || pm->ps->weapon == WP_STUN_BATON) &&
 		pm->ps->torsoTimer <= 0 &&
-		(pm->ps->torsoAnim) != WeaponReadyAnim[pm->ps->weapon] &&
-		pm->ps->torsoAnim != TORSO_WEAPONIDLE3 &&
+		(pm->ps->torsoAnim) != RS_GunTorsoAnim( pm->ps ) &&	// RESOLVE 1.2.0: abaixada sem mirar
+		(pm->ps->torsoAnim != TORSO_WEAPONIDLE3 || RS_GunRule( pm->ps )) &&
 		pm->ps->weapon != WP_EMPLACED_GUN)
 	{
-		PM_StartTorsoAnim( WeaponReadyAnim[pm->ps->weapon] );
+		PM_StartTorsoAnim( RS_GunTorsoAnim( pm->ps ) );
 	}
 	else if (PM_CanSetWeaponAnims() &&
 		pm->ps->weapon == WP_MELEE)
@@ -7346,7 +7449,7 @@ static void PM_Weapon( void )
 		}
 		else if (PM_CanSetWeaponAnims())
 		{
-			PM_StartTorsoAnim( WeaponReadyAnim[pm->ps->weapon] );
+			PM_StartTorsoAnim( RS_GunTorsoAnim( pm->ps ) );
 		}
 	}
 	else if (((pm->ps->torsoAnim) != TORSO_WEAPONREADY4 &&
@@ -7388,6 +7491,11 @@ static void PM_Weapon( void )
 				pm->ps->rocketTargetTime = 0;
 			}
 		}
+	}
+
+	if ( PM_RsGunMelee() )	// RESOLVE 1.2.0
+	{
+		return;
 	}
 
 	if ( PM_DoChargedWeapons(vehicleRocketLock, veh))
@@ -7522,73 +7630,9 @@ static void PM_Weapon( void )
 			else if ((pm->debugMelee || RS_FistsKick()) &&	// RESOLVE 1.1.1: mãos livres, ataque alternativo chuta
 				(pm->cmd.buttons & BUTTON_ALT_ATTACK))
 			{ //kicks
-				if (!BG_KickingAnim(pm->ps->torsoAnim) &&
-					!BG_KickingAnim(pm->ps->legsAnim) &&
-					!(RS_FistsKick() && ((pm->ps->pm_flags & PMF_DUCKED) || pm->cmd.upmove < 0 || BG_InRoll(pm->ps, pm->ps->legsAnim))))	// RESOLVE: agachado não, como no bastão
+				if (PM_RsKick())	// RESOLVE 1.2.0: o mesmo chute vale com a arma de fogo na mão
 				{
-					int kickMove = PM_KickMoveForConditions();
-					if (kickMove == -1 && RS_FistsKick())
-					{ // RESOLVE: parado, chuta para a frente
-						kickMove = LS_KICK_F;
-					}
-					if (kickMove == LS_HILT_BASH)
-					{ //yeah.. no hilt to bash with!
-						kickMove = LS_KICK_F;
-					}
-
-					if (kickMove != -1)
-					{
-						if ( pm->ps->groundEntityNum == ENTITYNUM_NONE )
-						{//if in air, convert kick to an in-air kick
-							float gDist = PM_GroundDistance();
-							//let's only allow air kicks if a certain distance from the ground
-							//it's silly to be able to do them right as you land.
-							//also looks wrong to transition from a non-complete flip anim...
-							if ((!BG_FlippingAnim( pm->ps->legsAnim ) || pm->ps->legsTimer <= 0) &&
-								gDist > 64.0f && //strict minimum
-								gDist > (-pm->ps->velocity[2])-64.0f //make sure we are high to ground relative to downward velocity as well
-								)
-							{
-								switch ( kickMove )
-								{
-								case LS_KICK_F:
-									kickMove = LS_KICK_F_AIR;
-									break;
-								case LS_KICK_B:
-									kickMove = LS_KICK_B_AIR;
-									break;
-								case LS_KICK_R:
-									kickMove = LS_KICK_R_AIR;
-									break;
-								case LS_KICK_L:
-									kickMove = LS_KICK_L_AIR;
-									break;
-								default: //oh well, can't do any other kick move while in-air
-									kickMove = -1;
-									break;
-								}
-							}
-							else
-							{ //off ground, but too close to ground
-								kickMove = -1;
-							}
-						}
-					}
-
-					if (kickMove != -1)
-					{
-						int kickAnim = saberMoveData[kickMove].animToUse;
-
-						if (kickAnim != -1)
-						{
-							PM_SetAnim(SETANIM_BOTH, kickAnim, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_HOLD);
-							if (pm->ps->legsAnim == kickAnim)
-							{
-								pm->ps->weaponTime = pm->ps->legsTimer;
-								return;
-							}
-						}
-					}
+					return;
 				}
 
 				//if got here then no move to do so put torso into leg idle or whatever

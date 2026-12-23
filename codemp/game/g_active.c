@@ -1017,6 +1017,13 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 			ent->client->invulnerableTimer = 0;
 			break;
 
+		case EV_RS_BASH:	// RESOLVE 1.2.0
+			RS_FireBash( ent );
+			ent->client->dangerTime = level.time;
+			ent->client->ps.eFlags &= ~EF_INVULNERABLE;
+			ent->client->invulnerableTimer = 0;
+			break;
+
 		case EV_ALT_FIRE:
 			FireWeapon( ent, qtrue );
 			ent->client->dangerTime = level.time;
@@ -1253,6 +1260,10 @@ qboolean G_ActionButtonPressed(int buttons)
 	}
 	else if (buttons & BUTTON_FORCE_DRAIN)
 	{
+		return qtrue;
+	}
+	else if (buttons & BUTTON_RS_BLOCK)
+	{ // RESOLVE 1.2.0: quem está na guarda ou na mira não está à toa
 		return qtrue;
 	}
 

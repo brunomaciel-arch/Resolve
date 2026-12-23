@@ -401,6 +401,8 @@ struct gentity_s {
 
 	// OpenJK add
 	int			useDebounceTime;	// for cultist_destroyer
+
+	int			rsShotDamage;		// RESOLVE 1.2.0: dano original do tiro, para o limite do devolvido no perfeito
 };
 
 #define DAMAGEREDIRECT_HEAD		1
@@ -1430,6 +1432,9 @@ void WP_ForcePowerStop( gentity_t *self, forcePowers_t forcePower );
 void WP_SaberPositionUpdate( gentity_t *self, usercmd_t *ucmd );
 int WP_SaberCanBlock(gentity_t *self, vec3_t point, int dflags, int mod, qboolean projectile, int attackStr);
 void WP_SaberInitBladeData( gentity_t *ent );
+void RS_FireBash( gentity_t *ent );	// RESOLVE 1.2.0
+void RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up );
+void RS_ShotReturned( gentity_t *defender, gentity_t *missile );
 void WP_InitForcePowers( gentity_t *ent );
 void WP_SpawnInitForcePowers( gentity_t *ent );
 void WP_ForcePowersUpdate( gentity_t *self, usercmd_t *ucmd );

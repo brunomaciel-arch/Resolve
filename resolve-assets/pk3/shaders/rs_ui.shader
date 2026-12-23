@@ -502,6 +502,102 @@ gfx/rs/crosshair_flash
 	}
 }
 
+gfx/rs/reticle_pistol
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_pistol.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/reticle_rifle
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_rifle.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/reticle_precise
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_precise.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/reticle_bow
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_bow.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/reticle_auto
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_auto.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/reticle_ion
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_ion.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/reticle_wide
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_wide.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/reticle_heavy
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/reticle_heavy.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 gfx/rs/ink
 {
 	nopicmip

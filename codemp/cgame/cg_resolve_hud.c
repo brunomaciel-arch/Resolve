@@ -470,6 +470,8 @@ void CG_RsCombatEvent( centity_t *cent ) {
 				Q_strncpyz( buf, RS_L( "PERFEITO", "PERFECT" ), sizeof( buf ) );
 			else
 				Com_sprintf( buf, sizeof( buf ), "%s +%d", kind == RS_EV_NORMAL ? RS_L( "BLOQUEIO", "BLOCK" ) : RS_L( "RUIM", "POOR" ), subjectGain );
+			if ( ( flags & RS_EVF_SHOT ) && !detail[0] )	// 1.2.0
+				Q_strncpyz( detail, RS_L( "tiro devolvido mais forte", "shot sent back stronger" ), sizeof( detail ) );
 			if ( rs_hudText.integer )
 				RS_SetLabel( buf, detail, RS_KindColor( kind ), qfalse );
 			RS_AddHistory( kind, guardMs );
@@ -910,6 +912,365 @@ static void RS_DrawLeftCluster( centity_t *cent ) {
 	}
 }
 
+/*
+===========================================================================
+Armas (1.2.0): nome, munição e troca de armas, poderes e itens
+===========================================================================
+*/
+
+static const char *RS_WeaponName( int weapon ) {
+	switch ( weapon ) {
+	case WP_STUN_BATON:			return RS_L( "BASTÃO ELÉTRICO", "STUN BATON" );
+	case WP_MELEE:				return RS_L( "MÃOS LIVRES", "BARE HANDS" );
+	case WP_SABER:				return RS_L( "SABRE DE LUZ", "LIGHTSABER" );
+	case WP_BRYAR_PISTOL:		return RS_L( "PISTOLA DL-44", "DL-44 PISTOL" );
+	case WP_BLASTER:			return RS_L( "RIFLE E-11", "E-11 RIFLE" );
+	case WP_DISRUPTOR:			return RS_L( "DISRUPTOR", "DISRUPTOR" );
+	case WP_BOWCASTER:			return RS_L( "BALESTRA WOOKIEE", "BOWCASTER" );
+	case WP_REPEATER:			return RS_L( "REPETIDORA IMPERIAL", "IMPERIAL REPEATER" );
+	case WP_DEMP2:				return "DEMP 2";
+	case WP_FLECHETTE:			return "FLECHETTE";
+	case WP_ROCKET_LAUNCHER:	return RS_L( "LANÇA-MÍSSEIS", "ROCKET LAUNCHER" );
+	case WP_THERMAL:			return RS_L( "DETONADOR TÉRMICO", "THERMAL DETONATOR" );
+	case WP_TRIP_MINE:			return RS_L( "MINA LASER", "TRIP MINE" );
+	case WP_DET_PACK:			return RS_L( "CARGA DE DEMOLIÇÃO", "DET PACK" );
+	case WP_CONCUSSION:			return RS_L( "RIFLE DE CONCUSSÃO", "CONCUSSION RIFLE" );
+	case WP_BRYAR_OLD:			return RS_L( "PISTOLA BRYAR", "BRYAR PISTOL" );
+	default:					return "";
+	}
+}
+
+static void RS_DPic( float x, float y, float w, float h, qhandle_t image, float alpha ) {
+	vec4_t c = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	if ( !image )
+		return;
+	c[3] = alpha;
+	trap->R_SetColor( c );
+	CG_DrawPic( RS_AX( x ), y, w * rsF, h, image );
+	trap->R_SetColor( NULL );
+}
+
+static qboolean RS_WeaponUsesAmmo( int weapon ) {
+	return ( weapon > WP_NONE && weapon < WP_NUM_WEAPONS && weapon != WP_SABER && weapon != WP_MELEE && weapon != WP_STUN_BATON
+		&& weaponData[weapon].ammoIndex > AMMO_NONE && weaponData[weapon].ammoIndex < AMMO_MAX
+		&& ( weaponData[weapon].energyPerShot > 0 || weaponData[weapon].altEnergyPerShot > 0 ) ) ? qtrue : qfalse;	// a DL-44 do multiplayer não gasta
+}
+
+#define RS_AMMO_SEGMENTS	10
+
+// Nome, ícone, contagem grande e a barra em segmentos. Vermelho e pulsando quando está acabando.
+static void RS_DrawWeaponBlock( int weapon, float rx, float y, float scale ) {
+	const playerState_t	*ps = &cg.snap->ps;
+	const int			idx = weaponData[weapon].ammoIndex;
+	const qboolean		gun = RS_GunRule( &cg.predictedPlayerState ), aiming = RS_GunAiming( &cg.predictedPlayerState );
+	vec4_t				c;
+	char				buf[32];
+	float				af, bw = 84.0f * scale, gap = 1.6f * scale, seg = ( bw - gap * ( RS_AMMO_SEGMENTS - 1 ) ) / RS_AMMO_SEGMENTS;
+	int					ammo, max, i, cost, altCost;
+	qboolean			low;
+
+	if ( !RS_WeaponUsesAmmo( weapon ) ) {
+		RS_SetColor( c, gun && aiming ? rsCyan : rsWhite, gun && !aiming ? 0.6f : 0.95f );
+		RS_DText( rx, y + 7.0f * scale, RS_FONT_SCALE * scale, c, RS_WeaponName( weapon ), 2, qfalse );
+		if ( weapon == WP_MELEE || gun ) {
+			RS_SetColor( c, rsWhite, 0.55f );
+			RS_DText( rx, y + 21.0f * scale, RS_FONT_SCALE_TINY * scale, c, weapon == WP_MELEE ? RS_L( "soco e chute", "punch and kick" )
+				: RS_L( "munição ilimitada", "unlimited ammo" ), 2, qfalse );
+		}
+		return;
+	}
+
+	ammo = ps->ammo[idx];
+	max = ammoData[idx].max > 0 ? ammoData[idx].max : 1;
+	if ( ps->eFlags & EF_DOUBLE_AMMO )
+		max *= 2;
+	af = (float)ammo / max;
+	if ( af > 1.0f )
+		af = 1.0f;
+	cost = weaponData[weapon].energyPerShot;
+	altCost = weaponData[weapon].altEnergyPerShot;
+	low = ( ammo >= 0 && ( af < 0.15f || ammo < cost * 3 ) ) ? qtrue : qfalse;
+
+	// nome em cima; a arma na mira acende
+	RS_SetColor( c, gun && aiming ? rsCyan : rsWhite, gun && !aiming ? 0.6f : 0.95f );
+	RS_DText( rx, y + 6.0f * scale, RS_FONT_SCALE_SMALL * scale, c, RS_WeaponName( weapon ), 2, qfalse );
+
+	// contagem (sem limite no servidor = sinal de infinito não existe na fonte do jogo: mostra --)
+	if ( ammo < 0 )
+		Q_strncpyz( buf, "--", sizeof( buf ) );
+	else
+		Com_sprintf( buf, sizeof( buf ), "%d", ammo );
+	if ( low )
+		RS_SetColor( c, rsRed, 0.7f + 0.3f * sinf( cg.time * 0.010f ) );
+	else
+		RS_SetColor( c, rsWhite, 1.0f );
+	RS_DText( rx, y + 15.0f * scale, RS_FONT_SCALE_BIG * scale, c, buf, 2, qfalse );
+	RS_DPic( rx - bw, y + 15.0f * scale, 20.0f * scale, 20.0f * scale,
+		ammo >= 0 && ammo < cost ? cgs.media.weaponIcons_NA[weapon] : cgs.media.weaponIcons[weapon], gun && !aiming ? 0.6f : 1.0f );
+
+	for ( i = 0; i < RS_AMMO_SEGMENTS; i++ ) {
+		const float sx = rx - bw + i * ( seg + gap );
+		float		part = ( ammo < 0 ? 1.0f : af ) * RS_AMMO_SEGMENTS - i;
+
+		part = Com_Clamp( 0.0f, 1.0f, part );
+		RS_SetColor( c, rsBg, 1.0f );
+		RS_DPara( sx, y + 37.0f * scale, seg, 3.0f * scale, 1.6f * scale, c );
+		if ( part > 0.0f ) {
+			RS_SetColor( c, low ? rsRed : rsCyan, 1.0f );
+			RS_DPara( sx, y + 37.0f * scale, seg * part, 3.0f * scale, 1.6f * scale, c );
+		}
+	}
+	// o tiro especial não cabe mais no que sobrou
+	if ( ammo >= 0 && ammo >= cost && altCost > ammo && weapon != WP_DISRUPTOR ) {
+		RS_SetColor( c, rsAmber, 0.9f );
+		RS_DText( rx, y + 43.0f * scale, RS_FONT_SCALE_TINY * scale, c, RS_L( "sem carga para o especial", "not enough for the special shot" ), 2, qfalse );
+	}
+}
+
+/*
+Tira de seleção: uma casa por arma, poder ou item, com a escolhida maior no
+meio da atenção. Uma função só para as três listas.
+*/
+typedef struct rsSlot_s {
+	qhandle_t	icon;
+	qboolean	chosen, dim;
+	int			count;		// -1 = sem número
+} rsSlot_t;
+
+#define RS_MAXSLOTS		24
+
+static void RS_DrawSelect( const rsSlot_t *slots, int num, const char *name, int startTime, const vec4_t accent ) {
+	const float	scale = RS_Scale() > 1.25f ? 1.25f : RS_Scale();	// a tira inteira tem de caber
+	const int	left = startTime + WEAPON_SELECT_TIME - cg.time;
+	const float	alpha = left < 250 ? Com_Clamp( 0.0f, 1.0f, left / 250.0f ) : 1.0f;
+	float		small = 25.0f * scale, big = 34.0f * scale, gap = 3.0f * scale, x, w, y = 432.0f;
+	int			i;
+	vec4_t		c;
+	char		buf[16];
+
+	if ( num <= 0 || alpha <= 0.0f )
+		return;
+	RS_UpdateAspect();
+	rsAnchor = RS_CENTER;
+	w = num * ( small + gap ) - gap + ( big - small );
+	if ( w > 420.0f ) {	// muitas: encolhe para não passar dos cantos
+		const float k = 420.0f / w;
+		small *= k; big *= k; gap *= k; w *= k;
+	}
+	x = SCREEN_WIDTH * 0.5f - w * 0.5f;
+	for ( i = 0; i < num; i++ ) {
+		const float	size = slots[i].chosen ? big : small, top = y - size;
+
+		RS_SetColor( c, rsBg, alpha * ( slots[i].chosen ? 1.3f : 0.9f ) );
+		if ( c[3] > 0.85f )
+			c[3] = 0.85f;
+		RS_DRect( x, top, size, size, c );
+		RS_DPic( x + size * 0.07f, top + size * 0.07f, size * 0.86f, size * 0.86f, slots[i].icon, alpha * ( slots[i].dim ? 0.3f : ( slots[i].chosen ? 1.0f : 0.75f ) ) );
+		if ( slots[i].chosen ) {
+			RS_SetColor( c, accent, alpha );
+			RS_DRect( x, y + 1.0f * scale, size, 2.0f * scale, c );
+		}
+		if ( slots[i].count >= 0 ) {
+			Com_sprintf( buf, sizeof( buf ), "%d", slots[i].count );
+			RS_SetColor( c, slots[i].dim ? rsRed : rsWhite, alpha * ( slots[i].chosen ? 1.0f : 0.6f ) );
+			RS_DText( x + size * 0.5f, y + 4.0f * scale, RS_FONT_SCALE_TINY * scale, c, buf, 1, qfalse );
+		}
+		x += size + gap;
+	}
+	if ( name && name[0] ) {
+		RS_SetColor( c, rsWhite, alpha );
+		RS_DText( SCREEN_WIDTH * 0.5f, y - big - 15.0f * scale, RS_FONT_SCALE_SMALL * scale, c, name, 1, qfalse );
+	}
+	rsAnchor = RS_CENTER;
+}
+
+static qboolean RS_SelectOn( void ) {
+	return ( rsParams.rs_enable && rs_hudSelect.integer && ( rs_hudStyle.integer == 1 || rs_hudStyle.integer == 2 ) && cg.snap ) ? qtrue : qfalse;
+}
+
+static const char *RS_ItemName( const char *classname ) {
+	static char	text[128];
+	char		key[64];
+
+	Q_strncpyz( key, classname, sizeof( key ) );
+	if ( !trap->SE_GetStringTextString( va( "SP_INGAME_%s", Q_strupr( key ) ), text, sizeof( text ) ) )
+		return "";
+	return text;
+}
+
+// qtrue = o Resolve cuidou (o JKA não desenha a dele)
+qboolean CG_RsDrawWeaponSelect( void ) {
+	static const int	order[] = { WP_STUN_BATON, WP_MELEE, WP_SABER, WP_BRYAR_PISTOL, WP_BRYAR_OLD, WP_BLASTER, WP_DISRUPTOR, WP_BOWCASTER,
+		WP_REPEATER, WP_DEMP2, WP_FLECHETTE, WP_CONCUSSION, WP_ROCKET_LAUNCHER, WP_THERMAL, WP_TRIP_MINE, WP_DET_PACK };
+	const playerState_t	*ps = &cg.predictedPlayerState;
+	rsSlot_t			slots[RS_MAXSLOTS];
+	int					i, num = 0;
+
+	if ( !RS_SelectOn() )
+		return qfalse;
+	if ( ps->emplacedIndex )
+		cg.weaponSelectTime = 0;
+	if ( cg.weaponSelectTime + WEAPON_SELECT_TIME < cg.time || ps->stats[STAT_HEALTH] <= 0 )
+		return qtrue;
+	cg.itemPickupTime = 0;	// como no JKA: a troca toma o lugar do aviso de item
+
+	for ( i = 0; i < (int)ARRAY_LEN( order ); i++ ) {
+		const int	w = order[i], idx = weaponData[w].ammoIndex;
+		qboolean	explosive = ( w == WP_THERMAL || w == WP_TRIP_MINE || w == WP_DET_PACK ) ? qtrue : qfalse;
+
+		if ( !( ps->stats[STAT_WEAPONS] & ( 1 << w ) ) && w != cg.weaponSelect )
+			continue;
+		if ( explosive && w != WP_DET_PACK && w != cg.weaponSelect && ps->ammo[idx] <= 0 )
+			continue;
+		CG_RegisterWeapon( w );
+		slots[num].count = RS_WeaponUsesAmmo( w ) ? ps->ammo[idx] : -1;
+		slots[num].dim = ( slots[num].count >= 0 && slots[num].count < weaponData[w].energyPerShot && slots[num].count < weaponData[w].altEnergyPerShot ) ? qtrue : qfalse;
+		if ( explosive )
+			slots[num].dim = slots[num].count <= 0 ? qtrue : qfalse;
+		slots[num].icon = slots[num].dim && cgs.media.weaponIcons_NA[w] ? cgs.media.weaponIcons_NA[w] : cgs.media.weaponIcons[w];
+		slots[num].chosen = ( w == cg.weaponSelect ) ? qtrue : qfalse;
+		num++;
+	}
+	RS_DrawSelect( slots, num, RS_WeaponName( cg.weaponSelect ), cg.weaponSelectTime, rsCyan );
+	return qtrue;
+}
+
+qboolean ForcePower_Valid( int i );		// cg_draw.c
+extern int forcePowerSorted[NUM_FORCE_POWERS];
+extern char *showPowersName[];
+
+qboolean CG_RsDrawForceSelect( void ) {
+	rsSlot_t	slots[RS_MAXSLOTS];
+	int			i, num = 0;
+
+	if ( !RS_SelectOn() )
+		return qfalse;
+	if ( cg.snap->ps.stats[STAT_HEALTH] <= 0 )
+		return qtrue;
+	if ( cg.forceSelectTime + WEAPON_SELECT_TIME < cg.time ) {
+		cg.forceSelect = cg.snap->ps.fd.forcePowerSelected;
+		return qtrue;
+	}
+	if ( !cg.snap->ps.fd.forcePowersKnown || cg.forceSelect < 0 || cg.forceSelect >= NUM_FORCE_POWERS )
+		return qtrue;
+
+	for ( i = 0; i < NUM_FORCE_POWERS && num < RS_MAXSLOTS; i++ ) {
+		const int power = forcePowerSorted[i];
+
+		if ( !ForcePower_Valid( power ) )
+			continue;
+		slots[num].icon = cgs.media.forcePowerIcons[power];
+		slots[num].chosen = ( power == cg.forceSelect ) ? qtrue : qfalse;
+		slots[num].dim = qfalse;
+		slots[num].count = -1;
+		num++;
+	}
+	RS_DrawSelect( slots, num, showPowersName[cg.forceSelect] ? CG_GetStringEdString( "SP_INGAME", showPowersName[cg.forceSelect] ) : "", cg.forceSelectTime, rsCyan );
+	return qtrue;
+}
+
+qboolean CG_RsDrawInvenSelect( void ) {
+	const int	have = cg.snap ? cg.snap->ps.stats[STAT_HOLDABLE_ITEMS] : 0;
+	rsSlot_t	slots[RS_MAXSLOTS];
+	int			i, num = 0;
+
+	if ( !RS_SelectOn() )
+		return qfalse;
+	if ( cg.snap->ps.stats[STAT_HEALTH] <= 0 || cg.invenSelectTime + WEAPON_SELECT_TIME < cg.time || !cg.snap->ps.stats[STAT_HOLDABLE_ITEM] || !have )
+		return qtrue;
+	if ( cg.itemSelect == -1 )
+		cg.itemSelect = bg_itemlist[cg.snap->ps.stats[STAT_HOLDABLE_ITEM]].giTag;
+
+	for ( i = 0; i < HI_NUM_HOLDABLE && num < RS_MAXSLOTS; i++ ) {
+		if ( !( have & ( 1 << i ) ) || !cgs.media.invenIcons[i] || !BG_IsItemSelectable( &cg.predictedPlayerState, i ) )
+			continue;
+		slots[num].icon = cgs.media.invenIcons[i];
+		slots[num].chosen = ( i == cg.itemSelect ) ? qtrue : qfalse;
+		slots[num].dim = qfalse;
+		slots[num].count = -1;
+		num++;
+	}
+	i = BG_GetItemIndexByTag( cg.itemSelect, IT_HOLDABLE );
+	RS_DrawSelect( slots, num, i > 0 ? RS_ItemName( bg_itemlist[i].classname ) : "", cg.invenSelectTime, rsCyan );
+	return qtrue;
+}
+
+/*
+===========================================================================
+Mira de cada arma de fogo (1.2.0)
+
+Em volta do ponto, só com a arma erguida. O tamanho é o de verdade: correndo,
+ela abre até onde o tiro pode ir (rs_gunRunSpread). O arco de fora é a carga
+do tiro que se segura (pistola, balestra, DEMP 2).
+===========================================================================
+*/
+
+static const char *RS_ReticleImage( int weapon ) {
+	switch ( weapon ) {
+	case WP_BRYAR_PISTOL: case WP_BRYAR_OLD:	return "gfx/rs/reticle_pistol";
+	case WP_DISRUPTOR:							return "gfx/rs/reticle_precise";
+	case WP_BOWCASTER:							return "gfx/rs/reticle_bow";
+	case WP_REPEATER:							return "gfx/rs/reticle_auto";
+	case WP_DEMP2:								return "gfx/rs/reticle_ion";
+	case WP_FLECHETTE:							return "gfx/rs/reticle_wide";
+	case WP_ROCKET_LAUNCHER: case WP_CONCUSSION:	return "gfx/rs/reticle_heavy";
+	default:									return "gfx/rs/reticle_rifle";
+	}
+}
+
+static int RS_ChargeMs( const playerState_t *ps ) {
+	switch ( ps->weapon ) {
+	case WP_BRYAR_PISTOL: case WP_BRYAR_OLD: case WP_BOWCASTER:	return 1000;	// 5 cargas de 200 ms
+	case WP_DEMP2:												return 2100;	// 3 cargas de 700 ms
+	default:													return 0;
+	}
+}
+
+#define RS_RETICLE_RADIUS	20.0f
+#define RS_CHARGE_DOTS		40
+
+void CG_RsDrawReticle( float cx, float cy ) {
+	const playerState_t	*ps = &cg.predictedPlayerState;
+	const float			aim = CG_RsGunAimFrac(), open = CG_RsGunOpenFrac();
+	const float			spread = Com_Clamp( 0.0f, 30.0f, (float)rsParams.rs_gunRunSpread );
+	float				radius, size, half;
+	int					full;
+	vec4_t				c;
+
+	if ( !rs_aimReticle.integer || aim <= 0.0f || !RS_GunRule( ps ) || cg.refdef.fov_y <= 0.0f )
+		return;
+	RS_UpdateAspect();
+
+	half = 240.0f / tanf( DEG2RAD( cg.refdef.fov_y ) * 0.5f );	// pixels virtuais por tangente
+	radius = RS_RETICLE_RADIUS * RS_Scale() + open * half * tanf( DEG2RAD( spread ) );
+	radius *= 1.0f + 0.5f * ( 1.0f - aim );	// chega fechando
+	size = radius * 2.0f / 0.86f;			// a forma vai até 86% da imagem
+
+	VectorCopy4( rsWhite, c );
+	c[3] = aim * ( 0.9f - 0.35f * open );
+	trap->R_SetColor( c );
+	CG_DrawPic( cx - size * 0.5f * rsF, cy - size * 0.5f, size * rsF, size, trap->R_RegisterShaderNoMip( RS_ReticleImage( ps->weapon ) ) );
+	trap->R_SetColor( NULL );
+
+	full = RS_ChargeMs( ps );
+	if ( full > 0 && ( ps->weaponstate == WEAPON_CHARGING || ps->weaponstate == WEAPON_CHARGING_ALT ) ) {
+		const float	f = Com_Clamp( 0.0f, 1.0f, (float)( cg.time - ps->weaponChargeTime ) / full );
+		const float	r = radius + 5.0f, dot = 1.8f;
+		int			i;
+
+		for ( i = 0; i < RS_CHARGE_DOTS; i++ ) {
+			const float	at = (float)i / RS_CHARGE_DOTS, ang = at * 2.0f * M_PI - M_PI * 0.5f;
+
+			if ( at < f )
+				RS_SetColor( c, rsAmber, f >= 1.0f ? 0.75f + 0.25f * sinf( cg.time * 0.02f ) : 1.0f );
+			else
+				RS_SetColor( c, rsDim, 0.8f );
+			RS_Rect( cx + cosf( ang ) * r * rsF - dot * 0.5f * rsF, cy + sinf( ang ) * r - dot * 0.5f, dot * rsF, dot, c );
+		}
+	}
+}
+
 static void RS_DrawRightCluster( centity_t *cent ) {
 	float	scale = RS_Scale();
 	float	rx = 624.0f, y = RS_CLUSTER_Y + rs_hudY.value - ( scale - 1.0f ) * 40.0f;
@@ -918,6 +1279,8 @@ static void RS_DrawRightCluster( centity_t *cent ) {
 	char	buf[32];
 
 	rsAnchor = RS_RIGHT;
+	if ( RS_WeaponUsesAmmo( weapon ) )	// 1.2.0: nome, contagem e barra são mais altos que o estilo do sabre
+		y -= 20.0f * scale;
 
 	// placar
 	if ( cgs.gametype == GT_DUEL )
@@ -940,23 +1303,8 @@ static void RS_DrawRightCluster( centity_t *cent ) {
 		RS_SetColor( c, rsWhite, 0.55f );
 		RS_DText( rx, y + 21.0f * scale, RS_FONT_SCALE_TINY * scale, c, off ? RS_L( "sabre desligado", "saber off" ) : RS_L( "estilo de luta", "fighting style" ), 2, qfalse );
 	}
-	else if ( weapon > WP_NONE && weapon < WP_NUM_WEAPONS && weapon != WP_MELEE
-		&& weaponData[weapon].ammoIndex > AMMO_NONE && weaponData[weapon].ammoIndex < AMMO_MAX )
-	{
-		int		idx = weaponData[weapon].ammoIndex;
-		int		ammo = cg.snap->ps.ammo[idx];
-		int		max = ammoData[idx].max > 0 ? ammoData[idx].max : 1;
-		float	af = (float)ammo / max, bw = 70.0f * scale;
-
-		if ( af > 1.0f )
-			af = 1.0f;
-		Com_sprintf( buf, sizeof( buf ), "%d", ammo );
-		RS_DText( rx, y + 3.0f * scale, RS_FONT_SCALE_BIG * scale, ammo > 0 ? rsWhite : rsRed, buf, 2, qfalse );
-		RS_SetColor( c, rsBg, 1.0f );
-		RS_DRect( rx - bw, y + 24.0f * scale, bw, 2.0f * scale, c );
-		RS_SetColor( c, af < 0.2f ? rsRed : rsCyan, 1.0f );
-		RS_DRect( rx - bw * af, y + 24.0f * scale, bw * af, 2.0f * scale, c );
-	}
+	else if ( weapon > WP_NONE && weapon < WP_NUM_WEAPONS )
+		RS_DrawWeaponBlock( weapon, rx, y, scale );
 }
 
 /*

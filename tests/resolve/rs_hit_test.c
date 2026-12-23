@@ -1212,6 +1212,50 @@ int main( void ) {
 		RS_DeathPush( def, atk, MOD_SABER ); CHECK( d->ps.velocity[0] > 200 && fabsf( d->ps.velocity[1] ) < 1, "sem medida, empurra para longe: %.0f %.0f", d->ps.velocity[0], d->ps.velocity[1] );
 	}
 
+	/* 1.2.0: tiro devolvido no tempo do perfeito volta mais forte */
+	{
+		gentity_t shot, *e;
+		vec3_t f, rt, up;
+		int i; float worst = 1.0f, sum = 0.0f;
+
+		memset( &shot, 0, sizeof( shot ) ); shot.damage = 20; shot.splashDamage = 40;
+		scene( 100, 0 ); RS_ShotReturned( def, &shot );
+		CHECK( shot.damage == 30 && shot.splashDamage == 60, "perfeito: +50%% (%d, %d)", shot.damage, shot.splashDamage );
+		e = findEv( RS_EV_PERFECT ); CHECK( e && ( e->s.constantLight & RS_EVF_SHOT ) && e->s.otherEntityNum == 0, "evento do tiro" );
+		RS_ShotReturned( def, &shot ); RS_ShotReturned( def, &shot ); RS_ShotReturned( def, &shot );
+		CHECK( shot.damage == 60, "ping-pong perfeito para em 300%% (%d)", shot.damage );
+		shot.damage = 20; shot.rsShotDamage = 0;
+		scene( 151, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20 && !evCount, "fora da janela: dano normal" );
+		scene( 100, 0 ); def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK; RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "anti-spam: dano normal" );
+		scene( -1, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "sem guarda (golpe que acertou o tiro): dano normal" );
+		rsParams.rs_gunPerfectMult = 100; scene( 100, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "rs_gunPerfectMult 100: desligado" ); rsParams.rs_gunPerfectMult = 150;
+
+		/* dispersão correndo: dentro do cone, espalhada, e nada parado */
+		scene( -1, 0 ); def->client->ps.weapon = WP_BLASTER; def->client->ps.pm_type = PM_NORMAL; def->client->ps.groundEntityNum = 0;
+		VectorSet( f, 1, 0, 0 ); VectorSet( rt, 0, -1, 0 ); VectorSet( up, 0, 0, 1 );
+		RS_GunSpread( def, f, rt, up ); CHECK( f[0] == 1.0f, "parado: no centro" );
+		VectorSet( def->client->ps.velocity, 250, 0, 0 );
+		for ( i = 0; i < 2000; i++ ) {
+			VectorSet( f, 1, 0, 0 ); VectorSet( rt, 0, -1, 0 ); VectorSet( up, 0, 0, 1 );
+			RS_GunSpread( def, f, rt, up );
+			if ( f[0] < worst ) worst = f[0];
+			sum += f[0];
+		}
+		CHECK( worst >= cosf( DEG2RAD( 3.02f ) ) && worst < cosf( DEG2RAD( 2.8f ) ), "correndo: até 3 graus (%.2f)", RAD2DEG( acosf( worst ) ) );
+		CHECK( sum / 2000 < 1.0f, "espalha" );
+		def->client->ps.weapon = WP_THERMAL; VectorSet( f, 1, 0, 0 ); RS_GunSpread( def, f, rt, up ); CHECK( f[0] == 1.0f, "granada não" );
+
+		/* bot com arma de fogo mira sozinho para atirar */
+		{
+			usercmd_t uc;
+			scene( -1, 0 ); def->client->ps.weapon = WP_BLASTER; def->client->ps.pm_type = PM_NORMAL;
+			memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc ); CHECK( !( uc.buttons & BUTTON_RS_BLOCK ), "bot sem atirar: arma baixa" );
+			uc.buttons = BUTTON_ATTACK; RS_AIUserCmd( def, &uc ); CHECK( ( uc.buttons & BUTTON_RS_BLOCK ) && ( uc.buttons & BUTTON_ATTACK ), "bot atirando: na mira" );
+			level.time += 1000; memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc ); CHECK( uc.buttons & BUTTON_RS_BLOCK, "segue na mira entre os tiros" );
+			level.time += 1000; memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc ); CHECK( !( uc.buttons & BUTTON_RS_BLOCK ), "e abaixa depois" );
+		}
+	}
+
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;
 }

@@ -10,8 +10,9 @@ static int		tests, fails;
 cg_t				cg;
 cgs_t				cgs;
 centity_t			cg_entities[MAX_GENTITIES];
-rsParams_t			rsParams;
-vmCvar_t			rs_holster, rs_holsterStaff, rs_holsterAuto, rs_holsterHold;
+vmCvar_t			rs_holster, rs_holsterStaff, rs_holsterAuto, rs_holsterHold, rs_gunHolster;
+int					WeaponReadyAnim[WP_NUM_WEAPONS] = { [WP_BRYAR_PISTOL] = TORSO_WEAPONREADY2, [WP_BLASTER] = TORSO_WEAPONREADY3 };
+int					WeaponAttackAnim[WP_NUM_WEAPONS] = { [WP_BRYAR_PISTOL] = BOTH_ATTACK2, [WP_BLASTER] = BOTH_ATTACK3 };
 cgameImport_t		*trap;
 
 qboolean BG_InSlopeAnim( int anim ) { return ( anim >= LEGS_LEFTUP1 && anim <= LEGS_RIGHTUP5 ) ? qtrue : qfalse; }
@@ -174,7 +175,45 @@ static void TestAuto( void ) {
 	Think( &s, 20 ); CHECK( H.stowed, "apareceu já apagada: já no cinto, sem o gesto" );
 }
 
+static void Gun( entityState_t *s, int ms, qboolean local ) { int t; for ( t = 0; t < ms; t += 20 ) { cg.time += 20; RsGunThink( &H, s, local ); } }
+
+static void TestGun( void ) {
+	entityState_t s;
+
+	Reset(); memset( &s, 0, sizeof( s ) ); memset( &H, 0, sizeof( H ) );
+	rs_holster.integer = 1; rs_gunHolster.value = 8; rsParams.rs_gunAim = 1; cg.renderingThirdPerson = qtrue;
+	s.eType = ET_PLAYER; s.weapon = WP_BLASTER; s.legsAnim = BOTH_STAND1; s.torsoAnim = TORSO_WEAPONIDLE3;
+
+	Gun( &s, 7700, qtrue ); CHECK( !H.stowed && !H.gestureTime, "arma baixa há 7,7 s: na mão" );
+	Gun( &s, 200, qtrue ); CHECK( !H.stowed && H.gestureTime, "faz o gesto" );
+	Gun( &s, 300, qtrue ); CHECK( H.stowed, "8 s: no coldre" );
+	s.torsoAnim = BOTH_MELEE1; Gun( &s, 400, qtrue ); CHECK( H.stowed, "soco: continua no coldre" );
+	s.torsoAnim = BOTH_FORCEPUSH; Gun( &s, 400, qtrue ); CHECK( H.stowed, "Força: continua no coldre" );
+	s.torsoAnim = BOTH_MELEE1; cg.predictedPlayerState.weapon = WP_BLASTER; cg.predictedPlayerState.stats[STAT_RS_FLAGS2] |= RS_FLAG2_GUNAIM; Gun( &s, 20, qtrue ); CHECK( !H.stowed, "mirar no meio do soco: volta na hora" );
+	cg.predictedPlayerState.stats[STAT_RS_FLAGS2] = 0; s.torsoAnim = TORSO_WEAPONIDLE3; Gun( &s, 9000, qtrue );
+	s.torsoAnim = TORSO_WEAPONREADY3; Gun( &s, 20, qtrue ); CHECK( !H.stowed, "mirou: na mão no mesmo quadro" );
+	Gun( &s, 20000, qtrue ); CHECK( !H.stowed, "na mira ela nunca guarda" );
+	s.torsoAnim = TORSO_WEAPONIDLE3; Gun( &s, 7000, qtrue ); CHECK( !H.stowed, "a contagem começa quando abaixa" );
+	s.torsoAnim = BOTH_ATTACK3; Gun( &s, 20, qtrue ); s.torsoAnim = TORSO_WEAPONIDLE3; Gun( &s, 7000, qtrue ); CHECK( !H.stowed, "atirar zera a contagem" );
+	Gun( &s, 1300, qtrue ); CHECK( H.stowed, "e guarda depois" );
+	s.weapon = WP_BRYAR_PISTOL; s.torsoAnim = TORSO_WEAPONIDLE2; Gun( &s, 20, qtrue ); CHECK( !H.stowed, "trocou de arma: a nova está na mão" );
+	s.torsoAnim = BOTH_JUMP1; Gun( &s, 12000, qtrue ); CHECK( !H.stowed, "braço ocupado: espera" );
+	s.torsoAnim = TORSO_WEAPONIDLE2; Gun( &s, 260, qtrue ); CHECK( H.stowed, "braço livre: guarda" );
+	cg.renderingThirdPerson = qfalse; s.torsoAnim = BOTH_MELEE2; Gun( &s, 20, qtrue ); CHECK( !H.stowed, "primeira pessoa: o soco é com a arma na mão" );
+	Gun( &s, 20, qfalse ); cg.renderingThirdPerson = qtrue;
+	s.torsoAnim = TORSO_WEAPONIDLE2; Gun( &s, 9000, qtrue ); s.eFlags = EF_FIRING; Gun( &s, 20, qtrue ); CHECK( !H.stowed, "atirando" ); s.eFlags = 0;
+	s.m_iVehicleNum = 3; Gun( &s, 9000, qtrue ); CHECK( !H.stowed, "no veículo não" ); s.m_iVehicleNum = 0;
+	rs_gunHolster.value = 0; Gun( &s, 60000, qtrue ); CHECK( !H.stowed, "rs_gunHolster 0" ); rs_gunHolster.value = 8;
+	memset( &H, 0, sizeof( H ) ); Gun( &s, 20, qfalse ); CHECK( H.stowed, "outro jogador apareceu de arma baixa: já no coldre" );
+	memset( &H, 0, sizeof( H ) ); Gun( &s, 20, qtrue ); CHECK( !H.stowed, "eu nasci: na mão" );
+	s.torsoAnim = s.legsAnim = BOTH_STAND1IDLE1; Gun( &s, 9000, qtrue ); CHECK( H.stowed, "parado há tempo, com a animação de espera: guarda" ); s.legsAnim = BOTH_STAND1;
+	/* sem a regra da mira a pose parada é a de pronto */
+	rsParams.rs_gunAim = 0; s.torsoAnim = TORSO_WEAPONREADY2; Gun( &s, 9000, qtrue ); CHECK( H.stowed, "rs_gunAim 0: guarda pela pose do JKA" );
+	s.torsoAnim = BOTH_ATTACK2; Gun( &s, 20, qtrue ); CHECK( !H.stowed, "rs_gunAim 0: atirar traz de volta" );
+}
+
 int main( void ) {
+	TestGun();
 	trap = &fake;
 	fake.Key_GetKey = F_GetKey; fake.Key_IsDown = F_IsDown; fake.Key_GetCatcher = F_Catcher;
 	fake.SendConsoleCommand = F_Console; fake.GetCurrentCmdNumber = F_CmdNum; fake.GetUserCmd = F_Cmd;

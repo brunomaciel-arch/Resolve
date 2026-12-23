@@ -51,6 +51,10 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_guardWalk` | `1` | Correndo com a guarda erguida, o personagem passa a andar. Só a tecla de andar (ou ficar parado) dá a guarda pesada (1 = ligado) |
 | `rs_fists` | `1` | Segurar a tecla do sabre guarda o cabo de verdade e deixa as mãos livres: ataque dá socos, ataque alternativo chuta, tocar a tecla ou bloquear saca o sabre (1 = ligado) |
 | `rs_fistsKick` | `1` | Com as mãos livres, o ataque alternativo chuta para o lado em que você anda (parado, para a frente); o ataque comum continua soco (0 = soco nos dois, como no JKA) |
+| `rs_gunAim` | `1` | Armas de fogo só atiram na mira (bloqueio seguro). Sem mirar, ataque é soco e alternativo é chute (0 = como no JKA) |
+| `rs_gunRunSpread` | `3` | Dispersão a mais, em graus, ao atirar correndo ou no ar (parado ou andando não muda; 0 = nenhuma) |
+| `rs_gunPerfectMult` | `150` | Dano, em %, do tiro devolvido pelo sabre com a guarda na janela do perfeito (100 = igual ao tiro comum) |
+| `rs_gunPerfectMax` | `300` | Limite, em % do dano original, para o tiro devolvido no perfeito várias vezes |
 | `rs_blockArc` | `240` | Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre |
 | `rs_autoParry` | `1` | Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado) |
 | `rs_autoParryRange` | `160` | Distância, em unidades do jogo, em que a guarda começa a seguir o golpe do adversário |
@@ -187,5 +191,11 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_stylePair` | `2` | O estilo que acompanha Desann ou Tavion: 1 = Rápido, 2 = Médio, 3 = Forte |
 | `rs_holster` | `1` | Sabre guardado à mostra quando você está com outra arma: cintura, um de cada lado com dois sabres, costas com o bastão (1 = ligado) |
 | `rs_holsterAuto` | `3` | Segundos com a lâmina apagada até o cabo ir sozinho da mão para o coldre. Atacar ou acender traz de volta na hora (0 = fica na mão) |
+| `rs_gunHolster` | `8` | Segundos sem mirar nem atirar até a arma de fogo ir sozinha para o coldre (pistola na perna, as outras nas costas). Mirar traz de volta na hora (0 = fica na mão) |
+| `rs_gunZoom` | `0.8` | Zoom ao mirar com arma de fogo: quanto da vista fica (0.4 = zoom forte, 0.8 = leve, 1 = sem zoom) |
+| `rs_aimCam` | `1` | Mirando em terceira pessoa, a câmera chega perto e vai para o ombro direito (0 = fica onde está) |
+| `rs_aimReticle` | `1` | Mira própria de cada arma de fogo em volta do ponto: abre correndo e mostra a carga do tiro especial (0 = só o ponto) |
+| `rs_aimDim` | `0.35` | Opacidade do ponto da mira com a arma baixa, sem mirar (1 = igual à da mira erguida) |
+| `rs_hudSelect` | `1` | Troca de armas, poderes e itens no estilo do Resolve, com a HUD completa (0 = a do JKA) |
 | `rs_holsterHold` | `400` | Segurar a tecla do sabre por estes ms guarda o cabo de verdade e deixa as mãos livres (0 = desligado, a tecla só liga e apaga) |
 | `rs_holsterStaff` | `0` | Onde fica o bastão guardado: 0 = nas costas, 1 = na cintura |

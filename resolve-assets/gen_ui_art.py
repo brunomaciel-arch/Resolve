@@ -654,6 +654,68 @@ def crosshair_art():
 	Image.fromarray(im.astype(np.uint8), "RGBA").save(os.path.join(OUT, "crosshair_flash.png"))
 
 
+def reticles(n=256):
+	"""miras das armas de fogo (1.2.0): traço branco com contorno escuro, para ler em parede clara e escura.
+	A forma vai até 86% da metade da imagem (cg_resolve_hud.c conta com isso)."""
+	R = n / 2 * 0.86
+	def arc(c, r, mid, half):
+		c.new_sub_path()
+		c.arc(0, 0, r, math.radians(mid - half), math.radians(mid + half))
+	def tick(c, ang, r0, r1):
+		a = math.radians(ang)
+		c.move_to(math.cos(a) * r0, math.sin(a) * r0)
+		c.line_to(math.cos(a) * r1, math.sin(a) * r1)
+	def pistol(c):		# quatro arcos curtos nas diagonais
+		for a in (45, 135, 225, 315):
+			arc(c, R * .92, a, 17)
+	def rifle(c):		# traços em cima, embaixo e dos lados, e dois arcos
+		for a in (0, 90, 180):
+			tick(c, a, R * .62, R * .96)
+		for a in (-45, 225):
+			arc(c, R * .90, a, 20)
+	def precise(c):		# anel fino e quatro traços longos para dentro
+		arc(c, R * .94, 0, 180)
+		for a in (0, 90, 180, 270):
+			tick(c, a, R * .42, R * .94)
+	def bow(c):			# duas pontas de flecha deitadas e um traço embaixo
+		for s in (-1, 1):
+			c.move_to(s * R * .62, -R * .52); c.line_to(s * R * .95, 0); c.line_to(s * R * .62, R * .52)
+		tick(c, 90, R * .58, R * .92)
+	def auto(c):		# três arcos longos
+		for a in (-90, 30, 150):
+			arc(c, R * .92, a, 40)
+		tick(c, 90, R * .66, R * .92)
+	def ion(c):			# hexágono aberto nos lados
+		for k in range(6):
+			a0, a1 = math.radians(60 * k - 90 + 9), math.radians(60 * k - 90 + 51)
+			c.move_to(math.cos(a0) * R * .93, math.sin(a0) * R * .93)
+			c.line_to(math.cos(a1) * R * .93, math.sin(a1) * R * .93)
+	def wide(c):		# parênteses largos
+		arc(c, R * .93, 0, 42)
+		arc(c, R * .93, 180, 42)
+		for a in (90, 270):
+			tick(c, a, R * .78, R * .93)
+	def heavy(c):		# cantos de um quadrado
+		q, d = R * .74, R * .30
+		for sx in (-1, 1):
+			for sy in (-1, 1):
+				c.move_to(sx * q, sy * (q - d)); c.line_to(sx * q, sy * q); c.line_to(sx * (q - d), sy * q)
+	for name, draw in (("pistol", pistol), ("rifle", rifle), ("precise", precise), ("bow", bow), ("auto", auto), ("ion", ion), ("wide", wide), ("heavy", heavy)):
+		s, c = surface(n, n)
+		c.translate(n / 2, n / 2)
+		c.set_line_cap(cairo.LINE_CAP_BUTT)
+		c.set_line_join(cairo.LINE_JOIN_MITER)
+		thin = 0.62 if name == "precise" else 1.0
+		draw(c)
+		c.set_source_rgba(0.02, 0.03, 0.05, 0.55)
+		c.set_line_width((9.0 * thin + 6.0) * n / 256)
+		c.stroke_preserve()
+		c.set_source_rgba(1, 1, 1, 1)
+		c.set_line_width(9.0 * thin * n / 256)
+		c.stroke()
+		save(s, "reticle_" + name)
+
+
 def no_icon(n=128):
 	"""silhueta para personagem sem icon_default (lista de personagens, 1.1.1)"""
 	s, c = surface(n, n)
@@ -687,6 +749,7 @@ def main():
 	save(cursor(), "cursor")
 	save(no_icon(), "no_icon")
 	crosshair_art()
+	reticles()
 	save(solid(INK), "ink", mip=False)
 	save(solid((0, 0, 0), 0.0), "empty", mip=False)
 	save(hl_row(CYAN), "hl_row", mip=False)

@@ -352,7 +352,7 @@ CG_CalcTargetThirdPersonViewLocation
 */
 static void CG_CalcIdealThirdPersonViewLocation(void)
 {
-	float thirdPersonRange = CG_RsCamRange( cg_thirdPersonRange.value );	// RESOLVE 1.0.4: limite do servidor (rs_camMaxRange)
+	float thirdPersonRange = CG_RsAimRange( CG_RsCamRange( cg_thirdPersonRange.value ) );	// RESOLVE 1.0.4: limite do servidor (rs_camMaxRange)
 
 	if (cg.snap && cg.snap->ps.m_iVehicleNum)
 	{
@@ -627,7 +627,7 @@ extern qboolean BG_UnrestrainedPitchRoll( playerState_t *ps, Vehicle_t *pVeh );
 static void CG_OffsetThirdPersonView( void )
 {
 	vec3_t diff;
-	float thirdPersonHorzOffset = CG_RsCamSide( cg_thirdPersonHorzOffset.value );	// RESOLVE 1.0.4: limite do servidor (rs_camMaxSide)
+	float thirdPersonHorzOffset = CG_RsCamSide( CG_RsAimSide( cg_thirdPersonHorzOffset.value ) );	// RESOLVE 1.0.4: limite do servidor (rs_camMaxSide)
 	float deltayaw;
 
 	if (cg.snap && cg.snap->ps.m_iVehicleNum)
@@ -821,6 +821,17 @@ static void CG_OffsetThirdPersonView( void )
 
 	// ...and of course we should copy the new view location to the proper spot too.
 	VectorCopy(cameraCurLoc, cg.refdef.vieworg);
+
+	// RESOLVE 1.2.0: por cima do ombro na mira. Fora da suavização, para a vista não virar
+	if ( CG_RsAimShoulder() != 0.0f )
+	{
+		trace_t trace;
+		vec3_t side;
+		AnglesToAxis( cg.refdef.viewangles, cg.refdef.viewaxis );
+		VectorMA( cameraCurLoc, CG_RsAimShoulder(), cg.refdef.viewaxis[1], side );
+		CG_Trace( &trace, cameraCurLoc, cameramins, cameramaxs, side, cg.snap->ps.clientNum, MASK_CAMERACLIP );
+		VectorCopy( trace.endpos, cg.refdef.vieworg );
+	}
 
 	cameraLastFrame=cg.time;
 }
@@ -1242,6 +1253,7 @@ static int CG_CalcFov( void ) {
 			{
 				fov_x = cg.predictedPlayerState.zoomFov + f * ( fov_x - cg.predictedPlayerState.zoomFov );
 			}
+			fov_x = CG_RsGunFov( fov_x );	// RESOLVE 1.2.0: zoom leve da mira
 		}
 	}
 
@@ -1281,7 +1293,7 @@ static int CG_CalcFov( void ) {
 		cg.zoomSensitivity = zoomFov/cgFov;
 	}
 	else if ( !cg.zoomed ) {
-		cg.zoomSensitivity = 1;
+		cg.zoomSensitivity = CG_RsGunSensitivity();	// RESOLVE 1.2.0
 	} else {
 		cg.zoomSensitivity = cg.refdef.fov_y / 75.0;
 	}
@@ -1784,6 +1796,7 @@ void CG_DrawSkyBoxPortal(const char *cstr)
 			if ( f <= 1.0 ) {
 				fov_x = zoomFov + f * ( fov_x - zoomFov);
 			}
+			fov_x = CG_RsGunFov( fov_x );	// RESOLVE 1.2.0: o céu acompanha
 		}
 	}
 
@@ -2619,6 +2632,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		cg.renderingThirdPerson = 0;
 	}
 
+	CG_RsGunFrame();	// RESOLVE 1.2.0: mira das armas de fogo
 	CG_RsPhotoFrame();	// RESOLVE 1.0.4: Photo mode (teclas, congelar, câmera; decide se você aparece)
 
 	// build cg.refdef

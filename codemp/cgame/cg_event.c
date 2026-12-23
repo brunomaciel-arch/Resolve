@@ -1824,6 +1824,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		break;
 		//End NPC sounds
 
+	case EV_RS_BASH:	// RESOLVE 1.2.0: soco com a arma de fogo na mão
+		DEBUGNAME("EV_RS_BASH");
+		break;	// o som do soco vem da própria animação
+
 	case EV_RS_COMBAT:	// RESOLVE: resultado de bloqueio, postura quebrada etc.
 		DEBUGNAME("EV_RS_COMBAT");
 		CG_RsCombatEvent( cent );

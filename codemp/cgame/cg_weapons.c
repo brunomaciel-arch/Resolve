@@ -848,6 +848,8 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	VectorMA( hand.origin, cg_gunY.value, cg.refdef.viewaxis[1], hand.origin );
 	VectorMA( hand.origin, (cg_gunZ.value+fovOffset), cg.refdef.viewaxis[2], hand.origin );
 
+	if ( !CG_RsGunViewmodel( ps, hand.origin, angles ) )	// RESOLVE 1.2.0: baixa, na mira ou no coldre
+		return;
 	AnglesToAxis( angles, hand.axis );
 
 	if ( cg_fovViewmodel.integer )

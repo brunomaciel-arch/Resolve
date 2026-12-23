@@ -1,5 +1,20 @@
 # RESOLVE — histórico de versões
 
+## 1.2.0 — 23/12/2026
+Armas de fogo com mira, soco e chute, tiro devolvido mais forte, coldre automático e HUD de armas. Tudo em game, cgame e ui, sem mexer no motor.
+
+- **Mira** (`RS_GunCmd`, `rs_gunAim` 1): bloqueio seguro com arma de fogo = mira. Ataque atira, alternativo é o tiro especial. Sem mirar, os dois saem do comando antes do tiro e viram soco (`EV_RS_BASH`, o mesmo dano e ritmo das mãos livres) e chute (o do bastão, `PM_RsKick`, agora uma função só). Soltar a mira com o gatilho apertado não vira soco até soltar. Tiro carregado mantém a mira até sair. A luneta do Disruptor fecha com a mira. Fora da regra: granadas, minas, bastão elétrico, armas fixas, veículos e NPCs. Bots apertam a mira sozinhos ao atirar.
+- **Pose**: sem mirar, a arma fica baixa (`TORSO_WEAPONIDLE2/3`); mirando, a pose de pronto do JKA.
+- **Dispersão** (`rs_gunRunSpread` 3 graus): só correndo ou no ar, espalhada por igual no círculo. Parado ou andando (menos de 150 de velocidade), o tiro do JKA.
+- **Tiro devolvido no perfeito** (`rs_gunPerfectMult` 150, `rs_gunPerfectMax` 300): guarda na janela do perfeito, sem anti-spam. Vale para o dano direto e o da explosão. Etiqueta PERFEITO, som e flash. Devolver e a direção continuam só da Defesa de sabre.
+- **Zoom** (`rs_gunZoom` 0.8), com a sensibilidade e o céu acompanhando. **Câmera no ombro** (`rs_aimCam`): perto e à direita (à esquerda para quem usa `cg_thirdPersonHorzOffset` positivo). Aplicada depois da suavização: o deslocamento do JKA entra nela e vira a vista.
+- **Mira por arma** (`rs_aimReticle`): oito desenhos, com o tamanho real da dispersão e o arco da carga (pistola, balestra, DEMP 2). O ponto fica a 35% com a arma baixa (`rs_aimDim`).
+- **Coldre automático** (`rs_gunHolster` 8 s, só desenho, para todos os jogadores): pistola na coxa direita (atrás da cintura com dois sabres), as outras nas costas, por cima do bastão. Mirar traz de volta no mesmo quadro. Soco e chute saem de mãos livres. Em primeira pessoa a arma sai da tela, e o soco é uma coronhada.
+- **HUD**: nome da arma, contagem, barra em 10 segmentos, aviso em vermelho e "sem carga para o especial". Tira de troca de armas, poderes e itens (`rs_hudSelect`; 0 = a do JKA).
+- **Menu**: aba Armas de fogo no F7 (`/rs_menu guns`).
+- Segurar a guarda ou a mira não deixa mais a animação de espera começar.
+- Testes novos no `rs_pmove_test`, `rs_hit_test` e `rs_holster_test`; partidas nos três motores com armas de teste (os modelos do jogo não cabem na transferência).
+
 ## 1.1.1 — 23/12/2026
 Chute com as mãos livres, escolha de mira, flash do perfeito em três modos e todo personagem instalado na lista.
 

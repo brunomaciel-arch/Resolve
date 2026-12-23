@@ -3469,6 +3469,17 @@ void WP_FireStunBaton( gentity_t *ent, qboolean alt_fire )
 //---------------------------------------------------------
 // FireMelee
 //---------------------------------------------------------
+void WP_FireMelee( gentity_t *ent, qboolean alt_fire );
+
+// RESOLVE 1.2.0: soco com a arma de fogo na mão (EV_RS_BASH). O mesmo soco das mãos livres.
+void RS_FireBash( gentity_t *ent )
+{
+	if ( !ent || !ent->client )
+		return;
+	AngleVectors( ent->client->ps.viewangles, forward, vright, up );
+	WP_FireMelee( ent, qfalse );
+}
+
 void WP_FireMelee( gentity_t *ent, qboolean alt_fire )
 {
 	gentity_t	*tr_ent;
@@ -4574,6 +4585,7 @@ void FireWeapon( gentity_t *ent, qboolean altFire ) {
 		}
 
 		CalcMuzzlePoint ( ent, forward, vright, up, muzzle );
+		RS_GunSpread( ent, forward, vright, up );	// RESOLVE 1.2.0: correndo, o tiro abre
 
 		// fire the specific weapon
 		switch( ent->s.weapon ) {

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.1.1" src="https://img.shields.io/badge/version-1.1.1-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -137,12 +137,31 @@ color. Crosshair mods in `.pk3` go in `base` or `resolve` and show up by themsel
 TGA (transparent, 64x64 or 128x128) in `GameData/resolve/gfx/crosshairs`. The perfect block flash can be around the
 screen, on the crosshair, or off.
 
+### Firearms
+
+Hold block (right button) to **aim**. While aiming, attack shoots and alternate attack is each gun's special shot. Without
+aiming the gun stays lowered: attack punches and alternate attack kicks.
+
+- **Light zoom**, an over-the-shoulder camera in third person, and a **reticle for each gun**. It opens while you run or
+  jump, as far as the shot can stray (3 degrees), and shows the charge of held shots. Standing or walking, shots fly as
+  they do in JKA.
+- **Perfectly returned shots**: with the guard up for less than 150 ms, the shot goes back with 50% more damage. Where it
+  goes still depends only on your Saber Defense level.
+- **Holsters by itself**: 8 seconds without aiming or shooting and the pistol goes to the leg, bigger guns to the back.
+  Aiming brings it back at once.
+- **HUD**: name, segmented ammo and a strip for weapons, Force powers and items in the Resolve style.
+
+<p align="center"><img src="docs/images/menu_guns.jpg" alt="Firearms tab in the F7 menu" width="80%"></p>
+
+Grenades, mines, emplaced guns and vehicles work as in JKA. Bots aim and shoot by the same rule. Options in
+**F7 › Firearms**; the server turns the rule off with `rs_gunAim 0`.
+
 ### Controls
 
 | Action | Recommended key |
 |---|---|
-| Block (hold) | Right mouse button |
-| Alternate attack | Mouse wheel button |
+| Block with the saber / aim with a gun (hold) | Right mouse button |
+| Alternate attack / special shot / kick | Mouse wheel button |
 | Feint / saber on-off / put away (hold) | `1` |
 | Saber style | `L` |
 | Walk (heavy guard) | `Shift` |
@@ -220,7 +239,7 @@ turn the mode off (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Download `RESOLVE-1.1.1.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.2.0.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.
@@ -261,7 +280,7 @@ requirements.
 | Path | What is there |
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Combat rules, posture, bots (server and shared movement code) |
-| `codemp/cgame/cg_resolve_*` | HUD, loading screen, scoreboard, Photo mode, saber blade and trail, ragdoll, holster |
+| `codemp/cgame/cg_resolve_*` | HUD, loading screen, scoreboard, Photo mode, saber blade and trail, ragdoll, holster, firearms |
 | `codemp/ui/ui_rs.c`, `ui_resolve.c` | Menu design system, languages and commands |
 | `resolve-assets/` | Menu, font and art generators, `pk3` contents, docs, launcher and packaging |
 | `tests/resolve/` | Test suites and preview renderers that run outside the game |
@@ -271,8 +290,6 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 ## Roadmap
 
-- **1.2:** firearms with aiming (right button to aim, left to fire; punch when not aiming), aim
-  reticle and zoom, extra damage for perfectly timed deflections.
 - **1.3 and later:** private isolated duels, a server admin system, more blade styles,
   emotes.
 

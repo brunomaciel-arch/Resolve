@@ -238,6 +238,10 @@ RS_FX_TIME	Trail length	Duração do rastro
 RS_FX_TIME_D	How long the blade stays lit behind the swing.	Quanto tempo a lâmina fica acesa atrás do golpe.
 RS_FX_TRAIL	Trail	Rastro
 RS_FX_TRAIL_D	Resolve: a wide, soft fan with a glowing edge. Precise: short and sharp, the blade itself stretched along the swing, like SFX Sabers. Classic: the original JKA blade and trail.	Resolve: leque largo e suave, com a borda acesa. Preciso: curto e nítido, a própria lâmina esticada pelo golpe, como no SFX Sabers. Clássico: lâmina e rastro originais do JKA.
+RS_GH_15	After 15 s	Após 15 s
+RS_GH_30	After 30 s	Após 30 s
+RS_GH_4	After 4 s	Após 4 s
+RS_GH_8	After 8 s	Após 8 s
 RS_GT_CTF	Capture the flag	Capture a bandeira
 RS_GT_CTY	Capture the Ysalamiri	Capture o Ysalamiri
 RS_GT_DUEL	Duel	Duelo
@@ -248,6 +252,27 @@ RS_GT_POWERDUEL	Power duel	Duelo de poder
 RS_GT_SIEGE	Siege	Cerco
 RS_GT_SINGLE	Single player	Um jogador
 RS_GT_TEAM	Team FFA	Equipes
+RS_G_AIM	Aiming	Na mira
+RS_G_CAM	Shoulder camera	Câmera no ombro
+RS_G_CAM_D	Third person: the camera comes closer and over the shoulder while you aim.	Terceira pessoa: a câmera chega perto, por cima do ombro, enquanto você mira.
+RS_G_DIM	Dot with gun lowered	Ponto com a arma baixa
+RS_G_DIM_D	How visible the crosshair is while you are not aiming.	O quanto a mira aparece enquanto você não está mirando.
+RS_G_HOLS	Put gun away by itself	Guardar a arma sozinho
+RS_G_HOLS_D	Without aiming or shooting for a while, the pistol goes to the leg and bigger guns to the back. Aiming brings it back at once.	Sem mirar nem atirar por um tempo, a pistola vai para a perna e as armas maiores para as costas. Mirar traz de volta na hora.
+RS_G_NOTE	Hold block to aim: attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.	Segure o bloqueio para mirar: ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute.
+RS_G_RET	Weapon reticle	Mira da arma
+RS_G_RET_D	Each gun has its own reticle around the dot. It opens as far as the shot can stray while you run, and shows the charge of held shots.	Cada arma tem a sua, em volta do ponto. Ela abre até onde o tiro pode ir enquanto você corre, e mostra a carga do tiro segurado.
+RS_G_RULES	Server rules	Regras do servidor
+RS_G_SEL	Weapon and Force strip	Troca de armas e poderes
+RS_G_SEL0	JKA	Do JKA
+RS_G_SEL1	Resolve	Do Resolve
+RS_G_SEL_D	The strip that appears when you change weapon, Force power or item.	A tira que aparece ao trocar de arma, poder da Força ou item.
+RS_G_Z0	None	Sem zoom
+RS_G_Z1	Light	Leve
+RS_G_Z2	Medium	Médio
+RS_G_Z3	Strong	Forte
+RS_G_ZOOM	Zoom	Zoom
+RS_G_ZOOM_D	How much closer the view gets while you hold block with a gun. The mouse slows down along with it.	O quanto a vista aproxima enquanto você segura o bloqueio com a arma. O mouse desacelera junto.
 RS_HA_1	After 1.5 s	Após 1,5 s
 RS_HA_3	After 3 s	Após 3 s
 RS_HA_6	After 6 s	Após 6 s
@@ -320,18 +345,20 @@ RS_KT_MOVE	Movement	Movimento
 RS_KT_OTHER	Other	Outros
 RS_KT_WEAPONS	Weapons	Armas
 RS_KV_DECISIVE	Decisive blow	Golpe decisivo
+RS_KV_GPERF	Perfectly returned shot	Tiro devolvido no perfeito
+RS_KV_GSPREAD	Spread while running (degrees)	Dispersão correndo (graus)
 RS_K_3RD	Third person	Terceira pessoa
 RS_K_3RD_D	Switches between first and third person.	Troca entre primeira e terceira pessoa.
 RS_K_ABSORB	Absorb	Absorção
 RS_K_ABSORB_D	Force Absorb.	Absorção da Força.
 RS_K_ALT	Alternate attack	Ataque alternativo
-RS_K_ALT_D	Staff style with a direction: kick. Other styles: throws the saber.	Estilo bastão com uma direção: chute. Outros estilos: arremessa o sabre.
+RS_K_ALT_D	Saber: throws it (staff with a direction: kick). Firearm aimed: special shot. Bare hands or gun lowered: kick.	Sabre: arremessa (bastão com uma direção: chute). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute.
 RS_K_ATTACK	Attack	Atacar
 RS_K_ATTACK_D	Swings the saber or fires the weapon.	Golpeia com o sabre ou atira com a arma.
 RS_K_BACK	Backpedal	Andar para trás
 RS_K_BACK_D	Moves backward.	Anda para trás.
-RS_K_BLOCK	Block (hold)	Bloquear (segurar)
-RS_K_BLOCK_D	Hold to defend. A perfect block is pressing close to the impact: it fills the attacker's posture and opens a counter-attack.	Segure para defender. O perfeito é apertar perto do impacto: enche a postura de quem atacou e abre o contra-ataque.
+RS_K_BLOCK	Block / aim (hold)	Bloquear / mirar
+RS_K_BLOCK_D	Saber: hold to defend; pressing close to the impact is a perfect block. Firearm: hold to aim; only then attack shoots.	Sabre: segure para defender; apertar perto do impacto é o bloqueio perfeito. Arma de fogo: segure para mirar; só assim o ataque atira.
 RS_K_BOW	Bow	Saudar
 RS_K_BOW_D	Bows.	Faz uma reverência.
 RS_K_CENTER	Center view	Centralizar visão
@@ -611,13 +638,14 @@ RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
 RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
 RS_RC_CROSS	Crosshair	Mira
 RS_RC_FX	Effects	Efeitos
+RS_RC_GUNS	Firearms	Armas de fogo
 RS_RC_HUD	HUD	HUD
 RS_RC_RULES	Rules	Regras
 RS_RS_BOTS	Bot difficulty	Dificuldade dos bots
 RS_RS_NOW	Current values	Valores atuais
 RS_RS_PRESETS	Rule presets	Presets de regras
 RS_RS_RULES_NOTE	Rules apply to the whole server. In your own game they change right away; type /rs_info in the console for every value.	As regras valem para o servidor inteiro. No seu jogo, mudam na hora; digite /rs_info no console para ver todos os valores.
-RS_RS_SUB	saber combat options	opções do combate de sabre
+RS_RS_SUB	combat options	opções do combate
 RS_RULES_CTF	Bring the enemy flag to your base while yours is home.	Leve a bandeira inimiga até a sua base com a sua em casa.
 RS_RULES_CTY	Carry the Ysalamiri to your base. While holding it you have no Force.	Leve o Ysalamiri até a sua base. Com ele você fica sem Força.
 RS_RULES_DUEL	One on one. The winner stays, the loser waits in line.	Um contra um. Quem vence fica; quem perde volta para a fila.

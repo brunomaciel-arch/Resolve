@@ -597,8 +597,8 @@ def bind_rows():
 		]),
 		("keys_action", tr("KT_ACTION", "Combat", "Combate"), [
 			B("+attack", "ATTACK", "Attack", "Atacar", "Swings the saber or fires the weapon.", "Golpeia com o sabre ou atira com a arma."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Staff style with a direction: kick. Other styles: throws the saber.",
-			  "Estilo bastão com uma direção: chute. Outros estilos: arremessa o sabre."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa (bastão com uma direção: chute). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
 			B("+use", "USE", "Use", "Usar", "Uses doors, buttons and vehicles.", "Usa portas, botões e veículos."),
 			B("+button2", "USEITEM", "Use item", "Usar item", "Uses the selected item.", "Usa o item escolhido."),
@@ -663,11 +663,11 @@ def bind_rows():
 			B("gloat", "GLOAT", "Gloat", "Comemorar", "Gloats.", "Comemora."),
 		]),
 		("keys_resolve", "RESOLVE", [
-			B("+rs_block", "BLOCK", "Block (hold)", "Bloquear (segurar)",
-			  "Hold to defend. A perfect block is pressing close to the impact: it fills the attacker's posture and opens a counter-attack.",
-			  "Segure para defender. O perfeito é apertar perto do impacto: enche a postura de quem atacou e abre o contra-ataque."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Staff style with a direction: kick. Other styles: throws the saber.",
-			  "Estilo bastão com uma direção: chute. Outros estilos: arremessa o sabre."),
+			B("+rs_block", "BLOCK", "Block / aim (hold)", "Bloquear / mirar",
+			  "Saber: hold to defend; pressing close to the impact is a perfect block. Firearm: hold to aim; only then attack shoots.",
+			  "Sabre: segure para defender; apertar perto do impacto é o bloqueio perfeito. Arma de fogo: segure para mirar; só assim o ataque atira."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa (bastão com uma direção: chute). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
 			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
@@ -910,9 +910,10 @@ def resolve_menu():
 	m.onESC = ['play "sound/interface/esc.wav"'] + esc
 	background(m, False)
 	title(m, "Resolve", tr("BACK", "Back", "Voltar"), esc,
-		  tr("RS_SUB", "saber combat options", "opções do combate de sabre"))
+		  tr("RS_SUB", "combat options", "opções do combate"))
 	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("hud", tr("RC_HUD", "HUD", "HUD")),
 			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
+			("guns", tr("RC_GUNS", "Firearms", "Armas de fogo")),
 			("fx", tr("RC_FX", "Effects", "Efeitos")),
 			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
@@ -1033,6 +1034,50 @@ def resolve_menu():
 		m.add(name="cross_%d" % i, group="rs_crosshair", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
 			  action=[SND], **extra)
 		yy += 21
+	# armas de fogo (1.2.0)
+	yy = 94
+	guns = [("sec", tr("G_AIM", "Aiming", "Na mira")),
+		  (T_MULTI, tr("G_ZOOM", "Zoom", "Zoom"), dict(cvar="rs_gunZoom",
+			cvarFloatList=[(tr("G_Z0", "None", "Sem zoom"), 1), (tr("G_Z1", "Light", "Leve"), 0.8), (tr("G_Z2", "Medium", "Médio"), 0.65), (tr("G_Z3", "Strong", "Forte"), 0.5)]),
+		   tr("G_ZOOM_D", "How much closer the view gets while you hold block with a gun. The mouse slows down along with it.",
+			  "O quanto a vista aproxima enquanto você segura o bloqueio com a arma. O mouse desacelera junto.")),
+		  (T_MULTI, tr("G_RET", "Weapon reticle", "Mira da arma"), dict(cvar="rs_aimReticle", cvarFloatList=on_off),
+		   tr("G_RET_D", "Each gun has its own reticle around the dot. It opens as far as the shot can stray while you run, and shows the charge of held shots.",
+			  "Cada arma tem a sua, em volta do ponto. Ela abre até onde o tiro pode ir enquanto você corre, e mostra a carga do tiro segurado.")),
+		  (T_SLIDER, tr("G_DIM", "Dot with gun lowered", "Ponto com a arma baixa"), dict(cvarFloat=("rs_aimDim", 0.35, 0, 1)),
+		   tr("G_DIM_D", "How visible the crosshair is while you are not aiming.", "O quanto a mira aparece enquanto você não está mirando.")),
+		  (T_MULTI, tr("G_CAM", "Shoulder camera", "Câmera no ombro"), dict(cvar="rs_aimCam", cvarFloatList=on_off),
+		   tr("G_CAM_D", "Third person: the camera comes closer and over the shoulder while you aim.", "Terceira pessoa: a câmera chega perto, por cima do ombro, enquanto você mira.")),
+		  ("sec", tr("FX_HOLSTER", "Holster", "Coldre")),
+		  (T_MULTI, tr("G_HOLS", "Put gun away by itself", "Guardar a arma sozinho"), dict(cvar="rs_gunHolster",
+			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("GH_4", "After 4 s", "Após 4 s"), 4), (tr("GH_8", "After 8 s", "Após 8 s"), 8), (tr("GH_15", "After 15 s", "Após 15 s"), 15), (tr("GH_30", "After 30 s", "Após 30 s"), 30)],
+			cvarTest="rs_holster", hideCvar=["0"]),
+		   tr("G_HOLS_D", "Without aiming or shooting for a while, the pistol goes to the leg and bigger guns to the back. Aiming brings it back at once.",
+			  "Sem mirar nem atirar por um tempo, a pistola vai para a perna e as armas maiores para as costas. Mirar traz de volta na hora.")),
+		  ("sec", tr("RC_HUD", "HUD", "HUD")),
+		  (T_MULTI, tr("G_SEL", "Weapon and Force strip", "Troca de armas e poderes"), dict(cvar="rs_hudSelect",
+			cvarFloatList=[(tr("G_SEL0", "JKA", "Do JKA"), 0), (tr("G_SEL1", "Resolve", "Do Resolve"), 1)]),
+		   tr("G_SEL_D", "The strip that appears when you change weapon, Force power or item.", "A tira que aparece ao trocar de arma, poder da Força ou item.")),
+		  ("sec", tr("G_RULES", "Server rules", "Regras do servidor"))]
+	for i, it in enumerate(guns):
+		if it[0] == "sec":
+			yy += 8 if i else 0
+			m.add(group="rs_guns", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
+			yy += 18
+			continue
+		t, lab, extra, desc = it
+		extra = dict(extra)
+		extra.setdefault("action", [SND])
+		m.add(name="guns_%d" % i, group="rs_guns", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, **extra)
+		yy += 21
+	for i, (lab, cv, unit) in enumerate([(tr("KV_GSPREAD", "Spread while running (degrees)", "Dispersão correndo (graus)"), "rs_gunRunSpread", ""),
+										 (tr("KV_GPERF", "Perfectly returned shot", "Tiro devolvido no perfeito"), "rs_gunPerfectMult", "%")]):
+		m.add(name="gkv_%d" % i, group="rs_guns", style=KV, r=(X, yy, W, 20), visible=0, text=lab, cvar=cv, rsUnit=unit, decoration=True)
+		yy += 21
+	m.add(group="rs_guns", style=TEXT, r=(X, yy + 6, W, 36), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
+		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
+		  text=tr("G_NOTE", "Hold block to aim: attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.",
+				  "Segure o bloqueio para mirar: ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute."))
 	# efeitos: lâmina, rastro e morte (1.0.4)
 	yy = 94
 	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),

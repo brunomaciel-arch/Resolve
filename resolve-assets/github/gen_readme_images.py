@@ -88,6 +88,7 @@ def menu_background(path):
 # menus: mesmo caminho do tests/resolve/ui_previews.sh, com fundo neutro
 # --------------------------------------------------------------------------
 MENUS = [
+	("menu_guns", "en", "resolve.menu", "resolve", ["guns_1", "-rs_rules", "rs_guns"], "rs_gunRunSpread=3;rs_gunPerfectMult=150"),
 	# arquivo de saída, idioma, arquivo .menu, menu, foco e grupos
 	("menu_main", "en", "main.menu", "main", ["nav_resolve"]),
 	("menu_resolve", "en", "resolve.menu", "resolve", ["card_hardcore"]),

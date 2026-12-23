@@ -36,6 +36,9 @@ void		RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd );
 qboolean	RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target );
 void		RS_AILearnImpact( gentity_t *defender, gentity_t *attacker );
 void		RS_AIReset( int entityNum );
+// 1.2.0: armas de fogo
+void		RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up );
+void		RS_ShotReturned( gentity_t *defender, gentity_t *missile );
 
 int			RS_BotSkillLevel( int entityNum );
 

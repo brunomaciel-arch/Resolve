@@ -3150,7 +3150,7 @@
 			name				rs_bind1
 			group				resolvecontrols
 			type				ITEM_TYPE_BIND
-			text				"Bloquear (segurar):"
+			text				"Bloquear / mirar:"
 			cvar				"+rs_block"
 			rect				260 188 340 14
 			textalign			ITEM_ALIGN_RIGHT
@@ -3160,7 +3160,7 @@
 			textscale			1
 			forecolor			.615 .615 .956 1
 			visible				0
-			descText			"Segure para defender. Bloqueio perfeito: aperte perto do impacto."
+			descText			"Sabre: segure para defender. Arma de fogo: segure para mirar."
 			action 
 			{ 
 				play			sound/interface/button1
@@ -3193,7 +3193,7 @@
 			textscale			1
 			forecolor			.615 .615 .956 1
 			visible				0
-			descText			"Bastao: com uma direcao, chuta. Outros estilos: arremessa o sabre."
+			descText			"Arremessa o sabre. Arma na mira: tiro especial. Sem mirar: chute."
 			action 
 			{ 
 				play			sound/interface/button1

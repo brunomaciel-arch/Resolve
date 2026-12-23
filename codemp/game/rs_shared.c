@@ -289,3 +289,42 @@ qboolean RS_AddPosture( playerState_t *ps, int delta ) {
 		ps->weaponTime = breakTime;
 	return qtrue;
 }
+
+/*
+===========================================================================
+Armas de fogo (1.2.0)
+
+Com o bloqueio seguro, a arma vai para a mira: o ataque atira e o ataque
+alternativo é o tiro especial de cada arma. Sem mirar, a arma fica abaixada:
+ataque é soco e alternativo é chute. Granadas, minas, bastão elétrico, armas
+fixas e tudo que se usa em veículo seguem o JKA.
+===========================================================================
+*/
+
+qboolean RS_IsFirearm( int weapon ) {
+	switch ( weapon ) {
+	case WP_BRYAR_PISTOL: case WP_BLASTER: case WP_DISRUPTOR: case WP_BOWCASTER: case WP_REPEATER: case WP_DEMP2:
+	case WP_FLECHETTE: case WP_ROCKET_LAUNCHER: case WP_CONCUSSION: case WP_BRYAR_OLD:
+		return qtrue;
+	default:
+		return qfalse;
+	}
+}
+
+// NPCs não passam pela regra: eles só atiram mirando, e o JKA já os faz erguer a arma
+qboolean RS_GunRule( const playerState_t *ps ) {
+	return ( rsParams.rs_enable && rsParams.rs_gunAim && ps->clientNum < MAX_CLIENTS && RS_IsFirearm( ps->weapon )
+		&& !ps->m_iVehicleNum && !ps->emplacedIndex
+		&& ( ps->pm_type == PM_NORMAL || ps->pm_type == PM_JETPACK || ps->pm_type == PM_FLOAT ) ) ? qtrue : qfalse;
+}
+
+qboolean RS_GunAiming( const playerState_t *ps ) {
+	return ( RS_GunRule( ps ) && ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNAIM ) ) ? qtrue : qfalse;
+}
+
+#define RS_STEADY_SPEED	150.0f	// andar fica em volta de 125; correr, 250
+
+qboolean RS_GunSteady( const playerState_t *ps ) {
+	return ( ps->groundEntityNum != ENTITYNUM_NONE
+		&& ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1] < RS_STEADY_SPEED * RS_STEADY_SPEED ) ? qtrue : qfalse;
+}

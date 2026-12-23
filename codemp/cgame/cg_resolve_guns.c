@@ -1,0 +1,154 @@
+/*
+===========================================================================
+RESOLVE 1.2.0 — armas de fogo, no lado do cliente
+
+A regra (mirar para atirar, soco e chute sem mirar) é do pmove, em
+bg_resolve.c. Aqui fica o que o jogador vê ao mirar:
+
+  - zoom leve, com a sensibilidade do mouse acompanhando;
+  - na terceira pessoa, a câmera chega perto e vai para o ombro;
+  - na primeira pessoa, a arma fica baixa sem mirar, sobe na mira, dá a
+    coronhada no soco e sai da tela quando está no coldre.
+
+A mira própria de cada arma e a munição estão em cg_resolve_hud.c, e o
+coldre em cg_resolve_holster.c. Tudo aqui é desenho: nada muda no servidor.
+===========================================================================
+*/
+
+// RESOLVE: arquivo novo do mod
+
+#include "cg_local.h"
+#include "cg_resolve.h"
+
+static struct {
+	int		time;		// último quadro contado
+	float	aim;		// 0 = arma baixa, 1 = na mira
+	float	open;		// 0 = tiro firme, 1 = correndo
+	float	stow;		// 0 = na mão, 1 = no coldre (primeira pessoa)
+} rsGun;
+
+#define RS_GUN_AIM_TIME		130.0f	// ms de um lado ao outro
+#define RS_GUN_OPEN_TIME	110.0f
+#define RS_GUN_STOW_TIME	260.0f
+#define RS_GUN_DRAW_TIME	120.0f	// voltar do coldre é mais rápido: tem alguém atirando
+
+static float RsStep( float v, float goal, float ms, float time ) {
+	const float d = ms / time;
+
+	if ( v < goal )
+		return v + d > goal ? goal : v + d;
+	return v - d < goal ? goal : v - d;
+}
+
+static float RsSmooth( float f ) {
+	return f * f * ( 3.0f - 2.0f * f );
+}
+
+// Uma vez por quadro, antes da vista
+void CG_RsGunFrame( void ) {
+	const playerState_t	*ps = &cg.predictedPlayerState;
+	const int			ms = cg.time - rsGun.time;
+	const qboolean		alive = ( ps->stats[STAT_HEALTH] > 0 && ps->pm_type != PM_SPECTATOR ) ? qtrue : qfalse;
+	const float			aim = ( alive && RS_GunAiming( ps ) && !ps->zoomMode ) ? 1.0f : 0.0f;
+	const float			open = ( alive && RS_GunRule( ps ) && !RS_GunSteady( ps ) ) ? 1.0f : 0.0f;
+	const float			stow = ( alive && CG_RsGunStowed( ps->clientNum ) ) ? 1.0f : 0.0f;
+
+	rsGun.time = cg.time;
+	if ( ms == 0 )
+		return;		// pausado
+	if ( ms < 0 || ms > 1000 || !alive ) {	// mapa novo, morte, voltou de longe: sem deslizar
+		rsGun.aim = aim;
+		rsGun.open = open;
+		rsGun.stow = stow;
+		return;
+	}
+	rsGun.aim = RsStep( rsGun.aim, aim, (float)ms, RS_GUN_AIM_TIME );
+	rsGun.open = RsStep( rsGun.open, open, (float)ms, RS_GUN_OPEN_TIME );
+	rsGun.stow = RsStep( rsGun.stow, stow, (float)ms, stow > 0.5f ? RS_GUN_STOW_TIME : RS_GUN_DRAW_TIME );
+}
+
+float CG_RsGunAimFrac( void ) {
+	return RsSmooth( rsGun.aim );
+}
+
+float CG_RsGunOpenFrac( void ) {
+	return RsSmooth( rsGun.open );
+}
+
+// Quanto da tela fica: 1 = sem zoom
+static float RsZoom( void ) {
+	return 1.0f + ( Com_Clamp( 0.4f, 1.0f, rs_gunZoom.value ) - 1.0f ) * CG_RsGunAimFrac();
+}
+
+// Zoom da mira. A luneta do Disruptor e o binóculo têm o deles.
+float CG_RsGunFov( float fov ) {
+	const float z = RsZoom();
+
+	if ( z >= 1.0f || CG_RsPhotoActive() )
+		return fov;
+	return atanf( tanf( DEG2RAD( fov ) * 0.5f ) * z ) * 2.0f * 180.0f / M_PI;
+}
+
+float CG_RsGunSensitivity( void ) {
+	return RsZoom();
+}
+
+// Terceira pessoa: mais perto e por cima do ombro direito. viewaxis[1] é a esquerda.
+float CG_RsAimRange( float range ) {
+	if ( !rs_aimCam.integer || range <= 0.0f )
+		return range;
+	return range * ( 1.0f - 0.35f * CG_RsGunAimFrac() );
+}
+
+/*
+O ombro. O cg_thirdPersonHorzOffset do JKA entra na suavização da câmera e a
+vira para o lado, e aí o ponto mirado foge do centro: na mira ele sai de cena
+aos poucos (CG_RsAimSide), e o deslocamento daqui é aplicado depois de a
+câmera estar pronta, só na posição (CG_RsAimShoulder).
+*/
+float CG_RsAimSide( float side ) {
+	return rs_aimCam.integer ? side * ( 1.0f - CG_RsGunAimFrac() ) : side;
+}
+
+float CG_RsAimShoulder( void ) {
+	const float	side = cg_thirdPersonHorzOffset.value > 0.0f ? 14.0f : -14.0f;	// quem joga com a câmera à esquerda continua nela
+
+	return rs_aimCam.integer ? CG_RsCamSide( side ) * CG_RsGunAimFrac() : 0.0f;
+}
+
+/*
+A arma na primeira pessoa. qfalse = não desenha (guardada no coldre).
+*/
+qboolean CG_RsGunViewmodel( const playerState_t *ps, vec3_t origin, vec3_t angles ) {
+	const float	stow = RsSmooth( rsGun.stow );
+	float		low;
+
+	if ( !RS_IsFirearm( ps->weapon ) )
+		return qtrue;
+	if ( rsGun.stow >= 1.0f )
+		return qfalse;
+
+	low = RS_GunRule( ps ) ? 1.0f - CG_RsGunAimFrac() : 0.0f;
+	VectorMA( origin, -1.6f * low - 13.0f * stow, cg.refdef.viewaxis[2], origin );
+	VectorMA( origin, -0.8f * low, cg.refdef.viewaxis[0], origin );
+	angles[PITCH] += 7.0f * low + 28.0f * stow;
+
+	if ( RS_GunRule( ps ) ) {
+		if ( ps->torsoAnim == BOTH_MELEE1 || ps->torsoAnim == BOTH_MELEE2 ) {	// coronhada
+			const int	len = BG_AnimLength( cg_entities[ps->clientNum].localAnimIndex, (animNumber_t)ps->torsoAnim );
+			const float	f = len > 0 ? Com_Clamp( 0.0f, 1.0f, 1.0f - (float)ps->torsoTimer / len ) : 1.0f;
+			const float	hit = sinf( M_PI * sqrtf( f ) );	// vai depressa e volta devagar
+
+			VectorMA( origin, 7.0f * hit, cg.refdef.viewaxis[0], origin );
+			VectorMA( origin, 2.5f * hit, cg.refdef.viewaxis[2], origin );
+			VectorMA( origin, 2.0f * hit, cg.refdef.viewaxis[1], origin );
+			angles[YAW] += ( ps->torsoAnim == BOTH_MELEE1 ? 38.0f : 26.0f ) * hit;
+			angles[ROLL] += ( ps->torsoAnim == BOTH_MELEE1 ? -30.0f : -55.0f ) * hit;
+		}
+		else {
+			// na mira, a arma chega um pouco para o meio da tela
+			VectorMA( origin, 1.2f * CG_RsGunAimFrac(), cg.refdef.viewaxis[1], origin );
+		}
+	}
+	return qtrue;
+}

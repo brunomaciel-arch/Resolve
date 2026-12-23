@@ -5253,6 +5253,7 @@ static void CG_DrawCrosshair( vec3_t worldPoint, int chEntValid ) {
 	chX = x + cg.refdef.x + 0.5 * (640 - w);
 	chY = y + cg.refdef.y + 0.5 * (480 - h);
 	trap->R_DrawStretchPic( chX, chY, w, h, 0, 0, 1, 1, hShader );
+	CG_RsDrawReticle( chX + w * 0.5f, chY + h * 0.5f );	// RESOLVE 1.2.0: a mira própria da arma
 
 	//draw a health bar directly under the crosshair if we're looking at something
 	//that takes damage
@@ -8105,13 +8106,16 @@ static void CG_Draw2D( void ) {
 			switch(drawSelect)
 			{
 			case 1:
-				CG_DrawInvenSelect();
+				if ( !CG_RsDrawInvenSelect() )	// RESOLVE 1.2.0
+					CG_DrawInvenSelect();
 				break;
 			case 2:
-				CG_DrawWeaponSelect();
+				if ( !CG_RsDrawWeaponSelect() )	// RESOLVE 1.2.0
+					CG_DrawWeaponSelect();
 				break;
 			case 3:
-				CG_DrawForceSelect();
+				if ( !CG_RsDrawForceSelect() )	// RESOLVE 1.2.0
+					CG_DrawForceSelect();
 				break;
 			default:
 				break;

@@ -11,7 +11,7 @@
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
 		itemDef
@@ -45,7 +45,7 @@
 			text		@RS_RC_RULES
 			rsGroupSel		"rs_rules"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		}
 		itemDef
 		{
@@ -56,7 +56,7 @@
 			text		@RS_RC_HUD
 			rsGroupSel		"rs_hud"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
 		}
 		itemDef
 		{
@@ -67,51 +67,62 @@
 			text		@RS_RC_CROSS
 			rsGroupSel		"rs_crosshair"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_crosshair ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_crosshair ; }
+		}
+		itemDef
+		{
+			name		"cat_guns"
+			type			1
+			rect			58 167 150 24
+			rsStyle			14		// CAT
+			text		@RS_RC_GUNS
+			rsGroupSel		"rs_guns"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_guns ; }
 		}
 		itemDef
 		{
 			name		"cat_fx"
 			type			1
-			rect			58 167 150 24
+			rect			58 192 150 24
 			rsStyle			14		// CAT
 			text		@RS_RC_FX
 			rsGroupSel		"rs_fx"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_fx ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_fx ; }
 		}
 		itemDef
 		{
 			name		"cat_camera"
 			type			1
-			rect			58 192 150 24
+			rect			58 217 150 24
 			rsStyle			14		// CAT
 			text		@RS_IG_CAMERA
 			rsGroupSel		"rs_camera"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
 		}
 		itemDef
 		{
 			name		"cat_keys"
 			type			1
-			rect			58 217 150 24
+			rect			58 242 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_KEYS
 			rsGroupSel		"rs_keys"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
 		}
 		itemDef
 		{
 			name		"cat_screen"
 			type			1
-			rect			58 242 150 24
+			rect			58 267 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_VIDEO
 			rsGroupSel		"rs_screen"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
 		}
 		itemDef
 		{
@@ -616,6 +627,171 @@
 			hideCvar		{ "0" }
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_guns"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_G_AIM
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"guns_1"
+			group		"rs_guns"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_G_ZOOM
+			cvar		"rs_gunZoom"
+			cvarFloatList	{ @RS_G_Z0 1 @RS_G_Z1 0.8 @RS_G_Z2 0.65 @RS_G_Z3 0.5 }
+			descText		@RS_G_ZOOM_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"guns_2"
+			group		"rs_guns"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_G_RET
+			cvar		"rs_aimReticle"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_G_RET_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"guns_3"
+			group		"rs_guns"
+			type			10
+			rect			236 154 372 20
+			rsStyle			3		// ROW
+			text		@RS_G_DIM
+			cvarFloat		"rs_aimDim" 0.35 0 1
+			descText		@RS_G_DIM_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"guns_4"
+			group		"rs_guns"
+			type			12
+			rect			236 175 372 20
+			rsStyle			3		// ROW
+			text		@RS_G_CAM
+			cvar		"rs_aimCam"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_G_CAM_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_guns"
+			type			0
+			rect			236 204 372 14
+			rsStyle			6		// SECTION
+			text		@RS_FX_HOLSTER
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"guns_6"
+			group		"rs_guns"
+			type			12
+			rect			236 222 372 20
+			rsStyle			3		// ROW
+			text		@RS_G_HOLS
+			cvar		"rs_gunHolster"
+			cvarFloatList	{ @RS_OFF 0 @RS_GH_4 4 @RS_GH_8 8 @RS_GH_15 15 @RS_GH_30 30 }
+			descText		@RS_G_HOLS_D
+			cvarTest		"rs_holster"
+			hideCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_guns"
+			type			0
+			rect			236 251 372 14
+			rsStyle			6		// SECTION
+			text		@RS_RC_HUD
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"guns_8"
+			group		"rs_guns"
+			type			12
+			rect			236 269 372 20
+			rsStyle			3		// ROW
+			text		@RS_G_SEL
+			cvar		"rs_hudSelect"
+			cvarFloatList	{ @RS_G_SEL0 0 @RS_G_SEL1 1 }
+			descText		@RS_G_SEL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_guns"
+			type			0
+			rect			236 298 372 14
+			rsStyle			6		// SECTION
+			text		@RS_G_RULES
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"gkv_0"
+			group		"rs_guns"
+			type			0
+			rect			236 316 372 20
+			rsStyle			21		// KV
+			text		@RS_KV_GSPREAD
+			cvar		"rs_gunRunSpread"
+			rsUnit		""
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"gkv_1"
+			group		"rs_guns"
+			type			0
+			rect			236 337 372 20
+			rsStyle			21		// KV
+			text		@RS_KV_GPERF
+			cvar		"rs_gunPerfectMult"
+			rsUnit		"%"
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"rs_guns"
+			type			0
+			rect			236 364 372 36
+			rsStyle			7		// TEXT
+			text		@RS_G_NOTE
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.5
+			autowrapped
+			decoration
+			visible			0
 		}
 		itemDef
 		{

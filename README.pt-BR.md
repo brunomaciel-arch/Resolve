@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.1.1" src="https://img.shields.io/badge/versão-1.1.1-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.2.0" src="https://img.shields.io/badge/versão-1.2.0-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -138,12 +138,31 @@ mira em `.pk3` vão em `base` ou `resolve` e aparecem sozinhos. Para usar uma im
 transparência, 64x64 ou 128x128) em `GameData/resolve/gfx/crosshairs`. O flash do bloqueio perfeito pode ficar na
 borda da tela, na mira, ou desligado.
 
+### Armas de fogo
+
+Segure o bloqueio (botão direito) para **mirar**. Na mira, o ataque atira e o ataque alternativo é o tiro especial de cada
+arma. Sem mirar, a arma fica abaixada: o ataque dá um soco e o alternativo chuta.
+
+- **Zoom leve**, câmera por cima do ombro em terceira pessoa e uma **mira própria para cada arma**. Ela abre quando você
+  corre ou pula, até onde o tiro pode ir (3 graus), e mostra a carga dos tiros segurados. Parado ou andando, o tiro
+  sai como no JKA.
+- **Tiro devolvido no perfeito**: com a guarda erguida há menos de 150 ms, o tiro volta com 50% a mais de dano. Para onde
+  ele vai continua dependendo só do nível de Defesa de sabre.
+- **Coldre sozinho**: 8 segundos sem mirar nem atirar e a pistola vai para a perna, as outras armas para as costas. Mirar
+  traz de volta na hora.
+- **HUD**: nome, munição em segmentos e uma tira de troca de armas, poderes e itens no estilo do Resolve.
+
+<p align="center"><img src="docs/images/menu_guns.jpg" alt="Aba Armas de fogo do menu F7" width="80%"></p>
+
+Granadas, minas, armas fixas e veículos continuam como no JKA. Bots miram e atiram pela mesma regra. Opções em
+**F7 › Armas de fogo**; o servidor desliga a regra com `rs_gunAim 0`.
+
 ### Teclas
 
 | Ação | Tecla recomendada |
 |---|---|
-| Bloquear (segurar) | Botão direito do mouse |
-| Ataque alternativo | Botão da rodinha |
+| Bloquear com o sabre / mirar com a arma (segurar) | Botão direito do mouse |
+| Ataque alternativo / tiro especial / chute | Botão da rodinha |
 | Finta / ligar e desligar o sabre / guardar (segurar) | `1` |
 | Estilo do sabre | `L` |
 | Andar (guarda pesada) | `Shift` |
@@ -221,7 +240,7 @@ perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.1.1.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.2.0.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.
@@ -261,7 +280,7 @@ Configura e compila os módulos para Linux e Windows (MinGW), roda os testes e g
 | Caminho | O que tem |
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Regras do combate, postura, bots (servidor e movimento compartilhado) |
-| `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento, placar, Photo mode, lâmina e rastro do sabre, ragdoll, coldre |
+| `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento, placar, Photo mode, lâmina e rastro do sabre, ragdoll, coldre, armas de fogo |
 | `codemp/ui/ui_rs.c`, `ui_resolve.c` | Sistema de desenho dos menus, idiomas e comandos |
 | `resolve-assets/` | Geradores de menus, fontes e arte, conteúdo do `pk3`, documentos, lançador e pacote |
 | `tests/resolve/` | Testes e geradores de prévias que rodam fora do jogo |
@@ -271,8 +290,6 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 
 ## Próximos passos
 
-- **1.2:** armas de fogo com mira (botão direito mira, esquerdo atira; soco sem mirar), mira na HUD e
-  zoom, dano extra no desvio de tiro no tempo perfeito.
 - **1.3 em diante:** duelos privados isolados, sistema de admin para servidores, mais tipos de
   lâmina, emotes.
 

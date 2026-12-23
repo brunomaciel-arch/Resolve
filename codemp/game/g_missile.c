@@ -547,6 +547,8 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 		{
 			G_ReflectMissile(other, ent, fwd);
 		}
+		if ( otherDefLevel != FORCE_LEVEL_1 )
+			RS_ShotReturned( other, ent );	// RESOLVE 1.2.0: no tempo do perfeito, volta mais forte
 		other->client->ps.saberBlockTime = level.time + (350 - (otherDefLevel*100)); //200;
 
 		//For jedi AI
@@ -624,6 +626,8 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 			{
 				G_ReflectMissile(otherOwner, ent, fwd);
 			}
+			if ( otherDefLevel != FORCE_LEVEL_1 )
+				RS_ShotReturned( otherOwner, ent );	// RESOLVE 1.2.0: no tempo do perfeito, volta mais forte
 			otherOwner->client->ps.saberBlockTime = level.time + (350 - (otherDefLevel*100));//200;
 
 			//For jedi AI

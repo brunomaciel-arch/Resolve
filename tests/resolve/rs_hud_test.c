@@ -159,6 +159,10 @@ static void scene_dump( const char *path ) {
 	dump = NULL;
 }
 
+void CG_RegisterWeapon( int weaponNum ) { (void)weaponNum; }	/* cg_weapons.c */
+float CG_RsGunAimFrac( void ) { return 1.0f; }
+float CG_RsGunOpenFrac( void ) { return 0.0f; }
+
 int main( void ) {
 	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.R_SetColor = (void *)F_SetColor; fake.R_RegisterShaderNoMip = (void *)F_Reg;
 	fake.R_RegisterFont = F_RegFont; fake.Cvar_VariableStringBuffer = F_CvarBuf;
@@ -309,9 +313,26 @@ int main( void ) {
 	setcv( &rs_hudColorblind, "0" ); setcv( &rs_hudScale, "1" );
 
 	/* arma de fogo: munição no lugar do estilo */
-	snap.ps.weapon = WP_BRYAR_PISTOL; snap.ps.ammo[weaponData[WP_BRYAR_PISTOL].ammoIndex] = 42; cg.predictedPlayerState = snap.ps;
+	snap.ps.weapon = WP_BLASTER; snap.ps.ammo[weaponData[WP_BLASTER].ammoIndex] = 42; cg.predictedPlayerState = snap.ps;
 	draw();
-	CHECK( strstr( allText, "42|" ) && !strstr( allText, "FORTE" ), "pistola: munição 42 (%s)", allText );
+	CHECK( strstr( allText, "42|" ) && strstr( allText, "RIFLE E-11" ) && !strstr( allText, "FORTE" ), "rifle: munição 42 (%s)", allText );
+	/* 1.2.0: pistola sem gasto, falta de carga para o especial e a tira de armas */
+	snap.ps.weapon = WP_BRYAR_PISTOL; cg.predictedPlayerState = snap.ps; draw();
+	CHECK( strstr( allText, "ILIMITADA" ) || strstr( allText, "ilimitada" ), "DL-44: munição ilimitada (%s)", allText );
+	snap.ps.weapon = WP_REPEATER; snap.ps.ammo[weaponData[WP_REPEATER].ammoIndex] = 10; cg.predictedPlayerState = snap.ps; draw();
+	CHECK( strstr( allText, "especial" ), "repetidora com 10: não dá para o especial (%s)", allText );
+	snap.ps.ammo[weaponData[WP_REPEATER].ammoIndex] = 15; cg.predictedPlayerState = snap.ps; draw();
+	CHECK( !strstr( allText, "especial" ), "com 15 dá" );
+	{
+		int n;
+		snap.ps.stats[STAT_WEAPONS] = ( 1 << WP_SABER ) | ( 1 << WP_BLASTER ) | ( 1 << WP_REPEATER ) | ( 1 << WP_THERMAL ); snap.ps.stats[STAT_HEALTH] = 100;
+		snap.ps.ammo[weaponData[WP_THERMAL].ammoIndex] = 0; cg.predictedPlayerState = snap.ps; cg.weaponSelect = WP_BLASTER; cg.weaponSelectTime = cg.time;
+		setcv( &rs_hudSelect, "1" ); setcv( &rs_hudStyle, "1" ); allText[0] = 0; pics = 0;
+		CHECK( CG_RsDrawWeaponSelect() && strstr( allText, "RIFLE E-11" ) && strstr( allText, "42|15|" ), "tira de armas: nome e munição, sem a granada vazia (%s)", allText );
+		n = pics; cg.weaponSelectTime = cg.time - 5000; pics = 0; CHECK( CG_RsDrawWeaponSelect() && pics == 0 && n > 0, "a tira some com o tempo" );
+		setcv( &rs_hudSelect, "0" ); CHECK( !CG_RsDrawWeaponSelect(), "rs_hudSelect 0: a do JKA" );
+		setcv( &rs_hudSelect, "1" ); setcv( &rs_hudStyle, "0" ); CHECK( !CG_RsDrawWeaponSelect(), "HUD do JKA: a do JKA" ); setcv( &rs_hudStyle, "1" );
+	}
 
 	/* barra de postura sobre a cabeça do adversário */
 	{

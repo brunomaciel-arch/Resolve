@@ -1,4 +1,4 @@
-RESOLVE 1.1.1 - combate de sabre por tempo para Jedi Academy
+RESOLVE 1.2.0 - combate de sabre por tempo para Jedi Academy
 (OpenJK e EternalJK)
 ============================================================
 Um projeto SDG.                                 (English: README.txt)
@@ -288,6 +288,27 @@ a finta e nunca guarda. Com a lamina apagada, ela acende ao SOLTAR o 1.
 F7 > Efeitos tem todas as opcoes, com o lugar do bastao (/rs_holster e
 /rs_holsterStaff). Servidor: /rs_fists 0 desliga as maos livres e
 /rs_fistsKick 0 volta ao soco nos dois ataques.
+
+
+ARMAS DE FOGO (1.2.0)
+---------------------
+Segure o BLOQUEIO para mirar.
+- Na mira: ataque atira, ataque alternativo e o tiro especial da arma.
+- Sem mirar: ataque e soco, ataque alternativo e chute.
+- Soltar a mira no meio de um tiro carregado nao o perde: ele sai quando voce
+  soltar o botao. No Disruptor, o alternativo na mira abre a luneta; soltar a
+  mira fecha.
+- Parado ou andando o tiro e o do JKA. Correndo ou no ar ele abre ate 3 graus
+  (/rs_gunRunSpread), e a mira na tela abre junto.
+- Sabre: um tiro devolvido com a guarda erguida ha menos de 150 ms volta com
+  50% a mais de dano (/rs_gunPerfectMult). Devolver, e para onde, continua
+  sendo so do nivel de Defesa de sabre.
+- 8 segundos sem mirar nem atirar e a arma vai para o coldre: pistola na
+  perna, as outras nas costas (/rs_gunHolster; 0 = nunca). E so desenho.
+- Granadas, minas, armas fixas e veiculos: como no JKA. A pistola DL-44 nao
+  gasta municao, como no multiplayer original.
+Opcoes em F7 > Armas de fogo: zoom, mira, camera no ombro, coldre e a tira de
+troca de armas. Servidor: /rs_gunAim 0 volta ao jeito do JKA.
 
 
 MIRA (1.1.1)

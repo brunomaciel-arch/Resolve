@@ -5,6 +5,24 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- **Aiming with firearms** (`rs_gunAim`): hold block to aim; attack shoots and alternate attack is the special shot.
+  Without aiming, attack punches and alternate attack kicks. Charged shots are not lost when the aim is released, and
+  the Disruptor scope closes with it. Bots follow the same rule.
+- **Zoom and reticles**: light zoom (`rs_gunZoom`), over-the-shoulder camera (`rs_aimCam`) and a reticle for each gun
+  (`rs_aimReticle`) that opens with the real spread and shows the charge.
+- **Spread while running or in the air** (`rs_gunRunSpread`, 3 degrees). Standing or walking is steady.
+- **Stronger perfectly returned shots** (`rs_gunPerfectMult`, 150%; `rs_gunPerfectMax` caps repeated returns).
+- **Automatic gun holster** (`rs_gunHolster`, 8 s): pistol on the leg, other guns on the back, crossed over the staff.
+- **Weapon HUD**: weapon name, segmented ammo with a low-ammo warning, and a Resolve-style strip for weapons, Force
+  powers and items (`rs_hudSelect`).
+- **Firearms tab** in the F7 menu.
+
+### Changed
+- Holding the guard or the aim no longer starts the idle animation.
+
 ## [1.1.1] - 2026-12-23
 
 ### Added
@@ -154,6 +172,7 @@ First complete version.
 - New HUD, menus, loading screens and startup screen in English and Portuguese, rule presets,
   `Resolve.exe` launcher.
 
+[1.2.0]: ../../releases/tag/v1.2.0
 [1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0
 [1.0.4]: ../../releases/tag/v1.0.4

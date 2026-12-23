@@ -57,6 +57,10 @@ void CG_RsCrosshairColor( const vec4_t target ) {
 	else
 		VectorSet( c, 1.0f, 1.0f, 1.0f );
 	c[3] = alpha;
+	if ( RS_GunRule( &cg.predictedPlayerState ) ) {	// 1.2.0: arma baixa, ponto apagado
+		const float dim = Com_Clamp( 0.0f, 1.0f, rs_aimDim.value );
+		c[3] *= dim + ( 1.0f - dim ) * CG_RsGunAimFrac();
+	}
 	trap->R_SetColor( c );
 }
 

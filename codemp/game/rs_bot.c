@@ -136,6 +136,7 @@ typedef struct rsAIState_s {
 	int			threat;				// inimigo que está golpeando (número da entidade, -1 nenhum)
 	int			lastSwing;			// STAT_RS_SWING dele no quadro anterior (para achar golpe novo)
 	int			threatKind;			// RS_AI_FULL ou RS_AI_CHAIN
+	int			aimUntil;			// 1.2.0: segue na mira com a arma de fogo até aqui
 	int			impactAt;			// level.time estimado do contato do golpe dele
 	int			pressAt;			// level.time de apertar (0 = nada marcado)
 	int			releaseAt;			// level.time de soltar
@@ -671,6 +672,14 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 
 	st = &rsAI[ent->s.number];
 	ps = &ent->client->ps;
+
+	// 1.2.0: bot com arma de fogo mira para atirar, e segue na mira entre um tiro e outro
+	if ( RS_GunRule( ps ) ) {
+		if ( ( ucmd->buttons & ( BUTTON_ATTACK | BUTTON_ALT_ATTACK ) ) || ps->zoomMode )
+			st->aimUntil = now + 1500;
+		if ( st->aimUntil > now && st->aimUntil <= now + 1500 )
+			ucmd->buttons |= BUTTON_RS_BLOCK;
+	}
 
 	if ( ps->stats[STAT_HEALTH] <= 0 || ps->weapon != WP_SABER || BG_SabersOff( ps ) || ps->saberInFlight ) {
 		st->holding = qfalse;

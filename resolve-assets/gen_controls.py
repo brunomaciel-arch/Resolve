@@ -27,10 +27,10 @@ BUTTON = "resolvecontrolbutton"
 # linhas da aba: (texto, comando, descrição). Texto em ASCII: as fontes do jogo
 # não têm todos os acentos.
 BINDS = [
-	("Bloquear (segurar):", "+rs_block",
-	 "Segure para defender. Bloqueio perfeito: aperte perto do impacto."),
+	("Bloquear / mirar:", "+rs_block",
+	 "Sabre: segure para defender. Arma de fogo: segure para mirar."),
 	("Ataque alternativo:", "+altattack",
-	 "Bastao: com uma direcao, chuta. Outros estilos: arremessa o sabre."),
+	 "Arremessa o sabre. Arma na mira: tiro especial. Sem mirar: chute."),
 	("Sabre e finta:", "weapon 1",
 	 "Liga e desliga. Segurar: guarda. Na preparacao do golpe: finta."),
 	("Estilo de luta:", "saberAttackCycle",

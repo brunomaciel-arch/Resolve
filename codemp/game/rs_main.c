@@ -1162,3 +1162,54 @@ void RS_DeathPush( gentity_t *self, gentity_t *attacker, int mod ) {
 	VectorMA( self->client->ps.velocity, push, dir, self->client->ps.velocity );
 	self->client->ps.velocity[2] += push * 0.55f;
 }
+
+/*
+===========================================================================
+Armas de fogo (1.2.0)
+===========================================================================
+*/
+
+// Correndo ou no ar, o tiro sai fora do centro. Parado ou andando, como no JKA.
+void RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up ) {
+	float	max = (float)rsParams.rs_gunRunSpread, r, a;
+
+	if ( max <= 0.0f || !ent || !ent->client || !RS_GunRule( &ent->client->ps ) || RS_GunSteady( &ent->client->ps ) )
+		return;
+	if ( max > 30.0f )
+		max = 30.0f;
+	r = tanf( DEG2RAD( max ) ) * sqrtf( flrand( 0.0f, 1.0f ) );	// espalhado por igual no círculo
+	a = flrand( 0.0f, 2.0f * M_PI );
+	VectorMA( forward, r * cosf( a ), right, forward );
+	VectorMA( forward, r * sinf( a ), up, forward );
+	VectorNormalize( forward );
+	MakeNormalVectors( forward, right, up );
+}
+
+/*
+O sabre devolveu um tiro. Se a guarda ainda está na janela do perfeito, ele
+volta com mais dano. Para onde ele vai, e se volta, continua sendo só da Defesa
+de sabre. A janela vale para todos os tiros que chegarem dentro dela.
+*/
+void RS_ShotReturned( gentity_t *defender, gentity_t *missile ) {
+	const playerState_t	*ps;
+	int					mult = rsParams.rs_gunPerfectMult, max;
+
+	if ( !rsParams.rs_enable || mult <= 100 || !defender || !defender->client || !missile )
+		return;
+	ps = &defender->client->ps;
+	if ( !RS_IsGuarding( ps ) || RS_GuardMs( ps ) > rsParams.rs_pbWindow || ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) )
+		return;
+
+	if ( !missile->rsShotDamage )
+		missile->rsShotDamage = missile->damage;
+	max = missile->rsShotDamage * ( rsParams.rs_gunPerfectMax > 100 ? rsParams.rs_gunPerfectMax : 100 ) / 100;
+	missile->damage = missile->damage * mult / 100;
+	if ( missile->damage > max )
+		missile->damage = max;
+	if ( missile->splashDamage > 0 )
+		missile->splashDamage = missile->splashDamage * mult / 100;
+
+	RS_SendEvent( RS_EV_PERFECT, defender, NULL, RS_GuardMs( ps ), 0, 0, RS_EVF_SHOT );
+	RS_DebugPrint( defender, NULL, "^3RESOLVE^7 TIRO DEVOLVIDO NO PERFEITO | %s ^7| guarda %d ms | dano %d (era %d)",
+		RS_Name( defender ), RS_GuardMs( ps ), missile->damage, missile->rsShotDamage );
+}
