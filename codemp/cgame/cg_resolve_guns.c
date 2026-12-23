@@ -23,11 +23,14 @@ coldre em cg_resolve_holster.c. Tudo aqui é desenho: nada muda no servidor.
 static struct {
 	int		time;		// último quadro contado
 	float	aim;		// 0 = arma baixa, 1 = na mira
+	float	cam;		// o mesmo para a câmera, mais devagar: ela desliza, não salta
 	float	open;		// 0 = tiro firme, 1 = correndo
 	float	stow;		// 0 = na mão, 1 = no coldre (primeira pessoa)
 } rsGun;
 
 #define RS_GUN_AIM_TIME		130.0f	// ms de um lado ao outro
+#define RS_GUN_CAM_TIME		300.0f
+#define RS_GUN_CONVERGE		700.0f	// a esta distância o ponto mirado fica exatamente no centro da tela
 #define RS_GUN_OPEN_TIME	110.0f
 #define RS_GUN_STOW_TIME	260.0f
 #define RS_GUN_DRAW_TIME	120.0f	// voltar do coldre é mais rápido: tem alguém atirando
@@ -57,18 +60,23 @@ void CG_RsGunFrame( void ) {
 	if ( ms == 0 )
 		return;		// pausado
 	if ( ms < 0 || ms > 1000 || !alive ) {	// mapa novo, morte, voltou de longe: sem deslizar
-		rsGun.aim = aim;
+		rsGun.aim = rsGun.cam = aim;
 		rsGun.open = open;
 		rsGun.stow = stow;
 		return;
 	}
 	rsGun.aim = RsStep( rsGun.aim, aim, (float)ms, RS_GUN_AIM_TIME );
+	rsGun.cam = RsStep( rsGun.cam, aim, (float)ms, RS_GUN_CAM_TIME );
 	rsGun.open = RsStep( rsGun.open, open, (float)ms, RS_GUN_OPEN_TIME );
 	rsGun.stow = RsStep( rsGun.stow, stow, (float)ms, stow > 0.5f ? RS_GUN_STOW_TIME : RS_GUN_DRAW_TIME );
 }
 
 float CG_RsGunAimFrac( void ) {
 	return RsSmooth( rsGun.aim );
+}
+
+static float RsCamFrac( void ) {
+	return rs_aimCam.integer ? RsSmooth( rsGun.cam ) : 0.0f;
 }
 
 float CG_RsGunOpenFrac( void ) {
@@ -95,9 +103,7 @@ float CG_RsGunSensitivity( void ) {
 
 // Terceira pessoa: mais perto e por cima do ombro direito. viewaxis[1] é a esquerda.
 float CG_RsAimRange( float range ) {
-	if ( !rs_aimCam.integer || range <= 0.0f )
-		return range;
-	return range * ( 1.0f - 0.35f * CG_RsGunAimFrac() );
+	return range <= 0.0f ? range : range * ( 1.0f - 0.35f * RsCamFrac() );
 }
 
 /*
@@ -107,13 +113,82 @@ aos poucos (CG_RsAimSide), e o deslocamento daqui é aplicado depois de a
 câmera estar pronta, só na posição (CG_RsAimShoulder).
 */
 float CG_RsAimSide( float side ) {
-	return rs_aimCam.integer ? side * ( 1.0f - CG_RsGunAimFrac() ) : side;
+	return side * ( 1.0f - RsCamFrac() );
 }
 
 float CG_RsAimShoulder( void ) {
 	const float	side = cg_thirdPersonHorzOffset.value > 0.0f ? 14.0f : -14.0f;	// quem joga com a câmera à esquerda continua nela
 
-	return rs_aimCam.integer ? CG_RsCamSide( side ) * CG_RsGunAimFrac() : 0.0f;
+	return CG_RsCamSide( side ) * RsCamFrac();
+}
+
+// Na mira a câmera desce para perto da linha do tiro: menos diferença entre o que ela vê e o que a arma vê
+float CG_RsAimHeight( float height ) {
+	return height > 5.0f ? height + ( 5.0f - height ) * RsCamFrac() : height;
+}
+
+/*
+De onde sai o tiro e para onde vai, pela mesma conta do servidor
+(CalcMuzzlePoint e FireWeapon). qfalse = não está mirando com arma de fogo.
+*/
+static void RsShotLine( vec3_t start, vec3_t dir ) {
+	const playerState_t	*ps = &cg.predictedPlayerState;
+	vec3_t				right;
+
+	AngleVectors( ps->viewangles, dir, right, NULL );
+	VectorCopy( ps->origin, start );
+	start[2] += ps->viewheight;
+	if ( ps->weapon > WP_NONE && ps->weapon < WP_NUM_WEAPONS && ps->weapon != WP_DISRUPTOR ) {	// o Disruptor atira dos olhos
+		VectorMA( start, WP_MuzzlePoint[ps->weapon][0], dir, start );
+		VectorMA( start, WP_MuzzlePoint[ps->weapon][1], right, start );
+		start[2] += WP_MuzzlePoint[ps->weapon][2];
+	}
+}
+
+qboolean CG_RsGunPath( vec3_t start, vec3_t dir ) {
+	if ( !cg.snap || !RS_GunAiming( &cg.predictedPlayerState ) )
+		return qfalse;
+	RsShotLine( start, dir );
+	return qtrue;
+}
+
+/*
+Câmera no ombro: ela olha para um ponto da linha do tiro, e não em paralelo a
+ela. Assim a mira fica no centro da tela na distância de combate e só se
+afasta um pouco dele muito perto ou muito longe. A mira é desenhada sempre no
+ponto que o tiro acerta (CG_ScanForCrosshairEntity).
+*/
+void CG_RsAimView( const vec3_t org, vec3_t angles ) {
+	const float	f = RsCamFrac();
+	vec3_t		start, dir, want;
+	int			i;
+
+	if ( f <= 0.0f || !cg.snap || fabsf( AngleNormalize180( cg_thirdPersonAngle.value ) ) > 60.0f )	// câmera de lado ou de frente: é outro tipo de vista
+		return;
+	RsShotLine( start, dir );
+	VectorMA( start, RS_GUN_CONVERGE, dir, start );
+	VectorSubtract( start, org, dir );
+	if ( VectorNormalize( dir ) < 1.0f )
+		return;
+	vectoangles( dir, want );
+	for ( i = 0; i < 2; i++ )
+		angles[i] += AngleNormalize180( want[i] - angles[i] ) * f;
+}
+
+// Mira fixa: ao soltar, ela volta ao centro deslizando, e não de uma vez
+void CG_RsGunCrossSettle( float *x, float *y ) {
+	static float offX, offY;
+
+	if ( cg_dynamicCrosshair.integer )
+		return;
+	if ( RS_GunAiming( &cg.predictedPlayerState ) ) {
+		offX = *x;
+		offY = *y;
+	}
+	else if ( rsGun.aim > 0.0f ) {
+		*x += offX * CG_RsGunAimFrac();
+		*y += offY * CG_RsGunAimFrac();
+	}
 }
 
 /*

@@ -5232,6 +5232,7 @@ static void CG_DrawCrosshair( vec3_t worldPoint, int chEntValid ) {
 		//CG_LerpCrosshairPos( &x, &y );
 		x -= 320;
 		y -= 240;
+		CG_RsGunCrossSettle( &x, &y );	// RESOLVE 1.2.0
 	}
 	else
 	{
@@ -6106,10 +6107,16 @@ static void CG_ScanForCrosshairEntity( void ) {
 	int			content;
 	int			ignore;
 	qboolean	bVehCheckTraceFromCamPos = qfalse;
+	vec3_t		rsDir;
+	const qboolean	rsGun = CG_RsGunPath( start, rsDir );	// RESOLVE 1.2.0: mirando, a mira mostra onde o tiro acerta, seja ela fixa ou não
 
 	ignore = cg.predictedPlayerState.clientNum;
 
-	if ( cg_dynamicCrosshair.integer )
+	if ( rsGun )
+	{
+		VectorMA( start, cg.distanceCull, rsDir, end );
+	}
+	else if ( cg_dynamicCrosshair.integer )
 	{
 		vec3_t d_f, d_rt, d_up;
 		/*
@@ -6213,10 +6220,10 @@ static void CG_ScanForCrosshairEntity( void ) {
 		VectorMA( start, 131072, cg.refdef.viewaxis[0], end );
 	}
 
-	if ( cg_dynamicCrosshair.integer && cg_dynamicCrosshairPrecision.integer )
+	if ( rsGun || ( cg_dynamicCrosshair.integer && cg_dynamicCrosshairPrecision.integer ) )
 	{ //then do a trace with ghoul2 models in mind
 		CG_G2Trace( &trace, start, vec3_origin, vec3_origin, end,
-			ignore, CONTENTS_SOLID|CONTENTS_BODY );
+			ignore, rsGun ? MASK_SHOT : CONTENTS_SOLID|CONTENTS_BODY );
 		if ( bVehCheckTraceFromCamPos )
 		{
 			//NOTE: this MUST stay up to date with the method used in WP_VehCheckTraceFromCamPos

@@ -337,7 +337,7 @@ static void CG_CalcIdealThirdPersonViewTarget(void)
 				vertOffset = 0;
 			}
 		}
-		cameraIdealTarget[2] += vertOffset;
+		cameraIdealTarget[2] += CG_RsAimHeight( vertOffset );	// RESOLVE 1.2.0
 	}
 	//VectorMA(cameraFocusLoc, cg_thirdPersonVertOffset.value, cameraup, cameraIdealTarget);
 }
@@ -832,6 +832,7 @@ static void CG_OffsetThirdPersonView( void )
 		CG_Trace( &trace, cameraCurLoc, cameramins, cameramaxs, side, cg.snap->ps.clientNum, MASK_CAMERACLIP );
 		VectorCopy( trace.endpos, cg.refdef.vieworg );
 	}
+	CG_RsAimView( cg.refdef.vieworg, cg.refdef.viewangles );	// RESOLVE 1.2.0: aponta para a linha do tiro
 
 	cameraLastFrame=cg.time;
 }
