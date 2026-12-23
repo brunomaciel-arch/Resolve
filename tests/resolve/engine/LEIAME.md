@@ -14,3 +14,5 @@ são os da máquina de trabalho. Servem de receita.
 - `keys.sh`, `keys_hold.sh`, `keys_kick.sh` e `keys_crosshair.sh`: teclas de verdade (xdotool) para o toque, o segurar, a finta e o saque; o Xvfb repete a
   tecla segura como um teclado comum.
 - `holster.sh`: fotos do coldre em quatro ângulos. `cross.sh`: um jogador de cada motor na mesma partida.
+- `make_guns.py <pasta de arquivos falsos>`: armas de caixinhas (glm, md3 da primeira pessoa e ícones) no lugar das do
+  jogo. `keys_guns.sh`: mira, tiro, especial, soco, chute, carga e coldre.
