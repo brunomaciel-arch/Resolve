@@ -74,7 +74,7 @@ RS_CVAR( rs_holsterAuto,		"3",	CVAR_ARCHIVE,	"Segundos com a lâmina apagada at�
 RS_CVAR( rs_gunHolster,		"8",	CVAR_ARCHIVE,	"Segundos sem mirar nem atirar até a arma de fogo ir sozinha para o coldre (pistola na perna, as outras nas costas). Mirar traz de volta na hora (0 = fica na mão)" )
 RS_CVAR( rs_gunZoom,			"0.8",	CVAR_ARCHIVE,	"Zoom ao mirar com arma de fogo: quanto da vista fica (0.4 = zoom forte, 0.8 = leve, 1 = sem zoom)" )
 RS_CVAR( rs_aimCam,			"1",	CVAR_ARCHIVE,	"Mirando em terceira pessoa, a câmera chega perto e vai para o ombro direito (0 = fica onde está)" )
-RS_CVAR( rs_aimReticle,		"1",	CVAR_ARCHIVE,	"Mira própria de cada arma de fogo em volta do ponto: abre correndo e mostra a carga do tiro especial (0 = só o ponto)" )
+RS_CVAR( rs_aimReticle,		"1",	CVAR_ARCHIVE,	"Mira própria de cada arma de fogo em volta do ponto: abre no ar ou correndo e mostra a carga do tiro especial (0 = só o ponto)" )
 RS_CVAR( rs_aimDim,			"0.35",	CVAR_ARCHIVE,	"Opacidade do ponto da mira com a arma baixa, sem mirar (1 = igual à da mira erguida)" )
 RS_CVAR( rs_hudSelect,		"1",	CVAR_ARCHIVE,	"Troca de armas, poderes e itens no estilo do Resolve, com a HUD completa (0 = a do JKA)" )
 RS_CVAR( rs_holsterHold,		"400",	CVAR_ARCHIVE,	"Segurar a tecla do sabre por estes ms guarda o cabo de verdade e deixa as mãos livres (0 = desligado, a tecla só liga e apaga)" )

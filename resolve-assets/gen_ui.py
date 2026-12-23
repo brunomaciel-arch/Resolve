@@ -1042,8 +1042,8 @@ def resolve_menu():
 		   tr("G_ZOOM_D", "How much closer the view gets while you hold block with a gun. The mouse slows down along with it.",
 			  "O quanto a vista aproxima enquanto você segura o bloqueio com a arma. O mouse desacelera junto.")),
 		  (T_MULTI, tr("G_RET", "Weapon reticle", "Mira da arma"), dict(cvar="rs_aimReticle", cvarFloatList=on_off),
-		   tr("G_RET_D", "Each gun has its own reticle around the dot. It opens as far as the shot can stray while you run, and shows the charge of held shots.",
-			  "Cada arma tem a sua, em volta do ponto. Ela abre até onde o tiro pode ir enquanto você corre, e mostra a carga do tiro segurado.")),
+		   tr("G_RET_D", "Each gun has its own reticle around the dot. It opens as far as the shot can stray in the air or before you slow down, and shows the charge of held shots.",
+			  "Cada arma tem a sua, em volta do ponto. Ela abre até onde o tiro pode ir no ar ou antes de você frear, e mostra a carga do tiro segurado.")),
 		  (T_SLIDER, tr("G_DIM", "Dot with gun lowered", "Ponto com a arma baixa"), dict(cvarFloat=("rs_aimDim", 0.35, 0, 1)),
 		   tr("G_DIM_D", "How visible the crosshair is while you are not aiming.", "O quanto a mira aparece enquanto você não está mirando.")),
 		  (T_MULTI, tr("G_CAM", "Shoulder camera", "Câmera no ombro"), dict(cvar="rs_aimCam", cvarFloatList=on_off),
@@ -1070,14 +1070,14 @@ def resolve_menu():
 		extra.setdefault("action", [SND])
 		m.add(name="guns_%d" % i, group="rs_guns", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, **extra)
 		yy += 21
-	for i, (lab, cv, unit) in enumerate([(tr("KV_GSPREAD", "Spread while running (degrees)", "Dispersão correndo (graus)"), "rs_gunRunSpread", ""),
+	for i, (lab, cv, unit) in enumerate([(tr("KV_GSPREAD", "Spread in the air or running (degrees)", "Dispersão no ar ou correndo (graus)"), "rs_gunRunSpread", ""),
 										 (tr("KV_GPERF", "Perfectly returned shot", "Tiro devolvido no perfeito"), "rs_gunPerfectMult", "%")]):
 		m.add(name="gkv_%d" % i, group="rs_guns", style=KV, r=(X, yy, W, 20), visible=0, text=lab, cvar=cv, rsUnit=unit, decoration=True)
 		yy += 21
 	m.add(group="rs_guns", style=TEXT, r=(X, yy + 6, W, 36), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
 		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
-		  text=tr("G_NOTE", "Hold block to aim: attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.",
-				  "Segure o bloqueio para mirar: ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute."))
+		  text=tr("G_NOTE", "Hold block to aim (you walk): attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.",
+				  "Segure o bloqueio para mirar (você anda): ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute."))
 	# efeitos: lâmina, rastro e morte (1.0.4)
 	yy = 94
 	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),

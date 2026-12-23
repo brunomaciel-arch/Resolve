@@ -140,11 +140,11 @@ screen, on the crosshair, or off.
 ### Firearms
 
 Hold block (right button) to **aim**. While aiming, attack shoots and alternate attack is each gun's special shot. Without
-aiming the gun stays lowered: attack punches and alternate attack kicks.
+aiming the gun stays lowered: attack punches and alternate attack kicks. Aiming slows you to a walk, like the saber guard.
 
-- **Light zoom**, an over-the-shoulder camera in third person, and a **reticle for each gun**. It opens while you run or
-  jump, as far as the shot can stray (3 degrees), and shows the charge of held shots. Standing or walking, shots fly as
-  they do in JKA.
+- **Light zoom**, an over-the-shoulder camera in third person, and a **reticle for each gun**. It opens in the
+  air, or before you slow down, as far as the shot can stray (3 degrees), and shows the charge of held shots. Standing or
+  walking, shots fly as they do in JKA.
 - **Perfectly returned shots**: with the guard up for less than 150 ms, the shot goes back with 50% more damage. Where it
   goes still depends only on your Saber Defense level.
 - **Holsters by itself**: 8 seconds without aiming or shooting and the pistol goes to the leg, bigger guns to the back.

@@ -297,7 +297,9 @@ Hold BLOCK to aim.
 - Letting go of the aim during a charged shot does not waste it: it fires when
   you release the button. With the Disruptor, alternate attack while aiming
   opens the scope; letting go of the aim closes it.
-- Standing or walking, shots fly as in JKA. Running or in the air they stray
+- Aiming slows you to a walk, like the saber guard (/rs_gunWalk 0 lets you
+  run while aiming). In the air it does not.
+- Standing or walking, shots fly as in JKA. In the air or running they stray
   up to 3 degrees (/rs_gunRunSpread), and the reticle opens with them.
 - Saber: a shot returned with the guard up for less than 150 ms goes back with
   50% more damage (/rs_gunPerfectMult). Whether it returns, and where, still

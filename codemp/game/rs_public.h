@@ -78,7 +78,7 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG2_GUNPUNCH	0x0008	// 1.2.0: neste quadro, soco com a arma de fogo na mão
 #define RS_FLAG2_GUNKICK	0x0010	// 1.2.0: neste quadro, chute com a arma de fogo na mão
 #define RS_FLAG2_GUNHELD	0x0020	// 1.2.0: soltou a mira com o gatilho apertado: não vira soco até soltar
-#define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda: o movimento foi reduzido ao de andar (sem a guarda pesada)
+#define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda (ou na mira, 1.2.0): o movimento foi reduzido ao de andar (sem a guarda pesada)
 
 // modos da postura quebrada (rs_breakMode)
 #define RS_BREAK_OPEN			0	// sabre jogado para cima, braços abertos, parado

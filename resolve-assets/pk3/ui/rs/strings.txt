@@ -259,9 +259,9 @@ RS_G_DIM	Dot with gun lowered	Ponto com a arma baixa
 RS_G_DIM_D	How visible the crosshair is while you are not aiming.	O quanto a mira aparece enquanto você não está mirando.
 RS_G_HOLS	Put gun away by itself	Guardar a arma sozinho
 RS_G_HOLS_D	Without aiming or shooting for a while, the pistol goes to the leg and bigger guns to the back. Aiming brings it back at once.	Sem mirar nem atirar por um tempo, a pistola vai para a perna e as armas maiores para as costas. Mirar traz de volta na hora.
-RS_G_NOTE	Hold block to aim: attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.	Segure o bloqueio para mirar: ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute.
+RS_G_NOTE	Hold block to aim (you walk): attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.	Segure o bloqueio para mirar (você anda): ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute.
 RS_G_RET	Weapon reticle	Mira da arma
-RS_G_RET_D	Each gun has its own reticle around the dot. It opens as far as the shot can stray while you run, and shows the charge of held shots.	Cada arma tem a sua, em volta do ponto. Ela abre até onde o tiro pode ir enquanto você corre, e mostra a carga do tiro segurado.
+RS_G_RET_D	Each gun has its own reticle around the dot. It opens as far as the shot can stray in the air or before you slow down, and shows the charge of held shots.	Cada arma tem a sua, em volta do ponto. Ela abre até onde o tiro pode ir no ar ou antes de você frear, e mostra a carga do tiro segurado.
 RS_G_RULES	Server rules	Regras do servidor
 RS_G_SEL	Weapon and Force strip	Troca de armas e poderes
 RS_G_SEL0	JKA	Do JKA
@@ -346,7 +346,7 @@ RS_KT_OTHER	Other	Outros
 RS_KT_WEAPONS	Weapons	Armas
 RS_KV_DECISIVE	Decisive blow	Golpe decisivo
 RS_KV_GPERF	Perfectly returned shot	Tiro devolvido no perfeito
-RS_KV_GSPREAD	Spread while running (degrees)	Dispersão correndo (graus)
+RS_KV_GSPREAD	Spread in the air or running (degrees)	Dispersão no ar ou correndo (graus)
 RS_K_3RD	Third person	Terceira pessoa
 RS_K_3RD_D	Switches between first and third person.	Troca entre primeira e terceira pessoa.
 RS_K_ABSORB	Absorb	Absorção

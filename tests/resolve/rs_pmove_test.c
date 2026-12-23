@@ -768,6 +768,15 @@ static void test_guns( void ) {
 	ps.clientNum = MAX_CLIENTS + 1; CHECK( gun( atk ) == atk && RS_GunTorsoAnim( &ps ) == TORSO_WEAPONREADY3, "NPC atira como sempre" ); ps.clientNum = 0;
 	rsParams.rs_gunAim = 0; CHECK( gun( atk ) == atk && !( F2 & 0x3c ), "rs_gunAim 0: como no JKA" ); rsParams.rs_gunAim = 1;
 	rsParams.rs_enable = 0; CHECK( gun( atk ) == atk, "rs_enable 0" ); rsParams.rs_enable = 1;
+	/* mirar freia como a guarda */
+	ps.groundEntityNum = 0; pm->cmd.forwardmove = 127; pm->cmd.rightmove = -127; gun( blk );
+	CHECK( pm->cmd.forwardmove == 64 && pm->cmd.rightmove == -64 && ( pm->cmd.buttons & BUTTON_WALKING ), "correndo na mira: anda (%d, %d)", pm->cmd.forwardmove, pm->cmd.rightmove );
+	pm->cmd.forwardmove = 127; pm->cmd.rightmove = 0; gun( blk | atk ); CHECK( pm->cmd.forwardmove == 64, "atirando também" );
+	pm->cmd.forwardmove = 127; gun( 0 ); CHECK( pm->cmd.forwardmove == 127 && !( pm->cmd.buttons & BUTTON_WALKING ), "sem mirar: corre" );
+	pm->cmd.forwardmove = 40; gun( blk ); CHECK( pm->cmd.forwardmove == 40, "devagar: não muda" );
+	ps.groundEntityNum = ENTITYNUM_NONE; pm->cmd.forwardmove = 127; gun( blk ); CHECK( pm->cmd.forwardmove == 127, "no ar a mira não freia" ); ps.groundEntityNum = 0;
+	rsParams.rs_gunWalk = 0; pm->cmd.forwardmove = 127; gun( blk ); CHECK( pm->cmd.forwardmove == 127, "rs_gunWalk 0: corre mirando" ); rsParams.rs_gunWalk = 1;
+	gun( 0 ); pm->cmd.forwardmove = 0;
 	/* firmeza do tiro */
 	ps.groundEntityNum = 0; VectorSet( ps.velocity, 0, 0, 0 ); CHECK( RS_GunSteady( &ps ), "parado: firme" );
 	VectorSet( ps.velocity, 125, 0, 0 ); CHECK( RS_GunSteady( &ps ), "andando: firme" );

@@ -11,9 +11,10 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **Aiming with firearms** (`rs_gunAim`): hold block to aim; attack shoots and alternate attack is the special shot.
   Without aiming, attack punches and alternate attack kicks. Charged shots are not lost when the aim is released, and
   the Disruptor scope closes with it. Bots follow the same rule.
+- **Aiming slows you to a walk** (`rs_gunWalk`), like the saber guard. In the air it does not.
 - **Zoom and reticles**: light zoom (`rs_gunZoom`), over-the-shoulder camera (`rs_aimCam`) and a reticle for each gun
   (`rs_aimReticle`) that opens with the real spread and shows the charge.
-- **Spread while running or in the air** (`rs_gunRunSpread`, 3 degrees). Standing or walking is steady.
+- **Spread in the air or while still running** (`rs_gunRunSpread`, 3 degrees). Standing or walking is steady.
 - **Stronger perfectly returned shots** (`rs_gunPerfectMult`, 150%; `rs_gunPerfectMax` caps repeated returns).
 - **Automatic gun holster** (`rs_gunHolster`, 8 s): pistol on the leg, other guns on the back, crossed over the staff.
 - **Weapon HUD**: weapon name, segmented ammo with a low-ammo warning, and a Resolve-style strip for weapons, Force

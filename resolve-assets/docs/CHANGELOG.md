@@ -4,6 +4,7 @@
 Armas de fogo com mira, soco e chute, tiro devolvido mais forte, coldre automático e HUD de armas. Tudo em game, cgame e ui, sem mexer no motor.
 
 - **Mira** (`RS_GunCmd`, `rs_gunAim` 1): bloqueio seguro com arma de fogo = mira. Ataque atira, alternativo é o tiro especial. Sem mirar, os dois saem do comando antes do tiro e viram soco (`EV_RS_BASH`, o mesmo dano e ritmo das mãos livres) e chute (o do bastão, `PM_RsKick`, agora uma função só). Soltar a mira com o gatilho apertado não vira soco até soltar. Tiro carregado mantém a mira até sair. A luneta do Disruptor fecha com a mira. Fora da regra: granadas, minas, bastão elétrico, armas fixas, veículos e NPCs. Bots apertam a mira sozinhos ao atirar.
+- **Mirar freia** (`rs_gunWalk` 1, decisão do Bruno depois da primeira entrega): correndo no chão, o movimento cai para o de andar, na mesma função da guarda do sabre (`RS_WalkCmd`). No ar não. 0 = pode correr mirando.
 - **Pose**: sem mirar, a arma fica baixa (`TORSO_WEAPONIDLE2/3`); mirando, a pose de pronto do JKA.
 - **Dispersão** (`rs_gunRunSpread` 3 graus): só correndo ou no ar, espalhada por igual no círculo. Parado ou andando (menos de 150 de velocidade), o tiro do JKA.
 - **Tiro devolvido no perfeito** (`rs_gunPerfectMult` 150, `rs_gunPerfectMax` 300): guarda na janela do perfeito, sem anti-spam. Vale para o dano direto e o da explosão. Etiqueta PERFEITO, som e flash. Devolver e a direção continuam só da Defesa de sabre.

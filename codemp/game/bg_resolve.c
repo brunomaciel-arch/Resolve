@@ -135,6 +135,20 @@ static void RS_QuickAttackCmd( playerState_t *ps ) {
 	}
 }
 
+// Correndo no chão, o movimento cai para o de andar (guarda do sabre e, na 1.2.0, mira da arma de fogo)
+static void RS_WalkCmd( playerState_t *ps ) {
+	const int	fm = pm->cmd.forwardmove, rm = pm->cmd.rightmove;
+	const int	big = abs( fm ) > abs( rm ) ? abs( fm ) : abs( rm );
+
+	if ( ps->groundEntityNum == ENTITYNUM_NONE || ( pm->cmd.buttons & BUTTON_WALKING ) || big <= 64 )
+		return;	// no ar não freia; pela tecla já está andando (no sabre, guarda pesada de verdade)
+	pm->cmd.forwardmove = (signed char)( fm * 64 / big );
+	pm->cmd.rightmove = (signed char)( rm * 64 / big );
+	pm->cmd.buttons |= BUTTON_WALKING;	// animação e velocidade de andar
+	ps->stats[STAT_RS_FLAGS2] |= RS_FLAG2_GUARDWALK;
+	rsForcedWalk = qtrue;
+}
+
 /*
 Guarda e movimento (1.0.3):
 - Swingblock (rs_swingBlock, como no MB2): com o bloqueio seguro no meio do
@@ -146,23 +160,12 @@ Guarda e movimento (1.0.3):
 static void RS_GuardMoveCmd( playerState_t *ps ) {
 	qboolean	blockBtn = ( pm->cmd.buttons & BUTTON_RS_BLOCK ) ? qtrue : qfalse;
 	qboolean	onGround = ( ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
-	int			fm = pm->cmd.forwardmove, rm = pm->cmd.rightmove, big;
 
 	if ( rsParams.rs_swingBlock && blockBtn && onGround && ps->weapon == WP_SABER && ps->stats[STAT_RS_SWING] > 0 )
 		pm->cmd.buttons &= ~BUTTON_ATTACK;
 
-	if ( !rsParams.rs_guardWalk || !blockBtn || !onGround || ps->stats[STAT_RS_GUARD] <= 0 )
-		return;
-	if ( pm->cmd.buttons & BUTTON_WALKING )
-		return;	// já está andando pela tecla: guarda pesada de verdade
-	big = abs( fm ) > abs( rm ) ? abs( fm ) : abs( rm );
-	if ( big <= 64 )
-		return;
-	pm->cmd.forwardmove = (signed char)( fm * 64 / big );
-	pm->cmd.rightmove = (signed char)( rm * 64 / big );
-	pm->cmd.buttons |= BUTTON_WALKING;	// animação e velocidade de andar
-	ps->stats[STAT_RS_FLAGS2] |= RS_FLAG2_GUARDWALK;
-	rsForcedWalk = qtrue;
+	if ( rsParams.rs_guardWalk && blockBtn && ps->stats[STAT_RS_GUARD] > 0 )
+		RS_WalkCmd( ps );
 }
 
 
@@ -228,6 +231,8 @@ static void RS_GunCmd( playerState_t *ps ) {
 	if ( ( pm->cmd.buttons & BUTTON_RS_BLOCK ) || ( charging && ( *flags2 & RS_FLAG2_GUNAIM ) ) ) {
 		*flags2 |= RS_FLAG2_GUNAIM;
 		*flags2 = fire ? ( *flags2 | RS_FLAG2_GUNHELD ) : ( *flags2 & ~RS_FLAG2_GUNHELD );
+		if ( rsParams.rs_gunWalk )	// mirar freia como a guarda do sabre
+			RS_WalkCmd( ps );
 		return;
 	}
 	*flags2 &= ~RS_FLAG2_GUNAIM;

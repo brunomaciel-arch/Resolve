@@ -298,7 +298,9 @@ Segure o BLOQUEIO para mirar.
 - Soltar a mira no meio de um tiro carregado nao o perde: ele sai quando voce
   soltar o botao. No Disruptor, o alternativo na mira abre a luneta; soltar a
   mira fecha.
-- Parado ou andando o tiro e o do JKA. Correndo ou no ar ele abre ate 3 graus
+- Mirar faz o personagem andar, como na guarda do sabre (/rs_gunWalk 0 deixa
+  correr mirando). No ar ele nao freia.
+- Parado ou andando o tiro e o do JKA. No ar ou correndo ele abre ate 3 graus
   (/rs_gunRunSpread), e a mira na tela abre junto.
 - Sabre: um tiro devolvido com a guarda erguida ha menos de 150 ms volta com
   50% a mais de dano (/rs_gunPerfectMult). Devolver, e para onde, continua

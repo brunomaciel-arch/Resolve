@@ -141,10 +141,11 @@ borda da tela, na mira, ou desligado.
 ### Armas de fogo
 
 Segure o bloqueio (botão direito) para **mirar**. Na mira, o ataque atira e o ataque alternativo é o tiro especial de cada
-arma. Sem mirar, a arma fica abaixada: o ataque dá um soco e o alternativo chuta.
+arma. Sem mirar, a arma fica abaixada: o ataque dá um soco e o alternativo chuta. Mirar faz o personagem andar, como na guarda
+do sabre.
 
-- **Zoom leve**, câmera por cima do ombro em terceira pessoa e uma **mira própria para cada arma**. Ela abre quando você
-  corre ou pula, até onde o tiro pode ir (3 graus), e mostra a carga dos tiros segurados. Parado ou andando, o tiro
+- **Zoom leve**, câmera por cima do ombro em terceira pessoa e uma **mira própria para cada arma**. Ela abre no ar,
+  ou antes de você frear, até onde o tiro pode ir (3 graus), e mostra a carga dos tiros segurados. Parado ou andando, o tiro
   sai como no JKA.
 - **Tiro devolvido no perfeito**: com a guarda erguida há menos de 150 ms, o tiro volta com 50% a mais de dano. Para onde
   ele vai continua dependendo só do nível de Defesa de sabre.
