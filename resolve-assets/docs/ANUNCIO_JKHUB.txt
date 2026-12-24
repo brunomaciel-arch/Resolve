@@ -1,53 +1,256 @@
-ANÚNCIO PARA O JKHUB (em inglês, que é o idioma do fórum)
-Formato BBCode, para colar no editor do JKHub. Troque o que está entre [[ ]]
-(link do download e imagens) antes de publicar.
-=============================================================================
+Title: Resolve - timed saber combat, Posture and firearms for OpenJK and EternalJK (MP)
 
-Título: Resolve 1.0.3 - timed saber combat and Posture for OpenJK (MP)
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/banner.png[/img][/center]
+[b]Resolve[/b] rebuilds Jedi Academy's multiplayer combat around timing. You block by raising your guard at the right moment, wear down your opponent's [b]Posture[/b] in the spirit of [i]Sekiro[/i], and finish with a decisive blow. Bots and saber NPCs play by the same rules.
 
-[center][img][[link da imagem: abertura ou menu principal]][/img][/center]
+Around that combat it brings its own rules for firearms, a new saber look with RGB colors, ragdoll and dismemberment, a full Photo mode with video recording, and a new interface for every menu you use, in English and Portuguese.
 
-[b]Resolve[/b] is a saber-combat mod for Jedi Academy multiplayer on [b]OpenJK[/b]. It replaces automatic blocking with [b]timed blocking[/b] and stamina with [b]Posture[/b], Sekiro style. Bots and saber NPCs play by the same rules.
+It runs on [b]OpenJK[/b] and [b]EternalJK[/b] (64-bit, Windows and Linux) with the engine untouched, and players on both can share a server.
 
-[size=4][b]How it plays[/b][/size]
+[b]Download:[/b] [url=https://github.com/brunomaciel-arch/Resolve/releases]github.com/brunomaciel-arch/Resolve/releases[/url]
+
+[b]Source code, full settings list and build guide:[/b] [url=https://github.com/brunomaciel-arch/Resolve]github.com/brunomaciel-arch/Resolve[/url]
+
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/trailer.gif[/img][/center]
+
+[size=6][b]Saber combat[/b][/size]
+
+[size=4][b]Timed blocking[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/timing.png[/img][/center]
+Hold block (right mouse button with the recommended keys). What happens depends on how long your guard has been up when the hit lands:
+
 [list]
-[*][b]Hold block just before the hit.[/b] Up to 150 ms is a [b]Perfect[/b] (no damage, the attacker is staggered and loses posture), up to 2 s is a normal block, longer than that is a poor block and half the damage gets through. Spamming the key gives no perfects.
-[*][b]Posture:[/b] only the defender fills it. A full bar breaks the guard: 3 seconds open, and the next hit is a decisive blow.
-[*][b]The saber follows the incoming swing[/b] while you guard, so blocking is about timing, not aim. Hits from behind always land.
-[*][b]Counters, quick attack, disarm, heavy guard, clashes and feints[/b]: a perfect opens a counter window, a held quick attack skips the wind-up, a perfect against someone at high posture knocks their saber away.
-[*][b]Bots and NPCs block with timing[/b], with a deliberate error by skill (Apprentice, Knight, Master, Grand Master). They learn each saber style's rhythm and back off at high posture. Bots fight like duelists: they keep their distance, strike when you open up, feint when you guard too soon and see through your feints at high skill.
-[*][b]No Force power turns sabers off[/b], and Push/Pull only knock down someone at high posture.
+[*][b]Perfect[/b] (up to 150 ms): no damage. The attacker is staggered for 0.4 s and gains 20 posture; you gain only 3.
+[*][b]Normal[/b] (up to 2 s): no damage, but you gain 15 posture.
+[*][b]Poor[/b] (longer than that): half the damage gets through and you gain 40 posture.
+[*][b]No spamming:[/b] releasing and pressing again too fast gives no perfects.
+[/list]
+The saber follows the incoming swing on its own, so blocking is about timing and not aim. The guard covers 240 degrees: the front and the sides. Hits from behind always land.
+
+[size=4][b]Posture[/b][/size]
+[list]
+[*][b]Blocking fills your bar, and regular attacks are free.[/b] Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 2 s after the last hit, slower while you run or attack and when you are low on health.
+[*][b]A full bar breaks your guard:[/b] you are open for 3 s, with no blocking, attacking or Force, and the next hit is a [b]decisive blow[/b] with 50% more damage.
+[*][b]Heavy guard:[/b] guarding while you walk or stand still halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
 [/list]
 
-[size=4][b]Everything on screen[/b][/size]
+[size=4][b]Attack and defense tools[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hero_perfect.jpg[/img][/center]
 [list]
-[*]New HUD: guard ring around the crosshair (white = perfect window), Posture bar, result labels, opponent posture over their heads, one sound per result, training mode with exact timings, colorblind mode.
-[*]New interface for every menu you use: main menu, servers, create game, quick game, character (3D preview, saber, Force powers), team, votes, settings, keys (with a RESOLVE tab), demos and pop-ups. Sharp fonts at any resolution, English and Portuguese, switchable in game.
-[*]New connection and loading screens with the server's rules and combat tips, and a new scoreboard.
-[*]Rule presets (Standard, Training, Hardcore) and every number exposed as an rs_* cvar.
+[*][b]Counter:[/b] after a perfect block, your next hit within 0.6 s deals 25% more damage.
+[*][b]Disarm:[/b] a perfect block against someone above 80 posture knocks the saber out of their hands.
+[*][b]Swingblock[/b] (as in Movie Battles II): hold block during your own swing and the guard comes up the moment it ends. Meanwhile, kicks and punches from the front do not get through.
+[*][b]Quick attack:[/b] in guard, hold attack too and release block. The swing skips its wind-up, for 10 posture.
+[*][b]Feint:[/b] in the first 0.6 s of a swing, the saber key cancels it.
+[*][b]Interrupt and clash:[/b] hitting someone during their swing cancels it. Two swings that meet cancel each other and cost both players 10 posture.
+[*][b]Special moves[/b] go through the guard, but cost their user 20 posture and leave them open for 1 s.
+[*][b]Kicks and punches[/b] are stopped by the guard, and kicks only knock down someone who is already exposed.
+[*][b]The Force[/b] cannot switch sabers off, and Push and Pull only knock down players at 80 posture or more.
 [/list]
 
-[size=4][b]Requirements and install[/b][/size]
+[size=4][b]Fighting styles[/b][/size]
 [list]
-[*]Jedi Academy + a recent [b]64-bit OpenJK[/b] build (tested with December 2026). The 32-bit build will not load it.
-[*]Copy the [i]resolve[/i] folder and [i]Resolve.exe[/i] into GameData and start the game with Resolve.exe (or use +set fs_game resolve).
-[*]First time: Settings > Keys > RESOLVE > "Use recommended keys" (block on right mouse, Resolve menu on F7).
-[*]Online, the server and the players need the mod.
-[/list]
-Full instructions in README.txt (English) and LEIAME.txt (Portuguese) inside the download.
-
-[size=4][b]Download[/b][/size]
-[[link do download]]
-
-[size=4][b]Screenshots[/b][/size]
-[[imagens: HUD em duelo, anel de guarda, postura quebrada, menu do personagem, tela de carregamento]]
-
-[size=4][b]Credits and license[/b][/size]
-[list]
-[*]Made by SDG.
-[*]Built on OpenJK (GPLv2). Source code, bug reports and ideas: [url=https://github.com/brunomaciel-arch/Resolve]github.com/brunomaciel-arch/Resolve[/url] (also included in the download as fonte/resolve.patch).
-[*]Interface fonts: Rajdhani, Inter and JetBrains Mono (SIL Open Font License 1.1).
-[*]Inspired by Sekiro's posture system and by the saber systems of Movie Battles II and the Serenity mods.
+[*]With one saber, choose your set: classic (Fast, Medium, Strong), [b]Desann + 1[/b] or [b]Tavion + 1[/b]. The style key goes through your set, and [i]/rs_style tavion[/i] jumps straight to a style.
+[*][b]No endless combos:[/b] Fast, Tavion, two sabers and the staff stop at 5 swings, Desann at 4. Medium and Strong keep the limits they had.
 [/list]
 
-Feedback and bug reports are welcome in this thread. When reporting, please include the output of /rs_info and, if you can, the console with /rs_debug 1.
+[size=4][b]Holster and free hands[/b][/size]
+[list]
+[*]The hilt stays in sight when it is not in your hand: on the belt, one on each side with two sabers, or across the back (or behind the waist) with the staff.
+[*]It goes there when you take another weapon, 3 s after the blade goes off, or when you hold the saber key.
+[*][b]With free hands[/b], attack punches and alternate attack kicks in the direction you are moving, even in the air.
+[/list]
+
+[size=6][b]Bots that duel[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hero_clash.jpg[/img][/center]
+[list]
+[*]Bots and saber NPCs block with timing, with a deliberate error by skill. NPCs go up to Master, and bots have four levels: [b]Apprentice, Knight, Master[/b] and [b]Grand Master[/b] ([i]/addbot <name> 5[/i]).
+[*]They learn the rhythm of each saber style as you fight.
+[*]They keep their distance, circle, step in when you open up and back off at high posture.
+[*]They feint when you guard too early, see through your feints at high skill, and use swingblock to recover their guard.
+[*]Skill follows the [i]/addbot[/i] level, or you can fix it with [i]/rs_botSkill 1-4[/i].
+[/list]
+
+[size=6][b]Firearms[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_guns.jpg[/img][/center]
+[list]
+[*][b]Hold block to aim.[/b] While aiming, attack shoots and alternate attack is the gun's special shot. With the gun lowered, attack punches and alternate attack kicks.
+[*][b]Aiming slows you to a walk[/b], like the saber guard. Shots stray up to 3 degrees while you are still running or in the air; standing or walking, they fly as in the original game.
+[*][b]Light zoom and an over-the-shoulder camera[/b], with a reticle for each gun that shows the real spread and the charge of held shots.
+[*][b]The crosshair marks where the shot will really land[/b], even with the camera over the shoulder.
+[*][b]Returned shots:[/b] deflect one inside the perfect window and it goes back with 50% more damage. Where it goes still depends on your Saber Defense level.
+[*][b]Automatic holster:[/b] after 8 s unused, the pistol goes to the leg and bigger guns to the back. Aiming brings them back at once.
+[*]Bots follow the same aiming rule. Grenades, mines, emplaced guns and vehicles work as in the original game.
+[/list]
+
+[size=6][b]Saber look[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/trail.jpg[/img][/center]
+[list]
+[*][b]New blade:[/b] white core and colored glow, in the style of the SFX Sabers family, with sliders for both.
+[*][b]Three trails:[/b] Resolve (a wide, soft fan), Precise (short and sharp, the blade stretched along the swing) and Classic (the original), or none. They last a fixed time, so they look the same at 60 or 250 FPS.
+[*][b]Your own RGB color for each saber[/b], seen by the other players. Anyone without the mod sees the closest standard color, and team games keep red and blue.
+[*][b]Kyber crystals[/b] in place of the color list in the saber menu.
+[/list]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_saber_rgb.jpg[/img][/center]
+
+[size=6][b]Ragdoll and dismemberment[/b][/size]
+[list]
+[*]Bodies go limp and are thrown by the blow that killed them, harder on a decisive blow (human skeletons only).
+[*]Saber kills can cut limbs, head or torso. The cut glows and cools down, with no blood.
+[*]Both are on by default, and can be turned off in F7 > Effects or by the server.
+[/list]
+
+[size=6][b]Photo mode and camera[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_guard.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_window.jpg[/img][/center]
+
+[size=4][b]Photo mode (F8 or /rs_photo)[/b][/size]
+[list]
+[*][b]Free camera[/b] with collision, or orbit around any character, with lens in mm and roll.
+[*][b]Image:[/b] eight color filters, vignette, film grain, letterbox from 2.39:1 to vertical 9:16, composition guides, blade glow and up to three studio lights.
+[*][b]Scene:[/b] hide yourself or the others, save three framings, and take clean JPG or PNG photos.
+[*][b]Time is yours:[/b] a real pause in demos and against bots, speed from 1/8x to 4x, and frame by frame forward. In demos, also frame by frame backward.
+[*][b]Video:[/b] [i]V[/i] records from the frame on screen, [i]P[/i] pauses and resumes, and [i]V[/i] finishes it into a single AVI. Use a smoothed free camera or a path of up to 16 points.
+[*]On other people's servers the game goes on, the camera stays close to you, and the server can turn the mode off.
+[/list]
+
+[size=4][b]Camera settings (Esc > Camera)[/b][/size]
+Distance, height, shoulder, angle, tilt, field of view and smoothing, changed with the game in view. There are four presets: Standard, Shoulder, Cinematic and Duel.
+
+[size=6][b]New interface[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_main.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hud.png[/img][/center]
+[list]
+[*][b]HUD:[/b] guard ring around the crosshair (white while the perfect window lasts), Posture bar, result labels, posture over your opponents' heads, one sound per result and segmented ammo. The original HUD is one option away.
+[*][b]Training mode[/b] shows the exact timing of every block, and there is a [b]colorblind mode[/b].
+[*][b]Menus:[/b] main menu, servers, create game, quick game, character (3D preview, saber and Force powers), team, votes, settings, keys, demos and pop-ups, all redrawn. Sharp fonts from 1080p to 4K, and nothing stretches on widescreen.
+[*][b]Connection and loading screens[/b] with the server's rules and combat tips, and a new [b]scoreboard[/b].
+[*][b]Crosshair picker:[/b] the game's crosshairs, 16 new ones and any you install, with size, opacity and your own color. Crosshair mods in .pk3 show up by themselves, and so do PNG or TGA files placed in [i]resolve/gfx/crosshairs[/i].
+[*][b]Custom characters:[/b] installed models show up in the list, even without an icon.
+[*][b]English and Portuguese[/b], switched on the spot.
+[/list]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_servers.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_scoreboard.jpg[/img][/center]
+
+[size=6][b]For servers[/b][/size]
+[list]
+[*]Every rule is an [i]rs_*[/i] cvar, and [i]/rs_info[/i] shows and explains the current values. The [url=https://github.com/brunomaciel-arch/Resolve/blob/main/docs/CVARS.md]full list[/url] is on GitHub.
+[*][b]Three rule presets[/b] in the F7 menu: Training (250 ms perfect window, easier bots, timings on screen), Standard and Hardcore (100 ms window, slower recovery, decisive blow +75%).
+[*]Each part can be turned off on its own: aiming rule, styles, free hands, dismemberment, online Photo mode and more.
+[*][i]/rs_enable 0[/i] brings back the original combat.
+[/list]
+
+[size=6][b]Requirements and install[/b][/size]
+[list]
+[*]Star Wars Jedi Knight: Jedi Academy.
+[*]A recent [b]64-bit[/b] build of [url=https://github.com/JACoders/OpenJK/releases]OpenJK[/url] or [url=https://github.com/JediofFreedom/JoF_EJK/releases]EternalJK[/url]. The 32-bit builds will not load the mod.
+[*]Online, the server and every player need the same version of Resolve.
+[/list]
+
+[size=4][b]Windows[/b][/size]
+[list=1]
+[*]Extract OpenJK or EternalJK into the game's [i]GameData[/i] folder.
+[*]Copy the [i]resolve[/i] folder and [i]Resolve.exe[/i] from the download into [i]GameData[/i].
+[*]Start the game with [b]Resolve.exe[/b]. If both engines are there, it asks which one to use.
+[*]The first time, open [b]Settings > Keys > RESOLVE > Use recommended keys[/b].
+[/list]
+
+[size=4][b]Linux[/b][/size]
+Put the [i]resolve[/i] folder next to [i]base[/i] and start [i]openjk.x86_64 +set fs_game resolve[/i]. On EternalJK, add [i]+set fs_globalcfg 0[/i].
+
+[size=4][b]Recommended keys[/b][/size]
+[list]
+[*][b]Right mouse button:[/b] block with the saber, aim with a gun (hold)
+[*][b]Mouse wheel button:[/b] alternate attack, special shot, kick
+[*][b]1:[/b] feint, saber on and off, put the saber away (hold)
+[*][b]L:[/b] saber style
+[*][b]Shift:[/b] walk (heavy guard)
+[*][b]F7:[/b] Resolve menu
+[*][b]F8:[/b] Photo mode
+[/list]
+Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside the download.
+
+[size=6][b]Version history[/b][/size]
+1.0.3 was the first public release. 1.0.0 to 1.0.2 were test builds.
+
+[size=4][b]1.2.1[/b][/size]
+[list]
+[*]Fixed: in the crosshair and character lists, the image that lit up and was chosen could be a different one from the one under the mouse.
+[*]Those lists now scroll by whole rows and answer to the four arrow keys.
+[/list]
+
+[size=4][b]1.2.0[/b][/size]
+[list]
+[*]Firearms: aiming with block, punches and kicks with the gun lowered, zoom, reticles, spread while running, automatic holster, weapon HUD and a Firearms tab.
+[*]Shots returned within the perfect window do 50% more damage.
+[*]Photo mode: real pause, frame by frame in both directions, slow motion, and video you can pause and resume.
+[*]Fixed: the Demos menu was empty, recordings stopped as soon as they started, and demos did not really pause in Photo mode.
+[/list]
+
+[size=4][b]1.1.1[/b][/size]
+[list]
+[*]Kicks with free hands, the Crosshair tab and a choice of perfect block flash (screen edge, crosshair or off).
+[*]The crosshair is no longer stretched on widescreen.
+[*]Fixed: many custom characters were missing from the character list.
+[/list]
+
+[size=4][b]1.1.0[/b][/size]
+[list]
+[*]Support for EternalJK, and a launcher that opens either engine.
+[*]Desann and Tavion styles for everyone, and combo limits.
+[*]Visible saber holster, with three ways to put the saber away.
+[/list]
+
+[size=4][b]1.0.4[/b][/size]
+[list]
+[*]Photo mode with camera paths, and camera settings with the game in view.
+[*]New saber blade and trails, an RGB color for each saber, and kyber crystals in the saber menu.
+[*]Ragdoll and full dismemberment.
+[/list]
+
+[size=4][b]1.0.3[/b][/size]
+[list]
+[*]Swingblock, and a guard that stops kicks and punches and slows you to a walk.
+[*]Bots that fight like duelists, and the Grand Master level.
+[*]HUD in English or Portuguese, and a chat size option.
+[*]Fixed: bots raised their guard late or not at all in some exchanges, and the chat text was tiny.
+[/list]
+
+[size=4][b]1.0.2[/b][/size]
+[list]
+[*]Fixed: Light and Dark side powers overlapped in the Force screen.
+[*]FPS counter, duel names, chat and console in the new fonts.
+[/list]
+
+[size=4][b]1.0.1[/b][/size]
+[list]
+[*]New scoreboard.
+[/list]
+
+[size=4][b]1.0.0[/b][/size]
+[list]
+[*]Timed blocking, Posture, decisive blow, heavy guard, counter, disarm, quick attack, feint, interrupt and clash.
+[*]Unblockable special moves with a cost, and new rules for kicks and the Force.
+[*]Bots and saber NPCs that block with timing.
+[*]New HUD, menus, loading screens and startup screen in two languages, rule presets and the Resolve.exe launcher.
+[/list]
+
+[size=6][b]What comes next[/b][/size]
+[list]
+[*][b]1.3:[/b] single player, starting with the Resolve combat in the campaign.
+[*][b]1.4 and later:[/b] private isolated duels, a server admin system, more blade styles and emotes.
+[/list]
+
+[size=6][b]Credits and license[/b][/size]
+[list]
+[*][b]Bruno "Peregrino" Maciel[/b] (SDG): design, direction and testing.
+[*][url=https://github.com/JACoders/OpenJK]OpenJK[/url] and its contributors, and Raven Software for releasing the Jedi Academy source code under the GPLv2. Resolve is released under the same license.
+[*]Fonts under the SIL Open Font License 1.1: Rajdhani (Indian Type Foundry), Inter (The Inter Project Authors) and JetBrains Mono (JetBrains).
+[*]Inspired by Sekiro: Shadows Die Twice (posture), Movie Battles II (swingblock) and the SFX Sabers family of mods (saber look). The holster started from the idea in [url=https://github.com/JediofFreedom/JoF_EJK]Jedi of Freedom's EternalJK[/url], by lumaya and JoFKypdurron.
+[/list]
+Gameplay images and clips were edited: framing, slow motion, color and, in the gameplay clip, depth of field. Menu and HUD images were rendered outside the game by the mod's own drawing code.
+
+Star Wars and Jedi Academy are trademarks of their respective owners. Resolve is a non-commercial fan project, not affiliated with or endorsed by Lucasfilm, Disney, Activision or Raven Software.
+
+Bug reports and ideas are welcome in this thread or on [url=https://github.com/brunomaciel-arch/Resolve/issues]GitHub[/url]. For bugs, please include the output of [i]/rs_info[/i] and, if you can, the console with [i]/rs_debug 1[/i].
+
