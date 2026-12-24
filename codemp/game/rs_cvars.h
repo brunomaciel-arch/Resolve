@@ -57,7 +57,7 @@ RS_CVAR( rs_fists,				"1",		RS_RULE,	"Segurar a tecla do sabre guarda o cabo de 
 RS_CVAR( rs_fistsKick,			"1",		RS_RULE,	"Com as mãos livres, o ataque alternativo chuta para o lado em que você anda (parado, para a frente); o ataque comum continua soco (0 = soco nos dois, como no JKA)" )
 RS_CVAR( rs_gunAim,				"1",		RS_RULE,	"Armas de fogo só atiram na mira (bloqueio seguro). Sem mirar, ataque é soco e alternativo é chute (0 = como no JKA)" )
 RS_CVAR( rs_gunWalk,				"1",		RS_RULE,	"Correndo com a arma de fogo na mira, o personagem passa a andar, como na guarda do sabre (0 = pode correr mirando)" )
-RS_CVAR( rs_pistolRule,			"1",		RS_RULE,	"Sabre e pistola: quem usa Tavion ou Desann com um sabre pode levar uma pistola na mão esquerda e atirar mirando (ataque alternativo seguro). Não vale em duelo privado (0 = proibido)" )
+RS_CVAR( rs_pistolRule,			"1",		RS_RULE,	"Estilo Saber & Pistol: golpes de Desann ou Tavion e uma pistola na mão esquerda, que atira mirando (ataque alternativo seguro). Não vale em duelo privado, Siege e Jedi Master (0 = desligado)" )
 RS_CVAR( rs_gunRunSpread,		"3",		RS_RULE,	"Dispersão a mais, em graus, ao atirar no ar ou ainda correndo (parado ou andando não muda; 0 = nenhuma)" )
 RS_CVAR( rs_gunPerfectMult,		"150",		RS_RULE,	"Dano, em %, do tiro devolvido pelo sabre com a guarda na janela do perfeito (100 = igual ao tiro comum)" )
 RS_CVAR( rs_gunPerfectMax,		"300",		RS_RULE,	"Limite, em % do dano original, para o tiro devolvido no perfeito várias vezes" )

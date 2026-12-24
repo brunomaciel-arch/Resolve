@@ -1302,13 +1302,13 @@ static void RS_DrawRightCluster( centity_t *cent ) {
 	}
 	else if ( weapon == WP_SABER ) {
 		int			style = cg.snap->ps.fd.saberAnimLevel;
-		qboolean	off = BG_SabersOff( &cg.snap->ps );
+		qboolean	off = BG_SabersOff( &cg.snap->ps ), pistol = RS_PistolForm( &cg.predictedPlayerState );
 
 		RS_SetColor( c, RS_StyleColor( style ), off ? 0.4f : 1.0f );
-		RS_DText( rx, y + 7.0f * scale, RS_FONT_SCALE * scale, c, RS_StyleName( style ), 2, qfalse );
+		RS_DText( rx, y + 7.0f * scale, RS_FONT_SCALE * scale, c, pistol ? "SABER & PISTOL" : RS_StyleName( style ), 2, qfalse );
 		RS_SetColor( c, rsWhite, 0.55f );
 		RS_DText( rx, y + 21.0f * scale, RS_FONT_SCALE_TINY * scale, c, off ? RS_L( "sabre desligado", "saber off" )
-			: RS_PistolForm( &cg.predictedPlayerState ) ? RS_L( "sabre e pistola", "saber and pistol" ) : RS_L( "estilo de luta", "fighting style" ), 2, qfalse );
+			: pistol ? ( style == SS_DESANN ? "Desann" : "Tavion" ) : RS_L( "estilo de luta", "fighting style" ), 2, qfalse );
 	}
 	else if ( weapon > WP_NONE && weapon < WP_NUM_WEAPONS )
 		RS_DrawWeaponBlock( weapon, rx, y, scale );

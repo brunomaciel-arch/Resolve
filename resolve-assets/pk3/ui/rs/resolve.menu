@@ -821,10 +821,10 @@
 			type			12
 			rect			236 112 372 20
 			rsStyle			3		// ROW
-			text		@RS_P_ON
-			cvar		"rs_pistol"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
-			descText		@RS_P_ON_D
+			text		@RS_P_STYLE
+			cvar		"rs_styleMain"
+			cvarFloatList	{ @RS_ST_CLASSIC 0 "Desann + 1" 4 "Tavion + 1" 5 "Saber & Pistol" 6 }
+			descText		@RS_P_STYLE_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -835,10 +835,10 @@
 			type			12
 			rect			236 133 372 20
 			rsStyle			3		// ROW
-			text		@RS_P_STYLE
-			cvar		"rs_styleMain"
-			cvarFloatList	{ @RS_ST_CLASSIC 0 "Tavion" 5 "Desann" 4 }
-			descText		@RS_P_STYLE_D
+			text		@RS_P_BASE
+			cvar		"rs_pistolStyle"
+			cvarFloatList	{ "Desann" 4 "Tavion" 5 }
+			descText		@RS_P_BASE_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -863,8 +863,6 @@
 			cvar		"rs_pistolPose"
 			cvarFloatList	{ @RS_P_POSE1 1 @RS_P_POSE2 2 }
 			descText		@RS_P_POSE_D
-			cvarTest		"rs_pistol"
-			hideCvar		{ "0" }
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -879,8 +877,6 @@
 			cvar		"rs_pistolCam"
 			cvarFloatList	{ @RS_P_CAM0 0 @RS_P_CAM1 1 }
 			descText		@RS_P_CAM_D
-			cvarTest		"rs_pistol"
-			hideCvar		{ "0" }
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
 		}

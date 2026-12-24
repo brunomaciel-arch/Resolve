@@ -66,7 +66,7 @@ RS_CVAR( rs_rgb1,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do s
 RS_CVAR( rs_rgb2,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do sabre 2, em RRGGBB; vazio = cor normal" )
 
 // RESOLVE 1.1.0: conjunto de estilos de luta, com um sabre (vai para o servidor no userinfo)
-RS_CVAR( rs_styleMain,		"0",	CVAR_ARCHIVE|CVAR_USERINFO,	"Estilos de luta com um sabre: 0 = Rápido, Médio e Forte; 4 = Desann e mais um; 5 = Tavion e mais um" )
+RS_CVAR( rs_styleMain,		"0",	CVAR_ARCHIVE|CVAR_USERINFO,	"Estilos de luta com um sabre: 0 = Rápido, Médio e Forte; 4 = Desann e mais um; 5 = Tavion e mais um; 6 = Saber & Pistol (segure o ataque alternativo para mirar com a pistola e atire com o ataque)" )
 RS_CVAR( rs_stylePair,		"2",	CVAR_ARCHIVE|CVAR_USERINFO,	"O estilo que acompanha Desann ou Tavion: 1 = Rápido, 2 = Médio, 3 = Forte" )
 
 // RESOLVE 1.1.0: coldre (cg_resolve_holster.c)
@@ -76,7 +76,7 @@ RS_CVAR( rs_gunHolster,		"8",	CVAR_ARCHIVE,	"Segundos sem mirar nem atirar até 
 RS_CVAR( rs_gunZoom,			"0.8",	CVAR_ARCHIVE,	"Zoom ao mirar com arma de fogo: quanto da vista fica (0.4 = zoom forte, 0.8 = leve, 1 = sem zoom)" )
 RS_CVAR( rs_aimCam,			"1",	CVAR_ARCHIVE,	"Mirando em terceira pessoa, a câmera chega perto e vai para o ombro direito (0 = fica onde está)" )
 // RESOLVE 1.2.2: sabre e pistola (cg_resolve_pistol.c)
-RS_CVAR( rs_pistol,			"1",	CVAR_ARCHIVE|CVAR_USERINFO,	"Tavion e Desann, com um sabre, levam uma pistola: segure o ataque alternativo para mirar com a mão esquerda e atire com o ataque (0 = o alternativo arremessa o sabre)" )
+RS_CVAR( rs_pistolStyle,		"5",	CVAR_ARCHIVE|CVAR_USERINFO,	"Golpes do estilo Saber & Pistol (rs_styleMain 6): 4 = Desann, 5 = Tavion" )
 RS_CVAR( rs_pistolPose,		"1",	CVAR_ARCHIVE|CVAR_USERINFO,	"Pose da mira com a pistola, vista por todos: 1 = sabre recolhido atrás (raios da Força), 2 = sabre baixo ao lado (provocação)" )
 RS_CVAR( rs_pistolCam,		"0",	CVAR_ARCHIVE,	"Ombro da câmera ao mirar com a pistola na mão esquerda: 0 = esquerdo, 1 = direito" )
 RS_CVAR( rs_pistolDebug,		"0",	0,	"Escreve no console a distância do cano da pistola à linha do tiro (para testes)" )

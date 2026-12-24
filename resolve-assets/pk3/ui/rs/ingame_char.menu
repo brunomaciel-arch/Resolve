@@ -897,7 +897,7 @@
 		{
 			name		"style_0"
 			type			1
-			rect			40 329 96 20
+			rect			40 329 67 20
 			rsStyle			17		// SEGMENT
 			text		@RS_ST_CLASSIC
 			rsSel			"rs_styleMain=0"
@@ -910,7 +910,7 @@
 		{
 			name		"style_4"
 			type			1
-			rect			140 329 96 20
+			rect			111 329 71 20
 			rsStyle			17		// SEGMENT
 			text		"Desann + 1"
 			rsSel			"rs_styleMain=4"
@@ -923,7 +923,7 @@
 		{
 			name		"style_5"
 			type			1
-			rect			240 329 96 20
+			rect			186 329 71 20
 			rsStyle			17		// SEGMENT
 			text		"Tavion + 1"
 			rsSel			"rs_styleMain=5"
@@ -931,6 +931,19 @@
 			hideCvar		{ "0" }
 			visible			1
 			action { play "sound/interface/choose_saber.wav" ; setcvar rs_styleMain "5" ; }
+		}
+		itemDef
+		{
+			name		"style_6"
+			type			1
+			rect			261 329 79 20
+			rsStyle			17		// SEGMENT
+			text		@RS_ST_PISTOL
+			rsSel			"rs_styleMain=6"
+			cvarTest		"ui_rsStyleShow"
+			hideCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_styleMain "6" ; }
 		}
 		itemDef
 		{
@@ -988,17 +1001,29 @@
 		}
 		itemDef
 		{
-			name		"style_pistol"
-			type			12
-			rect			40 376 300 20
-			rsStyle			3		// ROW
-			text		@RS_ST_PISTOL
-			cvar		"rs_pistol"
-			cvarFloatList	{ @RS_ON 1 @RS_OFF 0 }
+			name		"stylepistol_4"
+			type			1
+			rect			40 353 148 20
+			rsStyle			17		// SEGMENT
+			text		"Desann"
+			rsSel			"rs_pistolStyle=4"
 			cvarTest		"ui_rsStyleShow"
-			showCvar		{ "2" }
+			showCvar		{ "3" }
 			visible			1
-			action { play "sound/interface/choose_saber.wav" ; }
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_pistolStyle "4" ; }
+		}
+		itemDef
+		{
+			name		"stylepistol_5"
+			type			1
+			rect			192 353 148 20
+			rsStyle			17		// SEGMENT
+			text		"Tavion"
+			rsSel			"rs_pistolStyle=5"
+			cvarTest		"ui_rsStyleShow"
+			showCvar		{ "3" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; setcvar rs_pistolStyle "5" ; }
 		}
 		itemDef
 		{
@@ -1142,7 +1167,7 @@
 		{
 			name		"sec_trail"
 			type			0
-			rect			40 402 300 14
+			rect			40 382 300 14
 			rsStyle			6		// SECTION
 			text		@RS_SB2_TRAIL
 			decoration
@@ -1152,7 +1177,7 @@
 		{
 			name		"trail"
 			type			12
-			rect			40 419 300 20
+			rect			40 399 300 20
 			rsStyle			3		// ROW
 			text		@RS_SB2_TRAIL_STYLE
 			cvar		"rs_trail"
@@ -1164,7 +1189,7 @@
 		{
 			name		"trail_time"
 			type			10
-			rect			40 440 300 20
+			rect			40 420 300 20
 			rsStyle			3		// ROW
 			text		@RS_SB2_TRAIL_TIME
 			cvarFloat		"rs_trailTime" 18 8 60
@@ -1178,7 +1203,7 @@
 		{
 			name		"trail_time_sharp"
 			type			10
-			rect			40 440 300 20
+			rect			40 420 300 20
 			rsStyle			3		// ROW
 			text		@RS_SB2_TRAIL_TIME
 			cvarFloat		"rs_trailTimeSharp" 10 3 40

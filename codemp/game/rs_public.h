@@ -79,7 +79,7 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG2_GUNKICK	0x0010	// 1.2.0: neste quadro, chute com a arma de fogo na mão
 #define RS_FLAG2_GUNHELD	0x0020	// 1.2.0: soltou a mira com o gatilho apertado: não vira soco até soltar
 // 1.2.2: sabre e pistola (Tavion e Desann)
-#define RS_FLAG2_PISTOL		0x0040	// o jogador escolheu levar a pistola (posto pelo servidor, a partir do userinfo)
+#define RS_FLAG2_PISTOL		0x0040	// o jogador escolheu o estilo Saber & Pistol (posto pelo servidor, a partir do userinfo)
 #define RS_FLAG2_PISTOLAIM	0x0080	// pistola na mão esquerda, mirando (ataque alternativo seguro)
 #define RS_FLAG2_PISTOLPOSE2	0x0100	// pose da mira: 0 = pose 1 (raios da Força), 1 = pose 2 (provocação)
 #define RS_FLAG2_PISTOLNEW	0x0800	// acabou de puxar: ataque agora ainda é o especial do estilo
@@ -94,6 +94,7 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 
 // animação da postura quebrada: o cgame a desacelera para durar rs_breakTime
 // 1.2.2: poses do tronco com a pistola na mão esquerda (o cgame congela no quadro indicado)
+#define RS_STYLE_PISTOL		6	// rs_styleMain: o estilo Saber & Pistol (a base, Desann ou Tavion, é rs_pistolStyle)
 #define RS_PISTOL_ANIM1			BOTH_FORCELIGHTNING_HOLD	// pose 1: sabre recolhido atrás
 #define RS_PISTOL_FRAME1		3
 #define RS_PISTOL_ANIM2			BOTH_ENGAGETAUNT			// pose 2: sabre baixo ao lado

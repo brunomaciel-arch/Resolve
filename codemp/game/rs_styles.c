@@ -9,9 +9,10 @@ Rápido ao Forte. Aqui cada jogador escolhe um conjunto no menu de sabres:
   clássico: Rápido, Médio e Forte
   Desann e mais um dos três
   Tavion e mais um dos três
+  Saber & Pistol (1.2.2): só Desann ou só Tavion, com a pistola na mão esquerda
 
 A tecla de estilo passa só pelos estilos do conjunto. A escolha viaja no
-userinfo (rs_styleMain e rs_stylePair). Vale para um sabre; com dois sabres
+userinfo (rs_styleMain, rs_stylePair e rs_pistolStyle). Vale para um sabre; com dois sabres
 e no bastão, a tecla continua apagando a segunda lâmina, como no JKA.
 ===========================================================================
 */
@@ -27,6 +28,7 @@ qboolean WP_UseFirstValidSaberStyle( saberInfo_t *saber1, saberInfo_t *saber2, i
 typedef struct rsKit_s {
 	int main;	// 0 = clássico, SS_DESANN ou SS_TAVION
 	int pair;	// SS_FAST, SS_MEDIUM ou SS_STRONG
+	int pistol;	// Saber & Pistol: main sozinho, com a pistola
 } rsKit_t;
 
 static rsKit_t rsKits[MAX_CLIENTS];
@@ -45,7 +47,7 @@ static qboolean RS_StylesActive( const gentity_t *ent ) {
 
 // Bots de nível Mestre e Grão-Mestre também usam os estilos novos; o conjunto muda por vaga.
 static rsKit_t RS_KitOf( const gentity_t *ent ) {
-	rsKit_t kit = { 0, SS_MEDIUM };
+	rsKit_t kit = { 0, SS_MEDIUM, 0 };
 
 	if ( ent->r.svFlags & SVF_BOT ) {
 		if ( RS_BotSkillLevel( ent->s.number ) >= 3 ) {
@@ -57,7 +59,10 @@ static rsKit_t RS_KitOf( const gentity_t *ent ) {
 		}
 		return kit;
 	}
-	return rsKits[ent->s.number];
+	kit = rsKits[ent->s.number];
+	if ( !rsParams.rs_pistolRule || level.gametype == GT_JEDIMASTER )
+		kit.pistol = 0;	// sem a pistola aqui: vale como Desann ou Tavion e mais um
+	return kit;
 }
 
 // Estilos que o jogador pode usar agora, um bit por estilo (0 = regra do JKA)
@@ -68,7 +73,7 @@ int RS_StyleKit( const gentity_t *ent ) {
 	if ( !RS_StylesActive( ent ) )
 		return 0;
 	kit = RS_KitOf( ent );
-	mask = kit.main ? ( RS_BIT( kit.main ) | RS_BIT( kit.pair ) ) : RS_CLASSIC;
+	mask = !kit.main ? RS_CLASSIC : kit.pistol ? RS_BIT( kit.main ) : ( RS_BIT( kit.main ) | RS_BIT( kit.pair ) );
 	if ( mask & ~ent->client->saber[0].stylesForbidden )
 		mask &= ~ent->client->saber[0].stylesForbidden;	// cabos que proíbem estilos
 	return mask;
@@ -138,13 +143,16 @@ void RS_StyleUserinfo( gentity_t *ent, const char *userinfo ) {
 
 	kit.main = atoi( Info_ValueForKey( userinfo, "rs_styleMain" ) );
 	kit.pair = atoi( Info_ValueForKey( userinfo, "rs_stylePair" ) );
+	kit.pistol = ( kit.main == RS_STYLE_PISTOL ) ? 1 : 0;
+	if ( kit.pistol )
+		kit.main = ( atoi( Info_ValueForKey( userinfo, "rs_pistolStyle" ) ) == SS_DESANN ) ? SS_DESANN : SS_TAVION;
 	if ( kit.main != SS_DESANN && kit.main != SS_TAVION )
 		kit.main = 0;
 	if ( kit.pair < SS_FAST || kit.pair > SS_STRONG )
 		kit.pair = SS_MEDIUM;
 
 	old = &rsKits[ent->s.number];
-	if ( kit.main == old->main && kit.pair == old->pair )
+	if ( kit.main == old->main && kit.pair == old->pair && kit.pistol == old->pistol )
 		return;
 	style = ( kit.main && kit.main != old->main ) ? kit.main : 0;	// escolheu Desann ou Tavion: já entra nele
 	*old = kit;
@@ -215,19 +223,18 @@ void Cmd_RsStyle_f( gentity_t *ent ) {
 
 /*
 ===========================================================================
-Sabre e pistola (1.2.2): a escolha do menu viaja no userinfo (rs_pistol e
-rs_pistolPose). O servidor marca o playerState, e o pmove cuida do resto.
+Saber & Pistol (1.2.2): um estilo próprio, com os golpes do Desann ou do Tavion
+(RS_StyleUserinfo). O servidor marca o playerState, e o pmove cuida do resto.
+Os bots ainda não sabem usar a pistola, e o conjunto deles nunca é este.
 ===========================================================================
 */
 
-static struct { qboolean on, pose2; } rsPistols[MAX_CLIENTS];
+static qboolean rsPistolPose2[MAX_CLIENTS];
 
 void RS_PistolUserinfo( gentity_t *ent, const char *userinfo ) {
 	if ( !ent->client || ent->s.number >= MAX_CLIENTS )
 		return;
-	// os bots ainda não sabem usar a pistola
-	rsPistols[ent->s.number].on = ( !( ent->r.svFlags & SVF_BOT ) && atoi( Info_ValueForKey( userinfo, "rs_pistol" ) ) ) ? qtrue : qfalse;
-	rsPistols[ent->s.number].pose2 = ( atoi( Info_ValueForKey( userinfo, "rs_pistolPose" ) ) == 2 ) ? qtrue : qfalse;
+	rsPistolPose2[ent->s.number] = ( atoi( Info_ValueForKey( userinfo, "rs_pistolPose" ) ) == 2 ) ? qtrue : qfalse;
 }
 
 void RS_PistolThink( gentity_t *ent ) {
@@ -237,8 +244,8 @@ void RS_PistolThink( gentity_t *ent ) {
 		return;
 	flags2 = &ent->client->ps.stats[STAT_RS_FLAGS2];
 	*flags2 &= ~( RS_FLAG2_PISTOL | RS_FLAG2_PISTOLPOSE2 );
-	if ( rsPistols[ent->s.number].on && rsParams.rs_pistolRule && RS_StylesActive( ent ) && level.gametype != GT_JEDIMASTER )
+	if ( RS_StylesActive( ent ) && RS_KitOf( ent ).pistol )
 		*flags2 |= RS_FLAG2_PISTOL;
-	if ( rsPistols[ent->s.number].pose2 )
+	if ( rsPistolPose2[ent->s.number] )
 		*flags2 |= RS_FLAG2_PISTOLPOSE2;
 }

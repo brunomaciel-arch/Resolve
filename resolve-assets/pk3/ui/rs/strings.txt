@@ -352,7 +352,7 @@ RS_K_3RD_D	Switches between first and third person.	Troca entre primeira e terce
 RS_K_ABSORB	Absorb	Absorção
 RS_K_ABSORB_D	Force Absorb.	Absorção da Força.
 RS_K_ALT	Alternate attack	Ataque alternativo
-RS_K_ALT_D	Saber: throws it (staff with a direction: kick; Tavion and Desann with the pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.	Sabre: arremessa (bastão com uma direção: chute; Tavion e Desann com a pistola: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute.
+RS_K_ALT_D	Saber: throws it (staff with a direction: kick; Saber & Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.	Sabre: arremessa (bastão com uma direção: chute; Saber & Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute.
 RS_K_ATTACK	Attack	Atacar
 RS_K_ATTACK_D	Swings the saber or fires the weapon.	Golpeia com o sabre ou atira com a arma.
 RS_K_BACK	Backpedal	Andar para trás
@@ -632,19 +632,19 @@ RS_PW_CANCEL	Cancel	Cancelar
 RS_PW_FIELD	Password	Senha
 RS_PW_JOIN	Join	Entrar
 RS_PW_TITLE	Server password	Senha do servidor
+RS_P_BASE	Saber swings	Golpes de sabre
+RS_P_BASE_D	Whose swings Saber & Pistol uses. It is the only style of the set: the style key does not change it.	De quem são os golpes do Saber & Pistol. É o único estilo do conjunto: a tecla de estilo não troca.
 RS_P_CAM	Camera	Câmera
 RS_P_CAM0	Left shoulder	Ombro esquerdo
 RS_P_CAM1	Right shoulder	Ombro direito
 RS_P_CAM_D	Which shoulder the camera goes to while you aim. The pistol is in the left hand. Needs the shoulder camera (Firearms).	Para qual ombro a câmera vai enquanto você mira. A pistola fica na mão esquerda. Precisa da câmera no ombro (Armas de fogo).
 RS_P_NOTE	Hold alternate attack to draw the pistol and aim; attack shoots. Block drops the aim and raises the guard at once. Zoom and reticle are the ones in Firearms.	Segure o ataque alternativo para puxar a pistola e mirar; o ataque atira. O bloqueio desfaz a mira e ergue a guarda na hora. O zoom e a mira da arma são os de Armas de fogo.
-RS_P_ON	Carry the pistol	Levar a pistola
-RS_P_ON_D	Tavion and Desann with one saber. Off: alternate attack throws the saber, as always.	Tavion e Desann, com um sabre. Desligado: o ataque alternativo arremessa o sabre, como sempre.
 RS_P_POSE	Pose	Pose
 RS_P_POSE1	1: saber held back	1: sabre recolhido
 RS_P_POSE2	2: saber at the side	2: sabre ao lado
 RS_P_POSE_D	How your character stands while aiming; everyone sees it. The shot is the same in both.	Como o seu personagem fica ao mirar; todos veem. O tiro é igual nas duas.
-RS_P_STYLE	Main style	Estilo principal
-RS_P_STYLE_D	The pistol comes with Tavion or Desann. The style key switches to your second style, without the pistol.	A pistola vem com Tavion ou Desann. A tecla de estilo troca para o seu segundo estilo, sem a pistola.
+RS_P_STYLE	Fighting styles	Estilos de luta
+RS_P_STYLE_D	Only Saber & Pistol carries the pistol; in the others, alternate attack throws the saber. With one saber. Also in Character > Saber.	Só o Saber & Pistol leva a pistola; nos outros, o ataque alternativo arremessa o sabre. Com um sabre. Também em Personagem > Sabre.
 RS_QG_START	Play	Jogar
 RS_QG_TITLE	Quick game	Jogo rápido
 RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
@@ -653,7 +653,7 @@ RS_RC_CROSS	Crosshair	Mira
 RS_RC_FX	Effects	Efeitos
 RS_RC_GUNS	Firearms	Armas de fogo
 RS_RC_HUD	HUD	HUD
-RS_RC_PISTOL	Saber and pistol	Sabre e pistola
+RS_RC_PISTOL	Saber & Pistol	Saber & Pistol
 RS_RC_RULES	Rules	Regras
 RS_RS_BOTS	Bot difficulty	Dificuldade dos bots
 RS_RS_NOW	Current values	Valores atuais
@@ -759,7 +759,7 @@ RS_ST_FAST	Fast	Rápido
 RS_ST_HUD	HUD	HUD
 RS_ST_MEDIUM	Medium	Médio
 RS_ST_PERFECT	Perfect block	Bloqueio perfeito
-RS_ST_PISTOL	Pistol in the left hand	Pistola na mão esquerda
+RS_ST_PISTOL	Saber & Pistol	Saber & Pistol
 RS_ST_PRESET	Rules	Regras
 RS_ST_STRONG	Strong	Forte
 RS_S_DISPLAY	Display	Tela

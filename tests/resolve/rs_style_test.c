@@ -54,6 +54,24 @@ int main( void ) {
 	// Desann e Tavion juntos não dá; valores estranhos viram clássico ou Médio
 	kit( e, SS_DESANN, SS_TAVION ); CHECK( RS_StyleKit( e ) == ( ( 1 << SS_DESANN ) | ( 1 << SS_MEDIUM ) ), "Desann + Tavion" );
 	kit( e, 7, 99 ); CHECK( RS_StyleKit( e ) == 0xE, "valor inválido" ); CHECK( CUR <= SS_STRONG, "volta para o clássico" );
+	// Saber & Pistol (1.2.2): só um estilo, a tecla não troca, e só ele leva a pistola
+	for ( i = 0; i < 2; i++ ) {
+		int base = i ? SS_DESANN : SS_TAVION;
+		char u[MAX_INFO_STRING] = "";
+		e->client->ps.stats[STAT_HEALTH] = 100; e->client->ps.saberEntityNum = 1;
+		kit( e, 0, 2 ); kit( e, SS_TAVION, SS_FAST ); key( e ); RS_PistolThink( e );
+		CHECK( CUR == SS_FAST && !( e->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOL ), "Tavion + 1 não leva a pistola" );
+		Info_SetValueForKey( u, "rs_styleMain", "6" ); Info_SetValueForKey( u, "rs_stylePair", "1" ); Info_SetValueForKey( u, "rs_pistolStyle", va( "%i", base ) );
+		RS_PistolUserinfo( e, u ); RS_StyleUserinfo( e, u ); RS_PistolThink( e );
+		CHECK( RS_StyleKit( e ) == ( 1 << base ) && CUR == base, "Saber & Pistol com %d (deu %d)", base, CUR );
+		CHECK( RS_PistolForm( &e->client->ps ), "leva a pistola" );
+		key( e ); CHECK( CUR == base, "a tecla não sai dele" );
+		cmd( e, "medio" ); CHECK( CUR == base && strstr( said, "conjunto" ), "nem o comando" );
+		rsParams.rs_pistolRule = 0; RS_PistolThink( e ); key( e );
+		CHECK( CUR == SS_FAST && !( e->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOL ), "servidor sem a pistola: vale como %d + 1", base );
+		rsParams.rs_pistolRule = 1;
+	}
+	kit( e, 0, 2 ); RS_PistolThink( e ); CHECK( RS_StyleKit( e ) == 0xE && !( e->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOL ), "de volta ao clássico" );
 	// no meio do golpe, a troca espera
 	e->client->ps.weaponTime = 300; st = CUR; kit( e, SS_TAVION, SS_FAST );
 	CHECK( CUR == st && e->client->saberCycleQueue == SS_TAVION, "troca no golpe entra na fila" );
