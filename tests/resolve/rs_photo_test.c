@@ -153,6 +153,8 @@ static float cvf( const char *n ) { char b[64]; CvGetStr( n, b, sizeof( b ) ); r
 static FILE *aviF;
 static char aviName[256];
 static int aviFrames, aviMsec0, divZero;
+static int aviClosed, soundCleared, musicEarly, musicPlays;	// ao fechar um AVI o relógio do som volta: os canais têm de estar vazios antes do próximo quadro
+void CG_StartMusic( qboolean f ) { musicPlays++; if ( soundCleared != aviClosed || aviF ) musicEarly++; }
 static int lastTook, closedEarly;	// o motor atende a captura só no quadro seguinte: fechar antes derruba o jogo no Windows
 static float aviRem;
 static void P4( FILE *f, int v ) { fputc( v & 255, f ); fputc( ( v >> 8 ) & 255, f ); fputc( ( v >> 16 ) & 255, f ); fputc( ( v >> 24 ) & 255, f ); }
@@ -194,7 +196,8 @@ static void runCmds( void ) {
 		Q_strncpyz( line, c, (int)( e - c + 1 ) < (int)sizeof( line ) ? (int)( e - c + 1 ) : (int)sizeof( line ) );
 		c = e + 1;
 		if ( sscanf( line, "video %120s", name ) == 1 ) aviOpen( name );
-		else if ( !strcmp( line, "stopvideo" ) ) { if ( lastTook ) closedEarly++; aviClose(); }
+		else if ( !strcmp( line, "stopvideo" ) ) { if ( lastTook ) closedEarly++; if ( aviF ) aviClosed++; aviClose(); }
+		else if ( !strcmp( line, "soundstop" ) ) soundCleared++;
 		else if ( sscanf( line, "screenshot %120s", name ) == 1 ) {
 			char p[512]; FILE *f; int i;
 			snprintf( p, sizeof( p ), "%s/screenshots/%s.jpg", tmp, name );
@@ -574,6 +577,7 @@ int main( int argc, char **argv ) {
 		{ int got = checkAvi( savedName(), &a, marks );
 		CHECK( got == 60 + n && a == 60 + n, "%s: os dois trechos viram um AVI com som (%d quadros, %d de som, esperava %d)", eng, got, a, 60 + n ); }
 		CHECK( closedEarly == 0, "%s: nunca fecha o AVI com uma captura na fila", eng );
+		CHECK( aviClosed > 0 && soundCleared == aviClosed && musicPlays == aviClosed && !musicEarly, "%s: cada trecho fechado esvazia os canais de som e a música volta depois (%d, %d, %d)", eng, aviClosed, soundCleared, musicPlays );
 		CHECK( divZero == 0, "%s: nunca grava com timescale 0", eng );
 		CHECK( CvInt( "cl_aviFrameRate" ) == 25 && CvInt( "com_maxfps" ) == 125 && FsOpenCount() == 0, "%s: devolve as cvars e fecha os arquivos", eng );
 

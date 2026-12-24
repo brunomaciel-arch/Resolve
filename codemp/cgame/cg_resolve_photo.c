@@ -178,6 +178,7 @@ static struct {
 	int			recMs;				// começo da contagem (relógio de verdade)
 	int			recWait;			// quadros até fechar
 	qboolean	recStop;			// falta mandar o stopvideo
+	qboolean	recMusic;			// falta tocar a música de novo
 	int			recPart, recFrames, recFps;
 	int			recPct;
 	qboolean	recPath;			// este vídeo segue o caminho
@@ -573,6 +574,14 @@ pedir quadros (cl_aviFrameRate com parte inteira 0), desenha mais um, que
 atende o último pedido, e só depois recebe o stopvideo (RS_PhRecFrame).
 O valor é ".1e4" e não "0" porque o som divide por ele: como número com
 vírgula vale 1000, como inteiro vale 0.
+
+E junto vai um "soundstop". Gravando, o relógio do som anda pelos quadros do
+vídeo; ao fechar, volta de uma vez para o da placa, até a duração do vídeo
+para trás. Um som começado no vídeo fica então com o início no futuro, e o
+motor lê a memória de antes dele até chegar lá: ruído ou, no Windows, o jogo
+fecha alguns segundos depois. Com os canais vazios não há o que ler. O
+soundstop para a música também; ela recomeça uns quadros depois, com o relógio
+já certo.
 */
 #define RS_PH_CLOSEFRAMES	6
 #define RS_PH_NOFRAMES		".1e4"
@@ -1500,12 +1509,17 @@ static qboolean RS_PhRecFrame( void ) {
 		break;
 	case RS_REC_CLOSING:
 		if ( ph.recStop && ph.recWait < RS_PH_CLOSEFRAMES ) {	// um quadro inteiro já passou: não há mais captura na fila
-			trap->SendConsoleCommand( "stopvideo\n" );
+			trap->SendConsoleCommand( "stopvideo\nsoundstop\n" );
 			ph.recStop = qfalse;
+			ph.recMusic = qtrue;
 		}
 		if ( --ph.recWait > 0 )
 			break;
 		RS_PhRestoreCvars();	// só com o AVI fechado
+		if ( ph.recMusic ) {
+			ph.recMusic = qfalse;
+			CG_StartMusic( qtrue );
+		}
 		if ( ph.recThen == RS_REC_SAVING ) {
 			ph.recSplit = qfalse;
 			RS_PhRecSave( 1 );
