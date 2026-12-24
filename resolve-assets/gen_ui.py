@@ -1727,6 +1727,9 @@ def saber_menu(N=CHAR_MAIN):
 	for i, (val, lab) in enumerate((("1", tr("ST_FAST", "Fast", "Rápido")), ("2", tr("ST_MEDIUM", "Medium", "Médio")), ("3", tr("ST_STRONG", "Strong", "Forte")))):
 		m.add(name="stylepair_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + i * 100, 353, 96, 20), text=lab, rsSel=("rs_stylePair", val),
 			  cvarTest="ui_rsStyleShow", showCvar=["2"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_stylePair "%s"' % val])
+	# 1.2.2: a pistola vem com Desann ou Tavion; pose e câmera ficam em F7 > Sabre e pistola
+	m.add(name="style_pistol", type=T_MULTI, style=ROW, r=(x, 376, w, 20), text=tr("ST_PISTOL", "Pistol in the left hand", "Pistola na mão esquerda"), cvar="rs_pistol",
+		  cvarFloatList=[("@RS_ON", 1), ("@RS_OFF", 0)], cvarTest="ui_rsStyleShow", showCvar=["2"], action=['play "sound/interface/choose_saber.wav"'])
 	# cor livre: barras embaixo da prévia, na coluna do sabre que está com o cristal RGB
 	rx, rw, ry = 372, 284, 352
 	rgbs = [("R", "0.95 0.25 0.25 1", tr("SB2_RED", "Red", "Vermelho")), ("G", "0.3 0.9 0.35 1", tr("SB2_GREEN", "Green", "Verde")),
@@ -1740,12 +1743,12 @@ def saber_menu(N=CHAR_MAIN):
 				  text=lab if suffix == "" else "%s%d" % (ch, n), cvarFloat=("ui_rs%s%d" % (ch, n), 0, 0, 255),
 				  cvarTest="ui_rsRgbShow", showCvar=when, action=['play "sound/interface/button1.wav"'])
 	# rastro
-	m.add(name="sec_trail", style=SECTION, r=(x, 382, w, 14), text=tr("SB2_TRAIL", "Trail", "Rastro"), decoration=True)
-	m.add(name="trail", type=T_MULTI, style=ROW, r=(x, 399, w, 20), text=tr("SB2_TRAIL_STYLE", "Style", "Estilo"), cvar="rs_trail",
+	m.add(name="sec_trail", style=SECTION, r=(x, 402, w, 14), text=tr("SB2_TRAIL", "Trail", "Rastro"), decoration=True)
+	m.add(name="trail", type=T_MULTI, style=ROW, r=(x, 419, w, 20), text=tr("SB2_TRAIL_STYLE", "Style", "Estilo"), cvar="rs_trail",
 		  cvarFloatList=trail_styles(), action=['play "sound/interface/button1.wav"'])
-	m.add(name="trail_time", type=T_SLIDER, style=ROW, r=(x, 420, w, 20), text=tr("SB2_TRAIL_TIME", "Length", "Duração"),
+	m.add(name="trail_time", type=T_SLIDER, style=ROW, r=(x, 440, w, 20), text=tr("SB2_TRAIL_TIME", "Length", "Duração"),
 		  cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms", cvarTest="rs_trail", showCvar=["2"], action=['play "sound/interface/button1.wav"'])
-	m.add(name="trail_time_sharp", type=T_SLIDER, style=ROW, r=(x, 420, w, 20), text="@RS_SB2_TRAIL_TIME",
+	m.add(name="trail_time_sharp", type=T_SLIDER, style=ROW, r=(x, 440, w, 20), text="@RS_SB2_TRAIL_TIME",
 		  cvarFloat=("rs_trailTimeSharp", 10, 3, 40), rsUnit="ms", cvarTest="rs_trail", showCvar=["3"], action=['play "sound/interface/button1.wav"'])
 	if ing:
 		char_done(m, N, 'uiScript "updatesabercvars"')

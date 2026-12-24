@@ -316,7 +316,8 @@ on the left thigh.
   turn "Carry the pistol" off.
 F7 > Saber and pistol: carry the pistol (/rs_pistol), main style, pose
 (/rs_pistolPose 1 saber drawn back, 2 saber at the side) and the camera
-shoulder (/rs_pistolCam 0 left, 1 right).
+shoulder (/rs_pistolCam 0 left, 1 right). The style and the pistol are also in
+Character > Saber.
 Not available in private duels, Siege and Jedi Master, and bots do not use it.
 Server: /rs_pistolRule 0 turns it off for everyone.
 

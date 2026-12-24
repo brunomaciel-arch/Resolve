@@ -10,7 +10,7 @@ Sabre na mão direita e pistola na esquerda, com Tavion ou Desann. Tudo em game,
 - **Câmera** (`rs_pistolCam`): ombro esquerdo (0) ou direito (1) enquanto mira com a pistola.
 - **Coldre** na coxa esquerda; o cabo do sabre passa para o lado direito nesta forma.
 - **HUD**: mira da pistola e o nome "DL-44" ao mirar; "sabre e pistola" no estilo.
-- **Menu**: aba Sabre e pistola no F7.
+- **Menu**: aba Sabre e pistola no F7; a pistola também liga e desliga em Personagem > Sabre, abaixo dos estilos de luta.
 - **Corrigido**: em quadros longos ou com `pmove_fixed`, o motor divide o comando em partes, e as regras do mod liam na segunda parte os botões que já tinham tirado na primeira. Agora cada parte recebe o comando original.
 - `rs_pistolDebug` 1 mostra a distância do cano à linha do tiro; 2 desenha você como os outros veem.
 - Testes novos no `rs_pmove_test`.

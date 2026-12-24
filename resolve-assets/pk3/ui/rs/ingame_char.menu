@@ -988,6 +988,20 @@
 		}
 		itemDef
 		{
+			name		"style_pistol"
+			type			12
+			rect			40 376 300 20
+			rsStyle			3		// ROW
+			text		@RS_ST_PISTOL
+			cvar		"rs_pistol"
+			cvarFloatList	{ @RS_ON 1 @RS_OFF 0 }
+			cvarTest		"ui_rsStyleShow"
+			showCvar		{ "2" }
+			visible			1
+			action { play "sound/interface/choose_saber.wav" ; }
+		}
+		itemDef
+		{
 			name		"sec_rgb"
 			type			0
 			rect			372 352 284 14
@@ -1128,7 +1142,7 @@
 		{
 			name		"sec_trail"
 			type			0
-			rect			40 382 300 14
+			rect			40 402 300 14
 			rsStyle			6		// SECTION
 			text		@RS_SB2_TRAIL
 			decoration
@@ -1138,7 +1152,7 @@
 		{
 			name		"trail"
 			type			12
-			rect			40 399 300 20
+			rect			40 419 300 20
 			rsStyle			3		// ROW
 			text		@RS_SB2_TRAIL_STYLE
 			cvar		"rs_trail"
@@ -1150,7 +1164,7 @@
 		{
 			name		"trail_time"
 			type			10
-			rect			40 420 300 20
+			rect			40 440 300 20
 			rsStyle			3		// ROW
 			text		@RS_SB2_TRAIL_TIME
 			cvarFloat		"rs_trailTime" 18 8 60
@@ -1164,7 +1178,7 @@
 		{
 			name		"trail_time_sharp"
 			type			10
-			rect			40 420 300 20
+			rect			40 440 300 20
 			rsStyle			3		// ROW
 			text		@RS_SB2_TRAIL_TIME
 			cvarFloat		"rs_trailTimeSharp" 10 3 40

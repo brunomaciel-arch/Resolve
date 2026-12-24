@@ -759,6 +759,7 @@ RS_ST_FAST	Fast	Rápido
 RS_ST_HUD	HUD	HUD
 RS_ST_MEDIUM	Medium	Médio
 RS_ST_PERFECT	Perfect block	Bloqueio perfeito
+RS_ST_PISTOL	Pistol in the left hand	Pistola na mão esquerda
 RS_ST_PRESET	Rules	Regras
 RS_ST_STRONG	Strong	Forte
 RS_S_DISPLAY	Display	Tela

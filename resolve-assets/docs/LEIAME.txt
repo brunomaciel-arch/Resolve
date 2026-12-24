@@ -318,7 +318,8 @@ coxa esquerda.
   arremesso, desligue "Levar a pistola".
 F7 > Sabre e pistola: levar a pistola (/rs_pistol), estilo principal, pose
 (/rs_pistolPose 1 sabre recolhido, 2 sabre ao lado) e o ombro da camera
-(/rs_pistolCam 0 esquerdo, 1 direito).
+(/rs_pistolCam 0 esquerdo, 1 direito). O estilo e a pistola tambem estao em
+Personagem > Sabre.
 Nao vale em duelo privado, Siege e Jedi Master, e os bots nao usam.
 Servidor: /rs_pistolRule 0 desliga para todos.
 
