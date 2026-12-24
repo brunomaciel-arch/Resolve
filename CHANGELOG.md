@@ -5,6 +5,18 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.2.1] - 2026-12-24
+
+### Fixed
+- **Picking an image in the menus**: in the crosshair, character and custom character lists, the highlighted
+  (and chosen) image could be a different one from the one under the mouse, from the second row on. Drawing,
+  mouse, keyboard and scrolling now share the same layout.
+- Clicking the empty space of those lists no longer picks anything, and the right corners are clickable again.
+
+### Changed
+- Those lists scroll by whole rows, answer to the four arrow keys, and show the scroll bar only when there is
+  something to scroll (at the bottom for heads, torsos and legs).
+
 ## [1.2.0] - 2026-12-23
 
 ### Added
@@ -183,6 +195,7 @@ First complete version.
 - New HUD, menus, loading screens and startup screen in English and Portuguese, rule presets,
   `Resolve.exe` launcher.
 
+[1.2.1]: ../../releases/tag/v1.2.1
 [1.2.0]: ../../releases/tag/v1.2.0
 [1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0

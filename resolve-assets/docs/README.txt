@@ -1,4 +1,4 @@
-RESOLVE 1.2.0 - timed saber combat for Jedi Academy
+RESOLVE 1.2.1 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)

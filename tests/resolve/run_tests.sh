@@ -150,6 +150,11 @@ for lang in en pt; do	# 0.6.1: tela de conexão
 	"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @connect >/dev/null 2>&1 \
 		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
 done
+for spec in resolve.menu:resolve character.menu:playerMenu character.menu:playerMenu2 ingame_char.menu:ingame_player ingame_char.menu:ingame_player2; do	# 1.2.1: grade de imagens com o mouse
+	for res in "1920 1080" "1024 768" "2560 1080" "1280 800" "3440 1440"; do
+		RS_GRID=1 "$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" /dev/null $res en "$ROOT/resolve-assets/pk3/ui/rs/${spec%%:*}" ${spec##*:} - 2>/dev/null || { echo "FALHOU: grade de ${spec##*:} em $res"; UIOK=1; }
+	done
+done
 [ "$UIOK" = 0 ] && echo "32 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
 # 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa

@@ -198,7 +198,9 @@ static const char *fakeMaps[] = { "Bespin Courtyard", "Bespin Exhaust Shafts", "
 	"Korriban Tombs", "Rift Sanctuary", "Taspir Landing", "Vjun Sentinel", "Yavin Training Grounds", "Kamino Platform", "Ord Mantell Canyon" };
 static const char *fakeDemos[] = { "duelo_desann_01", "treino_perfeito", "ffa3_sabers_0412", "ctf_bespin_final" };
 static const char *fakeHilts[] = { "Katarn", "Reborn", "Dark Knight", "Prodigal Son", "Arbiter", "Stinger", "Mace", "Firebird" };
+static int gridN = -1;	// teste da grade (RS_GRID): quantos itens a lista tem
 static int FeederCount( float f ) {
+	if ( gridN >= 0 ) return gridN;
 	switch ( (int)f ) {
 	case 2: return ARRAY_LEN( fakeServers );
 	case 4: return ARRAY_LEN( fakeMaps );
@@ -226,6 +228,7 @@ static const char *FeederText( float f, int i, int col, qhandle_t *h1, qhandle_t
 }
 static qhandle_t FeederImage( float f, int i ) {
 	static const char *cross[] = { "01_dot", "02_cross", "03_gap", "04_gap_dot", "05_tee", "06_tee_dot", "07_circle", "08_circle_dot", "09_arcs", "10_scope", "11_x", "12_chevron", "13_chevron_dot", "14_diamond", "15_brackets", "16_guard" };
+	if ( gridN >= 0 ) return Sh( va( "cell_%d", i ) );
 	if ( f == 0x60 ) return i == 0 ? Sh( "gfx/rs/crosshair_none" ) : i < 10 ? Sh( va( "gfx/2d/crosshair%c", 'a' + i - 1 ) ) : Sh( va( "gfx/rs/crosshair/%s", cross[i - 10] ) );
 	return Sh( va( "fake/icon_%d", i % 5 ) );
 }
@@ -246,7 +249,7 @@ const char *UI_RsOwnerDrawInfo( int od, int *num ) {
 	return NULL;
 }
 uiInfo_t uiInfo;	// o ui_shared.c lê a lista de espécies daqui: vazia
-int UI_RsFeederCurrent( int f ) { return f == 0x60 ? 5 : -2; }
+int UI_RsFeederCurrent( int f ) { return gridN >= 0 ? -2 : f == 0x60 ? 5 : -2; }
 const char *UI_RsHeadLabel( int index ) { return getenv( "RS_NOICON" ) && index == atoi( getenv( "RS_NOICON" ) ) ? "darth_revan" : NULL; }	// personagem sem ícone
 qboolean UI_RsCurrentMap( char *name, int size, qhandle_t *shot ) {
 	Q_strncpyz( name, "Bespin Courtyard", size );
@@ -275,6 +278,94 @@ static displayContextDef_t dc;
 // prévia 3D do sabre: só no jogo
 void UI_SaberDrawBlades( itemDef_t *item, vec3_t origin, vec3_t angles ) { (void)item; (void)origin; (void)angles; }
 
+/*
+RS_GRID: a grade de imagens com o mouse de verdade. Para cada tamanho de lista e cada ponto da
+rolagem, varre o retângulo inteiro: a imagem desenhada debaixo do cursor tem de ser a única
+acesa e a que o clique escolhe; fora das imagens, o clique não escolhe nada; e todos os itens
+têm de ser alcançáveis, pelo mouse e pelo teclado.
+*/
+static float gridX, gridY;
+static int gridUnder, gridLit, gridSel, gridDrawn[512];
+static void GridPic( float x, float y, float w, float h, float s0, float t0, float s1, float t1, qhandle_t sh ) {
+	int i;
+	if ( sscanf( shNames[sh], "cell_%d", &i ) != 1 ) return;
+	gridDrawn[i] = 1;
+	if ( gridX > x && gridX < x + w && gridY > y && gridY < y + h ) gridUnder = i;
+	else if ( gridX > x - 9 && gridX < x + w + 9 && gridY > y - 4 && gridY < y + h + 4 && gridUnder == -1 ) gridUnder = -2;	// na beirada da célula: basta acender e escolher o mesmo
+	if ( curColor[3] > 0.95f ) gridLit = gridLit == -1 ? i : -3;
+}
+static qboolean GridSelect( float f, int i, itemDef_t *it ) { gridSel = i; return qtrue; }
+static void GridPaint( menuDef_t *menu, itemDef_t *it ) {
+	int k = it->cursorPos;
+	memset( gridDrawn, 0, sizeof( gridDrawn ) );
+	gridUnder = gridLit = -1;
+	it->cursorPos = -1;	// sem escolhido, só o que está debaixo do mouse acende
+	RS_UI_ItemPaint( it );
+	it->cursorPos = k;
+}
+static int GridTest( menuDef_t *menu, itemDef_t *it ) {
+	static const int sizes[] = { 0, 1, 9, 10, 26, 31, 64 };
+	rectDef_t *r = &it->window.rect;
+	int s, i, bad = 0, points = 0;
+
+	dc.realTime += 100000;
+	it->window.flags |= WINDOW_VISIBLE;
+	trap->R_DrawStretchPic = GridPic;	// o ui troca a tabela do motor por uma cópia (RS_SE_Hook)
+	dc.drawStretchPic = GridPic;
+	dc.feederSelection = GridSelect;
+	for ( s = 0; s < (int)ARRAY_LEN( sizes ); s++ ) {
+		int reach[512] = { 0 }, step = 0, prev = -1;
+		gridN = sizes[s];
+		it->cursorPos = 0;
+		it->typeData.listbox->startPos = it->typeData.listbox->cursorPos = 0;
+		for ( ; step < 300 && it->typeData.listbox->startPos != prev; step++ ) {
+			prev = it->typeData.listbox->startPos;
+			for ( gridY = r->y + 0.7f; gridY < r->y + r->h; gridY += 5.3f ) {
+				for ( gridX = r->x + 0.7f; gridX < r->x + r->w; gridX += 4.1f ) {
+					int under;
+					dc.cursorx = gridX; dc.cursory = gridY;	// inteiros, como no jogo
+					gridX = dc.cursorx; gridY = dc.cursory;
+					it->typeData.listbox->startPos = prev;
+					Menu_HandleMouseMove( menu, gridX, gridY );
+					GridPaint( menu, it );
+					under = gridUnder;
+					if ( under == -2 ) under = gridLit;
+					points++;
+					if ( gridLit != under && bad++ < 4 )
+						printf( "FALHOU: %s, %d itens, rolagem %d: o mouse em %.0f,%.0f está sobre %d e acende %d\n", it->window.name, gridN, prev, gridX, gridY, under, gridLit );
+					gridSel = -1;
+					dc.realTime += 1000;
+					Menu_HandleKey( menu, A_MOUSE1, qtrue );
+					Menu_HandleKey( menu, A_MOUSE1, qfalse );
+					if ( gridSel != under && bad++ < 4 )
+						printf( "FALHOU: %s, %d itens, rolagem %d: o clique em %.0f,%.0f está sobre %d e escolhe %d\n", it->window.name, gridN, prev, gridX, gridY, under, gridSel );
+					if ( gridSel >= 0 && gridSel < gridN ) reach[gridSel] = 1;
+				}
+			}
+			it->typeData.listbox->startPos = prev;
+			dc.cursorx = gridX = r->x + 20; dc.cursory = gridY = r->y + 20;
+			Menu_HandleMouseMove( menu, gridX, gridY );
+			Menu_HandleKey( menu, A_MWHEELDOWN, qtrue );
+			GridPaint( menu, it );	// acerta o começo
+		}
+		for ( i = 0; i < gridN; i++ )
+			if ( !reach[i] && bad++ < 4 ) printf( "FALHOU: %s, %d itens: não dá para clicar no %d\n", it->window.name, gridN, i );
+		// teclado: do primeiro ao último, sempre à vista
+		it->cursorPos = 0;
+		it->typeData.listbox->startPos = 0;
+		Menu_ClearFocus( menu );
+		it->window.flags |= WINDOW_HASFOCUS;
+		for ( i = 1; i < gridN; i++ ) {
+			gridSel = -1;
+			Item_HandleKey( it, A_CURSOR_RIGHT, qtrue );
+			GridPaint( menu, it );
+			if ( ( gridSel != i || !gridDrawn[i] ) && bad++ < 4 ) printf( "FALHOU: %s, %d itens: seta para a direita %d, escolheu %d, à vista %d\n", it->window.name, gridN, i, gridSel, gridDrawn[i] );
+		}
+		if ( gridN > 1 && Item_HandleKey( it, A_CURSOR_RIGHT, qtrue ) && bad++ < 4 ) printf( "FALHOU: no fim, a seta não sai da lista\n" );
+	}
+	if ( bad ) { printf( "FALHOU: %s em %dx%d: %d erros em %d pontos\n", it->window.name, W, H, bad, points ); return 1; }
+	return 0;
+}
 int main( int argc, char **argv ) {
 	const char *overlayName = NULL;
 	const char *menuFile, *menuName, *focus = NULL;
@@ -513,6 +604,24 @@ int main( int argc, char **argv ) {
 				break;
 			}
 		}
+	}
+	if ( getenv( "RS_GRID" ) ) {
+		int bad = 0, n = 0;
+		for ( i = 0; i < menu->itemCount; i++ ) {
+			itemDef_t *it = menu->items[i];
+			if ( it->rsStyle == RSS_IMAGELIST && ( n++, 1 ) ) {
+				int k, *vis = calloc( menu->itemCount, sizeof( int ) );
+				for ( k = 0; k < menu->itemCount; k++ ) {	// só a lista na tela
+					vis[k] = menu->items[k]->window.flags & WINDOW_VISIBLE;
+					menu->items[k]->window.flags &= ~( WINDOW_VISIBLE | WINDOW_HASFOCUS );
+				}
+				bad |= GridTest( menu, it );
+				for ( k = 0; k < menu->itemCount; k++ )
+					menu->items[k]->window.flags = ( menu->items[k]->window.flags & ~WINDOW_VISIBLE ) | vis[k];
+				free( vis );
+			}
+		}
+		return bad || !n;
 	}
 	// vários quadros: termina a entrada e a animação de foco; só o último vai para o arquivo
 	for ( frame = 0; frame < 60; frame++ ) {

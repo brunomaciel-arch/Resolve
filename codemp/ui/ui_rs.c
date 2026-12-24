@@ -1710,6 +1710,8 @@ static void RS_PaintTitle( itemDef_t *item, float a ) {
 // listas, cabeçalhos de coluna e o cartão do servidor (navegador de servidores)
 // ---------------------------------------------------------------------------
 extern int Item_ListBox_ThumbDrawPosition( itemDef_t *item );
+extern int Item_ListBox_ThumbPosition( itemDef_t *item );
+extern void Item_RunScript( itemDef_t *item, const char *s );
 
 static qboolean RS_IsNumber( const char *s ) {
 	if ( !s || !*s )
@@ -1984,25 +1986,195 @@ static void RS_PaintStatus( itemDef_t *item, float a ) {
 // grade de imagens, cores de lâmina, cartão do mapa, opções de painel (etapa 2)
 // ---------------------------------------------------------------------------
 
-// mesma contagem (endPos/drawPadding) e geometria do Item_ListBox_Paint para LISTBOX_IMAGE vertical
+/*
+Grade de imagens. O desenho, o mouse, o teclado e a rolagem saem todos de RS_Grid:
+no jogo base cada um faz a sua conta, e bastava a largura da barra de rolagem para o
+desenho ter uma coluna a mais que o mouse. A partir da segunda linha, o quadro aceso
+não era o que estava debaixo do cursor.
+*/
+#define RS_GRID_BAR		10.0f	// faixa da barra de rolagem (medida do desenho de 854)
+
+typedef struct rsGrid_s {
+	int			count, cols, rows;
+	int			first, maxFirst;	// primeiro item à vista; sempre começo de linha na vertical
+	float		x, y, ew, eh;		// canto da primeira célula e tamanho da célula
+	qboolean	horiz, scroll;
+} rsGrid_t;
+
+static qboolean RS_Grid( itemDef_t *item, rsGrid_t *g ) {
+	listBoxDef_t *lp = item->typeData.listbox;
+	rectDef_t *r = &item->window.rect;
+	float w = r->w - 2;
+
+	if ( item->rsStyle != RSS_IMAGELIST || item->type != ITEM_TYPE_LISTBOX || !lp || lp->elementWidth <= 0 || lp->elementHeight <= 0 )
+		return qfalse;
+	memset( g, 0, sizeof( *g ) );
+	g->count = DC->feederCount( item->special );
+	g->horiz = ( item->window.flags & WINDOW_HORIZONTAL ) ? qtrue : qfalse;
+	g->x = r->x + 1;
+	g->y = r->y + 1;
+	g->ew = lp->elementWidth;
+	g->eh = lp->elementHeight;
+	g->cols = RS_MAX( 1, (int)( w / g->ew + 0.01f ) );
+	g->rows = g->horiz ? 1 : RS_MAX( 1, (int)( ( r->h - 2 ) / g->eh + 0.01f ) );
+	g->scroll = ( g->count > g->cols * g->rows ) ? qtrue : qfalse;
+	if ( g->horiz ) {
+		g->maxFirst = RS_MAX( 0, g->count - g->cols );
+	} else {
+		if ( g->scroll ) {	// as células dividem a largura que sobra ao lado da barra
+			w -= RS_GRID_BAR * rsXs;
+			g->cols = RS_MAX( 1, (int)( w / g->ew + 0.2f ) );
+			g->ew = w / g->cols;
+		}
+		g->maxFirst = RS_MAX( 0, ( g->count + g->cols - 1 ) / g->cols - g->rows ) * g->cols;
+	}
+	g->first = RS_MAX( 0, RS_MIN( lp->startPos, g->maxFirst ) );
+	if ( !g->horiz )
+		g->first -= g->first % g->cols;
+	return qtrue;
+}
+
+// item debaixo do ponto, ou -1 (barra de rolagem, sobra da lista, espaço depois do último)
+static int RS_GridHit( const rsGrid_t *g, float x, float y ) {
+	int col, row, i;
+
+	if ( x < g->x || y < g->y )
+		return -1;
+	col = (int)( ( x - g->x ) / g->ew );
+	row = (int)( ( y - g->y ) / g->eh );
+	if ( col >= g->cols || row >= g->rows )
+		return -1;
+	i = g->first + row * g->cols + col;
+	return i < g->count ? i : -1;
+}
+
+static void RS_GridSelect( itemDef_t *item, int i, itemDef_t *clicked ) {
+	int prev = item->cursorPos;
+
+	item->cursorPos = item->typeData.listbox->cursorPos = i;
+	if ( !DC->feederSelection( item->special, i, clicked ) && clicked )
+		item->cursorPos = item->typeData.listbox->cursorPos = prev;
+}
+
+qboolean RS_UI_GridMax( itemDef_t *item, int *max ) {
+	rsGrid_t g;
+
+	if ( !RS_Grid( item, &g ) )
+		return qfalse;
+	*max = g.maxFirst;
+	return qtrue;
+}
+
+// a barra só existe quando há o que rolar; fora dela, tudo é célula
+qboolean RS_UI_GridOver( itemDef_t *item, float x, float y, int *flags ) {
+	rectDef_t *r = &item->window.rect;
+	rsGrid_t g;
+	float pos, thumb;
+
+	if ( !RS_Grid( item, &g ) )
+		return qfalse;
+	*flags = 0;
+	if ( !g.scroll || x < r->x || x > r->x + r->w || y < r->y || y > r->y + r->h )
+		return qtrue;
+	if ( g.horiz ? ( y < g.y + g.eh ) : ( x < g.x + g.cols * g.ew ) )
+		return qtrue;
+	pos = g.horiz ? x : y;
+	thumb = Item_ListBox_ThumbPosition( item );
+	*flags = pos < thumb ? WINDOW_LB_PGUP : ( pos > thumb + SCROLLBAR_SIZE ? WINDOW_LB_PGDN : WINDOW_LB_THUMB );
+	return qtrue;
+}
+
+qboolean RS_UI_GridMouse( itemDef_t *item, float x, float y ) {
+	rsGrid_t g;
+	int i;
+
+	if ( !RS_Grid( item, &g ) )
+		return qfalse;
+	i = RS_GridHit( &g, x, y );
+	if ( i >= 0 )
+		item->typeData.listbox->cursorPos = i;
+	return qtrue;
+}
+
+// devolve qfalse se o item não é uma grade; *used diz se a tecla foi aproveitada
+qboolean RS_UI_GridKey( itemDef_t *item, int key, int *lastClick, qboolean *used ) {
+	listBoxDef_t *lp = item->typeData.listbox;
+	rsGrid_t g;
+	int cur, to, step, page;
+
+	if ( !RS_Grid( item, &g ) )
+		return qfalse;
+	*used = qfalse;
+	step = g.horiz ? 1 : g.cols;
+	page = g.cols * g.rows;
+	lp->startPos = g.first;
+	cur = UI_RsFeederCurrent( (int)item->special );
+	if ( cur < 0 )
+		cur = item->cursorPos;
+	to = cur;
+
+	switch ( key ) {
+	case A_MWHEELUP:
+	case A_MWHEELDOWN:
+		lp->startPos = RS_MAX( 0, RS_MIN( g.maxFirst, g.first + ( key == A_MWHEELUP ? -step : step ) ) );
+		*used = ( lp->startPos != g.first ) ? qtrue : qfalse;
+		return qtrue;
+	case A_MOUSE1:
+	case A_MOUSE2:
+		*used = qtrue;
+		if ( item->window.flags & ( WINDOW_LB_PGUP | WINDOW_LB_PGDN ) ) {
+			lp->startPos = RS_MAX( 0, RS_MIN( g.maxFirst, g.first + ( ( item->window.flags & WINDOW_LB_PGUP ) ? -page : page ) ) );
+			return qtrue;
+		}
+		if ( item->window.flags & WINDOW_LB_THUMB )
+			return qtrue;
+		to = RS_GridHit( &g, DC->cursorx, DC->cursory );
+		if ( to < 0 )
+			return qtrue;	// fora das células: não escolhe nada
+		if ( DC->realTime < *lastClick && lp->doubleClick )
+			Item_RunScript( item, lp->doubleClick );
+		*lastClick = DC->realTime + DOUBLE_CLICK_DELAY;
+		RS_GridSelect( item, to, item );
+		return qtrue;
+	case A_CURSOR_LEFT:		case A_KP_4:	to = cur - 1; break;
+	case A_CURSOR_RIGHT:	case A_KP_6:	to = cur + 1; break;
+	case A_CURSOR_UP:		case A_KP_8:	if ( g.horiz ) return qtrue; to = cur - g.cols; break;
+	case A_CURSOR_DOWN:		case A_KP_2:	if ( g.horiz ) return qtrue; to = cur + g.cols; break;
+	case A_HOME:			case A_KP_7:	to = 0; break;
+	case A_END:				case A_KP_1:	to = g.count - 1; break;
+	case A_PAGE_UP:			case A_KP_9:	to = RS_MAX( 0, cur - page ); break;
+	case A_PAGE_DOWN:		case A_KP_3:	to = RS_MIN( g.count - 1, cur + page ); break;
+	default:
+		return qtrue;
+	}
+	if ( to < 0 || to >= g.count )
+		return qtrue;	// na borda, a tecla segue para o próximo item do menu
+	*used = qtrue;
+	if ( to < g.first )
+		lp->startPos = g.horiz ? to : to - to % g.cols;
+	else if ( to >= g.first + page )
+		lp->startPos = g.horiz ? to - g.cols + 1 : ( to / g.cols - g.rows + 1 ) * g.cols;
+	RS_GridSelect( item, to, NULL );
+	return qtrue;
+}
+
 static void RS_PaintImageList( itemDef_t *item, float a ) {
 	listBoxDef_t *lp = item->typeData.listbox;
 	rectDef_t *r = &item->window.rect;
-	int count, i, i2, startPos;
-	float x, y, ew, eh, sizeW, sizeH, pad = 1.5f;
+	rsGrid_t g;
+	int n, i, cur, hot;
+	float pad = 1.5f, picW;
 	vec4_t tint = { 1, 1, 1, 1 };
-	qboolean over = ( item->window.flags & WINDOW_MOUSEOVER ) ? qtrue : qfalse;
 	const char *label;
-	int cur;
 	const vec4_t nameCol = { RS_WHITE[0], RS_WHITE[1], RS_WHITE[2], 0.9f * a };
 
-	if ( !lp )
+	if ( !RS_Grid( item, &g ) )
 		return;
-	count = DC->feederCount( item->special );
-	if ( lp->startPos > ( count ? count - 1 : count ) )
-		lp->startPos = 0;
-	if ( item->cursorPos > ( count ? count - 1 : count ) ) {
-		item->cursorPos = count ? count - 1 : count;
+	lp->startPos = g.first;
+	lp->endPos = RS_MIN( g.count, g.first + g.cols * g.rows );
+	lp->drawPadding = 0;
+	if ( item->cursorPos > ( g.count ? g.count - 1 : g.count ) ) {
+		item->cursorPos = g.count ? g.count - 1 : g.count;
 		DC->feederSelection( item->special, item->cursorPos, NULL );
 	}
 	if ( item->window.flags & WINDOW_PLAYERCOLOR ) {
@@ -2010,8 +2182,6 @@ static void RS_PaintImageList( itemDef_t *item, float a ) {
 		tint[1] = DC->getCVarValue( "ui_char_color_green" ) / 255.0f;
 		tint[2] = DC->getCVarValue( "ui_char_color_blue" ) / 255.0f;
 	}
-	ew = lp->elementWidth;
-	eh = lp->elementHeight;
 	cur = UI_RsFeederCurrent( (int)item->special );	// 1.1.1: marca o que está em uso, não o primeiro da lista
 	if ( cur == -2 )
 		cur = item->cursorPos;
@@ -2021,74 +2191,41 @@ static void RS_PaintImageList( itemDef_t *item, float a ) {
 		tint[2] = DC->getCVarValue( "rs_crosshairB" ) / 255.0f;
 	}
 	RS_Fill( r->x, r->y, r->w, r->h, RS_INK, 0.45f * a );
+	hot = ( item->window.flags & WINDOW_MOUSEOVER ) ? RS_GridHit( &g, DC->cursorx, DC->cursory ) : -1;
+	picW = RS_MIN( g.ew, lp->elementWidth ) - ( 2 * pad + 2 ) * rsXs;	// a imagem não estica com a célula
 
-#define RS_CELL( ix ) do { \
-		qhandle_t img = DC->feederItemImage( item->special, ( ix ) ); \
-		qboolean sel = ( ( ix ) == cur ), hov = over && ( ix ) == lp->cursorPos; \
-		RS_Fill( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_WHITE, ( hov ? 0.09f : 0.035f ) * a ); \
-		if ( img ) \
-			RS_Pic( x + ( pad + 1 ) * rsXs, y + pad + 1, ew - ( 2 * pad + 2 ) * rsXs, eh - 2 * pad - 2, tint, a * ( sel || hov ? 1.0f : 0.8f ), img, 0, 0, 1, 1 ); \
-		if ( item->special == FEEDER_Q3HEADS && ( label = UI_RsHeadLabel( ix ) ) != NULL )	/* 1.1.1: sem ícone, o nome */ \
-			RS_TextFit( x + ew * 0.5f, y + eh - pad - 5.0f, RS_FONT_TEXT, 6.6f, nameCol, label, 1, ew - ( 2 * pad + 6 ) * rsXs ); \
-		if ( sel ) { \
-			RS_Frame( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_CYAN, a ); \
-			RS_Frame( x + ( pad + 1 ) * rsXs, y + pad + 1, ew - ( 2 * pad + 2 ) * rsXs, eh - 2 * pad - 2, RS_CYAN, 0.5f * a ); \
-			RS_Diamond( x + ew - ( pad + 3 ) * rsXs, y + pad + 3, 2.6f, RS_CYAN, a, qfalse ); \
-		} else if ( hov ) \
-			RS_Frame( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_WHITE, 0.45f * a ); \
-	} while ( 0 )
+	for ( n = 0; n < g.cols * g.rows && ( i = g.first + n ) < g.count; n++ ) {
+		float x = g.x + ( n % g.cols ) * g.ew, y = g.y + ( n / g.cols ) * g.eh, ew = g.ew, eh = g.eh;
+		qhandle_t img = DC->feederItemImage( item->special, i );
+		qboolean sel = ( i == cur ), hov = ( i == hot );
 
-	lp->endPos = lp->startPos;
-	sizeH = r->h - 2;
-	if ( r->w > ew * 2 ) {
-		startPos = lp->startPos;
-		y = r->y + 1;
-		for ( i2 = startPos; i2 < count; i2++ ) {
-			x = r->x + 1;
-			sizeW = r->w - 2;
-			for ( i = startPos; i < count; i++ ) {
-				RS_CELL( i );
-				sizeW -= ew;
-				if ( sizeW < ew ) {
-					lp->drawPadding = sizeW;
-					break;
-				}
-				x += ew;
-				lp->endPos++;
-			}
-			sizeH -= eh;
-			if ( sizeH < eh ) {
-				lp->drawPadding = sizeH;
-				break;
-			}
-			lp->endPos++;
-			startPos = lp->endPos;
-			y += eh;
-		}
-	} else {
-		x = r->x + 1;
-		y = r->y + 1;
-		for ( i = lp->startPos; i < count; i++ ) {
-			RS_CELL( i );
-			lp->endPos++;
-			sizeH -= eh;
-			if ( sizeH < eh ) {
-				lp->drawPadding = eh - sizeH;
-				break;
-			}
-			y += eh;
-		}
+		RS_Fill( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_WHITE, ( hov ? 0.09f : 0.035f ) * a );
+		if ( img )
+			RS_Pic( x + ( ew - picW ) * 0.5f, y + pad + 1, picW, eh - 2 * pad - 2, tint, a * ( sel || hov ? 1.0f : 0.8f ), img, 0, 0, 1, 1 );
+		if ( item->special == FEEDER_Q3HEADS && ( label = UI_RsHeadLabel( i ) ) != NULL )	// 1.1.1: sem ícone, o nome
+			RS_TextFit( x + ew * 0.5f, y + eh - pad - 5.0f, RS_FONT_TEXT, 6.6f, nameCol, label, 1, ew - ( 2 * pad + 6 ) * rsXs );
+		if ( sel ) {
+			RS_Frame( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_CYAN, a );
+			RS_Frame( x + ( pad + 1 ) * rsXs, y + pad + 1, ew - ( 2 * pad + 2 ) * rsXs, eh - 2 * pad - 2, RS_CYAN, 0.5f * a );
+			RS_Diamond( x + ew - ( pad + 3 ) * rsXs, y + pad + 3, 2.6f, RS_CYAN, a, qfalse );
+		} else if ( hov )
+			RS_Frame( x + pad * rsXs, y + pad, ew - 2 * pad * rsXs, eh - 2 * pad, RS_WHITE, 0.45f * a );
 	}
-#undef RS_CELL
 
 	// rolagem fina quando não cabe tudo
-	if ( !lp->scrollhidden && count > 0 && lp->endPos + 1 < count ) {
-		float sbX = r->x + r->w - SCROLLBAR_SIZE - 1, cxs = sbX + SCROLLBAR_SIZE * 0.5f, thumb = Item_ListBox_ThumbDrawPosition( item );
-		float lo = r->y + SCROLLBAR_SIZE, hi = r->y + r->h - SCROLLBAR_SIZE * 2;
-		if ( thumb < lo ) thumb = lo;
-		if ( thumb > hi ) thumb = hi;
-		RS_VLine( cxs, lo, r->h - SCROLLBAR_SIZE * 2, RS_WHITE, 0.14f * a );
-		RS_Fill( cxs - 1.2f * rsXs, thumb, 2.4f * rsXs, SCROLLBAR_SIZE, RS_CYAN, 0.9f * a );
+	if ( g.scroll && !lp->scrollhidden ) {
+		float thumb = Item_ListBox_ThumbDrawPosition( item );
+		if ( g.horiz ) {
+			float cy = ( g.y + g.eh + r->y + r->h ) * 0.5f, lo = r->x + SCROLLBAR_SIZE;
+			thumb = RS_MAX( lo, RS_MIN( thumb, r->x + r->w - SCROLLBAR_SIZE * 2 ) );
+			RS_Fill( lo, cy - 0.25f, r->w - SCROLLBAR_SIZE * 2, 0.5f, RS_WHITE, 0.14f * a );
+			RS_Fill( thumb, cy - 1.2f, SCROLLBAR_SIZE, 2.4f, RS_CYAN, 0.9f * a );
+		} else {
+			float cx = r->x + r->w - RS_GRID_BAR * 0.5f * rsXs, lo = r->y + SCROLLBAR_SIZE;
+			thumb = RS_MAX( lo, RS_MIN( thumb, r->y + r->h - SCROLLBAR_SIZE * 2 ) );
+			RS_VLine( cx, lo, r->h - SCROLLBAR_SIZE * 2, RS_WHITE, 0.14f * a );
+			RS_Fill( cx - 1.2f * rsXs, thumb, 2.4f * rsXs, SCROLLBAR_SIZE, RS_CYAN, 0.9f * a );
+		}
 	}
 }
 

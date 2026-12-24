@@ -105,6 +105,11 @@ void		RS_UI_DrawScrim( void );
 void		RS_UI_MenuActivated( struct menuDef_s *menu );
 qboolean	RS_UI_ItemPaint( struct itemDef_s *item );
 qboolean	RS_UI_SliderGeom( struct itemDef_s *item, float *x, float *w );
+// 1.2.1: grade de imagens; as quatro devolvem qfalse quando o item não é uma grade nova
+qboolean	RS_UI_GridMax( struct itemDef_s *item, int *max );
+qboolean	RS_UI_GridOver( struct itemDef_s *item, float x, float y, int *flags );
+qboolean	RS_UI_GridMouse( struct itemDef_s *item, float x, float y );
+qboolean	RS_UI_GridKey( struct itemDef_s *item, int key, int *lastClick, qboolean *used );
 void		RS_UI_ThemeColor( float *c, qboolean text );
 const char	*RS_UI_ThemeShader( const char *name );
 qboolean	RS_UI_DrawCursor( void );

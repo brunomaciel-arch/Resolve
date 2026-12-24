@@ -112,7 +112,6 @@ int openMenuCount = 0;
 
 static qboolean debugMode = qfalse;
 
-#define DOUBLE_CLICK_DELAY 300
 static int lastListBoxClickTime = 0;
 
 void Item_RunScript(itemDef_t *item, const char *s);
@@ -2611,6 +2610,11 @@ int Item_ListBox_MaxScroll(itemDef_t *item) {
 	int count = DC->feederCount(item->special);
 	int max;
 
+#ifdef UI_BUILD
+	if (RS_UI_GridMax(item, &max)) {	// RESOLVE 1.2.1
+		return max;
+	}
+#endif
 	if (item->window.flags & WINDOW_HORIZONTAL) {
 		max = count - (item->window.rect.w / listPtr->elementWidth) + 1;
 	}
@@ -2753,6 +2757,12 @@ int Item_ListBox_OverLB(itemDef_t *item, float x, float y)
 	listBoxDef_t *listPtr;
 	int thumbstart;
 
+#ifdef UI_BUILD
+	if (RS_UI_GridOver(item, x, y, &thumbstart))	// RESOLVE 1.2.1
+	{
+		return thumbstart;
+	}
+#endif
 	listPtr = item->typeData.listbox;
 	if (item->window.flags & WINDOW_HORIZONTAL)
 	{
@@ -2872,6 +2882,12 @@ void Item_ListBox_MouseEnter(itemDef_t *item, float x, float y)
 	item->window.flags &= ~(WINDOW_LB_LEFTARROW | WINDOW_LB_RIGHTARROW | WINDOW_LB_THUMB | WINDOW_LB_PGUP | WINDOW_LB_PGDN);
 	item->window.flags |= Item_ListBox_OverLB(item, x, y);
 
+#ifdef UI_BUILD
+	if (RS_UI_GridMouse(item, x, y))	// RESOLVE 1.2.1: a mesma conta do desenho
+	{
+		return;
+	}
+#endif
 	if (item->window.flags & WINDOW_HORIZONTAL)
 	{
 		if (!(item->window.flags & (WINDOW_LB_LEFTARROW | WINDOW_LB_RIGHTARROW | WINDOW_LB_THUMB | WINDOW_LB_PGUP | WINDOW_LB_PGDN)))
@@ -3074,6 +3090,15 @@ qboolean Item_ListBox_HandleKey(itemDef_t *item, int key, qboolean down, qboolea
 	int max, viewmax;
 	if (force || (Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory) && item->window.flags & WINDOW_HASFOCUS))
 	{
+#ifdef UI_BUILD
+		qboolean used;
+		if (RS_UI_GridKey(item, key, &lastListBoxClickTime, &used)) {	// RESOLVE 1.2.1
+			if (key == A_MWHEELUP || key == A_MWHEELDOWN) {
+				Display_MouseMove(NULL, DC->cursorx, DC->cursory);
+			}
+			return used;
+		}
+#endif
 		max = Item_ListBox_MaxScroll(item);
 		if (item->window.flags & WINDOW_HORIZONTAL) {
 			viewmax = (item->window.rect.w / listPtr->elementWidth);
@@ -4040,6 +4065,10 @@ qboolean Item_HandleKey(itemDef_t *item, int key, qboolean down) {
 			}
 			if ( key == A_CURSOR_UP || key == A_CURSOR_DOWN )
 				return Item_ListBox_HandleKey( item, key, down, qtrue );
+#ifdef UI_BUILD
+			if ( item->rsStyle == RSS_IMAGELIST && ( key == A_CURSOR_LEFT || key == A_CURSOR_RIGHT ) )	// 1.2.1: na grade, os quatro lados
+				return Item_ListBox_HandleKey( item, key, down, qtrue );
+#endif
 		}
 		return Item_ListBox_HandleKey(item, key, down, qfalse);
 		break;

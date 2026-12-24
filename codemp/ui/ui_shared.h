@@ -102,6 +102,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #define ASSET_SCROLL_THUMB          "gfx/menus/scrollbar_thumb.tga"
 #define ASSET_SLIDER_BAR			"menu/new/slider"
 #define ASSET_SLIDER_THUMB			"menu/new/sliderthumb"
+#define DOUBLE_CLICK_DELAY 300	// RESOLVE 1.2.1: veio do ui_shared.c, a grade do ui_rs.c também usa
 #define SCROLLBAR_SIZE 16.0
 #define SLIDER_WIDTH 96.0
 #define SLIDER_HEIGHT 16.0

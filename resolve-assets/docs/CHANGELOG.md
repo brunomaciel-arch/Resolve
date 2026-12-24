@@ -1,5 +1,13 @@
 # RESOLVE — histórico de versões
 
+## 1.2.1 — 24/12/2026
+Correção das grades de imagens dos menus (miras, personagens, cores e partes do corpo). Só o módulo ui muda.
+
+- **Mouse e desenho em desacordo** (achado pelo Bruno na aba Mira): o desenho contava as colunas pela largura toda, e o mouse (código do jogo base) descontava 16 unidades da barra de rolagem. Com uma coluna de diferença, a partir da segunda linha acendia e era escolhida a imagem errada. Agora desenho, mouse, teclado e rolagem usam a mesma função (`RS_Grid`, ui_rs.c).
+- **Espaço vazio** depois da última imagem escolhia um item; agora não escolhe nada. **Cantos da direita** valiam como "página" mesmo sem barra; agora só a faixa da barra, quando ela existe.
+- **Rolagem** por linha inteira; setas nos quatro sentidos; barra horizontal embaixo nas partes do corpo (antes era desenhada à direita).
+- **Teste** (`RS_GRID` no rs_ui_preview, dentro do run_tests): varre as listas com o mouse em 5 telas e compara a imagem sob o cursor com a que acende e com a que o clique escolhe. O código da 1.2.0 falha nele.
+
 ## 1.2.0 — 23/12/2026
 Armas de fogo com mira, soco e chute, tiro devolvido mais forte, coldre automático e HUD de armas. Tudo em game, cgame e ui, sem mexer no motor.
 
