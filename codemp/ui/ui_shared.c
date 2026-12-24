@@ -4032,6 +4032,15 @@ qboolean Item_HandleKey(itemDef_t *item, int key, qboolean down) {
 		return qfalse;
 		break;
 	case ITEM_TYPE_LISTBOX:
+		// RESOLVE 1.2.0: nos menus novos, a lista em foco responde ao teclado sem o mouse por cima, e Enter vale o clique duplo
+		if ( ((menuDef_t *)item->parent)->rsWide && ( item->window.flags & WINDOW_HASFOCUS ) && item->typeData.listbox ) {
+			if ( ( key == A_ENTER || key == A_KP_ENTER ) && item->typeData.listbox->doubleClick && DC->feederCount( item->special ) > 0 ) {
+				Item_RunScript( item, item->typeData.listbox->doubleClick );
+				return qtrue;
+			}
+			if ( key == A_CURSOR_UP || key == A_CURSOR_DOWN )
+				return Item_ListBox_HandleKey( item, key, down, qtrue );
+		}
 		return Item_ListBox_HandleKey(item, key, down, qfalse);
 		break;
 	case ITEM_TYPE_TEXTSCROLL:
