@@ -12,6 +12,7 @@ postura relaxada, finta e o atraso do bloqueio perfeito.
 #include <string.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <math.h>
 
 #include "qcommon/q_shared.h"
 #include "game/bg_public.h"
@@ -44,6 +45,13 @@ qboolean BG_KickMove( int move ) { return ( move >= LS_KICK_F && move <= LS_KICK
 qboolean BG_SabersOff( playerState_t *p ) { return p->saberHolstered ? qtrue : qfalse; }
 qboolean PM_InKnockDown( playerState_t *p ) { (void)p; return qfalse; }
 qboolean PM_InSaberAnim( int anim ) { (void)anim; return qfalse; }
+static qboolean fakeKata, fakeRoll;	/* 1.2.2 */
+qboolean BG_InRoll( playerState_t *p, int anim ) { (void)p; (void)anim; return fakeRoll; }
+qboolean BG_InSpecialJump( int anim ) { (void)anim; return qfalse; }
+qboolean BG_FlippingAnim( int anim ) { (void)anim; return qfalse; }
+qboolean BG_KickingAnim( int anim ) { (void)anim; return qfalse; }
+qboolean PM_CanDoKata( void ) { return ( fakeKata && ( pm->cmd.buttons & BUTTON_ATTACK ) && ( pm->cmd.buttons & BUTTON_ALT_ATTACK ) ) ? qtrue : qfalse; }
+weaponData_t weaponData[WP_NUM_WEAPONS];
 qboolean PM_SaberInParry( int move ) { return ( move >= LS_PARRY_UP && move <= LS_PARRY_LL ) ? qtrue : qfalse; }
 qboolean PM_SaberInBrokenParry( int move ) { return ( move >= LS_V1_BR && move <= LS_H1_BL ) ? qtrue : qfalse; }
 /* PM_SetAnim falso: troca a animação e põe um tempo curto (o real usa o tamanho da animação) */
@@ -784,7 +792,97 @@ static void test_guns( void ) {
 	VectorSet( ps.velocity, 0, 0, 0 ); ps.groundEntityNum = ENTITYNUM_NONE; CHECK( !RS_GunSteady( &ps ), "no ar: abre" );
 }
 
+/* 1.2.2: sabre e pistola. Um comando inteiro, na ordem do PmoveSingle; devolve os botões que chegaram ao sabre */
+static int shots;
+static qboolean pistolFrame;
+static int pst( int msec, int buttons ) {
+	int left, had = events;
+	serverTime += msec; pm->cmd.serverTime = serverTime; pm->cmd.buttons = buttons; pml.msec = msec;
+	RS_FilterCmd();
+	left = pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_ALT_ATTACK );
+	RS_PmoveFrame();
+	pistolFrame = RS_PistolWeapon();
+	if ( events > had && lastEvent == EV_RS_PISTOL ) shots++;
+	return left;
+}
+static void pistolOn( int style ) {
+	reset(); ps.fd.saberAnimLevel = style; ps.pm_type = PM_NORMAL; ps.groundEntityNum = 0; ps.stats[STAT_RS_FLAGS2] = RS_FLAG2_PISTOL;
+	pm->cmd.forwardmove = 0; weaponData[WP_BRYAR_PISTOL].fireTime = 800; shots = 0; fakeKata = fakeRoll = qfalse;
+}
+
+static void test_pistol( void ) {
+	const int atk = BUTTON_ATTACK, alt = BUTTON_ALT_ATTACK, blk = BUTTON_RS_BLOCK;
+	entityState_t es; vec3_t start, dir, org = { 100, 200, 300 }, ang = { 0, 0, 0 };
+	qboolean form, aim, pose2;
+	int style, i;
+
+	/* a forma só existe com Tavion e Desann, um sabre e a escolha do jogador */
+	for ( style = SS_FAST; style < SS_NUM_SABER_STYLES; style++ ) {
+		pistolOn( style );
+		CHECK( RS_PistolForm( &ps ) == ( style == SS_TAVION || style == SS_DESANN ), "estilo %d", style );
+	}
+	pistolOn( SS_FAST ); CHECK( pst( 16, alt ) == alt && !pistolFrame, "outro estilo: o alternativo arremessa como sempre" );
+	pistolOn( SS_TAVION ); ps.stats[STAT_RS_FLAGS2] = 0; CHECK( pst( 16, alt ) == alt, "sem levar a pistola: idem" );
+	pistolOn( SS_TAVION ); rsParams.rs_pistolRule = 0; CHECK( pst( 16, alt ) == alt, "rs_pistolRule 0" );
+	pistolOn( SS_TAVION ); ps.duelInProgress = qtrue; CHECK( !RS_PistolForm( &ps ), "duelo privado" );
+	pistolOn( SS_TAVION ); ps.stats[STAT_HEALTH] = 0; CHECK( !RS_PistolForm( &ps ), "morto" );
+
+	for ( i = 0; i < 2; i++ ) {
+		pistolOn( i ? SS_DESANN : SS_TAVION );
+		if ( i ) ps.stats[STAT_RS_FLAGS2] |= RS_FLAG2_PISTOLPOSE2;
+		CHECK( pst( 16, atk ) == atk && !pistolFrame, "ataque continua sendo do sabre" );
+		pst( 16, 0 );
+		CHECK( pst( 10, alt ) == 0 && pistolFrame && RS_PistolAiming( &ps ), "alternativo: mira, e o sabre não é arremessado" );
+		CHECK( ps.torsoAnim == ( i ? RS_PISTOL_ANIM2 : RS_PISTOL_ANIM1 ), "pose %d", i + 1 );
+		CHECK( !RS_SaberRelaxed( &ps ) && !RS_IsGuarding( &ps ), "nem relaxado nem na guarda" );
+		pst( 100, alt ); pst( 10, alt | atk ); CHECK( shots == 0, "ainda puxando: não atira" );
+		pst( 40, alt | atk ); CHECK( shots == 1, "mão pronta: atira (%d)", shots );
+		pst( 400, alt | atk ); CHECK( shots == 1, "ritmo da pistola" );
+		pst( 400, alt | atk ); CHECK( shots == 2, "segurando, repete no ritmo (%d)", shots );
+		/* soltar a mira atirando não vira golpe */
+		CHECK( pst( 16, atk ) == 0 && !RS_PistolAiming( &ps ), "soltou a mira com o ataque: nada" );
+		CHECK( pst( 16, atk ) == 0 && ps.weaponTime == 0, "e nada até soltar o ataque" );
+		pst( 16, 0 ); CHECK( pst( 16, atk ) == atk, "apertou de novo: golpe" );
+		CHECK( shots == 2, "sem tiro perdido" );
+	}
+
+	/* o bloqueio manda */
+	pistolOn( SS_TAVION ); pst( 16, alt ); pst( 200, alt | atk ); pst( 0, alt );
+	pst( 16, alt | blk ); CHECK( !RS_PistolAiming( &ps ) && RS_IsGuarding( &ps ) && RS_GuardMs( &ps ) == 0, "bloqueio na mira: guarda no mesmo quadro, com a janela do perfeito inteira" );
+	pst( 100, alt | blk ); CHECK( !RS_PistolAiming( &ps ) && RS_IsGuarding( &ps ), "segurando os dois: guarda" );
+	pst( 16, alt ); pst( 16, alt ); CHECK( RS_PistolAiming( &ps ), "soltou o bloqueio: volta a mirar (a guarda cai num quadro, a mira sobe no outro)" );
+	/* espera o golpe acabar */
+	pistolOn( SS_TAVION ); PM_SetSaberMove( LS_S_T2B ); ps.weaponTime = 300;
+	CHECK( pst( 16, alt ) == 0 && !RS_PistolAiming( &ps ), "no meio do golpe não puxa, nem arremessa" );
+	PM_SetSaberMove( LS_READY ); ps.weaponTime = 0; pst( 16, alt ); pst( 16, alt );
+	CHECK( RS_PistolAiming( &ps ), "golpe acabou com a tecla segura: puxa" );
+	/* o que derruba a mira */
+	fakeRoll = qtrue; pst( 16, alt ); CHECK( !RS_PistolAiming( &ps ), "rolamento" ); fakeRoll = qfalse;
+	pst( 16, alt ); ps.forceHandExtend = HANDEXTEND_FORCEPUSH; pst( 16, alt ); CHECK( !RS_PistolAiming( &ps ), "mão usando a Força" ); ps.forceHandExtend = HANDEXTEND_NONE;
+	pst( 16, alt ); CHECK( RS_PistolAiming( &ps ), "voltou" );
+	ps.stats[STAT_RS_BREAK] = 500; ps.stats[STAT_RS_FLAGS] |= RS_FLAG_BROKEN; pst( 16, alt | atk ); CHECK( !RS_PistolAiming( &ps ), "postura quebrada" );
+	pistolOn( SS_TAVION ); pst( 16, alt ); ps.fd.saberAnimLevel = SS_MEDIUM; pst( 16, alt ); CHECK( !RS_PistolAiming( &ps ), "trocou de estilo" );
+	pistolOn( SS_TAVION ); pst( 16, alt ); ps.weapon = WP_BLASTER; pst( 16, 0 ); CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLAIM ), "trocou de arma" );
+	/* especial do estilo: os dois botões juntos */
+	pistolOn( SS_DESANN ); fakeKata = qtrue;
+	CHECK( pst( 16, alt | atk ) == ( alt | atk ) && !pistolFrame, "juntos: especial" );
+	pistolOn( SS_DESANN ); fakeKata = qtrue; pst( 16, alt ); CHECK( pst( 16, alt | atk ) == ( alt | atk ) && !pistolFrame && !shots, "ataque logo depois (32 ms): ainda é o especial" );
+	pistolOn( SS_DESANN ); fakeKata = qtrue; pst( 16, alt ); pst( 200, alt ); pst( 16, alt | atk ); pst( 800, alt | atk );
+	CHECK( shots == 2 && RS_PistolAiming( &ps ), "mirando de verdade: sempre tiro, nunca o especial (%d)", shots );
+	/* mirar freia */
+	pistolOn( SS_TAVION ); pm->cmd.forwardmove = 127; pst( 16, alt ); CHECK( pm->cmd.forwardmove == 64, "correndo na mira: anda" );
+	/* a linha do tiro: à esquerda dos olhos, na direção do olhar */
+	RS_PistolLine( org, 36, ang, start, dir );
+	CHECK( fabs( start[0] - 112 ) < 0.01 && fabs( start[1] - 208 ) < 0.01 && fabs( start[2] - 326 ) < 0.01 && dir[0] > 0.999, "saída do tiro (%.1f %.1f %.1f)", start[0], start[1], start[2] );
+	/* os outros jogadores veem */
+	pistolOn( SS_DESANN ); ps.stats[STAT_RS_FLAGS2] |= RS_FLAG2_PISTOLPOSE2; memset( &es, 0, sizeof( es ) );
+	RS_PackPosture( &es, &ps ); RS_UnpackPistol( &es, &form, &aim, &pose2 ); CHECK( form && !aim && pose2, "coldre para os outros" );
+	pst( 16, alt ); ps.stats[STAT_RS_POSTURE] = 50; RS_PackPosture( &es, &ps ); RS_UnpackPistol( &es, &form, &aim, &pose2 );
+	CHECK( form && aim && pose2 && fabs( RS_UnpackPosture( &es ) - 0.5 ) < 0.01, "mira para os outros, sem mexer na postura" );
+}
+
 int main( void ) {
+	test_pistol();
 	test_guns();
 	test_fists();
 	test_fists_kick();

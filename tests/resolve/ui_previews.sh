@@ -45,6 +45,8 @@ shot 44_crosshair_en en resolve.menu resolve cross_5 -rs_rules rs_crosshair
 shot 45_mira_pt pt resolve.menu resolve crosslist -rs_rules rs_crosshair
 shot 47_armas_pt pt resolve.menu resolve guns_1 -rs_rules rs_guns
 shot 48_firearms_en en resolve.menu resolve guns_6 -rs_rules rs_guns
+RS_CVARS="rs_pistol=1;rs_styleMain=5;rs_pistolPose=1;rs_pistolCam=0" shot 49_sabre_pistola_pt pt resolve.menu resolve pistol_4 -rs_rules rs_pistol
+RS_CVARS="rs_pistol=1;rs_styleMain=4;rs_pistolPose=2;rs_pistolCam=1" shot 50_saber_pistol_en en resolve.menu resolve pistol_5 -rs_rules rs_pistol
 shot 26_personagem_jogo_pt pt ingame_char.menu ingame_player headlist -applyjoin
 shot 27_sabre_jogo_pt pt ingame_char.menu ingame_saber redicon -saber -saber2
 shot 28_forca_pt pt ingame_char.menu ingame_playerforce setfp_push -darkpowers -darkpowers_team -lightpowers_team

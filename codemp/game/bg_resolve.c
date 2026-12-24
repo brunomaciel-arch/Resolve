@@ -18,6 +18,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #include "bg_resolve.h"
 
 void PM_SetSaberMove( short newMove );
+qboolean PM_CanDoKata( void );
 qboolean BG_SabersOff( playerState_t *ps );
 qboolean PM_SaberInParry( int move );
 qboolean PM_SaberInBrokenParry( int move );
@@ -251,6 +252,116 @@ static void RS_GunCmd( playerState_t *ps ) {
 	pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK );
 }
 
+/*
+Sabre e pistola (1.2.2): o ataque alternativo seguro puxa a pistola e mira. O
+bloqueio tem prioridade: apertado na mira, a pistola sai e a guarda sobe no
+mesmo quadro. A mira espera o golpe acabar, e soltar a mira com o ataque
+apertado não vira golpe.
+*/
+#define RS_PISTOL_DRAW		150		// ms da mão no coldre até poder atirar
+#define RS_PISTOL_KATA		60		// ataque e alternativo quase juntos ainda são o especial do estilo
+
+static qboolean RS_PistolCanAim( playerState_t *ps ) {
+	if ( ps->saberInFlight || !ps->saberEntityNum || ps->saberLockTime > pm->cmd.serverTime )
+		return qfalse;
+	if ( ps->stats[STAT_RS_BREAK] > 0 || ps->stats[STAT_RS_SWING] > 0 || RS_InSwingMove( ps->saberMove ) || ps->saberBlocked )
+		return qfalse;
+	if ( ps->forceHandExtend != HANDEXTEND_NONE || ps->fd.forceGripCripple || PM_InKnockDown( ps ) || BG_InRoll( ps, ps->legsAnim ) )
+		return qfalse;
+	if ( BG_InSpecialJump( ps->legsAnim ) || BG_FlippingAnim( ps->legsAnim ) || BG_KickingAnim( ps->legsAnim ) )
+		return qfalse;	// mortal, corrida na parede: as mãos estão ocupadas
+	return ( ps->brokenLimbs & ( 1 << BROKENLIMB_LARM ) ) ? qfalse : qtrue;
+}
+
+static void RS_PistolStop( playerState_t *ps ) {
+	if ( !( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLAIM ) )
+		return;
+	ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_PISTOLAIM;
+	if ( ps->weapon == WP_SABER && ( ps->torsoAnim == RS_PISTOL_ANIM1 || ps->torsoAnim == RS_PISTOL_ANIM2 ) )
+		ps->torsoTimer = 0;	// o tronco volta ao sabre já neste quadro
+	if ( ps->weapon == WP_SABER )
+		ps->weaponTime = 0;	// o ritmo da pistola não segura a guarda nem o golpe
+}
+
+static void RS_PistolCmd( playerState_t *ps ) {
+	int				*flags2 = &ps->stats[STAT_RS_FLAGS2];
+	const qboolean	attack = ( pm->cmd.buttons & BUTTON_ATTACK ) ? qtrue : qfalse;
+	const qboolean	alt = ( pm->cmd.buttons & BUTTON_ALT_ATTACK ) ? qtrue : qfalse;
+	const qboolean	block = ( pm->cmd.buttons & BUTTON_RS_BLOCK ) ? qtrue : qfalse;
+	const qboolean	altHeld = ( *flags2 & RS_FLAG2_PISTOLALT ) ? qtrue : qfalse;
+
+	*flags2 = alt ? ( *flags2 | RS_FLAG2_PISTOLALT ) : ( *flags2 & ~RS_FLAG2_PISTOLALT );
+	if ( !RS_PistolForm( ps ) || ps->weapon != WP_SABER ) {
+		RS_PistolStop( ps );
+		*flags2 &= ~RS_FLAG2_PISTOLHELD;
+		return;
+	}
+
+	if ( *flags2 & RS_FLAG2_PISTOLAIM ) {
+		if ( ps->weaponTime <= RS_PISTOL_DRAW - RS_PISTOL_KATA )
+			*flags2 &= ~RS_FLAG2_PISTOLNEW;
+		if ( alt && attack && ( *flags2 & RS_FLAG2_PISTOLNEW ) && PM_CanDoKata() ) {
+			RS_PistolStop( ps );	// os dois botões juntos: especial, como sempre
+			return;
+		}
+		if ( !alt || block || !RS_PistolCanAim( ps ) ) {
+			RS_PistolStop( ps );
+			if ( attack )
+				*flags2 |= RS_FLAG2_PISTOLHELD;
+		}
+	}
+	else if ( alt && !attack && !block && ps->stats[STAT_RS_GUARD] <= 0 && ps->weaponTime <= 0 && RS_PistolCanAim( ps ) ) {
+		*flags2 |= RS_FLAG2_PISTOLAIM | RS_FLAG2_PISTOLNEW;
+		*flags2 &= ~RS_FLAG2_PISTOLHELD;
+		ps->weaponTime = RS_PISTOL_DRAW;
+	}
+
+	if ( *flags2 & RS_FLAG2_PISTOLAIM ) {
+		if ( rsParams.rs_gunWalk )	// mirar freia como na 1.2.0
+			RS_WalkCmd( ps );
+		pm->cmd.buttons &= ~BUTTON_ALT_ATTACK;
+		return;
+	}
+	if ( !attack )
+		*flags2 &= ~RS_FLAG2_PISTOLHELD;
+	else if ( *flags2 & RS_FLAG2_PISTOLHELD )
+		pm->cmd.buttons &= ~BUTTON_ATTACK;
+	// nesta forma o alternativo não arremessa o sabre; com o ataque já apertado, ainda é o especial do estilo
+	if ( alt && ( block || !( pm->cmd.buttons & BUTTON_ATTACK ) || altHeld || !PM_CanDoKata() ) )
+		pm->cmd.buttons &= ~BUTTON_ALT_ATTACK;
+}
+
+/*
+Chamado no lugar do código do sabre (PM_WeaponLightsaber) enquanto a pistola
+está na mão: pose, ritmo e tiro. O tiro sai no servidor pelo evento EV_RS_PISTOL.
+*/
+qboolean RS_PistolWeapon( void ) {
+	playerState_t	*ps = pm->ps;
+	const int		anim = ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLPOSE2 ) ? RS_PISTOL_ANIM2 : RS_PISTOL_ANIM1;
+
+	if ( !RS_PistolAiming( ps ) )
+		return qfalse;
+
+	if ( ps->weaponTime > 0 ) {
+		ps->weaponTime -= pml.msec;
+		if ( ps->weaponTime < 0 )
+			ps->weaponTime = 0;
+	}
+	if ( ps->saberMove != LS_READY )
+		PM_SetSaberMove( LS_READY );
+	ps->weaponstate = WEAPON_READY;
+	if ( ps->torsoAnim != anim )
+		PM_SetAnim( SETANIM_TORSO, anim, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD );
+	if ( ps->torsoAnim == anim )
+		ps->torsoTimer = 200;	// segura a pose; o cgame a congela no quadro certo
+
+	if ( ( pm->cmd.buttons & BUTTON_ATTACK ) && ps->weaponTime <= 0 ) {
+		PM_AddEvent( EV_RS_PISTOL );
+		ps->weaponTime = weaponData[WP_BRYAR_PISTOL].fireTime;
+	}
+	return qtrue;
+}
+
 void RS_FilterCmd( void ) {
 	playerState_t *ps = pm->ps;
 
@@ -258,6 +369,7 @@ void RS_FilterCmd( void ) {
 	ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GUARDWALK;
 	RS_FistsCmd( ps );
 	RS_GunCmd( ps );
+	RS_PistolCmd( ps );
 	if ( !rsParams.rs_enable )
 		return;
 

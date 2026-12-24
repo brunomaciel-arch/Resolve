@@ -1173,7 +1173,7 @@ Armas de fogo (1.2.0)
 void RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up ) {
 	float	max = (float)rsParams.rs_gunRunSpread, r, a;
 
-	if ( max <= 0.0f || !ent || !ent->client || !RS_GunRule( &ent->client->ps ) || RS_GunSteady( &ent->client->ps ) )
+	if ( max <= 0.0f || !ent || !ent->client || !( RS_GunRule( &ent->client->ps ) || RS_PistolAiming( &ent->client->ps ) ) || RS_GunSteady( &ent->client->ps ) )
 		return;
 	if ( max > 30.0f )
 		max = 30.0f;

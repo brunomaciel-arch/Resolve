@@ -1017,6 +1017,13 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 			ent->client->invulnerableTimer = 0;
 			break;
 
+		case EV_RS_PISTOL:	// RESOLVE 1.2.2
+			RS_FirePistol( ent );
+			ent->client->dangerTime = level.time;
+			ent->client->ps.eFlags &= ~EF_INVULNERABLE;
+			ent->client->invulnerableTimer = 0;
+			break;
+
 		case EV_RS_BASH:	// RESOLVE 1.2.0
 			RS_FireBash( ent );
 			ent->client->dangerTime = level.time;
@@ -2011,6 +2018,7 @@ void ClientThink_real( gentity_t *ent ) {
 	// RESOLVE: bots e NPCs apertam o bloqueio sozinhos, com erro de propósito
 	if ( ( ent->r.svFlags & SVF_BOT ) || ent->s.eType == ET_NPC )
 		RS_AIUserCmd( ent, ucmd );
+	RS_PistolThink( ent );	// RESOLVE 1.2.2: leva a pistola?
 
 	if ( client && !isFollowing && (client->ps.eFlags2&EF2_HELD_BY_MONSTER) )
 	{

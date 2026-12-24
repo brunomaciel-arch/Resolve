@@ -1,5 +1,20 @@
 # RESOLVE — histórico de versões
 
+## 1.2.2 — protótipo, 24/12/2026
+Sabre na mão direita e pistola na esquerda, com Tavion ou Desann. Tudo em game, cgame e ui, sem mexer no motor.
+
+- **Regra** (`RS_PistolCmd` e `RS_PistolWeapon`, `rs_pistolRule` 1): alternativo seguro puxa a pistola (150 ms) e mira; ataque atira no `fireTime` da pistola. O bloqueio desfaz a mira no mesmo quadro, com a janela do perfeito inteira. No meio do golpe a pistola espera. Soltar a mira com o ataque apertado não vira golpe até soltar. Ataque e alternativo juntos (até 60 ms) ainda são o especial do estilo. Nesta forma o sabre não é arremessado. Fora: duelo privado, Siege, Jedi Master e bots.
+- **Tiro** (`RS_FirePistol`): sai do servidor, à esquerda dos olhos (12 para a frente, 8 à esquerda, 10 abaixo), pela mesma função da pistola do JKA; dispersão da 1.2.0 no ar ou correndo. A mira na tela é desenhada onde a linha do tiro bate.
+- **Braço alinhado ao tiro** (`cg_resolve_pistol.c`): a pose do jogo é congelada, e o antebraço e o ombro esquerdos são calculados a cada quadro para o cano ficar em cima da linha do tiro, no ângulo do olhar. O pulso dobra só 8 graus; a pegada é a da pistola do jogo. No motor: 0,00 unidade de erro parado e agachado, de -88 a +88 graus. Andando e olhando quase reto para baixo o braço não alcança (1 a 4 unidades).
+- **Poses** (`rs_pistolPose`): 1 = `BOTH_FORCELIGHTNING_HOLD`, sabre recolhido; 2 = `BOTH_ENGAGETAUNT`, sabre ao lado. Todos veem a escolhida.
+- **Câmera** (`rs_pistolCam`): ombro esquerdo (0) ou direito (1) enquanto mira com a pistola.
+- **Coldre** na coxa esquerda; o cabo do sabre passa para o lado direito nesta forma.
+- **HUD**: mira da pistola e o nome "DL-44" ao mirar; "sabre e pistola" no estilo.
+- **Menu**: aba Sabre e pistola no F7.
+- **Corrigido**: em quadros longos ou com `pmove_fixed`, o motor divide o comando em partes, e as regras do mod liam na segunda parte os botões que já tinham tirado na primeira. Agora cada parte recebe o comando original.
+- `rs_pistolDebug` 1 mostra a distância do cano à linha do tiro; 2 desenha você como os outros veem.
+- Testes novos no `rs_pmove_test`.
+
 ## 1.2.1 — 24/12/2026
 Correção das grades de imagens dos menus (miras, personagens, cores e partes do corpo). Só o módulo ui muda.
 

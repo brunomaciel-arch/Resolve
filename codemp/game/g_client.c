@@ -2129,6 +2129,7 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 		return qfalse;
 	}
 
+	RS_PistolUserinfo( ent, userinfo );	// RESOLVE 1.2.2
 	RS_StyleUserinfo( ent, userinfo );	// RESOLVE 1.1.0: conjunto de estilos escolhido no menu
 
 	// check for local client

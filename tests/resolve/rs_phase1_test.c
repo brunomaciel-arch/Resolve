@@ -138,7 +138,7 @@ int main( void ) {
 		"BUTTON_RS_BLOCK colide com um botão do jogo base" );
 	CHECK( BUTTON_RS_BLOCK < ( 1 << 16 ), "BUTTON_RS_BLOCK fora dos 16 bits enviados pela rede" );
 	CHECK( RS_STAT_MAXVALUE <= 32767, "RS_STAT_MAXVALUE não cabe num short" );
-	CHECK( EV_RS_COMBAT < 256 && EV_RS_COMBAT == EV_NUM_ENTITY_EVENTS - 1, "EV_RS_COMBAT precisa caber em 8 bits e ser o último evento" );
+	CHECK( EV_RS_PISTOL < 256 && EV_RS_PISTOL == EV_NUM_ENTITY_EVENTS - 1 && EV_RS_COMBAT == EV_RS_PISTOL - 1, "os eventos do mod precisam caber em 8 bits e ser os últimos" );
 	CHECK( RS_EV_NUM <= 256, "tipos de evento cabem no eventParm (8 bits)" );
 	CHECK( (int)RS_EV_PERFECT == (int)RS_BLOCK_PERFECT && (int)RS_EV_NORMAL == (int)RS_BLOCK_NORMAL && (int)RS_EV_POOR == (int)RS_BLOCK_POOR,
 		"tipos de evento de bloqueio iguais aos resultados" );

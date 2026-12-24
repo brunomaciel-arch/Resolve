@@ -2704,6 +2704,7 @@ void CG_Shutdown( void )
 
 	CG_RsPhotoShutdown();	// RESOLVE 1.2.0: termina o vídeo que estava gravando
 	CG_RsRewindReset();
+	CG_RsPistolReset();	// RESOLVE 1.2.2
 	CG_RsHolsterShutdown();	// RESOLVE 1.1.0: modelos dos cabos guardados
     CG_DestroyAllGhoul2();
 

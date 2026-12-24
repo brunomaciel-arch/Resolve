@@ -53,6 +53,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_fistsKick` | `1` | Com as mãos livres, o ataque alternativo chuta para o lado em que você anda (parado, para a frente); o ataque comum continua soco (0 = soco nos dois, como no JKA) |
 | `rs_gunAim` | `1` | Armas de fogo só atiram na mira (bloqueio seguro). Sem mirar, ataque é soco e alternativo é chute (0 = como no JKA) |
 | `rs_gunWalk` | `1` | Correndo com a arma de fogo na mira, o personagem passa a andar, como na guarda do sabre (0 = pode correr mirando) |
+| `rs_pistolRule` | `1` | Sabre e pistola: quem usa Tavion ou Desann com um sabre pode levar uma pistola na mão esquerda e atirar mirando (ataque alternativo seguro). Não vale em duelo privado (0 = proibido) |
 | `rs_gunRunSpread` | `3` | Dispersão a mais, em graus, ao atirar no ar ou ainda correndo (parado ou andando não muda; 0 = nenhuma) |
 | `rs_gunPerfectMult` | `150` | Dano, em %, do tiro devolvido pelo sabre com a guarda na janela do perfeito (100 = igual ao tiro comum) |
 | `rs_gunPerfectMax` | `300` | Limite, em % do dano original, para o tiro devolvido no perfeito várias vezes |
@@ -196,6 +197,10 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_gunHolster` | `8` | Segundos sem mirar nem atirar até a arma de fogo ir sozinha para o coldre (pistola na perna, as outras nas costas). Mirar traz de volta na hora (0 = fica na mão) |
 | `rs_gunZoom` | `0.8` | Zoom ao mirar com arma de fogo: quanto da vista fica (0.4 = zoom forte, 0.8 = leve, 1 = sem zoom) |
 | `rs_aimCam` | `1` | Mirando em terceira pessoa, a câmera chega perto e vai para o ombro direito (0 = fica onde está) |
+| `rs_pistol` | `1` | Tavion e Desann, com um sabre, levam uma pistola: segure o ataque alternativo para mirar com a mão esquerda e atire com o ataque (0 = o alternativo arremessa o sabre) |
+| `rs_pistolPose` | `1` | Pose da mira com a pistola, vista por todos: 1 = sabre recolhido atrás (raios da Força), 2 = sabre baixo ao lado (provocação) |
+| `rs_pistolCam` | `0` | Ombro da câmera ao mirar com a pistola na mão esquerda: 0 = esquerdo, 1 = direito |
+| `rs_pistolDebug` | `0` | Escreve no console a distância do cano da pistola à linha do tiro (para testes) |
 | `rs_aimReticle` | `1` | Mira própria de cada arma de fogo em volta do ponto: abre no ar ou correndo e mostra a carga do tiro especial (0 = só o ponto) |
 | `rs_aimDim` | `0.35` | Opacidade do ponto da mira com a arma baixa, sem mirar (1 = igual à da mira erguida) |
 | `rs_hudSelect` | `1` | Troca de armas, poderes e itens no estilo do Resolve, com a HUD completa (0 = a do JKA) |

@@ -48,6 +48,8 @@ int			RS_StyleFor( const gentity_t *ent, int style );
 int			RS_StyleNext( const gentity_t *ent, int style );
 void		RS_SetStyle( gentity_t *ent, int style );
 void		RS_StyleUserinfo( gentity_t *ent, const char *userinfo );
+void		RS_PistolUserinfo( gentity_t *ent, const char *userinfo );	// 1.2.2: sabre e pistola
+void		RS_PistolThink( gentity_t *ent );
 qboolean	RS_BotStyle( gentity_t *ent, int want );
 void		Cmd_RsStyle_f( gentity_t *ent );
 

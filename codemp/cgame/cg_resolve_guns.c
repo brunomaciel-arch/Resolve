@@ -26,6 +26,7 @@ static struct {
 	float	cam;		// o mesmo para a câmera, mais devagar: ela desliza, não salta
 	float	open;		// 0 = tiro firme, 1 = correndo
 	float	stow;		// 0 = na mão, 1 = no coldre (primeira pessoa)
+	qboolean	pistol;	// 1.2.2: a mira (ou a saída dela) é da pistola na mão esquerda
 } rsGun;
 
 #define RS_GUN_AIM_TIME		130.0f	// ms de um lado ao outro
@@ -52,11 +53,16 @@ void CG_RsGunFrame( void ) {
 	const playerState_t	*ps = &cg.predictedPlayerState;
 	const int			ms = cg.time - rsGun.time;
 	const qboolean		alive = ( ps->stats[STAT_HEALTH] > 0 && ps->pm_type != PM_SPECTATOR ) ? qtrue : qfalse;
-	const float			aim = ( alive && RS_GunAiming( ps ) && !ps->zoomMode ) ? 1.0f : 0.0f;
-	const float			open = ( alive && RS_GunRule( ps ) && !RS_GunSteady( ps ) ) ? 1.0f : 0.0f;
+	const qboolean		pistol = ( alive && RS_PistolAiming( ps ) ) ? qtrue : qfalse;
+	const float			aim = ( pistol || ( alive && RS_GunAiming( ps ) && !ps->zoomMode ) ) ? 1.0f : 0.0f;
+	const float			open = ( ( pistol || ( alive && RS_GunRule( ps ) ) ) && !RS_GunSteady( ps ) ) ? 1.0f : 0.0f;
 	const float			stow = ( alive && CG_RsGunStowed( ps->clientNum ) ) ? 1.0f : 0.0f;
 
 	rsGun.time = cg.time;
+	if ( pistol )
+		rsGun.pistol = qtrue;
+	else if ( aim > 0.0f || !alive || ( rsGun.aim <= 0.0f && rsGun.cam <= 0.0f ) )
+		rsGun.pistol = qfalse;	// a câmera ainda desliza de volta pelo mesmo lado
 	if ( ms == 0 )
 		return;		// pausado
 	if ( ms < 0 || ms > 1000 || !alive ) {	// mapa novo, morte, voltou de longe: sem deslizar
@@ -69,6 +75,11 @@ void CG_RsGunFrame( void ) {
 	rsGun.cam = RsStep( rsGun.cam, aim, (float)ms, RS_GUN_CAM_TIME );
 	rsGun.open = RsStep( rsGun.open, open, (float)ms, RS_GUN_OPEN_TIME );
 	rsGun.stow = RsStep( rsGun.stow, stow, (float)ms, stow > 0.5f ? RS_GUN_STOW_TIME : RS_GUN_DRAW_TIME );
+}
+
+// A mira é da pistola na mão esquerda?
+qboolean CG_RsPistolView( void ) {
+	return rsGun.pistol;
 }
 
 float CG_RsGunAimFrac( void ) {
@@ -117,7 +128,10 @@ float CG_RsAimSide( float side ) {
 }
 
 float CG_RsAimShoulder( void ) {
-	const float	side = cg_thirdPersonHorzOffset.value > 0.0f ? 14.0f : -14.0f;	// quem joga com a câmera à esquerda continua nela
+	float	side = cg_thirdPersonHorzOffset.value > 0.0f ? 14.0f : -14.0f;	// quem joga com a câmera à esquerda continua nela
+
+	if ( rsGun.pistol )
+		side = rs_pistolCam.integer ? -14.0f : 14.0f;	// 1.2.2: no lado da pistola, senão o corpo a esconde
 
 	return CG_RsCamSide( side ) * RsCamFrac();
 }
@@ -135,6 +149,10 @@ static void RsShotLine( vec3_t start, vec3_t dir ) {
 	const playerState_t	*ps = &cg.predictedPlayerState;
 	vec3_t				right;
 
+	if ( rsGun.pistol ) {	// 1.2.2
+		RS_PistolLine( ps->origin, ps->viewheight, ps->viewangles, start, dir );
+		return;
+	}
 	AngleVectors( ps->viewangles, dir, right, NULL );
 	VectorCopy( ps->origin, start );
 	start[2] += ps->viewheight;
@@ -146,7 +164,7 @@ static void RsShotLine( vec3_t start, vec3_t dir ) {
 }
 
 qboolean CG_RsGunPath( vec3_t start, vec3_t dir ) {
-	if ( !cg.snap || !RS_GunAiming( &cg.predictedPlayerState ) )
+	if ( !cg.snap || !( RS_GunAiming( &cg.predictedPlayerState ) || ( rsGun.pistol && RS_PistolAiming( &cg.predictedPlayerState ) ) ) )
 		return qfalse;
 	RsShotLine( start, dir );
 	return qtrue;
@@ -181,7 +199,7 @@ void CG_RsGunCrossSettle( float *x, float *y ) {
 
 	if ( cg_dynamicCrosshair.integer )
 		return;
-	if ( RS_GunAiming( &cg.predictedPlayerState ) ) {
+	if ( RS_GunAiming( &cg.predictedPlayerState ) || RS_PistolAiming( &cg.predictedPlayerState ) ) {
 		offX = *x;
 		offY = *y;
 	}

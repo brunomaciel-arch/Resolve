@@ -2924,6 +2924,8 @@ static void CG_SetLerpFrameAnimation( centity_t *cent, clientInfo_t *ci, lerpFra
 
 		// RESOLVE: postura quebrada: o sabre jogado para cima dura o tempo todo da quebra
 		animSpeed *= CG_RsBreakAnimSpeed( cent, newAnimation, anim );
+		if ( torsoOnly )	// RESOLVE 1.2.2: a pose da pistola é um quadro parado
+			CG_RsPistolFreeze( cent, newAnimation, anim, &firstFrame, &lastFrame, &flags, &animSpeed );
 
 		if (torsoOnly)
 		{
@@ -9479,6 +9481,7 @@ void CG_Player( centity_t *cent ) {
 	// get the animation state (after rotation, to allow feet shuffle)
 	CG_PlayerAnimation( cent, &legs.oldframe, &legs.frame, &legs.backlerp,
 		 &torso.oldframe, &torso.frame, &torso.backlerp );
+	CG_RsPistolArm( cent, ci );	// RESOLVE 1.2.2
 
 	// add the talk baloon or disconnect icon
 	CG_PlayerSprites( cent );
@@ -10859,6 +10862,7 @@ stillDoSaber:
 	{ //don't add the normal model if cloaked
 		CG_CheckThirdPersonAlpha( cent, &legs );
 		trap->R_AddRefEntityToScene(&legs);
+		CG_RsPistolDraw( cent, ci, &legs );	// RESOLVE 1.2.2: pistola na mão esquerda
 		CG_RsHolster( cent, ci, &legs );	// RESOLVE 1.1.0: sabre guardado no cinto ou nas costas
 	}
 

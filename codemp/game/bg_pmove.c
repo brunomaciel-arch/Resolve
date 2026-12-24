@@ -7122,7 +7122,8 @@ static void PM_Weapon( void )
 	if (pm->ps->weapon == WP_SABER)
 	{
 		//rww - we still need the item stuff, so we won't return immediately
-		PM_WeaponLightsaber();
+		if ( !RS_PistolWeapon() )	// RESOLVE 1.2.2: pistola na mão esquerda
+			PM_WeaponLightsaber();
 		killAfterItem = 1;
 	}
 	else if (pm->ps->weapon != WP_EMPLACED_GUN)
@@ -11264,6 +11265,7 @@ void Pmove (pmove_t *pmove) {
 	// dependent behavior
 	while ( pmove->ps->commandTime != finalTime ) {
 		int		msec;
+		const usercmd_t	rsCmd = pmove->cmd;	// RESOLVE 1.2.2: cada pedaço do comando começa com os mesmos botões
 
 		msec = finalTime - pmove->ps->commandTime;
 
@@ -11280,6 +11282,14 @@ void Pmove (pmove_t *pmove) {
 		pmove->cmd.serverTime = pmove->ps->commandTime + msec;
 
 		PmoveSingle( pmove );
+
+		// RESOLVE 1.2.2: os filtros do mod (guarda, mira) tiram botões e freiam o passo; sem isto,
+		// num quadro longo ou com pmove_fixed, só o primeiro pedaço os via
+		if ( rsParams.rs_enable && pmove->ps->commandTime != finalTime ) {
+			pmove->cmd.buttons = rsCmd.buttons;
+			pmove->cmd.forwardmove = rsCmd.forwardmove;
+			pmove->cmd.rightmove = rsCmd.rightmove;
+		}
 
 		if ( pmove->ps->pm_flags & PMF_JUMP_HELD ) {
 			pmove->cmd.upmove = 20;

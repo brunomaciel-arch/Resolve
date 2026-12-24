@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.2.1"
+#define RS_VERSION		"1.2.2"
 
 // RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
 #define RS_ENGINE_CVAR		"rs_engine"
@@ -78,6 +78,13 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG2_GUNPUNCH	0x0008	// 1.2.0: neste quadro, soco com a arma de fogo na mão
 #define RS_FLAG2_GUNKICK	0x0010	// 1.2.0: neste quadro, chute com a arma de fogo na mão
 #define RS_FLAG2_GUNHELD	0x0020	// 1.2.0: soltou a mira com o gatilho apertado: não vira soco até soltar
+// 1.2.2: sabre e pistola (Tavion e Desann)
+#define RS_FLAG2_PISTOL		0x0040	// o jogador escolheu levar a pistola (posto pelo servidor, a partir do userinfo)
+#define RS_FLAG2_PISTOLAIM	0x0080	// pistola na mão esquerda, mirando (ataque alternativo seguro)
+#define RS_FLAG2_PISTOLPOSE2	0x0100	// pose da mira: 0 = pose 1 (raios da Força), 1 = pose 2 (provocação)
+#define RS_FLAG2_PISTOLNEW	0x0800	// acabou de puxar: ataque agora ainda é o especial do estilo
+#define RS_FLAG2_PISTOLALT	0x0400	// o ataque alternativo já estava apertado no quadro anterior
+#define RS_FLAG2_PISTOLHELD	0x0200	// soltou a mira com o ataque apertado: não vira golpe até soltar
 #define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda (ou na mira, 1.2.0): o movimento foi reduzido ao de andar (sem a guarda pesada)
 
 // modos da postura quebrada (rs_breakMode)
@@ -86,6 +93,12 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_BREAK_KNOCKDOWN	2	// queda do JKA
 
 // animação da postura quebrada: o cgame a desacelera para durar rs_breakTime
+// 1.2.2: poses do tronco com a pistola na mão esquerda (o cgame congela no quadro indicado)
+#define RS_PISTOL_ANIM1			BOTH_FORCELIGHTNING_HOLD	// pose 1: sabre recolhido atrás
+#define RS_PISTOL_FRAME1		3
+#define RS_PISTOL_ANIM2			BOTH_ENGAGETAUNT			// pose 2: sabre baixo ao lado
+#define RS_PISTOL_FRAME2		18
+
 #define RS_BREAK_SABERMOVE	LS_H1_B_			// "sabre jogado para cima por cima da cabeça"
 #define RS_BREAK_ANIM			BOTH_H1_S1_B_
 
@@ -171,4 +184,9 @@ qboolean	RS_GunRule( const playerState_t *ps );			// a regra da mira vale para e
 qboolean	RS_GunAiming( const playerState_t *ps );		// está mirando com a arma de fogo
 qboolean	RS_GunSteady( const playerState_t *ps );		// parado ou andando devagar, no chão: tiro sem dispersão extra
 int			RS_GunTorsoAnim( const playerState_t *ps );		// pose do tronco com a arma: pronta ou abaixada
+// 1.2.2: sabre e pistola
+qboolean	RS_PistolForm( const playerState_t *ps );		// está na forma sabre + pistola (Tavion ou Desann, um sabre)
+qboolean	RS_PistolAiming( const playerState_t *ps );		// pistola na mão esquerda, mirando
+void		RS_PistolLine( const vec3_t origin, float viewheight, const vec3_t viewangles, vec3_t start, vec3_t dir );	// de onde o tiro sai e para onde vai
+void		RS_UnpackPistol( const entityState_t *s, qboolean *form, qboolean *aiming, qboolean *pose2 );	// o mesmo, de qualquer jogador
 void		RS_HeavyParams( rsParams_t *p );				// troca os limites pelos da guarda pesada

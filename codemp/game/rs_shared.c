@@ -134,6 +134,8 @@ qboolean RS_SaberRelaxed( const playerState_t *ps ) {
 		return qfalse;
 	if ( ps->saberMove != LS_READY && ps->saberMove != LS_NONE )
 		return qfalse;
+	if ( RS_PistolAiming( ps ) )
+		return qfalse;	// 1.2.2: mirando, o corpo fica em posição de luta
 	return qtrue;
 }
 
@@ -227,6 +229,17 @@ void RS_PackPosture( entityState_t *s, const playerState_t *ps ) {
 	RS_PutBit( &s->userFloat3, v & 16 );
 	RS_PutBit( &s->userVec1[0], v & 32 );
 	RS_PutBit( &s->userVec1[1], v & 64 );
+
+	// 1.2.2: pistola no coldre ou na mão, para os outros jogadores
+	RS_PutBit( &s->userVec1[2], RS_PistolForm( ps ) );
+	RS_PutBit( &s->userVec2[0], RS_PistolAiming( ps ) );
+	RS_PutBit( &s->userVec2[1], ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLPOSE2 );
+}
+
+void RS_UnpackPistol( const entityState_t *s, qboolean *form, qboolean *aiming, qboolean *pose2 ) {
+	*form = RS_GetBit( &s->userVec1[2] ) ? qtrue : qfalse;
+	*aiming = RS_GetBit( &s->userVec2[0] ) ? qtrue : qfalse;
+	*pose2 = RS_GetBit( &s->userVec2[1] ) ? qtrue : qfalse;
 }
 
 // Postura do entityState em 0..1 (fração da barra).
@@ -327,4 +340,46 @@ qboolean RS_GunAiming( const playerState_t *ps ) {
 qboolean RS_GunSteady( const playerState_t *ps ) {
 	return ( ps->groundEntityNum != ENTITYNUM_NONE
 		&& ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1] < RS_STEADY_SPEED * RS_STEADY_SPEED ) ? qtrue : qfalse;
+}
+
+/*
+===========================================================================
+Sabre e pistola (1.2.2)
+
+Com Tavion ou Desann e um sabre só, o jogador leva também uma pistola. O sabre
+continua igual: ataque golpeia, bloqueio é a guarda. O ataque alternativo
+seguro puxa a pistola com a mão esquerda e mira; aí o ataque atira. Fora da
+mira ela fica no coldre, porque quase todas as aparadas e a maioria dos golpes
+do Desann usam as duas mãos no cabo.
+
+O tiro não depende do braço: sai de um ponto fixo ao lado dos olhos, na direção
+do olhar, como em toda arma do JKA. O braço é que se ajusta a essa linha, no
+cgame (cg_resolve_pistol.c).
+===========================================================================
+*/
+
+static const vec3_t rsPistolMuzzle = { 12.0f, -8.0f, -10.0f };	// frente, direita (negativo = esquerda), cima
+
+qboolean RS_PistolForm( const playerState_t *ps ) {
+	return ( rsParams.rs_enable && rsParams.rs_pistolRule && ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOL )
+		&& ps->clientNum < MAX_CLIENTS && ( ps->weapon == WP_SABER || ps->weapon == WP_MELEE )
+		&& ( ps->fd.saberAnimLevel == SS_TAVION || ps->fd.saberAnimLevel == SS_DESANN )
+		&& ps->stats[STAT_HEALTH] > 0 && !ps->m_iVehicleNum && !ps->duelInProgress
+		&& ( ps->pm_type == PM_NORMAL || ps->pm_type == PM_JETPACK || ps->pm_type == PM_FLOAT ) ) ? qtrue : qfalse;
+}
+
+qboolean RS_PistolAiming( const playerState_t *ps ) {
+	return ( ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLAIM ) && ps->weapon == WP_SABER && RS_PistolForm( ps ) ) ? qtrue : qfalse;
+}
+
+// A mesma conta no servidor (o tiro), na mira da tela e no braço
+void RS_PistolLine( const vec3_t origin, float viewheight, const vec3_t viewangles, vec3_t start, vec3_t dir ) {
+	vec3_t right;
+
+	AngleVectors( viewangles, dir, right, NULL );
+	VectorCopy( origin, start );
+	start[2] += viewheight;
+	VectorMA( start, rsPistolMuzzle[0], dir, start );
+	VectorMA( start, rsPistolMuzzle[1], right, start );
+	start[2] += rsPistolMuzzle[2];
 }

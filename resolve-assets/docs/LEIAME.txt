@@ -1,4 +1,4 @@
-RESOLVE 1.2.1 - combate de sabre por tempo para Jedi Academy
+RESOLVE 1.2.2 - combate de sabre por tempo para Jedi Academy
 (OpenJK e EternalJK)
 ============================================================
 Um projeto SDG.                                 (English: README.txt)
@@ -300,6 +300,27 @@ a finta e nunca guarda. Com a lamina apagada, ela acende ao SOLTAR o 1.
 F7 > Efeitos tem todas as opcoes, com o lugar do bastao (/rs_holster e
 /rs_holsterStaff). Servidor: /rs_fists 0 desliga as maos livres e
 /rs_fistsKick 0 volta ao soco nos dois ataques.
+
+
+SABRE E PISTOLA (1.2.2, prototipo)
+---------------------------------
+Com o estilo Tavion ou Desann e um sabre so, voce leva uma pistola DL-44 na
+coxa esquerda.
+- Segure o ATAQUE ALTERNATIVO para puxar a pistola e mirar; o ATAQUE atira,
+  no ritmo da pistola. Soltou o alternativo, ela volta ao coldre.
+- Sem mirar, tudo e do sabre: os mesmos golpes, bloqueio e postura.
+- O BLOQUEIO desfaz a mira e ergue a guarda na hora. No meio de um golpe a
+  pistola espera ele acabar.
+- O tiro sai da pistola e acerta o ponto da mira na tela, como nas armas de
+  fogo. Mirando voce anda, e no ar o tiro abre.
+- O especial do estilo continua: ataque e alternativo juntos.
+- Nestes dois estilos o sabre nao e mais arremessado. Para voltar ao
+  arremesso, desligue "Levar a pistola".
+F7 > Sabre e pistola: levar a pistola (/rs_pistol), estilo principal, pose
+(/rs_pistolPose 1 sabre recolhido, 2 sabre ao lado) e o ombro da camera
+(/rs_pistolCam 0 esquerdo, 1 direito).
+Nao vale em duelo privado, Siege e Jedi Master, e os bots nao usam.
+Servidor: /rs_pistolRule 0 desliga para todos.
 
 
 ARMAS DE FOGO (1.2.0)

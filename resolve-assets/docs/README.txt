@@ -1,4 +1,4 @@
-RESOLVE 1.2.1 - timed saber combat for Jedi Academy
+RESOLVE 1.2.2 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
@@ -298,6 +298,27 @@ and never puts the saber away. With the blade off, it ignites when you RELEASE
 1. F7 > Effects has every option, with the staff's place (/rs_holster and
 /rs_holsterStaff). Server: /rs_fists 0 turns the free hands off,
 /rs_fistsKick 0 makes both attacks punch.
+
+
+SABER AND PISTOL (1.2.2, prototype)
+-----------------------------------
+With the Tavion or Desann style and a single saber, you carry a DL-44 pistol
+on the left thigh.
+- Hold ALTERNATE ATTACK to draw the pistol and aim; ATTACK shoots, at the
+  pistol's pace. Let go and it returns to the holster.
+- Not aiming, everything is the saber: same swings, block and posture.
+- BLOCK drops the aim and raises the guard at once. Mid-swing, the pistol
+  waits for the swing to end.
+- The shot leaves the pistol and hits the point of the reticle, as with the
+  firearms. Aiming slows you to a walk, and in the air the shot strays.
+- The style's special still works: attack and alternate attack together.
+- In these two styles the saber is no longer thrown. To get the throw back,
+  turn "Carry the pistol" off.
+F7 > Saber and pistol: carry the pistol (/rs_pistol), main style, pose
+(/rs_pistolPose 1 saber drawn back, 2 saber at the side) and the camera
+shoulder (/rs_pistolCam 0 left, 1 right).
+Not available in private duels, Siege and Jedi Master, and bots do not use it.
+Server: /rs_pistolRule 0 turns it off for everyone.
 
 
 FIREARMS (1.2.0)

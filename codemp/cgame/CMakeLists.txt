@@ -71,6 +71,7 @@ set(MPCGameCgameFiles
 	"${MPDir}/cgame/cg_resolve_engine.c" # RESOLVE 1.1.0: OpenJK e EternalJK
 	"${MPDir}/cgame/cg_resolve_crosshair.c" # RESOLVE 1.1.1: mira
 	"${MPDir}/cgame/cg_resolve_guns.c" # RESOLVE 1.2.0: armas de fogo
+	"${MPDir}/cgame/cg_resolve_pistol.c" # RESOLVE 1.2.2: sabre e pistola
 	"${MPDir}/cgame/cg_resolve_holster.c" # RESOLVE 1.1.0: coldre
 	"${MPDir}/cgame/cg_resolve_death.c" # RESOLVE 1.0.4: ragdoll e corte quente
 	"${MPDir}/cgame/cg_consolecmds.c"

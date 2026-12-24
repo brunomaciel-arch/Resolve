@@ -1057,6 +1057,7 @@ typedef enum {
 
 	EV_RS_BASH,			// RESOLVE 1.2.0: soco com a arma de fogo na mão
 	EV_RS_COMBAT,		// RESOLVE: resultado de bloqueio, postura quebrada, desarme... (ver rs_public.h)
+	EV_RS_PISTOL,		// RESOLVE 1.2.2: tiro da pistola na mão esquerda, com o sabre na direita
 
 	EV_NUM_ENTITY_EVENTS
 } entity_event_t;			// There is a maximum of 256 events (8 bits transmission, 2 high bits for uniqueness)

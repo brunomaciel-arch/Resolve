@@ -3480,6 +3480,25 @@ void RS_FireBash( gentity_t *ent )
 	WP_FireMelee( ent, qfalse );
 }
 
+/*
+RESOLVE 1.2.2: tiro da pistola na mão esquerda (EV_RS_PISTOL). O mesmo projétil,
+dano e velocidade da pistola blaster. A direção é a do olhar: nem a pose nem o
+braço entram na conta.
+*/
+void RS_FirePistol( gentity_t *ent )
+{
+	vec3_t dir;
+
+	if ( !ent || !ent->client || ent->health <= 0 )
+		return;
+	RS_PistolLine( ent->client->ps.origin, ent->client->ps.viewheight, ent->client->ps.viewangles, muzzle, dir );
+	SnapVector( muzzle );
+	AngleVectors( ent->client->ps.viewangles, forward, vright, up );
+	RS_GunSpread( ent, forward, vright, up );
+	ent->client->accuracy_shots++;
+	WP_FireBryarPistol( ent, qfalse );
+}
+
 void WP_FireMelee( gentity_t *ent, qboolean alt_fire )
 {
 	gentity_t	*tr_ent;

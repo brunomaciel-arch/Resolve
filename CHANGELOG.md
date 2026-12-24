@@ -5,6 +5,18 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.2.2] - unreleased
+
+### Added
+- **Saber and pistol** (prototype, `rs_pistol`): with Tavion or Desann and a single saber, hold alternate attack to draw
+  a DL-44 in the left hand and aim; attack shoots, block drops the aim and raises the guard at once. The barrel follows
+  the real line of the shot. These two styles no longer throw the saber while carrying the pistol.
+- Two aiming poses (`rs_pistolPose`) and either shoulder for the camera (`rs_pistolCam`), in the new
+  **Saber and pistol tab** of the F7 menu. Server: `rs_pistolRule`.
+
+### Fixed
+- On long frames or with `pmove_fixed`, the mod's rules read buttons they had already removed earlier in the same frame.
+
 ## [1.2.1] - 2026-12-24
 
 ### Fixed

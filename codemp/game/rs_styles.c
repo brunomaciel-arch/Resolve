@@ -212,3 +212,33 @@ void Cmd_RsStyle_f( gentity_t *ent ) {
 	else
 		RS_SetStyle( ent, style );
 }
+
+/*
+===========================================================================
+Sabre e pistola (1.2.2): a escolha do menu viaja no userinfo (rs_pistol e
+rs_pistolPose). O servidor marca o playerState, e o pmove cuida do resto.
+===========================================================================
+*/
+
+static struct { qboolean on, pose2; } rsPistols[MAX_CLIENTS];
+
+void RS_PistolUserinfo( gentity_t *ent, const char *userinfo ) {
+	if ( !ent->client || ent->s.number >= MAX_CLIENTS )
+		return;
+	// os bots ainda não sabem usar a pistola
+	rsPistols[ent->s.number].on = ( !( ent->r.svFlags & SVF_BOT ) && atoi( Info_ValueForKey( userinfo, "rs_pistol" ) ) ) ? qtrue : qfalse;
+	rsPistols[ent->s.number].pose2 = ( atoi( Info_ValueForKey( userinfo, "rs_pistolPose" ) ) == 2 ) ? qtrue : qfalse;
+}
+
+void RS_PistolThink( gentity_t *ent ) {
+	int *flags2;
+
+	if ( !ent->client || ent->s.number >= MAX_CLIENTS )
+		return;
+	flags2 = &ent->client->ps.stats[STAT_RS_FLAGS2];
+	*flags2 &= ~( RS_FLAG2_PISTOL | RS_FLAG2_PISTOLPOSE2 );
+	if ( rsPistols[ent->s.number].on && rsParams.rs_pistolRule && RS_StylesActive( ent ) && level.gametype != GT_JEDIMASTER )
+		*flags2 |= RS_FLAG2_PISTOL;
+	if ( rsPistols[ent->s.number].pose2 )
+		*flags2 |= RS_FLAG2_PISTOLPOSE2;
+}

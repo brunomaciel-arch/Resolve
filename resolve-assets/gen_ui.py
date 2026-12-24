@@ -597,8 +597,8 @@ def bind_rows():
 		]),
 		("keys_action", tr("KT_ACTION", "Combat", "Combate"), [
 			B("+attack", "ATTACK", "Attack", "Atacar", "Swings the saber or fires the weapon.", "Golpeia com o sabre ou atira com a arma."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
-			  "Sabre: arremessa (bastão com uma direção: chute). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Tavion and Desann with the pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa (bastão com uma direção: chute; Tavion e Desann com a pistola: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
 			B("+use", "USE", "Use", "Usar", "Uses doors, buttons and vehicles.", "Usa portas, botões e veículos."),
 			B("+button2", "USEITEM", "Use item", "Usar item", "Uses the selected item.", "Usa o item escolhido."),
@@ -666,8 +666,8 @@ def bind_rows():
 			B("+rs_block", "BLOCK", "Block / aim (hold)", "Bloquear / mirar",
 			  "Saber: hold to defend; pressing close to the impact is a perfect block. Firearm: hold to aim; only then attack shoots.",
 			  "Sabre: segure para defender; apertar perto do impacto é o bloqueio perfeito. Arma de fogo: segure para mirar; só assim o ataque atira."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
-			  "Sabre: arremessa (bastão com uma direção: chute). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Tavion and Desann with the pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa (bastão com uma direção: chute; Tavion e Desann com a pistola: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
 			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
@@ -914,6 +914,7 @@ def resolve_menu():
 	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("hud", tr("RC_HUD", "HUD", "HUD")),
 			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
 			("guns", tr("RC_GUNS", "Firearms", "Armas de fogo")),
+			("pistol", tr("RC_PISTOL", "Saber and pistol", "Sabre e pistola")),
 			("fx", tr("RC_FX", "Effects", "Efeitos")),
 			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
@@ -1078,6 +1079,40 @@ def resolve_menu():
 		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
 		  text=tr("G_NOTE", "Hold block to aim (you walk): attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.",
 				  "Segure o bloqueio para mirar (você anda): ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute."))
+	# sabre e pistola (1.2.2)
+	yy = 94
+	pistol = [("sec", tr("RC_PISTOL", "Saber and pistol", "Sabre e pistola")),
+		  (T_MULTI, tr("P_ON", "Carry the pistol", "Levar a pistola"), dict(cvar="rs_pistol", cvarFloatList=on_off),
+		   tr("P_ON_D", "Tavion and Desann with one saber. Off: alternate attack throws the saber, as always.",
+			  "Tavion e Desann, com um sabre. Desligado: o ataque alternativo arremessa o sabre, como sempre.")),
+		  (T_MULTI, tr("P_STYLE", "Main style", "Estilo principal"), dict(cvar="rs_styleMain",
+			cvarFloatList=[(tr("ST_CLASSIC", "Classic", "Clássico"), 0), ("Tavion", 5), ("Desann", 4)]),
+		   tr("P_STYLE_D", "The pistol comes with Tavion or Desann. The style key switches to your second style, without the pistol.",
+			  "A pistola vem com Tavion ou Desann. A tecla de estilo troca para o seu segundo estilo, sem a pistola.")),
+		  ("sec", tr("G_AIM", "Aiming", "Na mira")),
+		  (T_MULTI, tr("P_POSE", "Pose", "Pose"), dict(cvar="rs_pistolPose",
+			cvarFloatList=[(tr("P_POSE1", "1: saber held back", "1: sabre recolhido"), 1), (tr("P_POSE2", "2: saber at the side", "2: sabre ao lado"), 2)],
+			cvarTest="rs_pistol", hideCvar=["0"]),
+		   tr("P_POSE_D", "How your character stands while aiming; everyone sees it. The shot is the same in both.",
+			  "Como o seu personagem fica ao mirar; todos veem. O tiro é igual nas duas.")),
+		  (T_MULTI, tr("P_CAM", "Camera", "Câmera"), dict(cvar="rs_pistolCam",
+			cvarFloatList=[(tr("P_CAM0", "Left shoulder", "Ombro esquerdo"), 0), (tr("P_CAM1", "Right shoulder", "Ombro direito"), 1)],
+			cvarTest="rs_pistol", hideCvar=["0"]),
+		   tr("P_CAM_D", "Which shoulder the camera goes to while you aim. The pistol is in the left hand. Needs the shoulder camera (Firearms).",
+			  "Para qual ombro a câmera vai enquanto você mira. A pistola fica na mão esquerda. Precisa da câmera no ombro (Armas de fogo)."))]
+	for i, it in enumerate(pistol):
+		if it[0] == "sec":
+			yy += 8 if i else 0
+			m.add(group="rs_pistol", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
+			yy += 18
+			continue
+		t, lab, extra, desc = it
+		m.add(name="pistol_%d" % i, group="rs_pistol", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
+		yy += 21
+	m.add(group="rs_pistol", style=TEXT, r=(X, yy + 6, W, 48), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
+		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
+		  text=tr("P_NOTE", "Hold alternate attack to draw the pistol and aim; attack shoots. Block drops the aim and raises the guard at once. Zoom and reticle are the ones in Firearms.",
+				  "Segure o ataque alternativo para puxar a pistola e mirar; o ataque atira. O bloqueio desfaz a mira e ergue a guarda na hora. O zoom e a mira da arma são os de Armas de fogo."))
 	# efeitos: lâmina, rastro e morte (1.0.4)
 	yy = 94
 	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),

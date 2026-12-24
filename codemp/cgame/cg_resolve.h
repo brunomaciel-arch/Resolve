@@ -132,6 +132,17 @@ qboolean CG_RsDrawWeaponSelect( void );
 qboolean CG_RsDrawForceSelect( void );
 qboolean CG_RsDrawInvenSelect( void );
 void CG_RsDrawReticle( float cx, float cy );
+// 1.2.2: sabre e pistola (cg_resolve_pistol.c)
+void CG_RsPistolState( const centity_t *cent, qboolean *form, qboolean *aiming, qboolean *pose2 );
+qboolean CG_RsPistolInHand( int entityNum );
+void CG_RsPistolFreeze( const centity_t *cent, int newAnimation, const animation_t *anim, int *firstFrame, int *lastFrame, int *flags, float *speed );
+void CG_RsPistolArm( centity_t *cent, clientInfo_t *ci );
+void CG_RsPistolDraw( centity_t *cent, clientInfo_t *ci, const refEntity_t *body );
+void CG_RsPistolFire( centity_t *cent );
+void CG_RsPistolReset( void );
+void CG_RsPistolPoint( vec3_t point );
+void CG_RsDrawPistolAt( const vec3_t at, const vec3_t barrel, const vec3_t top, float scale, const refEntity_t *parent );
+qboolean CG_RsPistolView( void );
 qboolean CG_RsHolsterHand( centity_t *cent, clientInfo_t *ci );
 int CG_RsHolsterTorso( const centity_t *cent );
 qboolean CG_RsBladeWasOff( const centity_t *cent );
