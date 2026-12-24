@@ -246,12 +246,12 @@ void CG_RsClockRecord( float fps, qboolean live ) {
 		return;
 	clk.playing = qfalse;
 	if ( clk.mode == RS_CLOCK_DEMO ) {
-		// O "stopvideo" só roda no começo do próximo quadro. Até lá o timescale não pode ser 0:
-		// o motor divide por ele enquanto o AVI está aberto.
+		// O AVI ainda leva uns quadros para fechar (RS_PhRecClose). Até lá o timescale não pode ser 0:
+		// o motor divide por ele enquanto grava.
 		RsFreeze( qtrue );
 		trap->Cvar_Set( "fixedtime", "1" );
 		clk.held = !clk.ejk;
-		clk.recClose = 2;
+		clk.recClose = 4;
 	} else if ( clk.mode == RS_CLOCK_LOCAL ) {
 		trap->Cvar_Set( "cl_paused", "1" );
 		trap->Cvar_Set( "fixedtime", "0" );

@@ -177,6 +177,7 @@ static struct {
 	rsRec_t		recThen;			// depois de fechar o trecho: PAUSED ou SAVING
 	int			recMs;				// começo da contagem (relógio de verdade)
 	int			recWait;			// quadros até fechar
+	qboolean	recStop;			// falta mandar o stopvideo
 	int			recPart, recFrames, recFps;
 	int			recPct;
 	qboolean	recPath;			// este vídeo segue o caminho
@@ -562,17 +563,31 @@ static void RS_PhRecStart( void ) {
 	ph.recMs = trap->Milliseconds();
 }
 
-static void RS_PhRecClose( rsRec_t then ) {	// fecha o trecho; depois, pausado ou salvando
+/*
+Fecha o trecho; depois, pausado ou salvando.
+
+O "stopvideo" não pode ir direto. O motor captura cada quadro com um pedido que
+só é atendido no desenho do quadro seguinte, e o stopvideo apaga a memória que
+esse pedido usa: no Windows o jogo fecha na hora. Então primeiro ele para de
+pedir quadros (cl_aviFrameRate com parte inteira 0), desenha mais um, que
+atende o último pedido, e só depois recebe o stopvideo (RS_PhRecFrame).
+O valor é ".1e4" e não "0" porque o som divide por ele: como número com
+vírgula vale 1000, como inteiro vale 0.
+*/
+#define RS_PH_CLOSEFRAMES	6
+#define RS_PH_NOFRAMES		".1e4"
+
+static void RS_PhRecClose( rsRec_t then ) {
 	if ( !ph.seq )
-		trap->SendConsoleCommand( "stopvideo\n" );
+		trap->Cvar_Set( "cl_aviFrameRate", RS_PH_NOFRAMES );
 	CG_RsClockRecord( 0.0f, qfalse );
-	RS_PhRestoreCvars();
 	if ( !ph.recSplit )
 		RS_PhSmoothStop();
 	ph.rec = RS_REC_CLOSING;
 	ph.recThen = then;
-	ph.recWait = 4;
-	ph.hideUi = 4;
+	ph.recWait = RS_PH_CLOSEFRAMES;
+	ph.recStop = !ph.seq;
+	ph.hideUi = RS_PH_CLOSEFRAMES;
 }
 
 static void RS_PhRecSaveSoon( void ) {
@@ -1484,8 +1499,13 @@ static qboolean RS_PhRecFrame( void ) {
 		}
 		break;
 	case RS_REC_CLOSING:
+		if ( ph.recStop && ph.recWait < RS_PH_CLOSEFRAMES ) {	// um quadro inteiro já passou: não há mais captura na fila
+			trap->SendConsoleCommand( "stopvideo\n" );
+			ph.recStop = qfalse;
+		}
 		if ( --ph.recWait > 0 )
 			break;
+		RS_PhRestoreCvars();	// só com o AVI fechado
 		if ( ph.recThen == RS_REC_SAVING ) {
 			ph.recSplit = qfalse;
 			RS_PhRecSave( 1 );

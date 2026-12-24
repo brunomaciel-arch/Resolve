@@ -153,6 +153,7 @@ static float cvf( const char *n ) { char b[64]; CvGetStr( n, b, sizeof( b ) ); r
 static FILE *aviF;
 static char aviName[256];
 static int aviFrames, aviMsec0, divZero;
+static int lastTook, closedEarly;	// o motor atende a captura só no quadro seguinte: fechar antes derruba o jogo no Windows
 static float aviRem;
 static void P4( FILE *f, int v ) { fputc( v & 255, f ); fputc( ( v >> 8 ) & 255, f ); fputc( ( v >> 16 ) & 255, f ); fputc( ( v >> 24 ) & 255, f ); }
 static byte frameMark;		// conteúdo que identifica o quadro
@@ -193,7 +194,7 @@ static void runCmds( void ) {
 		Q_strncpyz( line, c, (int)( e - c + 1 ) < (int)sizeof( line ) ? (int)( e - c + 1 ) : (int)sizeof( line ) );
 		c = e + 1;
 		if ( sscanf( line, "video %120s", name ) == 1 ) aviOpen( name );
-		else if ( !strcmp( line, "stopvideo" ) ) aviClose();
+		else if ( !strcmp( line, "stopvideo" ) ) { if ( lastTook ) closedEarly++; aviClose(); }
 		else if ( sscanf( line, "screenshot %120s", name ) == 1 ) {
 			char p[512]; FILE *f; int i;
 			snprintf( p, sizeof( p ), "%s/screenshots/%s.jpg", tmp, name );
@@ -214,7 +215,7 @@ static void frame( int ms ) {
 	if ( CvInt( "fixedtime" ) ) msec = CvInt( "fixedtime" );
 	else if ( cvf( "timescale" ) != 0.0f ) msec = (int)( msec * cvf( "timescale" ) );
 	if ( msec < 1 && cvf( "timescale" ) != 0.0f ) msec = 1;
-	if ( aviF && msec ) {
+	if ( aviF && msec && CvInt( "cl_aviFrameRate" ) ) {
 		float fps = CvInt( "cl_aviFrameRate" ) * cvf( "timescale" ), d;
 		if ( fps <= 0.0f ) { divZero++; fps = 30; }
 		d = 1000.0f / fps + aviRem;
@@ -233,6 +234,7 @@ static void frame( int ms ) {
 	CG_RsPhotoFrame();
 	if ( CG_RsPhotoActive() )
 		CG_RsPhotoView();
+	lastTook = take;
 	if ( take ) {
 		int i;
 		fwrite( "00dc", 1, 4, aviF ); P4( aviF, 101 ); for ( i = 0; i < 102; i++ ) fputc( i < 101 ? frameMark : 0, aviF );
@@ -571,6 +573,7 @@ int main( int argc, char **argv ) {
 		a = 0;
 		{ int got = checkAvi( savedName(), &a, marks );
 		CHECK( got == 60 + n && a == 60 + n, "%s: os dois trechos viram um AVI com som (%d quadros, %d de som, esperava %d)", eng, got, a, 60 + n ); }
+		CHECK( closedEarly == 0, "%s: nunca fecha o AVI com uma captura na fila", eng );
 		CHECK( divZero == 0, "%s: nunca grava com timescale 0", eng );
 		CHECK( CvInt( "cl_aviFrameRate" ) == 25 && CvInt( "com_maxfps" ) == 125 && FsOpenCount() == 0, "%s: devolve as cvars e fecha os arquivos", eng );
 
@@ -589,6 +592,8 @@ int main( int argc, char **argv ) {
 		CHECK( cg.time == t, "%s: cena parada no vídeo não anda (%d)", eng, cg.time - t );
 		key( A_F8 ); frames( 2, 16 );
 		CHECK( cg.time - t <= 34, "%s: nem salta ao sair (%d)", eng, cg.time - t );
+
+		CHECK( closedEarly == 0 && divZero == 0, "%s: idem na câmera lenta e com a cena parada", eng );
 
 		// a demo acaba no meio da gravação: o motor fecha o AVI, o cgame salva ao sair
 		CG_RsPhoto_f(); frames( 3, 16 ); printed[0] = 0;
@@ -625,6 +630,7 @@ int main( int argc, char **argv ) {
 			CHECK( end > eng0 && cg.time - end <= 1, "%s: gravou até depois do motor e parou ali (%d, %d)", eng, end - eng0, cg.time - end );
 			CHECK( got > 160 && abs( ( end - t ) - got * 100 / 3 ) <= 70, "%s: sem salto na emenda: %d quadros para %d ms de cena", eng, got, end - t );
 		}
+		CHECK( closedEarly == 0 && divZero == 0, "%s: idem na emenda", eng );
 		keyDown[A_SHIFT] = qtrue; key( A_COMMA ); keyDown[A_SHIFT] = qfalse; frames( 2, 16 );
 		t = cg.time; key( A_F8 ); frames( 11, 16 );
 		CHECK( abs( cg.time - t - 160 ) <= 34, "%s: sair no passado segue dali, na velocidade normal (%d)", eng, cg.time - t );
