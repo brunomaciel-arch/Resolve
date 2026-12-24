@@ -915,6 +915,7 @@ def resolve_menu():
 			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
 			("guns", tr("RC_GUNS", "Firearms", "Armas de fogo")),
 			("pistol", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
+			("duel", tr("RC_DUEL", "Duels", "Duelos")),
 			("fx", tr("RC_FX", "Effects", "Efeitos")),
 			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
@@ -1111,6 +1112,49 @@ def resolve_menu():
 		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
 		  text=tr("P_NOTE", "Hold alternate attack to draw the pistol and aim; attack shoots. Block drops the aim and raises the guard at once. Zoom and reticle are the ones in Firearms.",
 				  "Segure o ataque alternativo para puxar a pistola e mirar; o ataque atira. O bloqueio desfaz a mira e ergue a guarda na hora. O zoom e a mira da arma são os de Armas de fogo."))
+	# duelos, dimensões e mensagens automáticas (1.3.0)
+	yy = 94
+	msg = dict(maxChars=100, maxPaintChars=26)
+	msg_d = tr("D_MSG_D", "Sent by itself in the chat. Empty: nothing is sent. {name} becomes your opponent's name.",
+			   "Vai sozinha para o chat. Vazia: nada é enviado. {nome} vira o nome do adversário.")
+	duel = [("sec", tr("D_SEC", "Private duels", "Duelos privados")),
+		  (T_MULTI, tr("D_VIEW", "Other players' duels", "Duelos dos outros"), dict(cvar="rs_duelView",
+			cvarFloatList=[(tr("D_V0", "Visible", "Visíveis"), 0), (tr("D_V1", "Translucent", "Translúcidos"), 1), (tr("D_V2", "Hidden", "Escondidos"), 2)]),
+		   tr("D_VIEW_D", "Duelists are in a dimension of their own: you walk through them and cannot get in the way. Hidden also silences them.",
+			  "Quem duela está numa dimensão própria: você atravessa e não atrapalha. Escondidos também ficam sem som.")),
+		  (T_MULTI, tr("D_HUD", "Duel notices and score", "Avisos e placar do duelo"), dict(cvar="rs_hudDuel", cvarFloatList=on_off),
+		   tr("D_HUD_D", "Dimension change, wins against each opponent and how long until you can challenge.", "Troca de dimensão, vitórias contra cada adversário e quanto falta para poder desafiar.")),
+		  ("sec", tr("D_MSG", "Automatic chat messages", "Mensagens automáticas no chat")),
+		  (T_EDIT, tr("D_M0", "Joining the server", "Ao entrar no servidor"), dict(cvar="rs_msgEnter", **msg), msg_d),
+		  (T_EDIT, tr("D_M1", "Starting a duel", "Ao começar um duelo"), dict(cvar="rs_msgDuelStart", **msg), msg_d),
+		  (T_EDIT, tr("D_M2", "Winning a duel", "Ao vencer um duelo"), dict(cvar="rs_msgDuelWin", **msg), msg_d),
+		  (T_EDIT, tr("D_M3", "Losing a duel", "Ao perder um duelo"), dict(cvar="rs_msgDuelLose", **msg), msg_d),
+		  (T_MULTI, tr("D_TO", "Duel messages go to", "Mensagens de duelo vão para"), dict(cvar="rs_msgDuelTo",
+			cvarFloatList=[(tr("D_TO0", "Everyone", "Todos"), 0), (tr("D_TO1", "The opponent only", "Só o adversário"), 1)]),
+		   tr("D_TO_D", "Who reads the three duel messages.", "Quem lê as três mensagens de duelo."))]
+	for i, it in enumerate(duel):
+		if it[0] == "sec":
+			yy += 6 if i else 0
+			m.add(group="rs_duel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
+			yy += 18
+			continue
+		t, lab, extra, desc = it
+		m.add(name="duel_%d" % i, group="rs_duel", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
+		yy += 21
+	yy += 6
+	m.add(group="rs_duel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=tr("D_DIM", "Dimensions", "Dimensões"))
+	yy += 18
+	for lab in (tr("D_DIM1", "Main: the map's open combat, with everyone.", "Principal: o combate livre do mapa, com todo mundo."),
+				tr("D_DIM2", "Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.",
+				   "Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.")):
+		m.add(group="rs_duel", style=TEXT, r=(X, yy, W, 26), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
+			  forecolor="0.949 0.965 0.98 0.7", autowrapped=True, text=lab)
+		yy += 13
+	yy += 12
+	for i, (lab, cv, unit) in enumerate([(tr("KV_DCALM", "Without fighting before a duel", "Sem lutar antes de duelar"), "rs_duelCalm", "ms"),
+										 (tr("KV_DDIST", "Distance that cancels the duel", "Distância que cancela o duelo"), "rs_duelDistance", "")]):
+		m.add(name="dkv_%d" % i, group="rs_duel", style=KV, r=(X, yy, W, 18), visible=0, text=lab, cvar=cv, rsUnit=unit, decoration=True)
+		yy += 18
 	# efeitos: lâmina, rastro e morte (1.0.4)
 	yy = 94
 	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),

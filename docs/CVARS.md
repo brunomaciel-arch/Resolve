@@ -112,6 +112,15 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_dismemberChance` | `100` | Chance, em %, de uma morte por sabre cortar alguma parte (o golpe decisivo sempre corta) |
 | `rs_deathPush` | `160` | Empurrão no corpo de quem morre por sabre, em unidades por segundo, na direção do golpe (0 = como no JKA; golpe decisivo empurra 50% mais) |
 
+### Duelos (1.3.0)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_duelIsolate` | `1` | Duelo privado isolado: a dupla fica numa camada só dela do mapa. Os outros veem e atravessam, sem atrapalhar (0 = como no JKA) |
+| `rs_duelCalm` | `5000` | Só dá para desafiar ou aceitar um duelo depois destes ms sem bater nem apanhar (0 = a qualquer momento) |
+| `rs_duelDistance` | `1024` | Distância, em unidades do jogo, que cancela o duelo privado; cada um volta com a vida de antes (0 = nunca cancela) |
+| `rs_duelBots` | `1` | Bots aceitam duelo privado quando você os desafia, mesmo no meio da luta com eles (0 = só com o sabre apagado, como no JKA) |
+
 ### Bots
 
 | Cvar | Default | Descrição (pt-BR) |
@@ -168,6 +177,13 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_hudColorblind` | `0` | Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado) |
 | `rs_hudChatScale` | `1.0` | Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica) |
 | `rs_hudScale` | `1.0` | Tamanho de todos os elementos da HUD do Resolve (1.0 = normal) |
+| `rs_duelView` | `0` | Duelos dos outros: 0 = aparecem, 1 = translúcidos, 2 = escondidos (com os sons). Você sempre os atravessa, sem atrapalhar |
+| `rs_hudDuel` | `1` | Aviso de troca de dimensão, placar do duelo e tempo que falta para desafiar (1 = ligado) |
+| `rs_msgEnter` | (empty) | Mensagem que você manda no chat ao entrar no servidor (vazio = nenhuma) |
+| `rs_msgDuelStart` | (empty) | Mensagem que você manda no chat ao começar um duelo; {nome} vira o nome do adversário (vazio = nenhuma) |
+| `rs_msgDuelWin` | (empty) | Mensagem que você manda no chat ao vencer um duelo; {nome} vira o nome do adversário (vazio = nenhuma) |
+| `rs_msgDuelLose` | (empty) | Mensagem que você manda no chat ao perder um duelo; {nome} vira o nome do adversário (vazio = nenhuma) |
+| `rs_msgDuelTo` | `0` | Quem lê as suas mensagens de duelo: 0 = todos, 1 = só o adversário |
 | `rs_photoFormat` | `0` | Photo mode: formato das fotos (0 = JPG qualidade 95, com a correção de brilho da tela; 1 = PNG sem perda) |
 | `rs_photoRange` | `2000` | Photo mode no próprio jogo e em demos: distância máxima da câmera até o jogador, em unidades (0 = sem limite) |
 | `rs_photoSpeed` | `220` | Photo mode: velocidade da câmera livre, em unidades por segundo (Shift = 3x, Ctrl = 1/4) |

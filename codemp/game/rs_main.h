@@ -42,6 +42,26 @@ void		RS_ShotReturned( gentity_t *defender, gentity_t *missile );
 
 int			RS_BotSkillLevel( int entityNum );
 
+// RESOLVE 1.3.0: dimensões e duelos isolados (rs_dim.c)
+gameImport_t	*RS_DimTable( gameImport_t *import );
+int			RS_DimTag( const gentity_t *ent );
+qboolean	RS_SameDim( const gentity_t *a, const gentity_t *b );
+void		RS_DimActor( const gentity_t *ent );
+void		RS_DimStamp( gentity_t *e, int event );
+void		RS_DimStampFor( gentity_t *e, const gentity_t *from );
+void		RS_DimFrame( void );
+void		RS_DimEndFrame( void );
+void		RS_DuelMarkFight( gentity_t *a, gentity_t *b );
+qboolean	RS_DuelMayEngage( gentity_t *ent, gentity_t *challenged );
+void		RS_DuelChallenged( gentity_t *ent, gentity_t *challenged );
+void		RS_BotSetEnemy( int clientNum, gentity_t *enemy );
+void		RS_DuelStart( gentity_t *a, gentity_t *b );
+qboolean	RS_DuelWon( gentity_t *ent, gentity_t *opp );
+qboolean	RS_DuelCancelled( gentity_t *ent, gentity_t *opp );
+qboolean	RS_DuelTooFar( float dist );
+void		RS_ClientFirstConnect( int clientNum );
+void		RS_ClientBegin( gentity_t *ent );
+
 // RESOLVE 1.1.0: estilos de luta (rs_styles.c)
 int			RS_StyleKit( const gentity_t *ent );
 int			RS_StyleFor( const gentity_t *ent, int style );

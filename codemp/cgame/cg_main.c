@@ -2576,6 +2576,7 @@ Ghoul2 Insert End
 	CG_RsPhotoInit();	// RESOLVE 1.2.0: relógio e cvars que uma saída brusca tenha deixado
 	CG_RsParseParams();	// RESOLVE: regras de combate do servidor
 	CG_RsResetHUD();	// RESOLVE: HUD limpa a cada mapa
+	CG_RsDuelReset();	// RESOLVE 1.3.0
 	CG_RsRegisterMedia();	// RESOLVE: sons dos resultados
 	CG_RsTrailRegister();	// RESOLVE 1.0.4: lâmina e rastro
 	CG_RsDeathRegister();	// RESOLVE 1.0.4: ragdoll e corte quente

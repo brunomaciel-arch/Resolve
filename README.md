@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.2.2" src="https://img.shields.io/badge/version-1.2.2-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -176,6 +176,24 @@ aiming the gun stays lowered: attack punches and alternate attack kicks. Aiming 
 Grenades, mines, emplaced guns and vehicles work as in JKA. Bots aim and shoot by the same rule. Options in
 **F7 › Firearms**; the server turns the rule off with `rs_gunAim 0`.
 
+### Private duels
+
+A private duel takes place in **a dimension of its own**: the same map, only for the two who accepted. Nobody else's
+bodies, blades, shots, Force or sounds get in, and several duels can run at once. Challenge with your saber out, as in
+Jedi Academy; it takes **5 seconds without fighting** before you can challenge or accept.
+
+- **Outside**, you see the duelists and walk through them, so you can watch from up close without getting in the way.
+  You can also make them translucent or hide them, with their sounds.
+- **The winner** returns with full health and Force, the shield from before the duel and clean Posture. A canceled duel
+  (too far apart, or someone left) gives both the health and shield they had.
+- **Bots accept**, even in the middle of a fight with them.
+- The screen shows the change of dimension, what each one is for, and your **score** against that opponent.
+- **Automatic chat messages** when you join the server and when you start, win or lose a duel. `{name}` becomes your
+  opponent's name. Empty by default.
+
+It is all in the **Duels tab** of the F7 menu, or in the console: `/rs_duelView 0-2`, `/rs_msg win Good fight, {name}!`.
+Server: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+
 ### Controls
 
 | Action | Recommended key |
@@ -273,7 +291,7 @@ can turn the mode off (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Download `RESOLVE-1.2.2.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.3.0.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.
@@ -324,7 +342,7 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 ## Roadmap
 
-- **1.3:** servers. Private isolated duels, a server admin system, more blade styles and emotes.
+- **1.3:** servers. Private isolated duels are in; next, a server admin system, more blade styles and emotes.
 - **1.4:** single player. The Resolve combat in the campaign first, then enemies and bosses, firearms and effects,
   and last its own menus and Photo mode.
 
@@ -338,7 +356,8 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (JetBrains).
 - Inspired by *Sekiro: Shadows Die Twice* (posture), *Movie Battles II* (swingblock) and the SFX Sabers
   family of mods (saber look). The holster started from the idea in
-  [Jedi of Freedom's EternalJK](https://github.com/JediofFreedom/JoF_EJK) (lumaya and JoFKypdurron).
+  [Jedi of Freedom's EternalJK](https://github.com/JediofFreedom/JoF_EJK) (lumaya and JoFKypdurron), and so did the
+  duels in their own dimension, which JA+ and EternalJK already had.
 
 ## License
 

@@ -3011,7 +3011,7 @@ static float CG_DrawEnemyInfo ( float y )
 			return y + BIGCHAR_HEIGHT + 2;
 		}
 	}
-	else if ( cg.snap->ps.duelInProgress )
+	else if ( cg.snap->ps.duelInProgress && !CG_RsDuelLabel() )	// RESOLVE 1.3.0: o nosso placar já diz contra quem é
 	{
 //		title = "Dueling";
 		title = CG_GetStringEdString("MP_INGAME", "DUELING");
@@ -8138,6 +8138,7 @@ static void CG_Draw2D( void ) {
 
 			CG_SaberClashFlare();
 
+			CG_RsDrawDuel();	// RESOLVE 1.3.0: troca de dimensão, placar do duelo
 			CG_RsDrawHUD();	// RESOLVE: anel de guarda, barra de Postura, etiquetas
 
 			if (cg_drawStatus.integer)

@@ -1066,6 +1066,8 @@ gentity_t *G_TempEntity( vec3_t origin, int event ) {
 	e->eventTime = level.time;
 	e->freeAfterEvent = qtrue;
 
+	RS_DimStamp( e, event );	// RESOLVE 1.3.0: de quem é este efeito
+
 	VectorCopy( origin, snapped );
 	SnapVector( snapped );		// save network bandwidth
 	G_SetOrigin( e, snapped );
@@ -1100,6 +1102,8 @@ gentity_t *G_SoundTempEntity( vec3_t origin, int event, int channel ) {
 	e->classname = "tempEntity";
 	e->eventTime = level.time;
 	e->freeAfterEvent = qtrue;
+
+	RS_DimStamp( e, event );	// RESOLVE 1.3.0: de quem é este efeito
 
 	VectorCopy( origin, snapped );
 	SnapVector( snapped );		// save network bandwidth
@@ -1352,6 +1356,7 @@ void G_Sound( gentity_t *ent, int channel, int soundIndex ) {
 	assert(soundIndex);
 
 	te = G_SoundTempEntity( ent->r.currentOrigin, EV_GENERAL_SOUND, channel );
+	RS_DimStampFor( te, ent );	// RESOLVE 1.3.0
 	te->s.eventParm = soundIndex;
 	te->s.saberEntityNum = channel;
 
@@ -1400,6 +1405,7 @@ void G_EntitySound( gentity_t *ent, int channel, int soundIndex ) {
 	gentity_t	*te;
 
 	te = G_TempEntity( ent->r.currentOrigin, EV_ENTITY_SOUND );
+	RS_DimStampFor( te, ent );	// RESOLVE 1.3.0
 	te->s.eventParm = soundIndex;
 	te->s.clientNum = ent->s.number;
 	te->s.trickedentindex = channel;
@@ -1411,6 +1417,7 @@ void G_SoundOnEnt( gentity_t *ent, int channel, const char *soundPath )
 	gentity_t	*te;
 
 	te = G_TempEntity( ent->r.currentOrigin, EV_ENTITY_SOUND );
+	RS_DimStampFor( te, ent );	// RESOLVE 1.3.0
 	te->s.eventParm = G_SoundIndex((char *)soundPath);
 	te->s.clientNum = ent->s.number;
 	te->s.trickedentindex = channel;

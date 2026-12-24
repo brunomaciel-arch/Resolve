@@ -71,6 +71,15 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - They feint when you guard too early, see through your feints at high skill, and use swingblock to recover their guard.
 - Skill follows the `/addbot` level, or you can fix it with `/rs_botSkill 1-4`.
 
+# Private duels in their own dimension
+- **The duel takes place in its own dimension:** the same map, only for the two who accepted. Nobody else's bodies, blades, shots, Force or sounds get in, and several duels can run at once.
+- **Watch without getting in the way:** outside, you see the duelists and walk through them. You can also make them translucent or hide them, with their sounds.
+- **5 seconds without fighting** before you can challenge or accept.
+- **The winner** returns with full health and Force. A canceled duel gives both the health and shield they had.
+- **Bots accept**, even in the middle of a fight with them.
+- The screen shows the change of dimension and your **score** against each opponent.
+- **Automatic chat messages** when you join the server and when you start, win or lose a duel (`/rs_msg`).
+
 # Firearms
 ! menu_guns.jpg
 - **Hold block to aim.** While aiming, attack shoots and alternate attack is the gun's special shot. With the gun lowered, attack punches and alternate attack kicks.
@@ -158,6 +167,13 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 
 # Version history
 1.0.3 was the first public release. 1.0.0 to 1.0.2 were test builds.
+## 1.3.0
+- Private duels in their own dimension: nobody outside can hit, push or get in the way, and several duels run at once.
+- Outside a duel, you see the duelists and walk through them, or make them translucent or hidden.
+- Challenging or accepting takes 5 seconds without fighting.
+- The winner also gets back full Force and the shield from before; a canceled duel restores both players.
+- Change of dimension on screen, score against each opponent, automatic chat messages and a Duels tab in the F7 menu.
+- Fixed: a duelist who became a spectator could leave the other one stuck in the duel.
 ## 1.2.2
 - New fighting style: Saber & Blaster Pistol, with Desann's or Tavion's swings and a pistol in the left hand.
 - New Saber & Blaster Pistol tab in the F7 menu, with two aiming poses and the camera shoulder.
@@ -199,7 +215,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - New HUD, menus, loading screens and startup screen in two languages, rule presets and the Resolve.exe launcher.
 
 # What comes next
-- **1.3:** servers, with private isolated duels, an admin system, more blade styles and emotes.
+- **1.3:** servers. Private isolated duels are in; next, an admin system, more blade styles and emotes.
 - **1.4:** single player, starting with the Resolve combat in the campaign.
 
 # Credits and license

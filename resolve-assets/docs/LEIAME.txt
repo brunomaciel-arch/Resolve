@@ -1,4 +1,4 @@
-RESOLVE 1.2.2 - combate de sabre por tempo para Jedi Academy
+RESOLVE 1.3.0 - combate de sabre por tempo para Jedi Academy
 (OpenJK e EternalJK)
 ============================================================
 Um projeto SDG.                                 (English: README.txt)
@@ -323,6 +323,30 @@ ao lado) e o ombro da camera (/rs_pistolCam 0 esquerdo, 1 direito).
 Console: /rs_styleMain 6 e /rs_pistolStyle (4 Desann, 5 Tavion).
 Nao vale em duelo privado, Siege e Jedi Master, e os bots nao usam.
 Servidor: /rs_pistolRule 0 desliga para todos.
+
+
+DUELOS PRIVADOS (1.3.0)
+-----------------------
+O duelo acontece numa DIMENSAO propria: o mesmo mapa, so para os dois que
+aceitaram. Golpes, tiros, Forca e sons dos outros nao entram, e varios duelos
+acontecem ao mesmo tempo. Portas, elevadores e chat continuam de todos.
+- Desafie com o sabre na mao (engage_duel, K no Jedi Academy). E preciso
+  estar ha 5 segundos sem lutar para desafiar ou aceitar.
+- De fora: voce ve os duelistas e passa por eles. /rs_duelView 1 deixa
+  translucidos, 2 esconde com os sons (0 = visiveis).
+- Quem vence volta com vida e Forca cheias, o escudo de antes e a Postura
+  zerada. Cancelado: os dois voltam com a vida e o escudo de antes.
+- Bots aceitam, mesmo no meio da luta com eles (/rs_duelBots 0 = nao).
+- A tela mostra a troca de dimensao e o seu placar contra aquele adversario
+  (/rs_hudDuel 0 desliga).
+MENSAGENS AUTOMATICAS no chat, vazias de fabrica (F7 > Duelos ou console):
+  /rs_msg entrar Oi, pessoal    ao entrar no servidor
+  /rs_msg duelo Boa sorte, {nome}
+  /rs_msg vencer Boa luta, {nome}!
+  /rs_msg perder Jogou bem      /rs_msg perder limpar  apaga
+  /rs_msgDuelTo 1               so o adversario le as de duelo
+Servidor: /rs_duelIsolate 0 (como no JKA), /rs_duelCalm 5000 (ms sem lutar),
+/rs_duelDistance 1024 (distancia que cancela; 0 = nunca).
 
 
 ARMAS DE FOGO (1.2.0)

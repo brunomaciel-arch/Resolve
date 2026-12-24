@@ -1108,6 +1108,7 @@ void SendPendingPredictableEvents( playerState_t *ps ) {
 		t = G_TempEntity( ps->origin, event );
 		number = t->s.number;
 		BG_PlayerStateToEntityState( ps, &t->s, qtrue );
+		RS_DimStampFor( t, &g_entities[ps->clientNum] );	// RESOLVE 1.3.0
 		t->s.number = number;
 		t->s.eType = ET_EVENTS + event;
 		t->s.eFlags |= EF_PLAYER_EVENT;
@@ -2490,8 +2491,10 @@ void ClientThink_real( gentity_t *ent ) {
 		}
 
 		if (!duelAgainst || !duelAgainst->client || !duelAgainst->inuse ||
-			duelAgainst->client->ps.duelIndex != ent->s.number)
+			duelAgainst->client->ps.duelIndex != ent->s.number ||
+			!duelAgainst->client->ps.duelInProgress)	// RESOLVE 1.3.0: virou espectador (o índice 0 enganava a conta acima)
 		{
+			RS_DuelCancelled( ent, NULL );	// RESOLVE 1.3.0
 			ent->client->ps.duelInProgress = 0;
 			G_AddEvent(ent, EV_PRIVATE_DUEL, 0);
 		}
@@ -2522,8 +2525,12 @@ void ClientThink_real( gentity_t *ent ) {
 			trap->SendServerCommand( ent-g_entities, va("print \"%s %s\n\"", ent->client->pers.netname, G_GetStringEdString("MP_SVGAME", "PLDUELWINNER")) );
 			trap->SendServerCommand( duelAgainst-g_entities, va("print \"%s %s\n\"", ent->client->pers.netname, G_GetStringEdString("MP_SVGAME", "PLDUELWINNER")) );
 			*/
+			// RESOLVE 1.3.0: vários duelos ao mesmo tempo: só a dupla vê o resultado no meio da tela
+			if ( RS_DuelWon( ent, duelAgainst ) )
+			{
+			}
 			//Private duel announcements are now made globally because we only want one duel at a time.
-			if (ent->health > 0 && ent->client->ps.stats[STAT_HEALTH] > 0)
+			else if (ent->health > 0 && ent->client->ps.stats[STAT_HEALTH] > 0)
 			{
 				trap->SendServerCommand( -1, va("cp \"%s %s %s!\n\"", ent->client->pers.netname, G_GetStringEdString("MP_SVGAME", "PLDUELWINNER"), duelAgainst->client->pers.netname) );
 			}
@@ -2540,15 +2547,18 @@ void ClientThink_real( gentity_t *ent ) {
 			VectorSubtract(ent->client->ps.origin, duelAgainst->client->ps.origin, vSub);
 			subLen = VectorLength(vSub);
 
-			if (subLen >= 1024)
+			if ( RS_DuelTooFar( subLen ) )	// RESOLVE 1.3.0: rs_duelDistance (era sempre 1024)
 			{
+				const qboolean rsQuiet = RS_DuelCancelled( ent, duelAgainst );
+
 				ent->client->ps.duelInProgress = 0;
 				duelAgainst->client->ps.duelInProgress = 0;
 
 				G_AddEvent(ent, EV_PRIVATE_DUEL, 0);
 				G_AddEvent(duelAgainst, EV_PRIVATE_DUEL, 0);
 
-				trap->SendServerCommand( -1, va("print \"%s\n\"", G_GetStringEdString("MP_SVGAME", "PLDUELSTOP")) );
+				if ( !rsQuiet )
+					trap->SendServerCommand( -1, va("print \"%s\n\"", G_GetStringEdString("MP_SVGAME", "PLDUELSTOP")) );
 			}
 		}
 	}
@@ -3616,6 +3626,7 @@ void ClientThink( int clientNum, usercmd_t *ucmd ) {
 		}
 	}
 */
+	RS_DimActor( ent );	// RESOLVE 1.3.0: sons e efeitos deste comando são dele
 	if ( !(ent->r.svFlags & SVF_BOT) && !g_synchronousClients.integer ) {
 		ClientThink_real( ent );
 	}
@@ -3624,6 +3635,7 @@ void ClientThink( int clientNum, usercmd_t *ucmd ) {
 	else if ( clientNum >= MAX_CLIENTS ) {
 		ClientThink_real( ent );
 	}
+	RS_DimActor( NULL );	// RESOLVE 1.3.0
 
 /*	This was moved to clientthink_real, but since its sort of a risky change i left it here for
     now as a more concrete reference - BSD

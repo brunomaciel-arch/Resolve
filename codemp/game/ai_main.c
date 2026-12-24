@@ -559,6 +559,14 @@ gentity_t *RS_BotEnemyOf( int clientNum ) {
 	return botstates[clientNum]->currentEnemy;
 }
 
+// RESOLVE 1.3.0: num duelo privado, o inimigo é o adversário
+void RS_BotSetEnemy( int clientNum, gentity_t *enemy ) {
+	if ( clientNum < 0 || clientNum >= MAX_CLIENTS || !botstates[clientNum] || !botstates[clientNum]->inuse )
+		return;
+	botstates[clientNum]->currentEnemy = enemy;
+	botstates[clientNum]->enemySeenTime = level.time + ENEMY_FORGET_MS;
+}
+
 /*
 ==============
 BotInputToUserCommand

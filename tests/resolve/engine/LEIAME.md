@@ -16,3 +16,5 @@ são os da máquina de trabalho. Servem de receita.
 - `holster.sh`: fotos do coldre em quatro ângulos. `cross.sh`: um jogador de cada motor na mesma partida.
 - `make_guns.py <pasta de arquivos falsos>`: armas de caixinhas (glm, md3 da primeira pessoa e ícones) no lugar das do
   jogo. `keys_guns.sh`: mira, tiro, especial, soco, chute, carga e coldre.
+- `duel3.sh` (1.3.0): três jogadores, um de cada motor. Dois duelam (`duel3_a.sh`, `duel3_b.sh`) e o terceiro
+  (`duel3_c.sh`) assiste, troca `rs_duelView`, entra no meio deles e golpeia. Fotos em `/tmp/d3`.

@@ -104,6 +104,12 @@ RS_CVAR( rs_dismember,			"2",		RS_BOT,		"Desmembramento em mortes por sabre: 0 =
 RS_CVAR( rs_dismemberChance,		"100",		RS_BOT,		"Chance, em %, de uma morte por sabre cortar alguma parte (o golpe decisivo sempre corta)" )
 RS_CVAR( rs_deathPush,			"160",		RS_BOT,		"Empurrão no corpo de quem morre por sabre, em unidades por segundo, na direção do golpe (0 = como no JKA; golpe decisivo empurra 50% mais)" )
 
+// --- Duelos (1.3.0) ------------------------------------------------------------
+RS_CVAR( rs_duelIsolate,			"1",		RS_RULE,	"Duelo privado isolado: a dupla fica numa camada só dela do mapa. Os outros veem e atravessam, sem atrapalhar (0 = como no JKA)" )
+RS_CVAR( rs_duelCalm,				"5000",		RS_RULE,	"Só dá para desafiar ou aceitar um duelo depois destes ms sem bater nem apanhar (0 = a qualquer momento)" )
+RS_CVAR( rs_duelDistance,			"1024",		RS_RULE,	"Distância, em unidades do jogo, que cancela o duelo privado; cada um volta com a vida de antes (0 = nunca cancela)" )
+RS_CVAR( rs_duelBots,				"1",		RS_BOT,		"Bots aceitam duelo privado quando você os desafia, mesmo no meio da luta com eles (0 = só com o sabre apagado, como no JKA)" )
+
 // --- Bots --------------------------------------------------------------------
 RS_CVAR( rs_botSkill,				"0",		RS_BOT,		"Dificuldade dos bots: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 4 = Grão-Mestre, 0 = segue o nível do /addbot (1-2, 3, 4, 5)" )
 RS_CVAR( rs_botErrMean1,			"400",		RS_BOT,		"Aprendiz: erro médio, em ms, no momento de apertar o bloqueio (positivo = cedo demais)" )

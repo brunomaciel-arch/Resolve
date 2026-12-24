@@ -1,4 +1,4 @@
-RESOLVE 1.2.2 - timed saber combat for Jedi Academy
+RESOLVE 1.3.0 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
@@ -321,6 +321,30 @@ saber at the side) and the camera shoulder (/rs_pistolCam 0 left, 1 right).
 Console: /rs_styleMain 6 and /rs_pistolStyle (4 Desann, 5 Tavion).
 Not available in private duels, Siege and Jedi Master, and bots do not use it.
 Server: /rs_pistolRule 0 turns it off for everyone.
+
+
+PRIVATE DUELS (1.3.0)
+---------------------
+The duel happens in its own DIMENSION: the same map, only for the two who
+accepted. Nobody else's blows, shots, Force or sounds get in, and several
+duels can run at once. Doors, lifts and chat stay shared.
+- Challenge with your saber out (engage_duel, K in Jedi Academy). You need 5
+  seconds without fighting to challenge or accept.
+- Outside: you see the duelists and walk through them. /rs_duelView 1 makes
+  them translucent, 2 hides them with their sounds (0 = visible).
+- The winner returns with full health and Force, the shield from before and
+  clean Posture. Canceled: both get back their health and shield.
+- Bots accept, even in the middle of a fight with them (/rs_duelBots 0 = no).
+- The screen shows the change of dimension and your score against that
+  opponent (/rs_hudDuel 0 turns it off).
+AUTOMATIC MESSAGES in the chat, empty by default (F7 > Duels or console):
+  /rs_msg enter Hi all          when you join the server
+  /rs_msg duel Good luck, {name}
+  /rs_msg win Good fight, {name}!
+  /rs_msg lose Well played      /rs_msg lose clear  removes it
+  /rs_msgDuelTo 1               only the opponent reads the duel ones
+Server: /rs_duelIsolate 0 (as in JKA), /rs_duelCalm 5000 (ms without
+fighting), /rs_duelDistance 1024 (distance that cancels; 0 = never).
 
 
 FIREARMS (1.2.0)

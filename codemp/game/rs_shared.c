@@ -234,6 +234,31 @@ void RS_PackPosture( entityState_t *s, const playerState_t *ps ) {
 	RS_PutBit( &s->userVec1[2], RS_PistolForm( ps ) );
 	RS_PutBit( &s->userVec2[0], RS_PistolAiming( ps ) );
 	RS_PutBit( &s->userVec2[1], ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLPOSE2 );
+	// 1.3.0: saindo de um duelo, atravessa quem encosta
+	RS_PutBit( &s->userVec2[2], ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST );
+}
+
+/*
+RESOLVE 1.3.0: de quem é um tiro, som ou efeito (0 = do mapa, 1 a 32 = jogador, RS_DIMTAG_WORLD =
+NPC). Usa os mesmos campos de 1 bit da postura, que só valem em jogadores e NPCs.
+*/
+void RS_PackDimTag( entityState_t *s, int tag ) {
+	RS_PutBit( &s->userInt2, tag & 1 );
+	RS_PutBit( &s->userInt3, tag & 2 );
+	RS_PutBit( &s->userFloat1, tag & 4 );
+	RS_PutBit( &s->userFloat2, tag & 8 );
+	RS_PutBit( &s->userFloat3, tag & 16 );
+	RS_PutBit( &s->userVec1[0], tag & 32 );
+}
+
+// outro jogador saindo de um duelo em cima de alguém
+qboolean RS_EntityGhost( const entityState_t *s ) {
+	return RS_GetBit( &s->userVec2[2] ) ? qtrue : qfalse;
+}
+
+int RS_UnpackDimTag( const entityState_t *s ) {
+	return ( RS_GetBit( &s->userInt2 ) ? 1 : 0 ) | ( RS_GetBit( &s->userInt3 ) ? 2 : 0 ) | ( RS_GetBit( &s->userFloat1 ) ? 4 : 0 )
+		| ( RS_GetBit( &s->userFloat2 ) ? 8 : 0 ) | ( RS_GetBit( &s->userFloat3 ) ? 16 : 0 ) | ( RS_GetBit( &s->userVec1[0] ) ? 32 : 0 );
 }
 
 void RS_UnpackPistol( const entityState_t *s, qboolean *form, qboolean *aiming, qboolean *pose2 ) {

@@ -1,0 +1,432 @@
+/*
+===========================================================================
+RESOLVE 1.3.0 — dimensões e duelos isolados (só servidor)
+
+Cada dupla que duela fica numa camada própria do mesmo mapa. Quem está em
+outra camada não esbarra, não acerta e não é acertado. A regra é uma só,
+RS_SameDim, usada em quatro lugares:
+
+  - colisão: todo trap->Trace do módulo passa por RS_DimTrace;
+  - dano: G_Damage;
+  - buscas por perto: aparada automática e bots;
+  - rede: cada tiro, som e efeito leva uma etiqueta com o dono, e o cliente
+    (cg_resolve_duel.c) tira da própria tela e do próprio som o que não é da
+    camada dele.
+
+A ideia de isolar o duelo sem mexer no motor vem do EternalJK/JA+. A técnica
+aqui é outra: em vez de trocar o dono das entidades, o traço que bateu em
+alguém de outra camada é refeito com essa entidade sem conteúdo.
+===========================================================================
+*/
+
+// RESOLVE: arquivo novo do mod
+
+#include "g_local.h"
+#include "rs_main.h"
+
+void Cmd_EngageDuel_f( gentity_t *ent );
+static void RS_DuelBotAnswer( gentity_t *bot );
+
+#define RS_DIM_ANY		-1		// do mapa: existe em todas as camadas
+#define RS_DIM_MAIN		0		// a Principal
+#define RS_DIM_DUEL		100		// + o menor número da dupla
+
+static void		(*rsEngineTrace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask, int capsule, int traceFlags, int useLod );
+static qboolean	rsDimActive;		// há duelo isolado ou alguém saindo de um: só então o traço é conferido
+static int		rsActor;			// etiqueta de quem está agindo agora
+static short	rsWins[MAX_CLIENTS][MAX_CLIENTS];	// vitórias em duelo desde que os dois estão no servidor
+
+static qboolean RS_DuelIsolated( const gentity_t *ent ) {
+	return ( rsParams.rs_enable && rsParams.rs_duelIsolate && ent->client->ps.duelInProgress ) ? qtrue : qfalse;
+}
+
+/*
+De quem é a entidade: 0 = do mapa; 1 a 32 = jogador (número + 1); RS_DIMTAG_WORLD = NPC.
+*/
+int RS_DimTag( const gentity_t *ent ) {
+	int hops;
+
+	for ( hops = 0; ent && hops < 4; hops++ ) {
+		if ( ent->s.number < MAX_CLIENTS && ent->client )
+			return ent->s.number + 1;
+		if ( ent->s.eType == ET_NPC || ( ent->client && ent->s.number >= MAX_CLIENTS ) )
+			return RS_DIMTAG_WORLD;
+		if ( ent->r.ownerNum >= 0 && ent->r.ownerNum < ENTITYNUM_WORLD && ent->r.ownerNum != ent->s.number )
+			ent = &g_entities[ent->r.ownerNum];
+		else if ( ent->parent && ent->parent != ent && ent->parent->client )
+			ent = ent->parent;
+		else
+			break;
+	}
+	return 0;
+}
+
+static int RS_DimOf( const gentity_t *ent ) {
+	const int tag = RS_DimTag( ent );
+	const gentity_t *owner;
+
+	if ( !tag )
+		return RS_DIM_ANY;
+	if ( tag == RS_DIMTAG_WORLD )
+		return RS_DIM_MAIN;
+	owner = &g_entities[tag - 1];
+	if ( !owner->client || !RS_DuelIsolated( owner ) )
+		return RS_DIM_MAIN;
+	return RS_DIM_DUEL + ( owner->client->ps.duelIndex < owner->s.number ? owner->client->ps.duelIndex : owner->s.number );
+}
+
+qboolean RS_SameDim( const gentity_t *a, const gentity_t *b ) {
+	int da, db;
+
+	if ( !rsDimActive || !a || !b || a == b )
+		return qtrue;
+	da = RS_DimOf( a );
+	if ( da == RS_DIM_ANY )
+		return qtrue;
+	db = RS_DimOf( b );
+	return ( db == RS_DIM_ANY || da == db ) ? qtrue : qfalse;
+}
+
+/*
+Fim do duelo: alguém pode estar dentro de quem volta. Enquanto se encostam,
+os dois se atravessam (só no movimento; golpes valem).
+*/
+static qboolean RS_IsGhost( const gentity_t *ent ) {
+	return ( ent->s.number < MAX_CLIENTS && ent->client && ( ent->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST ) ) ? qtrue : qfalse;
+}
+
+static qboolean RS_PassesThrough( const gentity_t *mover, const gentity_t *touch, int mask ) {
+	if ( mover == touch || !touch->inuse )
+		return qfalse;
+	if ( ( mask & CONTENTS_PLAYERCLIP ) && touch->client && mover->client && ( RS_IsGhost( mover ) || RS_IsGhost( touch ) ) )
+		return qtrue;
+	return RS_SameDim( mover, touch ) ? qfalse : qtrue;
+}
+
+static void RS_DimTrace( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask, int capsule, int traceFlags, int useLod ) {
+	static int		saved[MAX_GENTITIES], list[MAX_GENTITIES];
+	const gentity_t	*mover;
+	int				i, n = 0;
+
+	rsEngineTrace( results, start, mins, maxs, end, passEntityNum, contentmask, capsule, traceFlags, useLod );
+	if ( !rsDimActive || passEntityNum < 0 || passEntityNum >= ENTITYNUM_WORLD )
+		return;
+	mover = &g_entities[passEntityNum];
+	if ( !mover->inuse || !RS_DimTag( mover ) )
+		return;		// portas e elevadores empurram todo mundo
+	if ( !results->startsolid && !results->allsolid
+		&& ( results->entityNum >= ENTITYNUM_WORLD || !RS_PassesThrough( mover, &g_entities[results->entityNum], contentmask ) ) )
+		return;		// não bateu em ninguém de outra camada
+
+	for ( i = 0; i < level.num_entities; i++ ) {
+		gentity_t *e = &g_entities[i];
+		if ( e->inuse && e->r.linked && ( e->r.contents & contentmask ) && RS_PassesThrough( mover, e, contentmask ) ) {
+			list[n] = i;
+			saved[n++] = e->r.contents;
+			e->r.contents = 0;
+		}
+	}
+	if ( !n )
+		return;
+	rsEngineTrace( results, start, mins, maxs, end, passEntityNum, contentmask, capsule, traceFlags, useLod );
+	while ( n-- )
+		g_entities[list[n]].r.contents = saved[n];
+}
+
+// a tabela do motor com o nosso traço no lugar do dele
+gameImport_t *RS_DimTable( gameImport_t *import ) {
+	static gameImport_t table;
+
+	table = *import;
+	rsEngineTrace = import->Trace;
+	table.Trace = RS_DimTrace;
+	rsDimActive = qfalse;
+	return &table;
+}
+
+/*
+===========================================================================
+Etiquetas de rede
+
+Sons e efeitos são entidades criadas no meio do quadro, sem dizer de quem
+são. O jogo avisa quem está agindo (RS_DimActor) e a etiqueta sai daí.
+===========================================================================
+*/
+
+void RS_DimActor( const gentity_t *ent ) {
+	rsActor = ent ? RS_DimTag( ent ) : 0;
+}
+
+void RS_DimStamp( gentity_t *e, int event ) {
+	switch ( event ) {
+	case EV_GLOBAL_SOUND:		// avisos do servidor e controle do cliente: todo mundo recebe
+	case EV_GLOBAL_TEAM_SOUND:
+	case EV_OBITUARY:
+	case EV_MUTE_SOUND:
+	case EV_DESTROY_GHOUL2_INSTANCE:
+	case EV_DESTROY_WEAPON_MODEL:
+	case EV_GIVE_NEW_RANK:
+	case EV_SET_FREE_SABER:
+	case EV_SET_FORCE_DISABLE:
+	case EV_SIEGE_ROUNDOVER:
+	case EV_SIEGE_OBJECTIVECOMPLETE:
+	case EV_CTFMESSAGE:
+	case EV_CLIENTJOIN:
+		RS_PackDimTag( &e->s, 0 );
+		break;
+	default:
+		RS_PackDimTag( &e->s, rsActor );
+	}
+}
+
+// som ou evento que sai de alguém: vale o dono dele, não quem está agindo (porta aberta por um duelista: todos ouvem)
+void RS_DimStampFor( gentity_t *e, const gentity_t *from ) {
+	RS_PackDimTag( &e->s, RS_DimTag( from ) );
+}
+
+static void RS_DimRefresh( void ) {
+	int i;
+
+	rsDimActive = qfalse;
+	for ( i = 0; i < level.maxclients; i++ ) {
+		gentity_t *e = &g_entities[i];
+		if ( e->inuse && e->client && ( RS_DuelIsolated( e ) || RS_IsGhost( e ) ) ) {
+			rsDimActive = qtrue;
+			return;
+		}
+	}
+}
+
+static qboolean RS_Overlaps( const gentity_t *a, const gentity_t *b ) {
+	int i;
+
+	for ( i = 0; i < 3; i++ ) {
+		if ( a->client->ps.origin[i] + a->r.mins[i] > b->client->ps.origin[i] + b->r.maxs[i] + 1.0f )
+			return qfalse;
+		if ( a->client->ps.origin[i] + a->r.maxs[i] < b->client->ps.origin[i] + b->r.mins[i] - 1.0f )
+			return qfalse;
+	}
+	return qtrue;
+}
+
+// começo de cada quadro do servidor
+void RS_DimFrame( void ) {
+	int i, j;
+
+	rsActor = 0;
+	for ( i = 0; i < level.maxclients; i++ ) {
+		gentity_t *a = &g_entities[i];
+
+		if ( a->inuse && a->client && ( a->r.svFlags & SVF_BOT ) )
+			RS_DuelBotAnswer( a );
+		if ( !a->inuse || !a->client || !RS_IsGhost( a ) )
+			continue;
+		for ( j = 0; j < level.num_entities; j++ ) {
+			gentity_t *b = &g_entities[j];
+			if ( b != a && b->inuse && b->client && b->health > 0 && ( b->r.contents & CONTENTS_BODY ) && RS_SameDim( a, b ) && RS_Overlaps( a, b ) )
+				break;
+		}
+		if ( j == level.num_entities || a->health <= 0 )
+			a->client->ps.stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GHOST;
+	}
+	RS_DimRefresh();
+}
+
+// fim do quadro: tiros, sabres soltos, minas e o que mais tiver dono
+void RS_DimEndFrame( void ) {
+	int i;
+
+	for ( i = MAX_CLIENTS; i < level.num_entities; i++ ) {
+		gentity_t *e = &g_entities[i];
+		if ( !e->inuse || e->client || e->s.eType == ET_NPC || e->s.eType == ET_BODY || e->s.eType >= ET_EVENTS )
+			continue;
+		RS_PackDimTag( &e->s, RS_DimTag( e ) );
+	}
+	rsActor = 0;
+}
+
+/*
+===========================================================================
+Duelo
+===========================================================================
+*/
+
+// alguém bateu ou apanhou (de jogador ou NPC)
+void RS_DuelMarkFight( gentity_t *a, gentity_t *b ) {
+	if ( !a || !b || a == b || !a->client || !b->client )
+		return;
+	a->client->rsLastFight = b->client->rsLastFight = level.time;
+	a->client->rsLastFoe = b->s.number + 1;
+	b->client->rsLastFoe = a->s.number + 1;
+}
+
+// ms que ainda faltam sem lutar para poder duelar
+static int RS_DuelCalmLeft( const gentity_t *ent ) {
+	int left;
+
+	if ( !rsParams.rs_enable || rsParams.rs_duelCalm <= 0 || !ent->client->rsLastFight )
+		return 0;
+	left = ent->client->rsLastFight + rsParams.rs_duelCalm - level.time;
+	return left > 0 ? left : 0;
+}
+
+// desafiar ou aceitar: qfalse se lutou há pouco (e avisa quanto falta)
+qboolean RS_DuelMayEngage( gentity_t *ent, gentity_t *challenged ) {
+	const int left = RS_DuelCalmLeft( ent );
+
+	if ( !left || ( ent->r.svFlags & SVF_BOT ) )
+		return qtrue;
+	if ( rsParams.rs_duelBots && challenged && ( challenged->r.svFlags & SVF_BOT ) && ent->client->rsLastFoe == challenged->s.number + 1 )
+		return qtrue;	// o bot não para de lutar para esperar: vale desafiá-lo no meio da luta com ele
+	if ( ent->client->rsCalmNotice <= level.time && !( ent->r.svFlags & SVF_BOT ) ) {
+		ent->client->rsCalmNotice = level.time + 500;
+		trap->SendServerCommand( ent - g_entities, va( "rsd calm %d", left ) );
+	}
+	return qfalse;
+}
+
+// desafiou um bot: ele aceita dali a pouco
+void RS_DuelChallenged( gentity_t *ent, gentity_t *challenged ) {
+	if ( rsParams.rs_enable && rsParams.rs_duelBots && ( challenged->r.svFlags & SVF_BOT )
+		&& !( ent->r.svFlags & SVF_BOT ) && !challenged->client->ps.duelInProgress ) {
+		challenged->client->rsBotAnswer = level.time + 700;
+		challenged->client->rsBotAnswerTo = ent->s.number;
+	}
+}
+
+static void RS_DuelBotAnswer( gentity_t *bot ) {
+	const int	foe = bot->client->rsBotAnswerTo;
+	gentity_t	*who = ( foe >= 0 && foe < MAX_CLIENTS ) ? &g_entities[foe] : NULL;
+	vec3_t		saved, dir;
+
+	if ( !bot->client->rsBotAnswer || bot->client->rsBotAnswer > level.time )
+		return;
+	bot->client->rsBotAnswer = 0;
+	if ( bot->health <= 0 || bot->client->ps.duelInProgress || !who || !who->inuse || !who->client
+		|| who->client->ps.duelIndex != bot->s.number || who->client->ps.duelTime < level.time || who->client->ps.duelInProgress )
+		return;
+	// o comando aceita quem está na mira
+	VectorCopy( bot->client->ps.viewangles, saved );
+	VectorSubtract( who->client->ps.origin, bot->client->ps.origin, dir );
+	vectoangles( dir, bot->client->ps.viewangles );
+	Cmd_EngageDuel_f( bot );
+	VectorCopy( saved, bot->client->ps.viewangles );
+}
+
+static void RS_DuelTell( gentity_t *ent, const char *what, gentity_t *opp ) {
+	const int me = ent - g_entities, him = opp ? opp - g_entities : -1;
+
+	trap->SendServerCommand( me, va( "rsd %s %d %d %d", what, him,
+		him >= 0 && him < MAX_CLIENTS ? rsWins[me][him] : 0, him >= 0 && him < MAX_CLIENTS ? rsWins[him][me] : 0 ) );
+}
+
+void RS_DuelStart( gentity_t *a, gentity_t *b ) {
+	gentity_t	*who[2];
+	int			i;
+
+	if ( !rsParams.rs_enable )
+		return;
+	who[0] = a;
+	who[1] = b;
+	for ( i = 0; i < 2; i++ ) {
+		gclient_t *c = who[i]->client;
+		if ( who[i]->r.svFlags & SVF_BOT )
+			RS_BotSetEnemy( who[i] - g_entities, who[1 - i] );
+		c->rsDuelHealth = who[i]->health;
+		c->rsDuelArmor = c->ps.stats[STAT_ARMOR];
+		c->ps.stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GHOST;
+		RS_DuelTell( who[i], "start", who[1 - i] );
+	}
+	RS_DimRefresh();
+}
+
+static void RS_DuelLeave( gentity_t *ent ) {
+	if ( ent->health > 0 && rsParams.rs_duelIsolate )
+		ent->client->ps.stats[STAT_RS_FLAGS2] |= RS_FLAG2_GHOST;	// RS_DimFrame tira quando ninguém estiver encostado
+}
+
+/*
+ent venceu opp (ou empataram, se os dois morreram). O JKA já devolve a vida toda e a proteção
+de g_spawnInvulnerability a quem vence; aqui entram escudo, Força e Postura. Devolve qtrue se o
+aviso do JKA no meio da tela de todo mundo não deve sair: com vários duelos, ele atrapalharia.
+*/
+qboolean RS_DuelWon( gentity_t *ent, gentity_t *opp ) {
+	const int	a = ent - g_entities, b = opp - g_entities;
+	qboolean	won = ( ent->health > 0 && ent->client->ps.stats[STAT_HEALTH] > 0 ) ? qtrue : qfalse;
+
+	if ( !rsParams.rs_enable )
+		return qfalse;
+	if ( won ) {
+		if ( a < MAX_CLIENTS && b < MAX_CLIENTS )
+			rsWins[a][b]++;
+		if ( ent->client->ps.stats[STAT_ARMOR] < ent->client->rsDuelArmor )
+			ent->client->ps.stats[STAT_ARMOR] = ent->client->rsDuelArmor;
+		if ( ent->client->ps.fd.forcePower < ent->client->ps.fd.forcePowerMax )
+			ent->client->ps.fd.forcePower = ent->client->ps.fd.forcePowerMax;
+		if ( !RS_PostureBroken( &ent->client->ps ) )
+			ent->client->ps.stats[STAT_RS_POSTURE] = 0;
+	}
+	ent->client->rsLastFight = opp->client->rsLastFight = 0;	// a luta do duelo não conta como combate
+	RS_DuelTell( ent, won ? "win" : "draw", opp );
+	RS_DuelTell( opp, won ? "lose" : "draw", ent );
+	RS_DuelLeave( ent );
+	RS_DimRefresh();
+
+	if ( won )
+		trap->SendServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " %s %s" S_COLOR_WHITE "!\n\"", ent->client->pers.netname, G_GetStringEdString( "MP_SVGAME", "PLDUELWINNER" ), opp->client->pers.netname ) );
+	return qtrue;
+}
+
+// duelo interrompido: cada um volta com a vida e o escudo de antes. opp é NULL se saiu do
+// servidor ou virou espectador. Devolve qtrue se o aviso do JKA para o servidor inteiro não deve sair.
+qboolean RS_DuelCancelled( gentity_t *ent, gentity_t *opp ) {
+	gentity_t	*who[2];
+	int			i;
+
+	if ( !rsParams.rs_enable )
+		return qfalse;
+	who[0] = ent;
+	who[1] = opp;
+	for ( i = 0; i < 2; i++ ) {
+		gentity_t *e = who[i];
+		if ( !e || !e->inuse || !e->client )
+			continue;
+		if ( e->health > 0 && e->client->rsDuelHealth > 0 ) {
+			e->health = e->client->ps.stats[STAT_HEALTH] = e->client->rsDuelHealth;
+			e->client->ps.stats[STAT_ARMOR] = e->client->rsDuelArmor;
+		}
+		e->client->rsDuelHealth = 0;
+		e->client->rsLastFight = 0;
+		RS_DuelTell( e, "cancel", who[1 - i] && who[1 - i]->inuse ? who[1 - i] : NULL );
+		RS_DuelLeave( e );
+	}
+	RS_DimRefresh();
+	return qtrue;
+}
+
+qboolean RS_DuelTooFar( float dist ) {
+	if ( !rsParams.rs_enable )
+		return dist >= 1024 ? qtrue : qfalse;
+	return ( rsParams.rs_duelDistance > 0 && dist >= rsParams.rs_duelDistance ) ? qtrue : qfalse;
+}
+
+/*
+Entrou no servidor agora (não vale para troca de mapa): zera as vitórias desse lugar e avisa o
+cliente, que manda a mensagem automática de entrada, se houver.
+*/
+void RS_ClientFirstConnect( int clientNum ) {
+	int i;
+
+	if ( clientNum < 0 || clientNum >= MAX_CLIENTS )
+		return;
+	for ( i = 0; i < MAX_CLIENTS; i++ )
+		rsWins[clientNum][i] = rsWins[i][clientNum] = 0;
+	level.clients[clientNum].pers.rsHello = qtrue;
+}
+
+void RS_ClientBegin( gentity_t *ent ) {
+	if ( !ent->client->pers.rsHello || ( ent->r.svFlags & SVF_BOT ) )
+		return;
+	ent->client->pers.rsHello = qfalse;
+	trap->SendServerCommand( ent - g_entities, "rsd hello" );
+}

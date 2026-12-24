@@ -504,6 +504,8 @@ typedef struct clientPersistant_s {
 	int			vote, teamvote; // 0 = none, 1 = yes, 2 = no
 
 	char		guid[33];
+
+	qboolean	rsHello;			// RESOLVE 1.3.0: entrou agora no servidor e ainda não foi avisado
 } clientPersistant_t;
 
 typedef struct renderInfo_s
@@ -795,6 +797,15 @@ struct gclient_s {
 		int		drainDebounce;
 		int		lightningDebounce;
 	} force;
+
+	// RESOLVE 1.3.0: duelos (rs_dim.c)
+	int			rsLastFight;	// level.time da última vez que bateu ou apanhou (0 = não lutou desde que nasceu)
+	int			rsLastFoe;		// com quem (número + 1)
+	int			rsBotAnswer;	// bot: level.time em que ele aceita o desafio (0 = nenhum)
+	int			rsBotAnswerTo;	// de quem
+	int			rsCalmNotice;	// level.time em que o aviso de "espere" pode sair de novo
+	int			rsDuelHealth;	// vida e escudo de quando o duelo começou
+	int			rsDuelArmor;
 
 	// RESOLVE: estado só do servidor (gclient_t não viaja pela rede)
 	struct rsClient {

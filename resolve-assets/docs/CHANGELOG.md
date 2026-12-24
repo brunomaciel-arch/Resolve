@@ -1,5 +1,20 @@
 # RESOLVE — histórico de versões
 
+## 1.3.0 — 24/12/2026
+Duelos privados isolados, em dimensão própria. Tudo em game, cgame e ui, sem mexer no motor.
+
+- **Dimensões** (`rs_dim.c`, `rs_duelIsolate` 1): cada dupla numa camada do mesmo mapa; vários duelos ao mesmo tempo. O `trap->Trace` do jogo passa por um filtro: roda o traço do motor e, só se há duelo e ele bateu em alguém de outra camada, refaz com essa entidade sem conteúdo. Sem duelo, custo zero. Portas e elevadores continuam de todos. Dano entre camadas barrado no `G_Damage`; aparada automática e bots ignoram quem está em outra.
+- **Etiqueta de dono** em tiros, sons, efeitos e corpos: 6 bits nos campos user* do entityState, que a rede já manda.
+- **Cliente** (`cg_resolve_duel.c`): um filtro só, na foto do mundo que chega do servidor. No duelo, some o que não é da dupla nem do mapa. De fora, os duelistas ficam sem corpo sólido (a previsão também atravessa).
+- **`rs_duelView`**: 0 aparecem (sem o escuro e a bolha azul do JKA), 1 translúcidos (`gfx/rs/ghost`), 2 escondidos com os sons. Espectador sempre vê.
+- **5 s sem lutar** (`rs_duelCalm`) para desafiar ou aceitar; conta golpe, bloqueio e clash. Aviso com o tempo que falta.
+- **Fim**: vencedor com vida cheia (JKA), Força cheia, Postura zerada e o escudo de antes; cancelado devolve vida e escudo. Quem volta em cima de alguém o atravessa até se separar. A luta do duelo não conta para os 5 s.
+- **Bots aceitam** o desafio 0,7 s depois (`rs_duelBots` 1). Os 5 s não valem para desafiar o bot com quem você está lutando; lutando com outra pessoa, valem.
+- **Avisos** de troca de dimensão com a explicação, placar por adversário (enquanto os dois estão no servidor). O resultado aparece no meio da tela só para a dupla; para os outros, uma linha no console.
+- **Mensagens automáticas**: `/rs_msg entrar|duelo|vencer|perder <texto>` ou F7 > Duelos; `{nome}` ou `{name}`; `rs_msgDuelTo` 1 manda só ao adversário. Não saem ao assistir demos.
+- **Corrigido** (do JKA): duelista que virava espectador podia deixar o outro preso no duelo.
+- Testes: `rs_dim_test` (51) e `rs_dim_cg_test` (17). No motor: 3 jogadores (OpenJK, EternalJK e JoF) na mesma partida, um deles dentro dos duelistas.
+
 ## 1.2.2 — 24/12/2026
 Estilo novo, Saber & Blaster Pistol: sabre na mão direita e pistola na esquerda, com os golpes do Tavion ou do Desann. Tudo em game, cgame e ui, sem mexer no motor.
 

@@ -50,6 +50,7 @@ set(MPGameGameFiles
 	"${MPDir}/game/rs_block.c" # RESOLVE
 	"${MPDir}/game/rs_main.c"
 	"${MPDir}/game/rs_bot.c" # RESOLVE
+	"${MPDir}/game/rs_dim.c" # RESOLVE 1.3.0: dimensões e duelos isolados
 	"${MPDir}/game/rs_styles.c" # RESOLVE 1.1.0: estilos de luta
 	"${MPDir}/game/rs_shared.c" # RESOLVE
 	"${MPDir}/game/rs_text.c" # RESOLVE

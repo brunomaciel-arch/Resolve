@@ -207,6 +207,19 @@ gfx/rs/saber_fan
 	}
 }
 
+gfx/rs/ghost
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		map $whiteimage
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen lightingDiffuse
+		alphaGen const 0.28
+	}
+}
+
 gfx/rs/saber_edge
 {
 	nopicmip

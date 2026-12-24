@@ -3071,6 +3071,8 @@ void G_RunFrame( int levelTime ) {
 	trap->PrecisionTimer_Start(&timer_ItemRun);
 #endif
 	//
+	RS_DimFrame();	// RESOLVE 1.3.0
+
 	// go through all allocated objects
 	//
 	ent = &g_entities[0];
@@ -3078,6 +3080,7 @@ void G_RunFrame( int levelTime ) {
 		if ( !ent->inuse ) {
 			continue;
 		}
+		RS_DimActor( ent );	// RESOLVE 1.3.0: sons e efeitos deste turno são dele
 
 		// clear events that are too old
 		if ( level.time - ent->eventTime > EVENT_VALID_MSEC ) {
@@ -3358,6 +3361,8 @@ void G_RunFrame( int levelTime ) {
 	iTimer_ItemRun = trap->PrecisionTimer_End(timer_ItemRun);
 #endif
 
+	RS_DimActor( NULL );	// RESOLVE 1.3.0
+
 	SiegeCheckTimers();
 
 #ifdef _G_FRAME_PERFANAL
@@ -3377,9 +3382,11 @@ void G_RunFrame( int levelTime ) {
 	ent = &g_entities[0];
 	for (i=0 ; i < level.maxclients ; i++, ent++ ) {
 		if ( ent->inuse ) {
+			RS_DimActor( ent );	// RESOLVE 1.3.0
 			ClientEndFrame( ent );
 		}
 	}
+	RS_DimEndFrame();	// RESOLVE 1.3.0: etiqueta tiros, sabres soltos e minas
 #ifdef _G_FRAME_PERFANAL
 	iTimer_ClientEndframe = trap->PrecisionTimer_End(timer_ClientEndframe);
 #endif
@@ -3573,7 +3580,7 @@ Q_EXPORT gameExport_t* QDECL GetModuleAPI( int apiVersion, gameImport_t *import 
 	static gameExport_t ge = {0};
 
 	assert( import );
-	trap = import;
+	trap = RS_DimTable( import );	// RESOLVE 1.3.0: o traço de colisão respeita as dimensões
 	Com_Printf	= trap->Print;
 	Com_Error	= trap->Error;
 

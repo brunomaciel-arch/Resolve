@@ -5,6 +5,29 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.3.0] - 2026-12-24
+
+### Added
+- **Isolated private duels**: each pair fights in its own dimension of the same map, and several duels can run at once.
+  Bodies, blades, shots, Force, effects and sounds do not cross. Doors, lifts and chat stay shared
+  (`rs_duelIsolate`, on by default).
+- Outside a duel, you see the duelists and walk through them. `rs_duelView` makes them translucent or hides them.
+- **5 seconds without fighting** before challenging or accepting (`rs_duelCalm`), with a notice of how long is left.
+- Bots accept private duels, even in the middle of a fight with them (`rs_duelBots`).
+- Notices for the change of dimension, with what each one is for, and a score against each opponent (`rs_hudDuel`).
+- **Automatic chat messages** when joining the server and when starting, winning or losing a duel: `/rs_msg`,
+  `rs_msgEnter`, `rs_msgDuelStart`, `rs_msgDuelWin`, `rs_msgDuelLose`, `rs_msgDuelTo`.
+- **Duels tab** in the F7 menu.
+
+### Changed
+- The winner of a private duel also gets back full Force, the shield from before the duel and clean Posture. A canceled
+  duel gives both players the health and shield from before it.
+- Duel results show in the middle of the screen only for the two duelists; everyone else gets a console line.
+- The distance that cancels a duel is now a server rule (`rs_duelDistance`, 1024 as in Jedi Academy).
+
+### Fixed
+- A duelist who became a spectator could leave the other one stuck in the duel.
+
 ## [1.2.2] - 2026-12-24
 
 ### Added

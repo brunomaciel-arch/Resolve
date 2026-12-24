@@ -48,6 +48,8 @@ shot 47_armas_pt pt resolve.menu resolve guns_1 -rs_rules rs_guns
 shot 48_firearms_en en resolve.menu resolve guns_6 -rs_rules rs_guns
 RS_CVARS="rs_styleMain=6;rs_pistolStyle=5;rs_pistolPose=1;rs_pistolCam=0" shot 49_sabre_pistola_pt pt resolve.menu resolve pistol_4 -rs_rules rs_pistol
 RS_CVARS="rs_styleMain=6;rs_pistolStyle=4;rs_pistolPose=2;rs_pistolCam=1" shot 50_saber_pistol_en en resolve.menu resolve pistol_5 -rs_rules rs_pistol
+RS_CVARS="rs_duelView=1;rs_msgDuelWin=Boa luta, {nome}!" shot 52_duelos_pt pt resolve.menu resolve duel_1 -rs_rules rs_duel
+RS_CVARS="rs_duelView=0;rs_msgDuelWin=Good fight, {name}!" shot 53_duels_en en resolve.menu resolve duel_6 -rs_rules rs_duel
 shot 26_personagem_jogo_pt pt ingame_char.menu ingame_player headlist -applyjoin
 shot 27_sabre_jogo_pt pt ingame_char.menu ingame_saber redicon -saber -saber2
 shot 28_forca_pt pt ingame_char.menu ingame_playerforce setfp_push -darkpowers -darkpowers_team -lightpowers_team

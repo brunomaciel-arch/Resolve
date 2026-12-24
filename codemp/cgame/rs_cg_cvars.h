@@ -37,6 +37,15 @@ RS_CVAR( rs_hudColorblind,	"0",	CVAR_ARCHIVE,	"Modo daltônico: troca cores por 
 RS_CVAR( rs_hudChatScale,		"1.0",	CVAR_ARCHIVE,	"Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica)" )
 RS_CVAR( rs_hudScale,			"1.0",	CVAR_ARCHIVE,	"Tamanho de todos os elementos da HUD do Resolve (1.0 = normal)" )
 
+// RESOLVE 1.3.0: duelos isolados e mensagens automáticas (cg_resolve_duel.c)
+RS_CVAR( rs_duelView,			"0",	CVAR_ARCHIVE,	"Duelos dos outros: 0 = aparecem, 1 = translúcidos, 2 = escondidos (com os sons). Você sempre os atravessa, sem atrapalhar" )
+RS_CVAR( rs_hudDuel,			"1",	CVAR_ARCHIVE,	"Aviso de troca de dimensão, placar do duelo e tempo que falta para desafiar (1 = ligado)" )
+RS_CVAR( rs_msgEnter,			"",		CVAR_ARCHIVE,	"Mensagem que você manda no chat ao entrar no servidor (vazio = nenhuma)" )
+RS_CVAR( rs_msgDuelStart,		"",		CVAR_ARCHIVE,	"Mensagem que você manda no chat ao começar um duelo; {nome} vira o nome do adversário (vazio = nenhuma)" )
+RS_CVAR( rs_msgDuelWin,		"",		CVAR_ARCHIVE,	"Mensagem que você manda no chat ao vencer um duelo; {nome} vira o nome do adversário (vazio = nenhuma)" )
+RS_CVAR( rs_msgDuelLose,		"",		CVAR_ARCHIVE,	"Mensagem que você manda no chat ao perder um duelo; {nome} vira o nome do adversário (vazio = nenhuma)" )
+RS_CVAR( rs_msgDuelTo,		"0",	CVAR_ARCHIVE,	"Quem lê as suas mensagens de duelo: 0 = todos, 1 = só o adversário" )
+
 // RESOLVE 1.0.4: Photo mode (as opções do painel ficam salvas no config)
 RS_CVAR( rs_photoFormat,		"0",	CVAR_ARCHIVE,	"Photo mode: formato das fotos (0 = JPG qualidade 95, com a correção de brilho da tela; 1 = PNG sem perda)" )
 RS_CVAR( rs_photoRange,		"2000",	CVAR_ARCHIVE,	"Photo mode no próprio jogo e em demos: distância máxima da câmera até o jogador, em unidades (0 = sem limite)" )

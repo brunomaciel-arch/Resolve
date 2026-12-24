@@ -1093,6 +1093,8 @@ static qboolean CopyToBodyQue( gentity_t *ent ) {
 
 	VectorCopy(ent->client->ps.lastHitLoc, body->s.origin2);
 
+	RS_DimStampFor( body, ent );	// RESOLVE 1.3.0: o corpo é de quem morreu
+
 	body->s.powerups = 0;	// clear powerups
 	body->s.loopSound = 0;	// clear lava burning
 	body->s.loopIsSoundset = qfalse;
@@ -2571,6 +2573,8 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 
 	if ( firstTime )
 		Q_strncpyz( client->sess.IP, tmpIP, sizeof( client->sess.IP ) );
+	if ( firstTime )
+		RS_ClientFirstConnect( clientNum );	// RESOLVE 1.3.0
 
 	G_LogPrintf( "ClientConnect: %i [%s] (%s) \"%s^7\"\n", clientNum, tmpIP, guid, client->pers.netname );
 
@@ -2752,6 +2756,7 @@ void ClientBegin( int clientNum, qboolean allowTeamReset ) {
 		}
 	}
 	G_LogPrintf( "ClientBegin: %i\n", clientNum );
+	RS_ClientBegin( ent );	// RESOLVE 1.3.0
 
 	// count current clients and rank for scoreboard
 	CalculateRanks();

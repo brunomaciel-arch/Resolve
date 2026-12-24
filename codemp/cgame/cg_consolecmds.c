@@ -300,6 +300,7 @@ static consoleCommand_t	commands[] = {
 	{ "+scores",					CG_ScoresDown_f },
 	{ "-scores",					CG_ScoresUp_f },
 	{ "rs_info",					CG_RsInfo_f },			// RESOLVE: versão e valores do mod
+	{ "rs_msg",						CG_RsMsg_f },			// RESOLVE 1.3.0: mensagens automáticas
 	{ "rs_photo",					CG_RsPhoto_f },			// RESOLVE 1.0.4: Photo mode
 	{ "rs_cam",						CG_RsCam_f },			// RESOLVE 1.0.4: presets de câmera
 	{ "briefing",					CG_SiegeBriefing_f },

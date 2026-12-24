@@ -1,0 +1,230 @@
+/*
+RESOLVE 1.3.0 — teste das dimensões no servidor (rs_dim.c) com um motor falso.
+
+Colisão entre camadas, vários duelos ao mesmo tempo, sabres e tiros com dono,
+portas, etiquetas de rede, 5 s sem lutar, começo, vitória, empate,
+cancelamento, placar e quem volta em cima de outro jogador.
+*/
+
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include "game/g_local.h"
+
+level_locals_t	level;
+gentity_t		g_entities[MAX_GENTITIES];
+gameImport_t	*trap = NULL;
+static gclient_t clients[MAX_CLIENTS + 1];
+static gameImport_t fakeImport;
+static int failures, checks, traces;
+static char sent[16][256];
+static int sentTo[16], numSent;
+#define CHECK( cond, ... ) do { checks++; if ( !( cond ) ) { failures++; printf( "FALHOU (linha %d): ", __LINE__ ); printf( __VA_ARGS__ ); printf( "\n" ); } } while ( 0 )
+
+const char *G_GetStringEdString( char *a, char *b ) { (void)a; return b; }
+static int engaged = -1; static float engagedYaw;
+void Cmd_EngageDuel_f( gentity_t *e ) { engaged = e->s.number; engagedYaw = e->client->ps.viewangles[YAW]; }
+static gentity_t *botFoe;
+void RS_BotSetEnemy( int n, gentity_t *e ) { (void)n; botFoe = e; }
+static void Fake_Send( int to, const char *text ) { if ( numSent < 16 ) { sentTo[numSent] = to; Q_strncpyz( sent[numSent++], text, 256 ); } }
+
+/* traço falso: caixas alinhadas aos eixos, movimento só em x */
+static void Fake_Trace( trace_t *r, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int pass, int mask, int capsule, int tf, int lod ) {
+	int i;
+	(void)capsule; (void)tf; (void)lod;
+	traces++;
+	memset( r, 0, sizeof( *r ) );
+	r->fraction = 1.0f;
+	r->entityNum = ENTITYNUM_NONE;
+	for ( i = 0; i < level.num_entities; i++ ) {
+		gentity_t *e = &g_entities[i];
+		float lo, hi, f;
+		if ( !e->inuse || i == pass || !( e->r.contents & mask ) ) continue;
+		if ( fabsf( e->r.currentOrigin[1] - start[1] ) > 30 ) continue;
+		lo = e->r.currentOrigin[0] - 15 - ( maxs ? maxs[0] : 0 );
+		hi = e->r.currentOrigin[0] + 15 - ( mins ? mins[0] : 0 );
+		if ( start[0] > lo && start[0] < hi ) { r->startsolid = r->allsolid = 1; r->fraction = 0; r->entityNum = i; return; }
+		if ( start[0] <= lo && end[0] > lo ) {
+			f = ( lo - start[0] ) / ( end[0] - start[0] );
+			if ( f < r->fraction ) { r->fraction = f; r->entityNum = i; }
+		}
+	}
+}
+
+static gentity_t *player( int n, float x ) {
+	gentity_t *e = &g_entities[n];
+	memset( e, 0, sizeof( *e ) );
+	memset( &clients[n], 0, sizeof( clients[n] ) );
+	e->inuse = qtrue; e->client = &clients[n]; e->s.number = n; e->s.eType = ET_PLAYER;
+	e->r.ownerNum = ENTITYNUM_NONE; e->r.contents = CONTENTS_BODY; e->r.linked = qtrue;
+	e->health = 100; clients[n].ps.stats[STAT_HEALTH] = 100; clients[n].ps.stats[STAT_MAX_HEALTH] = 100;
+	clients[n].ps.clientNum = n; clients[n].ps.duelIndex = ENTITYNUM_NONE;
+	clients[n].ps.fd.forcePowerMax = 100;
+	VectorSet( e->r.mins, -15, -15, -24 ); VectorSet( e->r.maxs, 15, 15, 40 );
+	Com_sprintf( clients[n].pers.netname, sizeof( clients[n].pers.netname ), "J%d", n );
+	e->r.currentOrigin[0] = clients[n].ps.origin[0] = x;
+	return e;
+}
+static gentity_t *thing( int n, int type, int owner, int contents, float x ) {
+	gentity_t *e = &g_entities[n];
+	memset( e, 0, sizeof( *e ) );
+	e->inuse = qtrue; e->s.number = n; e->s.eType = type; e->r.ownerNum = owner; e->r.contents = contents; e->r.linked = qtrue;
+	e->r.currentOrigin[0] = x;
+	return e;
+}
+static void duel( int a, int b ) {
+	clients[a].ps.duelInProgress = clients[b].ps.duelInProgress = qtrue;
+	clients[a].ps.duelIndex = b; clients[b].ps.duelIndex = a;
+	RS_DuelStart( &g_entities[a], &g_entities[b] );
+}
+static int hitFrom( int pass, float from, float to, int mask ) {
+	trace_t tr;
+	vec3_t s = { 0, 0, 0 }, e = { 0, 0, 0 };
+	s[0] = from; e[0] = to;
+	trap->Trace( &tr, s, NULL, NULL, e, pass, mask, qfalse, 0, 0 );
+	return tr.startsolid ? -tr.entityNum - 1 : tr.entityNum;
+}
+static qboolean said( int to, const char *what ) {
+	int i;
+	for ( i = 0; i < numSent; i++ ) if ( sentTo[i] == to && !strncmp( sent[i], what, strlen( what ) ) ) return qtrue;
+	return qfalse;
+}
+
+int main( void ) {
+	gentity_t *a, *b, *c, *d, *o, *e;
+
+	fakeImport.Trace = Fake_Trace;
+	fakeImport.SendServerCommand = Fake_Send;
+	trap = RS_DimTable( &fakeImport );
+	rsParams.rs_enable = 1; rsParams.rs_duelIsolate = 1; rsParams.rs_duelCalm = 5000; rsParams.rs_duelDistance = 1024;
+	level.maxclients = 8; level.num_entities = 64; level.time = 100000; level.clients = clients;
+
+	a = player( 0, 0 ); b = player( 1, 300 ); o = player( 2, 100 ); c = player( 3, 200 ); d = player( 4, 400 );
+	thing( 40, ET_MOVER, ENTITYNUM_NONE, CONTENTS_SOLID, 500 );
+
+	/* sem duelo: um traço só, e bate em quem está na frente */
+	traces = 0;
+	CHECK( hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ) == 2 && traces == 1, "sem duelo o traço é o do motor (%d traços)", traces );
+
+	/* dois duelos ao mesmo tempo: 0x1 e 3x4; 2 é de fora */
+	duel( 0, 1 ); duel( 3, 4 );
+	CHECK( hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ) == 1, "duelista só acha o adversário" );
+	CHECK( hitFrom( 3, 200, 1000, MASK_PLAYERSOLID ) == 4, "o outro duelo é separado" );
+	CHECK( hitFrom( 2, 100, 1000, MASK_PLAYERSOLID ) == 40, "quem é de fora atravessa os duelistas e para na porta" );
+	CHECK( hitFrom( 0, 100, 1000, MASK_PLAYERSOLID ) == 1, "começar dentro de alguém de fora não prende (veio %d)", hitFrom( 0, 100, 1000, MASK_PLAYERSOLID ) );
+	CHECK( hitFrom( 40, 250, 1000, MASK_PLAYERSOLID ) == 1, "a porta empurra todo mundo" );
+	CHECK( hitFrom( ENTITYNUM_NONE, 50, 1000, MASK_PLAYERSOLID ) == 2, "traço sem dono não muda" );
+	CHECK( o->r.contents == CONTENTS_BODY && c->r.contents == CONTENTS_BODY, "conteúdo devolvido depois do traço" );
+	CHECK( !RS_SameDim( a, o ) && RS_SameDim( a, b ) && !RS_SameDim( a, c ) && RS_SameDim( a, &g_entities[40] ), "RS_SameDim" );
+
+	/* sabres e tiros seguem o dono */
+	thing( 41, ET_GENERAL, 2, CONTENTS_LIGHTSABER, 60 );
+	thing( 42, ET_GENERAL, 1, CONTENTS_LIGHTSABER, 260 );
+	e = thing( 43, ET_MISSILE, 2, 0, 50 );
+	CHECK( hitFrom( 0, 0, 1000, CONTENTS_LIGHTSABER ) == 42, "lâmina: só a do adversário" );
+	CHECK( hitFrom( 43, 120, 1000, MASK_SHOT | CONTENTS_LIGHTSABER ) == 40, "tiro de fora passa pelos duelistas" );
+	CHECK( !RS_SameDim( e, a ) && RS_SameDim( e, o ), "tiro é do dono" );
+	e = thing( 44, ET_NPC, ENTITYNUM_NONE, CONTENTS_BODY, 150 ); e->client = &clients[MAX_CLIENTS];
+	CHECK( hitFrom( 0, 120, 1000, MASK_PLAYERSOLID ) == 1, "NPC fica na Principal" );
+	CHECK( RS_DimTag( e ) == RS_DIMTAG_WORLD, "etiqueta de NPC" );
+	g_entities[44].inuse = qfalse;
+
+	/* etiquetas de rede */
+	e = thing( 45, ET_EVENTS + EV_GENERAL_SOUND, ENTITYNUM_NONE, 0, 0 );
+	RS_DimActor( b ); RS_DimStamp( e, EV_PLAY_EFFECT );
+	CHECK( RS_UnpackDimTag( &e->s ) == 2, "efeito de quem está agindo (%d)", RS_UnpackDimTag( &e->s ) );
+	RS_DimStamp( e, EV_OBITUARY );
+	CHECK( RS_UnpackDimTag( &e->s ) == 0, "aviso de morte vai para todos" );
+	RS_DimStampFor( e, &g_entities[40] );
+	CHECK( RS_UnpackDimTag( &e->s ) == 0, "som de porta vai para todos" );
+	{ int i, bad = 0; for ( i = 0; i <= RS_DIMTAG_WORLD; i++ ) { RS_PackDimTag( &e->s, i ); if ( RS_UnpackDimTag( &e->s ) != i ) bad++; } CHECK( !bad, "ida e volta das etiquetas" ); }
+	RS_DimEndFrame();
+	CHECK( RS_UnpackDimTag( &g_entities[43].s ) == 3 && RS_UnpackDimTag( &g_entities[42].s ) == 2, "tiros e sabres etiquetados no fim do quadro" );
+
+	/* vitória: escudo de antes, Força cheia, Postura zerada, placar */
+	a->client->rsDuelArmor = 60; a->client->ps.stats[STAT_ARMOR] = 5; a->client->ps.stats[STAT_RS_POSTURE] = 80; a->client->ps.fd.forcePower = 10;
+	b->health = 0; b->client->ps.stats[STAT_HEALTH] = 0; b->r.contents = CONTENTS_CORPSE;
+	a->client->ps.duelInProgress = b->client->ps.duelInProgress = qfalse;
+	a->client->rsLastFight = b->client->rsLastFight = level.time;
+	numSent = 0;
+	CHECK( RS_DuelWon( a, b ), "aviso só para a dupla" );
+	CHECK( a->client->ps.stats[STAT_ARMOR] == 60 && a->client->ps.fd.forcePower == 100 && a->client->ps.stats[STAT_RS_POSTURE] == 0, "vencedor recomposto" );
+	CHECK( said( 0, "rsd win 1 1 0" ) && said( 1, "rsd lose 0 0 1" ), "avisos com placar" );
+	CHECK( said( -1, "print" ) && !said( -1, "cp" ), "o servidor só vê uma linha no console" );
+	CHECK( a->client->rsLastFight == 0, "pode desafiar de novo na hora" );
+
+	/* volta em cima de outro: atravessa até se separar */
+	a->client->ps.origin[0] = 100; a->r.currentOrigin[0] = 100;
+	RS_DimFrame();
+	CHECK( a->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST, "em cima de alguém: ainda atravessa" );
+	CHECK( hitFrom( 0, 100, 1000, MASK_PLAYERSOLID ) == 40, "não fica preso (veio %d)", hitFrom( 0, 100, 1000, MASK_PLAYERSOLID ) );
+	CHECK( hitFrom( 2, 100, 1000, MASK_PLAYERSOLID ) == 40, "o outro também não" );
+	a->client->ps.origin[0] = 0; a->r.currentOrigin[0] = 0;
+	RS_DimFrame();
+	CHECK( !( a->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST ), "separou: volta ao normal" );
+	CHECK( hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ) == 2, "e esbarra de novo" );
+	CHECK( hitFrom( 2, 100, 1000, MASK_PLAYERSOLID ) == 40, "o outro duelo continua isolado" );
+
+	/* cancelamento: vida e escudo de antes */
+	c->client->rsDuelHealth = 90; c->client->rsDuelArmor = 25; c->health = c->client->ps.stats[STAT_HEALTH] = 12;
+	d->client->rsDuelHealth = 40; d->health = d->client->ps.stats[STAT_HEALTH] = 7;
+	numSent = 0;
+	CHECK( RS_DuelTooFar( 1024 ) && !RS_DuelTooFar( 1000 ), "distância" );
+	CHECK( RS_DuelCancelled( c, d ), "cancelado" );
+	c->client->ps.duelInProgress = d->client->ps.duelInProgress = qfalse;
+	CHECK( c->health == 90 && c->client->ps.stats[STAT_HEALTH] == 90 && c->client->ps.stats[STAT_ARMOR] == 25 && d->health == 40, "vida de antes" );
+	CHECK( said( 3, "rsd cancel 4" ) && said( 4, "rsd cancel 3" ), "aviso aos dois" );
+	rsParams.rs_duelDistance = 0;
+	CHECK( !RS_DuelTooFar( 9999 ), "distância 0 nunca cancela" );
+
+	/* o adversário saiu do servidor */
+	duel( 3, 4 ); d->inuse = qfalse; numSent = 0;
+	RS_DuelCancelled( c, NULL );
+	CHECK( said( 3, "rsd cancel -1" ), "adversário saiu" );
+	c->client->ps.duelInProgress = qfalse; d->inuse = qtrue; d->client->ps.duelInProgress = qfalse;
+
+	/* 5 s sem lutar */
+	level.time = 200000; numSent = 0;
+	RS_DuelMarkFight( a, o );
+	level.time += 2000;
+	CHECK( !RS_DuelMayEngage( a, o ) && said( 0, "rsd calm 3000" ), "faltam 3 s" );
+	CHECK( !RS_DuelMayEngage( a, o ) && numSent == 1, "o aviso não repete a cada tecla" );
+	level.time += 3000;
+	CHECK( RS_DuelMayEngage( a, o ) && RS_DuelMayEngage( o, a ), "depois de 5 s pode" );
+	RS_DuelMarkFight( a, a );
+	CHECK( RS_DuelMayEngage( a, o ), "queda e dano próprio não contam" );
+	rsParams.rs_duelCalm = 0; RS_DuelMarkFight( a, o );
+	CHECK( RS_DuelMayEngage( a, o ), "0 desliga a espera" );
+
+	/* bots: dá para desafiar no meio da luta com ele, e ele aceita dali a pouco, virado para quem desafiou */
+	rsParams.rs_duelCalm = 5000; rsParams.rs_duelBots = 1; o->r.svFlags |= SVF_BOT; level.time += 60000;
+	a->client->ps.origin[0] = 0; o->client->ps.origin[0] = 100;
+	RS_DuelMarkFight( a, o );
+	CHECK( RS_DuelMayEngage( a, o ) && !RS_DuelMayEngage( a, c ), "no meio da luta: só com aquele bot" );
+	RS_DuelMarkFight( a, c );
+	CHECK( !RS_DuelMayEngage( a, o ), "lutando com outra pessoa, o bot não serve de fuga" );
+	a->client->ps.duelIndex = 2; a->client->ps.duelTime = level.time + 5000;
+	RS_DuelChallenged( a, o ); RS_DimFrame(); CHECK( engaged == -1, "ainda não" );
+	level.time += 800; RS_DimFrame();
+	CHECK( engaged == 2 && fabs( engagedYaw - 180 ) < 1 && o->client->ps.viewangles[YAW] == 0, "aceita (yaw %.0f)", engagedYaw );
+	engaged = -1; RS_DimFrame(); CHECK( engaged == -1, "uma vez só" );
+	RS_DuelStart( a, o ); CHECK( botFoe == a, "o bot passa a lutar com o adversário" );
+	rsParams.rs_duelBots = 0; RS_DuelChallenged( a, o ); level.time += 800; RS_DimFrame(); CHECK( engaged == -1, "rs_duelBots 0" );
+	o->r.svFlags = 0; a->client->ps.duelIndex = ENTITYNUM_NONE;
+
+	/* entrada no servidor */
+	numSent = 0;
+	RS_ClientFirstConnect( 0 ); RS_ClientBegin( a ); RS_ClientBegin( a );
+	CHECK( numSent == 1 && said( 0, "rsd hello" ), "aviso de entrada uma vez" );
+	b->health = 100; b->r.contents = CONTENTS_BODY; b->client->ps.stats[STAT_HEALTH] = 100; duel( 0, 1 ); numSent = 0; a->health = a->client->ps.stats[STAT_HEALTH] = 0; b->health = b->client->ps.stats[STAT_HEALTH] = 0;
+	RS_DuelWon( a, b );
+	CHECK( said( 0, "rsd draw 1 0 0" ) && said( 1, "rsd draw 0 0 0" ), "empate; placar zerado para quem entrou agora" );
+	a->client->ps.duelInProgress = b->client->ps.duelInProgress = qfalse;
+
+	/* desligado: tudo como no JKA */
+	rsParams.rs_duelIsolate = 0; a->health = b->health = 100; duel( 0, 1 );
+	CHECK( hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ) == 2, "rs_duelIsolate 0: esbarra em quem é de fora" );
+
+	printf( "%d verificações, %d falhas\n", checks, failures );
+	return failures ? 1 : 0;
+}

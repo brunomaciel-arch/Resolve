@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.2.2"
+#define RS_VERSION		"1.3.0"
 
 // RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
 #define RS_ENGINE_CVAR		"rs_engine"
@@ -85,6 +85,8 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG2_PISTOLNEW	0x0800	// acabou de puxar: ataque agora ainda é o especial do estilo
 #define RS_FLAG2_PISTOLALT	0x0400	// o ataque alternativo já estava apertado no quadro anterior
 #define RS_FLAG2_PISTOLHELD	0x0200	// soltou a mira com o ataque apertado: não vira golpe até soltar
+#define RS_FLAG2_GHOST		0x1000	// 1.3.0: acabou de sair de um duelo e ainda encosta em alguém: os dois se atravessam
+#define RS_DIMTAG_WORLD		33		// 1.3.0: etiqueta de camada de NPCs e das coisas deles
 #define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda (ou na mira, 1.2.0): o movimento foi reduzido ao de andar (sem a guarda pesada)
 
 // modos da postura quebrada (rs_breakMode)
@@ -178,6 +180,9 @@ int			RS_PostureMax( void );							// rs_postureMax dentro dos limites
 qboolean	RS_AddPosture( playerState_t *ps, int delta );	// soma, limita e quebra a postura no máximo (devolve qtrue se quebrou agora)
 qboolean	RS_PostureBroken( const playerState_t *ps );	// está no tempo de postura quebrada
 void		RS_PackPosture( entityState_t *s, const playerState_t *ps );	// postura nos 7 bits user* do entityState
+void RS_PackDimTag( entityState_t *s, int tag );
+int RS_UnpackDimTag( const entityState_t *s );
+qboolean RS_EntityGhost( const entityState_t *s );
 float		RS_UnpackPosture( const entityState_t *s );						// postura de outro jogador, 0..1
 int			RS_ScaleCost( int cost, qboolean heavy );		// postura com o desconto da guarda pesada
 qboolean	RS_IsFirearm( int weapon );						// 1.2.0: arma de fogo da regra da mira (granadas, minas e fixas não)

@@ -118,11 +118,14 @@ qboolean CG_RsGetSnapshot( int num, snapshot_t *dest ) {
 		memcpy( dest, s->snap, s->bytes );
 		dest->numServerCommands = s->numServerCommands;
 		dest->serverCommandSequence = s->serverCommandSequence;
+		CG_RsDimFilter( dest );	// 1.3.0
 		return qtrue;
 	}
 	ok = trap->GetSnapshot( num, dest );
 	if ( ok && cg.demoPlayback )
 		RsStore( num, dest );
+	if ( ok )
+		CG_RsDimFilter( dest );	// 1.3.0: tira o que é de outra dimensão
 	return ok;
 }
 

@@ -483,6 +483,7 @@ def saber_art():
 	shader("saber_glow", ("clampmap gfx/rs/saber_glow.png", add, "glow", "rgbGen vertex"))
 	shader("saber_core", ("clampmap gfx/rs/saber_core.png", add, "rgbGen vertex"))
 	shader("saber_fan", ("map $whiteimage", add, "rgbGen vertex"))
+	shader("ghost", ("map $whiteimage", "blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "rgbGen lightingDiffuse", "alphaGen const 0.28"))	# 1.3.0: duelista visto de fora, translúcido
 	shader("saber_edge", ("clampmap gfx/rs/saber_edge.png", add, "glow", "rgbGen vertex"),
 		   ("clampmap gfx/rs/saber_edgecore.png", "blendFunc GL_SRC_ALPHA GL_ONE", "rgbGen identityLighting", "alphaGen vertex"))
 

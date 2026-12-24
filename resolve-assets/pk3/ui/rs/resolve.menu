@@ -11,7 +11,7 @@
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+		onOpen { uiScript loadControls ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
 		itemDef
@@ -45,7 +45,7 @@
 			text		@RS_RC_RULES
 			rsGroupSel		"rs_rules"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		}
 		itemDef
 		{
@@ -56,7 +56,7 @@
 			text		@RS_RC_HUD
 			rsGroupSel		"rs_hud"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_hud ; }
 		}
 		itemDef
 		{
@@ -67,7 +67,7 @@
 			text		@RS_RC_CROSS
 			rsGroupSel		"rs_crosshair"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_crosshair ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_crosshair ; }
 		}
 		itemDef
 		{
@@ -78,7 +78,7 @@
 			text		@RS_RC_GUNS
 			rsGroupSel		"rs_guns"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_guns ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_guns ; }
 		}
 		itemDef
 		{
@@ -89,51 +89,62 @@
 			text		@RS_RC_PISTOL
 			rsGroupSel		"rs_pistol"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_pistol ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_pistol ; }
+		}
+		itemDef
+		{
+			name		"cat_duel"
+			type			1
+			rect			58 217 150 24
+			rsStyle			14		// CAT
+			text		@RS_RC_DUEL
+			rsGroupSel		"rs_duel"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_duel ; }
 		}
 		itemDef
 		{
 			name		"cat_fx"
 			type			1
-			rect			58 217 150 24
+			rect			58 242 150 24
 			rsStyle			14		// CAT
 			text		@RS_RC_FX
 			rsGroupSel		"rs_fx"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_fx ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_fx ; }
 		}
 		itemDef
 		{
 			name		"cat_camera"
 			type			1
-			rect			58 242 150 24
+			rect			58 267 150 24
 			rsStyle			14		// CAT
 			text		@RS_IG_CAMERA
 			rsGroupSel		"rs_camera"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_camera ; }
 		}
 		itemDef
 		{
 			name		"cat_keys"
 			type			1
-			rect			58 267 150 24
+			rect			58 292 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_KEYS
 			rsGroupSel		"rs_keys"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_keys ; }
 		}
 		itemDef
 		{
 			name		"cat_screen"
 			type			1
-			rect			58 292 150 24
+			rect			58 317 150 24
 			rsStyle			14		// CAT
 			text		@RS_C_VIDEO
 			rsGroupSel		"rs_screen"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
+			action { play "sound/interface/button1.wav" ; hide rs_rules ; hide rs_hud ; hide rs_crosshair ; hide rs_guns ; hide rs_pistol ; hide rs_duel ; hide rs_fx ; hide rs_camera ; hide rs_keys ; hide rs_screen ; show rs_screen ; }
 		}
 		itemDef
 		{
@@ -891,6 +902,192 @@
 			textscale			0.68
 			forecolor			0.949 0.965 0.98 0.5
 			autowrapped
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"rs_duel"
+			type			0
+			rect			236 94 372 14
+			rsStyle			6		// SECTION
+			text		@RS_D_SEC
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"duel_1"
+			group		"rs_duel"
+			type			12
+			rect			236 112 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_VIEW
+			cvar		"rs_duelView"
+			cvarFloatList	{ @RS_D_V0 0 @RS_D_V1 1 @RS_D_V2 2 }
+			descText		@RS_D_VIEW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"duel_2"
+			group		"rs_duel"
+			type			12
+			rect			236 133 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_HUD
+			cvar		"rs_hudDuel"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_D_HUD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_duel"
+			type			0
+			rect			236 160 372 14
+			rsStyle			6		// SECTION
+			text		@RS_D_MSG
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"duel_4"
+			group		"rs_duel"
+			type			4
+			rect			236 178 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_M0
+			cvar		"rs_msgEnter"
+			maxChars			100
+			maxPaintChars			26
+			descText		@RS_D_MSG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"duel_5"
+			group		"rs_duel"
+			type			4
+			rect			236 199 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_M1
+			cvar		"rs_msgDuelStart"
+			maxChars			100
+			maxPaintChars			26
+			descText		@RS_D_MSG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"duel_6"
+			group		"rs_duel"
+			type			4
+			rect			236 220 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_M2
+			cvar		"rs_msgDuelWin"
+			maxChars			100
+			maxPaintChars			26
+			descText		@RS_D_MSG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"duel_7"
+			group		"rs_duel"
+			type			4
+			rect			236 241 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_M3
+			cvar		"rs_msgDuelLose"
+			maxChars			100
+			maxPaintChars			26
+			descText		@RS_D_MSG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"duel_8"
+			group		"rs_duel"
+			type			12
+			rect			236 262 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_TO
+			cvar		"rs_msgDuelTo"
+			cvarFloatList	{ @RS_D_TO0 0 @RS_D_TO1 1 }
+			descText		@RS_D_TO_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_duel"
+			type			0
+			rect			236 289 372 14
+			rsStyle			6		// SECTION
+			text		@RS_D_DIM
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"rs_duel"
+			type			0
+			rect			236 307 372 26
+			rsStyle			7		// TEXT
+			text		@RS_D_DIM1
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"rs_duel"
+			type			0
+			rect			236 320 372 26
+			rsStyle			7		// TEXT
+			text		@RS_D_DIM2
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.7
+			autowrapped
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"dkv_0"
+			group		"rs_duel"
+			type			0
+			rect			236 345 372 18
+			rsStyle			21		// KV
+			text		@RS_KV_DCALM
+			cvar		"rs_duelCalm"
+			rsUnit		"ms"
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"dkv_1"
+			group		"rs_duel"
+			type			0
+			rect			236 363 372 18
+			rsStyle			21		// KV
+			text		@RS_KV_DDIST
+			cvar		"rs_duelDistance"
+			rsUnit		""
 			decoration
 			visible			0
 		}

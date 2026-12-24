@@ -63,7 +63,8 @@ static void test_list( const entry_t *list, size_t n, const char *label ) {
 		CHECK( strlen( e->name ) <= 26, "%s: nome '%s' longo demais para a coluna do /rs_info", label, e->name );
 		CHECK( e->desc && strlen( e->desc ) >= 10, "%s: '%s' sem descrição", label, e->name );
 		CHECK( strlen( e->desc ) < 200, "%s: descrição de '%s' longa demais", label, e->name );
-		if ( !strcmp( e->name, "rs_rgb1" ) || !strcmp( e->name, "rs_rgb2" ) || !strcmp( e->name, "rs_crosshair" ) )	// cor livre e mira: vazias de fábrica
+		if ( !strcmp( e->name, "rs_rgb1" ) || !strcmp( e->name, "rs_rgb2" ) || !strcmp( e->name, "rs_crosshair" )
+			|| ( !strncmp( e->name, "rs_msg", 6 ) && strcmp( e->name, "rs_msgDuelTo" ) ) )	// cor livre, mira e mensagens: vazias de fábrica
 			CHECK( !e->defVal[0], "%s: %s deveria nascer vazia", label, e->name );
 		else if ( strcmp( e->name, "rs_version" ) )
 			CHECK( is_number( e->defVal ), "%s: padrão de '%s' não é número: '%s'", label, e->name, e->defVal );

@@ -307,7 +307,7 @@ static gentity_t *RS_AIFindThreat( gentity_t *ent ) {
 			continue;
 		if ( RS_IsSpecialMove( eps->saberMove ) && !rsParams.rs_specialsBlockable )
 			continue;
-		if ( OnSameTeam( ent, e ) )
+		if ( OnSameTeam( ent, e ) || !RS_SameDim( ent, e ) )
 			continue;
 		d = Distance( eps->origin, ent->client->ps.origin );
 		if ( d > range )

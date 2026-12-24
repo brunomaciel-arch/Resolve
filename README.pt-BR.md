@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.2.2" src="https://img.shields.io/badge/versão-1.2.2-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.3.0" src="https://img.shields.io/badge/versão-1.3.0-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -178,6 +178,24 @@ do sabre.
 Granadas, minas, armas fixas e veículos continuam como no JKA. Bots miram e atiram pela mesma regra. Opções em
 **F7 › Armas de fogo**; o servidor desliga a regra com `rs_gunAim 0`.
 
+### Duelos privados
+
+O duelo privado acontece numa **dimensão própria**: o mesmo mapa, só para os dois que aceitaram. Corpos, lâminas, tiros,
+Força e sons dos outros não entram, e vários duelos acontecem ao mesmo tempo. Desafie com o sabre na mão, como no Jedi
+Academy; só dá para desafiar ou aceitar depois de **5 segundos sem lutar**.
+
+- **De fora**, você vê os duelistas e passa por eles, então dá para assistir de perto sem atrapalhar. Também dá para
+  deixá-los translúcidos ou escondê-los, com os sons.
+- **Quem vence** volta com a vida e a Força cheias, o escudo de antes do duelo e a Postura zerada. Um duelo cancelado
+  (longe demais, ou alguém saiu) devolve aos dois a vida e o escudo de antes.
+- **Bots aceitam**, mesmo no meio da luta com eles.
+- A tela mostra a troca de dimensão, para que cada uma serve e o seu **placar** contra aquele adversário.
+- **Mensagens automáticas no chat** ao entrar no servidor e ao começar, vencer ou perder um duelo. `{nome}` vira o nome
+  do adversário. Vêm vazias.
+
+Tudo fica na **aba Duelos** do menu F7, ou no console: `/rs_duelView 0-2`, `/rs_msg vencer Boa luta, {nome}!`.
+Servidor: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+
 ### Teclas
 
 | Ação | Tecla recomendada |
@@ -275,7 +293,7 @@ fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.2.2.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.3.0.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.
@@ -325,7 +343,7 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 
 ## Próximos passos
 
-- **1.3:** servidores. Duelos privados isolados, sistema de admin, mais tipos de lâmina e emotes.
+- **1.3:** servidores. Os duelos privados isolados já estão aqui; depois, sistema de admin, mais tipos de lâmina e emotes.
 - **1.4:** singleplayer. Primeiro o combate do Resolve na campanha, depois inimigos e chefes, armas de fogo e efeitos, e
   por último os menus próprios e o Photo mode.
 
@@ -339,7 +357,8 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (JetBrains).
 - Inspirado em *Sekiro: Shadows Die Twice* (postura), *Movie Battles II* (swingblock) e na família de mods
   SFX Sabers (visual do sabre). O coldre partiu da ideia do
-  [EternalJK do Jedi of Freedom](https://github.com/JediofFreedom/JoF_EJK) (lumaya e JoFKypdurron).
+  [EternalJK do Jedi of Freedom](https://github.com/JediofFreedom/JoF_EJK) (lumaya e JoFKypdurron), assim como os
+  duelos em dimensão própria, que o JA+ e o EternalJK já tinham.
 
 ## Licença
 

@@ -132,6 +132,15 @@ qboolean CG_RsDrawWeaponSelect( void );
 qboolean CG_RsDrawForceSelect( void );
 qboolean CG_RsDrawInvenSelect( void );
 void CG_RsDrawReticle( float cx, float cy );
+// 1.3.0: dimensões e duelos isolados (cg_resolve_duel.c)
+void CG_RsDimFilter( snapshot_t *s );
+qboolean CG_RsDuelistLook( const centity_t *cent, refEntity_t *body );
+void CG_RsDuelCommand( void );
+void CG_RsMsg_f( void );
+void CG_RsDuelFrame( void );
+void CG_RsDrawDuel( void );
+qboolean CG_RsDuelLabel( void );
+void CG_RsDuelReset( void );
 // 1.2.2: sabre e pistola (cg_resolve_pistol.c)
 void CG_RsPistolState( const centity_t *cent, qboolean *form, qboolean *aiming, qboolean *pose2 );
 qboolean CG_RsPistolInHand( int entityNum );

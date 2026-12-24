@@ -3083,12 +3083,17 @@ void Cmd_EngageDuel_f(gentity_t *ent)
 			return;
 		}
 
+		// RESOLVE 1.3.0: só desafia ou aceita depois de um tempo sem lutar
+		if ( !RS_DuelMayEngage( ent, challenged ) )
+			return;
+
 		if (challenged->client->ps.duelIndex == ent->s.number && challenged->client->ps.duelTime >= level.time)
 		{
 			trap->SendServerCommand( /*challenged-g_entities*/-1, va("print \"%s %s %s!\n\"", challenged->client->pers.netname, G_GetStringEdString("MP_SVGAME", "PLDUELACCEPT"), ent->client->pers.netname) );
 
 			ent->client->ps.duelInProgress = qtrue;
 			challenged->client->ps.duelInProgress = qtrue;
+			RS_DuelStart( ent, challenged );	// RESOLVE 1.3.0: a dupla entra na dimensão dela
 
 			ent->client->ps.duelTime = level.time + 2000;
 			challenged->client->ps.duelTime = level.time + 2000;
@@ -3133,6 +3138,8 @@ void Cmd_EngageDuel_f(gentity_t *ent)
 			trap->SendServerCommand( challenged-g_entities, va("cp \"%s %s\n\"", ent->client->pers.netname, G_GetStringEdString("MP_SVGAME", "PLDUELCHALLENGE")) );
 			trap->SendServerCommand( ent-g_entities, va("cp \"%s %s\n\"", G_GetStringEdString("MP_SVGAME", "PLDUELCHALLENGED"), challenged->client->pers.netname) );
 		}
+
+		RS_DuelChallenged( ent, challenged );	// RESOLVE 1.3.0: bot aceita daqui a pouco
 
 		challenged->client->ps.fd.privateDuelTime = 0; //reset the timer in case this player just got out of a duel. He should still be able to accept the challenge.
 

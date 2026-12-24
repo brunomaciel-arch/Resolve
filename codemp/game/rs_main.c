@@ -510,6 +510,7 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		return -1;
 	if ( *dmg <= RS_IDLE_DAMAGE )
 		return -1;
+	RS_DuelMarkFight( attacker, defender );	// 1.3.0
 
 	dps = &defender->client->ps;
 	aps = &attacker->client->ps;
@@ -802,6 +803,7 @@ qboolean RS_SaberClash( gentity_t *a, gentity_t *b ) {
 		return qfalse;
 	if ( !a || !a->client || !b || !b->client )
 		return qfalse;
+	RS_DuelMarkFight( a, b );	// 1.3.0
 	if ( RS_IsSpecialMove( a->client->ps.saberMove ) || RS_IsSpecialMove( b->client->ps.saberMove ) )
 		return qfalse;
 
@@ -952,7 +954,7 @@ static void RS_AutoParry( gentity_t *ent ) {
 			continue;
 		if ( RS_IsSpecialMove( eps->saberMove ) && !rsParams.rs_specialsBlockable )
 			continue;	// especial passa pela guarda: o sabre não finge que vai segurar
-		if ( OnSameTeam( ent, e ) )
+		if ( OnSameTeam( ent, e ) || !RS_SameDim( ent, e ) )
 			continue;
 
 		d = Distance( eps->origin, ps->origin );

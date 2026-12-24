@@ -4558,6 +4558,13 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec3_
 		}
 	}
 
+	if ( !RS_SameDim( attacker, targ ) )
+	{ // RESOLVE 1.3.0: quem está em outra dimensão não causa nem recebe dano (inclui torretas e NPCs)
+		return;
+	}
+	if ( damage > 0 )
+		RS_DuelMarkFight( attacker, targ );	// RESOLVE 1.3.0: conta o tempo sem lutar
+
 	if (targ && targ->client && targ->client->ps.duelInProgress)
 	{
 		if (attacker && attacker->client && attacker->s.number != targ->client->ps.duelIndex)

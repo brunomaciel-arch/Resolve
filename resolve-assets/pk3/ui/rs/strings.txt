@@ -160,6 +160,27 @@ RS_DM_HOW	Recording	Gravando
 RS_DM_HOW_D	Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.	Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui.
 RS_DM_PLAY	Play demo	Assistir
 RS_DM_TITLE	Demos	Demos
+RS_D_DIM	Dimensions	Dimensões
+RS_D_DIM1	Main: the map's open combat, with everyone.	Principal: o combate livre do mapa, com todo mundo.
+RS_D_DIM2	Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.	Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.
+RS_D_HUD	Duel notices and score	Avisos e placar do duelo
+RS_D_HUD_D	Dimension change, wins against each opponent and how long until you can challenge.	Troca de dimensão, vitórias contra cada adversário e quanto falta para poder desafiar.
+RS_D_M0	Joining the server	Ao entrar no servidor
+RS_D_M1	Starting a duel	Ao começar um duelo
+RS_D_M2	Winning a duel	Ao vencer um duelo
+RS_D_M3	Losing a duel	Ao perder um duelo
+RS_D_MSG	Automatic chat messages	Mensagens automáticas no chat
+RS_D_MSG_D	Sent by itself in the chat. Empty: nothing is sent. {name} becomes your opponent's name.	Vai sozinha para o chat. Vazia: nada é enviado. {nome} vira o nome do adversário.
+RS_D_SEC	Private duels	Duelos privados
+RS_D_TO	Duel messages go to	Mensagens de duelo vão para
+RS_D_TO0	Everyone	Todos
+RS_D_TO1	The opponent only	Só o adversário
+RS_D_TO_D	Who reads the three duel messages.	Quem lê as três mensagens de duelo.
+RS_D_V0	Visible	Visíveis
+RS_D_V1	Translucent	Translúcidos
+RS_D_V2	Hidden	Escondidos
+RS_D_VIEW	Other players' duels	Duelos dos outros
+RS_D_VIEW_D	Duelists are in a dimension of their own: you walk through them and cannot get in the way. Hidden also silences them.	Quem duela está numa dimensão própria: você atravessa e não atrapalha. Escondidos também ficam sem som.
 RS_ER_OK	OK	OK
 RS_ER_TITLE	Something went wrong	Algo deu errado
 RS_FC_CORE	Core powers	Poderes básicos
@@ -344,6 +365,8 @@ RS_KT_FORCE2	Force 2	Força 2
 RS_KT_MOVE	Movement	Movimento
 RS_KT_OTHER	Other	Outros
 RS_KT_WEAPONS	Weapons	Armas
+RS_KV_DCALM	Without fighting before a duel	Sem lutar antes de duelar
+RS_KV_DDIST	Distance that cancels the duel	Distância que cancela o duelo
 RS_KV_DECISIVE	Decisive blow	Golpe decisivo
 RS_KV_GPERF	Perfectly returned shot	Tiro devolvido no perfeito
 RS_KV_GSPREAD	Spread in the air or running (degrees)	Dispersão no ar ou correndo (graus)
@@ -650,6 +673,7 @@ RS_QG_TITLE	Quick game	Jogo rápido
 RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
 RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
 RS_RC_CROSS	Crosshair	Mira
+RS_RC_DUEL	Duels	Duelos
 RS_RC_FX	Effects	Efeitos
 RS_RC_GUNS	Firearms	Armas de fogo
 RS_RC_HUD	HUD	HUD
