@@ -324,9 +324,9 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 ## Roadmap
 
-- **1.3:** single player. The Resolve combat in the campaign first, then enemies and bosses, firearms and effects,
+- **1.3:** servers. Private isolated duels, a server admin system, more blade styles and emotes.
+- **1.4:** single player. The Resolve combat in the campaign first, then enemies and bosses, firearms and effects,
   and last its own menus and Photo mode.
-- **1.4 and later:** private isolated duels, a server admin system, more blade styles, emotes.
 
 ## Credits
 

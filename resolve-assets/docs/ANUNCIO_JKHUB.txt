@@ -255,8 +255,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 
 [size=6][b]What comes next[/b][/size]
 [list]
-[*][b]1.3:[/b] single player, starting with the Resolve combat in the campaign.
-[*][b]1.4 and later:[/b] private isolated duels, a server admin system, more blade styles and emotes.
+[*][b]1.3:[/b] servers, with private isolated duels, an admin system, more blade styles and emotes.
+[*][b]1.4:[/b] single player, starting with the Resolve combat in the campaign.
 [/list]
 
 [size=6][b]Credits and license[/b][/size]

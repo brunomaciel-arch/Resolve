@@ -325,9 +325,9 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 
 ## Próximos passos
 
-- **1.3:** singleplayer. Primeiro o combate do Resolve na campanha, depois inimigos e chefes, armas de fogo e efeitos, e
+- **1.3:** servidores. Duelos privados isolados, sistema de admin, mais tipos de lâmina e emotes.
+- **1.4:** singleplayer. Primeiro o combate do Resolve na campanha, depois inimigos e chefes, armas de fogo e efeitos, e
   por último os menus próprios e o Photo mode.
-- **1.4 em diante:** duelos privados isolados, sistema de admin para servidores, mais tipos de lâmina, emotes.
 
 ## Créditos
 

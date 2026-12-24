@@ -199,8 +199,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - New HUD, menus, loading screens and startup screen in two languages, rule presets and the Resolve.exe launcher.
 
 # What comes next
-- **1.3:** single player, starting with the Resolve combat in the campaign.
-- **1.4 and later:** private isolated duels, a server admin system, more blade styles and emotes.
+- **1.3:** servers, with private isolated duels, an admin system, more blade styles and emotes.
+- **1.4:** single player, starting with the Resolve combat in the campaign.
 
 # Credits and license
 - **Bruno "Peregrino" Maciel** (SDG): design, direction and testing.
