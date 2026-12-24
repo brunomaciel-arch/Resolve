@@ -131,8 +131,8 @@ TIPS = [
 	 "Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots."),
 	("Your guard covers 240 degrees in front. Hits from behind always land.",
 	 "A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam."),
-	("F8 opens Photo mode: free camera, filters and clean photos. Against bots and in demos the scene freezes.",
-	 "F8 abre o Photo mode: câmera livre, filtros e fotos limpas. Contra bots e em demos a cena congela."),
+	("F8 opens Photo mode. In demos and against bots: P plays and pauses, V records a video, click takes a photo.",
+	 "F8 abre o Photo mode. Em demos e contra bots: P toca e pausa, V grava um vídeo, clique tira foto."),
 ]
 for i, (en, pt) in enumerate(TIPS):
 	tr("TIP_%d" % (i + 1), en, pt)
@@ -567,8 +567,8 @@ def camera_menu():
 	y += 8
 	m.add(name="cam_photo", type=T_BUTTON, style=PRIMARY, r=(X, y, W, 24), rsAnchor=LEFT,
 		  text=tr("CAM_PHOTO", "Photo mode", "Photo mode"), rsSub=tr("CAM_PHOTO_S", "F8", "F8"),
-		  descText=tr("CAM_PHOTO_D", "Free camera, filters, lights, clean photos and short videos. In demos and against bots the scene freezes.",
-					  "Câmera livre, filtros, luzes, fotos limpas e vídeos curtos. Em demos e contra bots a cena congela."),
+		  descText=tr("CAM_PHOTO_D", "Free camera, filters, lights, clean photos and videos. In demos and against bots you pause, step and slow down time.",
+					  "Câmera livre, filtros, luzes, fotos limpas e vídeos. Em demos e contra bots você pausa, avança e desacelera o tempo."),
 		  action=[SND, "close ingame_camera", "uiScript closeingame", 'exec "rs_photo"'])
 	y += 30
 	m.add(name="caption", style=CAPTION, r=(X, y, W, 36), rsAnchor=LEFT, decoration=True)
@@ -673,8 +673,8 @@ def bind_rows():
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
 			B("rs_menu", "RSMENU", "Resolve menu", "Menu do Resolve", "Opens the Resolve options, in the main menu and in game.",
 			  "Abre as opções do Resolve, no menu principal e no jogo."),
-			B("rs_photo", "PHOTO", "Photo mode", "Photo mode", "Free camera for photos and short videos without the interface. Freezes demos and games against bots.",
-			  "Câmera livre para fotos e vídeos curtos sem a interface. Congela demos e partidas contra bots."),
+			B("rs_photo", "PHOTO", "Photo mode", "Photo mode", "Free camera for photos and videos without the interface. Pauses demos and games against bots.",
+			  "Câmera livre para fotos e vídeos sem a interface. Pausa demos e partidas contra bots."),
 		]),
 	]
 

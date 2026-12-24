@@ -64,7 +64,7 @@ RS_CAM_P3_D	Farther and smoother.	Mais longe e mais suave.
 RS_CAM_P4	Duel	Duelo
 RS_CAM_P4_D	Higher, to see the whole opponent.	Mais alta, para ver o adversário inteiro.
 RS_CAM_PHOTO	Photo mode	Photo mode
-RS_CAM_PHOTO_D	Free camera, filters, lights, clean photos and short videos. In demos and against bots the scene freezes.	Câmera livre, filtros, luzes, fotos limpas e vídeos curtos. Em demos e contra bots a cena congela.
+RS_CAM_PHOTO_D	Free camera, filters, lights, clean photos and videos. In demos and against bots you pause, step and slow down time.	Câmera livre, filtros, luzes, fotos limpas e vídeos. Em demos e contra bots você pausa, avança e desacelera o tempo.
 RS_CAM_PHOTO_S	F8	F8
 RS_CAM_PITCH	Tilt	Inclinação
 RS_CAM_PITCH_D	Looks a bit from above (positive) or from below (negative).	Olha um pouco de cima (positivo) ou de baixo (negativo).
@@ -408,7 +408,7 @@ RS_K_MIND_D	Jedi Mind Trick.	Truque mental Jedi.
 RS_K_MLOOK	Mouse look	Olhar com o mouse
 RS_K_MLOOK_D	Held: the mouse turns the view.	Segurando: o mouse vira a visão.
 RS_K_PHOTO	Photo mode	Photo mode
-RS_K_PHOTO_D	Free camera for photos and short videos without the interface. Freezes demos and games against bots.	Câmera livre para fotos e vídeos curtos sem a interface. Congela demos e partidas contra bots.
+RS_K_PHOTO_D	Free camera for photos and videos without the interface. Pauses demos and games against bots.	Câmera livre para fotos e vídeos sem a interface. Pausa demos e partidas contra bots.
 RS_K_PROTECT	Protect	Proteção
 RS_K_PROTECT_D	Force Protect.	Proteção da Força.
 RS_K_PULL	Pull	Puxar
@@ -762,7 +762,7 @@ RS_TIP_10	Feint: press the saber key in the first 0.6 s of a swing to cancel it.
 RS_TIP_11	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
 RS_TIP_12	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
 RS_TIP_13	Your guard covers 240 degrees in front. Hits from behind always land.	A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam.
-RS_TIP_14	F8 opens Photo mode: free camera, filters and clean photos. Against bots and in demos the scene freezes.	F8 abre o Photo mode: câmera livre, filtros e fotos limpas. Contra bots e em demos a cena congela.
+RS_TIP_14	F8 opens Photo mode. In demos and against bots: P plays and pauses, V records a video, click takes a photo.	F8 abre o Photo mode. Em demos e contra bots: P toca e pausa, V grava um vídeo, clique tira foto.
 RS_TIP_2	Only the defender's Posture fills. Attacking is free; being blocked perfectly is not.	Só a Postura de quem defende enche. Atacar é de graça; levar um perfeito, não.
 RS_TIP_3	Holding the guard too long turns it BAD: half the damage gets through.	Segurar a guarda tempo demais vira RUIM: metade do dano passa.
 RS_TIP_4	A full Posture bar breaks your guard for 3 seconds. The next hit is a DECISIVE BLOW.	Barra de Postura cheia quebra a guarda por 3 segundos. O próximo golpe é DECISIVO.

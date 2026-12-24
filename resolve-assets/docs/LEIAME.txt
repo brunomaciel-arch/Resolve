@@ -214,25 +214,35 @@ camera fica livre:
   guia de composicao, luzes, brilho das laminas, esconder voce ou os
   outros, marca RESOLVE, formato JPG ou PNG
   Esc (ou F8) sai
-A cena congela de verdade em demos (o "." avanca um pouco) e no seu proprio
-jogo contra bots. Em servidor de outra pessoa nada congela: o jogo segue e
-o seu personagem pode ser atingido; a camera fica perto de voce
-(rs_photoMaxRange) e o servidor pode desligar o modo (rs_photoOnline 0).
+O tempo e seu (1.2.0): a cena entra pausada, em demos e no seu proprio jogo
+contra bots.
+  P toca e pausa; Z e X mudam a velocidade (de 1/8 a 4 vezes)
+  . (ponto) avanca um quadro, Shift + . avanca dez; segurar repete
+  , (virgula) volta 5 segundos, so em demo: ela recomeca e corre ate la.
+    Abra a demo pelo menu Demos ou com /rs_demo nome
+Ao sair, a demo continua do instante em que parou. Em servidor de outra
+pessoa nada pausa: o jogo segue e o seu personagem pode ser atingido; a
+camera fica perto de voce (rs_photoMaxRange) e o servidor pode desligar o
+modo (rs_photoOnline 0).
 As fotos vao para Documentos\My Games\OpenJK\resolve\screenshots.
 
-Videos curtos: no Photo mode, marque pontos com K (2 a 16), confira com
-L e grave com V. A camera passa pelos pontos em 6 segundos (2 a 20 no
-painel), sem a interface, a 30 quadros por segundo.
-- Em demo: o jogo grava um AVI em ...\resolve\videos. O tempo pode ficar
-  parado (a camera anda pela cena congelada) ou andar ("Tempo no video").
-- Contra bots: a cena fica congelada e cada quadro vira um JPG numa pasta
-  dentro de ...\resolve\screenshots (o motor so grava AVI tocando demo).
+Videos: pare no quadro em que quer comecar e aperte V.
+  V comeca a gravar (com 2 segundos para voce se preparar) e, de novo,
+    termina e salva. Esc tambem termina e salva
+  P pausa a gravacao: a cena para junto. Da para mudar a camera, avancar
+    quadros e tirar fotos. P continua o mesmo video
+- A camera fica na sua mao (mouse, WASD e rodinha), com movimento suave
+  ("Suavizar a camera"). Ou marque pontos com K (2 a 16): o video segue o
+  caminho e termina sozinho. L mostra o caminho antes.
+- "Cena no video": andando, ou parada com so a camera se mexendo.
+- O video sai em ...\resolve\videos, um AVI so. Em demo vai com som (com
+  s_UseOpenAL 0, o normal); contra bots vai sem som.
+- Se a demo acabar durante a gravacao, o video e salvo assim mesmo.
 - Em servidor de outra pessoa nao grava: grave uma demo (/record) e use o
   Photo mode nela.
 Para virar MP4 ou GIF, use o ffmpeg (ou mande os arquivos para quem for
 montar o video):
   ffmpeg -i video.avi -c:v libx264 -crf 18 -pix_fmt yuv420p video.mp4
-  ffmpeg -framerate 30 -i %04d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p video.mp4
   ffmpeg -i video.mp4 -vf "fps=20,scale=960:-1:flags=lanczos" video.gif
 Foto em resolucao maior que a da tela: ative o DSR (NVIDIA) ou o VSR (AMD)
 e escolha a resolucao maior no jogo.
@@ -309,6 +319,8 @@ Segure o BLOQUEIO para mirar.
   perna, as outras nas costas (/rs_gunHolster; 0 = nunca). E so desenho.
 - Granadas, minas, armas fixas e veiculos: como no JKA. A pistola DL-44 nao
   gasta municao, como no multiplayer original.
+- A mira aparece no ponto exato em que o tiro acerta, tambem com a camera no
+  ombro.
 Opcoes em F7 > Armas de fogo: zoom, mira, camera no ombro, coldre e a tira de
 troca de armas. Servidor: /rs_gunAim 0 volta ao jeito do JKA.
 
@@ -364,6 +376,7 @@ COMANDOS E AJUSTES
 /rs_debug 1 ou 2    o console mostra cada resultado (2: tambem os bots)
 +rs_block           segurar para bloquear (ligue a uma tecla com bind)
 /rs_photo           Photo mode (F8 nas teclas recomendadas)
+/rs_demo nome       abre a demo; o Photo mode consegue voltar no tempo nela
 /rs_cam nome        camera: padrao, ombro, cinematica ou duelo
 Todos os numeros das regras sao cvars rs_* do servidor. Exemplos:
   /rs_pbWindow 200          janela do perfeito maior

@@ -57,7 +57,7 @@ run rs_hud_test
 
 # 1.0.4: Photo mode e câmera (entrar e sair, congelar, mover, foto, vídeo, limites) com um motor falso
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRS_PHOTO_TEST $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_photo_test" \
-	"$ROOT/tests/resolve/rs_photo_test.c" "$ROOT/codemp/cgame/cg_resolve_photo.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" \
+	"$ROOT/tests/resolve/rs_photo_test.c" "$ROOT/codemp/cgame/cg_resolve_photo.c" "$ROOT/codemp/cgame/cg_resolve_clock.c" "$ROOT/codemp/cgame/cg_resolve_avi.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" \
 	"$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/bg_weapons.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 echo "== rs_photo_test"

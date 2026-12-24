@@ -1437,6 +1437,7 @@ qboolean Load_Menu(int handle) {
 }
 
 void UI_RsLoadMenus( void );	// RESOLVE: ui_resolve.c
+void UI_RsPlayDemo( const char *name );	// RESOLVE 1.2.0
 void UI_RsDefaultKeys( void );	// RESOLVE: ui_resolve.c
 
 void UI_LoadMenus(const char *menuFile, qboolean reset) {
@@ -6083,7 +6084,7 @@ static void UI_RunMenuScript(char **args)
 			trap->Cvar_Set( "fs_game", uiInfo.modList[uiInfo.modIndex].modName);
 			trap->Cmd_ExecuteText( EXEC_APPEND, "vid_restart;" );
 		} else if (Q_stricmp(name, "RunDemo") == 0) {
-			trap->Cmd_ExecuteText( EXEC_APPEND, va("demo \"%s\"\n", uiInfo.demoList[uiInfo.demoIndex]));
+			UI_RsPlayDemo( uiInfo.demoList[uiInfo.demoIndex] );	// RESOLVE 1.2.0: guarda o nome para o Photo mode
 		} else if (Q_stricmp(name, "Quake3") == 0) {
 			trap->Cvar_Set( "fs_game", "");
 			trap->Cmd_ExecuteText( EXEC_APPEND, "vid_restart;" );

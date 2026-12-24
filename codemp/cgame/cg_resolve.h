@@ -46,6 +46,29 @@ qboolean CG_RsPhotoHidePlayer( centity_t *cent );
 qboolean CG_RsPhotoDraw2D( void );
 qboolean CG_RsPhotoKey( int key, qboolean down );
 qboolean CG_RsPhotoMouse( int dx, int dy );
+void CG_RsPhotoInit( void );
+void CG_RsPhotoShutdown( void );
+
+// RESOLVE 1.2.0: relógio do Photo mode (cg_resolve_clock.c)
+typedef enum { RS_CLOCK_OFF, RS_CLOCK_DEMO, RS_CLOCK_LOCAL, RS_CLOCK_LEAVING } rsClock_t;
+void CG_RsClockInit( void );
+void CG_RsClockBegin( rsClock_t mode );
+void CG_RsClockEnd( void );
+void CG_RsClockFrame( void );
+void CG_RsClockPlay( qboolean on );
+qboolean CG_RsClockPlaying( void );
+void CG_RsClockRate( float rate );
+void CG_RsClockStep( int ms );
+qboolean CG_RsClockBusy( void );
+void CG_RsClockRecord( float fps, qboolean live );
+
+// RESOLVE 1.2.0: junta os trechos do vídeo (cg_resolve_avi.c)
+const char *CG_RsAviPartName( int part, qboolean second );
+const char *CG_RsAviFrameName( int frame );
+void CG_RsAviEmpty( const char *name );
+int CG_RsAviStart( const char *out, int fps, int w, int h, qboolean jpg, int count );
+int CG_RsAviStep( int budgetMs );
+void CG_RsAviStop( void );
 
 // RESOLVE 1.0.4: lâmina e rastro do sabre (cg_resolve_trail.c)
 void CG_RsTrailRegister( void );

@@ -14,6 +14,10 @@ Armas de fogo com mira, soco e chute, tiro devolvido mais forte, coldre automát
 - **HUD**: nome da arma, contagem, barra em 10 segmentos, aviso em vermelho e "sem carga para o especial". Tira de troca de armas, poderes e itens (`rs_hudSelect`; 0 = a do JKA).
 - **Menu**: aba Armas de fogo no F7 (`/rs_menu guns`).
 - Segurar a guarda ou a mira não deixa mais a animação de espera começar.
+- **Mira no ponto do tiro** (teste do Bruno: com `cg_dynamicCrosshair 0` e a câmera no ombro, a mira ficava fora do tiro): mirando, a mira é desenhada onde a linha do tiro bate (`CG_RsGunPath`, a conta do `CalcMuzzlePoint` do servidor), fixa ou não. A câmera desliza em 0,3 s, desce para perto da linha do tiro e aponta para ela (`CG_RsAimView`), com o ponto no centro a 700 unidades. No motor: erro de ~1 unidade, de 75 a 1128 de distância.
+- **Photo mode, pausa de verdade** (`cg_resolve_clock.c`): o `cl_freezeDemo` só segurava a imagem; o relógio do motor corria e a demo saltava ao sair. Agora o relógio também para (`timescale 0` com `fixedtime` +1/-1; dívida descontada na volta). No EternalJK e no JoF, onde o `cl_freezeDemo` não existe, a pausa é `cl_paused`. P toca e pausa, "." anda um quadro do vídeo (Shift dez), Z e X de 1/8 a 4x, "," volta 5 s (a demo recomeça e corre até lá, com câmera, luzes e caminho no lugar).
+- **Photo mode, vídeo** (`cg_resolve_avi.c`): V grava do quadro na tela, P pausa e continua, V ou Esc termina. O gravador do motor não pausa: cada trecho é um arquivo, e no fim viram um AVI só, com som; contra bots, os quadros JPG também viram AVI. Câmera livre com `rs_photoSmooth` ou caminho. Defeito corrigido: cada letra chega como tecla e como caractere, e o "v" digitado parava a gravação que a tecla V começava (os AVIs vazios de 334 bytes).
+- **/rs_demo** e o menu Demos guardam o nome da demo para o "," (o OpenJK perde o nome).
 - Testes novos no `rs_pmove_test`, `rs_hit_test` e `rs_holster_test`; partidas nos três motores com armas de teste (os modelos do jogo não cabem na transferência).
 
 ## 1.1.1 — 23/12/2026

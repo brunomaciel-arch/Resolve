@@ -13,10 +13,17 @@ Photo mode (/rs_photo, F8 nas teclas recomendadas)
   Câmera livre ou em órbita, lente em mm, inclinação, filtros de cor,
   vinheta, grão, faixas de cinema, guias de composição, até 3 luzes,
   brilho das lâminas, esconder você e os outros, marca d'água, 3 memórias
-  de enquadramento, foto em JPG ou PNG sem a interface, e um caminho de
-  câmera que vira vídeo curto (AVI do próprio motor, comando "video").
-  Congela de verdade em demos (cl_freezeDemo) e no próprio jogo contra bots
-  (cl_paused: o motor pausa o servidor local quando só há um humano).
+  de enquadramento, foto em JPG ou PNG sem a interface, e vídeo com a câmera
+  livre ou por um caminho de pontos.
+
+  O tempo é seu (1.2.0): a cena entra pausada, P toca e pausa, "." avança um
+  quadro, "," volta 5 s (só demo), Z e X mudam a velocidade. A pausa é de
+  verdade (cg_resolve_clock.c): ao sair, tudo continua do mesmo instante.
+  V grava a partir do quadro na tela, P pausa a gravação e V termina. Os
+  trechos viram um AVI só (cg_resolve_avi.c).
+
+  A pausa vale em demos e no próprio jogo contra bots (cl_paused: o motor
+  pausa o servidor local quando só há um humano).
   Em servidor de outra pessoa não congela, e a câmera fica perto do jogador
   (rs_photoMaxRange); o servidor pode desligar o modo (rs_photoOnline 0).
 
@@ -53,11 +60,27 @@ typedef enum {
 	RS_FREEZE_PAUSE			// cl_paused com o servidor local pausado
 } rsFreeze_t;
 
+// gravação de vídeo
 typedef enum {
-	RS_PLAY_NONE,
-	RS_PLAY_PREVIEW,
-	RS_PLAY_RECORD
-} rsPlay_t;
+	RS_REC_OFF,
+	RS_REC_COUNT,			// contagem antes do primeiro quadro
+	RS_REC_ON,
+	RS_REC_CLOSING,			// o motor está fechando o trecho
+	RS_REC_PAUSED,
+	RS_REC_SAVING			// juntando os trechos
+} rsRec_t;
+
+// velocidades da cena
+static const struct { float v; const char *name; } rsPhRates[] = {
+	{ 0.125f, "1/8x" }, { 0.25f, "1/4x" }, { 0.5f, "1/2x" }, { 1.0f, "1x" }, { 2.0f, "2x" }, { 4.0f, "4x" }
+};
+#define RS_PH_NUMRATES	( (int)ARRAY_LEN( rsPhRates ) )
+#define RS_PH_RATE1		3
+static const int rsPhFps[] = { 24, 25, 30, 50, 60 };
+#define RS_PH_NUMFPS	( (int)ARRAY_LEN( rsPhFps ) )
+#define RS_PH_COUNTMS	2000		// contagem antes de gravar
+#define RS_PH_BACKMS	5000		// "," volta isto
+#define RS_PH_STATE		"videos/resolve_tmp/estado.dat"
 
 // cores das luzes de estúdio
 static const struct { const char *pt, *en; float r, g, b; } rsPhLightColors[] = {
@@ -102,11 +125,12 @@ static const int rsPhLenses[] = { 12, 16, 20, 24, 28, 35, 50, 70, 85, 105, 135, 
 
 // linhas do painel
 typedef enum {
+	RS_ROW_PLAY, RS_ROW_RATE, RS_ROW_BACK,
 	RS_ROW_LENS, RS_ROW_ROLL, RS_ROW_SPEED, RS_ROW_MODE, RS_ROW_TARGET,
 	RS_ROW_FILTER, RS_ROW_VIGNETTE, RS_ROW_GRAIN, RS_ROW_BARS, RS_ROW_GUIDE,
 	RS_ROW_LIGHT, RS_ROW_LIGHTCOLOR, RS_ROW_LIGHTPOWER, RS_ROW_GLOW,
 	RS_ROW_SELF, RS_ROW_OTHERS, RS_ROW_MARK, RS_ROW_FORMAT,
-	RS_ROW_PATH, RS_ROW_DURATION, RS_ROW_VIDEOTIME, RS_ROW_PREVIEW, RS_ROW_RECORD,
+	RS_ROW_VIDEOCAM, RS_ROW_PATH, RS_ROW_DURATION, RS_ROW_PREVIEW, RS_ROW_VIDEOTIME, RS_ROW_FPS, RS_ROW_SMOOTH, RS_ROW_RECORD,
 	RS_ROW_SHOT,
 	RS_ROW_COUNT
 } rsPhRow_t;
@@ -124,7 +148,7 @@ static struct {
 	int			target;				// cliente da órbita
 	float		orbitDist;
 
-	int			lastMs;
+	int			lastMs, frameMs;
 	float		mdx, mdy;
 	float		sens, mYaw, mPitch;
 
@@ -143,16 +167,31 @@ static struct {
 
 	rsCamKey_t	path[RS_PH_PATHMAX];
 	int			pathN;
-	rsPlay_t	play;
-	float		playMs;
-	qboolean	videoLive;			// vídeo com o tempo andando (só em demo)
-	int			videoUnfrozen;		// o que foi descongelado para o vídeo
-	char		videoFile[MAX_QPATH];
-	char		aviFps[16];
-	qboolean	playStarted;		// o primeiro quadro do caminho é o ponto 1, sem avançar
+	qboolean	preview;			// passeando pelo caminho, sem gravar
+	float		playMs;				// onde está no caminho
+	qboolean	pathCam;			// o vídeo segue o caminho em vez da câmera livre
+	qboolean	videoStill;			// vídeo com a cena parada (só a câmera anda)
+
+	int			rate;				// rsPhRates
+	rsRec_t		rec;
+	rsRec_t		recThen;			// depois de fechar o trecho: PAUSED ou SAVING
+	int			recMs;				// começo da contagem (relógio de verdade)
+	int			recWait;			// quadros até fechar
+	int			recPart, recFrames, recFps;
+	int			recPct;
+	qboolean	recPath;			// este vídeo segue o caminho
 	qboolean	seq;				// fora de demo: quadros JPG em vez do AVI do motor
-	int			seqFrame;
+	int			warm;				// contra bots: quadros até o servidor local voltar da pausa
+	char		videoFile[MAX_QPATH];
 	int			hideUi;				// quadros sem interface depois de gravar (o último quadro gravado sai limpo)
+
+	vec3_t		vorg, vang;			// vista suavizada (câmera livre em vídeo)
+	float		vfov;
+	qboolean	smoothing;
+
+	int			seekTo;				// voltando no tempo: a hora de cena procurada
+	int			seekFrom;
+	byte		down[MAX_KEYS];		// teclas seguradas: a repetição do sistema não conta como toque novo
 
 	vec3_t		lightOrg[RS_PH_LIGHTS];
 	int			lightColor[RS_PH_LIGHTS];
@@ -165,10 +204,23 @@ static struct {
 	qboolean	glowTouched;
 
 	qboolean	hideSelf, hideOthers;
-	int			step;				// demo: quadros andando antes de congelar de novo
 	int			grainSeed;
 } ph;
 
+// o que sobrevive a "," (a demo recomeça e o cgame carrega de novo)
+#define RS_PH_SAVEID	0x31535252
+typedef struct {
+	int			id, seekTo, firstTime;
+	rsCamKey_t	cam, mem[RS_PH_MEMS], path[RS_PH_PATHMAX];
+	qboolean	memOk[RS_PH_MEMS], pathCam, videoStill, orbit, hideSelf, hideOthers, panel;
+	int			pathN, rate, target, row;
+	float		orbitDist, fovStart;
+	vec3_t		lightOrg[RS_PH_LIGHTS];
+	int			lightColor[RS_PH_LIGHTS], lightN, lightNext, curColor;
+	float		lightPower[RS_PH_LIGHTS], curPower;
+} rsPhSave_t;
+
+static int rsPhFirst;		// primeira hora de cena desta demo
 static qhandle_t rsPhShMul, rsPhShAdd, rsPhShDbl, rsPhShVignette, rsPhShGrain, rsPhShDiamond;
 
 /*
@@ -405,39 +457,182 @@ static void RS_PhSetGlow( float v ) {
 	trap->Cvar_Set( "r_DynamicGlowIntensity", va( "%.2f", v ) );
 }
 
-static void RS_PhStopPlay( qboolean finished ) {
-	if ( ph.play == RS_PLAY_RECORD ) {
-		if ( ph.seq ) {
-			if ( finished )
-				RS_PhMessage( RS_PL( "%d quadros JPG em screenshots/%s/", "%d JPG frames in screenshots/%s/" ), ph.seqFrame, ph.videoFile );
-		} else {
-			trap->SendConsoleCommand( "stopvideo\n" );
-			if ( ph.aviFps[0] )
-				trap->Cvar_Set( "cl_aviFrameRate", ph.aviFps );
-			if ( finished )
-				RS_PhMessage( "%s videos/%s.avi", RS_PL( "Vídeo salvo em", "Video saved to" ), ph.videoFile );
-		}
-		ph.hideUi = 3;
+static qboolean RS_PhCanTime( void ) {	// dá para parar e andar a cena?
+	return ph.freeze != RS_FREEZE_NONE ? qtrue : qfalse;
+}
+
+static const char *RS_PhClockText( int ms ) {
+	if ( ms < 0 ) ms = 0;
+	return va( "%02i:%02i.%02i", ms / 60000, ms / 1000 % 60, ms / 10 % 100 );
+}
+
+// cvars do motor trocadas durante a gravação. Os valores do jogador ficam numa cvar salva, para voltarem
+// mesmo se o jogo fechar no meio.
+static void RS_PhRestoreCvars( void ) {
+	char saved[64], maxfps[16], avifps[16], mjpeg[16];
+
+	trap->Cvar_VariableStringBuffer( "rs_photoSaved", saved, sizeof( saved ) );
+	if ( sscanf( saved, "%15s %15s %15s", maxfps, avifps, mjpeg ) == 3 ) {
+		trap->Cvar_Set( "com_maxfps", maxfps );
+		trap->Cvar_Set( "cl_aviFrameRate", avifps );
+		trap->Cvar_Set( "cl_aviMotionJpeg", mjpeg );
 	}
-	ph.seq = qfalse;
-	ph.playStarted = qfalse;
-	// o tempo que andou para o vídeo volta a parar
-	if ( ph.videoUnfrozen == RS_FREEZE_DEMO )
-		trap->Cvar_Set( "cl_freezeDemo", "1" );
-	else if ( ph.videoUnfrozen == RS_FREEZE_PAUSE )
-		trap->Cvar_Set( "cl_paused", "1" );
-	ph.videoUnfrozen = RS_FREEZE_NONE;
-	ph.play = RS_PLAY_NONE;
-	ph.playMs = 0;
+	if ( saved[0] )
+		trap->Cvar_Set( "rs_photoSaved", "" );
+}
+
+static void RS_PhVideoCvars( void ) {
+	char saved[64];
+
+	trap->Cvar_VariableStringBuffer( "rs_photoSaved", saved, sizeof( saved ) );
+	if ( !saved[0] )
+		trap->Cvar_Set( "rs_photoSaved", va( "%i %i %i", RS_PhCvarInt( "com_maxfps" ), RS_PhCvarInt( "cl_aviFrameRate" ), RS_PhCvarInt( "cl_aviMotionJpeg" ) ) );
+	// a tela anda no ritmo do vídeo: o que você vê gravando é a velocidade em que ele vai tocar
+	trap->Cvar_Set( "com_maxfps", va( "%i", ph.recFps ) );
+	trap->Cvar_Set( "cl_aviFrameRate", va( "%i", ph.recFps ) );
+	trap->Cvar_Set( "cl_aviMotionJpeg", "1" );
+}
+
+static void RS_PhJpegQuality( void ) {
+	if ( !ph.jpegQuality[0] )
+		trap->Cvar_VariableStringBuffer( "r_screenshotJpegQuality", ph.jpegQuality, sizeof( ph.jpegQuality ) );
+	trap->Cvar_Set( "r_screenshotJpegQuality", "95" );
+}
+
+static void RS_PhSmoothStop( void ) {	// a câmera fica onde a vista está
+	if ( ph.smoothing ) {
+		VectorCopy( ph.vorg, ph.org );
+		VectorCopy( ph.vang, ph.ang );
+		ph.fovY = ph.vfov;
+	}
+	ph.smoothing = qfalse;
+}
+
+/*
+===========================================================================
+Gravação: começar, pausar, continuar, terminar
+===========================================================================
+*/
+
+static void RS_PhFileName( char *out, int size );
+
+static void RS_PhRecOpen( void ) {	// começa um trecho
+	ph.recPart++;
+	if ( ph.seq ) {
+		RS_PhJpegQuality();
+		trap->Cvar_Set( "com_maxfps", va( "%i", ph.recFps ) );
+		ph.warm = ph.videoStill ? 0 : 3;
+	} else {
+		CG_RsAviEmpty( CG_RsAviPartName( ph.recPart, qtrue ) );
+		RS_PhVideoCvars();
+		trap->SendConsoleCommand( va( "video resolve_tmp/p%03i\n", ph.recPart ) );
+	}
+	CG_RsClockRecord( (float)ph.recFps, !ph.videoStill );
+	ph.rec = RS_REC_ON;
+}
+
+static void RS_PhRecStart( void ) {
+	if ( ph.shot || ph.preview || ph.rec != RS_REC_OFF || ph.seekTo )
+		return;
+	if ( !RS_PhCanTime() ) {
+		RS_PhMessage( "%s", RS_PL( "Vídeo: grave uma demo (/record) e use o Photo mode nela, ou jogue contra bots",
+			"Video: record a demo (/record) and use Photo mode on it, or play against bots" ) );
+		return;
+	}
+	CG_RsClockPlay( qfalse );
+	RS_PhSmoothStop();
+	RS_PhFileName( ph.videoFile, sizeof( ph.videoFile ) );
+	ph.seq = !cg.demoPlayback;
+	ph.recFps = Com_Clampi( 10, 60, rs_photoVideoFps.integer );
+	ph.recPath = ph.pathCam && ph.pathN >= 2 ? qtrue : qfalse;
+	ph.recPart = ph.recFrames = 0;
+	ph.playMs = 0.0f;
+	if ( ph.seq ) {
+		RS_PhVideoCvars();
+		trap->Cvar_Set( "com_maxfps", va( "%i", ph.recFps ) );
+	}
+	if ( ph.recPath ) {	// mostra de onde o vídeo vai partir
+		VectorCopy( ph.path[0].org, ph.org );
+		VectorCopy( ph.path[0].ang, ph.ang );
+		ph.fovY = ph.path[0].fovY;
+		ph.orbit = qfalse;
+	}
+	ph.rec = RS_REC_COUNT;
+	ph.recMs = trap->Milliseconds();
+}
+
+static void RS_PhRecClose( rsRec_t then ) {	// fecha o trecho; depois, pausado ou salvando
+	if ( !ph.seq )
+		trap->SendConsoleCommand( "stopvideo\n" );
+	CG_RsClockRecord( 0.0f, qfalse );
+	RS_PhRestoreCvars();
+	RS_PhSmoothStop();
+	ph.rec = RS_REC_CLOSING;
+	ph.recThen = then;
+	ph.recWait = 4;
+	ph.hideUi = 4;
+}
+
+static void RS_PhRecSaveSoon( void ) {
+	ph.rec = RS_REC_CLOSING;
+	ph.recThen = RS_REC_SAVING;
+	ph.recWait = 1;
+}
+
+static void RS_PhRecFinish( void ) {
+	switch ( ph.rec ) {
+	case RS_REC_COUNT:
+		if ( ph.recPart ) {		// ia continuar um vídeo pausado
+			RS_PhRecSaveSoon();
+			break;
+		}
+		ph.rec = RS_REC_OFF;
+		RS_PhRestoreCvars();
+		RS_PhMessage( "%s", RS_PL( "Gravação cancelada", "Recording canceled" ) );
+		break;
+	case RS_REC_ON:			RS_PhRecClose( RS_REC_SAVING ); break;
+	case RS_REC_CLOSING:	ph.recThen = RS_REC_SAVING; break;
+	case RS_REC_PAUSED:		RS_PhRecSaveSoon(); break;
+	default: break;
+	}
+}
+
+static void RS_PhRecSaved( int pct ) {
+	char where[160];
+
+	if ( pct == 101 )
+		Com_sprintf( where, sizeof( where ), "%s videos/%s.avi  (%s)", RS_PL( "Vídeo salvo em", "Video saved to" ), ph.videoFile,
+			RS_PhClockText( (int)( ph.recFrames * 1000.0f / ph.recFps ) ) );
+	else if ( pct == 0 )
+		Q_strncpyz( where, RS_PL( "Nenhum quadro foi gravado", "No frames were recorded" ), sizeof( where ) );
+	else
+		Com_sprintf( where, sizeof( where ), RS_PL( "Não deu para juntar o vídeo. Os trechos estão em %s", "Could not join the video. The pieces are in %s" ),
+			ph.seq ? "screenshots/resolve_tmp/" : "videos/resolve_tmp/" );
+	RS_PhMessage( "%s", where );
+	trap->Print( "^3RESOLVE^7 %s\n", where );
+	ph.rec = RS_REC_OFF;
+}
+
+static void RS_PhRecSave( int budget ) {	// começa a juntar os trechos
+	const int had = ph.recFrames;
+
+	ph.rec = RS_REC_SAVING;
+	ph.recPct = 0;
+	ph.recFrames = CG_RsAviStart( ph.videoFile, ph.recFps, cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, ph.seq, ph.seq ? ph.recFrames : ph.recPart );
+	if ( !ph.recFrames )
+		RS_PhRecSaved( had ? -1 : 0 );
+	else if ( budget == 0 )
+		RS_PhRecSaved( CG_RsAviStep( 0 ) );
 }
 
 void CG_RsPhotoExit( void ) {
 	if ( !ph.active )
 		return;
-	RS_PhStopPlay( qfalse );
-	if ( ph.freeze == RS_FREEZE_DEMO || cg.demoPlayback )
-		trap->Cvar_Set( "cl_freezeDemo", "0" );
-	if ( ph.freeze == RS_FREEZE_PAUSE || ph.pauseWait )
+	ph.preview = qfalse;
+	ph.smoothing = qfalse;
+	RS_PhRestoreCvars();
+	CG_RsClockEnd();
+	if ( ph.pauseWait )
 		trap->Cvar_Set( "cl_paused", "0" );
 	if ( ph.jpegQuality[0] )
 		trap->Cvar_Set( "r_screenshotJpegQuality", ph.jpegQuality );
@@ -449,6 +644,35 @@ void CG_RsPhotoExit( void ) {
 	ph.freeze = RS_FREEZE_NONE;
 	ph.pauseWait = 0;
 	ph.shot = 0;
+	ph.seekTo = 0;
+}
+
+// o cgame vai embora (fim da demo, saída, vid_restart): salva o que foi gravado antes. O motor já fechou o AVI.
+void CG_RsPhotoShutdown( void ) {
+	if ( ph.active && ph.rec == RS_REC_SAVING )
+		RS_PhRecSaved( CG_RsAviStep( 0 ) );
+	else if ( ph.active && ( ph.rec == RS_REC_ON || ph.rec == RS_REC_PAUSED || ph.rec == RS_REC_CLOSING ) )
+		RS_PhRecSave( 0 );
+	CG_RsAviStop();
+	CG_RsPhotoExit();
+	CG_RsClockInit();
+}
+
+void CG_RsPhotoInit( void ) {
+	trap->Cvar_Register( NULL, "rs_photoSaved", "", CVAR_ARCHIVE );	// de uso interno
+	trap->Cvar_Register( NULL, "rs_photoClock", "0", 0 );
+	trap->Cvar_Register( NULL, "rs_photoSeek", "0", 0 );
+	trap->Cvar_Register( NULL, "rs_demoName", "", 0 );
+	trap->Cvar_Register( NULL, "rs_demoNext", "", 0 );
+	{	// nome deixado por quem abriu a demo; vazio = o rs_uidemo tenta descobrir
+		char demo[MAX_QPATH];
+		trap->Cvar_VariableStringBuffer( "rs_demoNext", demo, sizeof( demo ) );
+		trap->Cvar_Set( "rs_demoName", demo );
+		trap->Cvar_Set( "rs_demoNext", "" );
+	}
+	CG_RsClockInit();
+	RS_PhRestoreCvars();
+	rsPhFirst = 0;
 }
 
 static void RS_PhEnter( void ) {
@@ -495,8 +719,16 @@ static void RS_PhEnter( void ) {
 	ph.lastMs = trap->Milliseconds();
 	ph.panel = qtrue;
 	ph.shot = 0;
-	ph.play = RS_PLAY_NONE;
-	ph.step = 0;
+	ph.preview = ph.smoothing = qfalse;
+	ph.rec = RS_REC_OFF;
+	ph.rate = RS_PH_RATE1;
+	ph.seekTo = 0;
+	memset( ph.down, 0, sizeof( ph.down ) );
+	{	// a tecla que abriu ainda está no chão: a repetição dela não pode fechar
+		const int k = trap->Key_GetKey( "rs_photo" );
+		if ( k > 0 && k < MAX_KEYS && trap->Key_IsDown( k ) )
+			ph.down[k] = 1;
+	}
 	ph.glowSaved = RS_PhCvarFloat( "r_DynamicGlowIntensity" );
 	ph.glow = ph.glowSaved > 0.0f ? ph.glowSaved : 1.13f;
 	ph.glowTouched = qfalse;
@@ -509,7 +741,7 @@ static void RS_PhEnter( void ) {
 	ph.freeze = RS_FREEZE_NONE;
 	ph.pauseWait = 0;
 	if ( cg.demoPlayback ) {
-		trap->Cvar_Set( "cl_freezeDemo", "1" );
+		CG_RsClockBegin( RS_CLOCK_DEMO );
 		ph.freeze = RS_FREEZE_DEMO;
 	} else if ( local ) {
 		trap->Cvar_Set( "cl_paused", "1" );
@@ -517,15 +749,17 @@ static void RS_PhEnter( void ) {
 	}
 
 	trap->Key_SetCatcher( trap->Key_GetCatcher() | KEYCATCH_CGAME );
-	RS_PhMessage( "%s", RS_PL( "Photo mode: Esc para sair", "Photo mode: Esc to leave" ) );
+	RS_PhMessage( "%s", RS_PL( "P toca e pausa  ·  V grava  ·  clique tira foto  ·  Esc sai", "P plays and pauses  ·  V records  ·  click takes a photo  ·  Esc leaves" ) );
 }
 
 // /rs_photo: liga e desliga
 void CG_RsPhoto_f( void ) {
-	if ( ph.active )
-		CG_RsPhotoExit();
-	else
+	if ( !ph.active )
 		RS_PhEnter();
+	else if ( ph.rec != RS_REC_OFF )
+		RS_PhRecFinish();
+	else
+		CG_RsPhotoExit();
 }
 
 /*
@@ -546,7 +780,7 @@ static void RS_PhFileName( char *out, int size ) {
 }
 
 static void RS_PhTakeShot( void ) {
-	if ( ph.shot || ph.play )
+	if ( ph.shot || ph.preview || ( ph.rec != RS_REC_OFF && ph.rec != RS_REC_PAUSED ) )
 		return;
 	RS_PhFileName( ph.shotFile, sizeof( ph.shotFile ) );
 	ph.shot = 5;	// quadros sem interface antes e depois da captura
@@ -561,9 +795,7 @@ static void RS_PhShotFrame( void ) {
 		if ( rs_photoFormat.integer == 1 ) {
 			trap->SendConsoleCommand( va( "screenshot_png %s\n", ph.shotFile ) );
 		} else {
-			if ( !ph.jpegQuality[0] )
-				trap->Cvar_VariableStringBuffer( "r_screenshotJpegQuality", ph.jpegQuality, sizeof( ph.jpegQuality ) );
-			trap->Cvar_Set( "r_screenshotJpegQuality", "95" );
+			RS_PhJpegQuality();
 			trap->SendConsoleCommand( va( "screenshot %s\n", ph.shotFile ) );
 		}
 	} else if ( ph.shot == 0 ) {
@@ -600,6 +832,11 @@ static void RS_PhAddPathPoint( void ) {
 		}
 	}
 	ph.pathN++;
+	if ( ph.pathN == 2 ) {
+		ph.pathCam = qtrue;
+		RS_PhMessage( "%s", RS_PL( "Caminho pronto: o vídeo vai segui-lo  ·  L mostra", "Path ready: the video will follow it  ·  L previews" ) );
+		return;
+	}
 	RS_PhMessage( RS_PL( "Ponto %d do caminho", "Path point %d" ), ph.pathN );
 }
 
@@ -641,48 +878,153 @@ static void RS_PhPathEval( const rsCamKey_t *keys, int n, float u, rsCamKey_t *o
 	if ( out->fovY > RS_PH_FOV_MAX ) out->fovY = RS_PH_FOV_MAX;
 }
 
-static void RS_PhStartPlay( qboolean record ) {
+static void RS_PhPreview( void ) {
 	if ( ph.pathN < 2 ) {
 		RS_PhMessage( "%s", RS_PL( "Marque pelo menos 2 pontos com K", "Mark at least 2 points with K" ) );
 		return;
 	}
-	if ( ph.shot || ph.play )
+	if ( ph.shot || ph.preview || ph.rec != RS_REC_OFF )
 		return;
-	// o gravador de AVI do motor só funciona tocando demo; contra bots, com a cena congelada, cada
-	// quadro vira um JPG (o tempo não anda, então a demora para gravar não aparece no vídeo)
-	if ( record && !cg.demoPlayback && ph.freeze != RS_FREEZE_PAUSE ) {
-		RS_PhMessage( "%s", RS_PL( "Vídeo: grave uma demo (/record) e use o Photo mode nela, ou jogue contra bots",
-			"Video: record a demo (/record) and use Photo mode on it, or play against bots" ) );
-		return;
-	}
-	ph.playMs = 0;
-	ph.playStarted = qfalse;
+	RS_PhSmoothStop();
+	ph.playMs = 0.0f;
 	ph.orbit = qfalse;
-	ph.videoUnfrozen = RS_FREEZE_NONE;
-	ph.seq = qfalse;
-	ph.seqFrame = 0;
-	if ( record ) {
-		int fps = Com_Clampi( 10, 60, rs_photoVideoFps.integer );
-		RS_PhFileName( ph.videoFile, sizeof( ph.videoFile ) );
-		if ( cg.demoPlayback ) {
-			trap->Cvar_VariableStringBuffer( "cl_aviFrameRate", ph.aviFps, sizeof( ph.aviFps ) );
-			trap->Cvar_Set( "cl_aviFrameRate", va( "%d", fps ) );
-			trap->SendConsoleCommand( va( "video %s\n", ph.videoFile ) );
-		} else {
-			ph.seq = qtrue;
-			if ( !ph.jpegQuality[0] )
-				trap->Cvar_VariableStringBuffer( "r_screenshotJpegQuality", ph.jpegQuality, sizeof( ph.jpegQuality ) );
-			trap->Cvar_Set( "r_screenshotJpegQuality", "95" );
-		}
-		ph.play = RS_PLAY_RECORD;
+	ph.preview = qtrue;
+}
+
+static float RS_PhPathMs( void ) {
+	return 1000.0f * Com_Clampi( 2, 60, rs_photoVideoTime.integer );
+}
+
+/*
+===========================================================================
+Tempo: tocar, pausar, avançar um quadro, voltar
+===========================================================================
+*/
+
+static qboolean RS_PhNeedTime( void ) {
+	if ( RS_PhCanTime() )
+		return qtrue;
+	RS_PhMessage( "%s", ph.pauseWait ? RS_PL( "Congelando...", "Freezing..." )
+		: RS_PL( "Aqui o tempo não para: use numa demo ou contra bots", "Time does not stop here: use it on a demo or against bots" ) );
+	return qfalse;
+}
+
+static void RS_PhPlayPause( void ) {
+	if ( ph.preview || ph.shot || !RS_PhNeedTime() )
+		return;
+	switch ( ph.rec ) {
+	case RS_REC_ON:		RS_PhRecClose( RS_REC_PAUSED ); return;
+	case RS_REC_PAUSED:		// abre no próximo quadro: o motor não pode começar um AVI com o relógio parado
+		RS_PhSmoothStop();
+		ph.rec = RS_REC_COUNT;
+		ph.recMs = trap->Milliseconds() - RS_PH_COUNTMS;
+		return;
+	case RS_REC_OFF:	break;
+	default:			return;
+	}
+	if ( CG_RsClockPlaying() ) {
+		CG_RsClockPlay( qfalse );
+		RS_PhSmoothStop();
 	} else {
-		ph.play = RS_PLAY_PREVIEW;
+		CG_RsClockPlay( qtrue );
 	}
-	// vídeo com o tempo andando (demo): solta a demo só enquanto o caminho toca
-	if ( ph.videoLive && ph.freeze == RS_FREEZE_DEMO ) {
-		trap->Cvar_Set( "cl_freezeDemo", "0" );
-		ph.videoUnfrozen = RS_FREEZE_DEMO;
+}
+
+static void RS_PhStep( int frames ) {
+	if ( ph.preview || ph.shot || !RS_PhNeedTime() || ( ph.rec != RS_REC_OFF && ph.rec != RS_REC_PAUSED ) || CG_RsClockBusy() )
+		return;
+	RS_PhSmoothStop();
+	CG_RsClockStep( frames * 1000 / Com_Clampi( 10, 60, rs_photoVideoFps.integer ) );
+}
+
+static void RS_PhRate( int dir ) {
+	ph.rate = Com_Clampi( 0, RS_PH_NUMRATES - 1, ph.rate + dir );
+	CG_RsClockRate( rsPhRates[ph.rate].v );
+	RS_PhMessage( "%s %s", RS_PL( "Velocidade da cena", "Scene speed" ), rsPhRates[ph.rate].name );
+}
+
+// Voltar: a demo do JKA só anda para a frente. Ela recomeça e corre até o instante pedido.
+static void RS_PhBack( int ms ) {
+	rsPhSave_t		s;
+	fileHandle_t	f = 0;
+	char			demo[MAX_QPATH];
+
+	if ( ph.preview || ph.shot || ph.rec == RS_REC_ON || ph.rec == RS_REC_CLOSING || ph.rec == RS_REC_SAVING || ph.rec == RS_REC_COUNT )
+		return;
+	if ( !cg.demoPlayback ) {
+		RS_PhMessage( "%s", RS_PL( "Voltar no tempo só dá em demo", "Going back in time only works in demos" ) );
+		return;
 	}
+	if ( ph.rec == RS_REC_PAUSED ) {
+		RS_PhMessage( "%s", RS_PL( "Termine o vídeo (V) antes de voltar no tempo", "Finish the video (V) before going back in time" ) );
+		return;
+	}
+	trap->Cvar_VariableStringBuffer( "rs_demoName", demo, sizeof( demo ) );
+	if ( !demo[0] || strchr( demo, '"' ) || strchr( demo, ';' ) ) {
+		RS_PhMessage( "%s", RS_PL( "Para voltar no tempo, abra a demo pelo menu Demos ou com /rs_demo nome", "To go back in time, open the demo from the Demos menu or with /rs_demo name" ) );
+		return;
+	}
+	RS_PhSmoothStop();
+	memset( &s, 0, sizeof( s ) );
+	s.id = RS_PH_SAVEID;
+	s.firstTime = rsPhFirst;
+	s.seekTo = cg.time - ms > rsPhFirst + 50 ? cg.time - ms : rsPhFirst + 50;
+	VectorCopy( ph.org, s.cam.org ); VectorCopy( ph.ang, s.cam.ang ); s.cam.fovY = ph.fovY;
+	memcpy( s.mem, ph.mem, sizeof( s.mem ) ); memcpy( s.memOk, ph.memOk, sizeof( s.memOk ) );
+	memcpy( s.path, ph.path, sizeof( s.path ) ); s.pathN = ph.pathN;
+	s.pathCam = ph.pathCam; s.videoStill = ph.videoStill; s.rate = ph.rate; s.row = ph.row; s.panel = ph.panel;
+	s.orbit = ph.orbit; s.target = ph.target; s.orbitDist = ph.orbitDist; s.fovStart = ph.fovStart;
+	s.hideSelf = ph.hideSelf; s.hideOthers = ph.hideOthers;
+	memcpy( s.lightOrg, ph.lightOrg, sizeof( s.lightOrg ) ); memcpy( s.lightColor, ph.lightColor, sizeof( s.lightColor ) );
+	memcpy( s.lightPower, ph.lightPower, sizeof( s.lightPower ) );
+	s.lightN = ph.lightN; s.lightNext = ph.lightNext; s.curColor = ph.curColor; s.curPower = ph.curPower;
+	trap->FS_Open( RS_PH_STATE, &f, FS_WRITE );
+	if ( !f )
+		return;
+	trap->FS_Write( &s, sizeof( s ), f );
+	trap->FS_Close( f );
+	trap->Cvar_Set( "rs_photoSeek", "1" );
+	trap->Cvar_Set( "rs_demoNext", demo );
+	trap->SendConsoleCommand( va( "demo \"%s\"\n", demo ) );
+	RS_PhMessage( "%s", RS_PL( "Voltando no tempo...", "Going back in time..." ) );
+}
+
+// primeiro quadro depois de "," : reabre o Photo mode e corre até o instante
+static void RS_PhResumeSeek( void ) {
+	rsPhSave_t		s;
+	fileHandle_t	f = 0;
+	int				len;
+
+	trap->Cvar_Set( "rs_photoSeek", "0" );
+	if ( !cg.demoPlayback )
+		return;
+	len = trap->FS_Open( RS_PH_STATE, &f, FS_READ );
+	if ( !f )
+		return;
+	memset( &s, 0, sizeof( s ) );
+	if ( len == (int)sizeof( s ) )
+		trap->FS_Read( &s, sizeof( s ), f );
+	trap->FS_Close( f );
+	if ( s.id != RS_PH_SAVEID )
+		return;
+	RS_PhEnter();
+	if ( !ph.active )
+		return;
+	VectorCopy( s.cam.org, ph.org ); VectorCopy( s.cam.ang, ph.ang ); ph.fovY = s.cam.fovY;
+	memcpy( ph.mem, s.mem, sizeof( s.mem ) ); memcpy( ph.memOk, s.memOk, sizeof( s.memOk ) );
+	memcpy( ph.path, s.path, sizeof( s.path ) ); ph.pathN = Com_Clampi( 0, RS_PH_PATHMAX, s.pathN );
+	ph.pathCam = s.pathCam; ph.videoStill = s.videoStill; ph.row = Com_Clampi( 0, RS_ROW_COUNT - 1, s.row ); ph.panel = s.panel;
+	ph.orbit = s.orbit; ph.target = Com_Clampi( 0, MAX_CLIENTS - 1, s.target ); ph.orbitDist = s.orbitDist; ph.fovStart = s.fovStart;
+	ph.hideSelf = s.hideSelf; ph.hideOthers = s.hideOthers;
+	memcpy( ph.lightOrg, s.lightOrg, sizeof( s.lightOrg ) ); memcpy( ph.lightColor, s.lightColor, sizeof( s.lightColor ) );
+	memcpy( ph.lightPower, s.lightPower, sizeof( s.lightPower ) );
+	ph.lightN = Com_Clampi( 0, RS_PH_LIGHTS, s.lightN ); ph.lightNext = Com_Clampi( 0, RS_PH_LIGHTS - 1, s.lightNext );
+	ph.curColor = Com_Clampi( 0, RS_PH_NUMCOLORS - 1, s.curColor ); ph.curPower = s.curPower;
+	ph.rate = Com_Clampi( 0, RS_PH_NUMRATES - 1, s.rate );
+	CG_RsClockRate( rsPhRates[ph.rate].v );
+	ph.seekTo = s.seekTo;
+	ph.seekFrom = cg.time;
+	rsPhFirst = s.firstTime;
 }
 
 static void RS_PhAddLight( void ) {
@@ -717,7 +1059,11 @@ Painel: valores e mudanças
 static qboolean RS_PhRowEnabled( int row ) {
 	switch ( row ) {
 	case RS_ROW_TARGET:		return ph.orbit;
-	case RS_ROW_VIDEOTIME:	return ph.freeze == RS_FREEZE_DEMO;
+	case RS_ROW_PLAY: case RS_ROW_RATE: case RS_ROW_VIDEOTIME:
+							return RS_PhCanTime();
+	case RS_ROW_BACK:		return cg.demoPlayback;
+	case RS_ROW_DURATION: case RS_ROW_PREVIEW:
+							return ph.pathN >= 2 ? qtrue : qfalse;
 	case RS_ROW_GLOW:		return RS_PhCvarInt( "r_DynamicGlow" ) ? qtrue : qfalse;
 	default:				return qtrue;
 	}
@@ -747,6 +1093,9 @@ static void RS_PhLens( int dir ) {
 
 static void RS_PhChange( int row, int dir ) {
 	switch ( row ) {
+	case RS_ROW_PLAY:		RS_PhPlayPause(); break;
+	case RS_ROW_RATE:		RS_PhRate( dir ); break;
+	case RS_ROW_BACK:		RS_PhBack( RS_PH_BACKMS ); break;
 	case RS_ROW_LENS:		RS_PhLens( dir ); break;
 	case RS_ROW_ROLL:
 		ph.ang[ROLL] = 5.0f * roundf( ( ph.ang[ROLL] + 5.0f * dir ) / 5.0f );
@@ -790,12 +1139,24 @@ static void RS_PhChange( int row, int dir ) {
 	case RS_ROW_FORMAT:		RS_PhSetCvarInt( "rs_photoFormat", !rs_photoFormat.integer, 0, 1, qfalse ); break;
 	case RS_ROW_PATH:
 		if ( dir > 0 ) RS_PhAddPathPoint();
-		else if ( ph.pathN ) { ph.pathN--; RS_PhMessage( RS_PL( "Caminho: %d pontos", "Path: %d points" ), ph.pathN ); }
+		else if ( ph.pathN ) { if ( --ph.pathN < 2 ) ph.pathCam = qfalse; RS_PhMessage( RS_PL( "Caminho: %d pontos", "Path: %d points" ), ph.pathN ); }
 		break;
-	case RS_ROW_DURATION:	RS_PhSetCvarInt( "rs_photoVideoTime", rs_photoVideoTime.integer + dir, 2, 20, qfalse ); break;
-	case RS_ROW_VIDEOTIME:	ph.videoLive = !ph.videoLive; break;
-	case RS_ROW_PREVIEW:	RS_PhStartPlay( qfalse ); break;
-	case RS_ROW_RECORD:		RS_PhStartPlay( qtrue ); break;
+	case RS_ROW_DURATION:	RS_PhSetCvarInt( "rs_photoVideoTime", rs_photoVideoTime.integer + dir, 2, 60, qfalse ); break;
+	case RS_ROW_VIDEOCAM:
+		if ( ph.pathN < 2 ) RS_PhMessage( "%s", RS_PL( "Marque 2 pontos com K para ter um caminho", "Mark 2 points with K to have a path" ) );
+		else ph.pathCam = !ph.pathCam;
+		break;
+	case RS_ROW_VIDEOTIME:	ph.videoStill = !ph.videoStill; break;
+	case RS_ROW_FPS: {
+		int i, best = 0;
+		for ( i = 0; i < RS_PH_NUMFPS; i++ )
+			if ( abs( rsPhFps[i] - rs_photoVideoFps.integer ) < abs( rsPhFps[best] - rs_photoVideoFps.integer ) ) best = i;
+		trap->Cvar_Set( "rs_photoVideoFps", va( "%i", rsPhFps[Com_Clampi( 0, RS_PH_NUMFPS - 1, best + dir )] ) );
+		break;
+	}
+	case RS_ROW_SMOOTH:		RS_PhSetCvarInt( "rs_photoSmooth", rs_photoSmooth.integer + 10 * dir, 0, 100, qfalse ); break;
+	case RS_ROW_PREVIEW:	RS_PhPreview(); break;
+	case RS_ROW_RECORD:		if ( ph.rec == RS_REC_OFF ) RS_PhRecStart(); else RS_PhRecFinish(); break;
 	case RS_ROW_SHOT:		RS_PhTakeShot(); break;
 	default:				break;
 	}
@@ -806,12 +1167,18 @@ static void RS_PhRowText( int row, const char **label, char *val, int size ) {
 	qboolean pt = RS_PhPT();
 	val[0] = 0;
 	switch ( row ) {
+	case RS_ROW_PLAY:
+		*label = pt ? "Tocar e pausar  (P)" : "Play and pause  (P)";
+		Q_strncpyz( val, !RS_PhCanTime() ? ( pt ? "só demo ou bots" : "demos or bots only" ) : CG_RsClockPlaying() ? ( pt ? "Tocando" : "Playing" ) : ( pt ? "Pausado" : "Paused" ), size );
+		break;
+	case RS_ROW_RATE:		*label = pt ? "Velocidade da cena  (Z / X)" : "Scene speed  (Z / X)"; Q_strncpyz( val, rsPhRates[ph.rate].name, size ); break;
+	case RS_ROW_BACK:		*label = pt ? "Voltar 5 segundos  (,)" : "Go back 5 seconds  (,)"; Q_strncpyz( val, cg.demoPlayback ? RS_PhClockText( cg.time - rsPhFirst ) : ( pt ? "só em demo" : "demos only" ), size ); break;
 	case RS_ROW_LENS:
 		*label = pt ? "Lente" : "Lens";
 		Com_sprintf( val, size, "%d mm  (%d°)", (int)( RS_PhLensMM( ph.fovY ) + 0.5f ), (int)( ph.fovY + 0.5f ) );
 		break;
 	case RS_ROW_ROLL:		*label = pt ? "Inclinação" : "Roll"; Com_sprintf( val, size, "%d°", (int)roundf( ph.ang[ROLL] ) ); break;
-	case RS_ROW_SPEED:		*label = pt ? "Velocidade" : "Speed"; Com_sprintf( val, size, "%d", rs_photoSpeed.integer ); break;
+	case RS_ROW_SPEED:		*label = pt ? "Velocidade da câmera" : "Camera speed"; Com_sprintf( val, size, "%d", rs_photoSpeed.integer ); break;
 	case RS_ROW_MODE:		*label = pt ? "Câmera" : "Camera"; Q_strncpyz( val, ph.orbit ? ( pt ? "Órbita" : "Orbit" ) : ( pt ? "Livre" : "Free" ), size ); break;
 	case RS_ROW_TARGET:
 		*label = pt ? "Alvo da órbita" : "Orbit target";
@@ -857,14 +1224,18 @@ static void RS_PhRowText( int row, const char **label, char *val, int size ) {
 	case RS_ROW_MARK:		*label = pt ? "Marca RESOLVE" : "RESOLVE mark"; Q_strncpyz( val, rs_photoMark.integer ? ( pt ? "Ligada" : "On" ) : ( pt ? "Desligada" : "Off" ), size ); break;
 	case RS_ROW_FORMAT:		*label = pt ? "Formato da foto" : "Photo format"; Q_strncpyz( val, rs_photoFormat.integer == 1 ? "PNG" : "JPG", size ); break;
 	case RS_ROW_PATH:		*label = pt ? "Pontos do caminho  (K)" : "Path points  (K)"; Com_sprintf( val, size, "%d/%d", ph.pathN, RS_PH_PATHMAX ); break;
-	case RS_ROW_DURATION:	*label = pt ? "Duração do vídeo" : "Video length"; Com_sprintf( val, size, "%d s", rs_photoVideoTime.integer ); break;
-	case RS_ROW_VIDEOTIME:
-		*label = pt ? "Tempo no vídeo" : "Time in video";
-		if ( ph.freeze != RS_FREEZE_DEMO ) Q_strncpyz( val, ph.freeze == RS_FREEZE_PAUSE ? ( pt ? "congelado" : "frozen" ) : ( pt ? "só em demo" : "demos only" ), size );
-		else Q_strncpyz( val, ph.videoLive ? ( pt ? "Andando" : "Running" ) : ( pt ? "Congelado" : "Frozen" ), size );
+	case RS_ROW_VIDEOCAM:
+		*label = pt ? "Câmera do vídeo" : "Video camera";
+		Q_strncpyz( val, ph.pathCam ? ( pt ? "Segue o caminho" : "Follows the path" ) : ( pt ? "Livre, na sua mão" : "Free, in your hands" ), size );
 		break;
-	case RS_ROW_PREVIEW:	*label = pt ? "Prévia do caminho  (L)" : "Preview path  (L)"; break;
-	case RS_ROW_RECORD:		*label = pt ? "Gravar vídeo  (V)" : "Record video  (V)"; break;
+	case RS_ROW_DURATION:	*label = pt ? "Duração do caminho" : "Path length"; Com_sprintf( val, size, "%d s", rs_photoVideoTime.integer ); break;
+	case RS_ROW_VIDEOTIME:	*label = pt ? "Cena no vídeo" : "Scene in the video"; Q_strncpyz( val, ph.videoStill ? ( pt ? "Parada" : "Still" ) : ( pt ? "Andando" : "Moving" ), size ); break;
+	case RS_ROW_FPS:		*label = pt ? "Quadros por segundo" : "Frames per second"; Com_sprintf( val, size, "%d", rs_photoVideoFps.integer ); break;
+	case RS_ROW_SMOOTH:		*label = pt ? "Suavizar a câmera" : "Smooth the camera"; Com_sprintf( val, size, "%d%%", rs_photoSmooth.integer ); break;
+	case RS_ROW_PREVIEW:	*label = pt ? "Ver o caminho  (L)" : "Preview the path  (L)"; break;
+	case RS_ROW_RECORD:
+		*label = ph.rec == RS_REC_PAUSED ? ( pt ? "Terminar e salvar  (V)" : "Finish and save  (V)" ) : ( pt ? "Gravar vídeo a partir daqui  (V)" : "Record video from here  (V)" );
+		break;
 	case RS_ROW_SHOT:		*label = pt ? "Tirar foto  (clique)" : "Take photo  (click)"; break;
 	default:				*label = ""; break;
 	}
@@ -889,21 +1260,42 @@ qboolean CG_RsPhotoKey( int key, qboolean down ) {
 
 	if ( !ph.active )
 		return qfalse;
-	if ( !down )
+	// cada letra chega duas vezes: como tecla e como texto digitado. Sem este corte, o "v" digitado
+	// parava a gravação no mesmo instante em que a tecla V a começava.
+	if ( key & K_CHAR_FLAG )
 		return qtrue;
-
-	// durante a prévia ou o vídeo, qualquer tecla interrompe
-	if ( ph.play ) {
-		RS_PhStopPlay( qfalse );
-		RS_PhMessage( "%s", RS_PL( "Caminho interrompido", "Path stopped" ) );
+	if ( key < 0 || key >= MAX_KEYS )
+		return qtrue;
+	if ( !down ) {
+		ph.down[key] = 0;
 		return qtrue;
 	}
+	// segurar repete só o que faz sentido repetir: quadro a quadro, painel e roda
+	if ( ph.down[key] && key != A_PERIOD && key != A_CURSOR_UP && key != A_CURSOR_DOWN && key != A_CURSOR_LEFT && key != A_CURSOR_RIGHT )
+		return qtrue;
+	if ( key != A_MWHEELUP && key != A_MWHEELDOWN )
+		ph.down[key] = 1;
 
 	toggle = trap->Key_GetKey( "rs_photo" );
-	if ( key == toggle && key > 0 ) {
-		CG_RsPhotoExit();
+	if ( ph.seekTo )
+		return qtrue;
+	if ( ph.preview ) {
+		ph.preview = qfalse;
+		RS_PhMessage( "%s", RS_PL( "Prévia encerrada", "Preview ended" ) );
 		return qtrue;
 	}
+	if ( key == toggle && key > 0 ) {
+		CG_RsPhoto_f();
+		return qtrue;
+	}
+	if ( RS_PhKeyIs( key, A_LOW_P ) ) { RS_PhPlayPause(); return qtrue; }
+	if ( RS_PhKeyIs( key, A_LOW_V ) ) {
+		if ( ph.rec == RS_REC_OFF ) RS_PhRecStart(); else RS_PhRecFinish();
+		return qtrue;
+	}
+	// gravando, só valem P, V, a lente e a câmera: um toque errado não estraga o vídeo
+	if ( ph.rec != RS_REC_OFF && ph.rec != RS_REC_PAUSED && key != A_MWHEELUP && key != A_MWHEELDOWN )
+		return qtrue;
 
 	if ( key == A_MOUSE1 || key == A_PRINTSCREEN || key == A_F12 ) {
 		RS_PhTakeShot();
@@ -965,17 +1357,19 @@ qboolean CG_RsPhotoKey( int key, qboolean down ) {
 		return qtrue;
 	}
 	if ( key == A_PERIOD ) {
-		if ( ph.freeze == RS_FREEZE_DEMO ) {
-			trap->Cvar_Set( "cl_freezeDemo", "0" );
-			ph.step = 2;
-		}
+		RS_PhStep( ( trap->Key_IsDown( A_SHIFT ) || trap->Key_IsDown( A_SHIFT2 ) ) ? 10 : 1 );
 		return qtrue;
 	}
+	if ( key == A_COMMA ) {
+		RS_PhBack( RS_PH_BACKMS );
+		return qtrue;
+	}
+	if ( RS_PhKeyIs( key, A_LOW_Z ) ) { RS_PhRate( -1 ); return qtrue; }
+	if ( RS_PhKeyIs( key, A_LOW_X ) ) { RS_PhRate( 1 ); return qtrue; }
 	if ( RS_PhKeyIs( key, A_LOW_F ) ) { RS_PhChange( RS_ROW_MODE, 1 ); return qtrue; }
 	if ( RS_PhKeyIs( key, A_LOW_T ) ) { ph.target = RS_PhNextTarget( ph.target, 1 ); if ( !ph.orbit ) RS_PhChange( RS_ROW_MODE, 1 ); return qtrue; }
 	if ( RS_PhKeyIs( key, A_LOW_K ) ) { RS_PhAddPathPoint(); return qtrue; }
-	if ( RS_PhKeyIs( key, A_LOW_L ) ) { RS_PhStartPlay( qfalse ); return qtrue; }
-	if ( RS_PhKeyIs( key, A_LOW_V ) ) { RS_PhStartPlay( qtrue ); return qtrue; }
+	if ( RS_PhKeyIs( key, A_LOW_L ) ) { RS_PhPreview(); return qtrue; }
 	if ( RS_PhKeyIs( key, A_LOW_R ) ) { ph.ang[ROLL] = 0.0f; ph.fovY = ph.fovStart; RS_PhMessage( "%s", RS_PL( "Lente e inclinação de volta ao normal", "Lens and roll reset" ) ); return qtrue; }
 	if ( RS_PhKeyIs( key, A_LOW_H ) ) { ph.hideSelf = !ph.hideSelf; return qtrue; }
 	return qtrue;
@@ -993,7 +1387,8 @@ qboolean CG_RsPhotoMouse( int dx, int dy ) {
 static qboolean RS_PhHeld( const char *bind, int low ) {
 	if ( bind && bind[0] ) {
 		int k = trap->Key_GetKey( bind );
-		if ( k > 0 && trap->Key_IsDown( k ) )
+		// "," e "." são do tempo aqui, mesmo se o jogador anda com elas (a tecla padrão do JKA é essa)
+		if ( k > 0 && k != A_COMMA && k != A_PERIOD && trap->Key_IsDown( k ) )
 			return qtrue;
 	}
 	if ( low && ( trap->Key_IsDown( low ) || trap->Key_IsDown( low - A_LOW_A + A_CAP_A ) ) )
@@ -1007,18 +1402,127 @@ Quadro: estado, movimento, vista
 ===========================================================================
 */
 
+// voltando no tempo: a demo recomeçada corre até o instante pedido
+static void RS_PhSeekFrame( void ) {
+	const int left = ph.seekTo - cg.time;
+
+	if ( left <= 0 ) {
+		ph.seekTo = 0;
+		RS_PhMessage( "%s %s", RS_PL( "Pausado em", "Paused at" ), RS_PhClockText( cg.time - rsPhFirst ) );
+		return;
+	}
+	if ( !CG_RsClockBusy() )
+		CG_RsClockStep( left > 400 ? 400 : left );
+}
+
+// a gravação, quadro a quadro. qtrue = a câmera segue o caminho neste quadro.
+static qboolean RS_PhRecFrame( void ) {
+	rsCamKey_t	k;
+	const float	per = 1000.0f / ph.recFps;
+
+	switch ( ph.rec ) {
+	case RS_REC_COUNT:
+		if ( trap->Milliseconds() - ph.recMs >= RS_PH_COUNTMS )
+			RS_PhRecOpen();		// o motor abre o arquivo antes do próximo quadro, que é o primeiro gravado
+		break;
+	case RS_REC_ON:
+		if ( ph.warm > 0 ) {
+			ph.warm--;
+			break;
+		}
+		ph.recFrames++;
+		// quadros JPG: o comando roda no começo do próximo quadro e lê este, já desenhado sem interface
+		if ( ph.seq )
+			trap->SendConsoleCommand( va( "screenshot resolve_tmp/%06i\n", ph.recFrames ) );
+		if ( ph.recPath ) {
+			const float total = RS_PhPathMs();
+
+			RS_PhPathEval( ph.path, ph.pathN, ph.playMs / total, &k );
+			RS_PhLoadKey( &k );
+			ph.playMs += per;
+			if ( ph.playMs > total + 0.5f )
+				RS_PhRecClose( RS_REC_SAVING );		// este é o último quadro
+			return qtrue;
+		}
+		break;
+	case RS_REC_CLOSING:
+		if ( --ph.recWait > 0 )
+			break;
+		if ( ph.recThen == RS_REC_SAVING )
+			RS_PhRecSave( 1 );
+		else
+			ph.rec = RS_REC_PAUSED;
+		break;
+	case RS_REC_SAVING:
+		ph.recPct = CG_RsAviStep( 25 );
+		if ( ph.recPct < 0 || ph.recPct > 100 )
+			RS_PhRecSaved( ph.recPct );
+		break;
+	default: break;
+	}
+	return qfalse;
+}
+
+static void RS_PhSmooth( float ms ) {
+	const qboolean	live = ( ph.rec == RS_REC_ON && !ph.recPath ) || ( ph.rec == RS_REC_OFF && CG_RsClockPlaying() ) ? qtrue : qfalse;
+	const float		time = Com_Clampi( 0, 100, rs_photoSmooth.integer ) * 3.5f;
+	float			a;
+	int				i;
+
+	if ( !live || time <= 0.0f ) {
+		RS_PhSmoothStop();
+		return;
+	}
+	if ( !ph.smoothing ) {
+		VectorCopy( ph.org, ph.vorg );
+		VectorCopy( ph.ang, ph.vang );
+		ph.vfov = ph.fovY;
+		ph.smoothing = qtrue;
+	}
+	a = 1.0f - expf( -ms / time );
+	for ( i = 0; i < 3; i++ ) {
+		ph.vorg[i] += ( ph.org[i] - ph.vorg[i] ) * a;
+		ph.vang[i] += AngleNormalize180( ph.ang[i] - ph.vang[i] ) * a;
+	}
+	ph.vfov += ( ph.fovY - ph.vfov ) * a;
+}
+
+static qboolean RS_PhCamera( void );
+
 // antes de CG_CalcViewValues: decide se o próprio personagem aparece
 void CG_RsPhotoFrame( void ) {
+	if ( cg.demoPlayback && !rsPhFirst ) {
+		rsPhFirst = cg.time;
+		{
+			char demo[MAX_QPATH];
+			trap->Cvar_VariableStringBuffer( "rs_demoName", demo, sizeof( demo ) );
+			if ( !demo[0] )
+				trap->SendConsoleCommand( "rs_uidemo\n" );	// a interface responde em rs_demoName
+		}
+		if ( RS_PhCvarInt( "rs_photoSeek" ) )
+			RS_PhResumeSeek();
+	}
+	if ( ph.active && RS_PhCamera() )
+		RS_PhSmooth( ph.rec == RS_REC_ON ? 1000.0f / ph.recFps : (float)ph.frameMs );
+	CG_RsClockFrame();	// por último: vale para o próximo quadro
+}
+
+static qboolean RS_PhCamera( void ) {
 	int now, dt;
-	float sec, playStep;
+	float sec;
 
-	if ( !ph.active )
-		return;
-
-	// Esc (o motor tira a captura de teclas) ou um menu aberto: sai
+	// Esc (o motor tira a captura de teclas) ou um menu aberto. Gravando, termina e salva; senão, sai.
 	if ( !( trap->Key_GetCatcher() & KEYCATCH_CGAME ) || ( trap->Key_GetCatcher() & KEYCATCH_UI ) ) {
-		CG_RsPhotoExit();
-		return;
+		const qboolean menu = ( trap->Key_GetCatcher() & KEYCATCH_UI ) ? qtrue : qfalse;
+
+		if ( ph.rec == RS_REC_OFF && !ph.seekTo && ( !ph.preview || menu ) ) {
+			CG_RsPhotoExit();
+			return qfalse;
+		}
+		ph.preview = qfalse;
+		RS_PhRecFinish();
+		if ( !menu )
+			trap->Key_SetCatcher( trap->Key_GetCatcher() | KEYCATCH_CGAME );
 	}
 
 	// o motor só pausa o servidor local com um humano: confere se pausou
@@ -1026,6 +1530,7 @@ void CG_RsPhotoFrame( void ) {
 		if ( RS_PhCvarInt( "sv_paused" ) ) {
 			ph.freeze = RS_FREEZE_PAUSE;
 			ph.pauseWait = 0;
+			CG_RsClockBegin( RS_CLOCK_LOCAL );
 		} else if ( ++ph.pauseWait > 12 ) {
 			trap->Cvar_Set( "cl_paused", "0" );
 			ph.pauseWait = 0;
@@ -1033,28 +1538,16 @@ void CG_RsPhotoFrame( void ) {
 		}
 	}
 
-	// demo: '.' anda dois quadros e congela de novo
-	if ( ph.step && --ph.step == 0 && ph.freeze == RS_FREEZE_DEMO )
-		trap->Cvar_Set( "cl_freezeDemo", "1" );
-
 	cg.renderingThirdPerson = ph.hideSelf ? qfalse : qtrue;
 
 	now = trap->Milliseconds();
 	dt = now - ph.lastMs;
 	ph.lastMs = now;
-	if ( ph.play == RS_PLAY_RECORD ) {
-		// gravando: o motor grava um quadro por desenho, em intervalos fixos
-		int fps = rs_photoVideoFps.integer;
-		if ( fps < 10 ) fps = 10;
-		if ( fps > 60 ) fps = 60;
-		dt = 1000 / fps;
-	}
 	if ( dt < 0 ) dt = 0;
 	if ( dt > 100 ) dt = 100;
-	sec = dt * 0.001f;
-	playStep = (float)dt;
-	if ( ph.play == RS_PLAY_RECORD )
-		playStep = 1000.0f / Com_Clampi( 10, 60, rs_photoVideoFps.integer );	// exato, sem arredondar o quadro
+	ph.frameMs = dt;
+	// gravando, cada desenho vale um quadro do vídeo
+	sec = ph.rec == RS_REC_ON ? 1.0f / ph.recFps : dt * 0.001f;
 	ph.grainSeed++;
 
 	RS_PhShotFrame();
@@ -1062,25 +1555,29 @@ void CG_RsPhotoFrame( void ) {
 	if ( ph.hideUi > 0 )
 		ph.hideUi--;
 
-	if ( ph.play ) {
-		rsCamKey_t k;
-		float total = 1000.0f * Com_Clampi( 2, 20, rs_photoVideoTime.integer );
-		if ( ph.playStarted )
-			ph.playMs += playStep;
-		ph.playStarted = qtrue;
+	if ( ph.seekTo ) {
+		RS_PhSeekFrame();
 		ph.mdx = ph.mdy = 0.0f;
-		if ( ph.playMs > total + 0.5f ) {
-			RS_PhPathEval( ph.path, ph.pathN, 1.0f, &k );
-			RS_PhLoadKey( &k );
-			RS_PhStopPlay( qtrue );
-			return;
-		}
-		RS_PhPathEval( ph.path, ph.pathN, ph.playMs / total, &k );
+		return qfalse;
+	}
+	if ( RS_PhRecFrame() ) {
+		ph.mdx = ph.mdy = 0.0f;
+		return qfalse;
+	}
+	if ( ph.preview ) {
+		rsCamKey_t k;
+
+		RS_PhPathEval( ph.path, ph.pathN, ph.playMs / RS_PhPathMs(), &k );
 		RS_PhLoadKey( &k );
-		// quadros JPG: o comando roda no começo do próximo quadro e lê este, já desenhado sem interface
-		if ( ph.play == RS_PLAY_RECORD && ph.seq )
-			trap->SendConsoleCommand( va( "screenshot %s/%04d\n", ph.videoFile, ++ph.seqFrame ) );
-		return;
+		ph.mdx = ph.mdy = 0.0f;
+		if ( ph.playMs >= RS_PhPathMs() )
+			ph.preview = qfalse;
+		ph.playMs += dt;
+		return qfalse;
+	}
+	if ( ph.recPath && ( ph.rec == RS_REC_ON || ph.rec == RS_REC_COUNT ) ) {	// a câmera é do caminho
+		ph.mdx = ph.mdy = 0.0f;
+		return qfalse;
 	}
 
 	// mouse
@@ -1151,6 +1648,7 @@ void CG_RsPhotoFrame( void ) {
 			}
 		}
 	}
+	return qtrue;
 }
 
 // depois de CG_CalcViewValues: troca a vista pela da câmera do Photo mode
@@ -1159,13 +1657,13 @@ void CG_RsPhotoView( void ) {
 
 	if ( !ph.active )
 		return;
-	VectorCopy( ph.org, cg.refdef.vieworg );
-	VectorCopy( ph.ang, cg.refdef.viewangles );
-	AnglesToAxis( ph.ang, cg.refdef.viewaxis );
-	cg.refdef.fov_y = ph.fovY;
-	x = cg.refdef.height / tanf( DEG2RAD( ph.fovY ) * 0.5f );
+	VectorCopy( ph.smoothing ? ph.vorg : ph.org, cg.refdef.vieworg );
+	VectorCopy( ph.smoothing ? ph.vang : ph.ang, cg.refdef.viewangles );
+	AnglesToAxis( cg.refdef.viewangles, cg.refdef.viewaxis );
+	cg.refdef.fov_y = ph.smoothing ? ph.vfov : ph.fovY;
+	x = cg.refdef.height / tanf( DEG2RAD( cg.refdef.fov_y ) * 0.5f );
 	cg.refdef.fov_x = RAD2DEG( atanf( cg.refdef.width / x ) ) * 2.0f;
-	cg.refdef.viewContents = CG_PointContents( ph.org, -1 );
+	cg.refdef.viewContents = CG_PointContents( cg.refdef.vieworg, -1 );
 }
 
 void CG_RsPhotoAddLights( void ) {
@@ -1341,20 +1839,20 @@ static void RS_PhDrawPath( void ) {
 }
 
 static void RS_PhDrawPanel( void ) {
-	static const vec4_t white = { RS_COL_WHITE }, dim = { 0.949f, 0.965f, 0.980f, 0.55f }, cyan = { RS_COL_CYAN }, amber = { RS_COL_AMBER };
+	static const vec4_t white = { RS_COL_WHITE }, dim = { 0.949f, 0.965f, 0.980f, 0.55f }, cyan = { RS_COL_CYAN }, amber = { RS_COL_AMBER }, red = { RS_COL_RED };
 	static const struct { int row; const char *pt, *en; } heads[] = {
-		{ RS_ROW_LENS, "CÂMERA", "CAMERA" }, { RS_ROW_FILTER, "IMAGEM", "IMAGE" }, { RS_ROW_LIGHT, "LUZ", "LIGHT" },
-		{ RS_ROW_SELF, "CENA", "SCENE" }, { RS_ROW_PATH, "VÍDEO", "VIDEO" }, { RS_ROW_SHOT, "", "" }
+		{ RS_ROW_PLAY, "TEMPO", "TIME" }, { RS_ROW_LENS, "CÂMERA", "CAMERA" }, { RS_ROW_FILTER, "IMAGEM", "IMAGE" }, { RS_ROW_LIGHT, "LUZ", "LIGHT" },
+		{ RS_ROW_SELF, "CENA", "SCENE" }, { RS_ROW_VIDEOCAM, "VÍDEO", "VIDEO" }, { RS_ROW_SHOT, "", "" }
 	};
-	float w = 214.0f * rsPhF, x = SCREEN_WIDTH - w - 10.0f * rsPhF, y = 30.0f, rowH = 12.2f;
+	float w = 214.0f * rsPhF, x = SCREEN_WIDTH - w - 10.0f * rsPhF, y = 22.0f, rowH = 11.1f;
 	float pad = 8.0f * rsPhF;
 	int i, h = 0;
 	qboolean pt = RS_PhPT();
 	float top = y;
 
 	// fundo
-	RS_PhFill( x, top - 6.0f, w, ( RS_ROW_COUNT + 5 ) * rowH + 16.0f, 0.043f, 0.059f, 0.078f, 0.78f );
-	RS_PhFill( x, top - 6.0f, 2.0f * rsPhF, ( RS_ROW_COUNT + 5 ) * rowH + 16.0f, RS_COL_CYAN );
+	RS_PhFill( x, top - 6.0f, w, ( RS_ROW_COUNT + 6 ) * rowH + 24.0f, 0.043f, 0.059f, 0.078f, 0.78f );
+	RS_PhFill( x, top - 6.0f, 2.0f * rsPhF, ( RS_ROW_COUNT + 6 ) * rowH + 24.0f, RS_COL_CYAN );
 
 	for ( i = 0; i < RS_ROW_COUNT; i++ ) {
 		const char *label = "";
@@ -1365,7 +1863,7 @@ static void RS_PhDrawPanel( void ) {
 		if ( h < (int)ARRAY_LEN( heads ) && heads[h].row == i ) {
 			if ( heads[h].pt[0] ) {
 				y += 3.0f;
-				RS_PhText( x + pad, y, 0.33f, cyan, pt ? heads[h].pt : heads[h].en, 0 );
+				RS_PhText( x + pad, y, 0.31f, cyan, pt ? heads[h].pt : heads[h].en, 0 );
 				y += rowH;
 			} else {
 				y += 5.0f;
@@ -1380,11 +1878,11 @@ static void RS_PhDrawPanel( void ) {
 			RS_PhFill( x + 2.0f * rsPhF, y - 1.5f, w - 2.0f * rsPhF, rowH, 0.247f, 0.878f, 1.0f, 0.16f );
 		if ( i == RS_ROW_SHOT ) {
 			RS_PhFill( x + pad, y - 1.0f, w - pad * 2.0f, rowH + 1.0f, sel ? 1.0f : 0.247f, sel ? 0.69f : 0.878f, sel ? 0.125f : 1.0f, sel ? 0.95f : 0.85f );
-			RS_PhText( x + w * 0.5f, y, 0.37f, colorBlack, label, 1 );
+			RS_PhText( x + w * 0.5f, y, 0.35f, colorBlack, label, 1 );
 		} else {
-			RS_PhText( x + pad, y, 0.36f, lc, label, 0 );
+			RS_PhText( x + pad, y, 0.34f, i == RS_ROW_RECORD ? red : lc, label, 0 );
 			if ( val[0] )
-				RS_PhText( x + w - pad, y, 0.36f, vc, val, 2 );
+				RS_PhText( x + w - pad, y, 0.34f, vc, val, 2 );
 		}
 		y += rowH;
 	}
@@ -1396,18 +1894,26 @@ static void RS_PhDrawStatus( void ) {
 	const char *state;
 	float x = 12.0f * rsPhF;
 
-	RS_PhText( x, 12.0f, 0.46f, white, "PHOTO MODE", 0 );
-	switch ( ph.freeze ) {
-	case RS_FREEZE_DEMO:	state = pt ? "Demo congelada  ·  . avança um quadro" : "Demo frozen  ·  . steps one frame"; break;
-	case RS_FREEZE_PAUSE:	state = pt ? "Cena congelada" : "Scene frozen"; break;
-	default:				state = ph.pauseWait ? ( pt ? "Congelando..." : "Freezing..." ) : ( pt ? "Ao vivo: o jogo continua" : "Live: the game goes on" ); break;
+	if ( !RS_PhCanTime() )
+		state = ph.pauseWait ? ( pt ? "Congelando..." : "Freezing..." ) : ( pt ? "Ao vivo: o jogo continua" : "Live: the game goes on" );
+	else if ( CG_RsClockPlaying() )
+		state = va( pt ? "Tocando %s  ·  P pausa" : "Playing %s  ·  P pauses", rsPhRates[ph.rate].name );
+	else
+		state = va( "%s  ·  %s", pt ? "Pausado" : "Paused", cg.demoPlayback ? ( pt ? "P toca  ·  . próximo quadro (Shift 10)  ·  , volta 5 s" : "P plays  ·  . next frame (Shift 10)  ·  , back 5 s" )
+			: ( pt ? "P toca  ·  . próximo quadro (Shift 10)" : "P plays  ·  . next frame (Shift 10)" ) );
+	{	// fundo, para ler por cima de qualquer cena
+		const float w = CG_RsTextWidth( "PHOTO MODE", 0.46f ) + 80.0f * rsPhF, ws = CG_RsTextWidth( state, 0.32f ) + 16.0f * rsPhF;
+		RS_PhFill( x - 4.0f * rsPhF, 8.0f, ws > w ? ws : w, 31.0f, 0.043f, 0.059f, 0.078f, 0.66f );
 	}
+	RS_PhText( x, 12.0f, 0.46f, white, "PHOTO MODE", 0 );
+	if ( cg.demoPlayback )
+		RS_PhText( x + CG_RsTextWidth( "PHOTO MODE", 0.46f ) + 12.0f * rsPhF, 14.0f, 0.38f, cyan, RS_PhClockText( cg.time - rsPhFirst ), 0 );
 	RS_PhText( x, 26.0f, 0.32f, ph.freeze ? cyan : red, state, 0 );
 
 	if ( ph.panel ) {
 		const char *h1 = pt
-			? "WASD mover  ·  Espaço / C subir e descer  ·  Shift rápido  ·  Ctrl devagar  ·  Mouse olhar  ·  Roda lente  ·  Q / E inclinar  ·  R volta ao normal"
-			: "WASD move  ·  Space / C up and down  ·  Shift fast  ·  Ctrl slow  ·  Mouse look  ·  Wheel lens  ·  Q / E roll  ·  R reset";
+			? "V grava a partir daqui  ·  WASD mover  ·  Espaço / C subir e descer  ·  Shift rápido  ·  Ctrl devagar  ·  Mouse olhar  ·  Roda lente  ·  Q / E inclinar  ·  R volta ao normal"
+			: "V records from here  ·  WASD move  ·  Space / C up and down  ·  Shift fast  ·  Ctrl slow  ·  Mouse look  ·  Wheel lens  ·  Q / E roll  ·  R reset";
 		const char *h2 = pt
 			? "Clique foto  ·  F órbita  ·  T alvo  ·  1-3 enquadramentos (Ctrl+1-3 guarda)  ·  Setas painel  ·  Botão direito esconde o painel  ·  Esc sair"
 			: "Click photo  ·  F orbit  ·  T target  ·  1-3 framings (Ctrl+1-3 saves)  ·  Arrows panel  ·  Right button hides the panel  ·  Esc leave";
@@ -1425,6 +1931,34 @@ static void RS_PhDrawStatus( void ) {
 	}
 }
 
+// caixa no centro com barra de andamento
+static void RS_PhDrawBox( const char *title, const char *line1, const char *line2, float frac, qboolean cover ) {
+	static const vec4_t white = { RS_COL_WHITE }, cyan = { RS_COL_CYAN }, dim = { 0.949f, 0.965f, 0.980f, 0.75f };
+	const float w = 330.0f * rsPhF, h = line2 ? 66.0f : 52.0f, x = ( SCREEN_WIDTH - w ) * 0.5f, y = SCREEN_HEIGHT * 0.68f;
+
+	if ( cover )	// voltando, as cenas passam depressa: não mostra
+		RS_PhFill( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0.043f, 0.059f, 0.078f, 1.0f );
+	RS_PhFill( x, y, w, h, 0.043f, 0.059f, 0.078f, 0.88f );
+	RS_PhText( SCREEN_WIDTH * 0.5f, y + 7.0f, 0.46f, white, title, 1 );
+	RS_PhText( SCREEN_WIDTH * 0.5f, y + 25.0f, 0.38f, cyan, line1, 1 );
+	if ( line2 )
+		RS_PhText( SCREEN_WIDTH * 0.5f, y + 42.0f, 0.31f, dim, line2, 1 );
+	if ( frac < 0.0f ) frac = 0.0f;
+	if ( frac > 1.0f ) frac = 1.0f;
+	RS_PhFill( x, y + h - 3.0f, w, 3.0f, 1, 1, 1, 0.12f );
+	RS_PhFill( x, y + h - 3.0f, w * frac, 3.0f, RS_COL_CYAN );
+}
+
+static void RS_PhDrawRecPaused( void ) {
+	static const vec4_t red = { RS_COL_RED }, white = { RS_COL_WHITE };
+	const float x = 12.0f * rsPhF, y = 42.0f, w = 232.0f * rsPhF;
+
+	RS_PhFill( x - 4.0f * rsPhF, y, w, 40.0f, 0.043f, 0.059f, 0.078f, 0.80f );
+	RS_PhFill( x - 4.0f * rsPhF, y, 2.0f * rsPhF, 40.0f, RS_COL_RED );
+	RS_PhText( x + 4.0f * rsPhF, y + 6.0f, 0.42f, red, va( "%s  %s", RS_PL( "GRAVAÇÃO PAUSADA", "RECORDING PAUSED" ), RS_PhClockText( (int)( ph.recFrames * 1000.0f / ph.recFps ) ) ), 0 );
+	RS_PhText( x + 4.0f * rsPhF, y + 23.0f, 0.34f, white, RS_PL( "P continua  ·  V termina e salva", "P resumes  ·  V finishes and saves" ), 0 );
+}
+
 // chamada no começo de CG_Draw2D; qtrue = o Photo mode desenhou e o resto da HUD não aparece
 qboolean CG_RsPhotoDraw2D( void ) {
 	if ( !ph.active )
@@ -1433,13 +1967,35 @@ qboolean CG_RsPhotoDraw2D( void ) {
 	RS_PhDrawImageEffects();
 
 	// a foto e o vídeo não levam a interface
-	if ( ph.shot || ph.play == RS_PLAY_RECORD || ph.hideUi )
+	if ( ph.shot || ph.rec == RS_REC_ON || ph.rec == RS_REC_CLOSING || ph.hideUi )
 		return qtrue;
-	if ( ph.play == RS_PLAY_PREVIEW ) {
+	if ( ph.seekTo ) {
+		const float	all = (float)( ph.seekTo - ph.seekFrom );
+		RS_PhDrawBox( RS_PL( "VOLTANDO NO TEMPO", "GOING BACK IN TIME" ), RS_PhClockText( ph.seekTo - rsPhFirst ), NULL, all > 0.0f ? ( cg.time - ph.seekFrom ) / all : 1.0f, qtrue );
+		return qtrue;
+	}
+	if ( ph.rec == RS_REC_COUNT ) {
+		const int left = RS_PH_COUNTMS - ( trap->Milliseconds() - ph.recMs );
+		if ( ph.recPart )
+			return qtrue;
+		RS_PhDrawBox( RS_PL( "GRAVANDO EM INSTANTES", "RECORDING IN A MOMENT" ),
+			RS_PL( "P pausa  ·  V termina e salva", "P pauses  ·  V finishes and saves" ),
+			ph.recPath ? RS_PL( "A câmera segue o caminho. A interface some durante a gravação.", "The camera follows the path. The interface is hidden while recording." )
+				: RS_PL( "A câmera é sua: mouse, WASD e roda. A interface some durante a gravação.", "The camera is yours: mouse, WASD and wheel. The interface is hidden while recording." ),
+			1.0f - (float)left / RS_PH_COUNTMS, qfalse );
+		return qtrue;
+	}
+	if ( ph.rec == RS_REC_SAVING ) {
+		RS_PhDrawBox( RS_PL( "SALVANDO O VÍDEO", "SAVING THE VIDEO" ), va( "%i%%", ph.recPct ), NULL, ph.recPct / 100.0f, qfalse );
+		return qtrue;
+	}
+	if ( ph.preview ) {
 		static const vec4_t amber = { RS_COL_AMBER };
 		RS_PhText( 12.0f * rsPhF, 12.0f, 0.40f, amber, RS_PL( "PRÉVIA DO CAMINHO  ·  qualquer tecla para", "PATH PREVIEW  ·  any key stops" ), 0 );
 		return qtrue;
 	}
+	if ( ph.rec == RS_REC_PAUSED )
+		RS_PhDrawRecPaused();
 	RS_PhDrawGuide();
 	RS_PhDrawPath();
 	if ( ph.panel )
@@ -1457,7 +2013,7 @@ Para os testes fora do jogo
 #ifdef RS_PHOTO_TEST
 void *CG_RsPhotoTestState( void ) { return &ph; }
 int CG_RsPhotoTestRow( void ) { return ph.row; }
-void CG_RsPhotoTestSet( int row, int freeze, int pathN ) { ph.row = row; ph.freeze = (rsFreeze_t)freeze; ph.pathN = pathN; }
+void CG_RsPhotoTestSet( int row, int freeze, int pathN ) { ph.row = row; ph.freeze = (rsFreeze_t)freeze; ph.pathN = pathN; ph.pathCam = pathN >= 2 ? qtrue : qfalse; }
 void CG_RsPhotoTestPath( const float *keys, int n, float u, float *out ) {	// keys: n x 7 (org, ang, fov)
 	rsCamKey_t k[RS_PH_PATHMAX], o;
 	int i;

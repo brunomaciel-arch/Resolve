@@ -4,7 +4,8 @@ RESOLVE 1.0.4 — teste do Photo mode e da câmera (cg_resolve_photo.c) fora do 
 Motor falso: teclas, cvars, comandos de console, relógio e traços contra uma parede.
 Confere entrar e sair, congelar (demo, pausa do servidor local, servidor de outra pessoa),
 movimento, mouse, limite de distância, parede, foto (comando e formato), caminho de câmera
-com gravação de vídeo, luzes, esconder personagens, painel e limites da câmera de jogo.
+relógio (pausa exata, passo, velocidade, sair do mesmo instante), gravação com pausa e a
+montagem do AVI, voltar no tempo, luzes, esconder personagens, painel e limites da câmera de jogo.
 
 Uso: rs_photo_test <pasta do pk3> [saída.dump idioma]
 Com o dump, grava o desenho do Photo mode (painel e efeitos) para tests/resolve/photo_preview.py.
@@ -12,6 +13,7 @@ Com o dump, grava o desenho do Photo mode (painel e efeitos) para tests/resolve/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "cgame/cg_local.h"
 #include "ui/keycodes.h"
 
@@ -54,7 +56,30 @@ static char cmds[8192];
 static void SendCmd( const char *t ) { Q_strcat( cmds, sizeof( cmds ), t ); }
 static int lights;
 static void AddLight( const vec3_t o, float i, float r, float g, float b ) { (void)o; (void)i; (void)r; (void)g; (void)b; lights++; }
-static void PrintF( const char *fmt, ... ) { (void)fmt; }
+static char printed[4096];
+static void PrintF( const char *fmt, ... ) { char b[512]; va_list a; va_start( a, fmt ); vsnprintf( b, sizeof( b ), fmt, a ); va_end( a ); Q_strcat( printed, sizeof( printed ), b ); }
+
+// arquivos de verdade, numa pasta temporária
+static char tmp[256];
+static FILE *files[16];
+static int FsOpen( const char *q, fileHandle_t *f, fsMode_t mode ) {
+	char path[512]; int i, len;
+	snprintf( path, sizeof( path ), "%s/%s", tmp, q );
+	if ( f ) *f = 0;
+	for ( i = 1; i < 16 && files[i]; i++ ) ;
+	if ( i == 16 ) { printf( "arquivos demais abertos\n" ); exit( 4 ); }
+	files[i] = fopen( path, mode == FS_READ ? "rb" : "wb" );
+	if ( !files[i] ) return -1;
+	*f = i;
+	if ( mode != FS_READ ) return 0;
+	fseek( files[i], 0, SEEK_END ); len = (int)ftell( files[i] ); fseek( files[i], 0, SEEK_SET );
+	return len;
+}
+static int FsRead( void *b, int len, fileHandle_t f ) { return (int)fread( b, 1, len, files[f] ); }
+static int FsWrite( const void *b, int len, fileHandle_t f ) { return (int)fwrite( b, 1, len, files[f] ); }
+static void FsClose( fileHandle_t f ) { fclose( files[f] ); files[f] = NULL; }
+static int FsOpenCount( void ) { int i, n = 0; for ( i = 1; i < 16; i++ ) if ( files[i] ) n++; return n; }
+static void CvReg( vmCvar_t *v, const char *n, const char *d, uint32_t fl ) { char b[64]; (void)v; (void)fl; CvGetStr( n, b, sizeof( b ) ); if ( !b[0] ) CvSet( n, d ); }
 static void CvSetF( const char *n, const char *v ) {
 	CvSet( n, v );
 	// as cvars do Resolve registradas no cgame acompanham (o motor faz isso no Cvar_Update)
@@ -96,6 +121,8 @@ qboolean CG_RsPhotoHidePlayer( centity_t *cent );
 qboolean CG_RsPhotoDraw2D( void );
 qboolean CG_RsPhotoKey( int key, qboolean down );
 qboolean CG_RsPhotoMouse( int dx, int dy );
+void CG_RsPhotoInit( void );
+void CG_RsPhotoShutdown( void );
 float CG_RsCamRange( float want );
 float CG_RsCamSide( float want );
 void CG_RsPhotoTestSet( int row, int freeze, int pathN );
@@ -111,14 +138,136 @@ static void defaults( void ) {
 
 static snapshot_t snap;
 
+/*
+O relógio do motor, como nos códigos do OpenJK e do EternalJK (Com_ModifyMsec, CL_Frame,
+CL_SetCGameTime): o que o Photo mode escreve em timescale, fixedtime, cl_freezeDemo e
+cl_paused decide quanto a cena anda. E o gravador: "video", "stopvideo" e "screenshot".
+*/
+static qboolean ejk;
+static int realtime, delta;
+static float cvf( const char *n ) { char b[64]; CvGetStr( n, b, sizeof( b ) ); return (float)atof( b ); }
+static FILE *aviF;
+static char aviName[256];
+static int aviFrames, aviMsec0, divZero;
+static float aviRem;
+static void P4( FILE *f, int v ) { fputc( v & 255, f ); fputc( ( v >> 8 ) & 255, f ); fputc( ( v >> 16 ) & 255, f ); fputc( ( v >> 24 ) & 255, f ); }
+static byte frameMark;		// conteúdo que identifica o quadro
+static void aviHead( FILE *f, int frames, int samples, int movi, int total ) {	// o mesmo desenho do CL_WriteAVIHeader
+	int i;
+	fwrite( "RIFF", 1, 4, f ); P4( f, total ); fwrite( "AVI LIST", 1, 8, f ); P4( f, 4 + 64 + 124 + 102 ); fwrite( "hdrlavih", 1, 8, f ); P4( f, 56 );
+	P4( f, 33333 ); P4( f, 0 ); P4( f, 0 ); P4( f, 0x110 ); P4( f, frames ); P4( f, 0 ); P4( f, 2 ); P4( f, 101 ); P4( f, 64 ); P4( f, 48 ); for ( i = 0; i < 4; i++ ) P4( f, 0 );
+	fwrite( "LIST", 1, 4, f ); P4( f, 116 ); fwrite( "strlstrh", 1, 8, f ); P4( f, 56 ); fwrite( "vidsMJPG", 1, 8, f );
+	P4( f, 0 ); P4( f, 0 ); P4( f, 0 ); P4( f, 1 ); P4( f, 30 ); P4( f, 0 ); P4( f, frames ); P4( f, 101 ); P4( f, -1 ); P4( f, 0 ); P4( f, 0 ); P4( f, 0 );
+	fwrite( "strf", 1, 4, f ); P4( f, 40 ); for ( i = 0; i < 10; i++ ) P4( f, 0 );
+	fwrite( "LIST", 1, 4, f ); P4( f, 94 ); fwrite( "strlstrh", 1, 8, f ); P4( f, 56 ); fwrite( "auds", 1, 4, f );
+	for ( i = 0; i < 4; i++ ) P4( f, 0 );
+	P4( f, 4 ); P4( f, 176400 ); P4( f, 0 ); P4( f, samples ); P4( f, 0 ); P4( f, -1 ); P4( f, 4 ); P4( f, 0 ); P4( f, 0 );
+	fwrite( "strf", 1, 4, f ); P4( f, 18 ); for ( i = 0; i < 18; i++ ) fputc( 0, f );
+	fwrite( "LIST", 1, 4, f ); P4( f, movi + 4 ); fwrite( "movi", 1, 4, f );
+}
+static void aviOpen( const char *n ) {
+	snprintf( aviName, sizeof( aviName ), "%s/videos/%s.avi", tmp, n );
+	aviF = fopen( aviName, "wb" ); aviFrames = 0; aviRem = 0;
+	aviHead( aviF, 0, 0, 0, 0 );
+}
+static void aviClose( void ) {	// cada quadro: 101 bytes de imagem (ímpar, com enchimento) e 8 de som
+	int i;
+	if ( !aviF ) return;
+	fwrite( "idx1", 1, 4, aviF ); P4( aviF, aviFrames * 32 );
+	for ( i = 0; i < aviFrames; i++ ) { fwrite( "00dc", 1, 4, aviF ); P4( aviF, 16 ); P4( aviF, 4 + i * 126 ); P4( aviF, 101 ); fwrite( "01wb", 1, 4, aviF ); P4( aviF, 0 ); P4( aviF, 4 + i * 126 + 110 ); P4( aviF, 8 ); }
+	i = (int)ftell( aviF );
+	fseek( aviF, 0, SEEK_SET );
+	aviHead( aviF, aviFrames, aviFrames * 2, aviFrames * 126, i - 8 );
+	fclose( aviF ); aviF = NULL;
+}
+static int engineFrames( void ) { return aviFrames; }
+static char *cmdPos;		// até onde o console já executou
+static void runCmds( void ) {
+	char *c = cmdPos ? cmdPos : cmds, line[256], *e, name[128];
+	if ( c > cmds + strlen( cmds ) ) c = cmds;	// o teste limpou a lista
+	while ( ( e = strchr( c, '\n' ) ) != NULL ) {
+		Q_strncpyz( line, c, (int)( e - c + 1 ) < (int)sizeof( line ) ? (int)( e - c + 1 ) : (int)sizeof( line ) );
+		c = e + 1;
+		if ( sscanf( line, "video %120s", name ) == 1 ) aviOpen( name );
+		else if ( !strcmp( line, "stopvideo" ) ) aviClose();
+		else if ( sscanf( line, "screenshot %120s", name ) == 1 ) {
+			char p[512]; FILE *f; int i;
+			snprintf( p, sizeof( p ), "%s/screenshots/%s.jpg", tmp, name );
+			f = fopen( p, "wb" );
+			if ( f ) { for ( i = 0; i < 50 + aviMsec0 % 3; i++ ) fputc( frameMark, f ); fclose( f ); }
+			aviMsec0++;
+		}
+	}
+	cmdPos = c;
+}
+
 static void frame( int ms ) {
+	qboolean take = qfalse;
+	int msec = ms;
+
 	nowMs += ms;
-	cg.time += ms;
+	runCmds();
+	if ( CvInt( "fixedtime" ) ) msec = CvInt( "fixedtime" );
+	else if ( cvf( "timescale" ) != 0.0f ) msec = (int)( msec * cvf( "timescale" ) );
+	if ( msec < 1 && cvf( "timescale" ) != 0.0f ) msec = 1;
+	if ( aviF && msec ) {
+		float fps = CvInt( "cl_aviFrameRate" ) * cvf( "timescale" ), d;
+		if ( fps <= 0.0f ) { divZero++; fps = 30; }
+		d = 1000.0f / fps + aviRem;
+		msec = (int)d; aviRem = d - msec;
+		take = qtrue;
+	}
+	realtime += msec;
+	if ( cg.demoPlayback ) {
+		if ( ejk && ( cvf( "timescale" ) == 0.0f || CvInt( "cl_paused" ) ) ) delta -= msec;
+		else if ( ejk || !CvInt( "cl_freezeDemo" ) ) { if ( realtime + delta > cg.time ) cg.time = realtime + delta; }
+	} else if ( !( CvInt( "cl_paused" ) && CvInt( "sv_running" ) && CvInt( "sv_paused" ) ) ) {
+		cg.time += msec;
+	}
+	frameMark++;
 	CG_RsPhotoFrame();
 	if ( CG_RsPhotoActive() )
 		CG_RsPhotoView();
+	if ( take ) {
+		int i;
+		fwrite( "00dc", 1, 4, aviF ); P4( aviF, 101 ); for ( i = 0; i < 102; i++ ) fputc( i < 101 ? frameMark : 0, aviF );
+		fwrite( "01wb", 1, 4, aviF ); P4( aviF, 8 ); for ( i = 0; i < 8; i++ ) fputc( 7, aviF );
+		aviFrames++;
+	}
 }
-static void key( int k ) { CG_RsPhotoKey( k, qtrue ); CG_RsPhotoKey( k, qfalse ); }
+static void frames( int n, int ms ) { while ( n-- > 0 ) frame( ms ); }
+
+// confere um AVI pronto: tamanhos, contagens e cada entrada do índice. Devolve os quadros, ou um erro negativo.
+static int G4( const byte *p ) { return p[0] | p[1] << 8 | p[2] << 16 | (int)( (unsigned)p[3] << 24 ); }
+static int checkAvi( const char *name, int *sound, byte *marks ) {
+	static byte b[4 << 20];
+	char path[512]; FILE *f; int n, movi, msize, ix, i, v = 0, a = 0;
+	snprintf( path, sizeof( path ), "%s/videos/%s.avi", tmp, name );
+	f = fopen( path, "rb" ); if ( !f ) return -1;
+	n = (int)fread( b, 1, sizeof( b ), f ); fclose( f );
+	if ( n < 200 || memcmp( b, "RIFF", 4 ) || G4( b + 4 ) != n - 8 ) return -2;
+	for ( movi = 12; movi < 400 && memcmp( b + movi, "movi", 4 ); movi++ ) ;
+	msize = G4( b + movi - 4 );
+	ix = movi + msize;
+	if ( ix + 8 > n || memcmp( b + ix, "idx1", 4 ) || ix + 8 + G4( b + ix + 4 ) != n ) return -3;
+	for ( i = ix + 8; i < n; i += 16 ) {
+		const byte *c = b + movi + G4( b + i + 8 );
+		if ( memcmp( c, b + i, 4 ) || G4( c + 4 ) != G4( b + i + 12 ) ) return -4;
+		if ( c[2] == 'd' ) { if ( marks ) marks[v] = c[8]; v++; } else a++;
+	}
+	if ( G4( b + 48 ) != v ) return -5;
+	if ( sound ) *sound = a;
+	return v;
+}
+static char *savedName( void ) {	// o nome que a mensagem final deu
+	static char n[128]; char *p = strstr( printed, "videos/" );
+	n[0] = 0;
+	while ( p && strstr( p + 1, "videos/" ) ) p = strstr( p + 1, "videos/" );
+	if ( p ) sscanf( p, "videos/%120[^.]", n );
+	return n;
+}
+// como o motor manda: a tecla e, para letras e sinais, também o caractere digitado
+static void key( int k ) { CG_RsPhotoKey( k, qtrue ); if ( k > 32 && k < 127 ) CG_RsPhotoKey( k | K_CHAR_FLAG, qtrue ); CG_RsPhotoKey( k, qfalse ); }
 
 static void reset_world( qboolean local, qboolean demo ) {
 	if ( CG_RsPhotoActive() ) CG_RsPhotoExit();
@@ -131,7 +280,7 @@ static void reset_world( qboolean local, qboolean demo ) {
 	cg.predictedPlayerState = snap.ps;
 	cg.demoPlayback = demo;
 	cg.clientNum = 0;
-	cg.time = 50000;
+	cg.time = 50000; realtime = 7000; delta = 43000;
 	VectorSet( cg.refdef.vieworg, -100, 0, 60 );
 	VectorSet( cg.refdef.viewangles, 0, 0, 0 );
 	cg.refdef.fov_x = 97; cg.refdef.fov_y = 73.7f;
@@ -140,6 +289,10 @@ static void reset_world( qboolean local, qboolean demo ) {
 	Q_strncpyz( cgs.mapname, "maps/mp/duel1.bsp", sizeof( cgs.mapname ) );
 	CvSet( "sv_running", local ? "1" : "0" );
 	CvSet( "sv_paused", "0" );
+	CvSet( "timescale", "1" ); CvSet( "fixedtime", "0" ); CvSet( "com_maxfps", "125" ); CvSet( "cl_aviMotionJpeg", "0" );
+	CvSet( "com_renderfps", ejk ? "0" : "" );
+	CvSet( "rs_photoSaved", "" ); CvSet( "rs_photoClock", "0" ); CvSet( "rs_photoSeek", "0" );
+	printed[0] = 0; cmdPos = NULL;
 	CvSet( "cl_paused", "0" );
 	CvSet( "cl_freezeDemo", "0" );
 	CvSet( "sensitivity", "5" ); CvSet( "m_yaw", "0.022" ); CvSet( "m_pitch", "0.022" );
@@ -160,6 +313,9 @@ int main( int argc, char **argv ) {
 	if ( argc > 1 ) pk3 = argv[1];
 
 	imp.Print = PrintF;
+	imp.FS_Open = FsOpen; imp.FS_Read = FsRead; imp.FS_Write = FsWrite; imp.FS_Close = FsClose; imp.Cvar_Register = CvReg;
+	snprintf( tmp, sizeof( tmp ), "/tmp/rs_photo_test.%d", (int)getpid() );
+	{ char c[1024]; snprintf( c, sizeof( c ), "mkdir -p %s/videos/resolve_tmp %s/screenshots/resolve_tmp", tmp, tmp ); if ( system( c ) ) return 5; }
 	imp.Milliseconds = Ms;
 	imp.RealTime = RealTimeF;
 	imp.Cvar_Set = CvSetF;
@@ -275,19 +431,19 @@ int main( int argc, char **argv ) {
 
 	// esconder os outros personagens pelo painel
 	CHECK( !CG_RsPhotoHidePlayer( &cg_entities[1] ), "outros aparecem por padrão" );
-	CG_RsPhotoTestSet( 15, 2, 0 );	// linha "Outros personagens", congelado (pausa)
+	CG_RsPhotoTestSet( 18, 2, 0 );	// linha "Outros personagens", congelado (pausa)
 	key( A_CURSOR_RIGHT );
 	CHECK( CG_RsPhotoHidePlayer( &cg_entities[1] ) && !CG_RsPhotoHidePlayer( &cg_entities[0] ), "esconde os outros e mantém você" );
 	key( A_CURSOR_RIGHT );
 
 	// navegação: a linha do alvo da órbita só vale em órbita
-	CG_RsPhotoTestSet( 3, 2, 0 );	// "Câmera" (livre)
+	CG_RsPhotoTestSet( 6, 2, 0 );	// "Câmera" (livre)
 	key( A_CURSOR_DOWN );
-	CHECK( CG_RsPhotoTestRow() == 5, "pula o alvo da órbita quando a câmera é livre (linha %d)", CG_RsPhotoTestRow() );
+	CHECK( CG_RsPhotoTestRow() == 8, "pula o alvo da órbita quando a câmera é livre (linha %d)", CG_RsPhotoTestRow() );
 
 	// luz
 	lights = 0;
-	CG_RsPhotoTestSet( 10, 2, 0 );
+	CG_RsPhotoTestSet( 13, 2, 0 );
 	key( A_ENTER );
 	CG_RsPhotoAddLights();
 	CHECK( lights == 1, "uma luz colocada" );
@@ -314,21 +470,26 @@ int main( int argc, char **argv ) {
 	keyDown[A_SPACE] = qtrue; { int i; for ( i = 0; i < 25; i++ ) frame( 20 ); } keyDown[A_SPACE] = qfalse;
 	key( A_LOW_K );
 	{
-		int i, frames = 0, shots = 0;
-		const char *c;
+		byte marks[4096]; int i, n;
+
 		setcv( &rs_photoVideoTime, "5" );
+		printed[0] = 0;
+		CvSet( "sv_paused", "1" );
 		key( A_LOW_V );
+		frames( 100, 10 );
+		CHECK( !strstr( cmds, "screenshot" ), "espera a contagem antes de gravar" );
+		frames( 110, 10 );
 		CHECK( !strstr( cmds, "video " ), "contra bots não usa o AVI do motor (só toca demo)" );
-		for ( i = 0; i < 400 && CvInt( "r_screenshotJpegQuality" ) == 95 && strlen( cmds ) < sizeof( cmds ) - 200; i++ ) {
-			frame( 3 ); frames++;
-			if ( !strstr( cmds, "0151" ) ) continue;
-			break;
-		}
-		for ( c = cmds; ( c = strstr( c, "screenshot resolve_duel1_" ) ) != NULL; c++ ) shots++;
-		CHECK( strstr( cmds, "screenshot resolve_duel1_2026-12-21_09-05-07/0001" ) != NULL, "contra bots grava quadros JPG numa pasta: %.80s", cmds );
-		CHECK( shots == 151, "5 s a 30 quadros = 151 quadros com o primeiro e o último ponto (foram %d)", shots );
-		frame( 3 ); frame( 3 );
-		CHECK( CvInt( "cl_aviFrameRate" ) == 25, "não mexe no cl_aviFrameRate fora de demo" );
+		CHECK( CvInt( "com_maxfps" ) == 30, "a tela anda no ritmo do vídeo" );
+		frames( 400, 33 );
+		CHECK( !strcmp( savedName(), "resolve_duel1_2026-12-21_09-05-07" ), "avisa onde salvou: %s", printed );
+		n = checkAvi( savedName(), NULL, marks );
+		CHECK( n == 151, "5 s a 30 quadros = 151 quadros com o primeiro e o último ponto, num AVI válido (deu %d)", n );
+		for ( i = 1; i < n && marks[i] == (byte)( marks[i - 1] + 1 ); i++ ) ;
+		CHECK( i == n, "nenhum quadro repetido ou perdido (quadro %d)", i );
+		CHECK( CvInt( "cl_aviFrameRate" ) == 25 && CvInt( "com_maxfps" ) == 125 && CvInt( "cl_aviMotionJpeg" ) == 0, "devolve as cvars do motor" );
+		CHECK( CvInt( "cl_paused" ) == 1 && CvInt( "fixedtime" ) == 0, "volta a ficar pausado" );
+		CHECK( FsOpenCount() == 0, "fecha todos os arquivos" );
 	}
 
 	// sair com Esc: o motor tira a captura; devolve pausa, qualidade do JPG e brilho
@@ -346,25 +507,118 @@ int main( int argc, char **argv ) {
 	CG_RsPhoto_f();
 	CHECK( !CG_RsPhotoActive(), "/rs_photo de novo sai" );
 
-	// demo: congela e o '.' anda um pouco
+	// demo, nos dois motores: a pausa é de verdade
+	for ( ejk = qfalse; ejk <= qtrue; ejk++ ) {
+		const char *eng = ejk ? "EternalJK" : "OpenJK";
+		int t, n, a;
+		byte marks[4096];
+
+		setcv( &rs_photoVideoFps, "30" );
+		reset_world( qfalse, qtrue );
+		CG_RsPhotoTestSet( 0, 0, 0 );	// sem caminho: câmera livre
+		frames( 5, 16 );
+		CG_RsPhoto_f();
+		frame( 16 );
+		t = cg.time;
+		frames( 500, 16 );
+		CHECK( cg.time == t, "%s: 8 s parado e a demo não saiu do lugar (%d)", eng, cg.time - t );
+		key( A_PERIOD ); frames( 4, 16 );
+		CHECK( cg.time == t + 33, "%s: '.' anda um quadro do vídeo (%d)", eng, cg.time - t );
+		keyDown[A_SHIFT] = qtrue; key( A_PERIOD ); keyDown[A_SHIFT] = qfalse; frames( 4, 16 );
+		CHECK( cg.time == t + 33 + 333, "%s: Shift+'.' anda dez (%d)", eng, cg.time - t );
+		t = cg.time;
+		key( A_LOW_P ); frames( 101, 10 );
+		CHECK( abs( cg.time - t - 1000 ) <= 20, "%s: P toca na velocidade normal (%d em 1000 ms)", eng, cg.time - t );
+		key( A_LOW_P ); frames( 3, 10 ); key( A_LOW_Z ); key( A_LOW_Z ); t = cg.time;
+		key( A_LOW_P ); frames( 200, 5 ); key( A_LOW_P ); frames( 3, 5 );
+		CHECK( abs( cg.time - t - 250 ) <= 12, "%s: Z Z = 1/4 da velocidade (%d em 1000 ms)", eng, cg.time - t );
+		key( A_LOW_X ); key( A_LOW_X );
+		t = cg.time;
+		frames( 400, 16 );
+		key( A_F8 );	// sai
+		CHECK( !CG_RsPhotoActive(), "%s: F8 sai", eng );
+		frame( 16 );
+		CHECK( cg.time - t <= 17, "%s: a demo continua do mesmo instante (andou %d)", eng, cg.time - t );
+		frames( 10, 16 );
+		CHECK( abs( cg.time - t - 176 ) <= 17, "%s: e na velocidade normal (%d)", eng, cg.time - t );
+		CHECK( cvf( "timescale" ) == 1 && CvInt( "fixedtime" ) == 0 && !CvInt( "cl_freezeDemo" ) && !CvInt( "cl_paused" ) && !CvInt( "rs_photoClock" ), "%s: nada do relógio fica para trás", eng );
+
+		// vídeo livre, com pausa no meio
+		CG_RsPhoto_f(); frames( 3, 16 );
+		t = cg.time; cmds[0] = 0; printed[0] = 0;
+		key( A_LOW_V );
+		frames( 100, 16 );
+		CHECK( cg.time == t, "%s: a cena espera a contagem (%d)", eng, cg.time - t );
+		frames( 40, 16 ); n = 0;
+		while ( aviFrames < 60 && n++ < 500 ) frame( 33 );
+		CHECK( n < 100 && aviF, "%s: um toque só começa e continua gravando", eng );
+		CHECK( abs( cg.time - t - 2000 ) <= 40, "%s: 60 quadros = 2 s de cena (%d)", eng, cg.time - t );
+		key( A_LOW_P ); t = cg.time; frames( 300, 16 );
+		CHECK( !aviF && engineFrames() == 60 && cg.time == t, "%s: P pausa a gravação e a cena (%d quadros, andou %d)", eng, engineFrames(), cg.time - t );
+		key( A_PERIOD ); frames( 4, 16 );
+		CHECK( cg.time == t + 33, "%s: pausada, o quadro a quadro funciona (%d)", eng, cg.time - t );
+		key( A_LOW_P ); frames( 46, 33 );
+		CHECK( aviF != NULL, "%s: P continua", eng );
+		catcher &= ~KEYCATCH_CGAME;		// Esc durante a gravação: termina e salva, sem sair
+		frames( 30, 16 );
+		n = engineFrames();
+		CHECK( CG_RsPhotoActive() && !aviF, "%s: Esc gravando termina e continua no Photo mode", eng );
+		a = 0;
+		{ int got = checkAvi( savedName(), &a, marks );
+		CHECK( got == 60 + n && a == 60 + n, "%s: os dois trechos viram um AVI com som (%d quadros, %d de som, esperava %d)", eng, got, a, 60 + n ); }
+		CHECK( divZero == 0, "%s: nunca grava com timescale 0", eng );
+		CHECK( CvInt( "cl_aviFrameRate" ) == 25 && CvInt( "com_maxfps" ) == 125 && FsOpenCount() == 0, "%s: devolve as cvars e fecha os arquivos", eng );
+
+		// câmera lenta: 30 quadros = 1/4 s de cena
+		key( A_LOW_Z ); key( A_LOW_Z ); t = cg.time;
+		aviFrames = 0; key( A_LOW_V );
+		for ( n = 0; n < 400 && aviFrames < 30; n++ ) frame( 33 );
+		key( A_LOW_V ); frames( 30, 16 );
+		CHECK( abs( cg.time - t - 250 ) <= 24, "%s: em 1/4 da velocidade, 1 s de vídeo mostra 1/4 s (%d)", eng, cg.time - t );
+
+		// cena parada: o relógio do motor corre, e a demo não pode saltar depois
+		CG_RsPhotoTestSet( 25, 1, 0 ); key( A_CURSOR_RIGHT ); t = cg.time;
+		aviFrames = 0; key( A_LOW_V );
+		for ( n = 0; n < 400 && aviFrames < 90; n++ ) frame( 33 );
+		key( A_LOW_V ); frames( 30, 16 );
+		CHECK( cg.time == t, "%s: cena parada no vídeo não anda (%d)", eng, cg.time - t );
+		key( A_F8 ); frames( 2, 16 );
+		CHECK( cg.time - t <= 34, "%s: nem salta ao sair (%d)", eng, cg.time - t );
+
+		// a demo acaba no meio da gravação: o motor fecha o AVI, o cgame salva ao sair
+		CG_RsPhoto_f(); frames( 3, 16 ); printed[0] = 0;
+		CG_RsPhotoTestSet( 25, 1, 0 ); key( A_CURSOR_RIGHT );
+		key( A_LOW_V ); frames( 127, 16 ); frames( 40, 33 ); n = aviFrames;
+		aviClose(); CG_RsPhotoShutdown();
+		CHECK( checkAvi( savedName(), NULL, NULL ) == n && n >= 39, "%s: fim da demo gravando salva o vídeo (%d)", eng, checkAvi( savedName(), NULL, NULL ) );
+		CHECK( cvf( "timescale" ) == 1 && CvInt( "com_maxfps" ) == 125, "%s: e devolve tudo", eng );
+
+		// voltar no tempo: a demo recomeça e corre até 5 s antes, com a câmera no lugar
+		CG_RsPhotoInit(); reset_world( qfalse, qtrue ); frames( 700, 16 );
+		CvSet( "rs_demoName", "duel_1" );
+		CG_RsPhoto_f(); frames( 3, 16 );
+		CG_RsPhotoMouse( 100, 0 ); frame( 16 );
+		{
+			float yaw = cg.refdef.viewangles[YAW];
+			t = cg.time; cmds[0] = 0;
+			key( A_COMMA );
+			CHECK( strstr( cmds, "demo \"duel_1\"" ) != NULL, "%s: ',' reabre a demo: %s", eng, cmds );
+			CG_RsPhotoShutdown();
+			CG_RsPhotoInit(); cg.time = 50000; realtime = 7000; delta = 43000;
+			catcher = 0; VectorSet( cg.refdef.viewangles, 0, 77, 0 );
+			frames( 60, 16 );
+			CHECK( cg.time == t - 5000, "%s: volta 5 s exatos (%d)", eng, cg.time - t );
+			CHECK( CG_RsPhotoActive() && fabsf( AngleNormalize180( cg.refdef.viewangles[YAW] - yaw ) ) < 0.1f, "%s: com a câmera onde estava", eng );
+		}
+		CG_RsPhotoExit(); frames( 2, 16 );
+	}
+	ejk = qfalse;
+
+	// se o jogo fechou no meio de uma gravação, o próximo mapa põe tudo no lugar
 	reset_world( qfalse, qtrue );
-	CG_RsPhoto_f();
-	CHECK( CvInt( "cl_freezeDemo" ) == 1, "demo congelada" );
-	key( A_PERIOD );
-	CHECK( CvInt( "cl_freezeDemo" ) == 0, "'.' solta a demo" );
-	frame( 16 ); frame( 16 );
-	CHECK( CvInt( "cl_freezeDemo" ) == 1, "e congela de novo" );
-	cmds[0] = 0;
-	key( A_LOW_K );
-	keyDown[A_LOW_W] = qtrue; { int i; for ( i = 0; i < 10; i++ ) frame( 20 ); } keyDown[A_LOW_W] = qfalse;
-	key( A_LOW_K );
-	setcv( &rs_photoVideoTime, "2" );
-	key( A_LOW_V );
-	CHECK( strstr( cmds, "video resolve_duel1_" ) != NULL && CvInt( "cl_aviFrameRate" ) == 30, "em demo grava AVI a 30 quadros: %s", cmds );
-	{ int i; for ( i = 0; i < 200 && !strstr( cmds, "stopvideo" ); i++ ) frame( 3 ); }
-	CHECK( strstr( cmds, "stopvideo" ) && CvInt( "cl_aviFrameRate" ) == 25, "para o AVI e devolve o cl_aviFrameRate" );
-	key( A_F8 );	// a tecla do /rs_photo também sai
-	CHECK( !CG_RsPhotoActive() && CvInt( "cl_freezeDemo" ) == 0, "F8 sai e solta a demo" );
+	CvSet( "rs_photoSaved", "125 25 1" ); CvSet( "com_maxfps", "30" ); CvSet( "rs_photoClock", "1" ); CvSet( "timescale", "0" );
+	CG_RsPhotoInit();
+	CHECK( CvInt( "com_maxfps" ) == 125 && cvf( "timescale" ) == 1, "recupera as cvars depois de uma saída brusca" );
 
 	// servidor de outra pessoa: não congela; limite de distância; o servidor pode desligar
 	reset_world( qfalse, qfalse );
@@ -375,7 +629,7 @@ int main( int argc, char **argv ) {
 	CG_RsPhoto_f();
 	CHECK( CG_RsPhotoActive() && CvInt( "cl_paused" ) == 0, "liberado, sem pausar" );
 	cmds[0] = 0;
-	key( A_LOW_K ); key( A_LOW_K ); key( A_LOW_V );
+	key( A_LOW_K ); key( A_LOW_K ); key( A_LOW_V ); frames( 200, 16 );
 	CHECK( !strstr( cmds, "video" ) && !strstr( cmds, "screenshot" ), "em servidor de outra pessoa não grava vídeo" );
 	keyDown[A_LOW_W] = qtrue;
 	{ int i; for ( i = 0; i < 200; i++ ) frame( 20 ); }
@@ -420,6 +674,7 @@ int main( int argc, char **argv ) {
 		fclose( dump );
 	}
 
+	{ char c[300]; snprintf( c, sizeof( c ), "rm -rf %s", tmp ); if ( system( c ) ) failures++; }
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;
 }

@@ -2573,6 +2573,7 @@ Ghoul2 Insert End
 	cgs.levelStartTime = atoi( s );
 
 	CG_ParseServerinfo();
+	CG_RsPhotoInit();	// RESOLVE 1.2.0: relógio e cvars que uma saída brusca tenha deixado
 	CG_RsParseParams();	// RESOLVE: regras de combate do servidor
 	CG_RsResetHUD();	// RESOLVE: HUD limpa a cada mapa
 	CG_RsRegisterMedia();	// RESOLVE: sons dos resultados
@@ -2701,6 +2702,7 @@ void CG_Shutdown( void )
 {
 	BG_ClearAnimsets(); //free all dynamic allocations made through the engine
 
+	CG_RsPhotoShutdown();	// RESOLVE 1.2.0: termina o vídeo que estava gravando
 	CG_RsHolsterShutdown();	// RESOLVE 1.1.0: modelos dos cabos guardados
     CG_DestroyAllGhoul2();
 

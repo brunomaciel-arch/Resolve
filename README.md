@@ -222,10 +222,12 @@ Servers cap distance and shoulder (`rs_camMaxRange`, `rs_camMaxSide`).
 
 **Photo mode** (`F8` or `/rs_photo`) hides the interface and frees the camera: fly through the scene
 or orbit any character, change the lens and roll, add color filters, vignette, film grain, letterbox
-and studio lights, hide characters, save framings and take clean JPG or PNG photos. Mark a camera path
-and record it as a short video (AVI from demos, JPG frames against bots). The scene really freezes in demos and in your own game against
-bots; on other people's servers the game goes on, the camera stays close to you and the server can
-turn the mode off (`rs_photoOnline 0`).
+and studio lights, hide characters, save framings and take clean JPG or PNG photos. Time is yours:
+the scene starts paused in demos and against bots, `P` plays and pauses, `.` steps a frame, `,` goes back
+5 seconds in a demo, and `Z`/`X` set the speed from 1/8x to 4x. `V` records a video from the frame on
+screen, `P` pauses the recording and `V` finishes it into a single AVI, with a free smooth camera or along
+a path of points. On other people's servers the game goes on, the camera stays close to you and the server
+can turn the mode off (`rs_photoOnline 0`).
 
 ## Install
 

@@ -85,6 +85,8 @@ int cmdcmp( const void *a, const void *b ) {
 
 void UI_RsTela_f( void );	// RESOLVE: ui_resolve.c
 void UI_RsMenu_f( void );	// RESOLVE: ui_resolve.c
+void UI_RsDemoName_f( void );	// RESOLVE 1.2.0
+void UI_RsDemo_f( void );
 
 static consoleCommand_t	commands[] = {
 	{ "ui_cache",			UI_Cache_f },
@@ -94,6 +96,8 @@ static consoleCommand_t	commands[] = {
 	{ "ui_report",			UI_Report },
 	{ "rs_tela",			UI_RsTela_f },	// RESOLVE: qualquer resolução de tela
 	{ "rs_menu",			UI_RsMenu_f },	// RESOLVE: menu de opções do mod
+	{ "rs_demo",			UI_RsDemo_f },	// RESOLVE 1.2.0: /demo que o Photo mode sabe voltar no tempo
+	{ "rs_uidemo",			UI_RsDemoName_f },	// RESOLVE 1.2.0: de uso interno do Photo mode
 };
 
 static const size_t numCommands = ARRAY_LEN( commands );

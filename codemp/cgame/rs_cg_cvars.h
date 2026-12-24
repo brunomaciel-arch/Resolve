@@ -47,8 +47,9 @@ RS_CVAR( rs_photoGrain,		"0",	CVAR_ARCHIVE,	"Photo mode: grão de filme (0 desli
 RS_CVAR( rs_photoBars,		"0",	CVAR_ARCHIVE,	"Photo mode: faixas de cinema (0 nenhuma, 1 2.39:1, 2 1.85:1, 3 4:3, 4 1:1, 5 vertical 9:16)" )
 RS_CVAR( rs_photoGuide,		"0",	CVAR_ARCHIVE,	"Photo mode: guia de composição, só na tela (0 nenhum, 1 terços, 2 proporção áurea, 3 centro)" )
 RS_CVAR( rs_photoMark,		"0",	CVAR_ARCHIVE,	"Photo mode: marca RESOLVE no canto da foto e do vídeo (1 = ligada)" )
-RS_CVAR( rs_photoVideoTime,	"6",	CVAR_ARCHIVE,	"Photo mode: duração do vídeo do caminho de câmera, em segundos (2 a 20)" )
-RS_CVAR( rs_photoVideoFps,	"30",	CVAR_ARCHIVE,	"Photo mode: quadros por segundo do vídeo gravado (cl_aviFrameRate durante a gravação)" )
+RS_CVAR( rs_photoVideoTime,	"6",	CVAR_ARCHIVE,	"Photo mode: duração do vídeo que segue o caminho de câmera, em segundos (2 a 60)" )
+RS_CVAR( rs_photoVideoFps,	"30",	CVAR_ARCHIVE,	"Photo mode: quadros por segundo do vídeo gravado (10 a 60); avançar um quadro na demo anda um destes" )
+RS_CVAR( rs_photoSmooth,		"50",	CVAR_ARCHIVE,	"Photo mode: suavização da câmera livre em vídeo e com a cena tocando, de 0 a 100 (0 = segue o mouse na hora)" )
 
 // RESOLVE 1.0.4: lâmina, rastro, ragdoll e desmembramento (só o que você vê)
 RS_CVAR( rs_trail,			"2",	CVAR_ARCHIVE,	"Sabre: 3 = rastro preciso, curto e nítido (como SFX Sabers); 2 = rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro" )

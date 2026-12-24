@@ -225,9 +225,11 @@ inclinação, campo de visão e suavidade, com os presets Padrão, Ombro, Cinem�
 O **Photo mode** (`F8` ou `/rs_photo`) esconde a interface e solta a câmera: voe pela cena ou gire em
 volta de qualquer personagem, troque a lente e a inclinação, use filtros de cor, vinheta, grão de
 filme, faixas de cinema e luzes de estúdio, esconda personagens, guarde enquadramentos e tire fotos
-limpas em JPG ou PNG. Marque um caminho de câmera e grave um vídeo curto (AVI em demos, quadros JPG contra bots). A cena congela de
-verdade em demos e no seu jogo contra bots; em servidor de outra pessoa o jogo continua, a câmera fica
-perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
+limpas em JPG ou PNG. O tempo é seu: a cena entra pausada em demos e contra bots, `P`
+toca e pausa, `.` avança um quadro, `,` volta 5 segundos na demo e `Z`/`X` mudam a velocidade, de 1/8 a 4
+vezes. `V` grava um vídeo a partir do quadro na tela, `P` pausa a gravação e `V` termina num AVI só, com a
+câmera livre e suave ou por um caminho de pontos. Em servidor de outra pessoa o jogo continua, a câmera
+fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 ## Instalação
 

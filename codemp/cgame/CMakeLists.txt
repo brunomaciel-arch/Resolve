@@ -64,6 +64,8 @@ set(MPCGameCgameFiles
 	"${MPDir}/cgame/cg_resolve_hud.c" # RESOLVE
 	"${MPDir}/cgame/cg_resolve_load.c" # RESOLVE
 	"${MPDir}/cgame/cg_resolve_photo.c" # RESOLVE 1.0.4: câmera e Photo mode
+	"${MPDir}/cgame/cg_resolve_clock.c" # RESOLVE 1.2.0: pausa de verdade no Photo mode
+	"${MPDir}/cgame/cg_resolve_avi.c" # RESOLVE 1.2.0: junta os trechos do vídeo
 	"${MPDir}/cgame/cg_resolve_trail.c" # RESOLVE 1.0.4: lâmina e rastro do sabre
 	"${MPDir}/cgame/cg_resolve_engine.c" # RESOLVE 1.1.0: OpenJK e EternalJK
 	"${MPDir}/cgame/cg_resolve_crosshair.c" # RESOLVE 1.1.1: mira

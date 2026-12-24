@@ -20,9 +20,18 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **Weapon HUD**: weapon name, segmented ammo with a low-ammo warning, and a Resolve-style strip for weapons, Force
   powers and items (`rs_hudSelect`).
 - **Firearms tab** in the F7 menu.
+- **Photo mode controls time**: a real pause in demos and against bots (leaving continues from the same
+  instant), `P` play/pause, `.` step a frame, `,` back 5 seconds in demos, `Z`/`X` speed from 1/8x to 4x.
+- **Video recording you can pause**: `V` starts from the frame on screen, `P` pauses and resumes, `V` or Esc
+  saves one AVI. Free camera with smoothing (`rs_photoSmooth`) or a path; against bots it now makes an AVI too.
+- `/rs_demo name` plays a demo that Photo mode can rewind (the Demos menu does the same).
 
 ### Changed
 - Holding the guard or the aim no longer starts the idle animation.
+
+### Fixed
+- Photo mode: recording stopped as soon as it started, because the typed character counted as a key press.
+- Photo mode: demos did not really pause. They jumped ahead on leaving, and kept playing in EternalJK.
 
 ## [1.1.1] - 2026-12-23
 

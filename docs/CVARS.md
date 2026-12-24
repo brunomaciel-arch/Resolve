@@ -176,8 +176,9 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_photoBars` | `0` | Photo mode: faixas de cinema (0 nenhuma, 1 2.39:1, 2 1.85:1, 3 4:3, 4 1:1, 5 vertical 9:16) |
 | `rs_photoGuide` | `0` | Photo mode: guia de composição, só na tela (0 nenhum, 1 terços, 2 proporção áurea, 3 centro) |
 | `rs_photoMark` | `0` | Photo mode: marca RESOLVE no canto da foto e do vídeo (1 = ligada) |
-| `rs_photoVideoTime` | `6` | Photo mode: duração do vídeo do caminho de câmera, em segundos (2 a 20) |
-| `rs_photoVideoFps` | `30` | Photo mode: quadros por segundo do vídeo gravado (cl_aviFrameRate durante a gravação) |
+| `rs_photoVideoTime` | `6` | Photo mode: duração do vídeo que segue o caminho de câmera, em segundos (2 a 60) |
+| `rs_photoVideoFps` | `30` | Photo mode: quadros por segundo do vídeo gravado (10 a 60); avançar um quadro na demo anda um destes |
+| `rs_photoSmooth` | `50` | Photo mode: suavização da câmera livre em vídeo e com a cena tocando, de 0 a 100 (0 = segue o mouse na hora) |
 | `rs_trail` | `2` | Sabre: 3 = rastro preciso, curto e nítido (como SFX Sabers); 2 = rastro do Resolve; 1 = lâmina e rastro originais do JKA; 0 = lâmina do Resolve sem rastro |
 | `rs_trailTime` | `18` | Duração do rastro do Resolve, em ms (8 a 60; igual em qualquer taxa de quadros) |
 | `rs_trailTimeSharp` | `10` | Duração do rastro preciso (rs_trail 3), em ms (3 a 40; igual em qualquer taxa de quadros) |

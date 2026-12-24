@@ -150,6 +150,38 @@ void UI_RsLoadMenus( void ) {
 	UI_ParseMenu( RS_MENU_FILE );
 }
 
+// O cgame não sabe o nome da demo que está tocando, e o Photo mode precisa dele para voltar no tempo.
+// Quem abre a demo pela interface deixa o nome em rs_demoNext; o cgame o recolhe ao carregar.
+void UI_RsPlayDemo( const char *name ) {
+	trap->Cvar_Set( "rs_demoNext", name );
+	trap->Cmd_ExecuteText( EXEC_APPEND, va( "demo \"%s\"\n", name ) );
+}
+
+// /rs_demo nome: o mesmo que /demo, mas o Photo mode fica sabendo qual é
+void UI_RsDemo_f( void ) {
+	char name[MAX_QPATH];
+
+	if ( trap->Cmd_Argc() < 2 ) {
+		trap->Print( "^3RESOLVE^7 /rs_demo nome\n" );
+		return;
+	}
+	trap->Cmd_Argv( 1, name, sizeof( name ) );
+	UI_RsPlayDemo( name );
+}
+
+// Aberta por /demo no console: o EternalJK guarda o nome como "servidor" da conexão (o OpenJK perde o nome
+// no caminho). Se nem isso houver, serve quando a pasta tem uma demo só.
+void UI_RsDemoName_f( void ) {
+	uiClientState_t cstate;
+	char			list[4096];
+
+	trap->GetClientState( &cstate );
+	if ( cstate.servername[0] )
+		trap->Cvar_Set( "rs_demoName", cstate.servername );
+	else if ( trap->FS_GetFileList( "demos", "dm_26", list, sizeof( list ) ) == 1 )
+		trap->Cvar_Set( "rs_demoName", list );
+}
+
 // /rs_menu: abre o menu de opções do Resolve (no menu principal ou no jogo)
 extern void Menu_ShowItemByName( menuDef_t *menu, const char *p, qboolean bShow );	// ui_shared.c
 
