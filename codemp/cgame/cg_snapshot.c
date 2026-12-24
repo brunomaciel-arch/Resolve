@@ -307,7 +307,7 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
 
 		// try to read the snapshot from the client system
 		cgs.processedSnapshotNum++;
-		r = trap->GetSnapshot( cgs.processedSnapshotNum, dest );
+		r = CG_RsGetSnapshot( cgs.processedSnapshotNum, dest );	// RESOLVE 1.2.0: guarda a demo para o Photo mode voltar no tempo
 
 		// FIXME: why would trap->GetSnapshot return a snapshot with the same server time
 		if ( cg.snap && r && dest->serverTime == cg.snap->serverTime ) {

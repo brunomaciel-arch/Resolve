@@ -50,7 +50,7 @@ void CG_RsPhotoInit( void );
 void CG_RsPhotoShutdown( void );
 
 // RESOLVE 1.2.0: relógio do Photo mode (cg_resolve_clock.c)
-typedef enum { RS_CLOCK_OFF, RS_CLOCK_DEMO, RS_CLOCK_LOCAL, RS_CLOCK_LEAVING } rsClock_t;
+typedef enum { RS_CLOCK_OFF, RS_CLOCK_DEMO, RS_CLOCK_LOCAL, RS_CLOCK_CATCHUP, RS_CLOCK_LEAVING } rsClock_t;
 void CG_RsClockInit( void );
 void CG_RsClockBegin( rsClock_t mode );
 void CG_RsClockEnd( void );
@@ -60,7 +60,17 @@ qboolean CG_RsClockPlaying( void );
 void CG_RsClockRate( float rate );
 void CG_RsClockStep( int ms );
 qboolean CG_RsClockBusy( void );
+int CG_RsClockBack( void );
+qboolean CG_RsClockNeedSplit( void );
 void CG_RsClockRecord( float fps, qboolean live );
+
+// RESOLVE 1.2.0: voltar no tempo na demo (cg_resolve_rewind.c)
+qboolean CG_RsGetSnapshot( int num, snapshot_t *dest );
+int CG_RsSceneTime( int serverTime );
+int CG_RsRewindFirst( void );
+void CG_RsRewindReset( void );
+qboolean CG_RsSimulating( void );
+void CG_RsTrailForget( void );
 
 // RESOLVE 1.2.0: junta os trechos do vídeo (cg_resolve_avi.c)
 const char *CG_RsAviPartName( int part, qboolean second );

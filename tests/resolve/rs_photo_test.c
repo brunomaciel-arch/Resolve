@@ -144,7 +144,11 @@ CL_SetCGameTime): o que o Photo mode escreve em timescale, fixedtime, cl_freezeD
 cl_paused decide quanto a cena anda. E o gravador: "video", "stopvideo" e "screenshot".
 */
 static qboolean ejk;
-static int realtime, delta;
+static int realtime, delta, engT;	// engT: até onde o motor leu a demo
+// cg_resolve_rewind.c não entra neste teste (precisa do cgame inteiro): só diz até onde dá para voltar
+static int rwFirst = 50000;
+int CG_RsRewindFirst( void ) { return rwFirst; }
+int CG_RsClockBack( void );
 static float cvf( const char *n ) { char b[64]; CvGetStr( n, b, sizeof( b ) ); return (float)atof( b ); }
 static FILE *aviF;
 static char aviName[256];
@@ -220,7 +224,8 @@ static void frame( int ms ) {
 	realtime += msec;
 	if ( cg.demoPlayback ) {
 		if ( ejk && ( cvf( "timescale" ) == 0.0f || CvInt( "cl_paused" ) ) ) delta -= msec;
-		else if ( ejk || !CvInt( "cl_freezeDemo" ) ) { if ( realtime + delta > cg.time ) cg.time = realtime + delta; }
+		else if ( ejk || !CvInt( "cl_freezeDemo" ) ) { if ( realtime + delta > engT ) engT = realtime + delta; }
+		cg.time = engT - CG_RsClockBack();
 	} else if ( !( CvInt( "cl_paused" ) && CvInt( "sv_running" ) && CvInt( "sv_paused" ) ) ) {
 		cg.time += msec;
 	}
@@ -280,7 +285,7 @@ static void reset_world( qboolean local, qboolean demo ) {
 	cg.predictedPlayerState = snap.ps;
 	cg.demoPlayback = demo;
 	cg.clientNum = 0;
-	cg.time = 50000; realtime = 7000; delta = 43000;
+	cg.time = engT = 50000; realtime = 7000; delta = 43000; rwFirst = 50000;
 	VectorSet( cg.refdef.vieworg, -100, 0, 60 );
 	VectorSet( cg.refdef.viewangles, 0, 0, 0 );
 	cg.refdef.fov_x = 97; cg.refdef.fov_y = 73.7f;
@@ -593,7 +598,40 @@ int main( int argc, char **argv ) {
 		CHECK( checkAvi( savedName(), NULL, NULL ) == n && n >= 39, "%s: fim da demo gravando salva o vídeo (%d)", eng, checkAvi( savedName(), NULL, NULL ) );
 		CHECK( cvf( "timescale" ) == 1 && CvInt( "com_maxfps" ) == 125, "%s: e devolve tudo", eng );
 
-		// voltar no tempo: a demo recomeça e corre até 5 s antes, com a câmera no lugar
+		// voltar quadro a quadro, gravar do passado e sair no passado
+		CG_RsPhotoInit(); reset_world( qfalse, qtrue ); frames( 300, 16 );
+		CG_RsPhoto_f(); frames( 3, 16 );
+		t = cg.time;
+		key( A_COMMA ); frames( 2, 16 );
+		CHECK( cg.time == t - 33, "%s: ',' volta um quadro (%d)", eng, cg.time - t );
+		keyDown[A_SHIFT] = qtrue; key( A_COMMA ); keyDown[A_SHIFT] = qfalse; frames( 2, 16 );
+		CHECK( cg.time == t - 33 - 333, "%s: Shift+',' volta dez (%d)", eng, cg.time - t );
+		key( A_PERIOD ); frames( 3, 16 );
+		CHECK( cg.time == t - 333, "%s: '.' avança pelo que já passou (%d)", eng, cg.time - t );
+		keyDown[A_SHIFT] = qtrue; key( A_PERIOD ); key( A_PERIOD ); frames( 4, 16 ); key( A_PERIOD ); keyDown[A_SHIFT] = qfalse; frames( 4, 16 );
+		CHECK( cg.time == t + 333, "%s: e passa do ponto em que o motor estava (%d)", eng, cg.time - t );
+		CG_RsPhotoTestSet( 2, 1, 0 ); t = cg.time; key( A_ENTER ); frames( 3, 16 );
+		CHECK( cg.time == t - 5000, "%s: 'Voltar 5 segundos' (%d)", eng, cg.time - t );
+		key( A_ENTER ); frames( 3, 16 );
+		CHECK( cg.time == 50000, "%s: 'Voltar 5 segundos' para no começo da demo (%d)", eng, cg.time - 50000 );
+		{
+			int got, eng0 = engT, end; printed[0] = 0; aviFrames = 0;
+			t = cg.time;
+			key( A_LOW_V ); frames( 127, 16 );
+			CHECK( cg.time - t <= 70, "%s: a contagem espera no passado (%d)", eng, cg.time - t );
+			frames( 180, 33 );	// 6 s: passa do ponto em que o motor estava
+			key( A_LOW_V ); end = cg.time; frames( 30, 16 );
+			got = checkAvi( savedName(), NULL, marks );
+			CHECK( end > eng0 && cg.time - end <= 1, "%s: gravou até depois do motor e parou ali (%d, %d)", eng, end - eng0, cg.time - end );
+			CHECK( got > 160 && abs( ( end - t ) - got * 100 / 3 ) <= 70, "%s: sem salto na emenda: %d quadros para %d ms de cena", eng, got, end - t );
+		}
+		keyDown[A_SHIFT] = qtrue; key( A_COMMA ); keyDown[A_SHIFT] = qfalse; frames( 2, 16 );
+		t = cg.time; key( A_F8 ); frames( 11, 16 );
+		CHECK( abs( cg.time - t - 160 ) <= 34, "%s: sair no passado segue dali, na velocidade normal (%d)", eng, cg.time - t );
+		frames( 40, 16 );
+		CHECK( CG_RsClockBack() == 0 && !CvInt( "rs_photoClock" ) && abs( cg.time - t - 800 ) <= 50, "%s: até alcançar o motor, sem salto (%d)", eng, cg.time - t );
+
+		// além do que está na memória: a demo recomeça e corre até 5 s antes, com a câmera no lugar
 		CG_RsPhotoInit(); reset_world( qfalse, qtrue ); frames( 700, 16 );
 		CvSet( "rs_demoName", "duel_1" );
 		CG_RsPhoto_f(); frames( 3, 16 );
@@ -601,10 +639,11 @@ int main( int argc, char **argv ) {
 		{
 			float yaw = cg.refdef.viewangles[YAW];
 			t = cg.time; cmds[0] = 0;
-			key( A_COMMA );
-			CHECK( strstr( cmds, "demo \"duel_1\"" ) != NULL, "%s: ',' reabre a demo: %s", eng, cmds );
+			rwFirst = cg.time - 1000;
+			CG_RsPhotoTestSet( 2, 1, 0 ); key( A_ENTER );
+			CHECK( strstr( cmds, "demo \"duel_1\"" ) != NULL, "%s: reabre a demo: %s", eng, cmds );
 			CG_RsPhotoShutdown();
-			CG_RsPhotoInit(); cg.time = 50000; realtime = 7000; delta = 43000;
+			CG_RsPhotoInit(); cg.time = engT = 50000; realtime = 7000; delta = 43000;
 			catcher = 0; VectorSet( cg.refdef.viewangles, 0, 77, 0 );
 			frames( 60, 16 );
 			CHECK( cg.time == t - 5000, "%s: volta 5 s exatos (%d)", eng, cg.time - t );

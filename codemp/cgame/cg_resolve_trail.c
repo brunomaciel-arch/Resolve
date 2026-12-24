@@ -71,6 +71,11 @@ void CG_RsTrailRegister( void ) {
 	rsPolyFrame = -1;
 }
 
+// a cena voltou no tempo: as posições guardadas são do futuro
+void CG_RsTrailForget( void ) {
+	memset( rsHist, 0, sizeof( rsHist ) );
+}
+
 // cores do halo; o núcleo é sempre branco
 void CG_RsSaberColor( int color, vec3_t rgb ) {
 	switch ( color ) {

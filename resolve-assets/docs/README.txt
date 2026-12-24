@@ -217,8 +217,10 @@ Time is yours (1.2.0): the scene starts paused, in demos and in your own
 game against bots.
   P plays and pauses; Z and X change the speed (1/8 to 4 times)
   . (period) steps one frame, Shift + . steps ten; holding repeats
-  , (comma) goes back 5 seconds, demos only: the demo restarts and runs up
-    to there. Open the demo from the Demos menu or with /rs_demo name
+  , (comma) steps back one frame, Shift + , ten, demos only; holding
+    repeats. "Go back 5 seconds" is in the panel, with Enter
+    The last few minutes are instant. In a very long demo, before that, the
+    demo restarts: open it from the Demos menu or with /rs_demo name
 When you leave, the demo goes on from the instant it stopped. On someone
 else's server nothing pauses: the game goes on and your character can be
 hit; the camera stays close to you (rs_photoMaxRange) and the server can

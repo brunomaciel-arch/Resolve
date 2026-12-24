@@ -1291,6 +1291,7 @@ def side_note(m, x, y, w, title_ref, body_ref, anchor=RIGHT, h=120):
 
 def demos_menu():
 	m = Menu("demo", True, "Demos gravadas")
+	m.onOpen = ["uiScript LoadDemos", "setfocus demolist"]	# sem o LoadDemos a lista fica vazia
 	esc = ['play "sound/interface/esc.wav"', "close demo", "open main"]
 	m.onESC = esc
 	background(m, False)

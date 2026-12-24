@@ -17,7 +17,7 @@ Photo mode (/rs_photo, F8 nas teclas recomendadas)
   livre ou por um caminho de pontos.
 
   O tempo é seu (1.2.0): a cena entra pausada, P toca e pausa, "." avança um
-  quadro, "," volta 5 s (só demo), Z e X mudam a velocidade. A pausa é de
+  quadro e "," volta um (só demo), Z e X mudam a velocidade. A pausa é de
   verdade (cg_resolve_clock.c): ao sair, tudo continua do mesmo instante.
   V grava a partir do quadro na tela, P pausa a gravação e V termina. Os
   trechos viram um AVI só (cg_resolve_avi.c).
@@ -79,7 +79,7 @@ static const struct { float v; const char *name; } rsPhRates[] = {
 static const int rsPhFps[] = { 24, 25, 30, 50, 60 };
 #define RS_PH_NUMFPS	( (int)ARRAY_LEN( rsPhFps ) )
 #define RS_PH_COUNTMS	2000		// contagem antes de gravar
-#define RS_PH_BACKMS	5000		// "," volta isto
+#define RS_PH_BACKMS	5000		// "Voltar 5 segundos" no painel
 #define RS_PH_STATE		"videos/resolve_tmp/estado.dat"
 
 // cores das luzes de estúdio
@@ -180,6 +180,7 @@ static struct {
 	int			recPart, recFrames, recFps;
 	int			recPct;
 	qboolean	recPath;			// este vídeo segue o caminho
+	qboolean	recSplit;			// fechou só para abrir outro trecho em seguida
 	qboolean	seq;				// fora de demo: quadros JPG em vez do AVI do motor
 	int			warm;				// contra bots: quadros até o servidor local voltar da pausa
 	char		videoFile[MAX_QPATH];
@@ -566,7 +567,8 @@ static void RS_PhRecClose( rsRec_t then ) {	// fecha o trecho; depois, pausado o
 		trap->SendConsoleCommand( "stopvideo\n" );
 	CG_RsClockRecord( 0.0f, qfalse );
 	RS_PhRestoreCvars();
-	RS_PhSmoothStop();
+	if ( !ph.recSplit )
+		RS_PhSmoothStop();
 	ph.rec = RS_REC_CLOSING;
 	ph.recThen = then;
 	ph.recWait = 4;
@@ -721,6 +723,7 @@ static void RS_PhEnter( void ) {
 	ph.shot = 0;
 	ph.preview = ph.smoothing = qfalse;
 	ph.rec = RS_REC_OFF;
+	ph.recSplit = qfalse;
 	ph.rate = RS_PH_RATE1;
 	ph.seekTo = 0;
 	memset( ph.down, 0, sizeof( ph.down ) );
@@ -919,6 +922,7 @@ static void RS_PhPlayPause( void ) {
 		ph.rec = RS_REC_COUNT;
 		ph.recMs = trap->Milliseconds() - RS_PH_COUNTMS;
 		return;
+	case RS_REC_CLOSING:	ph.recSplit = qfalse; return;	// ia abrir outro trecho: fica pausado
 	case RS_REC_OFF:	break;
 	default:			return;
 	}
@@ -930,11 +934,33 @@ static void RS_PhPlayPause( void ) {
 	}
 }
 
+static void RS_PhBack( int ms );
+
+static void RS_PhStepMs( int ms ) {
+	const int first = CG_RsRewindFirst();
+
+	if ( ms < 0 ) {
+		if ( !cg.demoPlayback || first < 0 ) {
+			RS_PhMessage( "%s", RS_PL( "Voltar no tempo só dá em demo", "Going back in time only works in demos" ) );
+			return;
+		}
+		if ( cg.time + ms < first ) {
+			if ( first > rsPhFirst + 200 && ph.rec == RS_REC_OFF ) {	// demo longa: o começo já saiu da memória
+				RS_PhBack( -ms );
+				return;
+			}
+			ms = first - cg.time;
+			RS_PhMessage( "%s", RS_PL( "Começo da demo", "Start of the demo" ) );
+		}
+	}
+	CG_RsClockStep( ms );
+}
+
 static void RS_PhStep( int frames ) {
 	if ( ph.preview || ph.shot || !RS_PhNeedTime() || ( ph.rec != RS_REC_OFF && ph.rec != RS_REC_PAUSED ) || CG_RsClockBusy() )
 		return;
 	RS_PhSmoothStop();
-	CG_RsClockStep( frames * 1000 / Com_Clampi( 10, 60, rs_photoVideoFps.integer ) );
+	RS_PhStepMs( frames * 1000 / Com_Clampi( 10, 60, rs_photoVideoFps.integer ) );
 }
 
 static void RS_PhRate( int dir ) {
@@ -943,7 +969,7 @@ static void RS_PhRate( int dir ) {
 	RS_PhMessage( "%s %s", RS_PL( "Velocidade da cena", "Scene speed" ), rsPhRates[ph.rate].name );
 }
 
-// Voltar: a demo do JKA só anda para a frente. Ela recomeça e corre até o instante pedido.
+// Voltar para antes do que está na memória (cg_resolve_rewind.c): a demo recomeça e corre até o instante pedido.
 static void RS_PhBack( int ms ) {
 	rsPhSave_t		s;
 	fileHandle_t	f = 0;
@@ -1095,7 +1121,13 @@ static void RS_PhChange( int row, int dir ) {
 	switch ( row ) {
 	case RS_ROW_PLAY:		RS_PhPlayPause(); break;
 	case RS_ROW_RATE:		RS_PhRate( dir ); break;
-	case RS_ROW_BACK:		RS_PhBack( RS_PH_BACKMS ); break;
+	case RS_ROW_BACK:
+		if ( ph.rec == RS_REC_OFF || ph.rec == RS_REC_PAUSED ) {
+			CG_RsClockPlay( qfalse );
+			RS_PhSmoothStop();
+			RS_PhStepMs( -RS_PH_BACKMS );
+		}
+		break;
 	case RS_ROW_LENS:		RS_PhLens( dir ); break;
 	case RS_ROW_ROLL:
 		ph.ang[ROLL] = 5.0f * roundf( ( ph.ang[ROLL] + 5.0f * dir ) / 5.0f );
@@ -1172,7 +1204,7 @@ static void RS_PhRowText( int row, const char **label, char *val, int size ) {
 		Q_strncpyz( val, !RS_PhCanTime() ? ( pt ? "só demo ou bots" : "demos or bots only" ) : CG_RsClockPlaying() ? ( pt ? "Tocando" : "Playing" ) : ( pt ? "Pausado" : "Paused" ), size );
 		break;
 	case RS_ROW_RATE:		*label = pt ? "Velocidade da cena  (Z / X)" : "Scene speed  (Z / X)"; Q_strncpyz( val, rsPhRates[ph.rate].name, size ); break;
-	case RS_ROW_BACK:		*label = pt ? "Voltar 5 segundos  (,)" : "Go back 5 seconds  (,)"; Q_strncpyz( val, cg.demoPlayback ? RS_PhClockText( cg.time - rsPhFirst ) : ( pt ? "só em demo" : "demos only" ), size ); break;
+	case RS_ROW_BACK:		*label = pt ? "Voltar 5 segundos  (Enter)" : "Go back 5 seconds  (Enter)"; Q_strncpyz( val, cg.demoPlayback ? RS_PhClockText( cg.time - rsPhFirst ) : ( pt ? "só em demo" : "demos only" ), size ); break;
 	case RS_ROW_LENS:
 		*label = pt ? "Lente" : "Lens";
 		Com_sprintf( val, size, "%d mm  (%d°)", (int)( RS_PhLensMM( ph.fovY ) + 0.5f ), (int)( ph.fovY + 0.5f ) );
@@ -1271,7 +1303,7 @@ qboolean CG_RsPhotoKey( int key, qboolean down ) {
 		return qtrue;
 	}
 	// segurar repete só o que faz sentido repetir: quadro a quadro, painel e roda
-	if ( ph.down[key] && key != A_PERIOD && key != A_CURSOR_UP && key != A_CURSOR_DOWN && key != A_CURSOR_LEFT && key != A_CURSOR_RIGHT )
+	if ( ph.down[key] && key != A_PERIOD && key != A_COMMA && key != A_CURSOR_UP && key != A_CURSOR_DOWN && key != A_CURSOR_LEFT && key != A_CURSOR_RIGHT )
 		return qtrue;
 	if ( key != A_MWHEELUP && key != A_MWHEELDOWN )
 		ph.down[key] = 1;
@@ -1361,7 +1393,7 @@ qboolean CG_RsPhotoKey( int key, qboolean down ) {
 		return qtrue;
 	}
 	if ( key == A_COMMA ) {
-		RS_PhBack( RS_PH_BACKMS );
+		RS_PhStep( ( trap->Key_IsDown( A_SHIFT ) || trap->Key_IsDown( A_SHIFT2 ) ) ? -10 : -1 );
 		return qtrue;
 	}
 	if ( RS_PhKeyIs( key, A_LOW_Z ) ) { RS_PhRate( -1 ); return qtrue; }
@@ -1431,6 +1463,10 @@ static qboolean RS_PhRecFrame( void ) {
 			break;
 		}
 		ph.recFrames++;
+		if ( CG_RsClockNeedSplit() ) {
+			ph.recSplit = qtrue;
+			RS_PhRecClose( RS_REC_PAUSED );
+		}
 		// quadros JPG: o comando roda no começo do próximo quadro e lê este, já desenhado sem interface
 		if ( ph.seq )
 			trap->SendConsoleCommand( va( "screenshot resolve_tmp/%06i\n", ph.recFrames ) );
@@ -1440,7 +1476,9 @@ static qboolean RS_PhRecFrame( void ) {
 			RS_PhPathEval( ph.path, ph.pathN, ph.playMs / total, &k );
 			RS_PhLoadKey( &k );
 			ph.playMs += per;
-			if ( ph.playMs > total + 0.5f )
+			if ( ph.playMs > total + 0.5f && ph.rec == RS_REC_CLOSING )
+				ph.recThen = RS_REC_SAVING;
+			else if ( ph.playMs > total + 0.5f )
 				RS_PhRecClose( RS_REC_SAVING );		// este é o último quadro
 			return qtrue;
 		}
@@ -1448,8 +1486,14 @@ static qboolean RS_PhRecFrame( void ) {
 	case RS_REC_CLOSING:
 		if ( --ph.recWait > 0 )
 			break;
-		if ( ph.recThen == RS_REC_SAVING )
+		if ( ph.recThen == RS_REC_SAVING ) {
+			ph.recSplit = qfalse;
 			RS_PhRecSave( 1 );
+		}
+		else if ( ph.recSplit ) {
+			ph.recSplit = qfalse;
+			RS_PhRecOpen();
+		}
 		else
 			ph.rec = RS_REC_PAUSED;
 		break;
@@ -1464,7 +1508,7 @@ static qboolean RS_PhRecFrame( void ) {
 }
 
 static void RS_PhSmooth( float ms ) {
-	const qboolean	live = ( ph.rec == RS_REC_ON && !ph.recPath ) || ( ph.rec == RS_REC_OFF && CG_RsClockPlaying() ) ? qtrue : qfalse;
+	const qboolean	live = ( ( ph.rec == RS_REC_ON || ph.recSplit ) && !ph.recPath ) || ( ph.rec == RS_REC_OFF && CG_RsClockPlaying() ) ? qtrue : qfalse;
 	const float		time = Com_Clampi( 0, 100, rs_photoSmooth.integer ) * 3.5f;
 	float			a;
 	int				i;
@@ -1899,7 +1943,7 @@ static void RS_PhDrawStatus( void ) {
 	else if ( CG_RsClockPlaying() )
 		state = va( pt ? "Tocando %s  ·  P pausa" : "Playing %s  ·  P pauses", rsPhRates[ph.rate].name );
 	else
-		state = va( "%s  ·  %s", pt ? "Pausado" : "Paused", cg.demoPlayback ? ( pt ? "P toca  ·  . próximo quadro (Shift 10)  ·  , volta 5 s" : "P plays  ·  . next frame (Shift 10)  ·  , back 5 s" )
+		state = va( "%s  ·  %s", pt ? "Pausado" : "Paused", cg.demoPlayback ? ( pt ? "P toca  ·  ,  .  volta e avança um quadro (Shift 10)" : "P plays  ·  ,  .  back and forward one frame (Shift 10)" )
 			: ( pt ? "P toca  ·  . próximo quadro (Shift 10)" : "P plays  ·  . next frame (Shift 10)" ) );
 	{	// fundo, para ler por cima de qualquer cena
 		const float w = CG_RsTextWidth( "PHOTO MODE", 0.46f ) + 80.0f * rsPhF, ws = CG_RsTextWidth( state, 0.32f ) + 16.0f * rsPhF;

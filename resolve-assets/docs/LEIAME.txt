@@ -218,8 +218,10 @@ O tempo e seu (1.2.0): a cena entra pausada, em demos e no seu proprio jogo
 contra bots.
   P toca e pausa; Z e X mudam a velocidade (de 1/8 a 4 vezes)
   . (ponto) avanca um quadro, Shift + . avanca dez; segurar repete
-  , (virgula) volta 5 segundos, so em demo: ela recomeca e corre ate la.
-    Abra a demo pelo menu Demos ou com /rs_demo nome
+  , (virgula) volta um quadro, Shift + , volta dez, so em demo; segurar
+    repete. "Voltar 5 segundos" esta no painel, com Enter
+    Volta na hora pelos ultimos minutos. Numa demo muito longa, para antes
+    disso, ela recomeca: abra pelo menu Demos ou com /rs_demo nome
 Ao sair, a demo continua do instante em que parou. Em servidor de outra
 pessoa nada pausa: o jogo segue e o seu personagem pode ser atingido; a
 camera fica perto de voce (rs_photoMaxRange) e o servidor pode desligar o

@@ -45,6 +45,30 @@ binds = set(re.findall(r'^\s*"([^"]+)",', re.search(r"g_bindCommands\[\]\s*=\s*\
 styles = {int(n) for n in re.findall(r"//\s*(\d+)\s", ui_rs_h)}
 check(len(styles) >= 20, "não achei a lista de componentes em ui_rs.h")
 
+# o que o menu original prepara ao abrir, o refeito também tem de preparar (a lista de demos ficou vazia por isso)
+def open_scripts(folder):
+	out = {}
+	for fn in sorted(os.listdir(folder)):
+		if not fn.endswith(".menu"):
+			continue
+		t = re.sub(r"/\*.*?\*/", "", open(os.path.join(folder, fn), encoding="latin-1").read(), flags=re.S)
+		t = re.sub(r"//[^\n]*", "", t)
+		for block in re.split(r"\bmenuDef\b", t)[1:]:
+			head = re.split(r"\bitemDef\b", block, maxsplit=1)[0]
+			name = re.search(r'\bname\s+"?(\w+)', head)
+			op = re.search(r"\bonOpen\s*\{(.*?)\}", block, re.S)
+			if name:
+				out.setdefault(name.group(1).lower(), {s.lower() for s in re.findall(r'uiScript\s+"?(\w+)', op.group(1), re.I)} if op else set())
+	return out
+
+
+# desnecessários no desenho novo: aba da Força fica em outra tela; vídeo mexe direto nas cvars; realce do mouse é do componente
+not_needed = {("ingame_player2", "updateforcestatus"), ("setup_menu", "getvideosetup"), ("ingame_setup", "getvideosetup"), ("ingame_callvote", "clearmouseover")}
+old_open, new_open = open_scripts(orig), open_scripts(rsdir)
+for menu in sorted(set(old_open) & set(new_open)):
+	for s in sorted(old_open[menu] - new_open[menu]):
+		check((menu, s) in not_needed, f"{menu}: o original roda uiScript {s} ao abrir, e o novo não")
+
 # textos
 raw = open(os.path.join(rsdir, "strings.txt"), "rb").read()
 strings = {}

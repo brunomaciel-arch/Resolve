@@ -2454,8 +2454,8 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		cgQueueLoad = qfalse;
 	}
 
-	cg.time = serverTime;
 	cg.demoPlayback = demoPlayback;
+	cg.time = CG_RsSceneTime( serverTime );	// RESOLVE 1.2.0: no Photo mode, pode ser um instante que já passou
 
 	if (cg.snap && ui_myteam.integer != cg.snap->ps.persistant[PERS_TEAM])
 	{

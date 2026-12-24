@@ -2703,6 +2703,7 @@ void CG_Shutdown( void )
 	BG_ClearAnimsets(); //free all dynamic allocations made through the engine
 
 	CG_RsPhotoShutdown();	// RESOLVE 1.2.0: termina o vídeo que estava gravando
+	CG_RsRewindReset();
 	CG_RsHolsterShutdown();	// RESOLVE 1.1.0: modelos dos cabos guardados
     CG_DestroyAllGhoul2();
 

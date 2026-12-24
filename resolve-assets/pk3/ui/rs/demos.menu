@@ -11,6 +11,7 @@
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
 		background		"gfx/rs/ink"
+		onOpen { uiScript LoadDemos ; setfocus demolist ; }
 		onESC { play "sound/interface/esc.wav" ; close demo ; open main ; }
 		itemDef
 		{

@@ -25,6 +25,10 @@ O EternalJK (e o cliente do Jedi Offreedom, feito dele) não tem o
 cl_freezeDemo. Lá, demo com cl_paused 1 já é uma pausa de verdade: o motor
 desconta sozinho o tempo parado.
 
+A cena pode estar atrás do motor (back): foi o jogador que voltou no tempo
+(cg_resolve_rewind.c). Enquanto back > 0 o motor fica parado e andar gasta o
+back; quando ele acaba, é o motor que volta a andar.
+
 São só cvars que o motor já tem. Se o jogo fechar no meio, CG_RsClockInit
 põe tudo no lugar no próximo mapa.
 
@@ -53,10 +57,11 @@ static struct {
 
 	int			debt;			// demo: quanto o relógio do motor andou com a cena parada
 	int			held;			// demo: o que o último quadro parado somou
+	int			back;			// demo: quanto a cena mostrada está atrás do motor
 
 	float		recFps;			// > 0: gravando
 	qboolean	recLive;		// a cena anda na gravação
-	float		recFrac;
+	float		recFrac, recHeld;
 	int			recClose;		// quadros até o motor fechar o AVI
 } clk;
 
@@ -92,6 +97,21 @@ static qboolean RsAdvance( int ms ) {
 	return qtrue;
 }
 
+// anda primeiro pelo que já passou; devolve quanto sobra para o motor andar
+static int RsSpendBack( int ms ) {
+	if ( ms <= clk.back ) {
+		clk.back -= ms;
+		return 0;
+	}
+	ms -= clk.back;
+	clk.back = 0;
+	return ms;
+}
+
+int CG_RsClockBack( void ) {
+	return clk.back;
+}
+
 // quantos ms de cena o próximo quadro vale, pelo tempo de verdade
 static int RsPlayMs( void ) {
 	const int	now = trap->Milliseconds();
@@ -108,6 +128,11 @@ static int RsPlayMs( void ) {
 }
 
 void CG_RsClockBegin( rsClock_t mode ) {
+	if ( mode == RS_CLOCK_DEMO && clk.mode == RS_CLOCK_CATCHUP ) {	// reabriu ainda no passado: segue de onde está
+		clk.mode = mode;
+		clk.playing = qfalse;
+		return;
+	}
 	memset( &clk, 0, sizeof( clk ) );
 	clk.mode = mode;
 	clk.rate = 1.0f;
@@ -127,7 +152,15 @@ void CG_RsClockBegin( rsClock_t mode ) {
 
 // solta o tempo: a cena continua do instante em que está
 void CG_RsClockEnd( void ) {
-	if ( clk.mode == RS_CLOCK_DEMO ) {
+	if ( clk.mode == RS_CLOCK_DEMO && clk.back > 0 ) {	// saiu no passado: a cena segue sozinha até alcançar o motor
+		clk.mode = RS_CLOCK_CATCHUP;
+		clk.rate = 1.0f;
+		clk.frac = 0.0f;
+		clk.step = 0;
+		clk.lastReal = trap->Milliseconds();
+		return;
+	}
+	if ( clk.mode == RS_CLOCK_DEMO || clk.mode == RS_CLOCK_CATCHUP ) {
 		RsFreeze( qfalse );
 		trap->Cvar_Set( "timescale", "1" );
 		// um único quadro desconta a dívida; o CG_RsClockFrame do próximo devolve o fixedtime a 0
@@ -177,9 +210,9 @@ void CG_RsClockRate( float rate ) {
 	clk.frac = 0.0f;
 }
 
-// anda ms de cena e para
+// anda ms de cena e para. Negativo volta (demo; quem chama confere até onde dá)
 void CG_RsClockStep( int ms ) {
-	if ( clk.recFps > 0.0f || clk.recClose || ms < 1 )
+	if ( clk.recFps > 0.0f || clk.recClose || !ms || ( ms < 0 && clk.mode != RS_CLOCK_DEMO ) )
 		return;
 	clk.playing = qfalse;
 	clk.step = ms;
@@ -190,12 +223,21 @@ qboolean CG_RsClockBusy( void ) {
 	return ( clk.step || clk.stepEnd || clk.recClose ) ? qtrue : qfalse;
 }
 
+/*
+Gravando do passado, a cena alcançou o motor. No OpenJK o relógio dele correu
+durante a gravação e só pode ser acertado com o AVI fechado: o gravador fecha o
+trecho e abre outro.
+*/
+qboolean CG_RsClockNeedSplit( void ) {
+	return ( clk.recFps > 0.0f && clk.recLive && !clk.back && clk.debt > 1 ) ? qtrue : qfalse;
+}
+
 // fps > 0: os próximos quadros são gravados; live = a cena anda. fps 0: terminou, a cena para aqui.
 void CG_RsClockRecord( float fps, qboolean live ) {
 	if ( fps > 0.0f ) {
 		clk.recFps = fps;
 		clk.recLive = live;
-		clk.recFrac = 0.0f;
+		clk.recFrac = clk.recHeld = 0.0f;
 		if ( clk.mode == RS_CLOCK_LOCAL && live )
 			trap->Cvar_Set( "cl_paused", "0" );
 		return;
@@ -222,17 +264,25 @@ static void RsDemoFrame( void ) {
 	clk.held = 0;
 
 	if ( clk.recFps > 0.0f ) {
-		const float per = 1000.0f / clk.recFps * clk.rate;
+		const float		per = 1000.0f / clk.recFps * clk.rate;
+		const qboolean	hold = ( !clk.recLive || clk.back > 0 || clk.debt > 1 ) ? qtrue : qfalse;	// o motor não anda: cena parada, ou no passado
 
-		RsFreeze( !clk.recLive );
+		if ( clk.recLive && clk.back > 0 ) {
+			int ms;
+			clk.recFrac += per;
+			ms = (int)clk.recFrac;
+			clk.recFrac -= ms;
+			RsSpendBack( ms );
+		}
+		RsFreeze( hold );
 		trap->Cvar_Set( "timescale", va( "%f", 1.0f / clk.rate ) );
 		trap->Cvar_Set( "fixedtime", "0" );
-		if ( clk.recLive )
+		if ( !hold )
 			clk.debt = 0;	// no máximo 1 ms
 		else if ( !clk.ejk ) {	// o motor soma o quadro do vídeo mesmo com a cena parada; arredonda para cima, que não faz mal
-			clk.recFrac += per;
-			clk.held = (int)ceilf( clk.recFrac );
-			clk.recFrac -= clk.held;
+			clk.recHeld += per;
+			clk.held = (int)ceilf( clk.recHeld );
+			clk.recHeld -= clk.held;
 		}
 		return;
 	}
@@ -242,6 +292,12 @@ static void RsDemoFrame( void ) {
 			RsHold();
 		return;
 	}
+	if ( clk.step < 0 ) {
+		clk.back -= clk.step;
+		clk.step = 0;
+	}
+	if ( clk.step )
+		clk.step = RsSpendBack( clk.step );
 	if ( clk.step ) {
 		if ( RsAdvance( clk.step ) )
 			clk.step = 0;
@@ -249,8 +305,8 @@ static void RsDemoFrame( void ) {
 			RsHold();
 		return;
 	}
-	if ( clk.playing ) {
-		const int ms = RsPlayMs();
+	if ( clk.playing || clk.mode == RS_CLOCK_CATCHUP ) {
+		const int ms = RsSpendBack( RsPlayMs() );
 
 		if ( ms > 0 && RsAdvance( ms ) )
 			return;
@@ -305,6 +361,12 @@ static void RsLocalFrame( void ) {
 void CG_RsClockFrame( void ) {
 	switch ( clk.mode ) {
 	case RS_CLOCK_DEMO:		RsDemoFrame(); break;
+	case RS_CLOCK_CATCHUP:
+		if ( clk.back > 0 )
+			RsDemoFrame();
+		else
+			CG_RsClockEnd();
+		break;
 	case RS_CLOCK_LOCAL:	RsLocalFrame(); break;
 	case RS_CLOCK_LEAVING:
 		trap->Cvar_Set( "fixedtime", "0" );
