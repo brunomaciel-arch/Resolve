@@ -9,7 +9,7 @@ Rápido ao Forte. Aqui cada jogador escolhe um conjunto no menu de sabres:
   clássico: Rápido, Médio e Forte
   Desann e mais um dos três
   Tavion e mais um dos três
-  Saber & Pistol (1.2.2): só Desann ou só Tavion, com a pistola na mão esquerda
+  Saber & Blaster Pistol (1.2.2): só Desann ou só Tavion, com a pistola na mão esquerda
 
 A tecla de estilo passa só pelos estilos do conjunto. A escolha viaja no
 userinfo (rs_styleMain, rs_stylePair e rs_pistolStyle). Vale para um sabre; com dois sabres
@@ -28,7 +28,7 @@ qboolean WP_UseFirstValidSaberStyle( saberInfo_t *saber1, saberInfo_t *saber2, i
 typedef struct rsKit_s {
 	int main;	// 0 = clássico, SS_DESANN ou SS_TAVION
 	int pair;	// SS_FAST, SS_MEDIUM ou SS_STRONG
-	int pistol;	// Saber & Pistol: main sozinho, com a pistola
+	int pistol;	// Saber & Blaster Pistol: main sozinho, com a pistola
 } rsKit_t;
 
 static rsKit_t rsKits[MAX_CLIENTS];
@@ -223,7 +223,7 @@ void Cmd_RsStyle_f( gentity_t *ent ) {
 
 /*
 ===========================================================================
-Saber & Pistol (1.2.2): um estilo próprio, com os golpes do Desann ou do Tavion
+Saber & Blaster Pistol (1.2.2): um estilo próprio, com os golpes do Desann ou do Tavion
 (RS_StyleUserinfo). O servidor marca o playerState, e o pmove cuida do resto.
 Os bots ainda não sabem usar a pistola, e o conjunto deles nunca é este.
 ===========================================================================

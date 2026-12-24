@@ -823,7 +823,7 @@
 			rsStyle			3		// ROW
 			text		@RS_P_STYLE
 			cvar		"rs_styleMain"
-			cvarFloatList	{ @RS_ST_CLASSIC 0 "Desann + 1" 4 "Tavion + 1" 5 "Saber & Pistol" 6 }
+			cvarFloatList	{ @RS_ST_CLASSIC 0 "Desann + 1" 4 "Tavion + 1" 5 "Saber & Blaster Pistol" 6 }
 			descText		@RS_P_STYLE_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }

@@ -1,7 +1,7 @@
 # RESOLVE — histórico de versões
 
 ## 1.2.2 — 24/12/2026
-Estilo novo, Saber & Pistol: sabre na mão direita e pistola na esquerda, com os golpes do Tavion ou do Desann. Tudo em game, cgame e ui, sem mexer no motor.
+Estilo novo, Saber & Blaster Pistol: sabre na mão direita e pistola na esquerda, com os golpes do Tavion ou do Desann. Tudo em game, cgame e ui, sem mexer no motor.
 
 - **Regra** (`RS_PistolCmd` e `RS_PistolWeapon`, `rs_pistolRule` 1): alternativo seguro puxa a pistola (150 ms) e mira; ataque atira no `fireTime` da pistola. O bloqueio desfaz a mira no mesmo quadro, com a janela do perfeito inteira. No meio do golpe a pistola espera. Soltar a mira com o ataque apertado não vira golpe até soltar. Ataque e alternativo juntos (até 60 ms) ainda são o especial do estilo. Nesta forma o sabre não é arremessado. Fora: duelo privado, Siege, Jedi Master e bots.
 - **Tiro** (`RS_FirePistol`): sai do servidor, à esquerda dos olhos (12 para a frente, 8 à esquerda, 10 abaixo), pela mesma função da pistola do JKA; dispersão da 1.2.0 no ar ou correndo. A mira na tela é desenhada onde a linha do tiro bate.
@@ -9,9 +9,9 @@ Estilo novo, Saber & Pistol: sabre na mão direita e pistola na esquerda, com os
 - **Poses** (`rs_pistolPose`): 1 = `BOTH_FORCELIGHTNING_HOLD`, sabre recolhido; 2 = `BOTH_ENGAGETAUNT`, sabre ao lado. Todos veem a escolhida.
 - **Câmera** (`rs_pistolCam`): ombro esquerdo (0) ou direito (1) enquanto mira com a pistola.
 - **Coldre** na coxa esquerda; o cabo do sabre passa para o lado direito nesta forma.
-- **HUD**: mira da pistola e o nome "DL-44" ao mirar; "Saber & Pistol" no nome do estilo.
+- **HUD**: mira da pistola e o nome "DL-44" ao mirar; "Saber & Blaster Pistol" no nome do estilo.
 - **Estilo próprio** (`rs_styleMain` 6 e `rs_pistolStyle` 4/5; pedido do Bruno): quarta opção dos estilos de luta em Personagem > Sabre. Conjunto de um estilo só: a tecla de estilo não troca. Desann + 1 e Tavion + 1 continuam arremessando o sabre. Com `rs_pistolRule 0` ou em Jedi Master, vale como o mesmo estilo e mais um.
-- **Menu**: aba Saber & Pistol no F7, com a pose e a câmera.
+- **Menu**: aba Saber & Blaster Pistol no F7, com a pose e a câmera.
 - **Corrigido**: em quadros longos ou com `pmove_fixed`, o motor divide o comando em partes, e as regras do mod liam na segunda parte os botões que já tinham tirado na primeira. Agora cada parte recebe o comando original.
 - `rs_pistolDebug` 1 mostra a distância do cano à linha do tiro; 2 desenha você como os outros veem.
 - Testes novos no `rs_pmove_test`.

@@ -897,7 +897,7 @@
 		{
 			name		"style_0"
 			type			1
-			rect			40 329 67 20
+			rect			40 329 62 20
 			rsStyle			17		// SEGMENT
 			text		@RS_ST_CLASSIC
 			rsSel			"rs_styleMain=0"
@@ -910,7 +910,7 @@
 		{
 			name		"style_4"
 			type			1
-			rect			111 329 71 20
+			rect			106 329 64 20
 			rsStyle			17		// SEGMENT
 			text		"Desann + 1"
 			rsSel			"rs_styleMain=4"
@@ -923,7 +923,7 @@
 		{
 			name		"style_5"
 			type			1
-			rect			186 329 71 20
+			rect			174 329 64 20
 			rsStyle			17		// SEGMENT
 			text		"Tavion + 1"
 			rsSel			"rs_styleMain=5"
@@ -936,7 +936,7 @@
 		{
 			name		"style_6"
 			type			1
-			rect			261 329 79 20
+			rect			242 329 98 20
 			rsStyle			17		// SEGMENT
 			text		@RS_ST_PISTOL
 			rsSel			"rs_styleMain=6"

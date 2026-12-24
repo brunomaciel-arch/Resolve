@@ -419,7 +419,7 @@ static void RS_UI_RgbSync( void ) {
 		trap->Cvar_Update( &ui_rsRgbShow );
 	}
 
-	// RESOLVE 1.1.0: estilos de luta: 0 = dois sabres ou bastão (não aparece); 1 = clássico; 2 = Desann ou Tavion e mais um; 3 = Saber & Pistol
+	// RESOLVE 1.1.0: estilos de luta: 0 = dois sabres ou bastão (não aparece); 1 = clássico; 2 = Desann ou Tavion e mais um; 3 = Saber & Blaster Pistol
 	want = Q_stricmp( type, "single" ) ? "0" : trap->Cvar_VariableValue( "rs_styleMain" ) == 6.0f ? "3" : trap->Cvar_VariableValue( "rs_styleMain" ) != 0.0f ? "2" : "1";
 	if ( Q_stricmp( ui_rsStyleShow.string, want ) ) {
 		trap->Cvar_Set( "ui_rsStyleShow", want );

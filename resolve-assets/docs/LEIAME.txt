@@ -271,7 +271,8 @@ ESTILOS DE LUTA (1.1.0)
 Com UM sabre, escolha o seu conjunto em Personagem > Sabre:
 - Classico: Rapido, Medio e Forte.
 - Desann + 1 ou Tavion + 1: mais um dos tres, a sua escolha.
-- Saber & Pistol (1.2.2): so Desann ou so Tavion, com uma pistola. Ver abaixo.
+- Saber & Blaster Pistol (1.2.2): so Desann ou so Tavion, com uma pistola.
+  Ver abaixo.
 A tecla de estilo (L) passa so pelo conjunto, e o nivel de Ataque de sabre
 nao limita mais. /rs_style desann (rapido, medio, forte, tavion) vai direto;
 da para ligar a uma tecla: /bind h rs_style desann
@@ -303,8 +304,8 @@ F7 > Efeitos tem todas as opcoes, com o lugar do bastao (/rs_holster e
 /rs_fistsKick 0 volta ao soco nos dois ataques.
 
 
-SABER & PISTOL (1.2.2)
-----------------------
+SABER & BLASTER PISTOL (1.2.2)
+------------------------------
 Um estilo de luta para um sabre so, em Personagem > Sabre: os golpes do
 Desann ou do Tavion, a sua escolha, e uma pistola DL-44 na coxa esquerda.
 E o unico estilo do conjunto: a tecla de estilo nao troca.
@@ -317,8 +318,8 @@ E o unico estilo do conjunto: a tecla de estilo nao troca.
   fogo. Mirando voce anda, e no ar o tiro abre.
 - O especial continua: ataque e alternativo juntos. O sabre nao e
   arremessado neste estilo; em Desann + 1 e Tavion + 1, sim, como sempre.
-F7 > Saber & Pistol: a pose (/rs_pistolPose 1 sabre recolhido, 2 sabre ao
-lado) e o ombro da camera (/rs_pistolCam 0 esquerdo, 1 direito).
+F7 > Saber & Blaster Pistol: a pose (/rs_pistolPose 1 sabre recolhido, 2 sabre
+ao lado) e o ombro da camera (/rs_pistolCam 0 esquerdo, 1 direito).
 Console: /rs_styleMain 6 e /rs_pistolStyle (4 Desann, 5 Tavion).
 Nao vale em duelo privado, Siege e Jedi Master, e os bots nao usam.
 Servidor: /rs_pistolRule 0 desliga para todos.

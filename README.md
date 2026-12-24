@@ -117,13 +117,13 @@ models are shown.</sub>
 ### Fighting styles
 
 With one saber, pick your set in **Character › Saber**: classic (Fast, Medium and Strong),
-**Desann + 1**, **Tavion + 1** or **Saber & Pistol**. The style key only goes through your set, and `/rs_style tavion`
+**Desann + 1**, **Tavion + 1** or **Saber & Blaster Pistol**. The style key only goes through your set, and `/rs_style tavion`
 jumps straight to one of its styles.
 
 No combo is endless: Fast, Tavion, two sabers and the staff stop at 5 swings, Desann at 4. Servers can
 change that (`rs_combo*`) or go back to the original style rule (`rs_allStyles 0`).
 
-### Saber & Pistol
+### Saber & Blaster Pistol
 
 A style of its own for one saber: Desann's or Tavion's swings, your choice, with a DL-44 in the left hand. The pistol stays on
 the left thigh until you aim.
@@ -131,9 +131,9 @@ the left thigh until you aim.
 - **Hold alternate attack** to draw and aim; attack shoots. Let go and it returns to the holster.
 - **Block** drops the aim and raises the guard at once, with the whole perfect window.
 - **The barrel follows the real line of the shot**, and the reticle marks where it lands.
-- **Two aiming poses**, seen by everyone, and the camera over either shoulder, in **F7 › Saber & Pistol**.
+- **Two aiming poses**, seen by everyone, and the camera over either shoulder, in **F7 › Saber & Blaster Pistol**.
 
-<p align="center"><img src="docs/images/menu_pistol.jpg" alt="Saber &amp; Pistol tab in the F7 menu" width="80%"></p>
+<p align="center"><img src="docs/images/menu_pistol.jpg" alt="Saber &amp; Blaster Pistol tab in the F7 menu" width="80%"></p>
 
 The saber is not thrown in this style. It is not available in private duels, Siege or Jedi Master, and bots do not use it.
 Servers can turn it off with `rs_pistolRule 0`.
@@ -181,7 +181,7 @@ Grenades, mines, emplaced guns and vehicles work as in JKA. Bots aim and shoot b
 | Action | Recommended key |
 |---|---|
 | Block with the saber / aim with a gun (hold) | Right mouse button |
-| Alternate attack / special shot / kick / aim the pistol in Saber & Pistol (hold) | Mouse wheel button |
+| Alternate attack / special shot / kick / aim the pistol in Saber & Blaster Pistol (hold) | Mouse wheel button |
 | Feint / saber on-off / put away (hold) | `1` |
 | Saber style | `L` |
 | Walk (heavy guard) | `Shift` |

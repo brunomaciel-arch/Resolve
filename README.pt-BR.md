@@ -117,13 +117,13 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 ### Estilos de luta
 
 Com um sabre, escolha o seu conjunto em **Personagem › Sabre**: o clássico (Rápido, Médio e Forte),
-**Desann + 1**, **Tavion + 1** ou **Saber & Pistol**. A tecla de estilo passa só pelos estilos do conjunto, e
+**Desann + 1**, **Tavion + 1** ou **Saber & Blaster Pistol**. A tecla de estilo passa só pelos estilos do conjunto, e
 `/rs_style tavion` vai direto a um deles.
 
 Nenhum combo é sem fim: o Rápido, o Tavion, os dois sabres e o bastão param em 5 golpes, e o Desann em
 4. O servidor pode mudar (`rs_combo*`) ou voltar à regra do jogo original (`rs_allStyles 0`).
 
-### Saber & Pistol
+### Saber & Blaster Pistol
 
 Um estilo próprio, para um sabre: os golpes do Desann ou do Tavion, à sua escolha, com uma DL-44 na mão esquerda. A
 pistola fica na coxa esquerda até você mirar.
@@ -131,9 +131,9 @@ pistola fica na coxa esquerda até você mirar.
 - **Segure o ataque alternativo** para puxar e mirar; o ataque atira. Soltou, ela volta ao coldre.
 - **O bloqueio** desfaz a mira e ergue a guarda na hora, com a janela do perfeito inteira.
 - **O cano acompanha a linha real do tiro**, e a mira marca onde ele acerta.
-- **Duas poses de mira**, que todos veem, e a câmera em qualquer um dos ombros, em **F7 › Saber & Pistol**.
+- **Duas poses de mira**, que todos veem, e a câmera em qualquer um dos ombros, em **F7 › Saber & Blaster Pistol**.
 
-<p align="center"><img src="docs/images/menu_pistol.jpg" alt="Aba Saber &amp; Pistol do menu F7" width="80%"></p>
+<p align="center"><img src="docs/images/menu_pistol.jpg" alt="Aba Saber &amp; Blaster Pistol do menu F7" width="80%"></p>
 
 O sabre não é arremessado neste estilo. Ele não vale em duelo privado, Siege nem Jedi Master, e os bots não usam. O servidor
 desliga com `rs_pistolRule 0`.
@@ -183,7 +183,7 @@ Granadas, minas, armas fixas e veículos continuam como no JKA. Bots miram e ati
 | Ação | Tecla recomendada |
 |---|---|
 | Bloquear com o sabre / mirar com a arma (segurar) | Botão direito do mouse |
-| Ataque alternativo / tiro especial / chute / mirar com a pistola no Saber & Pistol (segurar) | Botão da rodinha |
+| Ataque alternativo / tiro especial / chute / mirar com a pistola no Saber & Blaster Pistol (segurar) | Botão da rodinha |
 | Finta / ligar e desligar o sabre / guardar (segurar) | `1` |
 | Estilo do sabre | `L` |
 | Andar (guarda pesada) | `Shift` |

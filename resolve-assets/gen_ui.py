@@ -597,8 +597,8 @@ def bind_rows():
 		]),
 		("keys_action", tr("KT_ACTION", "Combat", "Combate"), [
 			B("+attack", "ATTACK", "Attack", "Atacar", "Swings the saber or fires the weapon.", "Golpeia com o sabre ou atira com a arma."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Saber & Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
-			  "Sabre: arremessa (bastão com uma direção: chute; Saber & Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa (bastão com uma direção: chute; Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
 			B("+use", "USE", "Use", "Usar", "Uses doors, buttons and vehicles.", "Usa portas, botões e veículos."),
 			B("+button2", "USEITEM", "Use item", "Usar item", "Uses the selected item.", "Usa o item escolhido."),
@@ -666,8 +666,8 @@ def bind_rows():
 			B("+rs_block", "BLOCK", "Block / aim (hold)", "Bloquear / mirar",
 			  "Saber: hold to defend; pressing close to the impact is a perfect block. Firearm: hold to aim; only then attack shoots.",
 			  "Sabre: segure para defender; apertar perto do impacto é o bloqueio perfeito. Arma de fogo: segure para mirar; só assim o ataque atira."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Saber & Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
-			  "Sabre: arremessa (bastão com uma direção: chute; Saber & Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa (bastão com uma direção: chute; Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
 			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
@@ -914,7 +914,7 @@ def resolve_menu():
 	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("hud", tr("RC_HUD", "HUD", "HUD")),
 			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
 			("guns", tr("RC_GUNS", "Firearms", "Armas de fogo")),
-			("pistol", tr("RC_PISTOL", "Saber & Pistol", "Saber & Pistol")),
+			("pistol", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
 			("fx", tr("RC_FX", "Effects", "Efeitos")),
 			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
@@ -1081,14 +1081,14 @@ def resolve_menu():
 				  "Segure o bloqueio para mirar (você anda): ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute."))
 	# sabre e pistola (1.2.2)
 	yy = 94
-	pistol = [("sec", tr("RC_PISTOL", "Saber & Pistol", "Saber & Pistol")),
+	pistol = [("sec", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
 		  (T_MULTI, tr("P_STYLE", "Fighting styles", "Estilos de luta"), dict(cvar="rs_styleMain",
-			cvarFloatList=[("@RS_ST_CLASSIC", 0), ("Desann + 1", 4), ("Tavion + 1", 5), ("Saber & Pistol", 6)]),
-		   tr("P_STYLE_D", "Only Saber & Pistol carries the pistol; in the others, alternate attack throws the saber. With one saber. Also in Character > Saber.",
-			  "Só o Saber & Pistol leva a pistola; nos outros, o ataque alternativo arremessa o sabre. Com um sabre. Também em Personagem > Sabre.")),
+			cvarFloatList=[("@RS_ST_CLASSIC", 0), ("Desann + 1", 4), ("Tavion + 1", 5), ("Saber & Blaster Pistol", 6)]),
+		   tr("P_STYLE_D", "Only Saber & Blaster Pistol carries the pistol; in the others, alternate attack throws the saber. With one saber. Also in Character > Saber.",
+			  "Só o Saber & Blaster Pistol leva a pistola; nos outros, o ataque alternativo arremessa o sabre. Com um sabre. Também em Personagem > Sabre.")),
 		  (T_MULTI, tr("P_BASE", "Saber swings", "Golpes de sabre"), dict(cvar="rs_pistolStyle", cvarFloatList=[("Desann", 4), ("Tavion", 5)]),
-		   tr("P_BASE_D", "Whose swings Saber & Pistol uses. It is the only style of the set: the style key does not change it.",
-			  "De quem são os golpes do Saber & Pistol. É o único estilo do conjunto: a tecla de estilo não troca.")),
+		   tr("P_BASE_D", "Whose swings Saber & Blaster Pistol uses. It is the only style of the set: the style key does not change it.",
+			  "De quem são os golpes do Saber & Blaster Pistol. É o único estilo do conjunto: a tecla de estilo não troca.")),
 		  ("sec", tr("G_AIM", "Aiming", "Na mira")),
 		  (T_MULTI, tr("P_POSE", "Pose", "Pose"), dict(cvar="rs_pistolPose",
 			cvarFloatList=[(tr("P_POSE1", "1: saber held back", "1: sabre recolhido"), 1), (tr("P_POSE2", "2: saber at the side", "2: sabre ao lado"), 2)]),
@@ -1717,15 +1717,15 @@ def saber_menu(N=CHAR_MAIN):
 	# 1.1.0: conjunto de estilos de luta, só com um sabre (no lugar da segunda fila de cristais)
 	m.add(name="sec_style", style=SECTION, r=(x, 311, w, 14), decoration=True, text=tr("SB2_STYLES", "Fighting styles", "Estilos de luta"),
 		  cvarTest="ui_rsStyleShow", hideCvar=["0"])
-	for i, (val, lab) in enumerate((("0", tr("ST_CLASSIC", "Classic", "Clássico")), ("4", "Desann + 1"), ("5", "Tavion + 1"), ("6", tr("ST_PISTOL", "Saber & Pistol", "Saber & Pistol")))):
-		m.add(name="style_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + [0, 71, 146, 221][i], 329, [67, 71, 71, 79][i], 20), text=lab, rsSel=("rs_styleMain", val),
+	for i, (val, lab) in enumerate((("0", tr("ST_CLASSIC", "Classic", "Clássico")), ("4", "Desann + 1"), ("5", "Tavion + 1"), ("6", tr("ST_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")))):
+		m.add(name="style_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + [0, 66, 134, 202][i], 329, [62, 64, 64, 98][i], 20), text=lab, rsSel=("rs_styleMain", val),
 			  cvarTest="ui_rsStyleShow", hideCvar=["0"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_styleMain "%s"' % val])
 	m.add(name="style_note", style=TEXT, r=(x + 2, 355, w, 16), decoration=True, font=F_TEXT, textscale=0.68, forecolor="0.949 0.965 0.98 0.5", cvarTest="ui_rsStyleShow", showCvar=["1"],
 		  text=tr("ST_CLASSIC_D", "The style key goes through Fast, Medium and Strong.", "A tecla de estilo passa por Rápido, Médio e Forte."))
 	for i, (val, lab) in enumerate((("1", tr("ST_FAST", "Fast", "Rápido")), ("2", tr("ST_MEDIUM", "Medium", "Médio")), ("3", tr("ST_STRONG", "Strong", "Forte")))):
 		m.add(name="stylepair_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + i * 100, 353, 96, 20), text=lab, rsSel=("rs_stylePair", val),
 			  cvarTest="ui_rsStyleShow", showCvar=["2"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_stylePair "%s"' % val])
-	# 1.2.2: Saber & Pistol usa os golpes de um dos dois; pose e câmera ficam em F7 > Saber & Pistol
+	# 1.2.2: Saber & Blaster Pistol usa os golpes de um dos dois; pose e câmera ficam em F7 > Saber & Blaster Pistol
 	for i, (val, lab) in enumerate((("4", "Desann"), ("5", "Tavion"))):
 		m.add(name="stylepistol_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + i * 152, 353, 148, 20), text=lab, rsSel=("rs_pistolStyle", val),
 			  cvarTest="ui_rsStyleShow", showCvar=["3"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_pistolStyle "%s"' % val])

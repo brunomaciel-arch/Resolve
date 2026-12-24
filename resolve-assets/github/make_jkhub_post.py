@@ -55,7 +55,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **The Force** cannot switch sabers off, and Push and Pull only knock down players at 80 posture or more.
 
 ## Fighting styles
-- With one saber, choose your set: classic (Fast, Medium, Strong), **Desann + 1**, **Tavion + 1** or **Saber & Pistol**. The style key goes through your set, and `/rs_style tavion` jumps straight to a style.
+- With one saber, choose your set: classic (Fast, Medium, Strong), **Desann + 1**, **Tavion + 1** or **Saber & Blaster Pistol**. The style key goes through your set, and `/rs_style tavion` jumps straight to a style.
 - **No endless combos:** Fast, Tavion, two sabers and the staff stop at 5 swings, Desann at 4. Medium and Strong keep the limits they had.
 
 ## Holster and free hands
@@ -81,7 +81,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **Automatic holster:** after 8 s unused, the pistol goes to the leg and bigger guns to the back. Aiming brings them back at once.
 - Bots follow the same aiming rule. Grenades, mines, emplaced guns and vehicles work as in the original game.
 
-# Saber & Pistol
+# Saber & Blaster Pistol
 ! menu_pistol.jpg
 - **A fighting style of its own**, for one saber: Desann's or Tavion's swings, your choice, with a DL-44 pistol in the left hand.
 - **Hold alternate attack** to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh.
@@ -159,8 +159,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 # Version history
 1.0.3 was the first public release. 1.0.0 to 1.0.2 were test builds.
 ## 1.2.2
-- New fighting style: Saber & Pistol, with Desann's or Tavion's swings and a pistol in the left hand.
-- New Saber & Pistol tab in the F7 menu, with two aiming poses and the camera shoulder.
+- New fighting style: Saber & Blaster Pistol, with Desann's or Tavion's swings and a pistol in the left hand.
+- New Saber & Blaster Pistol tab in the F7 menu, with two aiming poses and the camera shoulder.
 - Fixed: on long frames, the mod's rules could read buttons they had already used in the same frame.
 ## 1.2.1
 - Fixed: in the crosshair and character lists, the image that lit up and was chosen could be a different one from the one under the mouse.

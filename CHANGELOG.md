@@ -8,11 +8,11 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 ## [1.2.2] - 2026-12-24
 
 ### Added
-- **Saber & Pistol**: a fighting style for a single saber, with Desann's or Tavion's swings and a DL-44 in the
+- **Saber & Blaster Pistol**: a fighting style for a single saber, with Desann's or Tavion's swings and a DL-44 in the
   left hand. Hold alternate attack to draw it and aim, attack shoots, block drops the aim and raises the guard at once.
   The barrel follows the real line of the shot. Pick it in Character > Saber (`rs_styleMain 6`, `rs_pistolStyle`).
 - Two aiming poses (`rs_pistolPose`) and either shoulder for the camera (`rs_pistolCam`), in the new
-  **Saber & Pistol tab** of the F7 menu. Server: `rs_pistolRule`.
+  **Saber & Blaster Pistol tab** of the F7 menu. Server: `rs_pistolRule`.
 
 ### Fixed
 - On long frames or with `pmove_fixed`, the mod's rules read buttons they had already removed earlier in the same frame.

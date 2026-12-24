@@ -269,7 +269,8 @@ FIGHTING STYLES (1.1.0)
 With ONE saber, pick your set in Character > Saber:
 - Classic: Fast, Medium and Strong.
 - Desann + 1 or Tavion + 1: plus one of those three, your choice.
-- Saber & Pistol (1.2.2): only Desann or only Tavion, with a pistol. See below.
+- Saber & Blaster Pistol (1.2.2): only Desann or only Tavion, with a pistol.
+  See below.
 The style key (L) only goes through your set, and the Saber Offense level no
 longer limits it. /rs_style desann (fast, medium, strong, tavion) jumps
 straight to one; you can bind it: /bind h rs_style desann
@@ -301,8 +302,8 @@ and never puts the saber away. With the blade off, it ignites when you RELEASE
 /rs_fistsKick 0 makes both attacks punch.
 
 
-SABER & PISTOL (1.2.2)
-----------------------
+SABER & BLASTER PISTOL (1.2.2)
+------------------------------
 A fighting style for a single saber, in Character > Saber: Desann's or
 Tavion's swings, your choice, and a DL-44 pistol on the left thigh. It is
 the only style of the set: the style key does not change it.
@@ -315,8 +316,8 @@ the only style of the set: the style key does not change it.
   firearms. Aiming slows you to a walk, and in the air the shot strays.
 - The special still works: attack and alternate attack together. The saber
   is not thrown in this style; in Desann + 1 and Tavion + 1 it is, as always.
-F7 > Saber & Pistol: the pose (/rs_pistolPose 1 saber drawn back, 2 saber at
-the side) and the camera shoulder (/rs_pistolCam 0 left, 1 right).
+F7 > Saber & Blaster Pistol: the pose (/rs_pistolPose 1 saber drawn back, 2
+saber at the side) and the camera shoulder (/rs_pistolCam 0 left, 1 right).
 Console: /rs_styleMain 6 and /rs_pistolStyle (4 Desann, 5 Tavion).
 Not available in private duels, Siege and Jedi Master, and bots do not use it.
 Server: /rs_pistolRule 0 turns it off for everyone.
