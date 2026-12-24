@@ -5,10 +5,10 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
-## [1.2.2] - unreleased
+## [1.2.2] - 2026-12-24
 
 ### Added
-- **Saber & Pistol** (prototype): a fighting style for a single saber, with Desann's or Tavion's swings and a DL-44 in the
+- **Saber & Pistol**: a fighting style for a single saber, with Desann's or Tavion's swings and a DL-44 in the
   left hand. Hold alternate attack to draw it and aim, attack shoots, block drops the aim and raises the guard at once.
   The barrel follows the real line of the shot. Pick it in Character > Saber (`rs_styleMain 6`, `rs_pistolStyle`).
 - Two aiming poses (`rs_pistolPose`) and either shoulder for the camera (`rs_pistolCam`), in the new

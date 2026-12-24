@@ -301,8 +301,8 @@ and never puts the saber away. With the blade off, it ignites when you RELEASE
 /rs_fistsKick 0 makes both attacks punch.
 
 
-SABER & PISTOL (1.2.2, prototype)
----------------------------------
+SABER & PISTOL (1.2.2)
+----------------------
 A fighting style for a single saber, in Character > Saber: Desann's or
 Tavion's swings, your choice, and a DL-44 pistol on the left thigh. It is
 the only style of the set: the style key does not change it.

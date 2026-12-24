@@ -303,8 +303,8 @@ F7 > Efeitos tem todas as opcoes, com o lugar do bastao (/rs_holster e
 /rs_fistsKick 0 volta ao soco nos dois ataques.
 
 
-SABER & PISTOL (1.2.2, prototipo)
----------------------------------
+SABER & PISTOL (1.2.2)
+----------------------
 Um estilo de luta para um sabre so, em Personagem > Sabre: os golpes do
 Desann ou do Tavion, a sua escolha, e uma pistola DL-44 na coxa esquerda.
 E o unico estilo do conjunto: a tecla de estilo nao troca.

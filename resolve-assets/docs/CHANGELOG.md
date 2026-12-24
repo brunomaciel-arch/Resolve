@@ -1,6 +1,6 @@
 # RESOLVE — histórico de versões
 
-## 1.2.2 — protótipo, 24/12/2026
+## 1.2.2 — 24/12/2026
 Estilo novo, Saber & Pistol: sabre na mão direita e pistola na esquerda, com os golpes do Tavion ou do Desann. Tudo em game, cgame e ui, sem mexer no motor.
 
 - **Regra** (`RS_PistolCmd` e `RS_PistolWeapon`, `rs_pistolRule` 1): alternativo seguro puxa a pistola (150 ms) e mira; ataque atira no `fireTime` da pistola. O bloqueio desfaz a mira no mesmo quadro, com a janela do perfeito inteira. No meio do golpe a pistola espera. Soltar a mira com o ataque apertado não vira golpe até soltar. Ataque e alternativo juntos (até 60 ms) ainda são o especial do estilo. Nesta forma o sabre não é arremessado. Fora: duelo privado, Siege, Jedi Master e bots.
