@@ -26,9 +26,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/trailer.gif" alt="Jogo: bloqueios perfeitos, um ataque aparado e choques de sabre contra um bot Desann" width="100%">
+  <img src="docs/images/duel.webp" alt="Um duelo filmado no Photo mode: lâminas cruzadas, faíscas e contra-ataque com o planeta ao fundo" width="100%">
 </p>
-<p align="center"><sub>Gravado no jogo contra um bot Desann. Cor, câmera lenta e profundidade de campo feitas na edição.</sub></p>
+<p align="center"><sub>Filmado com o Photo mode (F8). Enquadramento, câmera lenta e cor feitos na edição.</sub></p>
 
 ---
 
@@ -79,6 +79,11 @@ dos testes). No jogo, o fundo dos menus é a arte do mapa e aparecem os modelos 
 sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 
 ## Como se joga
+
+<p align="center">
+  <img src="docs/images/trailer.gif" alt="Jogo: bloqueios perfeitos, um ataque aparado e choques de sabre contra um bot Desann" width="100%">
+</p>
+<p align="center"><sub>Gravado no jogo contra um bot Desann. Cor, câmera lenta e profundidade de campo feitas na edição.</sub></p>
 
 <p align="center"><img src="docs/images/hero_perfect.jpg" alt="Um bloqueio perfeito: 27 ms de guarda, guarda pesada, +20 de postura para quem atacou" width="100%"></p>
 
@@ -217,6 +222,18 @@ brilhando até esfriar, sem sangue. Os dois vêm ligados; **F7 › Efeitos** tem
 `rs_dismember`, `rs_dismemberChance` e `rs_deathPush`.
 
 ### Câmera e Photo mode
+
+<table>
+  <tr>
+    <td><img src="docs/images/photo_guard.jpg" alt="Sabre branco contra um vermelho, visto de baixo"></td>
+    <td><img src="docs/images/photo_block.jpg" alt="A lâmina vermelha parada pela guarda"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/photo_parry.jpg" alt="Um ataque em corrida segurado pelo sabre branco"></td>
+    <td><img src="docs/images/photo_window.jpg" alt="O mesmo duelo por trás, diante da janela"></td>
+  </tr>
+</table>
+<p align="center"><sub>Feitas com o Photo mode, com um leve ajuste de cor.</sub></p>
 
 **Esc › Câmera** abre um painel ao lado, com o jogo à vista: distância, altura, ombro, ângulo,
 inclinação, campo de visão e suavidade, com os presets Padrão, Ombro, Cinemática e Duelo

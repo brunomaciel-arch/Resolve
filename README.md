@@ -26,9 +26,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/trailer.gif" alt="Gameplay: perfect blocks, a parried attack and saber clashes against a Desann bot" width="100%">
+  <img src="docs/images/duel.webp" alt="A duel filmed in Photo mode: crossed blades, sparks and a counter with the planet behind" width="100%">
 </p>
-<p align="center"><sub>Recorded in game against a Desann bot. Color grade, slow motion and depth of field added in editing.</sub></p>
+<p align="center"><sub>Filmed with Photo mode (F8). Framing, slow motion and color added in editing.</sub></p>
 
 ---
 
@@ -79,6 +79,11 @@ tests use). In game, the menu background is the map's artwork and the 3D charact
 models are shown.</sub>
 
 ## How it plays
+
+<p align="center">
+  <img src="docs/images/trailer.gif" alt="Gameplay: perfect blocks, a parried attack and saber clashes against a Desann bot" width="100%">
+</p>
+<p align="center"><sub>Recorded in game against a Desann bot. Color grade, slow motion and depth of field added in editing.</sub></p>
 
 <p align="center"><img src="docs/images/hero_perfect.jpg" alt="A perfect block: 27 ms of guard, heavy guard, +20 posture for the attacker" width="100%"></p>
 
@@ -215,6 +220,18 @@ that cools down and no blood. Both are on by default; **F7 › Effects** has the
 `rs_dismember`, `rs_dismemberChance` and `rs_deathPush`.
 
 ### Camera and Photo mode
+
+<table>
+  <tr>
+    <td><img src="docs/images/photo_guard.jpg" alt="White saber held against a red one, seen from below"></td>
+    <td><img src="docs/images/photo_block.jpg" alt="The red blade stopped by the guard"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/photo_parry.jpg" alt="A running attack caught by the white saber"></td>
+    <td><img src="docs/images/photo_window.jpg" alt="The same duel from behind, in front of the window"></td>
+  </tr>
+</table>
+<p align="center"><sub>Taken with Photo mode, with light color grading.</sub></p>
 
 **Esc › Camera** opens a side panel with the game in view: distance, height, shoulder, angle, tilt,
 field of view and smoothing, with Standard, Shoulder, Cinematic and Duel presets (`/rs_cam ombro`).
