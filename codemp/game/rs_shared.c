@@ -195,6 +195,13 @@ int RS_ScaleCost( int cost, qboolean heavy ) {
 }
 
 // Guarda pesada: os bloqueios enchem menos a postura, o normal vai até mais tarde e o ruim deixa passar menos dano.
+// desconto da guarda pesada; um bloqueio que custa Postura nunca fica de graça
+static int RS_ScaleCostPct( int cost, int pct ) {
+	int v = ( cost * pct ) / 100;
+
+	return ( v < 1 && cost > 0 && pct > 0 ) ? 1 : v;
+}
+
 void RS_HeavyParams( rsParams_t *p ) {
 	int pct = p->rs_heavyGuardPosture;
 
@@ -202,9 +209,9 @@ void RS_HeavyParams( rsParams_t *p ) {
 		pct = 0;
 	if ( pct > 100 )
 		pct = 100;
-	p->rs_blockNormalPosture = ( p->rs_blockNormalPosture * pct ) / 100;
-	p->rs_blockPoorPosture = ( p->rs_blockPoorPosture * pct ) / 100;
-	p->rs_pbSelf = ( p->rs_pbSelf * pct ) / 100;
+	p->rs_blockNormalPosture = RS_ScaleCostPct( p->rs_blockNormalPosture, pct );
+	p->rs_blockPoorPosture = RS_ScaleCostPct( p->rs_blockPoorPosture, pct );
+	// o perfeito já custa quase nada (rs_pbSelf): a guarda pesada não encolhe mais
 	if ( p->rs_heavyNormalMax > p->rs_blockNormalMax )
 		p->rs_blockNormalMax = p->rs_heavyNormalMax;
 	if ( p->rs_heavyPoorDamage < p->rs_blockPoorDamage )

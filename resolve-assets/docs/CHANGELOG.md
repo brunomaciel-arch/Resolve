@@ -17,6 +17,16 @@ Duelos privados isolados, em dimensão própria. Tudo em game, cgame e ui, sem m
 - **Preparação do duelo** (`RS_DuelPrepare`): um golpe começado antes de aceitar podia acertar na contagem. Agora os dois largam o que faziam (golpe, guarda, quebra, Postura), a contagem é de 2 s para ambos, o pmove ignora ataque, bloqueio, Força e gancho, e `G_Damage`, `RS_SaberHit` e os chutes não contam até ela acabar.
 - **Contra-ataque depois do perfeito** (`RS_OffBalance`, `rs_pbOpen` 1): quem levava o perfeito podia apertar o bloqueio com o braço ainda jogado para trás e defender. Agora a guarda não sobe nessa hora. O aperto segurado vale quando o braço volta, sem direito a perfeito. O primeiro golpe que entra encerra a abertura em 300 ms. Bots seguem a mesma regra.
 - **Gancho** (`rs_grapple.c`, `bg_grapple.c`, `cg_resolve_grapple.c`; ideia do EternalJK, código próprio): `+rs_grapple` (botão 14, G nas teclas recomendadas) lança na mira, prende em parede ou jogador e puxa a 1100 u/s, freando no fim. Soltar mantém o embalo; pular dá um impulso; atacar, bloquear ou apanhar solta. Preso em jogador, solta a 110 unidades, devagar. Só 3 s depois de lutar (`rs_grappleCalm`), fora de duelos (`rs_grapple` 2 libera) e sem a bandeira. Pousar depois dele não machuca. Bots não usam.
+- **Bloqueio que não custava Postura** (achado pelo Bruno). Causas, todas corrigidas:
+  - um golpe que encostava mais tarde que o anterior era tomado pelo mesmo golpe e saía de graça (`blockedSwing` comparava só o tempo de golpe). Agora cada golpe é reconhecido pela hora em que começou (`rsContact`, `RS_FindContact`) e conta uma vez;
+  - o JKA fatia o golpe em pedaços, e os que valiam 1 de dano eram tratados como toque parado. Agora vale ser um golpe, não o dano;
+  - a espera de 300 ms depois de um bloqueio ou choque valia também para o golpe seguinte;
+  - a caixa de colisão do sabre de quem defende, bem maior que a lâmina, engolia o golpe que ia no corpo; e a lâmina que entrava na caixa de quem está na guarda sem tocar o modelo não contava;
+  - a lâmina voltando de um golpe mostrava uma aparada que não existiu.
+- Contagem no motor, guarda segura contra golpes seguidos: antes 3 de 26 (golpes soltos) e 6 de 75 (combo); agora todos, no Rápido (26 e 87), Médio (57), Forte (17), Desann (52), dois sabres (55) e bastão (68), a 20 e 40 quadros de servidor.
+- **A guarda segue o golpe de verdade** (`RS_AutoParry`): lia o comprimento da lâmina que só o cliente preenche, sempre 0 no servidor, e nunca funcionou. Agora apara antes do contato, e só se o golpe alcança.
+- **Golpe inteiro**: contra-ataque +25%, decisivo +50% e a parte que passa no bloqueio ruim valiam só para o primeiro pedaço do golpe; agora valem até ele acabar, sem perder frações. Um golpe que já entrou não vira perfeito se a guarda subir no meio dele.
+- **Sabre arremessado** segue o tempo de guarda e custa Postura (`RS_ThrownHit`). Segurar o ataque na guarda não deixa mais os tiros passarem. O perfeito custa 3 também na guarda pesada (era arredondado para 1).
 - `/rs_menu duel` e `/rs_menu pistol` abrem direto nessas abas.
 - Testes: `rs_grapple_test` (novo), preparação e desequilíbrio no `rs_pmove_test`, `rs_hit_test` e `rs_dim_test`; `rs_dim_test` (55) e `rs_dim_cg_test` (17). No motor: 3 jogadores (OpenJK, EternalJK e JoF) na mesma partida, um deles dentro dos duelistas.
 

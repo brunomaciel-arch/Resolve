@@ -822,8 +822,20 @@ struct gclient_s {
 		int		prevPosture;	// postura no quadro anterior
 		int		decayMilli;		// milésimos de ponto de postura acumulados para cair
 		int		nextAutoParry;	// level.time em que a guarda pode trocar de aparada sozinha de novo
-		int		blockedSwing;	// STAT_RS_SWING do meu golpe quando ele foi defendido (o mesmo golpe não cobra duas vezes)
-		int		blockedTarget;	// quem defendeu esse golpe
+		// 1.3.0: o que os meus golpes já fizeram a cada adversário. O motor testa a lâmina
+		// várias vezes por quadro; um golpe conta uma vez só, e o golpe seguinte conta de novo.
+		struct rsContact {
+			qboolean	used;
+			int			target;		// em quem
+			int			swing;		// início do golpe no relógio do jogador (commandTime - STAT_RS_SWING); 0 = sabre arremessado
+			int			result;		// rsBlockResult_t do primeiro contato
+			int			until;		// level.time até quando esse contato segura o resto do golpe, mesmo sem a guarda
+			int			bonus;		// % de dano a mais que este golpe ganhou (contra-ataque, decisivo)
+			int			pass;		// % do dano que passa (bloqueio ruim)
+			int			frac;		// centésimos de dano ainda não cobrados
+		} contact[4];
+		int		contactNext;
+		int		lastSwing;		// início do último golpe visto (para liberar a espera do choque no golpe seguinte)
 		int		prevGuard;		// valores do quadro anterior, para o rs_debug
 		int		prevBreak;		//   perceber quando algo começa ou termina
 		int		prevSwing;

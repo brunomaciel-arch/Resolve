@@ -16,6 +16,7 @@ Licença: GPLv2, a mesma do OpenJK.
 
 qboolean PM_SaberInBrokenParry( int move );
 qboolean PM_SaberInKnockaway( int move );
+qboolean PM_SaberInStart( int move );
 qboolean InFront( vec3_t spot, vec3_t from, vec3_t fromAngles, float threshHold );
 
 void WP_SaberBlockNonRandom( gentity_t *self, vec3_t hitloc, qboolean missileBlock );
@@ -340,7 +341,7 @@ static void RS_SendEvent( rsEventKind_t kind, gentity_t *subject, gentity_t *oth
 }
 
 // O defensor está virado para o atacante? (rs_blockArc graus à frente)
-qboolean RS_InBlockArc( gentity_t *defender, gentity_t *attacker ) {
+static qboolean RS_InBlockArcOf( gentity_t *defender, vec3_t from ) {
 	float arc = (float)rsParams.rs_blockArc;
 	float threshold;
 
@@ -350,7 +351,11 @@ qboolean RS_InBlockArc( gentity_t *defender, gentity_t *attacker ) {
 		return qfalse;
 
 	threshold = RS_BlockArcDot();
-	return InFront( attacker->client->ps.origin, defender->client->ps.origin, defender->client->ps.viewangles, threshold );
+	return InFront( from, defender->client->ps.origin, defender->client->ps.viewangles, threshold );
+}
+
+qboolean RS_InBlockArc( gentity_t *defender, gentity_t *attacker ) {
+	return RS_InBlockArcOf( defender, attacker->client->ps.origin );
 }
 
 // Limite do produto escalar usado por WP_SaberCanBlock (tiros e golpes sem RS_SaberHit).
@@ -492,48 +497,154 @@ Decide o resultado pelo tempo de guarda e aplica postura, desequilíbrio,
 desarme, contra-ataque, golpe decisivo, interrupção e a animação de aparar.
 Ajusta *dmg para o dano que passa.
 
-Devolve -1 quando o golpe não é do Resolve resolver (mod desligado, toque
-parado, sem cliente); senão devolve o rsBlockResult_t.
+Devolve -1 quando o golpe não é do Resolve resolver (mod desligado, sem
+cliente); senão devolve o rsBlockResult_t, ou RS_HIT_REPEAT* quando é o resto
+de um golpe já defendido. Toque com o sabre parado não chega aqui: quem chama
+separa (o dano não serve para isso, porque o JKA fatia o golpe em pedacinhos
+que valem 1 de dano cada).
+
+1.3.0, um golpe conta uma vez: o primeiro contato decide e cobra a Postura; os
+seguintes do MESMO golpe seguem a decisão. O golpe é reconhecido pela hora em
+que começou, então o próximo sempre conta de novo.
 */
+#define RS_SWING_WARMUP		80		// ms do começo de um golpe em que a lâmina ainda não saiu do lugar
+#define RS_SWING_TOLERANCE	60		// ms de folga entre o relógio do golpe e o do jogador
+
+static int RS_SwingStart( const playerState_t *ps ) {
+	return ps->commandTime - ps->stats[STAT_RS_SWING];
+}
+
+// o contato anterior deste mesmo golpe com este adversário, ou NULL
+static struct rsContact *RS_FindContact( gentity_t *attacker, int target, qboolean thrown ) {
+	const playerState_t	*aps = &attacker->client->ps;
+	int					i;
+
+	for ( i = 0; i < (int)ARRAY_LEN( attacker->client->rs.contact ); i++ ) {
+		struct rsContact *c = &attacker->client->rs.contact[i];
+
+		if ( !c->used || c->target != target || ( c->swing == 0 ) != ( thrown || aps->stats[STAT_RS_SWING] <= 0 ) )
+			continue;
+		if ( c->swing == 0 ) {	// arremessado, ou fora de um golpe com relógio: vale o tempo
+			if ( level.time < c->until )
+				return c;
+		}
+		else if ( abs( RS_SwingStart( aps ) - c->swing ) <= RS_SWING_TOLERANCE )
+			return c;
+	}
+	return NULL;
+}
+
+// este adversário defendeu um golpe meu há menos de RS_HIT_DEBOUNCE ms
+static qboolean RS_JustBlocked( gentity_t *attacker, int target ) {
+	int i;
+
+	for ( i = 0; i < (int)ARRAY_LEN( attacker->client->rs.contact ); i++ ) {
+		struct rsContact *c = &attacker->client->rs.contact[i];
+
+		if ( c->used && c->target == target && c->result != RS_BLOCK_NONE && level.time < c->until )
+			return qtrue;
+	}
+	return qfalse;
+}
+
+static struct rsContact *RS_NewContact( gentity_t *attacker, int target, qboolean thrown ) {
+	struct rsClient		*rs = &attacker->client->rs;
+	struct rsContact	*c = NULL;
+	int					i;
+
+	for ( i = 0; i < (int)ARRAY_LEN( rs->contact ); i++ ) {	// um por adversário
+		if ( rs->contact[i].used && rs->contact[i].target == target )
+			c = &rs->contact[i];
+	}
+	if ( !c ) {
+		c = &rs->contact[rs->contactNext];
+		rs->contactNext = ( rs->contactNext + 1 ) % (int)ARRAY_LEN( rs->contact );
+	}
+	memset( c, 0, sizeof( *c ) );
+	c->used = qtrue;
+	c->target = target;
+	c->pass = 100;
+	c->until = level.time + RS_HIT_DEBOUNCE;
+	if ( !thrown && attacker->client->ps.stats[STAT_RS_SWING] > 0 ) {
+		c->swing = RS_SwingStart( &attacker->client->ps );
+		if ( !c->swing )
+			c->swing = 1;
+	}
+	return c;
+}
+
+// dano deste pedaço do golpe, com o que passa e o que ganhou a mais. Os centésimos
+// ficam para o pedaço seguinte, senão pedaços de 1 de dano perderiam o bônus.
+static int RS_ContactDamage( struct rsContact *c, int dmg ) {
+	int total;
+
+	if ( dmg <= 0 )
+		return 0;
+	if ( c->pass == 100 && !c->bonus )
+		return dmg;
+	total = dmg * c->pass * ( 100 + c->bonus ) / 100 + c->frac;
+	c->frac = total % 100;
+	return total / 100;
+}
+
+static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable, gentity_t *thrown );
+
 int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable ) {
+	return RS_ResolveHit( attacker, defender, point, dmg, unblockable, NULL );
+}
+
+// sabre arremessado: a mesma regra de tempo e Postura; o lado é o do sabre, não o de quem jogou
+int RS_ThrownHit( gentity_t *attacker, gentity_t *defender, gentity_t *saber, vec3_t point, int *dmg, qboolean unblockable ) {
+	return RS_ResolveHit( attacker, defender, point, dmg, unblockable, saber );
+}
+
+static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable, gentity_t *thrown ) {
+	struct rsContact	*contact;
 	playerState_t		*dps, *aps;
 	rsBlockResult_t		result;
 	rsBlockOutcome_t	o;
 	rsParams_t			p;
 	int					guardMs, defBefore, atkBefore, evFlags = 0;
-	qboolean			mash, heavy = qfalse, disarmed = qfalse, countered = qfalse, interrupted = qfalse;
-	qboolean			decisive = qfalse, defBroke = qfalse, atkBroke = qfalse;
+	qboolean			late, mash, heavy = qfalse, disarmed = qfalse, countered = qfalse, interrupted = qfalse;
+	qboolean			first, decisive = qfalse, defBroke = qfalse, atkBroke = qfalse;
 	const char			*note = "";
 
 	if ( !rsParams.rs_enable )
 		return -1;
 	if ( !attacker || !attacker->client || !defender || !defender->client || !dmg )
 		return -1;
-	if ( *dmg <= RS_IDLE_DAMAGE )
-		return -1;
 	if ( RS_DuelPreparing( &attacker->client->ps, level.time ) || RS_DuelPreparing( &defender->client->ps, level.time ) ) {
 		*dmg = 0;	// 1.3.0: contagem do duelo: a lâmina não conta
-		return RS_BLOCK_NORMAL;
+		return RS_HIT_REPEAT;
 	}
 	RS_DuelMarkFight( attacker, defender );	// 1.3.0
 
 	dps = &defender->client->ps;
 	aps = &attacker->client->ps;
 
-	// o mesmo golpe que já foi defendido por este defensor, ainda na guarda:
-	// continua defendido, sem postura, sem dano e sem aviso
-	if ( aps->stats[STAT_RS_SWING] > 0 && attacker->client->rs.blockedSwing > 0
-		&& aps->stats[STAT_RS_SWING] >= attacker->client->rs.blockedSwing
-		&& attacker->client->rs.blockedTarget == defender->s.number
-		&& RS_IsGuarding( dps ) )
+	// o resto de um golpe que este adversário já defendeu, enquanto ele segue na guarda
+	contact = RS_FindContact( attacker, defender->s.number, thrown ? qtrue : qfalse );
+	if ( contact && contact->result != RS_BLOCK_NONE && ( RS_IsGuarding( dps ) || level.time < contact->until ) ) {
+		if ( contact->result == RS_BLOCK_POOR ) {
+			*dmg = RS_ContactDamage( contact, *dmg );
+			return RS_HIT_REPEAT_POOR;
+		}
+		*dmg = 0;
+		return RS_HIT_REPEAT;
+	}
+
+	// golpe emendado logo depois de um bloqueio, com a lâmina ainda encostada: isso ainda é o
+	// contato anterior. Conta quando ela tiver se movido (se continuar atravessando a guarda).
+	if ( !contact && !thrown && aps->stats[STAT_RS_SWING] > 0 && aps->stats[STAT_RS_SWING] <= RS_SWING_WARMUP && RS_IsGuarding( dps )
+		&& RS_JustBlocked( attacker, defender->s.number ) )
 	{
 		*dmg = 0;
-		aps->saberAttackWound = level.time + RS_HIT_DEBOUNCE;
-		return RS_BLOCK_NORMAL;
+		return RS_HIT_REPEAT;
 	}
 
 	guardMs = RS_IsGuarding( dps ) ? RS_GuardMs( dps ) : -1;
 	mash = ( dps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) ? qtrue : qfalse;
+	late = ( contact && contact->result == RS_BLOCK_NONE ) ? qtrue : qfalse;	// este golpe já entrou: erguer a guarda agora segura o resto, mas não é perfeito
 
 	if ( guardMs >= 0
 		&& ( dps->weapon != WP_SABER || dps->saberInFlight || !dps->saberEntityNum
@@ -546,7 +657,7 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		guardMs = -1;
 		note = " (golpe especial)";
 	}
-	else if ( guardMs >= 0 && !RS_InBlockArc( defender, attacker ) ) {
+	else if ( guardMs >= 0 && !RS_InBlockArcOf( defender, thrown ? thrown->r.currentOrigin : attacker->client->ps.origin ) ) {
 		guardMs = -1;
 		note = " (pelas costas)";
 	}
@@ -567,22 +678,34 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		RS_HeavyParams( &p );
 	}
 
-	result = RS_ResolveBlock( guardMs, mash, &p );
+	result = RS_ResolveBlock( guardMs, ( mash || late ) ? qtrue : qfalse, &p );
 	o = RS_BlockOutcome( result, &p );
 
 	if ( result == RS_BLOCK_NORMAL && mash && guardMs <= p.rs_pbWindow ) {
 		note = " (anti-spam: soltou e apertou rápido demais)";
 		evFlags |= RS_EVF_MASHLOCK;
 	}
+	else if ( result == RS_BLOCK_NORMAL && late )
+		note = " (o golpe já tinha entrado)";
 
-	// dano que passa
-	if ( o.damagePercent < 100 )
-		*dmg = ( *dmg * o.damagePercent ) / 100;
+	// registro do golpe: o que ele ganhou de dano vale até ele acabar
+	first = contact ? qfalse : qtrue;
+	if ( !contact || result != RS_BLOCK_NONE ) {
+		int bonus = contact ? contact->bonus : 0;
+
+		contact = RS_NewContact( attacker, defender->s.number, thrown ? qtrue : qfalse );
+		contact->bonus = bonus;
+	}
+	contact->result = result;
+	contact->pass = o.damagePercent;
+
+	if ( !o.damagePercent )
+		*dmg = 0;
 
 	// golpe decisivo: o primeiro golpe que acerta quem está com a postura quebrada
 	if ( *dmg > 0 && RS_PostureBroken( dps ) && !( dps->stats[STAT_RS_FLAGS] & RS_FLAG_DECISIVE ) ) {
 		int bonus = rsParams.rs_breakDamageBonus > 0 ? rsParams.rs_breakDamageBonus : 0;
-		*dmg = ( *dmg * ( 100 + bonus ) ) / 100;
+		contact->bonus = ( 100 + contact->bonus ) * ( 100 + bonus ) / 100 - 100;
 		dps->stats[STAT_RS_FLAGS] |= RS_FLAG_DECISIVE;
 		decisive = qtrue;
 	}
@@ -590,11 +713,12 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 	// contra-ataque: golpe que passa logo depois de um perfeito do atacante tira mais dano
 	if ( *dmg > 0 && attacker->client->rs.counterUntil > level.time ) {
 		int bonus = rsParams.rs_counterBonus > 0 ? rsParams.rs_counterBonus : 0;
-		*dmg = ( *dmg * ( 100 + bonus ) ) / 100;
+		contact->bonus = ( 100 + contact->bonus ) * ( 100 + bonus ) / 100 - 100;
 		attacker->client->rs.counterUntil = 0;
 		countered = qtrue;
 		evFlags |= RS_EVF_COUNTER;
 	}
+	*dmg = RS_ContactDamage( contact, *dmg );
 
 	// perfeito contra quem está com a postura alta: desarme (conta a postura de antes do perfeito)
 	defBefore = dps->stats[STAT_RS_POSTURE];
@@ -613,7 +737,7 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		defender->client->rs.counterUntil = level.time + rsParams.rs_counterWindow;
 
 	// atacante: desequilíbrio ou rebote, e atraso (golpes especiais não quicam, só atrasam)
-	if ( !disarmed && !atkBroke && o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) ) {
+	if ( !thrown && !disarmed && !atkBroke && o.attackerBounce && BG_SaberInAttack( aps->saberMove ) && !BG_SaberInSpecial( aps->saberMove ) ) {
 		if ( result == RS_BLOCK_PERFECT && rsParams.rs_pbReaction == 1 ) {
 			// desequilíbrio: o braço do atacante é jogado para trás (animação BOTH_V*)
 			aps->saberMove = BG_BrokenParryForAttack( aps->saberMove );
@@ -624,7 +748,7 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 			aps->saberBlocked = BLOCKED_ATK_BOUNCE;
 		}
 	}
-	if ( o.attackerStaggerMs > 0 && !atkBroke )
+	if ( !thrown && o.attackerStaggerMs > 0 && !atkBroke )
 		aps->stats[STAT_RS_FLAGS] |= RS_FLAG_STAGGER;
 
 	// interrupção: acertado no meio do próprio golpe, o golpe do defensor é cancelado
@@ -644,17 +768,8 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 
 	// bots e NPCs aprendem quanto o golpe deste estilo leva até chegar
 	// RESOLVE 1.0.3: também quando o golpe acerta (é quando a estimativa mais errou)
-	RS_AILearnImpact( defender, attacker );
-
-	// o mesmo golpe não é resolvido de novo logo em seguida; e, se ele
-	// continuar atravessando quem defendeu, segue defendido sem cobrar de novo
-	if ( result != RS_BLOCK_NONE ) {
-		aps->saberAttackWound = level.time + RS_HIT_DEBOUNCE;
-		if ( aps->stats[STAT_RS_SWING] > 0 ) {
-			attacker->client->rs.blockedSwing = aps->stats[STAT_RS_SWING];
-			attacker->client->rs.blockedTarget = defender->s.number;
-		}
-	}
+	if ( first && !thrown )
+		RS_AILearnImpact( defender, attacker );
 
 	// 1.3.0: contra-ataque em quem levou um perfeito: entrou, o desequilíbrio acaba em pouco tempo
 	if ( result == RS_BLOCK_NONE && *dmg > 0 && dps->stats[STAT_RS_BREAK] <= 0 && !defBroke && RS_OffBalance( dps ) && !defender->client->rs.openEnd )
@@ -670,7 +785,7 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		RS_SendEvent( RS_EV_DECISIVE, defender, attacker, 0, 0, 0, evFlags );
 
 	// rs_debug
-	if ( rs_debug.integer ) {
+	if ( rs_debug.integer && ( first || result != RS_BLOCK_NONE || decisive || countered ) ) {	// o resto do golpe não repete a linha
 		char guardText[48];
 		char extraText[200] = "";
 
@@ -920,9 +1035,11 @@ static float RS_NearestBladePoint( gentity_t *enemy, const vec3_t from, vec3_t o
 			vec3_t		pt;
 			float		d;
 
-			if ( blade->length <= 0.0f )
+			// lengthMax: o servidor nunca preenche length (só o cliente anima a lâmina). Até a
+			// 1.3.0 este código lia length, sempre 0, e a guarda não seguia golpe nenhum.
+			if ( blade->lengthMax <= 0.0f )
 				continue;
-			VectorMA( blade->muzzlePoint, blade->length * 0.6f, blade->muzzleDir, pt );
+			VectorMA( blade->muzzlePoint, blade->lengthMax * 0.6f, blade->muzzleDir, pt );
 			d = DistanceSquared( pt, from );
 			if ( best < 0.0f || d < best ) {
 				best = d;
@@ -931,6 +1048,26 @@ static float RS_NearestBladePoint( gentity_t *enemy, const vec3_t from, vec3_t o
 		}
 	}
 	return best;
+}
+
+// até onde o golpe dele chega (lâmina e braço), mais o que ele avança até o contato
+static float RS_SwingReach( gentity_t *enemy, const vec3_t target ) {
+	float	blade = 0.0f, closing;
+	vec3_t	dir;
+	int		i, j;
+
+	for ( i = 0; i < MAX_SABERS; i++ ) {
+		saberInfo_t *saber = &enemy->client->saber[i];
+
+		for ( j = 0; saber->model[0] && j < saber->numBlades && j < MAX_BLADES; j++ ) {
+			if ( saber->blade[j].lengthMax > blade )
+				blade = saber->blade[j].lengthMax;
+		}
+	}
+	VectorSubtract( target, enemy->client->ps.origin, dir );
+	VectorNormalize( dir );
+	closing = DotProduct( enemy->client->ps.velocity, dir );
+	return blade + 40.0f + ( closing > 0.0f ? closing * 0.25f : 0.0f );
 }
 
 static void RS_AutoParry( gentity_t *ent ) {
@@ -961,16 +1098,16 @@ static void RS_AutoParry( gentity_t *ent ) {
 		eps = &e->client->ps;
 		if ( eps->weapon != WP_SABER || eps->saberInFlight || BG_SabersOff( eps ) )
 			continue;
-		if ( !RS_InSwingMove( eps->saberMove ) )
-			continue;
+		if ( !RS_InSwingMove( eps->saberMove ) || PM_SaberInStart( eps->saberMove ) )
+			continue;	// armando o golpe ainda não: a aparada acabaria antes de ele chegar
 		if ( RS_IsSpecialMove( eps->saberMove ) && !rsParams.rs_specialsBlockable )
 			continue;	// especial passa pela guarda: o sabre não finge que vai segurar
 		if ( OnSameTeam( ent, e ) || !RS_SameDim( ent, e ) )
 			continue;
 
 		d = Distance( eps->origin, ps->origin );
-		if ( d > range )
-			continue;
+		if ( d > range || d > RS_SwingReach( e, ps->origin ) )
+			continue;	// 1.3.0: golpe no vazio: o sabre não finge que aparou
 		if ( !RS_InBlockArc( ent, e ) )
 			continue;
 		if ( !InFront( ps->origin, eps->origin, eps->viewangles, 0.0f ) )
@@ -1095,6 +1232,13 @@ void RS_ClientThink( gentity_t *ent ) {
 		}
 	}
 	client->rs.prevPosture = ps->stats[STAT_RS_POSTURE];
+
+	// 1.3.0: a espera depois de um choque é só do golpe que chocou: o próximo já conta
+	if ( ps->stats[STAT_RS_SWING] > 0 && abs( RS_SwingStart( ps ) - client->rs.lastSwing ) > RS_SWING_TOLERANCE ) {
+		client->rs.lastSwing = RS_SwingStart( ps );
+		if ( !ps->saberInFlight )
+			ps->saberAttackWound = 0;
+	}
 
 	RS_AutoParry( ent );
 	RS_GrappleClientThink( ent );	// 1.3.0

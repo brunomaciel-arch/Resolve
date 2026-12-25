@@ -212,6 +212,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 [*]Grapple: hold G to be pulled to where you aim, out of combat only.
 [*]Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back.
 [*]The glow on the two duelists is optional.
+[*]Fixed: many defended swings did not cost Posture. Every swing now counts exactly once, thrown sabers included.
+[*]Fixed: the guard now follows the incoming swing before it lands, and counter and decisive bonuses apply to the whole swing.
 [*]Fixed: a swing started before accepting a duel could hit during the countdown.
 [*]Fixed: a duelist who became a spectator could leave the other one stuck in the duel.
 [/list]

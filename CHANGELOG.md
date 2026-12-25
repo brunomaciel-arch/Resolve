@@ -32,6 +32,18 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - The distance that cancels a duel is now a server rule (`rs_duelDistance`, 1024 as in Jedi Academy).
 
 ### Fixed
+- **Blocks that cost no Posture.** A swing that touched you later than the previous one was taken for the same swing, and
+  the lightest contacts were not counted at all. Every swing you defend now counts exactly once. In a controlled test with
+  held combos, the old build charged 6 of 75 swings and the new one 87 of 87.
+- A blade passing close to a raised guard without touching the body, or swallowed by the other saber's collision box, now
+  counts as a block. A blade on its way back from a swing no longer shows a parry that never happened.
+- The guard now really follows the incoming swing before it lands, and only when the swing can reach you.
+- Counter and decisive blow bonuses, and the damage that passes a weak block, now apply to the whole swing instead of only
+  its first contact.
+- Raising the guard halfway through a swing that already hit you is a normal block, not a perfect one.
+- Thrown sabers follow the same timing rules and cost Posture when blocked.
+- Holding attack behind the guard (quick attack) no longer lets shots through.
+- A perfect block costs 3 Posture in heavy guard too (it was rounded down to 1).
 - A swing started before accepting a duel could hit during the countdown. Both players now drop what they were doing,
   and nothing hurts until it ends.
 - A duelist who became a spectator could leave the other one stuck in the duel.

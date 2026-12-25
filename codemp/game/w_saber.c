@@ -3892,6 +3892,10 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 	qboolean otherUnblockable = qfalse;
 	qboolean tryDeflectAgain = qfalse;
 	int rsResult = -1;	// RESOLVE: resultado do bloqueio por tempo de guarda (-1 = não resolvido pelo mod)
+	qboolean rsClashBefore;	// RESOLVE 1.3.0: já havia faísca de outro contato neste quadro
+	int rsNear = ENTITYNUM_NONE;	// RESOLVE 1.3.0: a lâmina entrou na caixa deste jogador (mesmo sem tocar o modelo)
+	vec3_t rsNearPoint;
+	gentity_t *rsThrown = NULL;	// RESOLVE 1.3.0: o sabre no ar, quando é ele que está sendo testado
 
 	gentity_t *otherOwner;
 
@@ -3899,6 +3903,9 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 	{
 		return qfalse;
 	}
+
+	if ( self->client->ps.saberInFlight && rSaberNum == 0 && self->client->ps.saberEntityNum )
+		rsThrown = &g_entities[self->client->ps.saberEntityNum];	// RESOLVE 1.3.0
 
 	selfSaberLevel = G_SaberAttackPower(self, SaberAttacking(self));
 
@@ -4059,6 +4066,8 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 				VectorCopy( saberEnd, saberEndExtrapolated );
 			}
 			trap->Trace(&tr, saberStart, saberTrMins, saberTrMaxs, saberEndExtrapolated, self->s.number, trMask, qfalse, 0, 0);
+			rsNear = ( tr.fraction < 1.0f || tr.startsolid ) ? tr.entityNum : ENTITYNUM_NONE;	// RESOLVE 1.3.0
+			VectorCopy( tr.endpos, rsNearPoint );
 
 			VectorCopy(saberStart, lastValidStart);
 			VectorCopy(saberEndExtrapolated, lastValidEnd);
@@ -4567,6 +4576,30 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 	//people, and the compensation traces start in their bbox too. Which results in the saber passing through people
 	//when you visually cut right through them. Which sucks.
 
+	// RESOLVE 1.3.0: a lâmina passou rente a quem está na guarda (entrou na caixa dele) sem
+	// tocar o modelo. O sabre de quem se defende está justamente ali: é um bloqueio, e conta
+	// como um. Sem isso, a aparada aparecia e a Postura não mexia.
+	if ( rsParams.rs_enable && !idleDamage && rsNear < ENTITYNUM_WORLD && rsNear != self->s.number
+		&& tr.fraction == 1 && !tr.startsolid
+		&& g_entities[rsNear].inuse && g_entities[rsNear].client && g_entities[rsNear].health > 0
+		&& !( OnSameTeam( self, &g_entities[rsNear] ) && !g_friendlySaber.integer )
+		&& RS_SameDim( self, &g_entities[rsNear] )
+		&& RS_GuardStopsTouch( self, &g_entities[rsNear], unblockable ) )
+	{
+		rsResult = rsThrown ? RS_ThrownHit( self, &g_entities[rsNear], rsThrown, rsNearPoint, &dmg, unblockable )
+			: RS_SaberHit( self, &g_entities[rsNear], rsNearPoint, &dmg, unblockable );
+		if ( rsResult == RS_BLOCK_PERFECT || rsResult == RS_BLOCK_NORMAL || rsResult == RS_BLOCK_POOR )
+		{
+			saberDoClashEffect = qtrue;
+			VectorCopy( rsNearPoint, saberClashPos );
+			VectorScale( dir, -1.0f, saberClashNorm );
+			saberClashEventParm = 1;
+		}
+		if ( ( rsResult == RS_BLOCK_POOR || rsResult == RS_HIT_REPEAT_POOR ) && dmg > 0 )
+			WP_SaberDamageAdd( rsNear, dir, rsNearPoint, RS_BodyDamage( self, &g_entities[rsNear], dmg, unblockable ), qfalse, 0 );
+		return qtrue;
+	}
+
 	if ((tr.fraction != 1 || tr.startsolid) &&
 		g_entities[tr.entityNum].takedamage &&
 		(g_entities[tr.entityNum].health > 0 || !(g_entities[tr.entityNum].s.eFlags & EF_DISINTEGRATION)) &&
@@ -4609,14 +4642,21 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 		// Vale também com d_saberSPStyleDamage 1 (padrão do JKA), em que o jogo
 		// base só bloqueia quando as lâminas se encostam: com o Resolve, quem
 		// está na guarda defende o golpe que chega pela frente, mire onde mirar.
+		// Quem decide é ser um golpe (idleDamage), não o dano: o jogo fatia o golpe
+		// em pedaços, e um pedaço pode valer só 1.
 		if ( g_entities[tr.entityNum].client
-			&& dmg > SABER_NONATTACK_DAMAGE )
+			&& !idleDamage )
 		{
-			rsResult = RS_SaberHit( self, &g_entities[tr.entityNum], tr.endpos, &dmg, unblockable );
+			rsResult = rsThrown ? RS_ThrownHit( self, &g_entities[tr.entityNum], rsThrown, tr.endpos, &dmg, unblockable )
+				: RS_SaberHit( self, &g_entities[tr.entityNum], tr.endpos, &dmg, unblockable );
 		}
 		else if ( g_entities[tr.entityNum].client
 			&& RS_GuardStopsTouch( self, &g_entities[tr.entityNum], unblockable ) )
 		{ // RESOLVE: toque fraco (começo do golpe) em quem está na guarda: não passa nada
+			return didHit;
+		}
+		if ( rsResult == RS_HIT_REPEAT )
+		{ // RESOLVE: resto de um golpe já defendido: nada
 			return didHit;
 		}
 		if ( rsResult == RS_BLOCK_PERFECT || rsResult == RS_BLOCK_NORMAL || rsResult == RS_BLOCK_POOR )
@@ -4788,7 +4828,7 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 			if ( d_saberSPStyleDamage.integer )
 			{
 			}
-			else if ( rsResult != RS_BLOCK_POOR )	// RESOLVE: bloqueio ruim mantém a espera maior que RS_SaberHit definiu
+			else
 			{
 				self->client->ps.saberAttackWound = level.time + 100;
 			}
@@ -4817,6 +4857,10 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 			{//use SP-style blade-collision test
 				if ( !WP_SabersIntersect( self, rSaberNum, rBladeNum, otherOwner, qfalse ) )
 				{//sabers did not actually intersect
+					// RESOLVE 1.3.0: a caixa do outro sabre é bem maior que a lâmina e engolia o
+					// golpe que ia no corpo logo atrás. As lâminas não se tocaram: testa sem ela.
+					if ( rsParams.rs_enable && !doInterpolate && ( trMask & CONTENTS_LIGHTSABER ) )
+						return CheckSaberDamage( self, rSaberNum, rBladeNum, saberStart, saberEnd, qfalse, trMask & ~CONTENTS_LIGHTSABER, extrapolate );
 					return qfalse;
 				}
 			}
@@ -4860,6 +4904,17 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 			WP_SabersCheckLock2( self, otherOwner, LOCK_RANDOM );
 			return qtrue;
 		}
+		// RESOLVE 1.3.0: a lâmina voltando de um golpe só encosta na outra: sem isso, o
+		// jogo mostrava uma defesa (aparada e faíscas) que não existiu e não custava nada.
+		// E quem não está na guarda nem golpeando não apara nada: a lâmina segue até o corpo.
+		if ( rsParams.rs_enable
+			&& !otherOwner->client->ps.saberInFlight
+			&& !( self->client->ps.saberInFlight && rSaberNum == 0 )
+			&& ( idleDamage || ( !SaberAttacking( otherOwner ) && !RS_IsGuarding( &otherOwner->client->ps ) && !RS_InSwingMove( otherOwner->client->ps.saberMove ) ) ) )
+		{
+			return qfalse;
+		}
+
 		didHit = qtrue;
 		self->client->ps.saberIdleWound = level.time + g_saberDmgDelay_Idle.integer;
 
@@ -4868,6 +4923,7 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 			self->client->ps.saberIdleWound = level.time + g_saberDmgDelay_Idle.integer;
 		}
 
+		rsClashBefore = saberDoClashEffect;	// RESOLVE 1.3.0
 		saberDoClashEffect = qtrue;
 		VectorCopy( tr.endpos, saberClashPos );
 		VectorCopy( tr.plane.normal, saberClashNorm );
@@ -4879,17 +4935,22 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 
 		// RESOLVE: a lâmina bateu no sabre de quem não está golpeando (está na guarda)
 		if ( rsParams.rs_enable
-			&& dmg > SABER_NONATTACK_DAMAGE
+			&& !idleDamage
 			&& !SaberAttacking( otherOwner )
 			&& !otherOwner->client->ps.saberInFlight )
 		{
-			rsResult = RS_SaberHit( self, otherOwner, tr.endpos, &dmg, unblockable );
+			rsResult = rsThrown ? RS_ThrownHit( self, otherOwner, rsThrown, tr.endpos, &dmg, unblockable )
+				: RS_SaberHit( self, otherOwner, tr.endpos, &dmg, unblockable );
+			if ( rsResult == RS_HIT_REPEAT || rsResult == RS_HIT_REPEAT_POOR )
+			{ // resto de um golpe já defendido: sem outra faísca
+				saberDoClashEffect = rsClashBefore;
+			}
 			if ( rsResult != -1 )
 			{
-				if ( rsResult != RS_BLOCK_PERFECT && rsResult != RS_BLOCK_NORMAL && dmg > 0 )
+				if ( rsResult != RS_BLOCK_PERFECT && rsResult != RS_BLOCK_NORMAL && rsResult != RS_HIT_REPEAT && dmg > 0 )
 				{ // ruim, guarda quebrada ou sem guarda: o dano passa para o corpo
 					WP_SaberDamageAdd( otherOwner->s.number, dir, tr.endpos, RS_BodyDamage( self, otherOwner, dmg, unblockable ), qfalse, 0 );
-					if ( self->client->ps.saberAttackWound < level.time + 100 )
+					if ( !d_saberSPStyleDamage.integer && self->client->ps.saberAttackWound < level.time + 100 )
 					{
 						self->client->ps.saberAttackWound = level.time + 100;
 					}
@@ -4898,7 +4959,7 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 			}
 		}
 		else if ( rsParams.rs_enable
-			&& dmg > SABER_NONATTACK_DAMAGE
+			&& !idleDamage
 			&& SaberAttacking( otherOwner )
 			&& !otherOwner->client->ps.saberInFlight
 			&& RS_SaberClash( self, otherOwner ) )
@@ -5997,9 +6058,20 @@ static QINLINE qboolean CheckThrownSaberDamaged(gentity_t *saberent, gentity_t *
 
 			if (tr.fraction == 1 || tr.entityNum == ent->s.number)
 			{ //Slice them
-				if (!saberOwner->client->ps.isJediMaster && WP_SaberCanBlock(ent, tr.endpos, 0, MOD_SABER, qfalse, 999))
+				// RESOLVE 1.3.0: sabre arremessado segue o tempo de guarda e custa Postura, como um golpe
+				int rsDamage = saberent->damage;
+				int rsResult = saberOwner->client->ps.isJediMaster ? -1 : RS_ThrownHit( saberOwner, ent, saberent, tr.endpos, &rsDamage, qfalse );
+				qboolean blocked;
+
+				if ( rsResult == -1 )
+					blocked = ( !saberOwner->client->ps.isJediMaster && WP_SaberCanBlock(ent, tr.endpos, 0, MOD_SABER, qfalse, 999) ) ? qtrue : qfalse;
+				else
+					blocked = ( rsResult == RS_BLOCK_PERFECT || rsResult == RS_BLOCK_NORMAL || rsResult == RS_HIT_REPEAT ) ? qtrue : qfalse;
+
+				if (blocked)
 				{ //they blocked it
-					WP_SaberBlockNonRandom(ent, tr.endpos, qfalse);
+					if ( rsResult == -1 )	// RESOLVE: a aparada já foi posta
+						WP_SaberBlockNonRandom(ent, tr.endpos, qfalse);
 
 					te = G_TempEntity( tr.endpos, EV_SABER_BLOCK );
 					VectorCopy(tr.endpos, te->s.origin);
@@ -6054,7 +6126,7 @@ static QINLINE qboolean CheckThrownSaberDamaged(gentity_t *saberent, gentity_t *
 					}
 					else
 					{
-						G_Damage(ent, saberOwner, saberOwner, dir, tr.endpos, saberent->damage, dflags, MOD_SABER);
+						G_Damage(ent, saberOwner, saberOwner, dir, tr.endpos, rsDamage, dflags, MOD_SABER);	// RESOLVE: era saberent->damage
 					}
 
 					te = G_TempEntity( tr.endpos, EV_SABER_HIT );
@@ -9448,7 +9520,8 @@ int WP_SaberCanBlock(gentity_t *self, vec3_t point, int dflags, int mod, qboolea
 		return 0;
 	}
 
-	if ((self->client->pers.cmd.buttons & BUTTON_ATTACK)/* &&
+	if (!rsParams.rs_enable && // RESOLVE 1.3.0: na guarda, segurar o ataque só carrega o ataque rápido; os tiros continuam aparados
+		(self->client->pers.cmd.buttons & BUTTON_ATTACK)/* &&
 		(projectile || attackStr == FORCE_LEVEL_3)*/)
 	{ //don't block when the player is trying to slash, if it's a projectile or he's doing a very strong attack
 		return 0;

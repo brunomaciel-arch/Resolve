@@ -234,7 +234,7 @@ int main( void ) {
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_PARRY_BROKEN && atk->client->ps.saberMove == LS_V1_BR, "perfeito: atacante em desequilíbrio (rs_pbReaction 1)" );
 	CHECK( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER, "atacante recebe o atraso" );
 	CHECK( parryCalls == 1, "defensor apara" );
-	CHECK( atk->client->ps.saberAttackWound == level.time + 300, "mesmo golpe espera 300 ms" );
+	CHECK( hit( 60, qfalse, &dmg ) == RS_HIT_REPEAT && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 53, "outro pedaço do mesmo golpe: nada" );
 	{
 		gentity_t *e = findEv( RS_EV_PERFECT );
 		CHECK( e && e->s.otherEntityNum == 0 && e->s.otherEntityNum2 == 1 && e->s.time2 == 100 && e->s.generic1 == 3 && e->s.weapon == 20,
@@ -249,14 +249,77 @@ int main( void ) {
 	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 15, "primeiro contato: +15" );
 	level.time += 400; atk->client->ps.stats[STAT_RS_SWING] = 520; evCount = 0;
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == RS_BLOCK_NORMAL && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 15 && evCount == 0, "mesmo golpe: defendido de graça (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( r == RS_BLOCK_NORMAL && def->client->ps.stats[STAT_RS_POSTURE] == 30, "com o relógio do jogador parado, 520 é outro golpe (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	scene( 1000, 0 );
+	atk->client->ps.commandTime = 50120; atk->client->ps.stats[STAT_RS_SWING] = 120;
+	hit( 60, qfalse, NULL );
+	level.time += 400; atk->client->ps.commandTime += 400; atk->client->ps.stats[STAT_RS_SWING] = 520; evCount = 0;
+	r = hit( 60, qfalse, &dmg );
+	CHECK( r == RS_HIT_REPEAT && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 15 && evCount == 0, "mesmo golpe: já foi cobrado (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	atk->client->ps.stats[STAT_RS_SWING] = 1;	/* golpe novo */
 	r = hit( 60, qfalse, &dmg );
 	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 30, "golpe novo: cobra de novo (%d)", def->client->ps.stats[STAT_RS_POSTURE] );
-	atk->client->ps.stats[STAT_RS_SWING] = 900;
+	level.time += 301; atk->client->ps.commandTime += 301; atk->client->ps.stats[STAT_RS_SWING] += 301;
 	def->client->ps.stats[STAT_RS_GUARD] = -50;	/* soltou a guarda */
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_NONE && dmg == 60, "sem a guarda, o mesmo golpe acerta" );
+
+	/* 1.3.0, achado pelo Bruno: "defendi e a postura ficou em 0". Dez golpes seguidos, cada um
+	   encostando um pouco mais tarde que o anterior: todos têm de cobrar */
+	{
+		int i, total = 0;
+		scene( 1000, 0 );
+		atk->client->ps.commandTime = 90000;
+		rsParams.rs_blockNormalPosture = 2;
+		for ( i = 0; i < 10; i++ ) {
+			level.time += 900; atk->client->ps.commandTime += 900;
+			atk->client->ps.stats[STAT_RS_SWING] = 200 + i * 15;
+			atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.saberBlocked = BLOCKED_NONE;
+			def->client->ps.stats[STAT_RS_GUARD] = 1001;
+			if ( hit( 60, qfalse, NULL ) == RS_BLOCK_NORMAL ) total++;
+			hit( 60, qfalse, NULL ); hit( 1, qfalse, NULL );	/* o resto do golpe */
+		}
+		CHECK( total == 10 && def->client->ps.stats[STAT_RS_POSTURE] == 20, "10 golpes, 10 cobranças (%d, postura %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
+		RS_UpdateParams();
+	}
+	/* um golpe fatiado em pedaços de 1 de dano também é um golpe */
+	scene( 1000, 0 );
+	CHECK( hit( 1, qfalse, &dmg ) == RS_BLOCK_NORMAL && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 15, "pedaço de 1 de dano cobra (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+
+	/* o golpe entrou e só depois a guarda subiu: segura o resto, sem perfeito */
+	scene( -1, 0 );
+	atk->client->ps.stats[STAT_RS_SWING] = 200;
+	CHECK( hit( 5, qfalse, &dmg ) == RS_BLOCK_NONE && dmg == 5, "entrou" );
+	def->client->ps.stats[STAT_RS_GUARD] = 20;
+	CHECK( hit( 5, qfalse, &dmg ) == RS_BLOCK_NORMAL && dmg == 0 && atk->client->ps.stats[STAT_RS_POSTURE] == 0, "guarda no meio do golpe: normal, não perfeito" );
+
+	/* bloqueio ruim: metade de CADA pedaço, sem perder os centésimos, cobrado uma vez */
+	{
+		int i, total = 0;
+		scene( 2500, 0 );
+		atk->client->ps.stats[STAT_RS_SWING] = 200;
+		for ( i = 0; i < 10; i++ ) { hit( 3, qfalse, &dmg ); total += dmg; }
+		CHECK( total == 15 && def->client->ps.stats[STAT_RS_POSTURE] == 40, "ruim: 15 de 30, +40 uma vez (%d, %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
+	}
+
+	/* sabre arremessado: mesma regra, e o lado é o do sabre */
+	{
+		static gentity_t flying;
+		scene( 1000, 0 );
+		atk->client->ps.saberInFlight = qtrue; atk->client->ps.saberMove = LS_READY;
+		VectorSet( flying.r.currentOrigin, 60, 0, 0 );
+		VectorSet( atk->client->ps.origin, -400, 0, 0 );
+		dmg = 30;
+		CHECK( RS_ThrownHit( atk, def, &flying, hitPoint, &dmg, qfalse ) == RS_BLOCK_NORMAL && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 15, "arremesso defendido cobra (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+		dmg = 30;
+		CHECK( RS_ThrownHit( atk, def, &flying, hitPoint, &dmg, qfalse ) == RS_HIT_REPEAT && def->client->ps.stats[STAT_RS_POSTURE] == 15, "uma vez por passada" );
+		level.time += 600; VectorSet( flying.r.currentOrigin, -60, 0, 0 ); dmg = 30;
+		CHECK( RS_ThrownHit( atk, def, &flying, hitPoint, &dmg, qfalse ) == RS_BLOCK_NONE && dmg == 30, "pelas costas passa" );
+		scene( 100, 0 );
+		atk->client->ps.saberInFlight = qtrue; atk->client->ps.saberMove = LS_READY; VectorSet( flying.r.currentOrigin, 60, 0, 0 ); dmg = 30;
+		CHECK( RS_ThrownHit( atk, def, &flying, hitPoint, &dmg, qfalse ) == RS_BLOCK_PERFECT && atk->client->ps.stats[STAT_RS_POSTURE] == 20
+			&& !( atk->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER ) && atk->client->ps.saberBlocked == BLOCKED_NONE, "perfeito no arremesso: +20, sem desequilíbrio à distância" );
+	}
 
 	/* perfeito com a reação curta do JKA */
 	rsParams.rs_pbReaction = 0;
@@ -310,6 +373,9 @@ int main( void ) {
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_NONE && dmg == 90, "golpe decisivo: 60 + 50%% = 90 (veio %d)", dmg );
 	CHECK( findEv( RS_EV_DECISIVE ) != NULL, "evento GOLPE DECISIVO" );
+	r = hit( 60, qfalse, &dmg );
+	CHECK( dmg == 90, "o golpe decisivo vale até ele acabar (veio %d)", dmg );
+	atk->client->ps.stats[STAT_RS_SWING] = 1; level.time += 700; atk->client->ps.commandTime += 700;
 	r = hit( 60, qfalse, &dmg );
 	CHECK( dmg == 60, "só o primeiro golpe é decisivo (veio %d)", dmg );
 	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 100, "golpe no corpo não mexe na barra quebrada" );
@@ -410,8 +476,6 @@ int main( void ) {
 	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_NONE, "abertura de especial" );
 
 	/* não é do mod resolver */
-	scene( 100, 50 );
-	CHECK( hit( 1, qfalse, NULL ) == -1, "toque parado (dano 1) fica com o JKA" );
 	rsParams.rs_enable = 0;
 	CHECK( hit( 60, qfalse, NULL ) == -1, "rs_enable 0 fica com o JKA" );
 	RS_UpdateParams();
@@ -462,7 +526,7 @@ int main( void ) {
 	scene( -1, 0 );
 	def->client->ps.duelInProgress = atk->client->ps.duelInProgress = qtrue;
 	def->client->ps.duelTime = level.time + 1500;
-	CHECK( hit( 60, qfalse, &dmg ) == RS_BLOCK_NORMAL && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 0 && RS_GuardStopsMelee( atk, def ), "contagem: sem dano, sem Postura" );
+	CHECK( hit( 60, qfalse, &dmg ) == RS_HIT_REPEAT && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 0 && RS_GuardStopsMelee( atk, def ), "contagem: sem dano, sem Postura" );
 	level.time += 1501;
 	CHECK( hit( 60, qfalse, &dmg ) == RS_BLOCK_NONE && dmg == 60, "acabou a contagem: vale" );
 
@@ -477,6 +541,9 @@ int main( void ) {
 		r = hit( 40, qfalse, &dmg );
 		CHECK( r == RS_BLOCK_NONE && dmg == 50, "contra-ataque: 40 + 25%% = 50 (veio %d)", dmg );
 		CHECK( atk->client->rs.counterUntil == 0, "contra-ataque vale um golpe só" );
+		r = hit( 40, qfalse, &dmg );
+		CHECK( dmg == 50, "o bônus vale o golpe inteiro (veio %d)", dmg );
+		level.time += 700; atk->client->ps.commandTime += 700;
 		r = hit( 40, qfalse, &dmg );
 		CHECK( dmg == 40, "segundo golpe sem bônus (veio %d)", dmg );
 		t = def; def = atk; atk = t;
@@ -576,6 +643,7 @@ int main( void ) {
 	scene( 100, 50 );
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_PERFECT && atk->client->ps.stats[STAT_RS_POSTURE] == 20, "pesada não muda a janela do perfeito nem o +20 do atacante" );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 53, "pesada: o perfeito custa os mesmos 3 (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	scene( 2500, 50 );
 	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_POOR, "sem a pesada, 2,5 s é ruim" );
 
@@ -651,7 +719,7 @@ int main( void ) {
 		atk->client->saber[0].model[0] = 'x';
 		atk->client->saber[0].numBlades = 1;
 		blade = &atk->client->saber[0].blade[0];
-		blade->length = 40.0f;
+		blade->lengthMax = 40.0f;
 		VectorSet( blade->muzzlePoint, 30, 10, 60 );		/* lâmina alta, à esquerda de quem defende (y+) */
 		VectorSet( blade->muzzleDir, 0, 1, 0 );
 		VectorSet( atk->client->ps.viewangles, 0, 180, 0 );	/* atacante olhando para o defensor */
@@ -682,6 +750,13 @@ int main( void ) {
 		VectorSet( atk->client->ps.origin, 300, 0, 0 );
 		RS_ClientThink( def );
 		CHECK( def->client->ps.saberBlocked == BLOCKED_NONE, "longe demais: nada" );
+		VectorSet( atk->client->ps.origin, 120, 0, 0 );
+		RS_ClientThink( def );
+		CHECK( def->client->ps.saberBlocked == BLOCKED_NONE, "a lâmina não chega até aqui: não finge que aparou" );
+		VectorSet( atk->client->ps.velocity, -250, 0, 0 );
+		RS_ClientThink( def );
+		CHECK( def->client->ps.saberBlocked != BLOCKED_NONE, "correndo para cima, chega: apara" );
+		def->client->ps.saberBlocked = BLOCKED_NONE; def->client->rs.nextAutoParry = 0; VectorClear( atk->client->ps.velocity );
 		VectorSet( atk->client->ps.origin, 40, 0, 0 );
 
 		def->client->ps.stats[STAT_RS_GUARD] = -50;
@@ -862,7 +937,7 @@ int main( void ) {
 		RS_AIReset( 0 );
 		for ( k = 0; k < 12; k++ ) {
 			atk->client->ps.stats[STAT_RS_SWING] = 301 + Q_irand( -5, 5 );	/* na prática chega em ~300 */
-			atk->client->rs.blockedSwing = 0;
+			memset( atk->client->rs.contact, 0, sizeof( atk->client->rs.contact ) );
 			def->client->ps.stats[STAT_RS_GUARD] = 1001; def->client->ps.stats[STAT_RS_POSTURE] = 0;
 			level.time += 2000;
 			hit( 60, qfalse, NULL );
