@@ -380,6 +380,8 @@ Hold BLOCK to aim.
 - Blocking shots costs Posture: 20% of their damage (/rs_shotPosture), more
   once the guard is in the red, half standing or walking. One second of fire
   never costs more than one saber blow.
+- Bots and saber NPCs block shots too (/rs_botShots). An Apprentice lets the
+  Posture break; the others stop before that and dodge until it recovers.
 - 8 seconds without aiming or shooting and the gun goes to the holster: pistol
   on the leg, others on the back (/rs_gunHolster; 0 = never). Visual only.
 - Grenades, mines, emplaced guns and vehicles: as in JKA. The DL-44 pistol

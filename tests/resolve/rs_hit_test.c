@@ -1434,6 +1434,107 @@ int main( void ) {
 		}
 	}
 
+	/* 1.3.0: bots contra tiros, 60 s de fogo por nível e arma: quem é melhor defende mais e não deixa a Postura quebrar */
+	{
+		static const struct { const char *name; int every, speed, dmg; } gun[] = {
+			{ "pistola", 675, 1920, 10 }, { "E-11", 350, 2300, 20 }, { "Repeater", 100, 1600, 14 } };
+		int g, k, res[3][5][6];	/* breaks, hits, blocked, perfect, dodged, vermelho */
+
+		for ( g = 0; g < 3; g++ ) for ( k = 1; k <= 4; k++ ) {
+			int t, i, next = 1000, *r = res[g][k], wasGuard = 0, broken = 0, total = 0, maxP = 0, renew = 0;
+			usercmd_t uc;
+
+			srand( 7 + k );
+			memset( r, 0, sizeof( res[0][0] ) );
+			scene( -1, 0 ); RS_UpdateParams();
+			rsParams.rs_botSkill = k; RS_AIReset( 0 );
+			def->inuse = atk->inuse = qtrue; def->health = atk->health = 100; def->r.svFlags |= SVF_BOT;
+			def->client->ps.groundEntityNum = 0; atk->client->ps.weapon = WP_BLASTER; atk->client->ps.saberMove = LS_NONE;
+			def->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE] = 3;
+			VectorSet( atk->client->ps.origin, 700, 0, 0 );
+			for ( i = 100; i < 140; i++ ) memset( &g_entities[i], 0, sizeof( gentity_t ) );
+			level.num_entities = 140; botEnemyStub = NULL; emulateSwing = qfalse; level.time = 500000; def->client->rs.lastThink = level.time;
+			for ( t = 0; t < 60000; t += 25 ) {
+				playerState_t *p = &def->client->ps;
+				int since, on;
+
+				level.time += 25;
+				if ( t >= next ) {
+					for ( i = 100; i < 140 && g_entities[i].inuse; i++ );
+					if ( i < 140 ) {
+						gentity_t *m = &g_entities[i];
+						memset( m, 0, sizeof( *m ) ); m->inuse = qtrue; m->s.number = i; m->s.eType = ET_MISSILE; m->s.weapon = WP_BLASTER;
+						m->r.ownerNum = 1; m->damage = gun[g].dmg; m->s.pos.trType = TR_LINEAR; m->s.pos.trTime = level.time;
+						VectorSet( m->s.pos.trDelta, -gun[g].speed, 0, 0 );
+						VectorSet( m->r.currentOrigin, 700, p->origin[1] + Q_irand( -6, 6 ), 8 );	/* mira em onde o bot está agora */
+						total++;
+					}
+					next += gun[g].every;
+				}
+				since = RS_MsSinceRelease( p );
+				memset( &uc, 0, sizeof( uc ) ); uc.forwardmove = 127;
+				if ( p->stats[STAT_RS_BREAK] > 0 ) {
+					p->stats[STAT_RS_BREAK] -= 25;
+					if ( p->stats[STAT_RS_BREAK] <= 0 ) { p->stats[STAT_RS_BREAK] = 0; p->stats[STAT_RS_FLAGS] &= ~RS_FLAG_BROKEN; p->stats[STAT_RS_POSTURE] = 0; }
+				}
+				botFrame( def, &uc, 25 );
+				if ( p->stats[STAT_RS_BREAK] > 0 && p->stats[STAT_RS_GUARD] > 0 ) p->stats[STAT_RS_GUARD] = -1;
+				on = RS_IsGuarding( p );
+				if ( on && !wasGuard ) { if ( since < rsParams.rs_pbMashLock ) p->stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK; else p->stats[STAT_RS_FLAGS] &= ~RS_FLAG_MASHLOCK; renew++; }
+				wasGuard = on;
+				if ( uc.buttons & BUTTON_WALKING ) p->stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY; else p->stats[STAT_RS_FLAGS] &= ~RS_FLAG_HEAVY;
+				if ( !on ) p->origin[1] -= uc.rightmove / 127.0f * 250.0f * 0.025f;
+				p->saberBlocked = BLOCKED_NONE;
+				for ( i = 100; i < 140; i++ ) {
+					gentity_t *m = &g_entities[i];
+					if ( !m->inuse ) continue;
+					m->r.currentOrigin[0] -= gun[g].speed * 0.025f;
+					if ( m->r.currentOrigin[0] > 15 ) continue;
+					m->inuse = qfalse;
+					if ( fabsf( m->r.currentOrigin[1] - p->origin[1] ) > 20 ) { r[4]++; continue; }
+					if ( !RS_IsGuarding( p ) ) { r[1]++; continue; }
+					r[2]++;
+					if ( RS_GuardMs( p ) <= rsParams.rs_pbWindow && !( p->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) ) r[3]++;
+					else if ( RS_GuardMs( p ) > ( ( p->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) ? 3000 : 2000 ) ) r[5]++;
+					RS_ShotBlocked( def, atk, m->damage, qtrue );
+					if ( p->stats[STAT_RS_POSTURE] > maxP ) maxP = p->stats[STAT_RS_POSTURE];
+				}
+				RS_ClientThink( def );
+				if ( RS_PostureBroken( p ) && !broken ) r[0]++;
+				broken = RS_PostureBroken( p );
+			}
+			printf( "bots nivel %d x %-8s: %3d tiros | defendeu %3d (perfeitos %3d, no vermelho %3d) | desviou %3d | levou %3d | quebras %d | postura maxima %d\n",
+				k, gun[g].name, total, r[2], r[3], r[5], r[4], r[1], r[0], maxP );
+		}
+		for ( g = 0; g < 3; g++ ) {
+			CHECK( res[g][3][0] == 0 && res[g][4][0] == 0, "%s: Mestre e Grão-Mestre não quebram", gun[g].name );
+			CHECK( res[g][2][0] == 0, "%s: Cavaleiro para antes de quebrar", gun[g].name );
+			CHECK( res[g][4][1] < res[g][1][1], "%s: Grão-Mestre leva menos que o Aprendiz (%d, %d)", gun[g].name, res[g][4][1], res[g][1][1] );
+			CHECK( res[g][4][5] <= res[g][2][5], "%s: o Grão-Mestre evita o vermelho", gun[g].name );
+		}
+		CHECK( res[1][1][0] > 0, "o Aprendiz deixa quebrar" );
+		{	/* casos especiais: um tiro parado no ar, chegando em ~200 ms */
+			usercmd_t uc; int t, held; gentity_t *m = &g_entities[100];
+#define SHOT_SETUP( lvl, post, wpn, foeX ) do { scene( -1, 0 ); RS_UpdateParams(); rsParams.rs_botSkill = lvl; RS_AIReset( 0 ); level.time += 100000; \
+	def->inuse = atk->inuse = qtrue; def->health = atk->health = 100; def->client->ps.groundEntityNum = 0; atk->client->ps.saberMove = LS_NONE; atk->client->ps.weapon = WP_BLASTER; \
+	def->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE] = 3; def->client->ps.stats[STAT_RS_POSTURE] = post; def->client->ps.stats[STAT_RS_GUARD] = -5000; \
+	VectorSet( atk->client->ps.origin, foeX, 0, 0 ); memset( m, 0, sizeof( *m ) ); m->inuse = qtrue; m->s.number = 100; m->s.eType = ET_MISSILE; m->s.weapon = wpn; \
+	m->r.ownerNum = 1; m->damage = 20; m->s.pos.trType = TR_LINEAR; m->s.pos.trTime = level.time; VectorSet( m->s.pos.trDelta, -1000, 0, 0 ); VectorSet( m->r.currentOrigin, 450, 0, 8 ); level.num_entities = 140; } while ( 0 )
+#define SHOT_RUN() do { for ( t = 0, held = 0; t < 700; t += 25 ) { level.time += 25; memset( &uc, 0, sizeof( uc ) ); botFrame( def, &uc, 25 ); \
+	if ( RS_IsGuarding( &def->client->ps ) ) held++; if ( t < 430 ) m->r.currentOrigin[0] -= 25; else m->inuse = qfalse; } } while ( 0 )
+			SHOT_SETUP( 4, 0, WP_BLASTER, 700 ); SHOT_RUN(); CHECK( held > 0, "tiro vindo: ergue a guarda (%d quadros)", held );
+			SHOT_SETUP( 4, 0, WP_BLASTER, 700 ); rsParams.rs_botShots = 0; SHOT_RUN(); CHECK( held == 0, "rs_botShots 0: não defende (%d)", held );
+			SHOT_SETUP( 4, 0, WP_ROCKET_LAUNCHER, 700 ); SHOT_RUN(); CHECK( held == 0, "foguete: não tenta aparar (%d)", held );
+			SHOT_SETUP( 4, RS_PostureMax() * 80 / 100, WP_BLASTER, 700 ); SHOT_RUN(); CHECK( held == 0, "Postura alta: não defende (%d)", held );
+			SHOT_SETUP( 2, RS_PostureMax() - 2, WP_BLASTER, 700 ); SHOT_RUN(); CHECK( held == 0, "um tiro quebraria: Cavaleiro não defende (%d)", held );
+			SHOT_SETUP( 4, 0, WP_BLASTER, 700 ); VectorSet( m->s.pos.trDelta, 1000, 0, 0 ); SHOT_RUN(); CHECK( held == 0, "tiro indo embora: ignora (%d)", held );
+			SHOT_SETUP( 4, 0, WP_BLASTER, 700 ); m->r.currentOrigin[1] = 90; SHOT_RUN(); CHECK( held == 0, "tiro que passa longe: ignora (%d)", held );
+			SHOT_SETUP( 4, 0, WP_BLASTER, 700 ); m->r.ownerNum = 0; SHOT_RUN(); CHECK( held == 0, "o próprio tiro devolvido: ignora (%d)", held );
+			memset( m, 0, sizeof( *m ) );
+		}
+		level.num_entities = 0; RS_UpdateParams();
+	}
+
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;
 }

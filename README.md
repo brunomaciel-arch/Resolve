@@ -236,6 +236,9 @@ duelists: they keep their distance, step in when you open up, feint when you rai
 early, see through your feints at high skill and use swingblock to recover their guard. Skill follows
 the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 
+They also block shots, and shots cost them Posture too. An Apprentice holds on until the guard breaks. The others
+stop before that and dodge until their Posture recovers (`/rs_botShots 0` turns it off).
+
 ### Saber look, trail and color
 
 <table>

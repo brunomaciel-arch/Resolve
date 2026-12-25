@@ -382,6 +382,8 @@ Segure o BLOQUEIO para mirar.
 - Defender tiros custa Postura: 20% do dano deles (/rs_shotPosture), mais com
   a guarda no vermelho, metade parado ou andando. Um segundo de tiros nunca
   custa mais que um golpe de sabre.
+- Bots e NPCs com sabre tambem defendem tiros (/rs_botShots). O Aprendiz deixa
+  a Postura quebrar; os outros param antes e desviam ate ela baixar.
 - 8 segundos sem mirar nem atirar e a arma vai para o coldre: pistola na
   perna, as outras nas costas (/rs_gunHolster; 0 = nunca). E so desenho.
 - Granadas, minas, armas fixas e veiculos: como no JKA. A pistola DL-44 nao

@@ -69,6 +69,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - They learn the rhythm of each saber style as you fight.
 - They keep their distance, circle, step in when you open up and back off at high posture.
 - They feint when you guard too early, see through your feints at high skill, and use swingblock to recover their guard.
+- They block shots too. From Knight up, they stop before their Posture breaks and dodge until it recovers.
 - Skill follows the `/addbot` level, or you can fix it with `/rs_botSkill 1-4`.
 
 # Private duels in their own dimension
@@ -183,6 +184,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - Grapple: hold G to be pulled to where you aim, out of combat only.
 - Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back.
 - Blocking shots costs Posture, and the pistol of Saber & Blaster Pistol is 20% faster.
+- Bots and saber NPCs block shots, without letting their Posture break from Knight up.
 - The glow on the two duelists is optional.
 - Fixed: many defended swings did not cost Posture. Every swing now counts exactly once, thrown sabers included.
 - Fixed: the guard now follows the incoming swing before it lands, and counter and decisive bonuses apply to the whole swing.

@@ -135,6 +135,7 @@ RS_CVAR( rs_botHighPosture,		"70",		RS_BOT,		"Acima desta postura o bot recua e 
 RS_CVAR( rs_botDuel,				"1",		RS_BOT,		"Bots lutam como duelistas: guardam distância, investem nas aberturas e fintam (1); 0 = movimento e ataque do bot do JKA, só com o bloqueio do Resolve" )
 RS_CVAR( rs_botSpacing,			"112",		RS_BOT,		"Distância, em unidades do jogo, que o bot guarda do adversário entre uma investida e outra (fora do alcance do sabre)" )
 RS_CVAR( rs_botFeint,				"1",		RS_BOT,		"Bots usam a finta: para conseguir defender e quando o adversário ergue a guarda cedo (1 = ligado)" )
+RS_CVAR( rs_botShots,				"1",		RS_BOT,		"Bots e NPCs com sabre defendem tiros, conforme o nível: o Aprendiz deixa a Postura quebrar, os outros param antes (0 = não defendem)" )
 RS_CVAR( rs_botReactRange,		"128",		RS_BOT,		"Distância, em unidades do jogo, em que o bot reage aos golpes do inimigo" )
 
 // --- Estilos de luta (1.1.0) ---------------------------------------------------

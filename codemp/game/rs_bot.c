@@ -31,6 +31,20 @@ DEFESA (bots e NPCs)
   8. Se o golpe que vinha some antes de chegar (finta), o Mestre e o
      Grão-Mestre muitas vezes percebem e não erguem a guarda à toa.
 
+TIROS (bots e NPCs com sabre, rs_botShots; 1.3.0)
+  Vê o tiro que vem na sua direção e decide, um por um: guarda, perfeito,
+  desvio ou nada. Cada nível cuida da Postura de um jeito:
+  - Aprendiz: demora a reagir, ergue a guarda e a esquece erguida. Vai para
+    o vermelho e deixa a Postura quebrar.
+  - Cavaleiro: para de defender com a Postura em 75%, e renova a guarda
+    só depois de ver o vermelho.
+  - Mestre: renova a guarda antes do vermelho, num intervalo entre tiros;
+    para em 60% e passa a desviar. Tenta o perfeito em tiros espaçados.
+  - Grão-Mestre: o mesmo, melhor; para em 50%.
+  Quem parou só volta a defender depois de a Postura baixar. Do Cavaleiro em
+  diante ninguém defende o tiro que quebraria a Postura, e quem já alcança o
+  atirador ataca em vez de se defender. Golpe de sabre tem prioridade.
+
 DUELO (só bots, com rs_botDuel; NPCs têm a IA de Jedi deles)
   - Distância: fica fora do alcance (rs_botSpacing), circulando, andando
     devagar perto do adversário (guarda pesada) a partir do Cavaleiro.
@@ -120,15 +134,22 @@ typedef struct rsAIProfile_s {
 	qboolean	heavyGuard;		// anda devagar perto do adversário (guarda pesada)
 	qboolean	tradeAware;		// não finta quando o próprio golpe chega antes (interrupção)
 	int			swingGuard;		// % de segurar o bloqueio no último golpe da investida (swingblock)
+	// tiros (1.3.0)
+	int			shotBlock;		// % de defender um tiro
+	int			shotPerfect;	// % de tentar o perfeito num tiro espaçado
+	int			shotDodge;		// % de desviar do tiro que não vai defender
+	int			shotLimit;		// Postura, em % do máximo, em que para de defender (acima de 100 = nunca)
+	int			shotResume;		// quanto ela precisa baixar, em %, para voltar a defender
+	int			shotKeep;		// ms com a guarda erguida depois do último tiro
 } rsAIProfile_t;
 
 static const rsAIProfile_t rsAIProfile[RS_AI_LEVELS + 1] = {
 	{ 0 },
-	//  reação  espera       golpes  leitura salvar  ver  desvio recuo  explora pesada troca  swingblock
-	{   450,   250,  900,   1, 3,    0,     15,     0,    25,    0,   qfalse, qfalse, qfalse,   0 },	// Aprendiz
-	{   280,   450, 1300,   1, 2,   30,     50,    15,    55,   10,   qfalse, qtrue,  qfalse,  50 },	// Cavaleiro
-	{   160,   550, 1500,   1, 3,   70,     85,    50,    85,   25,   qtrue,  qtrue,  qtrue,   90 },	// Mestre
-	{    90,   450, 1200,   2, 3,   90,    100,    80,   100,   35,   qtrue,  qtrue,  qtrue,  100 },	// Grão-Mestre
+	//  reação  espera       golpes  leitura salvar  ver  desvio recuo  explora pesada troca  swingblock | tiros: defende perfeito desvia limite volta segura
+	{   450,   250,  900,   1, 3,    0,     15,     0,    25,    0,   qfalse, qfalse, qfalse,   0,   55,  0,  0, 101,  0, 900 },	// Aprendiz
+	{   280,   450, 1300,   1, 2,   30,     50,    15,    55,   10,   qfalse, qtrue,  qfalse,  50,   75, 10, 40,  75, 20, 600 },	// Cavaleiro
+	{   160,   550, 1500,   1, 3,   70,     85,    50,    85,   25,   qtrue,  qtrue,  qtrue,   90,   90, 45, 75,  60, 25, 400 },	// Mestre
+	{    90,   450, 1200,   2, 3,   90,    100,    80,   100,   35,   qtrue,  qtrue,  qtrue,  100,  100, 75, 95,  50, 30, 300 },	// Grão-Mestre
 };
 
 typedef struct rsAIState_s {
@@ -149,6 +170,18 @@ typedef struct rsAIState_s {
 	int			counterUntil;
 	int			swings;				// golpes vistos (para o "cedo de propósito")
 	int			learned[SS_NUM_SABER_STYLES][2];	// ms do início ao contato, por estilo e tipo (0 = tabela)
+
+	// tiros (1.3.0)
+	int			shotId;				// último tiro sobre o qual já decidiu
+	int			shotSince;			// level.time do primeiro tiro desta rajada
+	int			shotLast;			// level.time em que viu um tiro vindo pela última vez
+	int			shotArrive;			// quando chega (ou chegou) o último tiro visto
+	int			shotGap;			// ms entre os dois últimos: o ritmo de quem atira
+	qboolean	shotHold;			// a guarda de agora é contra tiros
+	qboolean	shotRest;			// Postura alta demais: não defende tiros até baixar
+	int			dodgeUntil;			// saindo da linha do tiro
+	int			dodgeDir;
+	vec3_t		shotDir;			// de onde vem (horizontal, do bot para o atirador)
 
 	// duelo
 	int			phase;				// RS_DUEL_*
@@ -648,6 +681,285 @@ static void RS_AIDuel( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, int ski
 
 /*
 ===========================================================================
+Tiros (1.3.0)
+===========================================================================
+*/
+
+#define RS_AI_SHOT_ETA		1000	// só se preocupa com tiros que chegam em até estes ms
+#define RS_AI_SHOT_RADIUS	44.0f	// passa a até esta distância do corpo: vem em mim
+#define RS_AI_SHOT_MEMORY	1500	// tanto tempo sem tiro: a próxima rajada é outra (reage de novo)
+
+// os mesmos tiros que o sabre consegue aparar (g_missile.c)
+static qboolean RS_AIShotBlockable( const gentity_t *m ) {
+	switch ( m->s.weapon ) {
+	case WP_ROCKET_LAUNCHER:
+	case WP_THERMAL:
+	case WP_TRIP_MINE:
+	case WP_DET_PACK:
+	case WP_DEMP2:
+		return qfalse;
+	default:
+		break;
+	}
+	return ( m->methodOfDeath != MOD_REPEATER_ALT && m->methodOfDeath != MOD_FLECHETTE_ALT_SPLASH
+		&& m->methodOfDeath != MOD_CONC && m->methodOfDeath != MOD_CONC_ALT ) ? qtrue : qfalse;
+}
+
+// O tiro que chega primeiro em mim. eta = ms até chegar; side = lado para sair da linha dele.
+static gentity_t *RS_AIFindShot( gentity_t *ent, int *eta, int *side ) {
+	gentity_t	*best = NULL;
+	vec3_t		me;
+	int			i;
+
+	VectorCopy( ent->client->ps.origin, me );
+	me[2] += 8.0f;
+	*eta = RS_AI_SHOT_ETA + 1;
+	for ( i = MAX_CLIENTS; i < level.num_entities; i++ ) {
+		gentity_t	*m = &g_entities[i], *owner;
+		vec3_t		rel, off;
+		float		v2, t, cross;
+		const float	*vel = m->s.pos.trDelta;
+
+		if ( !m->inuse || m->s.eType != ET_MISSILE || m->s.weapon == WP_SABER || m->s.pos.trType == TR_STATIONARY )
+			continue;
+		if ( m->r.ownerNum == ent->s.number || !RS_SameDim( m, ent ) )
+			continue;
+		owner = ( m->r.ownerNum >= 0 && m->r.ownerNum < ENTITYNUM_WORLD ) ? &g_entities[m->r.ownerNum] : NULL;
+		if ( owner && owner->client && OnSameTeam( ent, owner ) )
+			continue;
+		v2 = DotProduct( vel, vel );
+		if ( v2 < 100.0f * 100.0f )
+			continue;
+		VectorSubtract( me, m->r.currentOrigin, rel );
+		t = DotProduct( rel, vel ) / v2;
+		if ( t <= 0.0f || t * 1000.0f >= *eta )
+			continue;
+		VectorMA( rel, -t, vel, off );	// de onde ele passa até mim
+		if ( VectorLength( off ) > RS_AI_SHOT_RADIUS )
+			continue;
+		best = m;
+		*eta = (int)( t * 1000.0f );
+		// perpendicular ao tiro, para o lado em que já estou (ver RS_AIMove: > 0 = esquerda de quem olha para o atirador)
+		cross = ( vel[0] * off[1] - vel[1] * off[0] ) / sqrtf( v2 );
+		*side = fabsf( cross ) < 4.0f ? ( ( m->s.number & 1 ) ? 1 : -1 ) : cross > 0.0f ? -1 : 1;	// bem no meio: qualquer lado
+	}
+	if ( best && trap && trap->Trace ) {	// atrás de uma parede não preocupa
+		trace_t tr;
+
+		trap->Trace( &tr, best->r.currentOrigin, NULL, NULL, me, best->s.number, MASK_SOLID, qfalse, 0, 0 );
+		if ( tr.fraction < 1.0f && !tr.startsolid )
+			return NULL;
+	}
+	return best;
+}
+
+// Rifle Disruptor na mira, apontado para mim: o tiro é instantâneo, então a guarda tem de vir antes.
+static gentity_t *RS_AIFindSniper( gentity_t *ent ) {
+	const playerState_t	*ps = &ent->client->ps;
+	int					i;
+
+	if ( ps->fd.forcePowerLevel[FP_SABER_DEFENSE] < FORCE_LEVEL_3 )
+		return NULL;	// abaixo disso o sabre não segura o Disruptor
+	for ( i = 0; i < level.num_entities; i++ ) {
+		gentity_t	*e = &g_entities[i];
+		vec3_t		dir, fwd;
+		trace_t		tr;
+
+		if ( e == ent || !e->inuse || !e->client || e->health <= 0 || e->client->ps.weapon != WP_DISRUPTOR )
+			continue;
+		if ( !e->client->ps.zoomMode && !RS_GunAiming( &e->client->ps ) )
+			continue;
+		if ( OnSameTeam( ent, e ) || !RS_SameDim( ent, e ) )
+			continue;
+		VectorSubtract( ps->origin, e->client->ps.origin, dir );
+		if ( VectorNormalize( dir ) > 4096.0f )
+			continue;
+		AngleVectors( e->client->ps.viewangles, fwd, NULL, NULL );
+		if ( DotProduct( dir, fwd ) < 0.998f )	// ~3,5 graus
+			continue;
+		if ( trap && trap->Trace ) {
+			trap->Trace( &tr, e->client->ps.origin, NULL, NULL, ps->origin, e->s.number, MASK_SOLID, qfalse, 0, 0 );
+			if ( tr.fraction < 1.0f )
+				continue;
+		}
+		return e;
+	}
+	return NULL;
+}
+
+// quanto este tiro custaria de Postura agora (a conta de RS_ShotBlocked, sem o limite por segundo)
+static int RS_AIShotCost( const playerState_t *ps, int damage, int redAt ) {
+	float cost = (float)damage * rsParams.rs_shotPosture / 100.0f;
+
+	if ( RS_GuardMs( ps ) > redAt && rsParams.rs_blockNormalPosture > 0 )
+		cost = cost * rsParams.rs_blockPoorPosture / rsParams.rs_blockNormalPosture;
+	return (int)( cost + 1.0f );
+}
+
+/*
+Decide o que fazer com os tiros. Usa a mesma guarda dos golpes (holding,
+pressAt, releaseAt): aqui só se marca quando apertar e quando soltar.
+*/
+static void RS_AIShots( gentity_t *ent, rsAIState_t *st, int skill, qboolean swordThreat ) {
+	const rsAIProfile_t	*pr = &rsAIProfile[skill];
+	playerState_t		*ps = &ent->client->ps;
+	gentity_t			*shot, *shooter;
+	int					now = level.time, eta = 0, side = 1, id = 0, damage = 0, posture, max = RS_PostureMax(), redAt, guardMs;
+	qboolean			block = qfalse, sniper = qfalse;
+	int					keep = pr->shotKeep;
+
+	if ( !st->holding && !st->pressAt )
+		st->shotHold = qfalse;
+	if ( !rsParams.rs_botShots || RS_PostureBroken( ps ) )
+		return;
+
+	// --- Postura: para de defender antes de quebrar, e só volta depois de baixar
+	posture = max > 0 ? ps->stats[STAT_RS_POSTURE] * 100 / max : 0;
+	if ( posture >= pr->shotLimit )
+		st->shotRest = qtrue;
+	else if ( posture <= pr->shotLimit - pr->shotResume )
+		st->shotRest = qfalse;
+
+	redAt = rsParams.rs_blockNormalMax;
+	if ( ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) && rsParams.rs_heavyNormalMax > redAt )
+		redAt = rsParams.rs_heavyNormalMax;
+	guardMs = RS_GuardMs( ps );
+
+	if ( swordThreat ) {	// golpe de sabre vindo: é ele que manda na guarda
+		st->shotHold = qfalse;
+		return;
+	}
+
+	shot = RS_AIFindShot( ent, &eta, &side );
+	if ( shot ) {
+		shooter = ( shot->r.ownerNum >= 0 && shot->r.ownerNum < ENTITYNUM_WORLD ) ? &g_entities[shot->r.ownerNum] : NULL;
+		block = RS_AIShotBlockable( shot );
+		damage = shot->damage;
+		id = shot->s.pos.trTime * 64 + ( shot->s.number & 63 );
+	}
+	else if ( skill >= 3 && ( shooter = RS_AIFindSniper( ent ) ) != NULL ) {
+		sniper = block = qtrue;
+		damage = 30;
+		id = -1 - shooter->s.number - ( now / 1500 ) * 64;	// decide de novo de tempos em tempos
+		eta = 0;
+	}
+	else
+		shooter = NULL;
+
+	if ( shot || sniper ) {
+		vec3_t from;
+
+		if ( now - st->shotLast > RS_AI_SHOT_MEMORY )
+			st->shotSince = now;	// começou a rajada: demora para reagir
+		st->shotLast = now;
+		VectorSubtract( shot ? shot->r.currentOrigin : shooter->client->ps.origin, ps->origin, from );
+		from[2] = 0.0f;
+		if ( VectorNormalize( from ) > 1.0f )
+			VectorCopy( from, st->shotDir );
+	}
+
+	// --- a guarda que já está erguida contra tiros
+	if ( st->holding && st->shotHold ) {
+		const qboolean	gap = ( !shot || eta > 160 ) ? qtrue : qfalse;
+		qboolean		renew = qfalse;
+
+		if ( skill >= 2 && ( st->shotRest || ( shot && block && ps->stats[STAT_RS_POSTURE] + RS_AIShotCost( ps, damage, redAt ) >= max ) ) ) {
+			// mais um tiro quebra (ou chegou ao limite dele): larga a guarda e sai da frente
+			st->holding = qfalse;
+			st->pressAt = 0;
+			st->shotHold = qfalse;
+			st->shotRest = qtrue;
+			st->dodgeUntil = now + 500;
+			st->dodgeDir = side;
+			if ( rs_debug.integer >= 2 )
+				RS_DebugPrint( ent, shooter ? shooter : ent, "^3RESOLVE^7 bot %s ^7(nivel %d) parou de defender tiros: postura %d", RS_Name( ent ), skill, ps->stats[STAT_RS_POSTURE] );
+			return;
+		}
+		if ( skill == 2 )
+			renew = ( guardMs > redAt + 400 ) ? qtrue : qfalse;	// só percebe depois de entrar no vermelho
+		else if ( skill >= 3 )
+			renew = ( ( guardMs > redAt - 400 && gap ) || guardMs > redAt - 60 ) ? qtrue : qfalse;
+		if ( renew ) {
+			st->holding = qfalse;
+			st->pressAt = now + 50;		// solta um instante e ergue de novo
+			if ( st->releaseAt < now + 300 )
+				st->releaseAt = now + 300;
+			return;
+		}
+	}
+
+	if ( !shot && !sniper )
+		return;
+	if ( now - st->shotSince < pr->reactMs )
+		return;		// ainda não reagiu
+
+	// já alcança o atirador: atacar resolve melhor que se defender
+	if ( skill >= 2 && shooter && shooter->client && shooter->health > 0
+		&& Distance( shooter->client->ps.origin, ps->origin ) <= RS_AI_STRIKE + 20 )
+		return;
+
+	// tiros espaçados: dá para baixar a guarda entre um e outro e buscar o perfeito no próximo
+	if ( id != st->shotId && !sniper ) {
+		st->shotGap = now + eta - st->shotArrive;
+		st->shotArrive = now + eta;
+	}
+	if ( !sniper && pr->shotPerfect > 0 && st->shotGap >= rsParams.rs_pbMashLock + rsParams.rs_pbWindow + 50
+		&& st->shotGap <= RS_AI_SHOT_MEMORY && Q_irand( 1, 100 ) <= pr->shotPerfect )
+		keep = 80;
+
+	if ( id == st->shotId ) {
+		if ( sniper && st->holding && st->shotHold )
+			st->releaseAt = now + pr->shotKeep;
+		return;		// já decidiu sobre este
+	}
+	st->shotId = id;
+
+	if ( block && !InFront( shot ? shot->r.currentOrigin : shooter->client->ps.origin, ps->origin, ps->viewangles, RS_BlockArcDot() ) )
+		block = qfalse;		// vem de fora do arco da guarda
+	if ( block && skill >= 2 && ( st->shotRest || ps->stats[STAT_RS_POSTURE] + RS_AIShotCost( ps, damage, redAt ) >= max ) )
+		block = qfalse;
+	if ( block && !( st->holding && st->shotHold ) && Q_irand( 1, 100 ) > pr->shotBlock )
+		block = qfalse;		// este passou batido
+
+	if ( !block ) {
+		if ( Q_irand( 1, 100 ) <= pr->shotDodge ) {
+			st->dodgeUntil = now + ( eta > 250 ? eta + 50 : 300 );
+			st->dodgeDir = side;
+		}
+		return;
+	}
+
+	if ( st->holding || st->pressAt ) {	// já na guarda (ou quase): segura por mais este
+		if ( st->releaseAt < now + eta + keep )
+			st->releaseAt = now + eta + keep;
+		return;
+	}
+
+	st->shotHold = qtrue;
+	if ( !sniper && Q_irand( 1, 100 ) <= pr->shotPerfect && RS_MsSinceRelease( ps ) + eta >= rsParams.rs_pbMashLock + rsParams.rs_pbWindow ) {
+		// perfeito: aperta para a janela pegar o tiro, com o erro do nível, e solta logo (dá tempo de repetir no próximo)
+		int mean, var, before;
+
+		RS_AIError( skill, &mean, &var );
+		before = rsParams.rs_pbWindow / 2 + mean + Q_irand( -var, var );
+		if ( before < 10 )
+			before = 10;
+		st->pressAt = now + eta - before;
+		if ( st->pressAt < now )
+			st->pressAt = now;
+		st->releaseAt = now + eta + 80;
+	}
+	else {
+		st->pressAt = now;
+		st->releaseAt = now + eta + keep;
+	}
+	if ( rs_debug.integer >= 2 )
+		RS_DebugPrint( ent, shooter ? shooter : ent, "^3RESOLVE^7 bot %s ^7(nivel %d) vai defender um tiro: chega em %d ms, aperta em %d ms, postura %d",
+			RS_Name( ent ), skill, eta, st->pressAt - now, ps->stats[STAT_RS_POSTURE] );
+}
+
+/*
+===========================================================================
 RS_AIUserCmd
 
 Ajusta o comando de um bot ou NPC antes do movimento: aperta e solta o
@@ -775,6 +1087,9 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 		st->lastSwing = 0;
 	}
 
+	// --- tiros (1.3.0)
+	RS_AIShots( ent, st, skill, ( threat || ( !st->shotHold && ( st->pressAt || st->holding ) ) ) ? qtrue : qfalse );
+
 	// --- 4: aperta e solta na hora marcada. No meio do próprio golpe: finta
 	// ou swingblock (a guarda sobe quando o golpe acaba; no ar não vale).
 	if ( st->pressAt && now >= st->pressAt ) {
@@ -864,6 +1179,24 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 			if ( ucmd->forwardmove > -100 )
 				ucmd->forwardmove = -100;
 			ucmd->buttons &= ~BUTTON_ATTACK;
+		}
+		// tiros (1.3.0): sai da linha, ou anda devagar na guarda (pesada: custa metade)
+		if ( ent->s.number < MAX_CLIENTS && !RS_PostureBroken( ps ) && ps->groundEntityNum != ENTITYNUM_NONE && !ps->m_iVehicleNum ) {
+			if ( st->dodgeUntil > now && !st->holding )
+				RS_AIMove( ent, ucmd, st->shotDir, skill >= 3 ? 0.5f : 0.0f, (float)st->dodgeDir, qfalse );
+			else if ( st->holding && st->shotHold && pr->heavyGuard ) {
+				if ( ucmd->forwardmove > RS_AI_WALK_MOVE )
+					ucmd->forwardmove = RS_AI_WALK_MOVE;
+				else if ( ucmd->forwardmove < -RS_AI_WALK_MOVE )
+					ucmd->forwardmove = -RS_AI_WALK_MOVE;
+				if ( ucmd->rightmove > RS_AI_WALK_MOVE )
+					ucmd->rightmove = RS_AI_WALK_MOVE;
+				else if ( ucmd->rightmove < -RS_AI_WALK_MOVE )
+					ucmd->rightmove = -RS_AI_WALK_MOVE;
+				if ( ucmd->upmove > 0 )
+					ucmd->upmove = 0;
+				ucmd->buttons |= BUTTON_WALKING;
+			}
 		}
 	}
 

@@ -32,6 +32,10 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **Blocking shots costs Posture** (`rs_shotPosture`): 20% of the shot's damage in a normal block (E-11: 4, against 15 for a
   saber blow), almost three times that once the guard is in the red, half in heavy guard and 1 in the perfect window. All
   the shots of one second never cost more than one blow, so rapid fire wears a guard down without breaking it at once.
+- **Bots and saber NPCs block shots** (`rs_botShots`), each at their own level. An Apprentice holds the guard until it
+  breaks. From Knight up they stop before their Posture breaks and step out of the line of fire until it recovers. Master
+  and Grand Master renew the guard before it turns red and try perfect blocks on spaced shots. A saber swing always comes
+  first, and next to the shooter they attack instead.
 - **Saber & Blaster Pistol**: the pistol fires 20% more often and its shots fly 20% faster (`rs_pistolRate`,
   `rs_pistolSpeed`). The common pistol is the same.
 - The distance that cancels a duel is now a server rule (`rs_duelDistance`, 1024 as in Jedi Academy).

@@ -238,6 +238,9 @@ duelistas: guardam distância, entram quando você se abre, fintam quando você 
 percebem as suas fintas nos níveis altos e usam o swingblock para voltar à guarda. O nível segue o do
 `/addbot`, ou fica fixo com `/rs_botSkill 1-4`.
 
+Eles também defendem tiros, e os tiros também custam a Postura deles. O Aprendiz insiste até a guarda quebrar. Os
+outros param antes e desviam até a Postura baixar (`/rs_botShots 0` desliga).
+
 ### Sabre: visual, rastro e cor
 
 <table>
