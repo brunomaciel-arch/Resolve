@@ -4421,6 +4421,18 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 		}
 	}
 
+	// RESOLVE 1.3.0: o dano do JKA é o quanto a lâmina andou neste quadro. Se ela já está dentro
+	// da guarda e não andou (rede, quadro do servidor), dava 0 e o golpe sumia sem ser cobrado.
+	if ( rsParams.rs_enable && !dmg && !idleDamage && rsNear < ENTITYNUM_WORLD )
+	{
+		gentity_t *rsHit = &g_entities[rsNear];
+
+		if ( ( rsHit->r.contents & CONTENTS_LIGHTSABER ) && rsHit->r.ownerNum < ENTITYNUM_WORLD )
+			rsHit = &g_entities[rsHit->r.ownerNum];
+		if ( rsHit->inuse && rsHit->client && RS_GuardStopsTouch( self, rsHit, unblockable ) )
+			dmg = SABER_NONATTACK_DAMAGE;
+	}
+
 	if (!dmg)
 	{
 		if (tr.entityNum < MAX_CLIENTS ||

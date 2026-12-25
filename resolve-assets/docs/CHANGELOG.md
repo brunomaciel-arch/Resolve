@@ -22,8 +22,9 @@ Duelos privados isolados, em dimensão própria. Tudo em game, cgame e ui, sem m
   - o JKA fatia o golpe em pedaços, e os que valiam 1 de dano eram tratados como toque parado. Agora vale ser um golpe, não o dano;
   - a espera de 300 ms depois de um bloqueio ou choque valia também para o golpe seguinte;
   - a caixa de colisão do sabre de quem defende, bem maior que a lâmina, engolia o golpe que ia no corpo; e a lâmina que entrava na caixa de quem está na guarda sem tocar o modelo não contava;
+  - com a lâmina parada dentro da guarda num quadro do servidor, o dano do JKA dá 0 e o golpe sumia;
   - a lâmina voltando de um golpe mostrava uma aparada que não existiu.
-- Contagem no motor, guarda segura contra golpes seguidos: antes 3 de 26 (golpes soltos) e 6 de 75 (combo); agora todos, no Rápido (26 e 87), Médio (57), Forte (17), Desann (52), dois sabres (55) e bastão (68), a 20 e 40 quadros de servidor.
+- Contagem no motor, guarda segura contra golpes seguidos: antes 3 de 26 (golpes soltos) e 6 de 75 (combo); agora todos, no Rápido, Médio, Forte, Desann, dois sabres e bastão, a 20 e 40 quadros de servidor (`tests/resolve/engine/dueld.sh`).
 - **A guarda segue o golpe de verdade** (`RS_AutoParry`): lia o comprimento da lâmina que só o cliente preenche, sempre 0 no servidor, e nunca funcionou. Agora apara antes do contato, e só se o golpe alcança.
 - **Golpe inteiro**: contra-ataque +25%, decisivo +50% e a parte que passa no bloqueio ruim valiam só para o primeiro pedaço do golpe; agora valem até ele acabar, sem perder frações. Um golpe que já entrou não vira perfeito se a guarda subir no meio dele.
 - **Sabre arremessado** segue o tempo de guarda e custa Postura (`RS_ThrownHit`). Segurar o ataque na guarda não deixa mais os tiros passarem. O perfeito custa 3 também na guarda pesada (era arredondado para 1).

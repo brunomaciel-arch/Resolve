@@ -34,7 +34,7 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 ### Fixed
 - **Blocks that cost no Posture.** A swing that touched you later than the previous one was taken for the same swing, and
   the lightest contacts were not counted at all. Every swing you defend now counts exactly once. In a controlled test with
-  held combos, the old build charged 6 of 75 swings and the new one 87 of 87.
+  held combos, the old build charged 6 of 75 swings and the new one all of them.
 - A blade passing close to a raised guard without touching the body, or swallowed by the other saber's collision box, now
   counts as a block. A blade on its way back from a swing no longer shows a parry that never happened.
 - The guard now really follows the incoming swing before it lands, and only when the swing can reach you.

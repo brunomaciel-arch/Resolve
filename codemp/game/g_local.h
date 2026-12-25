@@ -835,6 +835,8 @@ struct gclient_s {
 			int			frac;		// centésimos de dano ainda não cobrados
 		} contact[4];
 		int		contactNext;
+		int		restSwing;		// golpe emendado com a lâmina ainda encostada em quem acabou de bloquear: início dele
+		int		restTarget;		//   e quem bloqueou (cobrado depois de RS_SWING_WARMUP, se nada mais aconteceu)
 		int		lastSwing;		// início do último golpe visto (para liberar a espera do choque no golpe seguinte)
 		int		prevGuard;		// valores do quadro anterior, para o rs_debug
 		int		prevBreak;		//   perceber quando algo começa ou termina

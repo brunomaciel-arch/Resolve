@@ -282,6 +282,21 @@ int main( void ) {
 		CHECK( total == 10 && def->client->ps.stats[STAT_RS_POSTURE] == 20, "10 golpes, 10 cobranças (%d, postura %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
 		RS_UpdateParams();
 	}
+	/* golpe emendado com a lâmina ainda encostada: não quica no mesmo instante, mas é cobrado logo depois */
+	scene( 1000, 0 );
+	atk->client->saber[0].model[0] = 'x'; atk->client->saber[0].numBlades = 1; atk->client->saber[0].blade[0].lengthMax = 40;
+	def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
+	atk->client->ps.commandTime = 50200; atk->client->ps.stats[STAT_RS_SWING] = 200;
+	hit( 60, qfalse, NULL );
+	level.time += 150; atk->client->ps.commandTime += 150; atk->client->ps.stats[STAT_RS_SWING] = 1;
+	atk->client->ps.saberMove = LS_A_TR2BL; atk->client->ps.saberBlocked = BLOCKED_NONE;
+	CHECK( hit( 60, qfalse, &dmg ) == RS_HIT_REPEAT && def->client->ps.stats[STAT_RS_POSTURE] == 15, "ainda é o contato anterior" );
+	level.time += 100; atk->client->ps.commandTime += 100; atk->client->ps.stats[STAT_RS_SWING] = 101;
+	RS_ClientThink( atk );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 30, "o golpe emendado cobra (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	RS_ClientThink( atk ); hit( 60, qfalse, NULL );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 30, "e uma vez só" );
+
 	/* um golpe fatiado em pedaços de 1 de dano também é um golpe */
 	scene( 1000, 0 );
 	CHECK( hit( 1, qfalse, &dmg ) == RS_BLOCK_NORMAL && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 15, "pedaço de 1 de dano cobra (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );

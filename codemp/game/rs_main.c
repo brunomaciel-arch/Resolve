@@ -638,6 +638,8 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 	if ( !contact && !thrown && aps->stats[STAT_RS_SWING] > 0 && aps->stats[STAT_RS_SWING] <= RS_SWING_WARMUP && RS_IsGuarding( dps )
 		&& RS_JustBlocked( attacker, defender->s.number ) )
 	{
+		attacker->client->rs.restSwing = RS_SwingStart( aps );
+		attacker->client->rs.restTarget = defender->s.number;
 		*dmg = 0;
 		return RS_HIT_REPEAT;
 	}
@@ -1238,6 +1240,23 @@ void RS_ClientThink( gentity_t *ent ) {
 		client->rs.lastSwing = RS_SwingStart( ps );
 		if ( !ps->saberInFlight )
 			ps->saberAttackWound = 0;
+	}
+
+	// golpe emendado que começou encostado na guarda (ver RS_ResolveHit): conta agora
+	if ( client->rs.restSwing && ps->stats[STAT_RS_SWING] > RS_SWING_WARMUP ) {
+		gentity_t *target = &g_entities[client->rs.restTarget];
+
+		if ( abs( RS_SwingStart( ps ) - client->rs.restSwing ) <= RS_SWING_TOLERANCE && BG_SaberInAttack( ps->saberMove )
+			&& target->inuse && target->client && target->health > 0 && RS_IsGuarding( &target->client->ps )
+			&& RS_InBlockArc( target, ent ) && !RS_FindContact( ent, target->s.number, qfalse ) )
+		{
+			int		dmg = 0;
+			vec3_t	point;
+
+			if ( RS_NearestBladePoint( ent, target->client->ps.origin, point ) >= 0.0f )
+				RS_SaberHit( ent, target, point, &dmg, qfalse );
+		}
+		client->rs.restSwing = 0;
 	}
 
 	RS_AutoParry( ent );
