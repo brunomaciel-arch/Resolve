@@ -9269,6 +9269,8 @@ nextStep:
 			rSaberNum++;
 		}
 
+		if ( SaberAttacking( self ) && !self->client->ps.saberInFlight )
+			RS_GuardSweep( self );	// RESOLVE 1.3.0: golpe que passou rente à guarda entre um teste e outro
 		WP_SaberApplyDamage( self );
 		//NOTE: doing one call like this after the 2 loops above is a bit cheaper, tempentity-wise... but won't use the correct saber and blade numbers...
 		//now actually go through and apply all the damage we did

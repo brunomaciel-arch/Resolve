@@ -213,6 +213,8 @@ static void botFrame( gentity_t *e, usercmd_t *uc, int msec ) {
 	}
 }
 
+static void Fake_Trace( trace_t *r, const vec3_t s, const vec3_t mi, const vec3_t ma, const vec3_t e, int pass, int mask, int c, int tf, int lod ) { memset( r, 0, sizeof( *r ) ); r->fraction = 1.0f; r->entityNum = ENTITYNUM_NONE; }
+
 int main( void ) {
 	int r, dmg;
 
@@ -282,6 +284,28 @@ int main( void ) {
 		CHECK( total == 10 && def->client->ps.stats[STAT_RS_POSTURE] == 20, "10 golpes, 10 cobranças (%d, postura %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
 		RS_UpdateParams();
 	}
+	/* lâmina que passa rente à guarda entre dois quadros do servidor */
+	{
+		void *before = (void *)fakeImport.Trace;
+		bladeInfo_t *b;
+		int k, want[4] = { 15, 0, 0, 0 }, dist[4] = { 20, 45, 20, 20 };
+		fakeImport.Trace = Fake_Trace;
+		for ( k = 0; k < 4; k++ ) {
+			scene( k == 2 ? -1 : 1000, 0 );
+			level.num_entities = 2; def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
+			atk->client->saber[0].model[0] = 'x'; atk->client->saber[0].numBlades = 1;
+			b = &atk->client->saber[0].blade[0]; b->lengthMax = 40; b->storageTime = level.time;
+			atk->client->ps.stats[STAT_RS_SWING] = 200;
+			VectorSet( b->muzzlePointOld, dist[k], -60, 10 ); VectorSet( b->muzzlePoint, dist[k], 60, 10 );	/* atravessa na frente dele */
+			VectorSet( b->muzzleDirOld, 0, 0, 1 ); VectorSet( b->muzzleDir, 0, 0, 1 );
+			if ( k == 3 ) VectorSet( atk->client->ps.origin, -40, 0, 0 );	/* pelas costas */
+			RS_GuardSweep( atk ); RS_GuardSweep( atk );
+			CHECK( def->client->ps.stats[STAT_RS_POSTURE] == want[k], "passada %d a %d unidades: postura %d", k, dist[k], def->client->ps.stats[STAT_RS_POSTURE] );
+		}
+		level.num_entities = 0;
+		fakeImport.Trace = before;
+	}
+
 	/* golpe emendado com a lâmina ainda encostada: não quica no mesmo instante, mas é cobrado logo depois */
 	scene( 1000, 0 );
 	atk->client->saber[0].model[0] = 'x'; atk->client->saber[0].numBlades = 1; atk->client->saber[0].blade[0].lengthMax = 40;

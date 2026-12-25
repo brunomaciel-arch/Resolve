@@ -15,6 +15,7 @@ void	RS_UpdateParams( void );
 #define RS_HIT_REPEAT		100		// o mesmo golpe, já defendido: não faz mais nada
 #define RS_HIT_REPEAT_POOR	101		// o mesmo golpe, em bloqueio ruim: *dmg traz a parte que passa
 int			RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable );
+void		RS_GuardSweep( gentity_t *ent );
 int			RS_ThrownHit( gentity_t *attacker, gentity_t *defender, gentity_t *saber, vec3_t point, int *dmg, qboolean unblockable );
 qboolean	RS_SaberCollidable( gentity_t *owner );
 qboolean	RS_SaberClash( gentity_t *a, gentity_t *b );

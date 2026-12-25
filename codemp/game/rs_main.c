@@ -1072,6 +1072,94 @@ static float RS_SwingReach( gentity_t *enemy, const vec3_t target ) {
 	return blade + 40.0f + ( closing > 0.0f ? closing * 0.25f : 0.0f );
 }
 
+/*
+RS_GuardSweep, 1.3.0
+
+O servidor vê a lâmina em 20 fotos por segundo, e um golpe rápido cabe em duas
+ou três. Aqui o caminho entre a foto anterior e a atual é medido até quem está
+na guarda: se a lâmina passou ao alcance do sabre dele (RS_GUARD_RADIUS), foi
+aparada, e o golpe conta. Só vale para golpes que o teste normal não pegou.
+*/
+#define RS_GUARD_RADIUS		26.0f	// do eixo do corpo: a metade da caixa (15) mais o sabre à frente
+#define RS_SWEEP_STEPS		8
+
+static float RS_BladeToBody( const vec3_t base, const vec3_t dir, float length, const vec3_t body, vec3_t out ) {
+	float	t, best = 99999.0f;
+	vec3_t	p;
+
+	for ( t = 0.0f; t <= length; t += 4.0f ) {
+		float dx, dy, d;
+
+		VectorMA( base, t, dir, p );
+		if ( p[2] < body[2] - 24.0f || p[2] > body[2] + 44.0f )
+			continue;
+		dx = p[0] - body[0];
+		dy = p[1] - body[1];
+		d = sqrt( dx * dx + dy * dy );
+		if ( d < best ) {
+			best = d;
+			VectorCopy( p, out );
+		}
+	}
+	return best;
+}
+
+void RS_GuardSweep( gentity_t *ent ) {
+	int i, j, k, n;
+
+	if ( !rsParams.rs_enable || RS_IsSpecialMove( ent->client->ps.saberMove ) || ent->client->ps.saberAttackWound >= level.time )
+		return;
+	for ( n = 0; n < level.num_entities; n++ ) {
+		gentity_t	*e = &g_entities[n];
+		float		best = 99999.0f;
+		vec3_t		at;
+
+		if ( e == ent || !e->inuse || !e->client || e->health <= 0 || !RS_IsGuarding( &e->client->ps ) )
+			continue;
+		if ( ( OnSameTeam( ent, e ) && !g_friendlySaber.integer ) || !RS_SameDim( ent, e ) || !RS_InBlockArc( e, ent ) )
+			continue;
+		if ( DistanceSquared( ent->client->ps.origin, e->client->ps.origin ) > 128.0f * 128.0f || RS_FindContact( ent, n, qfalse ) )
+			continue;
+
+		for ( i = 0; i < MAX_SABERS; i++ ) {
+			saberInfo_t *saber = &ent->client->saber[i];
+
+			for ( j = 0; saber->model[0] && j < saber->numBlades && j < MAX_BLADES; j++ ) {
+				bladeInfo_t *b = &saber->blade[j];
+
+				if ( b->lengthMax <= 0.0f || b->storageTime != level.time )
+					continue;	// apagada
+				for ( k = 0; k <= RS_SWEEP_STEPS; k++ ) {
+					const float	f = (float)k / RS_SWEEP_STEPS;
+					vec3_t		base, dir, p;
+					float		d;
+
+					VectorSubtract( b->muzzlePoint, b->muzzlePointOld, base );
+					VectorMA( b->muzzlePointOld, f, base, base );
+					VectorSubtract( b->muzzleDir, b->muzzleDirOld, dir );
+					VectorMA( b->muzzleDirOld, f, dir, dir );
+					if ( VectorNormalize( dir ) < 0.1f )
+						continue;
+					d = RS_BladeToBody( base, dir, b->lengthMax, e->client->ps.origin, p );
+					if ( d < best ) {
+						best = d;
+						VectorCopy( p, at );
+					}
+				}
+			}
+		}
+		if ( best <= RS_GUARD_RADIUS ) {
+			trace_t	tr;
+			int		dmg = 0;
+
+			// nada de aparar através de uma parede
+			trap->Trace( &tr, ent->client->ps.origin, NULL, NULL, e->client->ps.origin, ent->s.number, MASK_SOLID, qfalse, 0, 0 );
+			if ( tr.fraction == 1.0f )
+				RS_SaberHit( ent, e, at, &dmg, qfalse );
+		}
+	}
+}
+
 static void RS_AutoParry( gentity_t *ent ) {
 	playerState_t	*ps = &ent->client->ps;
 	gentity_t		*threat = NULL;
