@@ -43,6 +43,7 @@ set(MPCGameGameFiles
 	"${MPDir}/game/bg_slidemove.c"
 	"${MPDir}/game/bg_vehicleLoad.c"
 	"${MPDir}/game/bg_weapons.c"
+	"${MPDir}/game/bg_grapple.c" # RESOLVE 1.3.0: gancho (movimento)
 	"${MPDir}/game/bg_resolve.c" # RESOLVE
 	"${MPDir}/game/rs_shared.c" # RESOLVE
 	"${MPDir}/game/rs_text.c" # RESOLVE
@@ -72,6 +73,7 @@ set(MPCGameCgameFiles
 	"${MPDir}/cgame/cg_resolve_crosshair.c" # RESOLVE 1.1.1: mira
 	"${MPDir}/cgame/cg_resolve_guns.c" # RESOLVE 1.2.0: armas de fogo
 	"${MPDir}/cgame/cg_resolve_pistol.c" # RESOLVE 1.2.2: sabre e pistola
+	"${MPDir}/cgame/cg_resolve_grapple.c" # RESOLVE 1.3.0: gancho (corda)
 	"${MPDir}/cgame/cg_resolve_duel.c" # RESOLVE 1.3.0: dimensões, avisos e mensagens automáticas
 	"${MPDir}/cgame/cg_resolve_holster.c" # RESOLVE 1.1.0: coldre
 	"${MPDir}/cgame/cg_resolve_death.c" # RESOLVE 1.0.4: ragdoll e corte quente

@@ -236,6 +236,7 @@ Combate
 */
 
 #define RS_IDLE_DAMAGE		1	// dano de toque com o sabre parado (SABER_NONATTACK_DAMAGE)
+#define RS_OPEN_AFTER_HIT	300	// ms de desequilíbrio que sobram depois que o contra-ataque entra
 #define RS_HIT_DEBOUNCE		300	// ms em que o mesmo golpe não é resolvido de novo depois de um bloqueio
 
 static qboolean RS_IsHuman( gentity_t *ent ) {
@@ -510,6 +511,10 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		return -1;
 	if ( *dmg <= RS_IDLE_DAMAGE )
 		return -1;
+	if ( RS_DuelPreparing( &attacker->client->ps, level.time ) || RS_DuelPreparing( &defender->client->ps, level.time ) ) {
+		*dmg = 0;	// 1.3.0: contagem do duelo: a lâmina não conta
+		return RS_BLOCK_NORMAL;
+	}
 	RS_DuelMarkFight( attacker, defender );	// 1.3.0
 
 	dps = &defender->client->ps;
@@ -651,6 +656,10 @@ int RS_SaberHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dm
 		}
 	}
 
+	// 1.3.0: contra-ataque em quem levou um perfeito: entrou, o desequilíbrio acaba em pouco tempo
+	if ( result == RS_BLOCK_NONE && *dmg > 0 && dps->stats[STAT_RS_BREAK] <= 0 && !defBroke && RS_OffBalance( dps ) && !defender->client->rs.openEnd )
+		defender->client->rs.openEnd = level.time + RS_OPEN_AFTER_HIT;
+
 	// HUD e sons
 	if ( result != RS_BLOCK_NONE )
 		RS_SendEvent( (rsEventKind_t)result, defender, attacker, guardMs,
@@ -742,11 +751,13 @@ qboolean RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target ) {
 	if ( !attacker || !attacker->client || !target || !target->client || target == attacker )
 		return qfalse;
 	ps = &target->client->ps;
+	if ( RS_DuelPreparing( ps, level.time ) || RS_DuelPreparing( &attacker->client->ps, level.time ) )
+		return qtrue;	// 1.3.0: contagem do duelo
 	if ( ps->stats[STAT_HEALTH] <= 0 || RS_PostureBroken( ps ) )
 		return qfalse;
 
 	guard = RS_IsGuarding( ps );
-	swingBlock = ( rsParams.rs_swingBlock && ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK )
+	swingBlock = ( rsParams.rs_swingBlock && !RS_OffBalance( ps ) && ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK )
 		&& ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
 	if ( !guard && !swingBlock )
 		return qfalse;
@@ -1086,6 +1097,18 @@ void RS_ClientThink( gentity_t *ent ) {
 	client->rs.prevPosture = ps->stats[STAT_RS_POSTURE];
 
 	RS_AutoParry( ent );
+	RS_GrappleClientThink( ent );	// 1.3.0
+
+	// 1.3.0: o contra-ataque já entrou: o desequilíbrio acaba logo, para não virar uma série de golpes de graça
+	if ( client->rs.openEnd && level.time >= client->rs.openEnd ) {
+		client->rs.openEnd = 0;
+		if ( RS_OffBalance( ps ) && ps->stats[STAT_RS_BREAK] <= 0 ) {
+			ps->saberMove = LS_READY;
+			ps->saberBlocked = BLOCKED_NONE;
+			ps->weaponTime = ps->torsoTimer = 0;
+			ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_STAGGER;
+		}
+	}
 
 	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_FEINTED ) {
 		ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_FEINTED;

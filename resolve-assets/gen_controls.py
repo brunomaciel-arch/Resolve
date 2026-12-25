@@ -35,6 +35,8 @@ BINDS = [
 	 "Liga e desliga. Segurar: guarda. Na preparacao do golpe: finta."),
 	("Estilo de luta:", "saberAttackCycle",
 	 "Troca o estilo de luta do sabre."),
+	("Gancho:", "+rs_grapple",
+	 "Segure para se puxar ate onde esta mirando. Fora de combate."),
 	("Menu do Resolve:", "rs_menu",
 	 "Abre o menu de opcoes do Resolve."),
 	("Photo mode:", "rs_photo",

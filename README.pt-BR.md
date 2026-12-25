@@ -107,7 +107,8 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
   assim que ele acaba. Nesse tempo, chutes e socos pela frente não entram. No ar não vale.
 - **Ataque rápido.** Na guarda, segure também o ataque e solte o bloqueio: o golpe sai sem a
   preparação (custa 10 de postura).
-- **Contra-ataque e desarme.** Depois de um perfeito, o próximo golpe em 0,6 s tira 25% a mais; um
+- **Contra-ataque e desarme.** Depois de um perfeito, o próximo golpe em 0,6 s tira 25% a mais, e o outro não
+  consegue erguer a guarda enquanto o braço está jogado para trás; um
   perfeito contra quem está acima de 80 de postura arranca o sabre da mão dele.
 - **Finta.** Nos primeiros 0,6 s do golpe, a tecla do sabre cancela o ataque.
 - **Especiais** (estocada, kata, ataques saltando) passam pela guarda, mas custam 20 de postura a
@@ -190,11 +191,24 @@ Academy; só dá para desafiar ou aceitar depois de **5 segundos sem lutar**.
   (longe demais, ou alguém saiu) devolve aos dois a vida e o escudo de antes.
 - **Bots aceitam**, mesmo no meio da luta com eles.
 - A tela mostra a troca de dimensão, para que cada uma serve e o seu **placar** contra aquele adversário.
+- **O brilho** em volta de vocês dois durante o duelo pode ser desligado.
 - **Mensagens automáticas no chat** ao entrar no servidor e ao começar, vencer ou perder um duelo. `{nome}` vira o nome
   do adversário. Vêm vazias.
 
 Tudo fica na **aba Duelos** do menu F7, ou no console: `/rs_duelView 0-2`, `/rs_msg vencer Boa luta, {nome}!`.
 Servidor: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+
+### Gancho
+
+Segure `G` para lançar um gancho onde você mira: parede, beirada ou jogador, até 3000 unidades de distância. Ele puxa você
+bem mais rápido que a corrida, freia na chegada e deixa você pendurado enquanto segurar a tecla.
+
+- Solte no meio do caminho para manter o embalo, ou pule para subir na beirada. Pousar depois dele não machuca.
+- Preso em um jogador, ele solta sozinho a poucos passos, já devagar.
+- Precisa de **3 segundos sem lutar**, solta quando você ataca, bloqueia ou apanha, e não funciona em duelos nem com a
+  bandeira: serve para chegar à luta, não para fugir dela.
+
+Servidor: `/rs_grapple 0-2` (2 = também nos duelos), `/rs_grappleRange`, `/rs_grappleSpeed`, `/rs_grappleCalm`.
 
 ### Teclas
 
@@ -205,6 +219,7 @@ Servidor: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
 | Finta / ligar e desligar o sabre / guardar (segurar) | `1` |
 | Estilo do sabre | `L` |
 | Andar (guarda pesada) | `Shift` |
+| Gancho (segurar) | `G` |
 | Menu do Resolve | `F7` |
 | Photo mode | `F8` |
 
@@ -358,7 +373,7 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 - Inspirado em *Sekiro: Shadows Die Twice* (postura), *Movie Battles II* (swingblock) e na família de mods
   SFX Sabers (visual do sabre). O coldre partiu da ideia do
   [EternalJK do Jedi of Freedom](https://github.com/JediofFreedom/JoF_EJK) (lumaya e JoFKypdurron), assim como os
-  duelos em dimensão própria, que o JA+ e o EternalJK já tinham.
+  duelos em dimensão própria e o gancho, que o JA+ e o EternalJK já tinham.
 
 ## Licença
 

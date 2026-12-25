@@ -39,6 +39,7 @@ RS_CVAR( rs_hudScale,			"1.0",	CVAR_ARCHIVE,	"Tamanho de todos os elementos da H
 
 // RESOLVE 1.3.0: duelos isolados e mensagens automáticas (cg_resolve_duel.c)
 RS_CVAR( rs_duelView,			"0",	CVAR_ARCHIVE,	"Duelos dos outros: 0 = aparecem, 1 = translúcidos, 2 = escondidos (com os sons). Você sempre os atravessa, sem atrapalhar" )
+RS_CVAR( rs_duelGlow,			"1",	CVAR_ARCHIVE,	"Brilho em volta de você e do adversário no seu duelo privado (1 = como no JKA; 0 = sem brilho)" )
 RS_CVAR( rs_hudDuel,			"1",	CVAR_ARCHIVE,	"Aviso de troca de dimensão, placar do duelo e tempo que falta para desafiar (1 = ligado)" )
 RS_CVAR( rs_msgEnter,			"",		CVAR_ARCHIVE,	"Mensagem que você manda no chat ao entrar no servidor (vazio = nenhuma)" )
 RS_CVAR( rs_msgDuelStart,		"",		CVAR_ARCHIVE,	"Mensagem que você manda no chat ao começar um duelo; {nome} vira o nome do adversário (vazio = nenhuma)" )

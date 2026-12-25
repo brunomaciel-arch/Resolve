@@ -10652,7 +10652,7 @@ stillDoSaber:
 			legs.shaderRGBA[2] /= 5.0f;
 			legs.renderfx |= RF_RGB_TINT;
 		}
-		else
+		else if (rs_duelGlow.integer || !rsParams.rs_enable)	// RESOLVE 1.3.0: brilho dos duelistas opcional
 		{ //adjust the glow by how far away you are from your dueling partner
 			centity_t *duelEnt;
 

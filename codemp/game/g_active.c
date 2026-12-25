@@ -962,6 +962,11 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 					break;		// not in the player model
 				}
 
+				if ( ent->client->rsHookFall )
+				{ // RESOLVE 1.3.0: chegou de gancho
+					break;
+				}
+
 				if ( dmflags.integer & DF_NO_FALLING )
 				{
 					break;

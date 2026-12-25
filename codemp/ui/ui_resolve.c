@@ -200,7 +200,7 @@ void UI_RsMenu_f( void ) {
 		return;
 	trap->Key_SetCatcher( KEYCATCH_UI );
 	if ( trap->Cmd_Argc() > 1 ) {	// 1.1.1: /rs_menu crosshair abre direto na aba
-		static const char *const tabs[] = { "rules", "hud", "crosshair", "guns", "fx", "camera", "keys", "screen" };
+		static const char *const tabs[] = { "rules", "hud", "crosshair", "guns", "pistol", "duel", "fx", "camera", "keys", "screen" };
 		char	tab[32];
 		size_t	i;
 
@@ -228,8 +228,9 @@ void Controls_GetConfig( void );
 void UI_RsDefaultKeys( void ) {
 	trap->Key_SetBinding( A_MOUSE2, "+rs_block" );
 	trap->Key_SetBinding( A_MOUSE3, "+altattack" );
+	trap->Key_SetBinding( A_CAP_G, "+rs_grapple" );	// RESOLVE 1.3.0
 	trap->Key_SetBinding( A_F7, "rs_menu" );
 	trap->Key_SetBinding( A_F8, "rs_photo" );	// RESOLVE 1.0.4
 	Controls_GetConfig();
-	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, menu do Resolve no F7, Photo mode no F8.\n" );
+	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8.\n" );
 }

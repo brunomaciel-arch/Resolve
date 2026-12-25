@@ -936,6 +936,20 @@
 			type			12
 			rect			236 133 372 20
 			rsStyle			3		// ROW
+			text		@RS_D_GLOW
+			cvar		"rs_duelGlow"
+			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
+			descText		@RS_D_GLOW_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"duel_3"
+			group		"rs_duel"
+			type			12
+			rect			236 154 372 20
+			rsStyle			3		// ROW
 			text		@RS_D_HUD
 			cvar		"rs_hudDuel"
 			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
@@ -947,26 +961,11 @@
 		{
 			group		"rs_duel"
 			type			0
-			rect			236 160 372 14
+			rect			236 181 372 14
 			rsStyle			6		// SECTION
 			text		@RS_D_MSG
 			decoration
 			visible			0
-		}
-		itemDef
-		{
-			name		"duel_4"
-			group		"rs_duel"
-			type			4
-			rect			236 178 372 20
-			rsStyle			3		// ROW
-			text		@RS_D_M0
-			cvar		"rs_msgEnter"
-			maxChars			100
-			maxPaintChars			26
-			descText		@RS_D_MSG_D
-			visible			0
-			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
@@ -975,8 +974,8 @@
 			type			4
 			rect			236 199 372 20
 			rsStyle			3		// ROW
-			text		@RS_D_M1
-			cvar		"rs_msgDuelStart"
+			text		@RS_D_M0
+			cvar		"rs_msgEnter"
 			maxChars			100
 			maxPaintChars			26
 			descText		@RS_D_MSG_D
@@ -990,8 +989,8 @@
 			type			4
 			rect			236 220 372 20
 			rsStyle			3		// ROW
-			text		@RS_D_M2
-			cvar		"rs_msgDuelWin"
+			text		@RS_D_M1
+			cvar		"rs_msgDuelStart"
 			maxChars			100
 			maxPaintChars			26
 			descText		@RS_D_MSG_D
@@ -1005,8 +1004,8 @@
 			type			4
 			rect			236 241 372 20
 			rsStyle			3		// ROW
-			text		@RS_D_M3
-			cvar		"rs_msgDuelLose"
+			text		@RS_D_M2
+			cvar		"rs_msgDuelWin"
 			maxChars			100
 			maxPaintChars			26
 			descText		@RS_D_MSG_D
@@ -1017,8 +1016,23 @@
 		{
 			name		"duel_8"
 			group		"rs_duel"
-			type			12
+			type			4
 			rect			236 262 372 20
+			rsStyle			3		// ROW
+			text		@RS_D_M3
+			cvar		"rs_msgDuelLose"
+			maxChars			100
+			maxPaintChars			26
+			descText		@RS_D_MSG_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"duel_9"
+			group		"rs_duel"
+			type			12
+			rect			236 283 372 20
 			rsStyle			3		// ROW
 			text		@RS_D_TO
 			cvar		"rs_msgDuelTo"
@@ -1031,7 +1045,7 @@
 		{
 			group		"rs_duel"
 			type			0
-			rect			236 289 372 14
+			rect			236 310 372 14
 			rsStyle			6		// SECTION
 			text		@RS_D_DIM
 			decoration
@@ -1041,7 +1055,7 @@
 		{
 			group		"rs_duel"
 			type			0
-			rect			236 307 372 26
+			rect			236 328 372 26
 			rsStyle			7		// TEXT
 			text		@RS_D_DIM1
 			font			7
@@ -1055,7 +1069,7 @@
 		{
 			group		"rs_duel"
 			type			0
-			rect			236 320 372 26
+			rect			236 341 372 26
 			rsStyle			7		// TEXT
 			text		@RS_D_DIM2
 			font			7
@@ -1070,7 +1084,7 @@
 			name		"dkv_0"
 			group		"rs_duel"
 			type			0
-			rect			236 345 372 18
+			rect			236 366 372 18
 			rsStyle			21		// KV
 			text		@RS_KV_DCALM
 			cvar		"rs_duelCalm"
@@ -1083,7 +1097,7 @@
 			name		"dkv_1"
 			group		"rs_duel"
 			type			0
-			rect			236 363 372 18
+			rect			236 384 372 18
 			rsStyle			21		// KV
 			text		@RS_KV_DDIST
 			cvar		"rs_duelDistance"
@@ -1670,6 +1684,18 @@
 			type			13
 			rect			236 196 372 20
 			rsStyle			3		// ROW
+			text		@RS_K_GRAPPLE
+			cvar		"+rs_grapple"
+			descText		@RS_K_GRAPPLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"rs_keys"
+			type			13
+			rect			236 217 372 20
+			rsStyle			3		// ROW
 			text		@RS_K_RSMENU
 			cvar		"rs_menu"
 			descText		@RS_K_RSMENU_D
@@ -1680,7 +1706,7 @@
 		{
 			group		"rs_keys"
 			type			13
-			rect			236 217 372 20
+			rect			236 238 372 20
 			rsStyle			3		// ROW
 			text		@RS_K_PHOTO
 			cvar		"rs_photo"
@@ -1693,7 +1719,7 @@
 			name		"rs_defaultkeys"
 			group		"rs_keys"
 			type			1
-			rect			236 246 372 24
+			rect			236 267 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S

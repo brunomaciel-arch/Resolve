@@ -105,7 +105,8 @@ models are shown.</sub>
   not work in the air.
 - **Quick attack.** In guard, hold attack too and release block: the swing skips its wind-up
   (costs 10 posture).
-- **Counter and disarm.** After a perfect block your next hit within 0.6 s deals 25% more; a perfect
+- **Counter and disarm.** After a perfect block your next hit within 0.6 s deals 25% more, and they cannot
+  raise the guard while the saber arm is thrown back; a perfect
   against someone above 80 posture knocks the saber out of their hands.
 - **Feint.** In the first 0.6 s of a swing, the saber key cancels it.
 - **Specials** (lunge, kata, jumping attacks) go through the guard but cost their user 20 posture and
@@ -188,11 +189,24 @@ Jedi Academy; it takes **5 seconds without fighting** before you can challenge o
   (too far apart, or someone left) gives both the health and shield they had.
 - **Bots accept**, even in the middle of a fight with them.
 - The screen shows the change of dimension, what each one is for, and your **score** against that opponent.
+- **The glow** around the two of you during the duel can be turned off.
 - **Automatic chat messages** when you join the server and when you start, win or lose a duel. `{name}` becomes your
   opponent's name. Empty by default.
 
 It is all in the **Duels tab** of the F7 menu, or in the console: `/rs_duelView 0-2`, `/rs_msg win Good fight, {name}!`.
 Server: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+
+### Grapple
+
+Hold `G` to throw a hook where you aim: a wall, a ledge or a player up to 3000 units away. It pulls you there much faster
+than running, slows down on arrival, and you hang for as long as you hold the key.
+
+- Let go halfway to keep the momentum, or jump to hop onto the ledge. Landing after it does not hurt.
+- On a player, it lets go by itself a few steps away, already slow.
+- It needs **3 seconds without fighting**, lets go when you attack, block or get hit, and does not work in duels or while
+  carrying a flag: it is for reaching a fight, not for leaving one.
+
+Server: `/rs_grapple 0-2` (2 = also in duels), `/rs_grappleRange`, `/rs_grappleSpeed`, `/rs_grappleCalm`.
 
 ### Controls
 
@@ -203,6 +217,7 @@ Server: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
 | Feint / saber on-off / put away (hold) | `1` |
 | Saber style | `L` |
 | Walk (heavy guard) | `Shift` |
+| Grapple (hold) | `G` |
 | Resolve menu | `F7` |
 | Photo mode | `F8` |
 
@@ -357,7 +372,7 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 - Inspired by *Sekiro: Shadows Die Twice* (posture), *Movie Battles II* (swingblock) and the SFX Sabers
   family of mods (saber look). The holster started from the idea in
   [Jedi of Freedom's EternalJK](https://github.com/JediofFreedom/JoF_EJK) (lumaya and JoFKypdurron), and so did the
-  duels in their own dimension, which JA+ and EternalJK already had.
+  duels in their own dimension and the grapple, which JA+ and EternalJK already had.
 
 ## License
 

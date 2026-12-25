@@ -220,6 +220,30 @@ gfx/rs/ghost
 	}
 }
 
+gfx/rs/rope
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		map $whiteimage
+		rgbGen vertex
+	}
+}
+
+gfx/rs/hook_tip
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		clampmap gfx/rs/saber_glow.png
+		blendFunc GL_ONE GL_ONE
+		glow
+		rgbGen vertex
+	}
+}
+
 gfx/rs/saber_edge
 {
 	nopicmip

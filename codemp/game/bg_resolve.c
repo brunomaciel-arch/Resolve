@@ -373,6 +373,11 @@ void RS_FilterCmd( void ) {
 	if ( !rsParams.rs_enable )
 		return;
 
+	// 1.3.0: preparação do duelo: nada de atacar, bloquear ou usar a Força até começar
+	if ( RS_DuelPreparing( ps, pm->cmd.serverTime ) )
+		pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_FORCEPOWER | BUTTON_FORCEGRIP
+			| BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_USE | BUTTON_RS_BLOCK | BUTTON_RS_FEINT | BUTTON_RS_GRAPPLE );
+
 	if ( !RS_PostureBroken( ps ) || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN ) {
 		if ( !RS_PostureBroken( ps ) ) {
 			RS_GuardMoveCmd( ps );
@@ -427,7 +432,7 @@ void RS_PmoveFrame( void ) {
 	int				msec = pml.msec;
 	int				*flags = &ps->stats[STAT_RS_FLAGS];
 	int				*flags2 = &ps->stats[STAT_RS_FLAGS2];
-	qboolean		blockBtn, feintBtn, blockPressed, feintPressed, canGuard, onGround, autoGuard;
+	qboolean		blockBtn, feintBtn, blockPressed, feintPressed, canGuard, onGround, autoGuard, offBalance;
 
 	if ( !rsParams.rs_enable ) {
 		ps->stats[STAT_RS_GUARD] = 0;
@@ -523,10 +528,17 @@ void RS_PmoveFrame( void ) {
 	autoGuard = ( ( *flags2 & RS_FLAG2_SWINGBLOCK ) && !( *flags & RS_FLAG_STAGGER )
 		&& !PM_SaberInBrokenParry( ps->saberMove ) ) ? qtrue : qfalse;
 
+	// 1.3.0: braço jogado para trás por um perfeito: sem guarda. Quem aperta o bloqueio
+	// aqui e continua segurando ergue a guarda quando o braço volta, sem direito a perfeito.
+	offBalance = RS_OffBalance( ps );
+	if ( !blockBtn || !canGuard || ps->stats[STAT_RS_BREAK] > 0 )
+		*flags2 &= ~RS_FLAG2_GUARDWAIT;
+	else if ( offBalance && blockPressed )
+		*flags2 |= RS_FLAG2_GUARDWAIT;
 	// --- guarda
 	if ( ps->stats[STAT_RS_GUARD] > 0 ) {
 		// soltou, perdeu o sabre, quebrou a guarda ou começou a atacar: a guarda cai
-		if ( !blockBtn || !canGuard || ps->stats[STAT_RS_BREAK] > 0 || ps->stats[STAT_RS_SWING] > 0 ) {
+		if ( !blockBtn || !canGuard || offBalance || ps->stats[STAT_RS_BREAK] > 0 || ps->stats[STAT_RS_SWING] > 0 ) {
 			RS_ReleaseGuard( ps );
 			// soltou o bloqueio no meio de uma aparada: pode atacar na hora (contra-ataque)
 			if ( !blockBtn && ps->stats[STAT_RS_BREAK] <= 0 && PM_SaberInParry( ps->saberMove )
@@ -544,18 +556,18 @@ void RS_PmoveFrame( void ) {
 		// a guarda só começa num aperto novo: segurar a tecla durante a
 		// guarda quebrada não conta. Durante o golpe conta (swingblock):
 		// a guarda sobe assim que o golpe acaba.
-		if ( ( blockPressed || autoGuard ) && canGuard
+		if ( ( blockPressed || autoGuard || ( *flags2 & RS_FLAG2_GUARDWAIT ) ) && canGuard && !offBalance
 			&& ps->stats[STAT_RS_BREAK] <= 0
 			&& ps->stats[STAT_RS_SWING] <= 0
 			&& !BG_SaberInAttack( ps->saberMove ) )
 		{
-			if ( RS_MsSinceRelease( ps ) < rsParams.rs_pbMashLock )
+			if ( RS_MsSinceRelease( ps ) < rsParams.rs_pbMashLock || ( *flags2 & RS_FLAG2_GUARDWAIT ) )
 				*flags |= RS_FLAG_MASHLOCK;
 			else
 				*flags &= ~RS_FLAG_MASHLOCK;
 
 			ps->stats[STAT_RS_GUARD] = 1;
-			*flags2 &= ~RS_FLAG2_SWINGBLOCK;
+			*flags2 &= ~( RS_FLAG2_SWINGBLOCK | RS_FLAG2_GUARDWAIT );
 			if ( RS_AddPosture( ps, RS_ScaleCost( rsParams.rs_guardEnterPosture, ( *flags & RS_FLAG_HEAVY ) ? qtrue : qfalse ) ) )
 				RS_ReleaseGuard( ps );	// entrar na guarda encheu a postura e ela quebrou
 		}

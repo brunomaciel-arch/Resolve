@@ -2949,8 +2949,8 @@
 			name				rs_bind5
 			group				resolvecontrols
 			type				ITEM_TYPE_BIND
-			text				"Menu do Resolve:"
-			cvar				"rs_menu"
+			text				"Gancho:"
+			cvar				"+rs_grapple"
 			rect				220 121 300 20
 			textalign			ITEM_ALIGN_RIGHT
 			textalignx			151 
@@ -2960,7 +2960,7 @@
 			forecolor			.615 .615 .956 1
 			visible				0
 			// appearance_slot		1
-			descText			"Abre o menu de opcoes do Resolve."
+			descText			"Segure para se puxar ate onde esta mirando. Fora de combate."
 			action
 			{
 				play			"sound/interface/button1.wav" ; 
@@ -2983,8 +2983,8 @@
 			name				rs_bind6
 			group				resolvecontrols
 			type				ITEM_TYPE_BIND
-			text				"Photo mode:"
-			cvar				"rs_photo"
+			text				"Menu do Resolve:"
+			cvar				"rs_menu"
 			rect				220 141 300 20
 			textalign			ITEM_ALIGN_RIGHT
 			textalignx			151 
@@ -2994,7 +2994,7 @@
 			forecolor			.615 .615 .956 1
 			visible				0
 			// appearance_slot		1
-			descText			"Fotos e videos curtos sem a interface, com a camera livre."
+			descText			"Abre o menu de opcoes do Resolve."
 			action
 			{
 				play			"sound/interface/button1.wav" ; 
@@ -3014,11 +3014,45 @@
 
 		itemDef 
 		{
+			name				rs_bind7
+			group				resolvecontrols
+			type				ITEM_TYPE_BIND
+			text				"Photo mode:"
+			cvar				"rs_photo"
+			rect				220 161 300 20
+			textalign			ITEM_ALIGN_RIGHT
+			textalignx			151 
+			textaligny			0
+			font				4
+			textscale			1
+			forecolor			.615 .615 .956 1
+			visible				0
+			// appearance_slot		1
+			descText			"Fotos e videos curtos sem a interface, com a camera livre."
+			action
+			{
+				play			"sound/interface/button1.wav" ; 
+			}
+
+			mouseenter 
+			{
+				show			highlight7
+				show			keybindstatus
+			}
+			mouseexit 
+			{ 
+				hide			highlight7
+				hide			keybindstatus
+			}
+		}
+
+		itemDef 
+		{
 			name				rs_defaultkeys
 			group				resolvecontrols
 			type				ITEM_TYPE_BUTTON
 			text				"Usar teclas recomendadas"
-			rect				220 181 300 20
+			rect				220 201 300 20
 			textalign			ITEM_ALIGN_CENTER
 			textalignx			150
 			textaligny			0
@@ -3036,11 +3070,11 @@
 
 			mouseenter 
 			{
-				show			highlight8
+				show			highlight9
 			}
 			mouseexit 
 			{ 
-				hide			highlight8
+				hide			highlight9
 			}
 		}
 

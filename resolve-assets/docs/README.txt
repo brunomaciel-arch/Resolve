@@ -337,6 +337,8 @@ duels can run at once. Doors, lifts and chat stay shared.
 - Bots accept, even in the middle of a fight with them (/rs_duelBots 0 = no).
 - The screen shows the change of dimension and your score against that
   opponent (/rs_hudDuel 0 turns it off).
+- The glow around you and your opponent: F7 > Duels, or /rs_duelGlow 0.
+- Nothing hurts during the 2 s countdown.
 AUTOMATIC MESSAGES in the chat, empty by default (F7 > Duels or console):
   /rs_msg enter Hi all          when you join the server
   /rs_msg duel Good luck, {name}
@@ -345,6 +347,18 @@ AUTOMATIC MESSAGES in the chat, empty by default (F7 > Duels or console):
   /rs_msgDuelTo 1               only the opponent reads the duel ones
 Server: /rs_duelIsolate 0 (as in JKA), /rs_duelCalm 5000 (ms without
 fighting), /rs_duelDistance 1024 (distance that cancels; 0 = never).
+
+
+GRAPPLE (1.3.0)
+---------------
+Hold G (recommended keys; command +rs_grapple) to throw a hook where you aim
+and be pulled there: wall, ledge or player.
+- Let go to keep the momentum; jump to hop onto a ledge. Landing after it does
+  not hurt. On a player, it lets go by itself a few steps away.
+- It needs 3 s without fighting, lets go when you attack, block or get hit, and
+  does not work in duels or while carrying a flag. Bots do not use it.
+Server: /rs_grapple 0 (off), 1, 2 (also in duels), /rs_grappleRange 3000,
+/rs_grappleSpeed 1100, /rs_grappleCalm 3000.
 
 
 FIREARMS (1.2.0)
@@ -421,6 +435,7 @@ COMMANDS AND TWEAKS
                     each; /rs_info rs_pbWindow explains just that one)
 /rs_debug 1 or 2    the console prints every result (2: bots too)
 +rs_block           hold to block (bind it to a key)
++rs_grapple         hold for the grapple (G with the recommended keys)
 /rs_photo           Photo mode (F8 with the recommended keys)
 /rs_demo name       plays the demo; Photo mode can go back in time in it
 /rs_cam name        camera: padrao, ombro, cinematica or duelo
@@ -463,6 +478,6 @@ LICENSES AND CREDITS
 - The key menus start from the game's original menus released by Raven
   (GPLv2), with the RESOLVE tab added.
 - The holster started from the idea in Jedi of Freedom's EternalJK (lumaya
-  and JoFKypdurron, GPLv2).
+  and JoFKypdurron, GPLv2), and so did the isolated duels and the grapple.
 - Star Wars and Jedi Academy are trademarks of their owners. Resolve is a
   non-commercial fan mod.

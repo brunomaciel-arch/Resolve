@@ -102,7 +102,28 @@ int RS_MsSinceRelease( const playerState_t *ps ) {
 qboolean RS_IsGuarding( const playerState_t *ps ) {
 	return ( rsParams.rs_enable
 		&& ps->stats[STAT_RS_GUARD] > 0
-		&& ps->stats[STAT_RS_BREAK] <= 0 ) ? qtrue : qfalse;
+		&& ps->stats[STAT_RS_BREAK] <= 0
+		&& !RS_OffBalance( ps ) ) ? qtrue : qfalse;
+}
+
+/*
+1.3.0: quem leva um bloqueio perfeito fica com o braço do sabre jogado para
+trás (golpes LS_V1_* e LS_H1_* do JKA). Enquanto isso não bloqueia: é a hora
+do contra-ataque. rs_pbOpen 0 volta a deixar.
+*/
+qboolean RS_OffBalance( const playerState_t *ps ) {
+	if ( !rsParams.rs_enable || !rsParams.rs_pbOpen || ps->weapon != WP_SABER )
+		return qfalse;
+	if ( ps->saberBlocked == BLOCKED_PARRY_BROKEN )
+		return qtrue;	// o golpe acabou de ser rebatido
+	return ( ps->weaponTime > 0	// zerado: o braço já voltou
+		&& ( ( ps->saberMove >= LS_V1_BR && ps->saberMove <= LS_V1_B_ )
+			|| ( ps->saberMove >= LS_H1_T_ && ps->saberMove <= LS_H1_BL ) ) ) ? qtrue : qfalse;
+}
+
+// 1.3.0: duelo privado aceito, mas ainda na contagem: ninguém bate
+qboolean RS_DuelPreparing( const playerState_t *ps, int time ) {
+	return ( rsParams.rs_enable && ps->duelInProgress && ps->duelTime >= time ) ? qtrue : qfalse;
 }
 
 qboolean RS_InSwingMove( int saberMove ) {

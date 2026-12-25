@@ -221,6 +221,18 @@ int main( void ) {
 	CHECK( said( 0, "rsd draw 1 0 0" ) && said( 1, "rsd draw 0 0 0" ), "empate; placar zerado para quem entrou agora" );
 	a->client->ps.duelInProgress = b->client->ps.duelInProgress = qfalse;
 
+	/* desafio aceito no meio de um golpe: os dois largam tudo e a contagem é igual */
+	a->client->ps.saberMove = LS_A_T2B; a->client->ps.weaponTime = 900; a->client->ps.stats[STAT_RS_SWING] = 250; a->client->ps.stats[STAT_RS_POSTURE] = 70;
+	b->client->ps.saberMove = LS_V1_BR; b->client->ps.stats[STAT_RS_BREAK] = 500; b->client->ps.stats[STAT_RS_FLAGS] = RS_FLAG_BROKEN | RS_FLAG_BTN_BLOCK; b->client->ps.stats[STAT_RS_GUARD] = 300;
+	a->client->ps.duelInProgress = b->client->ps.duelInProgress = qtrue;
+	a->client->ps.duelTime = level.time + 5000; b->client->ps.duelTime = level.time + 2000;
+	RS_DuelPrepare( a, b );
+	CHECK( a->client->ps.duelTime == level.time + 2000 && b->client->ps.duelTime == level.time + 2000, "contagem igual para os dois" );
+	CHECK( a->client->ps.saberMove == LS_READY && a->client->ps.stats[STAT_RS_SWING] == 0 && a->client->ps.stats[STAT_RS_POSTURE] == 0 && a->client->ps.weaponTime <= 400, "o golpe em andamento some" );
+	CHECK( b->client->ps.stats[STAT_RS_BREAK] == 0 && b->client->ps.stats[STAT_RS_FLAGS] == RS_FLAG_BTN_BLOCK && b->client->ps.stats[STAT_RS_GUARD] < 0, "quebra e guarda também" );
+	CHECK( RS_DuelPreparing( &a->client->ps, level.time + 1999 ) && !RS_DuelPreparing( &a->client->ps, level.time + 2001 ), "a contagem acaba" );
+	a->client->ps.duelInProgress = b->client->ps.duelInProgress = qfalse;
+
 	/* desligado: tudo como no JKA */
 	rsParams.rs_duelIsolate = 0; a->health = b->health = 100; duel( 0, 1 );
 	CHECK( hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ) == 2, "rs_duelIsolate 0: esbarra em quem é de fora" );

@@ -44,7 +44,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 
 ## Attack and defense tools
 ! hero_perfect.jpg
-- **Counter:** after a perfect block, your next hit within 0.6 s deals 25% more damage.
+- **Counter:** after a perfect block, your next hit within 0.6 s deals 25% more damage, and they cannot raise the guard while the saber arm is thrown back.
 - **Disarm:** a perfect block against someone above 80 posture knocks the saber out of their hands.
 - **Swingblock** (as in Movie Battles II): hold block during your own swing and the guard comes up the moment it ends. Meanwhile, kicks and punches from the front do not get through.
 - **Quick attack:** in guard, hold attack too and release block. The swing skips its wind-up, for 10 posture.
@@ -79,6 +79,10 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **Bots accept**, even in the middle of a fight with them.
 - The screen shows the change of dimension and your **score** against each opponent.
 - **Automatic chat messages** when you join the server and when you start, win or lose a duel (`/rs_msg`).
+
+# Grapple
+- **Hold G** to be pulled to the wall, ledge or player you aim at, much faster than running. Let go to keep the momentum, or jump to hop onto a ledge.
+- It needs 3 seconds without fighting, lets go when you attack, block or get hit, and does not work in duels: it is for reaching a fight, not for leaving one.
 
 # Firearms
 ! menu_guns.jpg
@@ -161,6 +165,7 @@ Put the `resolve` folder next to `base` and start `openjk.x86_64 +set fs_game re
 - **1:** feint, saber on and off, put the saber away (hold)
 - **L:** saber style
 - **Shift:** walk (heavy guard)
+- **G:** grapple (hold)
 - **F7:** Resolve menu
 - **F8:** Photo mode
 Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside the download.
@@ -173,6 +178,10 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - Challenging or accepting takes 5 seconds without fighting.
 - The winner also gets back full Force and the shield from before; a canceled duel restores both players.
 - Change of dimension on screen, score against each opponent, automatic chat messages and a Duels tab in the F7 menu.
+- Grapple: hold G to be pulled to where you aim, out of combat only.
+- Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back.
+- The glow on the two duelists is optional.
+- Fixed: a swing started before accepting a duel could hit during the countdown.
 - Fixed: a duelist who became a spectator could leave the other one stuck in the duel.
 ## 1.2.2
 - New fighting style: Saber & Blaster Pistol, with Desann's or Tavion's swings and a pistol in the left hand.
@@ -222,7 +231,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - **Bruno "Peregrino" Maciel** (SDG): design, direction and testing.
 - [OpenJK](https://github.com/JACoders/OpenJK) and its contributors, and Raven Software for releasing the Jedi Academy source code under the GPLv2. Resolve is released under the same license.
 - Fonts under the SIL Open Font License 1.1: Rajdhani (Indian Type Foundry), Inter (The Inter Project Authors) and JetBrains Mono (JetBrains).
-- Inspired by Sekiro: Shadows Die Twice (posture), Movie Battles II (swingblock) and the SFX Sabers family of mods (saber look). The holster started from the idea in [Jedi of Freedom's EternalJK](https://github.com/JediofFreedom/JoF_EJK), by lumaya and JoFKypdurron.
+- Inspired by Sekiro: Shadows Die Twice (posture), Movie Battles II (swingblock) and the SFX Sabers family of mods (saber look). The holster started from the idea in [Jedi of Freedom's EternalJK](https://github.com/JediofFreedom/JoF_EJK), by lumaya and JoFKypdurron, and so did the isolated duels and the grapple, which JA+ and EternalJK already had.
 Gameplay images and clips were edited: framing, slow motion, color and, in the gameplay clip, depth of field. Menu and HUD images were rendered outside the game by the mod's own drawing code.
 Star Wars and Jedi Academy are trademarks of their respective owners. Resolve is a non-commercial fan project, not affiliated with or endorsed by Lucasfilm, Disney, Activision or Raven Software.
 Bug reports and ideas are welcome in this thread or on [GitHub]({repo}/issues). For bugs, please include the output of `/rs_info` and, if you can, the console with `/rs_debug 1`.

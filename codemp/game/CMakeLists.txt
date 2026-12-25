@@ -46,10 +46,12 @@ set(MPGameGameFiles
 	"${MPDir}/game/bg_slidemove.c"
 	"${MPDir}/game/bg_vehicleLoad.c"
 	"${MPDir}/game/bg_weapons.c"
+	"${MPDir}/game/bg_grapple.c" # RESOLVE 1.3.0: gancho (movimento)
 	"${MPDir}/game/bg_resolve.c" # RESOLVE
 	"${MPDir}/game/rs_block.c" # RESOLVE
 	"${MPDir}/game/rs_main.c"
 	"${MPDir}/game/rs_bot.c" # RESOLVE
+	"${MPDir}/game/rs_grapple.c" # RESOLVE 1.3.0: gancho (servidor)
 	"${MPDir}/game/rs_dim.c" # RESOLVE 1.3.0: dimensões e duelos isolados
 	"${MPDir}/game/rs_styles.c" # RESOLVE 1.1.0: estilos de luta
 	"${MPDir}/game/rs_shared.c" # RESOLVE

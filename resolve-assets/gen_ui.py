@@ -671,6 +671,9 @@ def bind_rows():
 			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
 			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
+			B("+rs_grapple", "GRAPPLE", "Grapple (hold)", "Gancho (segure)",
+			  "Pulls you to where you aim: a wall, a ledge or a player. Let go to keep the momentum; jump to hop off. Only out of combat and outside duels.",
+			  "Puxa você até onde está mirando: parede, beirada ou jogador. Soltar mantém o embalo; pular dá um impulso. Só fora de combate e fora dos duelos."),
 			B("rs_menu", "RSMENU", "Resolve menu", "Menu do Resolve", "Opens the Resolve options, in the main menu and in game.",
 			  "Abre as opções do Resolve, no menu principal e no jogo."),
 			B("rs_photo", "PHOTO", "Photo mode", "Photo mode", "Free camera for photos and videos without the interface. Pauses demos and games against bots.",
@@ -846,9 +849,9 @@ def settings_menu(name, ingame, start):
 		yend = rows(g, 106, items, rh=20)
 		if g == "keys_resolve":
 			m.add(name="rs_defaultkeys", group=g, type=T_BUTTON, style=GHOST, r=(X, yend + 8, W, 24), visible=0, rsColor=AMBER,
-				  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8"),
-				  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7, Photo mode on F8.",
-							  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7, Photo mode no F8."),
+				  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8"),
+				  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, Resolve menu on F7, Photo mode on F8.",
+							  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8."),
 				  action=[SND, "uiScript rs_defaultKeys"])
 	# --- jogo
 	rows("set_game", 92, [
@@ -1122,6 +1125,8 @@ def resolve_menu():
 			cvarFloatList=[(tr("D_V0", "Visible", "Visíveis"), 0), (tr("D_V1", "Translucent", "Translúcidos"), 1), (tr("D_V2", "Hidden", "Escondidos"), 2)]),
 		   tr("D_VIEW_D", "Duelists are in a dimension of their own: you walk through them and cannot get in the way. Hidden also silences them.",
 			  "Quem duela está numa dimensão própria: você atravessa e não atrapalha. Escondidos também ficam sem som.")),
+		  (T_MULTI, tr("D_GLOW", "Glow on the duelists", "Brilho nos duelistas"), dict(cvar="rs_duelGlow", cvarFloatList=on_off),
+		   tr("D_GLOW_D", "The glow around you and your opponent during your own duel.", "O brilho em volta de você e do adversário durante o seu duelo.")),
 		  (T_MULTI, tr("D_HUD", "Duel notices and score", "Avisos e placar do duelo"), dict(cvar="rs_hudDuel", cvarFloatList=on_off),
 		   tr("D_HUD_D", "Dimension change, wins against each opponent and how long until you can challenge.", "Troca de dimensão, vitórias contra cada adversário e quanto falta para poder desafiar.")),
 		  ("sec", tr("D_MSG", "Automatic chat messages", "Mensagens automáticas no chat")),
@@ -1225,9 +1230,9 @@ def resolve_menu():
 		m.add(group="rs_keys", type=T_BIND, style=ROW, r=(X, yy, W, 20), visible=0, cvar=c, text=l, descText=d, action=[SND])
 		yy += 21
 	m.add(name="rs_defaultkeys", group="rs_keys", type=T_BUTTON, style=GHOST, r=(X, yy + 8, W, 24), visible=0, rsColor=AMBER,
-		  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 F7 \u00b7 F8"),
-		  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7, Photo mode on F8.",
-					  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7, Photo mode no F8."),
+		  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8"),
+		  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, Resolve menu on F7, Photo mode on F8.",
+					  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8."),
 		  action=[SND, "uiScript rs_defaultKeys"])
 	# tela
 	m.add(group="rs_screen", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("C_VIDEO", "Display", "Tela"))

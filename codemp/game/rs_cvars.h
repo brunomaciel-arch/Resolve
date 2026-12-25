@@ -35,6 +35,7 @@ RS_CVAR( rs_pbWindow,				"150",		RS_RULE,	"Janela do bloqueio perfeito, em ms: t
 RS_CVAR( rs_pbSelf,				"3",		RS_RULE,	"Postura que o DEFENSOR ganha num bloqueio perfeito (quase nada)" )
 RS_CVAR( rs_pbAttacker,			"20",		RS_RULE,	"Postura que o ATACANTE ganha quando o golpe dele é bloqueado no perfeito" )
 RS_CVAR( rs_pbStagger,			"400",		RS_RULE,	"Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito" )
+RS_CVAR( rs_pbOpen,				"1",		RS_RULE,	"Quem leva um bloqueio perfeito não consegue bloquear enquanto o braço está jogado para trás: é a hora do contra-ataque (0 = consegue)" )
 RS_CVAR( rs_pbMashLock,			"400",		RS_RULE,	"Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito" )
 RS_CVAR( rs_counterWindow,		"600",		RS_RULE,	"Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano" )
 RS_CVAR( rs_counterBonus,			"25",		RS_RULE,	"Contra-ataque: porcentagem de dano a mais no golpe dentro da janela" )
@@ -109,6 +110,12 @@ RS_CVAR( rs_duelIsolate,			"1",		RS_RULE,	"Duelo privado isolado: a dupla fica n
 RS_CVAR( rs_duelCalm,				"5000",		RS_RULE,	"Só dá para desafiar ou aceitar um duelo depois destes ms sem bater nem apanhar (0 = a qualquer momento)" )
 RS_CVAR( rs_duelDistance,			"1024",		RS_RULE,	"Distância, em unidades do jogo, que cancela o duelo privado; cada um volta com a vida de antes (0 = nunca cancela)" )
 RS_CVAR( rs_duelBots,				"1",		RS_BOT,		"Bots aceitam duelo privado quando você os desafia, mesmo no meio da luta com eles (0 = só com o sabre apagado, como no JKA)" )
+
+// --- Gancho (1.3.0) --------------------------------------------------------------
+RS_CVAR( rs_grapple,				"1",		RS_RULE,	"Gancho para atravessar o mapa: 0 = desligado, 1 = ligado fora dos duelos, 2 = também nos duelos" )
+RS_CVAR( rs_grappleRange,			"3000",		RS_RULE,	"Gancho: alcance, em unidades do jogo" )
+RS_CVAR( rs_grappleSpeed,			"1100",		RS_RULE,	"Gancho: velocidade do puxão, em unidades por segundo (correndo são 250)" )
+RS_CVAR( rs_grappleCalm,			"3000",		RS_RULE,	"O gancho só sai depois destes ms sem bater nem apanhar, para não virar fuga (0 = a qualquer momento)" )
 
 // --- Bots --------------------------------------------------------------------
 RS_CVAR( rs_botSkill,				"0",		RS_BOT,		"Dificuldade dos bots: 1 = Aprendiz, 2 = Cavaleiro, 3 = Mestre, 4 = Grão-Mestre, 0 = segue o nível do /addbot (1-2, 3, 4, 5)" )

@@ -3148,6 +3148,8 @@ void Cmd_EngageDuel_f(gentity_t *ent)
 
 		ent->client->ps.duelIndex = challenged->s.number;
 		ent->client->ps.duelTime = level.time + 5000;
+		if ( ent->client->ps.duelInProgress )
+			RS_DuelPrepare( ent, challenged );	// RESOLVE 1.3.0: ninguém chega à contagem no meio de um golpe
 	}
 }
 

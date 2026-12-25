@@ -150,8 +150,8 @@ RS_C_SOUND	Sound	Som
 RS_C_UI	Interface	Interface
 RS_C_VIDEO	Display	Tela
 RS_DEFAULT_KEYS	Use recommended keys	Usar teclas recomendadas
-RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, Resolve menu on F7, Photo mode on F8.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, menu do Resolve no F7, Photo mode no F8.
-RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · F7 · F8	Mouse 2 · Mouse 3 · F7 · F8
+RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, grapple on G, Resolve menu on F7, Photo mode on F8.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8.
+RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · G · F7 · F8	Mouse 2 · Mouse 3 · G · F7 · F8
 RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
 RS_DISM_FULL	Full	Completo
 RS_DISM_LIMBS	Limbs only	Só membros
@@ -163,6 +163,8 @@ RS_DM_TITLE	Demos	Demos
 RS_D_DIM	Dimensions	Dimensões
 RS_D_DIM1	Main: the map's open combat, with everyone.	Principal: o combate livre do mapa, com todo mundo.
 RS_D_DIM2	Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.	Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.
+RS_D_GLOW	Glow on the duelists	Brilho nos duelistas
+RS_D_GLOW_D	The glow around you and your opponent during your own duel.	O brilho em volta de você e do adversário durante o seu duelo.
 RS_D_HUD	Duel notices and score	Avisos e placar do duelo
 RS_D_HUD_D	Dimension change, wins against each opponent and how long until you can challenge.	Troca de dimensão, vitórias contra cada adversário e quanto falta para poder desafiar.
 RS_D_M0	Joining the server	Ao entrar no servidor
@@ -404,6 +406,8 @@ RS_K_FWD	Walk forward	Andar para frente
 RS_K_FWD_D	Moves forward.	Anda para frente.
 RS_K_GLOAT	Gloat	Comemorar
 RS_K_GLOAT_D	Gloats.	Comemora.
+RS_K_GRAPPLE	Grapple (hold)	Gancho (segure)
+RS_K_GRAPPLE_D	Pulls you to where you aim: a wall, a ledge or a player. Let go to keep the momentum; jump to hop off. Only out of combat and outside duels.	Puxa você até onde está mirando: parede, beirada ou jogador. Soltar mantém o embalo; pular dá um impulso. Só fora de combate e fora dos duelos.
 RS_K_GRIP	Grip	Estrangular
 RS_K_GRIP_D	Force Grip. It never turns sabers off in Resolve.	Estrangulamento da Força. No Resolve, nunca desliga sabres.
 RS_K_HEAL	Heal	Cura

@@ -4562,6 +4562,13 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec3_
 	{ // RESOLVE 1.3.0: quem está em outra dimensão não causa nem recebe dano (inclui torretas e NPCs)
 		return;
 	}
+	if ( targ && targ->client && attacker && attacker->client && attacker != targ
+		&& ( RS_DuelPreparing( &targ->client->ps, level.time ) || RS_DuelPreparing( &attacker->client->ps, level.time ) ) )
+	{ // RESOLVE 1.3.0: na contagem do duelo ninguém machuca ninguém (golpe já no ar, sabre arremessado, tiro)
+		return;
+	}
+	if ( damage > 0 && targ && targ->client && attacker && attacker->client && attacker != targ )
+		RS_GrappleDrop( targ );	// RESOLVE 1.3.0: apanhou: solta o gancho
 	if ( damage > 0 )
 		RS_DuelMarkFight( attacker, targ );	// RESOLVE 1.3.0: conta o tempo sem lutar
 

@@ -50,7 +50,7 @@ for fname in ("controls.menu", "ingame_controls.menu"):
 	# itens da aba
 	blocks = re.findall(r"itemDef\s*\{((?:[^{}]|\{[^{}]*\})*)\}", nocomment)
 	rs = [b for b in blocks if re.search(r"group\s+resolvecontrols\b", b)]
-	check(len(rs) == 7, f"{fname}: esperava 7 itens na aba RESOLVE (1.0.4: Photo mode), achou {len(rs)}")
+	check(len(rs) == 8, f"{fname}: esperava 8 itens na aba RESOLVE (1.0.4: Photo mode), achou {len(rs)}")
 	names = set(re.findall(r"^\s*name\s+\"?([A-Za-z0-9_]+)", nocomment, re.M))
 	for b in rs:
 		t = re.search(r"type\s+(\S+)", b).group(1)

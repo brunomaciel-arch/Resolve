@@ -324,7 +324,7 @@ static gentity_t *RS_AIFindThreat( gentity_t *ent ) {
 
 // A guarda pode subir num aperto agora? (as mesmas condições do RS_PmoveFrame)
 static qboolean RS_AICanStartGuard( const playerState_t *ps ) {
-	if ( ps->stats[STAT_RS_SWING] > 0 || ps->stats[STAT_RS_BREAK] > 0 )
+	if ( ps->stats[STAT_RS_SWING] > 0 || ps->stats[STAT_RS_BREAK] > 0 || RS_OffBalance( ps ) )
 		return qfalse;
 	if ( BG_SaberInAttack( ps->saberMove ) )
 		return qfalse;

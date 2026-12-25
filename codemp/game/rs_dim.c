@@ -29,6 +29,7 @@ static void RS_DuelBotAnswer( gentity_t *bot );
 
 #define RS_DIM_ANY		-1		// do mapa: existe em todas as camadas
 #define RS_DIM_MAIN		0		// a Principal
+#define RS_DUEL_PREPARE	2000	// ms de contagem entre aceitar e começar (o mesmo do JKA)
 #define RS_DIM_DUEL		100		// + o menor número da dupla
 
 static void		(*rsEngineTrace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask, int capsule, int traceFlags, int useLod );
@@ -375,6 +376,45 @@ qboolean RS_DuelWon( gentity_t *ent, gentity_t *opp ) {
 	if ( won )
 		trap->SendServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " %s %s" S_COLOR_WHITE "!\n\"", ent->client->pers.netname, G_GetStringEdString( "MP_SVGAME", "PLDUELWINNER" ), opp->client->pers.netname ) );
 	return qtrue;
+}
+
+/*
+Desafio aceito. Quem estava no meio de um golpe (ou com um golpe engatado, a
+guarda erguida, a postura alta) larga tudo: a contagem é a mesma para os dois
+e o duelo começa do zero. O resto fica com RS_DuelPreparing: o pmove ignora os
+botões e o G_Damage ignora o que ainda estava no ar.
+*/
+void RS_DuelPrepare( gentity_t *a, gentity_t *b ) {
+	gentity_t	*who[2];
+	int			i;
+
+	if ( !rsParams.rs_enable )
+		return;
+	who[0] = a;
+	who[1] = b;
+	for ( i = 0; i < 2; i++ ) {
+		playerState_t *ps = &who[i]->client->ps;
+
+		RS_GrappleDrop( who[i] );
+		who[i]->client->rsHookFall = qfalse;
+		ps->duelTime = level.time + RS_DUEL_PREPARE;
+		ps->saberMove = LS_READY;
+		ps->saberBlocked = BLOCKED_NONE;
+		ps->saberBlocking = 0;
+		ps->torsoTimer = 0;
+		if ( ps->groundEntityNum != ENTITYNUM_NONE )
+			ps->legsTimer = 0;
+		if ( ps->weaponTime > 400 )
+			ps->weaponTime = 400;
+		ps->stats[STAT_RS_SWING] = 0;
+		ps->stats[STAT_RS_BREAK] = 0;
+		ps->stats[STAT_RS_POSTURE] = 0;
+		if ( ps->stats[STAT_RS_GUARD] > 0 )
+			ps->stats[STAT_RS_GUARD] = -1;
+		ps->stats[STAT_RS_FLAGS] &= ( RS_FLAG_BTN_BLOCK | RS_FLAG_BTN_FEINT );
+		ps->stats[STAT_RS_FLAGS2] &= ~( RS_FLAG2_SWINGBLOCK | RS_FLAG2_GUARDWAIT | RS_FLAG2_PISTOLAIM );
+		who[i]->client->rs.openEnd = 0;
+	}
 }
 
 // duelo interrompido: cada um volta com a vida e o escudo de antes. opp é NULL se saiu do

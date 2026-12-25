@@ -296,6 +296,8 @@ int cmdcmp( const void *a, const void *b ) {
 static consoleCommand_t	commands[] = {
 	{ "+rs_block",					CG_RsBlockDown_f },	// RESOLVE: segurar para bloquear
 	{ "-rs_block",					CG_RsBlockUp_f },		// RESOLVE
+	{ "+rs_grapple",				CG_RsGrappleDown_f },	// RESOLVE 1.3.0: gancho (segurar)
+	{ "-rs_grapple",				CG_RsGrappleUp_f },		// RESOLVE 1.3.0
 	{ "rs_stow",					CG_RsStow_f },			// RESOLVE 1.1.0: guardar o sabre de verdade / sacar
 	{ "+scores",					CG_ScoresDown_f },
 	{ "-scores",					CG_ScoresUp_f },

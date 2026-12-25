@@ -807,9 +807,17 @@ struct gclient_s {
 	int			rsDuelHealth;	// vida e escudo de quando o duelo começou
 	int			rsDuelArmor;
 
+	// RESOLVE 1.3.0: gancho (rs_grapple.c)
+	gentity_t	*rsHook;		// o gancho no ar ou preso
+	int			rsHookNext;		// level.time em que pode lançar de novo
+	int			rsHookLand;		// level.time em que a queda volta a machucar (0 = ainda no ar)
+	qboolean	rsHookHeld;		// a tecla estava apertada no comando anterior
+	qboolean	rsHookFall;		// usou o gancho e ainda não pousou: a queda não machuca
+
 	// RESOLVE: estado só do servidor (gclient_t não viaja pela rede)
 	struct rsClient {
 		int		lastThink;		// level.time do último RS_ClientThink
+		int		openEnd;		// 1.3.0: level.time em que o desequilíbrio do perfeito acaba, porque o contra-ataque já entrou (0 = nenhum)
 		int		lastGain;		// level.time da última vez que a postura subiu
 		int		prevPosture;	// postura no quadro anterior
 		int		decayMilli;		// milésimos de ponto de postura acumulados para cair

@@ -37,7 +37,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [size=4][b]Attack and defense tools[/b][/size]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hero_perfect.jpg[/img][/center]
 [list]
-[*][b]Counter:[/b] after a perfect block, your next hit within 0.6 s deals 25% more damage.
+[*][b]Counter:[/b] after a perfect block, your next hit within 0.6 s deals 25% more damage, and they cannot raise the guard while the saber arm is thrown back.
 [*][b]Disarm:[/b] a perfect block against someone above 80 posture knocks the saber out of their hands.
 [*][b]Swingblock[/b] (as in Movie Battles II): hold block during your own swing and the guard comes up the moment it ends. Meanwhile, kicks and punches from the front do not get through.
 [*][b]Quick attack:[/b] in guard, hold attack too and release block. The swing skips its wind-up, for 10 posture.
@@ -80,6 +80,12 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [*][b]Bots accept[/b], even in the middle of a fight with them.
 [*]The screen shows the change of dimension and your [b]score[/b] against each opponent.
 [*][b]Automatic chat messages[/b] when you join the server and when you start, win or lose a duel ([i]/rs_msg[/i]).
+[/list]
+
+[size=6][b]Grapple[/b][/size]
+[list]
+[*][b]Hold G[/b] to be pulled to the wall, ledge or player you aim at, much faster than running. Let go to keep the momentum, or jump to hop onto a ledge.
+[*]It needs 3 seconds without fighting, lets go when you attack, block or get hit, and does not work in duels: it is for reaching a fight, not for leaving one.
 [/list]
 
 [size=6][b]Firearms[/b][/size]
@@ -187,6 +193,7 @@ Put the [i]resolve[/i] folder next to [i]base[/i] and start [i]openjk.x86_64 +se
 [*][b]1:[/b] feint, saber on and off, put the saber away (hold)
 [*][b]L:[/b] saber style
 [*][b]Shift:[/b] walk (heavy guard)
+[*][b]G:[/b] grapple (hold)
 [*][b]F7:[/b] Resolve menu
 [*][b]F8:[/b] Photo mode
 [/list]
@@ -202,6 +209,10 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 [*]Challenging or accepting takes 5 seconds without fighting.
 [*]The winner also gets back full Force and the shield from before; a canceled duel restores both players.
 [*]Change of dimension on screen, score against each opponent, automatic chat messages and a Duels tab in the F7 menu.
+[*]Grapple: hold G to be pulled to where you aim, out of combat only.
+[*]Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back.
+[*]The glow on the two duelists is optional.
+[*]Fixed: a swing started before accepting a duel could hit during the countdown.
 [*]Fixed: a duelist who became a spectator could leave the other one stuck in the duel.
 [/list]
 
@@ -285,7 +296,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 [*][b]Bruno "Peregrino" Maciel[/b] (SDG): design, direction and testing.
 [*][url=https://github.com/JACoders/OpenJK]OpenJK[/url] and its contributors, and Raven Software for releasing the Jedi Academy source code under the GPLv2. Resolve is released under the same license.
 [*]Fonts under the SIL Open Font License 1.1: Rajdhani (Indian Type Foundry), Inter (The Inter Project Authors) and JetBrains Mono (JetBrains).
-[*]Inspired by Sekiro: Shadows Die Twice (posture), Movie Battles II (swingblock) and the SFX Sabers family of mods (saber look). The holster started from the idea in [url=https://github.com/JediofFreedom/JoF_EJK]Jedi of Freedom's EternalJK[/url], by lumaya and JoFKypdurron.
+[*]Inspired by Sekiro: Shadows Die Twice (posture), Movie Battles II (swingblock) and the SFX Sabers family of mods (saber look). The holster started from the idea in [url=https://github.com/JediofFreedom/JoF_EJK]Jedi of Freedom's EternalJK[/url], by lumaya and JoFKypdurron, and so did the isolated duels and the grapple, which JA+ and EternalJK already had.
 [/list]
 Gameplay images and clips were edited: framing, slow motion, color and, in the gameplay clip, depth of field. Menu and HUD images were rendered outside the game by the mod's own drawing code.
 

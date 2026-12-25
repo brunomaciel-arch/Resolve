@@ -59,6 +59,9 @@ void		RS_DuelStart( gentity_t *a, gentity_t *b );
 qboolean	RS_DuelWon( gentity_t *ent, gentity_t *opp );
 qboolean	RS_DuelCancelled( gentity_t *ent, gentity_t *opp );
 qboolean	RS_DuelTooFar( float dist );
+void		RS_DuelPrepare( gentity_t *a, gentity_t *b );	// aceito: os dois largam o que estavam fazendo
+void		RS_GrappleClientThink( gentity_t *ent );		// gancho (rs_grapple.c)
+void		RS_GrappleDrop( gentity_t *ent );
 void		RS_ClientFirstConnect( int clientNum );
 void		RS_ClientBegin( gentity_t *ent );
 

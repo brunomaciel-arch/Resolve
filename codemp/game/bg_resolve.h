@@ -9,6 +9,8 @@ RESOLVE — ganchos do mod no movimento do jogador (bg_pmove.c, bg_saber.c)
 
 void		RS_PmoveFrame( void );
 void		RS_FilterCmd( void );
+qboolean	RS_GrappleMove( void );		// 1.3.0: gancho: puxado neste quadro (no lugar de andar e cair)
+qboolean	RS_GrappleWeapon( void );	// 1.3.0: gancho: mãos na corda, nada de arma neste quadro
 qboolean	RS_PistolWeapon( void );	// 1.2.2: quadro da pistola na mão esquerda (qtrue = o sabre não faz nada)
 qboolean	RS_FistsKick( void );	// 1.1.1: mãos livres, o ataque alternativo chuta
 void		RS_OnSaberMove( int oldMove, int newMove );

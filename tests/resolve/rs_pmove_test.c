@@ -186,6 +186,7 @@ static void test_guard_break( void ) {
 
 	frame( 16, 0 );		/* soltou durante a quebra */
 	hold( 2300, 20, 0 );
+	ps.weaponTime = 0;	/* no jogo, o PM_Weapon desconta */
 	CHECK( ps.stats[STAT_RS_BREAK] == 0 && !RS_PostureBroken( &ps ), "quebra acabou" );
 	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "depois do cambaleio a barra volta a 0 (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	frame( 16, B );
@@ -197,6 +198,7 @@ static void test_guard_break( void ) {
 	ps.stats[STAT_RS_POSTURE] = 99;
 	RS_AddPosture( &ps, 40 );
 	hold( 3100, 20, B );
+	ps.weaponTime = 0;
 	CHECK( ps.stats[STAT_RS_BREAK] == 0 && !RS_IsGuarding( &ps ), "segurando sem parar: não volta à guarda sozinho" );
 	frame( 16, 0 ); frame( 16, B );
 	CHECK( RS_IsGuarding( &ps ), "soltou e apertou: guarda" );
@@ -647,6 +649,128 @@ static void test_swingblock( void ) {
 	CHECK( pm->cmd.buttons & A, "no ar o bloqueio não segura o encadeamento" );
 }
 
+/* 1.3.0: quem levou um perfeito não bloqueia com o braço para trás; preparação do duelo */
+static void test_off_balance( void ) {
+	int i;
+
+	reset();
+	PM_SetSaberMove( LS_V1_BR );
+	ps.weaponTime = 900;
+	ps.stats[STAT_RS_FLAGS2] = 0;
+	frame( 16, B );
+	CHECK( !RS_IsGuarding( &ps ) && ( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUARDWAIT ), "aperto no desequilíbrio: sem guarda, fica na espera" );
+	for ( i = 0; i < 10; i++ ) { frame( 16, 0 ); frame( 16, B ); }
+	CHECK( !RS_IsGuarding( &ps ), "metralhar o bloqueio não adianta" );
+	hold( 300, 16, B );
+	ps.weaponTime = 0;	/* o braço voltou, tecla ainda segura */
+	frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ) && ( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ), "braço voltou: guarda, sem direito a perfeito" );
+	CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUARDWAIT ), "a espera acaba quando a guarda sobe" );
+
+	reset();
+	PM_SetSaberMove( LS_V1_BR );
+	ps.weaponTime = 900;
+	frame( 16, B ); frame( 16, 0 );
+	ps.weaponTime = 0;
+	frame( 500, 0 ); frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ), "soltou e apertou depois: guarda normal, com perfeito" );
+
+	/* guarda erguida quando o golpe é rebatido: cai */
+	reset();
+	frame( 16, B );
+	ps.saberBlocked = BLOCKED_PARRY_BROKEN;
+	CHECK( !RS_IsGuarding( &ps ), "rebatido: a guarda não vale mais" );
+	frame( 16, B );
+	CHECK( ps.stats[STAT_RS_GUARD] <= 0, "e cai" );
+
+	reset();
+	rsParams.rs_pbOpen = 0;
+	PM_SetSaberMove( LS_V1_BR );
+	ps.weaponTime = 900;
+	frame( 16, B );
+	CHECK( RS_IsGuarding( &ps ), "rs_pbOpen 0: como antes" );
+
+	/* preparação do duelo */
+	reset();
+	ps.duelInProgress = qtrue;
+	ps.duelTime = serverTime + 2000;
+	pm->cmd.serverTime = serverTime;
+	pm->cmd.buttons = BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_FORCEPOWER | B | BUTTON_RS_GRAPPLE | BUTTON_WALKING;
+	RS_FilterCmd();
+	CHECK( pm->cmd.buttons == BUTTON_WALKING, "na contagem os botões de luta não valem (%d)", pm->cmd.buttons );
+	pm->cmd.serverTime = serverTime + 2001;
+	pm->cmd.buttons = BUTTON_ATTACK;
+	RS_FilterCmd();
+	CHECK( pm->cmd.buttons & BUTTON_ATTACK, "acabou a contagem: ataca" );
+}
+
+/* 1.3.0: gancho, quadro a quadro */
+static int slides;
+void PM_StepSlideMove( qboolean gravity ) { slides++; VectorMA( pm->ps->origin, pml.frametime, pm->ps->velocity, pm->ps->origin ); }
+static qboolean pull( int msec, int buttons, int up ) {
+	serverTime += msec;
+	pm->cmd.serverTime = serverTime;
+	pm->cmd.buttons = buttons;
+	pm->cmd.upmove = up;
+	pml.msec = msec;
+	pml.frametime = msec * 0.001f;
+	return RS_GrappleMove();
+}
+static void hang( void ) {
+	reset();
+	ps.pm_type = PM_NORMAL;
+	ps.stats[STAT_RS_FLAGS2] |= RS_FLAG2_GRAPPLE;
+	VectorSet( ps.lastHitLoc, 2000, 0, 600 );
+	VectorSet( pml.forward, 1, 0, 0 );
+}
+static void test_grapple( void ) {
+	int		t, step;
+	float	top;
+	const int G = BUTTON_RS_GRAPPLE;
+
+	reset();
+	CHECK( !pull( 8, G, 0 ), "sem gancho preso, o movimento é o normal" );
+
+	for ( step = 4; step <= 32; step *= 2 ) {
+		hang();
+		top = 0;
+		for ( t = 0; t < 6000; t += step ) {
+			vec3_t d;
+			CHECK( pull( step, G, 0 ), "puxando" );
+			if ( VectorLength( ps.velocity ) > top ) top = VectorLength( ps.velocity );
+			VectorSubtract( ps.lastHitLoc, ps.origin, d );
+			if ( VectorLength( d ) < 40 ) break;
+		}
+		CHECK( t > 1500 && t < 3200, "2088 unidades em %d ms (quadros de %d ms)", t, step );
+		CHECK( top <= rsParams.rs_grappleSpeed + 1, "velocidade máxima %.0f", top );
+		for ( t = 0; t < 1000; t += step ) pull( step, G, 0 );
+		CHECK( VectorLength( ps.velocity ) < 60, "chega e fica pendurado (%.0f, quadros de %d ms)", VectorLength( ps.velocity ), step );
+	}
+
+	hang();
+	for ( t = 0; t < 600; t += 8 ) pull( 8, G, 0 );
+	top = VectorLength( ps.velocity );
+	CHECK( !pull( 8, 0, 0 ) && !RS_Grappling( &ps ) && VectorLength( ps.velocity ) == top, "soltou: o embalo continua" );
+
+	hang();
+	for ( t = 0; t < 600; t += 8 ) pull( 8, G, 0 );
+	CHECK( !pull( 8, G | BUTTON_ATTACK, 0 ) && !RS_Grappling( &ps ) && VectorLength( ps.velocity ) <= 301, "atacar solta, devagar" );
+
+	hang();
+	for ( t = 0; t < 600; t += 8 ) pull( 8, G, 0 );
+	CHECK( !pull( 8, G, 127 ) && !RS_Grappling( &ps ) && ps.velocity[2] >= 329, "pular solta com impulso (%.0f)", ps.velocity[2] );
+
+	hang();
+	rsParams.rs_grapple = 0;
+	CHECK( !pull( 8, G, 0 ), "rs_grapple 0" );
+
+	hang();
+	ps.saberMove = LS_A_T2B;
+	ps.weaponTime = 40;
+	pml.msec = 16;
+	CHECK( RS_GrappleWeapon() && ps.saberMove == LS_READY && ps.weaponTime == 24 && ps.torsoAnim == BOTH_FORCEGRIP_HOLD, "mãos na corda" );
+}
+
 static void test_guard_walk( void ) {
 	/* correndo na guarda: anda, mas a guarda não é a pesada */
 	reset();
@@ -900,6 +1024,8 @@ int main( void ) {
 	test_quick_attack();
 	test_swingblock();
 	test_guard_walk();
+	test_off_balance();
+	test_grapple();
 	printf( "%d verificações, %d falhas\n", checks, failures );
 	return failures ? 1 : 0;
 }

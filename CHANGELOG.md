@@ -18,14 +18,22 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **Automatic chat messages** when joining the server and when starting, winning or losing a duel: `/rs_msg`,
   `rs_msgEnter`, `rs_msgDuelStart`, `rs_msgDuelWin`, `rs_msgDuelLose`, `rs_msgDuelTo`.
 - **Duels tab** in the F7 menu.
+- The glow around you and your opponent during a duel is optional (`rs_duelGlow`, F7 > Duels).
+- **Grapple** (`+rs_grapple`, hold; G in the recommended keys): pulls you to the wall, ledge or player you aim at, up to
+  3000 units away. It takes 3 seconds without fighting (`rs_grappleCalm`), lets go when you attack, block or get hit, and
+  does not work in duels. Server: `rs_grapple`, `rs_grappleRange`, `rs_grappleSpeed`. The idea comes from EternalJK.
 
 ### Changed
 - The winner of a private duel also gets back full Force, the shield from before the duel and clean Posture. A canceled
   duel gives both players the health and shield from before it.
 - Duel results show in the middle of the screen only for the two duelists; everyone else gets a console line.
+- **Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back** (`rs_pbOpen`), so the counter
+  lands. After the first hit they recover in 0.3 s.
 - The distance that cancels a duel is now a server rule (`rs_duelDistance`, 1024 as in Jedi Academy).
 
 ### Fixed
+- A swing started before accepting a duel could hit during the countdown. Both players now drop what they were doing,
+  and nothing hurts until it ends.
 - A duelist who became a spectator could leave the other one stuck in the duel.
 
 ## [1.2.2] - 2026-12-24

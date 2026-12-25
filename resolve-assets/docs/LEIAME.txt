@@ -339,6 +339,8 @@ acontecem ao mesmo tempo. Portas, elevadores e chat continuam de todos.
 - Bots aceitam, mesmo no meio da luta com eles (/rs_duelBots 0 = nao).
 - A tela mostra a troca de dimensao e o seu placar contra aquele adversario
   (/rs_hudDuel 0 desliga).
+- O brilho em volta de voce e do adversario: F7 > Duelos, ou /rs_duelGlow 0.
+- Na contagem de 2 s nada machuca.
 MENSAGENS AUTOMATICAS no chat, vazias de fabrica (F7 > Duelos ou console):
   /rs_msg entrar Oi, pessoal    ao entrar no servidor
   /rs_msg duelo Boa sorte, {nome}
@@ -347,6 +349,18 @@ MENSAGENS AUTOMATICAS no chat, vazias de fabrica (F7 > Duelos ou console):
   /rs_msgDuelTo 1               so o adversario le as de duelo
 Servidor: /rs_duelIsolate 0 (como no JKA), /rs_duelCalm 5000 (ms sem lutar),
 /rs_duelDistance 1024 (distancia que cancela; 0 = nunca).
+
+
+GANCHO (1.3.0)
+--------------
+Segure G (teclas recomendadas; comando +rs_grapple) para lancar um gancho onde
+voce mira e ser puxado ate la: parede, beirada ou jogador.
+- Solte para manter o embalo; pule para subir na beirada. Pousar depois dele
+  nao machuca. Preso em um jogador, solta sozinho a poucos passos.
+- Precisa de 3 s sem lutar, solta quando voce ataca, bloqueia ou apanha, e nao
+  funciona em duelos nem com a bandeira. Bots nao usam.
+Servidor: /rs_grapple 0 (desligado), 1, 2 (tambem nos duelos),
+/rs_grappleRange 3000, /rs_grappleSpeed 1100, /rs_grappleCalm 3000.
 
 
 ARMAS DE FOGO (1.2.0)
@@ -424,6 +438,7 @@ COMANDOS E AJUSTES
                     /rs_info rs_pbWindow explica so esse)
 /rs_debug 1 ou 2    o console mostra cada resultado (2: tambem os bots)
 +rs_block           segurar para bloquear (ligue a uma tecla com bind)
++rs_grapple         segure para usar o gancho (G nas teclas recomendadas)
 /rs_photo           Photo mode (F8 nas teclas recomendadas)
 /rs_demo nome       abre a demo; o Photo mode consegue voltar no tempo nela
 /rs_cam nome        camera: padrao, ombro, cinematica ou duelo
@@ -466,6 +481,6 @@ LICENCAS E CREDITOS
 - Os menus de teclas partem dos menus originais do jogo publicados pela
   Raven (GPLv2), com a aba RESOLVE acrescentada.
 - O coldre partiu da ideia do EternalJK do Jedi of Freedom (lumaya e
-  JoFKypdurron, GPLv2).
+  JoFKypdurron, GPLv2), e tambem os duelos isolados e o gancho.
 - Star Wars e Jedi Academy sao marcas dos seus donos. O Resolve e um mod
   feito por fas, sem fins lucrativos.

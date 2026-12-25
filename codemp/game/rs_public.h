@@ -32,6 +32,10 @@ Licença: GPLv2, a mesma do OpenJK.
 #define BUTTON_RS_BLOCK		(1 << RS_BLOCK_BUTTON_INDEX)	// 4096
 #define RS_FEINT_BUTTON_INDEX	13
 #define BUTTON_RS_FEINT		(1 << RS_FEINT_BUTTON_INDEX)	// 8192
+//  - bit 14: gancho (1.3.0). O comando +rs_grapple (cgame) aperta este botão.
+#define RS_GRAPPLE_BUTTON_INDEX	14
+#define BUTTON_RS_GRAPPLE	(1 << RS_GRAPPLE_BUTTON_INDEX)	// 16384
+#define RS_HOOK_MARK		77		// entityState_t.generic1 da entidade do gancho
 
 // RESOLVE: limites de valores guardados em ps.stats[].
 // ps.stats[] viaja pela rede como short (16 bits com sinal), então
@@ -87,6 +91,8 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG2_PISTOLHELD	0x0200	// soltou a mira com o ataque apertado: não vira golpe até soltar
 #define RS_FLAG2_GHOST		0x1000	// 1.3.0: acabou de sair de um duelo e ainda encosta em alguém: os dois se atravessam
 #define RS_DIMTAG_WORLD		33		// 1.3.0: etiqueta de camada de NPCs e das coisas deles
+#define RS_FLAG2_GUARDWAIT	0x2000	// 1.3.0: apertou o bloqueio desequilibrado por um perfeito e ainda segura: a guarda sobe quando o braço volta
+#define RS_FLAG2_GRAPPLE	0x4000	// 1.3.0: gancho preso: puxado até ps.lastHitLoc (bg_grapple.c)
 #define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda (ou na mira, 1.2.0): o movimento foi reduzido ao de andar (sem a guarda pesada)
 
 // modos da postura quebrada (rs_breakMode)
@@ -172,6 +178,10 @@ const char	*RS_ResultName( rsBlockResult_t result );
 int			RS_GuardMs( const playerState_t *ps );			// ms de guarda, ou -1 se solto
 int			RS_MsSinceRelease( const playerState_t *ps );	// ms desde que soltou o bloqueio
 qboolean	RS_IsGuarding( const playerState_t *ps );		// guarda erguida e não quebrada
+qboolean	RS_OffBalance( const playerState_t *ps );		// 1.3.0: levou um perfeito: braço jogado para trás, sem poder bloquear
+qboolean	RS_DuelPreparing( const playerState_t *ps, int time );	// 1.3.0: duelo aceito, contagem antes de começar
+qboolean	RS_Grappling( const playerState_t *ps );		// 1.3.0: gancho preso (bg_grapple.c)
+void		RS_GrappleSlow( playerState_t *ps, float max );
 qboolean	RS_InSwingMove( int saberMove );				// início, golpe, transição ou especial
 qboolean	RS_IsSpecialMove( int saberMove );				// golpe especial de sabre (chute não conta)
 qboolean	RS_SaberRelaxed( const playerState_t *ps );	// sabre abaixado (pose de desarmado)

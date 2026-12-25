@@ -6778,6 +6778,9 @@ static void PM_Weapon( void )
 	bgEntity_t *veh = NULL;
 	qboolean vehicleRocketLock = qfalse;
 
+	if ( RS_GrappleWeapon() )
+		return;	// RESOLVE 1.3.0: mãos na corda do gancho
+
 #ifdef _GAME
 	if (pm->ps->clientNum >= MAX_CLIENTS &&
 		pm->ps->weapon == WP_NONE &&
@@ -11108,7 +11111,9 @@ void PmoveSingle (pmove_t *pmove) {
 		}
 		else
 		{
-			if (pm->ps->pm_flags & PMF_TIME_WATERJUMP) {
+			if ( RS_GrappleMove() ) {
+				// RESOLVE 1.3.0: puxado pelo gancho
+			} else if (pm->ps->pm_flags & PMF_TIME_WATERJUMP) {
 				PM_WaterJumpMove();
 			} else if ( pm->waterlevel > 1 ) {
 				// swimming

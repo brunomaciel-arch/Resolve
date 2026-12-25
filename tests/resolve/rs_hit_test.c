@@ -432,6 +432,40 @@ int main( void ) {
 	CHECK( strstr( lastPrint, "POSTURA QUEBRADA" ) != NULL, "rs_debug avisa a quebra: %s", lastPrint );
 	rs_debug.integer = 0;
 
+	/* 1.3.0: quem levou o perfeito aperta o bloqueio com o braço para trás e leva o contra-ataque mesmo assim */
+	scene( 100, 0 );
+	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_PERFECT, "perfeito" );
+	{
+		gentity_t *t = def; def = atk; atk = t;
+		def->client->ps.stats[STAT_RS_GUARD] = 50;	/* guarda erguida depois do perfeito (o erro da 1.3.0) */
+		def->client->ps.stats[STAT_RS_SWING] = 0;
+		def->client->ps.weaponTime = 900;
+		def->client->ps.viewangles[YAW] = 180;
+		CHECK( RS_OffBalance( &def->client->ps ) && !RS_IsGuarding( &def->client->ps ), "desequilibrado não conta como guarda" );
+		CHECK( !RS_SaberCollidable( def ), "a lâmina jogada para o alto não segura golpe" );
+		CHECK( !RS_GuardStopsTouch( atk, def, qfalse ) && !RS_GuardStopsMelee( atk, def ), "nem raspão nem chute param nela" );
+		level.time += 400;
+		CHECK( hit( 40, qfalse, &dmg ) == RS_BLOCK_NONE && dmg == 50, "contra-ataque inteiro (dano %d)", dmg );
+		def->client->ps.saberBlocked = BLOCKED_NONE;
+		def->client->rs.lastThink = level.time;
+		level.time += 200; RS_ClientThink( def );
+		CHECK( RS_OffBalance( &def->client->ps ), "200 ms depois ainda está aberto" );
+		level.time += 150; RS_ClientThink( def );
+		CHECK( !RS_OffBalance( &def->client->ps ) && def->client->ps.saberMove == LS_READY && def->client->ps.weaponTime == 0, "e então se recompõe" );
+		rsParams.rs_pbOpen = 0; def->client->ps.saberMove = LS_V1_BR; def->client->ps.weaponTime = 900;
+		CHECK( RS_IsGuarding( &def->client->ps ), "rs_pbOpen 0: como antes" );
+		rsParams.rs_pbOpen = 1;
+		t = def; def = atk; atk = t;
+	}
+
+	/* 1.3.0: na contagem do duelo a lâmina e o chute não contam */
+	scene( -1, 0 );
+	def->client->ps.duelInProgress = atk->client->ps.duelInProgress = qtrue;
+	def->client->ps.duelTime = level.time + 1500;
+	CHECK( hit( 60, qfalse, &dmg ) == RS_BLOCK_NORMAL && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 0 && RS_GuardStopsMelee( atk, def ), "contagem: sem dano, sem Postura" );
+	level.time += 1501;
+	CHECK( hit( 60, qfalse, &dmg ) == RS_BLOCK_NONE && dmg == 60, "acabou a contagem: vale" );
+
 	/* contra-ataque: depois do perfeito, o golpe de quem defendeu tira +25% por 600 ms */
 	scene( 100, 50 );
 	hit( 60, qfalse, NULL );

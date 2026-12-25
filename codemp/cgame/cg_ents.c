@@ -3354,6 +3354,8 @@ Ghoul2 Insert End
 	case ET_TERRAIN:
 		break;
 	case ET_GENERAL:
+		if ( CG_RsGrapple( cent ) )	// RESOLVE 1.3.0: corda do gancho
+			break;
 		CG_General( cent );
 		break;
 	case ET_PLAYER:

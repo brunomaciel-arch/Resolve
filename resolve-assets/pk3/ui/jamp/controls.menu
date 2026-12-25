@@ -3282,8 +3282,8 @@
 			name				rs_bind5
 			group				resolvecontrols
 			type				ITEM_TYPE_BIND
-			text				"Menu do Resolve:"
-			cvar				"rs_menu"
+			text				"Gancho:"
+			cvar				"+rs_grapple"
 			rect				260 244 340 14
 			textalign			ITEM_ALIGN_RIGHT
 			textalignx			174 
@@ -3292,7 +3292,7 @@
 			textscale			1
 			forecolor			.615 .615 .956 1
 			visible				0
-			descText			"Abre o menu de opcoes do Resolve."
+			descText			"Segure para se puxar ate onde esta mirando. Fora de combate."
 			action 
 			{ 
 				play			sound/interface/button1
@@ -3315,8 +3315,8 @@
 			name				rs_bind6
 			group				resolvecontrols
 			type				ITEM_TYPE_BIND
-			text				"Photo mode:"
-			cvar				"rs_photo"
+			text				"Menu do Resolve:"
+			cvar				"rs_menu"
 			rect				260 258 340 14
 			textalign			ITEM_ALIGN_RIGHT
 			textalignx			174 
@@ -3325,7 +3325,7 @@
 			textscale			1
 			forecolor			.615 .615 .956 1
 			visible				0
-			descText			"Fotos e videos curtos sem a interface, com a camera livre."
+			descText			"Abre o menu de opcoes do Resolve."
 			action 
 			{ 
 				play			sound/interface/button1
@@ -3345,11 +3345,44 @@
 
 		itemDef 
 		{
+			name				rs_bind7
+			group				resolvecontrols
+			type				ITEM_TYPE_BIND
+			text				"Photo mode:"
+			cvar				"rs_photo"
+			rect				260 272 340 14
+			textalign			ITEM_ALIGN_RIGHT
+			textalignx			174 
+			textaligny			0
+			font				4
+			textscale			1
+			forecolor			.615 .615 .956 1
+			visible				0
+			descText			"Fotos e videos curtos sem a interface, com a camera livre."
+			action 
+			{ 
+				play			sound/interface/button1
+			}
+
+			mouseenter 
+			{
+				show			highlight7
+				show			keybindstatus
+			}
+			mouseexit 
+			{ 
+				hide			highlight7
+				hide			keybindstatus
+			}
+		}
+
+		itemDef 
+		{
 			name				rs_defaultkeys
 			group				resolvecontrols
 			type				ITEM_TYPE_BUTTON
 			text				"Usar teclas recomendadas"
-			rect				260 286 340 14
+			rect				260 300 340 14
 			textalign			ITEM_ALIGN_CENTER
 			textalignx			170
 			textaligny			0
@@ -3365,11 +3398,11 @@
 
 			mouseenter 
 			{
-				show			highlight8
+				show			highlight9
 			}
 			mouseexit 
 			{ 
-				hide			highlight8
+				hide			highlight9
 			}
 		}
 

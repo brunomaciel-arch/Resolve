@@ -30,21 +30,21 @@ run rs_block_test
 
 # Fase 2: pmove do mod, quadro a quadro
 gcc $FLAGS $INC -o "$OUT/rs_pmove_test" \
-	"$ROOT/tests/resolve/rs_pmove_test.c" "$ROOT/codemp/game/bg_resolve.c" "$ROOT/codemp/game/rs_block.c" \
+	"$ROOT/tests/resolve/rs_pmove_test.c" "$ROOT/codemp/game/bg_resolve.c" "$ROOT/codemp/game/bg_grapple.c" "$ROOT/codemp/game/rs_block.c" \
 	"$ROOT/codemp/game/rs_shared.c" $QSHARED -lm
 run rs_pmove_test
 
 # /rs_info com o código real do servidor e um motor falso.
 # Os callbacks do jogo base que não interessam ao teste ficam sem ligação.
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_info_test" \
-	"$ROOT/tests/resolve/rs_info_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/rs_dim.c" "$ROOT/codemp/game/rs_bot.c" "$ROOT/codemp/game/g_cvar.c" \
+	"$ROOT/tests/resolve/rs_info_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/rs_dim.c" "$ROOT/codemp/game/rs_grapple.c" "$ROOT/codemp/game/rs_bot.c" "$ROOT/codemp/game/g_cvar.c" \
 	"$ROOT/codemp/game/rs_block.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_info_test
 
 # Fases 2 a 4: RS_SaberHit (efeitos no defensor e no atacante) e a IA dos bots, com o código real do servidor
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_hit_test" \
-	"$ROOT/tests/resolve/rs_hit_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/rs_dim.c" "$ROOT/codemp/game/rs_bot.c" "$ROOT/codemp/game/g_cvar.c" \
+	"$ROOT/tests/resolve/rs_hit_test.c" "$ROOT/codemp/game/rs_main.c" "$ROOT/codemp/game/rs_dim.c" "$ROOT/codemp/game/rs_grapple.c" "$ROOT/codemp/game/rs_bot.c" "$ROOT/codemp/game/g_cvar.c" \
 	"$ROOT/codemp/game/rs_block.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hit_test
@@ -87,13 +87,19 @@ run rs_style_test
 
 # 1.3.0: dimensões e duelos isolados, no servidor e no cliente
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_dim_test" \
-	"$ROOT/tests/resolve/rs_dim_test.c" "$ROOT/codemp/game/rs_dim.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
+	"$ROOT/tests/resolve/rs_dim_test.c" "$ROOT/codemp/game/rs_dim.c" "$ROOT/codemp/game/rs_grapple.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_dim_test
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_dim_cg_test" \
 	"$ROOT/tests/resolve/rs_dim_cg_test.c" "$ROOT/codemp/cgame/cg_resolve_duel.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_dim_cg_test
+
+# 1.3.0: gancho no servidor (lançar, prender, soltar, quando pode)
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_grapple_test" \
+	"$ROOT/tests/resolve/rs_grapple_test.c" "$ROOT/codemp/game/rs_grapple.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_grapple_test
 
 # 1.1.1: lista de personagens
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -DUI_BUILD $INC -I"$ROOT/codemp/ui" -o "$OUT/rs_models_test" \

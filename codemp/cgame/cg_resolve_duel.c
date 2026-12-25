@@ -33,6 +33,7 @@ static struct {
 	int			bannerTime;
 	qboolean	welcome;	// mostrar a Principal assim que entrar no jogo (quem chega como espectador ainda não entrou)
 	int			calmUntil, calmShown;
+	qboolean	calmHook;		// o aviso é do gancho, não do duelo
 	int			wins, losses, opponent;
 	// chat na fila
 	char		queue[4][MAX_SAY_TEXT + 32];
@@ -289,7 +290,7 @@ static void RdMain( const char *result ) {
 }
 
 /*
-rsd <tipo> ...: hello | start <adversário> <vitórias> <derrotas> | win | lose | draw | cancel (iguais) | calm <ms>
+rsd <tipo> ...: hello | start <adversário> <vitórias> <derrotas> | win | lose | draw | cancel (iguais) | calm <ms> | hook <ms>
 */
 void CG_RsDuelCommand( void ) {
 	char			what[16], result[128];
@@ -303,7 +304,8 @@ void CG_RsDuelCommand( void ) {
 		rd.welcome = qtrue;
 		return;
 	}
-	if ( !strcmp( what, "calm" ) ) {
+	if ( !strcmp( what, "calm" ) || !strcmp( what, "hook" ) ) {
+		rd.calmHook = ( what[0] == 'h' ) ? qtrue : qfalse;
 		rd.calmUntil = cg.time + opp;
 		rd.calmShown = cg.time;
 		return;
@@ -400,8 +402,9 @@ void CG_RsDrawDuel( void ) {
 		RdText( 34.0f, 0.72f * s, white, 0.9f, va( "%s ^7%s   %d x %d", RD_L( "Duelo:", "Duel:" ), RdName( cg.snap->ps.duelIndex ), rd.wins, rd.losses ) );
 
 	if ( rd.calmUntil > cg.time && cg.time - rd.calmShown < 2500 && !cg.snap->ps.duelInProgress ) {
-		RdText( 300.0f, 0.95f * s, amber, 1.0f, va( RD_L( "DUELO EM %d S", "DUEL IN %d S" ), ( rd.calmUntil - cg.time + 999 ) / 1000 ) );
-		RdText( 300.0f + 20.0f * s, 0.72f * s, dim, 1.0f, RD_L( "Você lutou há pouco: espere e desafie de novo.", "You were just fighting: wait, then challenge again." ) );
+		RdText( 300.0f, 0.95f * s, amber, 1.0f, va( rd.calmHook ? RD_L( "GANCHO EM %d S", "GRAPPLE IN %d S" ) : RD_L( "DUELO EM %d S", "DUEL IN %d S" ), ( rd.calmUntil - cg.time + 999 ) / 1000 ) );
+		RdText( 300.0f + 20.0f * s, 0.72f * s, dim, 1.0f, rd.calmHook ? RD_L( "Você lutou há pouco: o gancho não serve para fugir.", "You were just fighting: the grapple is not an escape." )
+			: RD_L( "Você lutou há pouco: espere e desafie de novo.", "You were just fighting: wait, then challenge again." ) );
 	}
 }
 

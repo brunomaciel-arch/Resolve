@@ -4916,6 +4916,7 @@ static const char *g_bindCommands[] = {
 	"+moveright",
 	"+moveup",
 	"+right",
+	"+rs_grapple",	// RESOLVE 1.3.0: gancho
 	"+rs_block",	// RESOLVE: tecla de bloqueio no menu de controles do Resolve
 	"+scores",
 	"+speed",

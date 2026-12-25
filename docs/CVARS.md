@@ -28,6 +28,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_pbSelf` | `3` | Postura que o DEFENSOR ganha num bloqueio perfeito (quase nada) |
 | `rs_pbAttacker` | `20` | Postura que o ATACANTE ganha quando o golpe dele é bloqueado no perfeito |
 | `rs_pbStagger` | `400` | Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito |
+| `rs_pbOpen` | `1` | Quem leva um bloqueio perfeito não consegue bloquear enquanto o braço está jogado para trás: é a hora do contra-ataque (0 = consegue) |
 | `rs_pbMashLock` | `400` | Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito |
 | `rs_counterWindow` | `600` | Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano |
 | `rs_counterBonus` | `25` | Contra-ataque: porcentagem de dano a mais no golpe dentro da janela |
@@ -121,6 +122,15 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_duelDistance` | `1024` | Distância, em unidades do jogo, que cancela o duelo privado; cada um volta com a vida de antes (0 = nunca cancela) |
 | `rs_duelBots` | `1` | Bots aceitam duelo privado quando você os desafia, mesmo no meio da luta com eles (0 = só com o sabre apagado, como no JKA) |
 
+### Gancho (1.3.0)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_grapple` | `1` | Gancho para atravessar o mapa: 0 = desligado, 1 = ligado fora dos duelos, 2 = também nos duelos |
+| `rs_grappleRange` | `3000` | Gancho: alcance, em unidades do jogo |
+| `rs_grappleSpeed` | `1100` | Gancho: velocidade do puxão, em unidades por segundo (correndo são 250) |
+| `rs_grappleCalm` | `3000` | O gancho só sai depois destes ms sem bater nem apanhar, para não virar fuga (0 = a qualquer momento) |
+
 ### Bots
 
 | Cvar | Default | Descrição (pt-BR) |
@@ -178,6 +188,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_hudChatScale` | `1.0` | Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica) |
 | `rs_hudScale` | `1.0` | Tamanho de todos os elementos da HUD do Resolve (1.0 = normal) |
 | `rs_duelView` | `0` | Duelos dos outros: 0 = aparecem, 1 = translúcidos, 2 = escondidos (com os sons). Você sempre os atravessa, sem atrapalhar |
+| `rs_duelGlow` | `1` | Brilho em volta de você e do adversário no seu duelo privado (1 = como no JKA; 0 = sem brilho) |
 | `rs_hudDuel` | `1` | Aviso de troca de dimensão, placar do duelo e tempo que falta para desafiar (1 = ligado) |
 | `rs_msgEnter` | (empty) | Mensagem que você manda no chat ao entrar no servidor (vazio = nenhuma) |
 | `rs_msgDuelStart` | (empty) | Mensagem que você manda no chat ao começar um duelo; {nome} vira o nome do adversário (vazio = nenhuma) |

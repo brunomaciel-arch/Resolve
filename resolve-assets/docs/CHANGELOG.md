@@ -13,7 +13,12 @@ Duelos privados isolados, em dimensão própria. Tudo em game, cgame e ui, sem m
 - **Avisos** de troca de dimensão com a explicação, placar por adversário (enquanto os dois estão no servidor). O resultado aparece no meio da tela só para a dupla; para os outros, uma linha no console.
 - **Mensagens automáticas**: `/rs_msg entrar|duelo|vencer|perder <texto>` ou F7 > Duelos; `{nome}` ou `{name}`; `rs_msgDuelTo` 1 manda só ao adversário. Não saem ao assistir demos.
 - **Corrigido** (do JKA): duelista que virava espectador podia deixar o outro preso no duelo.
-- Testes: `rs_dim_test` (51) e `rs_dim_cg_test` (17). No motor: 3 jogadores (OpenJK, EternalJK e JoF) na mesma partida, um deles dentro dos duelistas.
+- **Brilho dos duelistas** opcional para quem está no duelo: `rs_duelGlow` 1/0, F7 > Duelos (pedido do Bruno).
+- **Preparação do duelo** (`RS_DuelPrepare`): um golpe começado antes de aceitar podia acertar na contagem. Agora os dois largam o que faziam (golpe, guarda, quebra, Postura), a contagem é de 2 s para ambos, o pmove ignora ataque, bloqueio, Força e gancho, e `G_Damage`, `RS_SaberHit` e os chutes não contam até ela acabar.
+- **Contra-ataque depois do perfeito** (`RS_OffBalance`, `rs_pbOpen` 1): quem levava o perfeito podia apertar o bloqueio com o braço ainda jogado para trás e defender. Agora a guarda não sobe nessa hora. O aperto segurado vale quando o braço volta, sem direito a perfeito. O primeiro golpe que entra encerra a abertura em 300 ms. Bots seguem a mesma regra.
+- **Gancho** (`rs_grapple.c`, `bg_grapple.c`, `cg_resolve_grapple.c`; ideia do EternalJK, código próprio): `+rs_grapple` (botão 14, G nas teclas recomendadas) lança na mira, prende em parede ou jogador e puxa a 1100 u/s, freando no fim. Soltar mantém o embalo; pular dá um impulso; atacar, bloquear ou apanhar solta. Preso em jogador, solta a 110 unidades, devagar. Só 3 s depois de lutar (`rs_grappleCalm`), fora de duelos (`rs_grapple` 2 libera) e sem a bandeira. Pousar depois dele não machuca. Bots não usam.
+- `/rs_menu duel` e `/rs_menu pistol` abrem direto nessas abas.
+- Testes: `rs_grapple_test` (novo), preparação e desequilíbrio no `rs_pmove_test`, `rs_hit_test` e `rs_dim_test`; `rs_dim_test` (55) e `rs_dim_cg_test` (17). No motor: 3 jogadores (OpenJK, EternalJK e JoF) na mesma partida, um deles dentro dos duelistas.
 
 ## 1.2.2 — 24/12/2026
 Estilo novo, Saber & Blaster Pistol: sabre na mão direita e pistola na esquerda, com os golpes do Tavion ou do Desann. Tudo em game, cgame e ui, sem mexer no motor.
