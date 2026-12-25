@@ -310,7 +310,7 @@ Um estilo de luta para um sabre so, em Personagem > Sabre: os golpes do
 Desann ou do Tavion, a sua escolha, e uma pistola DL-44 na coxa esquerda.
 E o unico estilo do conjunto: a tecla de estilo nao troca.
 - Segure o ATAQUE ALTERNATIVO para puxar a pistola e mirar; o ATAQUE atira,
-  no ritmo da pistola. Soltou o alternativo, ela volta ao coldre.
+  20% mais vezes que a pistola comum e com tiros 20% mais rapidos. Soltou o alternativo, ela volta ao coldre.
 - Sem mirar, tudo e do sabre: os mesmos golpes, bloqueio e postura.
 - O BLOQUEIO desfaz a mira e ergue a guarda na hora. No meio de um golpe a
   pistola espera ele acabar.
@@ -322,7 +322,8 @@ F7 > Saber & Blaster Pistol: a pose (/rs_pistolPose 1 sabre recolhido, 2 sabre
 ao lado) e o ombro da camera (/rs_pistolCam 0 esquerdo, 1 direito).
 Console: /rs_styleMain 6 e /rs_pistolStyle (4 Desann, 5 Tavion).
 Nao vale em duelo privado, Siege e Jedi Master, e os bots nao usam.
-Servidor: /rs_pistolRule 0 desliga para todos.
+Servidor: /rs_pistolRule 0 desliga para todos; /rs_pistolRate 120 e
+/rs_pistolSpeed 120 (% da pistola comum).
 
 
 DUELOS PRIVADOS (1.3.0)
@@ -378,6 +379,9 @@ Segure o BLOQUEIO para mirar.
 - Sabre: um tiro devolvido com a guarda erguida ha menos de 150 ms volta com
   50% a mais de dano (/rs_gunPerfectMult). Devolver, e para onde, continua
   sendo so do nivel de Defesa de sabre.
+- Defender tiros custa Postura: 20% do dano deles (/rs_shotPosture), mais com
+  a guarda no vermelho, metade parado ou andando. Um segundo de tiros nunca
+  custa mais que um golpe de sabre.
 - 8 segundos sem mirar nem atirar e a arma vai para o coldre: pistola na
   perna, as outras nas costas (/rs_gunHolster; 0 = nunca). E so desenho.
 - Granadas, minas, armas fixas e veiculos: como no JKA. A pistola DL-44 nao

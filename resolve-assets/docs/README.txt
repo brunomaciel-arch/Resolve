@@ -307,8 +307,8 @@ SABER & BLASTER PISTOL (1.2.2)
 A fighting style for a single saber, in Character > Saber: Desann's or
 Tavion's swings, your choice, and a DL-44 pistol on the left thigh. It is
 the only style of the set: the style key does not change it.
-- Hold ALTERNATE ATTACK to draw the pistol and aim; ATTACK shoots, at the
-  pistol's pace. Let go and it returns to the holster.
+- Hold ALTERNATE ATTACK to draw the pistol and aim; ATTACK shoots, 20%
+  more often than the common pistol and with 20% faster shots. Let go and it returns to the holster.
 - Not aiming, everything is the saber: same swings, block and posture.
 - BLOCK drops the aim and raises the guard at once. Mid-swing, the pistol
   waits for the swing to end.
@@ -320,7 +320,8 @@ F7 > Saber & Blaster Pistol: the pose (/rs_pistolPose 1 saber drawn back, 2
 saber at the side) and the camera shoulder (/rs_pistolCam 0 left, 1 right).
 Console: /rs_styleMain 6 and /rs_pistolStyle (4 Desann, 5 Tavion).
 Not available in private duels, Siege and Jedi Master, and bots do not use it.
-Server: /rs_pistolRule 0 turns it off for everyone.
+Server: /rs_pistolRule 0 turns it off for everyone; /rs_pistolRate 120 and
+/rs_pistolSpeed 120 (% of the common pistol).
 
 
 PRIVATE DUELS (1.3.0)
@@ -376,6 +377,9 @@ Hold BLOCK to aim.
 - Saber: a shot returned with the guard up for less than 150 ms goes back with
   50% more damage (/rs_gunPerfectMult). Whether it returns, and where, still
   depends only on the Saber Defense level.
+- Blocking shots costs Posture: 20% of their damage (/rs_shotPosture), more
+  once the guard is in the red, half standing or walking. One second of fire
+  never costs more than one saber blow.
 - 8 seconds without aiming or shooting and the gun goes to the holster: pistol
   on the leg, others on the back (/rs_gunHolster; 0 = never). Visual only.
 - Grenades, mines, emplaced guns and vehicles: as in JKA. The DL-44 pistol

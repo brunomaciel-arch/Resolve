@@ -130,6 +130,7 @@ A style of its own for one saber: Desann's or Tavion's swings, your choice, with
 the left thigh until you aim.
 
 - **Hold alternate attack** to draw and aim; attack shoots. Let go and it returns to the holster.
+- **Faster than the common pistol**: it fires 20% more often, and its shots fly 20% faster.
 - **Block** drops the aim and raises the guard at once, with the whole perfect window.
 - **The barrel follows the real line of the shot**, and the reticle marks where it lands.
 - **Two aiming poses**, seen by everyone, and the camera over either shoulder, in **F7 › Saber & Blaster Pistol**.
@@ -168,6 +169,8 @@ aiming the gun stays lowered: attack punches and alternate attack kicks. Aiming 
   walking, shots fly as they do in JKA.
 - **Perfectly returned shots**: with the guard up for less than 150 ms, the shot goes back with 50% more damage. Where it
   goes still depends only on your Saber Defense level.
+- **Blocking shots costs Posture**: a fifth of their damage, nearly three times that once the guard is in the red, and half
+  while standing or walking. One second of fire never costs more than one saber blow.
 - **Holsters by itself**: 8 seconds without aiming or shooting and the pistol goes to the leg, bigger guns to the back.
   Aiming brings it back at once.
 - **HUD**: name, segmented ammo and a strip for weapons, Force powers and items in the Resolve style.

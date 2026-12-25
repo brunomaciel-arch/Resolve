@@ -448,7 +448,8 @@ void CG_RsCombatEvent( centity_t *cent ) {
 		CG_RsRegisterMedia();
 
 	// som no lugar do golpe, para todo mundo ouvir
-	if ( rsHud.sounds[kind] )
+	// (o tiro aparado já tem o som do JKA; só o perfeito e o ruim levam o nosso)
+	if ( rsHud.sounds[kind] && !( kind == RS_EV_NORMAL && ( flags & RS_EVF_SHOT ) ) )
 		trap->S_StartSound( cent->lerpOrigin, ENTITYNUM_WORLD, CHAN_AUTO, rsHud.sounds[kind] );
 
 	if ( subject == me || other == me )
@@ -471,10 +472,11 @@ void CG_RsCombatEvent( centity_t *cent ) {
 			else
 				Com_sprintf( buf, sizeof( buf ), "%s +%d", kind == RS_EV_NORMAL ? RS_L( "BLOQUEIO", "BLOCK" ) : RS_L( "RUIM", "POOR" ), subjectGain );
 			if ( ( flags & RS_EVF_SHOT ) && !detail[0] )	// 1.2.0
-				Q_strncpyz( detail, RS_L( "tiro devolvido mais forte", "shot sent back stronger" ), sizeof( detail ) );
+				Q_strncpyz( detail, kind == RS_EV_PERFECT ? RS_L( "tiro devolvido mais forte", "shot sent back stronger" ) : RS_L( "tiro", "shot" ), sizeof( detail ) );
 			if ( rs_hudText.integer )
 				RS_SetLabel( buf, detail, RS_KindColor( kind ), qfalse );
-			RS_AddHistory( kind, guardMs );
+			if ( kind == RS_EV_PERFECT || !( flags & RS_EVF_SHOT ) )	// uma rajada não enche o histórico
+				RS_AddHistory( kind, guardMs );
 			if ( kind == RS_EV_PERFECT ) {
 				rsHud.flashTime = cg.time;
 				rsHud.flashKind = 1;

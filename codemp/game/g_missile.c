@@ -534,6 +534,8 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 			}
 		}
 
+		RS_ShotBlocked( other, &g_entities[ent->r.ownerNum], ent->damage, otherDefLevel != FORCE_LEVEL_1 );	// RESOLVE 1.3.0: defender tiro custa Postura
+
 		AngleVectors(other->client->ps.viewangles, fwd, NULL, NULL);
 		if (otherDefLevel == FORCE_LEVEL_1)
 		{
@@ -611,6 +613,8 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 					otherDefLevel = 0;
 				}
 			}
+
+			RS_ShotBlocked( otherOwner, &g_entities[ent->r.ownerNum], ent->damage, otherDefLevel != FORCE_LEVEL_1 );	// RESOLVE 1.3.0
 
 			AngleVectors(otherOwner->client->ps.viewangles, fwd, NULL, NULL);
 

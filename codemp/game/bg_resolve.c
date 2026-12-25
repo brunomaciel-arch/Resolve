@@ -357,7 +357,7 @@ qboolean RS_PistolWeapon( void ) {
 
 	if ( ( pm->cmd.buttons & BUTTON_ATTACK ) && ps->weaponTime <= 0 ) {
 		PM_AddEvent( EV_RS_PISTOL );
-		ps->weaponTime = weaponData[WP_BRYAR_PISTOL].fireTime;
+		ps->weaponTime = weaponData[WP_BRYAR_PISTOL].fireTime * 100 / RS_Clamp( rsParams.rs_pistolRate, 50, 400 );	// 1.3.0
 	}
 	return qtrue;
 }

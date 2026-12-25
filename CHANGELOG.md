@@ -29,6 +29,11 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - Duel results show in the middle of the screen only for the two duelists; everyone else gets a console line.
 - **Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back** (`rs_pbOpen`), so the counter
   lands. After the first hit they recover in 0.3 s.
+- **Blocking shots costs Posture** (`rs_shotPosture`): 20% of the shot's damage in a normal block (E-11: 4, against 15 for a
+  saber blow), almost three times that once the guard is in the red, half in heavy guard and 1 in the perfect window. All
+  the shots of one second never cost more than one blow, so rapid fire wears a guard down without breaking it at once.
+- **Saber & Blaster Pistol**: the pistol fires 20% more often and its shots fly 20% faster (`rs_pistolRate`,
+  `rs_pistolSpeed`). The common pistol is the same.
 - The distance that cancels a duel is now a server rule (`rs_duelDistance`, 1024 as in Jedi Academy).
 
 ### Fixed

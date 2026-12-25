@@ -130,6 +130,7 @@ Um estilo próprio, para um sabre: os golpes do Desann ou do Tavion, à sua esco
 pistola fica na coxa esquerda até você mirar.
 
 - **Segure o ataque alternativo** para puxar e mirar; o ataque atira. Soltou, ela volta ao coldre.
+- **Mais rápida que a pistola comum**: atira 20% mais vezes, e o tiro viaja 20% mais rápido.
 - **O bloqueio** desfaz a mira e ergue a guarda na hora, com a janela do perfeito inteira.
 - **O cano acompanha a linha real do tiro**, e a mira marca onde ele acerta.
 - **Duas poses de mira**, que todos veem, e a câmera em qualquer um dos ombros, em **F7 › Saber & Blaster Pistol**.
@@ -170,6 +171,8 @@ do sabre.
   sai como no JKA.
 - **Tiro devolvido no perfeito**: com a guarda erguida há menos de 150 ms, o tiro volta com 50% a mais de dano. Para onde
   ele vai continua dependendo só do nível de Defesa de sabre.
+- **Defender tiros custa Postura**: um quinto do dano deles, quase o triplo disso com a guarda no vermelho, e metade parado
+  ou andando. Um segundo de tiros nunca custa mais que um golpe de sabre.
 - **Coldre sozinho**: 8 segundos sem mirar nem atirar e a pistola vai para a perna, as outras armas para as costas. Mirar
   traz de volta na hora.
 - **HUD**: nome, munição em segmentos e uma tira de troca de armas, poderes e itens no estilo do Resolve.

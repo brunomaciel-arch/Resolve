@@ -1462,6 +1462,68 @@ void RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up ) {
 }
 
 /*
+RS_ShotBlocked, 1.3.0: tiro aparado na guarda também custa Postura.
+
+A conta: no bloqueio normal, rs_shotPosture % do dano do tiro (E-11: 20 de dano,
+4 de Postura; um golpe custa 15). No ruim, no perfeito e na guarda pesada, o tiro
+muda na mesma proporção em que o golpe muda (ruim: 40 / 15, quase o triplo).
+Limite: somados, os tiros de um segundo nunca custam mais que um golpe defendido
+do mesmo jeito; senão um Repeater, com 10 tiros por segundo, quebraria a guarda
+em 3 s. Quem apara com a lâmina no meio de um golpe, sem guarda, não paga.
+*/
+void RS_ShotBlocked( gentity_t *defender, gentity_t *shooter, int damage, qboolean returned ) {
+	playerState_t	*ps;
+	rsParams_t		p = rsParams;
+	rsBlockResult_t	result;
+	int				guardMs, full, base = rsParams.rs_blockNormalPosture, gain = 0, flags = RS_EVF_SHOT;
+	qboolean		mash;
+
+	if ( !rsParams.rs_enable || !defender || !defender->client )
+		return;
+	ps = &defender->client->ps;
+	defender->client->rs.shotGain = 0;
+	if ( !RS_IsGuarding( ps ) )
+		return;
+	if ( !shooter || !shooter->inuse || !shooter->client || shooter == defender )
+		shooter = NULL;
+	if ( shooter )
+		RS_DuelMarkFight( shooter, defender );
+
+	guardMs = RS_GuardMs( ps );
+	mash = ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) ? qtrue : qfalse;
+	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) {
+		flags |= RS_EVF_HEAVY;
+		RS_HeavyParams( &p );
+	}
+	result = RS_ResolveBlock( guardMs, mash, &p );
+	full = RS_BlockOutcome( result, &p ).defenderPosture;	// quanto custaria um golpe
+
+	if ( rsParams.rs_shotPosture > 0 && damage > 0 && full > 0 && base > 0 ) {
+		if ( level.time - defender->client->rs.shotStart >= 1000 || level.time < defender->client->rs.shotStart ) {
+			defender->client->rs.shotStart = level.time;
+			defender->client->rs.shotSum = 0;
+		}
+		gain = (int)( (float)damage * rsParams.rs_shotPosture / 100.0f * full / base + 0.5f );
+		if ( gain < 1 )
+			gain = 1;
+		if ( gain > full - defender->client->rs.shotSum )
+			gain = full - defender->client->rs.shotSum;
+		if ( gain < 0 )
+			gain = 0;
+		defender->client->rs.shotSum += gain;
+		defender->client->rs.shotGain = gain;
+	}
+
+	// o perfeito que devolve o tiro mais forte avisa em RS_ShotReturned
+	if ( gain > 0 && !( result == RS_BLOCK_PERFECT && returned && rsParams.rs_gunPerfectMult > 100 ) )
+		RS_SendEvent( (rsEventKind_t)result, defender, shooter, guardMs, gain, 0, flags );
+	RS_DebugPrint( defender, shooter, "^3RESOLVE^7 TIRO | %s | %s ^7| guarda %d ms%s | dano %d | +%d postura",
+		RS_ResultName( result ), RS_Name( defender ), guardMs, ( flags & RS_EVF_HEAVY ) ? " (pesada)" : "", damage, gain );
+	if ( gain > 0 && RS_AddPosture( ps, gain ) )
+		RS_ApplyBreak( defender, shooter );
+}
+
+/*
 O sabre devolveu um tiro. Se a guarda ainda está na janela do perfeito, ele
 volta com mais dano. Para onde ele vai, e se volta, continua sendo só da Defesa
 de sabre. A janela vale para todos os tiros que chegarem dentro dela.
@@ -1485,7 +1547,7 @@ void RS_ShotReturned( gentity_t *defender, gentity_t *missile ) {
 	if ( missile->splashDamage > 0 )
 		missile->splashDamage = missile->splashDamage * mult / 100;
 
-	RS_SendEvent( RS_EV_PERFECT, defender, NULL, RS_GuardMs( ps ), 0, 0, RS_EVF_SHOT );
+	RS_SendEvent( RS_EV_PERFECT, defender, NULL, RS_GuardMs( ps ), defender->client->rs.shotGain, 0, RS_EVF_SHOT );
 	RS_DebugPrint( defender, NULL, "^3RESOLVE^7 TIRO DEVOLVIDO NO PERFEITO | %s ^7| guarda %d ms | dano %d (era %d)",
 		RS_Name( defender ), RS_GuardMs( ps ), missile->damage, missile->rsShotDamage );
 }

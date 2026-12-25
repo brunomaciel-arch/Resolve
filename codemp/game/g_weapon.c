@@ -251,13 +251,14 @@ BRYAR PISTOL
 */
 
 //----------------------------------------------
+static float rsBoltSpeed = 1.0f;	// RESOLVE 1.3.0: só o estilo Saber & Blaster Pistol muda (rs_pistolSpeed)
 static void WP_FireBryarPistol( gentity_t *ent, qboolean altFire )
 //---------------------------------------------------------
 {
 	int damage = BRYAR_PISTOL_DAMAGE;
 	int count;
 
-	gentity_t	*missile = CreateMissile( muzzle, forward, BRYAR_PISTOL_VEL, 10000, ent, altFire );
+	gentity_t	*missile = CreateMissile( muzzle, forward, BRYAR_PISTOL_VEL * rsBoltSpeed, 10000, ent, altFire );	// RESOLVE 1.3.0: rsBoltSpeed
 
 	missile->classname = "bryar_proj";
 	missile->s.weapon = WP_BRYAR_PISTOL;
@@ -624,6 +625,8 @@ static void WP_DisruptorMainFire( gentity_t *ent )
 			{ //broadcast and stop the shot because it was blocked
 				gentity_t *te = NULL;
 
+				RS_ShotBlocked( traceEnt, ent, damage, qfalse );	// RESOLVE 1.3.0: defender tiro custa Postura
+
 				tent = G_TempEntity( tr.endpos, EV_DISRUPTOR_MAIN_SHOT );
 				VectorCopy( muzzle, tent->s.origin2 );
 				tent->s.eventParm = ent->s.number;
@@ -840,6 +843,8 @@ void WP_DisruptorAltFire( gentity_t *ent )
 			if (WP_SaberCanBlock(traceEnt, tr.endpos, 0, MOD_DISRUPTOR_SNIPER, qtrue, 0))
 			{ //broadcast and stop the shot because it was blocked
 				gentity_t *te = NULL;
+
+				RS_ShotBlocked( traceEnt, ent, damage, qfalse );	// RESOLVE 1.3.0
 
 				tent = G_TempEntity( tr.endpos, EV_DISRUPTOR_SNIPER_SHOT );
 				VectorCopy( muzzle, tent->s.origin2 );
@@ -3481,8 +3486,8 @@ void RS_FireBash( gentity_t *ent )
 }
 
 /*
-RESOLVE 1.2.2: tiro da pistola na mão esquerda (EV_RS_PISTOL). O mesmo projétil,
-dano e velocidade da pistola blaster. A direção é a do olhar: nem a pose nem o
+RESOLVE 1.2.2: tiro da pistola na mão esquerda (EV_RS_PISTOL). O mesmo projétil
+e dano da pistola blaster, mais rápido (rs_pistolSpeed). A direção é a do olhar: nem a pose nem o
 braço entram na conta.
 */
 void RS_FirePistol( gentity_t *ent )
@@ -3496,7 +3501,9 @@ void RS_FirePistol( gentity_t *ent )
 	AngleVectors( ent->client->ps.viewangles, forward, vright, up );
 	RS_GunSpread( ent, forward, vright, up );
 	ent->client->accuracy_shots++;
+	rsBoltSpeed = Com_Clamp( 50, 400, rsParams.rs_pistolSpeed ) / 100.0f;
 	WP_FireBryarPistol( ent, qfalse );
+	rsBoltSpeed = 1.0f;
 }
 
 void WP_FireMelee( gentity_t *ent, qboolean alt_fire )

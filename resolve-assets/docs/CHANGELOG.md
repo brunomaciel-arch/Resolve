@@ -29,6 +29,9 @@ Duelos privados isolados, em dimensão própria. Tudo em game, cgame e ui, sem m
 - **A guarda segue o golpe de verdade** (`RS_AutoParry`): lia o comprimento da lâmina que só o cliente preenche, sempre 0 no servidor, e nunca funcionou. Agora apara antes do contato, e só se o golpe alcança.
 - **Golpe inteiro**: contra-ataque +25%, decisivo +50% e a parte que passa no bloqueio ruim valiam só para o primeiro pedaço do golpe; agora valem até ele acabar, sem perder frações. Um golpe que já entrou não vira perfeito se a guarda subir no meio dele.
 - **Sabre arremessado** segue o tempo de guarda e custa Postura (`RS_ThrownHit`). Segurar o ataque na guarda não deixa mais os tiros passarem. O perfeito custa 3 também na guarda pesada (era arredondado para 1).
+- **Defender tiros custa Postura** (`RS_ShotBlocked`, `rs_shotPosture` 20; pedido do Bruno): 20% do dano no bloqueio normal (E-11 4, pistola 2, Repeater 3; um golpe custa 15). No ruim ×40/15 (E-11 11), na guarda pesada metade, no perfeito 1. Os tiros de 1 segundo, somados, nunca passam de um golpe defendido do mesmo jeito (15 no normal, 40 no ruim). Vale para projéteis e para o Disruptor. Sem guarda, a lâmina que rebate um tiro no meio do golpe não paga. Conta como luta para os 5 s do duelo e os 3 s do gancho.
+- No motor, parado na guarda contra o E-11 sem soltar: quebra em ~8 s.
+- **Saber & Blaster Pistol 20% mais rápido** (pedido do Bruno): `rs_pistolRate` 120 (um tiro a cada 667 ms, eram 800) e `rs_pistolSpeed` 120 (1920 unidades/s, eram 1600). Só neste estilo; dano igual.
 - `/rs_menu duel` e `/rs_menu pistol` abrem direto nessas abas.
 - Testes: `rs_grapple_test` (novo), preparação e desequilíbrio no `rs_pmove_test`, `rs_hit_test` e `rs_dim_test`; `rs_dim_test` (55) e `rs_dim_cg_test` (17). No motor: 3 jogadores (OpenJK, EternalJK e JoF) na mesma partida, um deles dentro dos duelistas.
 

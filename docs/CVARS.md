@@ -55,7 +55,10 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_gunAim` | `1` | Armas de fogo só atiram na mira (bloqueio seguro). Sem mirar, ataque é soco e alternativo é chute (0 = como no JKA) |
 | `rs_gunWalk` | `1` | Correndo com a arma de fogo na mira, o personagem passa a andar, como na guarda do sabre (0 = pode correr mirando) |
 | `rs_pistolRule` | `1` | Estilo Saber & Blaster Pistol: golpes de Desann ou Tavion e pistola na mão esquerda. Não vale em duelo privado, Siege e Jedi Master (0 = desligado) |
+| `rs_pistolRate` | `120` | Saber & Blaster Pistol: cadência da pistola, em % da pistola comum (120 = um tiro a cada 667 ms em vez de 800) |
+| `rs_pistolSpeed` | `120` | Saber & Blaster Pistol: velocidade do tiro, em % da pistola comum (120 = 1920 unidades por segundo em vez de 1600) |
 | `rs_gunRunSpread` | `3` | Dispersão a mais, em graus, ao atirar no ar ou ainda correndo (parado ou andando não muda; 0 = nenhuma) |
+| `rs_shotPosture` | `20` | Defender tiros: Postura cobrada, em % do dano do tiro (ruim, perfeito e pesada mudam como nos golpes). Em 1 s, nunca mais que um golpe (0 = de graça) |
 | `rs_gunPerfectMult` | `150` | Dano, em %, do tiro devolvido pelo sabre com a guarda na janela do perfeito (100 = igual ao tiro comum) |
 | `rs_gunPerfectMax` | `300` | Limite, em % do dano original, para o tiro devolvido no perfeito várias vezes |
 | `rs_blockArc` | `240` | Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre |

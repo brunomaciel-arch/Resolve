@@ -165,7 +165,7 @@ typedef enum rsEventKind_e {
 #define RS_EVF_HEAVY		0x0001	// o bloqueio foi na guarda pesada
 #define RS_EVF_MASHLOCK		0x0002	// o perfeito virou normal por causa do anti-spam
 #define RS_EVF_COUNTER		0x0004	// o golpe foi um contra-ataque
-#define RS_EVF_SHOT			0x0008	// 1.2.0: tiro devolvido no tempo perfeito (sem postura)
+#define RS_EVF_SHOT			0x0008	// 1.2.0: tiro defendido (1.3.0: qualquer resultado, custa Postura)
 
 // RESOLVE: utilidades compartilhadas (rs_shared.c)
 void		RS_ToAscii( char *s );

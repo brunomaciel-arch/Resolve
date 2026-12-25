@@ -91,6 +91,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **Light zoom and an over-the-shoulder camera**, with a reticle for each gun that shows the real spread and the charge of held shots.
 - **The crosshair marks where the shot will really land**, even with the camera over the shoulder.
 - **Returned shots:** deflect one inside the perfect window and it goes back with 50% more damage. Where it goes still depends on your Saber Defense level.
+- **Blocking shots costs Posture**, in proportion to their damage, and more once the guard is in the red. One second of fire never costs more than one saber blow.
 - **Automatic holster:** after 8 s unused, the pistol goes to the leg and bigger guns to the back. Aiming brings them back at once.
 - Bots follow the same aiming rule. Grenades, mines, emplaced guns and vehicles work as in the original game.
 
@@ -98,6 +99,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 ! menu_pistol.jpg
 - **A fighting style of its own**, for one saber: Desann's or Tavion's swings, your choice, with a DL-44 pistol in the left hand.
 - **Hold alternate attack** to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh.
+- **Faster than the common pistol:** it fires 20% more often, and its shots fly 20% faster.
 - **Block drops the aim and raises the guard at once**, with the whole perfect window.
 - **The barrel follows the real line of the shot**, and the reticle marks where it lands.
 - Two aiming poses, seen by everyone, and the camera over either shoulder.
@@ -180,6 +182,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - Change of dimension on screen, score against each opponent, automatic chat messages and a Duels tab in the F7 menu.
 - Grapple: hold G to be pulled to where you aim, out of combat only.
 - Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back.
+- Blocking shots costs Posture, and the pistol of Saber & Blaster Pistol is 20% faster.
 - The glow on the two duelists is optional.
 - Fixed: many defended swings did not cost Posture. Every swing now counts exactly once, thrown sabers included.
 - Fixed: the guard now follows the incoming swing before it lands, and counter and decisive bonuses apply to the whole swing.

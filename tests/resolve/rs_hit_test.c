@@ -1378,6 +1378,36 @@ int main( void ) {
 		scene( -1, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "sem guarda (golpe que acertou o tiro): dano normal" );
 		rsParams.rs_gunPerfectMult = 100; scene( 100, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "rs_gunPerfectMult 100: desligado" ); rsParams.rs_gunPerfectMult = 150;
 
+		/* 1.3.0: defender tiro custa Postura: 20% do dano; ruim, perfeito e guarda pesada na proporção dos golpes */
+		{
+			static const struct { int guard, heavy, dmg, want; const char *what; } s[] = {
+				{ 1000, 0, 20, 4, "E-11, normal" }, { 2500, 0, 20, 11, "E-11, ruim" }, { 100, 0, 20, 1, "E-11, perfeito" },
+				{ 1000, 1, 20, 2, "E-11, pesada" }, { 3500, 1, 20, 5, "E-11, pesada e ruim" },
+				{ 1000, 0, 10, 2, "pistola, normal" }, { 2500, 0, 10, 5, "pistola, ruim" },
+				{ 1000, 0, 14, 3, "Repeater" }, { 1000, 0, 100, 15, "Disruptor carregado: no máximo um golpe" }, { 2500, 0, 200, 40, "carregado no ruim: no máximo um golpe ruim" },
+				{ -1, 0, 20, 0, "sem guarda" } };
+			for ( i = 0; i < (int)ARRAY_LEN( s ); i++ ) {
+				scene( s[i].guard, 0 ); atk->inuse = qtrue;
+				if ( s[i].heavy ) def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
+				RS_ShotBlocked( def, atk, s[i].dmg, qfalse );
+				CHECK( def->client->ps.stats[STAT_RS_POSTURE] == s[i].want, "tiro, %s: +%d (esperado %d)", s[i].what, def->client->ps.stats[STAT_RS_POSTURE], s[i].want );
+				CHECK( atk->client->ps.stats[STAT_RS_POSTURE] == 0 && ( evCount > 0 ) == ( s[i].want > 0 ), "tiro: nada para quem atirou; aviso se cobrou" );
+			}
+			/* rajada do Repeater, um segundo: 10 tiros não passam de um golpe; no segundo seguinte cobra de novo */
+			scene( 500, 0 ); def->client->rs.shotStart = 0;
+			for ( i = 0; i < 10; i++ ) { RS_ShotBlocked( def, atk, 14, qtrue ); level.time += 100; }
+			CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 15, "rajada de 1 s: %d", def->client->ps.stats[STAT_RS_POSTURE] );
+			RS_ShotBlocked( def, atk, 14, qtrue );
+			CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 18, "segundo seguinte: %d", def->client->ps.stats[STAT_RS_POSTURE] );
+			/* encheu: quebra, com quem atirou como responsável */
+			scene( 2500, 95 ); RS_ShotBlocked( def, atk, 20, qtrue );
+			CHECK( RS_PostureBroken( &def->client->ps ) && findEv( RS_EV_BREAK ), "o tiro quebra a postura" );
+			rsParams.rs_shotPosture = 0; scene( 1000, 0 ); RS_ShotBlocked( def, atk, 20, qtrue );
+			CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 0 && !evCount, "rs_shotPosture 0: de graça" ); rsParams.rs_shotPosture = 20;
+			/* torreta (sem cliente) também cobra */
+			scene( 1000, 0 ); RS_ShotBlocked( def, NULL, 20, qtrue ); CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 4, "tiro sem dono" );
+		}
+
 		/* dispersão correndo: dentro do cone, espalhada, e nada parado */
 		scene( -1, 0 ); def->client->ps.weapon = WP_BLASTER; def->client->ps.pm_type = PM_NORMAL; def->client->ps.groundEntityNum = 0;
 		VectorSet( f, 1, 0, 0 ); VectorSet( rt, 0, -1, 0 ); VectorSet( up, 0, 0, 1 );

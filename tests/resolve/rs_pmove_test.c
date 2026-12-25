@@ -986,6 +986,19 @@ static void test_pistol( void ) {
 	pst( 16, alt ); CHECK( RS_PistolAiming( &ps ), "voltou" );
 	ps.stats[STAT_RS_BREAK] = 500; ps.stats[STAT_RS_FLAGS] |= RS_FLAG_BROKEN; pst( 16, alt | atk ); CHECK( !RS_PistolAiming( &ps ), "postura quebrada" );
 	pistolOn( SS_TAVION ); pst( 16, alt ); ps.fd.saberAnimLevel = SS_MEDIUM; pst( 16, alt ); CHECK( !RS_PistolAiming( &ps ), "trocou de estilo" );
+	/* 1.3.0: cadência do estilo: 20% a mais que a pistola comum */
+	{
+		int k, n[2];
+		for ( k = 0; k < 2; k++ ) {
+			int t;
+			pistolOn( SS_TAVION ); rsParams.rs_pistolRate = k ? 120 : 100;
+			for ( t = 0; t < 300; t++ ) pst( 1, alt );
+			shots = 0;
+			for ( t = 0; t < 24000; t++ ) pst( 1, alt | atk );
+			n[k] = shots;
+		}
+		CHECK( n[0] >= 29 && n[0] <= 31 && n[1] >= 35 && n[1] <= 37, "em 24 s: %d tiros a 100%%, %d a 120%%", n[0], n[1] );
+	}
 	pistolOn( SS_TAVION ); pst( 16, alt ); ps.weapon = WP_BLASTER; pst( 16, 0 ); CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLAIM ), "trocou de arma" );
 	/* especial do estilo: os dois botões juntos */
 	pistolOn( SS_DESANN ); fakeKata = qtrue;
