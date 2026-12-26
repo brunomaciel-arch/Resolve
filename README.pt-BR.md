@@ -160,7 +160,7 @@ pistola fica na coxa esquerda até você mirar.
   </tr>
 </table>
 
-Neste estilo o ataque alternativo é só a mira: sem arremesso do sabre. O especial dos dois botões, de Desann e Tavion, não faz parte do estilo, nem em duelo privado. A pistola não vale em duelo privado, Siege nem Jedi Master, e os bots não usam. O servidor
+Neste estilo o ataque alternativo é só a mira: sem arremesso do sabre. O especial dos dois botões, de Desann e Tavion, só sai em duelo privado, onde a pistola fica no coldre. A pistola não vale em duelo privado, Siege nem Jedi Master, e os bots não usam. O servidor
 desliga com `rs_pistolRule 0`.
 
 ### Coldre

@@ -47,7 +47,8 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - With the keyboard, Enter did not change an option unless the mouse was over it.
 - **Saber & Blaster Pistol**: holding attack and then alternate attack started Desann's or Tavion's special and the pistol never
   came up. In this style alternate attack now only aims: the swing in progress ends and the pistol is drawn. The
-  two-button special is no longer part of the style, in private duels either (Desann + 1 and Tavion + 1 keep it).
+  two-button special only works in private duels, where the pistol stays in the holster (Desann + 1 and Tavion + 1 always
+  have it).
 - **Grapple**: letting go could leave the character in a crouched pose in the air. They now fly with open arms until they land.
 
 ## [1.3.0] - 2026-12-25

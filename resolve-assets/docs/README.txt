@@ -326,9 +326,9 @@ the only style of the set: the style key does not change it.
   waits for the swing to end.
 - The shot leaves the pistol and hits the point of the reticle, as with the
   firearms. Aiming slows you to a walk, and in the air the shot strays.
-- Alternate attack is only the aim here: no thrown saber. The two-button
-  special is not part of this style, in private duels either. Desann + 1 and
-  Tavion + 1 keep both.
+- Alternate attack is only the aim here: no thrown saber. In private
+  duels the pistol stays in the holster, and the throw and the two-button
+  special work. Desann + 1 and Tavion + 1 always have both.
 F7 > Saber & Blaster Pistol: the pose (/rs_pistolPose 1 saber drawn back, 2
 saber at the side) and the camera shoulder (/rs_pistolCam 0 left, 1 right).
 Console: /rs_styleMain 6 and /rs_pistolStyle (4 Desann, 5 Tavion).

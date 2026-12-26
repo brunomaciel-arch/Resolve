@@ -328,9 +328,9 @@ E o unico estilo do conjunto: a tecla de estilo nao troca.
   pistola espera ele acabar.
 - O tiro sai da pistola e acerta o ponto da mira na tela, como nas armas de
   fogo. Mirando voce anda, e no ar o tiro abre.
-- O alternativo aqui e so a mira: sem arremesso. O especial dos dois
-  botoes nao faz parte deste estilo, nem em duelo privado. Desann + 1 e
-  Tavion + 1 continuam com os dois.
+- O alternativo aqui e so a mira: sem arremesso e sem o especial dos
+  dois botoes. Em duelo privado a pistola fica no coldre, e os dois valem.
+  Desann + 1 e Tavion + 1 tem sempre os dois.
 F7 > Saber & Blaster Pistol: a pose (/rs_pistolPose 1 sabre recolhido, 2 sabre
 ao lado) e o ombro da camera (/rs_pistolCam 0 esquerdo, 1 direito).
 Console: /rs_styleMain 6 e /rs_pistolStyle (4 Desann, 5 Tavion).

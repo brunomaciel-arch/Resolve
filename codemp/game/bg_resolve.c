@@ -269,8 +269,8 @@ Sabre e pistola (1.2.2): o ataque alternativo seguro puxa a pistola e mira. O
 bloqueio tem prioridade: apertado na mira, a pistola sai e a guarda sobe no
 mesmo quadro. A mira espera o golpe acabar, e soltar a mira com o ataque
 apertado não vira golpe. Neste estilo o alternativo é só a mira: não sai o
-especial de Tavion ou Desann, nem junto do ataque primário, nem em duelo privado
-(1.3.1; o Bruno quis o especial totalmente fora do estilo).
+especial de Tavion ou Desann, nem junto do ataque primário (1.3.1). Em duelo
+privado a pistola fica guardada e o especial vale (decisão do Bruno).
 */
 #define RS_PISTOL_DRAW		150		// ms da mão no coldre até poder atirar
 
@@ -305,13 +305,7 @@ static void RS_PistolCmd( playerState_t *ps ) {
 	if ( !RS_PistolForm( ps ) || ps->weapon != WP_SABER ) {
 		RS_PistolStop( ps );
 		*flags2 &= ~RS_FLAG2_PISTOLHELD;
-		// em duelo privado a pistola fica guardada, mas o estilo é o mesmo: os dois botões juntos
-		// golpeiam, sem o especial. O alternativo sozinho arremessa o sabre, como sempre no duelo
-		if ( attack && alt && rsParams.rs_enable && rsParams.rs_pistolRule && ( *flags2 & RS_FLAG2_PISTOL ) && ps->duelInProgress
-			&& ps->weapon == WP_SABER && !ps->saberInFlight && !ps->m_iVehicleNum
-			&& ( ps->fd.saberAnimLevel == SS_TAVION || ps->fd.saberAnimLevel == SS_DESANN ) )
-			pm->cmd.buttons &= ~BUTTON_ALT_ATTACK;
-		return;
+		return;	// em duelo privado a pistola fica guardada: o alternativo e o especial são os do sabre
 	}
 
 	if ( *flags2 & RS_FLAG2_PISTOLAIM ) {

@@ -160,7 +160,7 @@ the left thigh until you aim.
   </tr>
 </table>
 
-In this style alternate attack is only the aim: no thrown saber. Desann's and Tavion's two-button special is not part of the style, in private duels either. The pistol is not available in private duels, Siege or Jedi Master, and bots do not use it.
+In this style alternate attack is only the aim: no thrown saber. Desann's and Tavion's two-button special only works in private duels, where the pistol stays in the holster. The pistol is not available in private duels, Siege or Jedi Master, and bots do not use it.
 Servers can turn it off with `rs_pistolRule 0`.
 
 ### Holster
