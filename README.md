@@ -128,6 +128,8 @@ models are shown.</sub>
 - **The Force** cannot switch sabers off, and Push only knocks down a player whose posture is 80 or
   higher.
 
+<p align="center"><img src="docs/images/menu_guard.jpg" alt="Guard and Posture tab in the F7 menu" width="80%"></p>
+
 ### Fighting styles
 
 With one saber, pick your set in **Character › Saber**: classic (Fast, Medium and Strong),
@@ -219,6 +221,8 @@ Jedi Academy; it takes **5 seconds without fighting** before you can challenge o
 - **The glow** around the two of you during the duel can be turned off.
 - **Automatic chat messages** when you join the server and when you start, win or lose a duel. `{name}` becomes your
   opponent's name. Empty by default.
+
+<p align="center"><img src="docs/images/menu_duels.jpg" alt="Duels tab in the F7 menu" width="80%"></p>
 
 It is all in the **Duels tab** of the F7 menu, or in the console: `/rs_duelView 0-2`, `/rs_msg win Good fight, {name}!`.
 Server: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.

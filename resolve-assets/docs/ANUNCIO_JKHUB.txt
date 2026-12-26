@@ -34,6 +34,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [*][b]You feel the guard:[/b] the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
 [*][b]Heavy guard:[/b] guarding while you walk or stand still halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
 [/list]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_guard.jpg[/img][/center]
 
 [size=4][b]Attack and defense tools[/b][/size]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hero_perfect.jpg[/img][/center]
@@ -84,6 +85,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [*]The screen shows the change of dimension and your [b]score[/b] against each opponent.
 [*][b]Automatic chat messages[/b] when you join the server and when you start, win or lose a duel ([i]/rs_msg[/i]).
 [/list]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_duels.jpg[/img][/center]
 
 [size=6][b]Arena[/b][/size]
 [list]
@@ -176,7 +178,7 @@ Distance, height, shoulder, angle, tilt, field of view and smoothing, changed wi
 [list]
 [*][b]HUD:[/b] guard ring around the crosshair (white while the perfect window lasts), Posture bar, result labels, posture over your opponents' heads, one sound per result and segmented ammo. The original HUD is one option away.
 [*][b]Training mode[/b] shows the exact timing of every block, and there is a [b]colorblind mode[/b].
-[*][b]Menus:[/b] main menu, servers, create game, quick game, character (3D preview, saber and Force powers), team, votes, settings, keys, demos and pop-ups, all redrawn. Sharp fonts from 1080p to 4K, and nothing stretches on widescreen.
+[*][b]Menus:[/b] main menu, servers, create game, quick game, character (3D preview, saber and Force powers), team, votes, settings, keys, demos and pop-ups, all redrawn. Sharp text at any resolution, and nothing stretches on widescreen.
 [*][b]Connection and loading screens[/b] with the server's rules and combat tips, and a new [b]scoreboard[/b].
 [*][b]Crosshair picker:[/b] the game's crosshairs, 16 new ones and any you install, with size, opacity and your own color. Crosshair mods in .pk3 show up by themselves, and so do PNG or TGA files placed in [i]resolve/gfx/crosshairs[/i].
 [*][b]Custom characters:[/b] installed models show up in the list, even without an icon.

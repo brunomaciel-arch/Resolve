@@ -128,6 +128,8 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
   quem usa e o deixam aberto por 1 s. **Chutes** só derrubam quem está exposto, e a guarda os segura.
 - **A Força** não desliga sabres, e o Empurrão só derruba quem está com a postura em 80 ou mais.
 
+<p align="center"><img src="docs/images/menu_guard.jpg" alt="Aba Guarda e Postura do menu F7" width="80%"></p>
+
 ### Estilos de luta
 
 Com um sabre, escolha o seu conjunto em **Personagem › Sabre**: o clássico (Rápido, Médio e Forte),
@@ -221,6 +223,8 @@ Academy; só dá para desafiar ou aceitar depois de **5 segundos sem lutar**.
 - **O brilho** em volta de vocês dois durante o duelo pode ser desligado.
 - **Mensagens automáticas no chat** ao entrar no servidor e ao começar, vencer ou perder um duelo. `{nome}` vira o nome
   do adversário. Vêm vazias.
+
+<p align="center"><img src="docs/images/menu_duels.jpg" alt="Aba Duelos do menu F7" width="80%"></p>
 
 Tudo fica na **aba Duelos** do menu F7, ou no console: `/rs_duelView 0-2`, `/rs_msg vencer Boa luta, {nome}!`.
 Servidor: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.

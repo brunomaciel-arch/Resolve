@@ -90,7 +90,7 @@ def menu_background(path):
 MENUS = [
 	("menu_guns", "en", "resolve.menu", "resolve", ["guns_1", "-rs_rules", "rs_guns"], "rs_gunRunSpread=3;rs_gunPerfectMult=150"),
 	# arquivo de saída, idioma, arquivo .menu, menu, foco e grupos
-	("menu_main", "en", "main.menu", "main", ["nav_resolve"]),
+	("menu_main", "en", "main.menu", "main", ["nav_resolve"], "ui_rsPfMainKills=128;ui_rsPfMainDuels=34/52"),
 	("menu_resolve", "en", "resolve.menu", "resolve", ["card_hardcore"]),
 	("menu_hud", "en", "resolve.menu", "resolve", ["-", "-rs_rules", "rs_hud"]),
 	("menu_servers", "en", "servers.menu", "joinserver", ["serverlist"]),
@@ -99,6 +99,8 @@ MENUS = [
 	("menu_pistol", "en", "resolve.menu", "resolve", ["pistol_4", "-rs_rules", "rs_pistol"], "rs_styleMain=6;rs_pistolStyle=5;rs_pistolPose=1;rs_pistolCam=0"),
 	("menu_saber_rgb", "en", "character.menu", "saberMenu", ["greenicon", "-saber", "-saber2"],
 	 "ui_saber_type=dual;ui_saber_color=rgb;ui_saber2_color=rgb;ui_rsRgbShow=d12;ui_rsR2=255;ui_rsG2=110;ui_rsB2=180"),
+	("menu_duels", "en", "resolve.menu", "resolve", ["duel_1", "-rs_rules", "rs_duel"], "rs_duelGlow=1;rs_duelCalm=5000;rs_duelDistance=1024"),
+	("menu_guard", "en", "resolve.menu", "resolve", ["feel_1", "-rs_rules", "rs_feel"]),
 	("menu_effects", "en", "resolve.menu", "resolve", ["fx_7", "-rs_rules", "rs_fx"]),
 	("menu_keys", "en", "settings.menu", "controlsMenu", ["rs_defaultkeys", "-keys_move", "keys_resolve"]),
 ]

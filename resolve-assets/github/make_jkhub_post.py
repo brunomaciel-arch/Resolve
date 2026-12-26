@@ -43,6 +43,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **A full bar breaks your guard:** you are open for 3 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away.
 - **You feel the guard:** the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
 - **Heavy guard:** guarding while you walk or stand still halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
+! menu_guard.jpg
 
 ## Attack and defense tools
 ! hero_perfect.jpg
@@ -83,6 +84,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **Bots accept**, even in the middle of a fight with them.
 - The screen shows the change of dimension and your **score** against each opponent.
 - **Automatic chat messages** when you join the server and when you start, win or lose a duel (`/rs_msg`).
+! menu_duels.jpg
 
 # Arena
 - **A dimension for a group:** the same map, only with those who came in. The Main one can't see, hear or hit it. `/rs_dim` takes you there and back, in FFA and Team FFA.
@@ -156,7 +158,7 @@ Distance, height, shoulder, angle, tilt, field of view and smoothing, changed wi
 ! hud.png
 - **HUD:** guard ring around the crosshair (white while the perfect window lasts), Posture bar, result labels, posture over your opponents' heads, one sound per result and segmented ammo. The original HUD is one option away.
 - **Training mode** shows the exact timing of every block, and there is a **colorblind mode**.
-- **Menus:** main menu, servers, create game, quick game, character (3D preview, saber and Force powers), team, votes, settings, keys, demos and pop-ups, all redrawn. Sharp fonts from 1080p to 4K, and nothing stretches on widescreen.
+- **Menus:** main menu, servers, create game, quick game, character (3D preview, saber and Force powers), team, votes, settings, keys, demos and pop-ups, all redrawn. Sharp text at any resolution, and nothing stretches on widescreen.
 - **Connection and loading screens** with the server's rules and combat tips, and a new **scoreboard**.
 - **Crosshair picker:** the game's crosshairs, 16 new ones and any you install, with size, opacity and your own color. Crosshair mods in .pk3 show up by themselves, and so do PNG or TGA files placed in `resolve/gfx/crosshairs`.
 - **Custom characters:** installed models show up in the list, even without an icon.
