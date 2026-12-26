@@ -1030,18 +1030,18 @@ static void test_pistol( void ) {
 	pst( 16, alt ); CHECK( RS_PistolAiming( &ps ), "voltou" );
 	ps.stats[STAT_RS_BREAK] = 500; ps.stats[STAT_RS_FLAGS] |= RS_FLAG_BROKEN; pst( 16, alt | atk ); CHECK( !RS_PistolAiming( &ps ), "postura quebrada" );
 	pistolOn( SS_TAVION ); pst( 16, alt ); ps.fd.saberAnimLevel = SS_MEDIUM; pst( 16, alt ); CHECK( !RS_PistolAiming( &ps ), "trocou de estilo" );
-	/* 1.3.0: cadência do estilo: 20% a mais que a pistola comum */
+	/* 1.3.0: cadência do estilo: 30% a mais que a pistola comum */
 	{
 		int k, n[2];
 		for ( k = 0; k < 2; k++ ) {
 			int t;
-			pistolOn( SS_TAVION ); rsParams.rs_pistolRate = k ? 120 : 100;
+			pistolOn( SS_TAVION ); rsParams.rs_pistolRate = k ? 130 : 100;
 			for ( t = 0; t < 300; t++ ) pst( 1, alt );
 			shots = 0;
 			for ( t = 0; t < 24000; t++ ) pst( 1, alt | atk );
 			n[k] = shots;
 		}
-		CHECK( n[0] >= 29 && n[0] <= 31 && n[1] >= 35 && n[1] <= 37, "em 24 s: %d tiros a 100%%, %d a 120%%", n[0], n[1] );
+		CHECK( n[0] >= 29 && n[0] <= 31 && n[1] >= 38 && n[1] <= 40, "em 24 s: %d tiros a 100%%, %d a 130%%", n[0], n[1] );
 	}
 	pistolOn( SS_TAVION ); pst( 16, alt ); ps.weapon = WP_BLASTER; pst( 16, 0 ); CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLAIM ), "trocou de arma" );
 	/* 1.3.1: neste estilo o alternativo nunca vira o especial de Tavion ou Desann, em nenhuma ordem */
@@ -1057,6 +1057,10 @@ static void test_pistol( void ) {
 		CHECK( !leak && !RS_PistolAiming( &ps ), "no meio do golpe, com os dois: nem especial, nem outro golpe" );
 		PM_SetSaberMove( LS_READY ); ps.weaponTime = 0; pst( 16, alt | atk ); pst( 16, alt | atk ); CHECK( RS_PistolAiming( &ps ), "golpe acabou: a pistola sobe" );
 		pistolOn( i ? SS_DESANN : SS_TAVION ); fakeKata = qtrue; ps.brokenLimbs = 1 << BROKENLIMB_LARM; CHECK( pst( 16, alt | atk ) == atk, "braço esquerdo quebrado: sem mira, o sabre segue" ); ps.brokenLimbs = 0;
+		pistolOn( i ? SS_DESANN : SS_TAVION ); fakeKata = qtrue; ps.duelInProgress = qtrue; CHECK( pst( 16, alt | atk ) == atk && !RS_PistolAiming( &ps ), "duelo privado, os dois botões: golpe, sem especial" );
+		CHECK( pst( 16, alt ) == alt && !RS_PistolAiming( &ps ), "duelo privado, só o alternativo: arremesso, como antes" );
+		ps.saberInFlight = qtrue; CHECK( pst( 16, alt | atk ) == ( alt | atk ), "sabre no ar: nada muda" ); ps.saberInFlight = qfalse;
+		ps.stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_PISTOL; CHECK( pst( 16, alt | atk ) == ( alt | atk ), "Desann + 1 e Tavion + 1 em duelo: o especial continua" ); ps.duelInProgress = qfalse;
 	}
 	/* mirar freia */
 	pistolOn( SS_TAVION ); pm->cmd.forwardmove = 127; pst( 16, alt ); CHECK( pm->cmd.forwardmove == 64, "correndo na mira: anda" );

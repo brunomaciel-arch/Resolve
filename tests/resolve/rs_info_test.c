@@ -40,6 +40,21 @@ static void Fake_Cvar_Register( vmCvar_t *vmCvar, const char *name, const char *
 	vmCvar->integer = atoi( def );
 	vmCvar->value = (float)atof( def );
 }
+/* configuração salva de quem já jogou */
+static char svRate[16], svSpeed[16], svSaved[16];
+static char *svOf( const char *n ) { return !strcmp( n, "rs_pistolRate" ) ? svRate : !strcmp( n, "rs_pistolSpeed" ) ? svSpeed : svSaved; }
+static void Fake_RegSaved( vmCvar_t *cv, const char *name, const char *def, uint32_t flags ) {
+	(void)def;
+	CHECK( !strcmp( name, "rs_rulesSaved" ) && ( flags & CVAR_ARCHIVE ), "só registra a marca, e salva" );
+	Q_strncpyz( cv->string, svSaved, sizeof( cv->string ) ); cv->integer = atoi( svSaved );
+}
+static void Fake_SetSaved( const char *name, const char *v ) { Q_strncpyz( svOf( name ), v, 16 ); }
+static void Fake_UpdSaved( vmCvar_t *cv ) { Q_strncpyz( cv->string, cv == &rs_pistolRate ? svRate : svSpeed, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); }
+static void savedInit( const char *rate, const char *speed, const char *mark ) {
+	Q_strncpyz( svRate, rate, 16 ); Q_strncpyz( svSpeed, speed, 16 ); Q_strncpyz( svSaved, mark, 16 );
+	Fake_UpdSaved( &rs_pistolRate ); Fake_UpdSaved( &rs_pistolSpeed );
+	RS_Init();
+}
 static int Fake_Argc( void ) { return fakeArgc; }
 static void Fake_Argv( int n, char *buf, int len ) { Q_strncpyz( buf, n < fakeArgc ? fakeArgs[n] : "", len ); }
 static void QDECL Fake_Print( const char *fmt, ... ) {
@@ -94,6 +109,15 @@ int main( int argc, char **argv ) {
 	CHECK( rs_enable.integer == 1, "rs_enable deveria nascer 1" );
 	CHECK( rs_pbWindow.integer == 150, "rs_pbWindow deveria nascer 150" );
 	CHECK( !strcmp( rs_version.string, RS_VERSION ), "rs_version errada: %s", rs_version.string );
+
+	/* 1.3.1: padrão novo da pistola chega a quem tem o antigo salvo, uma vez só */
+	CHECK( rs_pistolRate.integer == 130 && rs_pistolSpeed.integer == 130, "pistola do estilo: 130%% da comum" );
+	fakeImport.Cvar_Register = Fake_RegSaved; fakeImport.Cvar_Set = Fake_SetSaved; fakeImport.Cvar_Update = Fake_UpdSaved;
+	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "131" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
+	savedInit( "150", "120", "0" ); CHECK( rsParams.rs_pistolRate == 150 && rsParams.rs_pistolSpeed == 130, "valor escolhido pela pessoa fica" );
+	savedInit( "120", "120", "131" ); CHECK( rsParams.rs_pistolRate == 120 && rsParams.rs_pistolSpeed == 120, "escolheu 120 depois: fica" );
+	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "131" ), "instalação nova" );
+	fakeImport.Cvar_Register = Fake_Cvar_Register;
 
 	/* console do servidor */
 	reset(); fakeArgs[0] = "rs_info"; fakeArgc = 1;

@@ -148,7 +148,7 @@ pistola fica na coxa esquerda até você mirar.
 
 - **Segure o ataque alternativo** para puxar e mirar; o ataque atira. Soltou, ela volta ao coldre. No meio de um golpe, ela
   espera o golpe acabar.
-- **Mais rápida que a pistola comum**: atira 20% mais vezes, e o tiro viaja 20% mais rápido.
+- **Mais rápida que a pistola comum**: atira 30% mais vezes, e o tiro viaja 30% mais rápido.
 - **O bloqueio** desfaz a mira e ergue a guarda na hora, com a janela do perfeito inteira.
 - **O cano acompanha a linha real do tiro**, e a mira marca onde ele acerta.
 - **Duas poses de mira**, que todos veem, e a câmera em qualquer um dos ombros, em **F7 › Saber & Blaster Pistol**.
@@ -160,7 +160,7 @@ pistola fica na coxa esquerda até você mirar.
   </tr>
 </table>
 
-Neste estilo o ataque alternativo é só a mira: sem arremesso do sabre e sem o especial dos dois botões. Ele não vale em duelo privado, Siege nem Jedi Master, e os bots não usam. O servidor
+Neste estilo o ataque alternativo é só a mira: sem arremesso do sabre. O especial dos dois botões, de Desann e Tavion, não faz parte do estilo, nem em duelo privado. A pistola não vale em duelo privado, Siege nem Jedi Master, e os bots não usam. O servidor
 desliga com `rs_pistolRule 0`.
 
 ### Coldre

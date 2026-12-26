@@ -148,7 +148,7 @@ the left thigh until you aim.
 
 - **Hold alternate attack** to draw and aim; attack shoots. Let go and it returns to the holster. Pressed during a swing, it
   waits for the swing to end.
-- **Faster than the common pistol**: it fires 20% more often, and its shots fly 20% faster.
+- **Faster than the common pistol**: it fires 30% more often, and its shots fly 30% faster.
 - **Block** drops the aim and raises the guard at once, with the whole perfect window.
 - **The barrel follows the real line of the shot**, and the reticle marks where it lands.
 - **Two aiming poses**, seen by everyone, and the camera over either shoulder, in **F7 › Saber & Blaster Pistol**.
@@ -160,7 +160,7 @@ the left thigh until you aim.
   </tr>
 </table>
 
-In this style alternate attack is only the aim: no thrown saber and no two-button special. It is not available in private duels, Siege or Jedi Master, and bots do not use it.
+In this style alternate attack is only the aim: no thrown saber. Desann's and Tavion's two-button special is not part of the style, in private duels either. The pistol is not available in private duels, Siege or Jedi Master, and bots do not use it.
 Servers can turn it off with `rs_pistolRule 0`.
 
 ### Holster

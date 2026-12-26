@@ -115,8 +115,8 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 ! pistol.gif
 ! photo_pistol.jpg
 - **A fighting style of its own**, for one saber: Desann's or Tavion's swings, your choice, with a DL-44 pistol in the left hand.
-- **Hold alternate attack** to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh. In this style that button only aims: no thrown saber and no two-button special.
-- **Faster than the common pistol:** it fires 20% more often, and its shots fly 20% faster.
+- **Hold alternate attack** to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh. In this style that button only aims: no thrown saber, and the two-button special is not part of the style.
+- **Faster than the common pistol:** it fires 30% more often, and its shots fly 30% faster.
 - **Block drops the aim and raises the guard at once**, with the whole perfect window.
 - **The barrel follows the real line of the shot**, and the reticle marks where it lands.
 - Two aiming poses, seen by everyone, and the camera over either shoulder.
@@ -205,7 +205,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - Profile tab with your numbers, and kills and duels won in the main menu.
 - Fixed blurry, stretched text below 960 lines on OpenJK and at any resolution on EternalJK.
 - Borderless full screen and current resolutions in Settings > Display, and the screenshot key works with a menu open.
-- Fixed: in Saber & Blaster Pistol, alternate attack held together with attack started a special instead of aiming.
+- Fixed: in Saber & Blaster Pistol, alternate attack held together with attack started a special instead of aiming. The special is no longer part of that style.
+- The pistol of Saber & Blaster Pistol is now 30% faster than the common one, in rate and shot speed.
 - Fixed: after letting go of the grapple, the character could look crouched in the air.
 ## 1.3.0
 - Private duels in their own dimension: nobody outside can hit, push or get in the way, and several duels run at once.

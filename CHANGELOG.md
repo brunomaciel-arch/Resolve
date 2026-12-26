@@ -29,6 +29,8 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **Screenshot key** in Settings › Keys › RESOLVE.
 
 ### Changed
+- **Saber & Blaster Pistol**: the pistol fires 30% more often than the common one and its shots fly 30% faster, up from 20%
+  (`rs_pistolRate`, `rs_pistolSpeed`). A saved 120 becomes 130 once; any other value stays.
 - **Breaking a guard shoves the player to the side of the blow** (`rs_breakPush`): a swing from their left sends them to the
   right, and an overhead one sends them back. It never throws anyone off a ledge.
 - **0.6 s after the break, they can walk again**, at 70% speed, and try to escape the decisive blow (`rs_breakMove`,
@@ -44,7 +46,8 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - The 1280 x 720 option in Settings › Display opened the game in 800x600.
 - With the keyboard, Enter did not change an option unless the mouse was over it.
 - **Saber & Blaster Pistol**: holding attack and then alternate attack started Desann's or Tavion's special and the pistol never
-  came up. In this style alternate attack now only aims: the swing in progress ends and the pistol is drawn.
+  came up. In this style alternate attack now only aims: the swing in progress ends and the pistol is drawn. The
+  two-button special is no longer part of the style, in private duels either (Desann + 1 and Tavion + 1 keep it).
 - **Grapple**: letting go could leave the character in a crouched pose in the air. They now fly with open arms until they land.
 
 ## [1.3.0] - 2026-12-25

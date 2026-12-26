@@ -225,8 +225,37 @@ void RS_UpdateParams( void ) {
 	#undef RS_CVAR
 }
 
+/*
+As regras ficam salvas na configuração de quem hospeda, então um padrão novo não
+chega a quem já jogou. Quando um padrão muda, quem ainda está com o antigo passa
+para o novo, uma vez só (rs_rulesSaved guarda até onde já foi). Outro valor é
+escolha da pessoa e fica.
+*/
+static void RS_UpdateSavedRules( void ) {
+	static const struct { int since; vmCvar_t *cv; const char *name, *oldDef, *newDef; } changed[] = {
+		{ 131, &rs_pistolRate, "rs_pistolRate", "120", "130" },
+		{ 131, &rs_pistolSpeed, "rs_pistolSpeed", "120", "130" },
+	};
+	vmCvar_t	saved;
+	int			latest = 0;
+	size_t		i;
+
+	trap->Cvar_Register( &saved, "rs_rulesSaved", "0", CVAR_ARCHIVE );	// de uso interno
+	for ( i = 0; i < ARRAY_LEN( changed ); i++ ) {
+		if ( changed[i].since > latest )
+			latest = changed[i].since;
+		if ( saved.integer < changed[i].since && !strcmp( changed[i].cv->string, changed[i].oldDef ) ) {
+			trap->Cvar_Set( changed[i].name, changed[i].newDef );
+			trap->Cvar_Update( changed[i].cv );
+		}
+	}
+	if ( saved.integer < latest )
+		trap->Cvar_Set( "rs_rulesSaved", va( "%i", latest ) );
+}
+
 // Chamado em G_InitGame, depois do registro das cvars.
 void RS_Init( void ) {
+	RS_UpdateSavedRules();
 	RS_UpdateParams();
 	trap->Print( "^3%s^7 %s carregado (combate %s). Digite /rs_info para ver os valores.\n",
 		RS_NAME, RS_VERSION, rs_enable.integer ? "ligado" : "desligado" );

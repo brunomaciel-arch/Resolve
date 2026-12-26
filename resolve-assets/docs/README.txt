@@ -319,21 +319,22 @@ SABER & BLASTER PISTOL (1.2.2)
 A fighting style for a single saber, in Character > Saber: Desann's or
 Tavion's swings, your choice, and a DL-44 pistol on the left thigh. It is
 the only style of the set: the style key does not change it.
-- Hold ALTERNATE ATTACK to draw the pistol and aim; ATTACK shoots, 20%
-  more often than the common pistol and with 20% faster shots. Let go and it returns to the holster.
+- Hold ALTERNATE ATTACK to draw the pistol and aim; ATTACK shoots, 30%
+  more often than the common pistol and with 30% faster shots. Let go and it returns to the holster.
 - Not aiming, everything is the saber: same swings, block and posture.
 - BLOCK drops the aim and raises the guard at once. Mid-swing, the pistol
   waits for the swing to end.
 - The shot leaves the pistol and hits the point of the reticle, as with the
   firearms. Aiming slows you to a walk, and in the air the shot strays.
-- Alternate attack is only the aim here: no thrown saber and no two-button
-  special. Desann + 1 and Tavion + 1 keep both.
+- Alternate attack is only the aim here: no thrown saber. The two-button
+  special is not part of this style, in private duels either. Desann + 1 and
+  Tavion + 1 keep both.
 F7 > Saber & Blaster Pistol: the pose (/rs_pistolPose 1 saber drawn back, 2
 saber at the side) and the camera shoulder (/rs_pistolCam 0 left, 1 right).
 Console: /rs_styleMain 6 and /rs_pistolStyle (4 Desann, 5 Tavion).
 Not available in private duels, Siege and Jedi Master, and bots do not use it.
-Server: /rs_pistolRule 0 turns it off for everyone; /rs_pistolRate 120 and
-/rs_pistolSpeed 120 (% of the common pistol).
+Server: /rs_pistolRule 0 turns it off for everyone; /rs_pistolRate 130 and
+/rs_pistolSpeed 130 (% of the common pistol).
 
 
 PRIVATE DUELS (1.3.0)
