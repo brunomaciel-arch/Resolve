@@ -22,7 +22,8 @@ static qhandle_t Sh( const char *name ) {
 typedef struct { short width, height, horizAdvance, horizOffset; int baseline; float s, t, s2, t2; } glyph_t;
 typedef struct { glyph_t g[256]; short point, height, asc, desc, korean; } fontdat_t;
 typedef struct font_s { char name[64]; fontdat_t d; qhandle_t sh; struct font_s *var[8]; int nvar; } font_t;
-static font_t fonts[64];
+static font_t fonts[256];
+static int stretched;	// letras desenhadas maiores do que foram feitas (borradas): o mod não pode deixar
 static int fontCount = 1;
 
 static qboolean LoadFontdat( const char *name, fontdat_t *d ) {
@@ -41,6 +42,9 @@ static qboolean LoadFontdat( const char *name, fontdat_t *d ) {
 static qhandle_t RegisterFont( const char *name ) {
 	font_t *f = &fonts[fontCount];
 	int i;
+	for ( i = 1; i < fontCount; i++ )	// como g_mapFontIndexes: o mesmo nome é a mesma fonte
+		if ( !strcmp( fonts[i].name, name ) )
+			return i;
 	if ( !LoadFontdat( name, &f->d ) )
 		return 0;	// fonte do jogo original: fora da prévia
 	Q_strncpyz( f->name, name, sizeof( f->name ) );
@@ -61,7 +65,7 @@ static qhandle_t RegisterFont( const char *name ) {
 }
 
 static font_t *Variant( font_t *f, float *scale ) {
-	int req = f->d.point * *scale * 1.0f * ( H / 480.0f ), i;
+	int req = f->d.point * *scale * 1.0f * ( (int)H / 480 ), i;	// divisão inteira, como no OpenJK (o defeito das telas de 900 linhas)
 	font_t *v = NULL;
 	if ( !f->nvar || req <= f->d.point )
 		return f;
@@ -110,6 +114,11 @@ static void DrawString( int ox, int oy, const char *s, const float *rgba, const 
 	vec4_t col;
 	if ( !f->name[0] ) return;
 	f = Variant( f, &scale );
+	{	// existe um tamanho maior desta fonte e mesmo assim esta letra está sendo esticada?
+		const char *sharp = strstr( f->name, "_sharp" );
+		if ( scale * H / 480.0f > 1.04f && strcmp( sharp ? sharp : "", !strncmp( f->name, "rs_mono", 7 ) ? "_sharp7" : "_sharp8" ) && !stretched++ )
+			fprintf( stderr, "letra esticada %.2fx: \"%s\" em %s\n", scale * H / 480.0f, s, f->name );
+	}
 	{
 		int i;
 		for ( i = 0; i < 4; i++ )

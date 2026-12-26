@@ -129,5 +129,5 @@ int main( int argc, char **argv ) {
 		return 2;
 	}
 	fclose( dump );
-	return 0;
+	return stretched ? 3 : 0;	// letra esticada = borrada
 }

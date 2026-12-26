@@ -11,7 +11,7 @@
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
+		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; close all ; open main ; }
 		itemDef
@@ -139,12 +139,12 @@
 			type			12
 			rect			236 112 372 20
 			rsStyle			3		// ROW
-			text		@RS_O_MODE
-			cvar		"r_mode"
-			cvarFloatList	{ @RS_MODE_DESKTOP -2 @RS_MODE_CUSTOM -1 "1280 x 720" 13 "1280 x 1024" 8 "1600 x 1200" 9 "1024 x 768" 6 }
-			descText		@RS_O_MODE_D
+			text		@RS_O_DISP
+			cvar		"ui_rsDisplay"
+			cvarFloatList	{ @RS_DISP_FULL 0 @RS_DISP_BORDER 1 @RS_DISP_WIN 2 }
+			descText		@RS_O_DISP_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; }
+			action { play "sound/interface/button1.wav" ; uiScript rs_displayMode ; }
 		}
 		itemDef
 		{
@@ -152,31 +152,18 @@
 			type			12
 			rect			236 133 372 20
 			rsStyle			3		// ROW
-			text		@RS_O_FULL
-			cvar		"r_fullscreen"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
-			descText		@RS_O_FULL_D
+			text		@RS_O_MODE
+			cvar		"ui_rsRes"
+			cvarStrList		{ @RS_MODE_DESKTOP "desktop" @RS_RES_1280X720 "1280x720" @RS_RES_1366X768 "1366x768" @RS_RES_1600X900 "1600x900" @RS_RES_1920X1080 "1920x1080" @RS_RES_2560X1440 "2560x1440" @RS_RES_3840X2160 "3840x2160" @RS_RES_2560X1080 "2560x1080" @RS_RES_3440X1440 "3440x1440" @RS_RES_1280X800 "1280x800" @RS_RES_1680X1050 "1680x1050" @RS_RES_1920X1200 "1920x1200" @RS_RES_1024X768 "1024x768" @RS_RES_1280X1024 "1280x1024" @RS_RES_1600X1200 "1600x1200" @RS_MODE_CUSTOM "custom" }
+			descText		@RS_O_MODE_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; }
+			action { play "sound/interface/button1.wav" ; uiScript rs_displayRes ; }
 		}
 		itemDef
 		{
 			group		"set_video"
 			type			12
 			rect			236 154 372 20
-			rsStyle			3		// ROW
-			text		@RS_O_BORDER
-			cvar		"r_noborder"
-			cvarFloatList	{ @RS_ON 0 @RS_OFF 1 }
-			descText		@RS_O_BORDER_D
-			visible			0
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			group		"set_video"
-			type			12
-			rect			236 175 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_VSYNC
 			cvar		"r_swapInterval"
@@ -189,7 +176,7 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 196 372 20
+			rect			236 175 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_FPS
 			cvar		"com_maxfps"
@@ -202,7 +189,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 217 372 20
+			rect			236 196 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_FOV
 			cvarFloat		"cg_fov" 80 80 130
@@ -214,7 +201,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 238 372 20
+			rect			236 217 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_GAMMA
 			cvarFloat		"r_gamma" 1 0.5 3
@@ -1437,10 +1424,22 @@
 		}
 		itemDef
 		{
+			group		"keys_resolve"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SHOT
+			cvar		"screenshot"
+			descText		@RS_K_SHOT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 274 372 24
+			rect			236 294 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S
@@ -1708,7 +1707,7 @@
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; close all ; open main ; }
 		itemDef
@@ -1836,12 +1835,12 @@
 			type			12
 			rect			236 112 372 20
 			rsStyle			3		// ROW
-			text		@RS_O_MODE
-			cvar		"r_mode"
-			cvarFloatList	{ @RS_MODE_DESKTOP -2 @RS_MODE_CUSTOM -1 "1280 x 720" 13 "1280 x 1024" 8 "1600 x 1200" 9 "1024 x 768" 6 }
-			descText		@RS_O_MODE_D
+			text		@RS_O_DISP
+			cvar		"ui_rsDisplay"
+			cvarFloatList	{ @RS_DISP_FULL 0 @RS_DISP_BORDER 1 @RS_DISP_WIN 2 }
+			descText		@RS_O_DISP_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; }
+			action { play "sound/interface/button1.wav" ; uiScript rs_displayMode ; }
 		}
 		itemDef
 		{
@@ -1849,31 +1848,18 @@
 			type			12
 			rect			236 133 372 20
 			rsStyle			3		// ROW
-			text		@RS_O_FULL
-			cvar		"r_fullscreen"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
-			descText		@RS_O_FULL_D
+			text		@RS_O_MODE
+			cvar		"ui_rsRes"
+			cvarStrList		{ @RS_MODE_DESKTOP "desktop" @RS_RES_1280X720 "1280x720" @RS_RES_1366X768 "1366x768" @RS_RES_1600X900 "1600x900" @RS_RES_1920X1080 "1920x1080" @RS_RES_2560X1440 "2560x1440" @RS_RES_3840X2160 "3840x2160" @RS_RES_2560X1080 "2560x1080" @RS_RES_3440X1440 "3440x1440" @RS_RES_1280X800 "1280x800" @RS_RES_1680X1050 "1680x1050" @RS_RES_1920X1200 "1920x1200" @RS_RES_1024X768 "1024x768" @RS_RES_1280X1024 "1280x1024" @RS_RES_1600X1200 "1600x1200" @RS_MODE_CUSTOM "custom" }
+			descText		@RS_O_MODE_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; }
+			action { play "sound/interface/button1.wav" ; uiScript rs_displayRes ; }
 		}
 		itemDef
 		{
 			group		"set_video"
 			type			12
 			rect			236 154 372 20
-			rsStyle			3		// ROW
-			text		@RS_O_BORDER
-			cvar		"r_noborder"
-			cvarFloatList	{ @RS_ON 0 @RS_OFF 1 }
-			descText		@RS_O_BORDER_D
-			visible			0
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			group		"set_video"
-			type			12
-			rect			236 175 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_VSYNC
 			cvar		"r_swapInterval"
@@ -1886,7 +1872,7 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 196 372 20
+			rect			236 175 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_FPS
 			cvar		"com_maxfps"
@@ -1899,7 +1885,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 217 372 20
+			rect			236 196 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_FOV
 			cvarFloat		"cg_fov" 80 80 130
@@ -1911,7 +1897,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 238 372 20
+			rect			236 217 372 20
 			rsStyle			3		// ROW
 			text		@RS_O_GAMMA
 			cvarFloat		"r_gamma" 1 0.5 3
@@ -3134,10 +3120,22 @@
 		}
 		itemDef
 		{
+			group		"keys_resolve"
+			type			13
+			rect			236 266 372 19
+			rsStyle			3		// ROW
+			text		@RS_K_SHOT
+			cvar		"screenshot"
+			descText		@RS_K_SHOT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 274 372 24
+			rect			236 294 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S

@@ -1442,6 +1442,10 @@ void UI_RsDefaultKeys( void );	// RESOLVE: ui_resolve.c
 void UI_RsProfileFrame( void );	// RESOLVE 1.3.1: ui_resolve.c
 void UI_RsProfileReset( void );
 void UI_RsProfileModel( void );
+void UI_RsDisplayGet( void );	// RESOLVE 1.3.1: tela cheia, sem borda ou janela, e a resolução
+void UI_RsDisplayMode( void );
+void UI_RsDisplayRes( void );
+qboolean UI_RsScreenshotKey( int key, qboolean down );
 
 void UI_LoadMenus(const char *menuFile, qboolean reset) {
 	pc_token_t token;
@@ -6207,6 +6211,12 @@ static void UI_RunMenuScript(char **args)
 			trap->Cvar_Set( "rs_dismember", UI_Cvar_VariableString( "rs_dismemberView" ) );
 		} else if (Q_stricmp(name, "rs_profileModel") == 0) {	// RESOLVE 1.3.1: aba Perfil
 			UI_RsProfileModel();
+		} else if (Q_stricmp(name, "rs_displayGet") == 0) {	// RESOLVE 1.3.1: Configurações, Tela
+			UI_RsDisplayGet();
+		} else if (Q_stricmp(name, "rs_displayMode") == 0) {
+			UI_RsDisplayMode();
+		} else if (Q_stricmp(name, "rs_displayRes") == 0) {
+			UI_RsDisplayRes();
 		} else if (Q_stricmp(name, "rs_profileReset") == 0) {
 			UI_RsProfileReset();
 		} else if (Q_stricmp(name, "rs_defaultKeys") == 0) {	// RESOLVE: teclas recomendadas (aba RESOLVE do menu de teclas)
@@ -10122,6 +10132,8 @@ UI_KeyEvent
 =================
 */
 void UI_KeyEvent( int key, qboolean down ) {
+	if ( UI_RsScreenshotKey( key, down ) )	// RESOLVE 1.3.1: a tecla de screenshot também vale nos menus
+		return;
 	if (Menu_Count() > 0) {
 		menuDef_t *menu = Menu_GetFocused();
 		if (menu) {

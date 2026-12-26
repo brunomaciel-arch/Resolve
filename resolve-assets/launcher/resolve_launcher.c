@@ -9,6 +9,7 @@ O motor não é alterado.
 Com os dois motores na pasta, pergunta uma vez qual usar e guarda em resolve\resolve_motor.txt.
 Para trocar: segure Shift ao abrir, ou use Resolve.exe -openjk / Resolve.exe -eternaljk.
 O EternalJK ignora a pasta do mod por padrão (fs_globalcfg 1); aqui ele abre com fs_globalcfg 0.
+cl_ratioFix 0: as letras do Resolve já vêm na proporção da tela, e ele as apertaria de novo.
 
 Compilar (Linux, MinGW): sh resolve-assets/launcher/build.sh
 */
@@ -193,7 +194,7 @@ int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
 	}
 
 	if ( _snwprintf( cmd, RS_CMDMAX, L"\"%s\" +set fs_game " RS_MOD L"%s%s%s", engine[use],
-			use == RS_ETERNALJK ? L" +set fs_globalcfg 0" : L"", *args ? L" " : L"", args ) < 0 ) {
+			use == RS_ETERNALJK ? L" +set fs_globalcfg 0 +set cl_ratioFix 0" : L"", *args ? L" " : L"", args ) < 0 ) {
 		RS_Error( L"Linha de comando longa demais.", L"Command line too long." );
 		return 1;
 	}

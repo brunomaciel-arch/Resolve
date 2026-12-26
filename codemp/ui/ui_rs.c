@@ -26,7 +26,7 @@ Licença: GPLv2, a mesma do OpenJK.
 // RESOLVE: interface dos menus
 #include "ui_local.h"
 #include "ui_rs.h"
-#include "rs_fonts.h"
+#include "rs_fontpick.h"	// e rs_fonts.h
 #include "../game/rs_public.h"
 
 extern displayContextDef_t *DC;
@@ -60,7 +60,7 @@ static vmCvar_t ui_rsLang;
 static vmCvar_t ui_rsBgCycle;
 static vmCvar_t ui_rsVersion;
 
-static qhandle_t rsFonts[RS_FONT_LAST - RS_FONT_FIRST + 1];
+static rsFontSet_t rsFonts[RS_FONT_LAST - RS_FONT_FIRST + 1];
 static float rsXs = 0.75f;			// unidades de altura -> unidades x da tela virtual (640/largura virtual)
 static float rsVW = 853.333f;		// largura virtual da tela em unidades de altura
 static float rsSx = 3.0f, rsSy = 2.25f;	// tela virtual -> pixels
@@ -218,7 +218,7 @@ static void RS_RegisterFonts( void ) {
 			best = i;
 	}
 	for ( i = 0; i <= RS_FONT_LAST - RS_FONT_FIRST; i++ )
-		rsFonts[i] = trap->R_RegisterFont( va( "%s_a%d", rsFontInfo[i].name, rsFontBuckets[best] ) );
+		RS_FontLoad( &rsFonts[i], &rsFontInfo[i], rsFontBuckets[best] );
 }
 
 static void RS_FindShots( void ) {
@@ -276,6 +276,8 @@ void RS_UI_Init( void ) {
 		for ( n = 0; n < 2; n++ )
 			for ( i = 0; i < 3; i++ )
 				trap->Cvar_Register( &c, rsRgbCvars[n][i], def[n][i], CVAR_ARCHIVE );
+		trap->Cvar_Register( &c, "ui_rsDisplay", "0", CVAR_TEMP );	// RESOLVE 1.3.1
+		trap->Cvar_Register( &c, "ui_rsRes", "desktop", CVAR_TEMP );
 		trap->Cvar_Register( &ui_rsRgbShow, "ui_rsRgbShow", "0", CVAR_TEMP );
 		trap->Cvar_Register( &ui_rsStyleShow, "ui_rsStyleShow", "0", CVAR_TEMP );
 	}
@@ -299,8 +301,15 @@ void RS_UI_Init( void ) {
 	// as fontes novas já vêm corrigidas para a proporção; a correção do motor apertaria de novo
 	trap->Cvar_Set( "r_aspectCorrectFonts", "0" );
 	// RESOLVE 1.1.0: no EternalJK é cl_ratioFix que aperta as letras; fica salvo só no config da pasta resolve
-	if ( trap->Cvar_VariableValue( RS_ENGINE_CVAR ) != RS_ENGINE_OPENJK )
+	if ( trap->Cvar_VariableValue( RS_ENGINE_CVAR ) != RS_ENGINE_OPENJK ) {
+		const qboolean was = trap->Cvar_VariableValue( "cl_ratioFix" ) ? qtrue : qfalse;
+
 		trap->Cvar_Set( "cl_ratioFix", "0" );
+		// RESOLVE 1.3.1: no JoF o renderizador só vê a mudança ao reiniciar o vídeo; sem isso, na primeira
+		// abertura as letras saíam estreitas. Uma vez só: o valor fica salvo (e o Resolve.exe já o passa)
+		if ( was && trap->Cvar_VariableValue( RS_ENGINE_CVAR ) == RS_ENGINE_JOF )
+			trap->Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
+	}
 
 	RS_RegisterFonts();
 	rsSh.white = DC->whiteShader;
@@ -450,16 +459,25 @@ const char *RS_UI_MenuSet( const char *def, qboolean ingame ) {
 // ---------------------------------------------------------------------------
 // menus novos usam 5..10; com o tema ligado, os menus originais (1..4) também
 // passam para as fontes novas, num tamanho parecido com o das fontes do jogo
+static int RS_Pick( int font, float *scale ) {
+	const int k = font - RS_FONT_FIRST;
+	return RS_FontPick( &rsFonts[k], &rsFontInfo[k], scale, rsSy, trap->Cvar_VariableValue( "r_fontSharpness" ) );
+}
+
+static qhandle_t RS_PickHandle( int font, float *scale ) {
+	return rsFonts[font - RS_FONT_FIRST].h[RS_Pick( font, scale )];
+}
+
 int RS_UI_FontHandle( int iMenuFont, float *scale ) {
-	if ( !ui_rsTheme.integer || !rsFonts[0] )
+	if ( !ui_rsTheme.integer || !rsFonts[0].h[0] )
 		return 0;
 	if ( iMenuFont >= RS_FONT_FIRST && iMenuFont <= RS_FONT_LAST )
-		return rsFonts[iMenuFont - RS_FONT_FIRST];
+		return RS_PickHandle( iMenuFont, scale );
 	switch ( iMenuFont ) {
-	case FONT_SMALL:	*scale *= 1.05f; return rsFonts[RS_FONT_TEXT - RS_FONT_FIRST];
-	case FONT_MEDIUM:	*scale *= 1.10f; return rsFonts[RS_FONT_TEXT - RS_FONT_FIRST];
-	case FONT_LARGE:	*scale *= 0.92f; return rsFonts[RS_FONT_DISP - RS_FONT_FIRST];
-	case FONT_SMALL2:	*scale *= 0.95f; return rsFonts[RS_FONT_TEXT - RS_FONT_FIRST];
+	case FONT_SMALL:	*scale *= 1.05f; return RS_PickHandle( RS_FONT_TEXT, scale );
+	case FONT_MEDIUM:	*scale *= 1.10f; return RS_PickHandle( RS_FONT_TEXT, scale );
+	case FONT_LARGE:	*scale *= 0.92f; return RS_PickHandle( RS_FONT_DISP, scale );
+	case FONT_SMALL2:	*scale *= 0.95f; return RS_PickHandle( RS_FONT_TEXT, scale );
 	}
 	return 0;
 }
@@ -469,7 +487,8 @@ static const rsFontInfo_t *RS_FontInfo( int font ) {
 }
 
 // largura (unidades x da tela virtual) do texto numa fonte nova, em "em" de altura
-static float RS_StrLen( const char *text, qhandle_t font, float scale ) {
+static float RS_StrLen( const char *text, int menuFont, float scale ) {
+	const qhandle_t font = RS_PickHandle( menuFont, &scale );
 	if ( trap->ext.R_Font_StrLenPixels )	// largura com fração (OpenJK)
 		return trap->ext.R_Font_StrLenPixels( text, font, scale );
 	return (float)trap->R_Font_StrLenPixels( text, font, scale );
@@ -479,24 +498,7 @@ static float RS_TextW( const char *text, int font, float em ) {
 	float scale = em / RS_FontInfo( font )->em;
 	if ( !text || !text[0] )
 		return 0;
-	return RS_StrLen( text, rsFonts[font - RS_FONT_FIRST], scale );
-}
-
-// distância do topo do texto até a linha de base, com a variante que o motor vai escolher
-// (RE_Font_GetVariant: a menor que seja do tamanho pedido ou maior)
-static float RS_BaseOffset( const rsFontInfo_t *fi, float scale ) {
-	float sharp = trap->Cvar_VariableValue( "r_fontSharpness" );
-	int req, i;
-	if ( sharp <= 0 )
-		sharp = 1.0f;
-	req = (int)( fi->vpoint[0] * scale * sharp * rsSy );
-	if ( fi->nv <= 1 || req <= fi->vpoint[0] )
-		return fi->voff[0] * scale;
-	for ( i = 1; i < fi->nv - 1; i++ ) {
-		if ( req <= fi->vpoint[i] )
-			break;
-	}
-	return fi->voff[i] * scale * fi->vpoint[0] / (float)fi->vpoint[i];
+	return RS_StrLen( text, font, scale );
 }
 
 // desenha texto: y é a linha de base; align 0 esquerda, 1 centro, 2 direita
@@ -504,16 +506,18 @@ static float RS_Text( float x, float y, int font, float em, const vec4_t color, 
 	const rsFontInfo_t *fi = RS_FontInfo( font );
 	float scale = em / fi->em;
 	float w;
+	int n;
 
 	if ( !text || !text[0] )
 		return 0;
-	w = RS_StrLen( text, rsFonts[font - RS_FONT_FIRST], scale );
+	w = RS_StrLen( text, font, scale );
+	n = RS_Pick( font, &scale );
 	if ( align == 1 )
 		x -= w * 0.5f;
 	else if ( align == 2 )
 		x -= w;
-	trap->R_Font_DrawString( (int)floorf( x + 0.5f ), (int)floorf( y - RS_BaseOffset( fi, scale ) + 0.5f ), text, color,
-		rsFonts[font - RS_FONT_FIRST], -1, scale );
+	trap->R_Font_DrawString( (int)floorf( x + 0.5f ), (int)floorf( y - fi->voff[n] * scale + 0.5f ), text, color,
+		rsFonts[font - RS_FONT_FIRST].h[n], -1, scale );
 	return w;
 }
 
@@ -1556,7 +1560,7 @@ static void RS_PaintDetail( itemDef_t *item, float a ) {
 		RS_Text( r->x + pad + 54.0f * rsXs, y, RS_FONT_MONO, 6.6f, c, kn[0] ? kn : "-", 0 );
 		y += 15.0f;
 	}
-	if ( f->cvar && f->type != ITEM_TYPE_BUTTON ) {
+	if ( f->cvar && f->type != ITEM_TYPE_BUTTON && Q_stricmp( f->cvar, "ui_rsDisplay" ) && Q_stricmp( f->cvar, "ui_rsRes" ) ) {
 		trap->SE_GetStringTextString( "RS_CONSOLE", tmp, sizeof( tmp ) );
 		RS_Color( RS_WHITE, 0.45f * a, c );
 		RS_Text( r->x + pad, y, RS_FONT_TEXT, 6.8f, c, tmp, 0 );
@@ -2332,7 +2336,7 @@ static void RS_PaintChoice( itemDef_t *item, float a, float h ) {
 // ---------------------------------------------------------------------------
 qboolean RS_UI_ItemPaint( itemDef_t *item ) {
 	float a, h;
-	if ( !rsFonts[0] || item->rsStyle <= RSS_NONE || item->rsStyle >= RSS_COUNT )
+	if ( !rsFonts[0].h[0] || item->rsStyle <= RSS_NONE || item->rsStyle >= RSS_COUNT )
 		return qfalse;
 	a = RS_Appear( item );
 	h = RS_Hover( item );
@@ -2457,7 +2461,7 @@ void RS_UI_DrawConnect( const uiClientState_t *cs, qboolean downloading ) {
 	vec4_t c;
 
 	RS_ChooseScreen();
-	if ( !rsFonts[0] )
+	if ( !rsFonts[0].h[0] )
 		RS_RegisterFonts();
 	if ( !rsLoadArt )
 		rsLoadArt = trap->R_RegisterShaderNoMip( "gfx/rs/load/duel" );

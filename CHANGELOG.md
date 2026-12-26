@@ -24,6 +24,9 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
   shots that hit and duels won without losing health, against players, bots or both. Kills and duels won also show in the
   main menu. Saved only on your computer. Perfect blocks count saber blows, not shots.
 - **Guard and Posture** and **Arena** tabs in the F7 menu.
+- **Borderless full screen**, in Settings › Display, next to full screen and window. The resolution list now has the current
+  sizes (1366x768, 1600x900, 1920x1080, ultrawide and 4K).
+- **Screenshot key** in Settings › Keys › RESOLVE.
 
 ### Changed
 - **Breaking a guard shoves the player to the side of the blow** (`rs_breakPush`): a swing from their left sends them to the
@@ -31,6 +34,15 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **0.6 s after the break, they can walk again**, at 70% speed, and try to escape the decisive blow (`rs_breakMove`,
   `rs_breakMoveSpeed`). Still no blocking, attacking, jumping or Force. Bots from Knight up run too.
 - Large menus no longer take up to two seconds to show their last items.
+
+### Fixed
+- **Blurry, stretched text** in the menus, HUD, scoreboard and chat. OpenJK picked letters made for 480 lines on every screen
+  below 960 lines (1600x900, 1366x768, 1280x720), and EternalJK did it at any resolution. Resolve now picks the size itself.
+  Letters are also a little sharper at 1920x1080.
+- Narrow, spaced-out letters the first time Resolve opened on the Jedi of Freedom build of EternalJK.
+- **A key bound to `screenshot` did nothing with a menu open.**
+- The 1280 x 720 option in Settings › Display opened the game in 800x600.
+- With the keyboard, Enter did not change an option unless the mouse was over it.
 
 ## [1.3.0] - 2026-12-25
 

@@ -639,5 +639,5 @@ int main( int argc, char **argv ) {
 	if ( focus )
 		RS_UI_DrawCursor();
 	fclose( dump );
-	return 0;
+	return stretched ? 3 : 0;	// letra esticada = borrada
 }

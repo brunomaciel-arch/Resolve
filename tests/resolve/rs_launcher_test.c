@@ -52,7 +52,7 @@ static void want( const char *what, const wchar_t *exe, const wchar_t *cmd, int 
 #define OJK L"openjk.x86_64.exe"
 #define EJK L"eternaljk.x86_64.exe"
 #define G L"+set fs_game resolve"
-#define GE L"+set fs_game resolve +set fs_globalcfg 0"
+#define GE L"+set fs_game resolve +set fs_globalcfg 0 +set cl_ratioFix 0"
 int main( void ) {
 	run( L"+connect 1.2.3.4", OJK, NULL );	want( "só OpenJK", OJK, G L" +connect 1.2.3.4", 0, 0 );
 	run( L"", EJK, NULL );					want( "só EternalJK", EJK, GE, 0, 0 );

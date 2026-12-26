@@ -163,6 +163,9 @@ RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · G · F7 · F8	Mouse 2 · Mouse 3 · G · F7 · F
 RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
 RS_DISM_FULL	Full	Completo
 RS_DISM_LIMBS	Limbs only	Só membros
+RS_DISP_BORDER	Borderless full screen	Tela cheia sem borda
+RS_DISP_FULL	Full screen	Tela cheia
+RS_DISP_WIN	Window	Janela
 RS_DM_EMPTY	No demos yet. Record one in a game with /record and stop with /stoprecord.	Nenhuma demo ainda. Grave numa partida com /record e pare com /stoprecord.
 RS_DM_HOW	Recording	Gravando
 RS_DM_HOW_D	Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.	Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui.
@@ -481,6 +484,8 @@ RS_K_RSMENU	Resolve menu	Menu do Resolve
 RS_K_RSMENU_D	Opens the Resolve options, in the main menu and in game.	Abre as opções do Resolve, no menu principal e no jogo.
 RS_K_SCORES	Scores	Placar
 RS_K_SCORES_D	Shows the scoreboard.	Mostra o placar.
+RS_K_SHOT	Screenshot	Captura de tela
+RS_K_SHOT_D	Works with a menu open too. Saved in Documents, My Games, OpenJK (or EternalJK), resolve, screenshots.	Vale também com um menu aberto. Fica em Documentos, My Games, OpenJK (ou EternalJK), resolve, screenshots.
 RS_K_SIGHT	Sight	Visão
 RS_K_SIGHT_D	Force Sight.	Visão da Força.
 RS_K_SPEED	Speed	Velocidade
@@ -603,11 +608,11 @@ RS_O_AUTOSW	Weapon auto switch	Trocar arma ao pegar
 RS_O_AUTOSW_D	What happens when you pick up a weapon.	O que acontece ao pegar uma arma.
 RS_O_BGCYCLE	Background change	Troca do fundo
 RS_O_BGCYCLE_D	Seconds between map pictures in the main menu.	Segundos entre as fotos de mapa no menu principal.
-RS_O_BORDER	Window border	Borda da janela
-RS_O_BORDER_D	Only for windowed mode. Needs Apply.	Só para o modo janela. Precisa aplicar.
 RS_O_CROSS	Crosshair	Mira
 RS_O_CROSS_D	Choose the crosshair, its size and color.	Escolher a mira, o tamanho e a cor.
 RS_O_CROSS_S	F7 > Crosshair	F7 > Mira
+RS_O_DISP	Display mode	Modo de tela
+RS_O_DISP_D	Borderless uses the desktop resolution and lets you switch windows without the screen blinking. Needs Apply.	Sem borda usa a resolução da área de trabalho e deixa trocar de janela sem a tela piscar. Precisa aplicar.
 RS_O_DL	Download files	Baixar arquivos
 RS_O_DLIGHT	Dynamic lights	Luzes dinâmicas
 RS_O_DLIGHT_D	Lightsabers and shots light up the scene.	Sabres e tiros iluminam o cenário.
@@ -628,8 +633,6 @@ RS_O_FPSSHOW_D	Frames per second in the corner.	Quadros por segundo no canto.
 RS_O_FPS_D	125 or 333 are the classic values for movement in JKA.	125 ou 333 são os valores clássicos para o movimento no JKA.
 RS_O_FREELOOK	Free look	Olhar livre
 RS_O_FREELOOK_D	The mouse always turns the view.	O mouse sempre vira a visão.
-RS_O_FULL	Full screen	Tela cheia
-RS_O_FULL_D	Off with no border gives a borderless window. Needs Apply.	Desligada e sem borda vira janela sem borda. Precisa aplicar.
 RS_O_GAMMA	Brightness	Brilho
 RS_O_GAMMA_D	Overall brightness of the game.	Brilho geral do jogo.
 RS_O_GLOW	Glow	Brilho dos sabres
@@ -740,6 +743,20 @@ RS_RC_GUNS	Firearms	Armas de fogo
 RS_RC_HUD	HUD	HUD
 RS_RC_PISTOL	Saber & Blaster Pistol	Saber & Blaster Pistol
 RS_RC_RULES	Rules	Regras
+RS_RES_1024X768	1024 x 768	1024 x 768
+RS_RES_1280X1024	1280 x 1024	1280 x 1024
+RS_RES_1280X720	1280 x 720	1280 x 720
+RS_RES_1280X800	1280 x 800	1280 x 800
+RS_RES_1366X768	1366 x 768	1366 x 768
+RS_RES_1600X1200	1600 x 1200	1600 x 1200
+RS_RES_1600X900	1600 x 900	1600 x 900
+RS_RES_1680X1050	1680 x 1050	1680 x 1050
+RS_RES_1920X1080	1920 x 1080	1920 x 1080
+RS_RES_1920X1200	1920 x 1200	1920 x 1200
+RS_RES_2560X1080	2560 x 1080	2560 x 1080
+RS_RES_2560X1440	2560 x 1440	2560 x 1440
+RS_RES_3440X1440	3440 x 1440	3440 x 1440
+RS_RES_3840X2160	3840 x 2160	3840 x 2160
 RS_RS_BOTS	Bot difficulty	Dificuldade dos bots
 RS_RS_NOW	Current values	Valores atuais
 RS_RS_PRESETS	Rule presets	Presets de regras

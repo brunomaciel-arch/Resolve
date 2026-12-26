@@ -191,6 +191,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - Perfect block cues: white blade, a closing ring for the counter and a rising tone for each one in a row.
 - Arena: a second dimension of the map for whoever comes in, bots included.
 - Profile tab with your numbers, and kills and duels won in the main menu.
+- Fixed blurry, stretched text below 960 lines on OpenJK and at any resolution on EternalJK.
+- Borderless full screen and current resolutions in Settings > Display, and the screenshot key works with a menu open.
 ## 1.3.0
 - Private duels in their own dimension: nobody outside can hit, push or get in the way, and several duels run at once.
 - Outside a duel, you see the duelists and walk through them, or make them translucent or hidden.

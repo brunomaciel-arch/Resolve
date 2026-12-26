@@ -14,6 +14,11 @@ Peso da guarda, tiros para a mira, Arena e Perfil. Tudo em game, cgame e ui, sem
 - **Perfil** (`cg_resolve_profile.c`, `ui_resolve.c`): 4ª aba em Personagem, no menu e no jogo, com filtro Tudo / Pessoas / Bots (com NPCs) e Zerar números com confirmação. Kills e Duelos vencidos no menu principal, ao lado do cartão do jogador, que abre o Perfil. Tudo na cvar `rs_profile`, só no computador do jogador. Os perfeitos contam golpes de sabre, não tiros: uma rajada valeria dezenas.
 - **F7**: abas Guarda e Postura e Arena. Tecla própria para `rs_dim`.
 - Menus grandes: o atraso de entrada dos itens parava só no último (até 2 s na aba Tela do F7); agora para no 30º.
+- **Letras borradas e esticadas** (relato de Dixxxie no JKHub, em 1600x900): o OpenJK escolhe o tamanho da letra com `vidHeight / 480` em inteiros (900/480 = 1), então abaixo de 960 linhas usava a letra de 480 e esticava 1,9x; em 1080p, 1,12x. O EternalJK nem tem essa escolha: esticava em qualquer tela. Agora o mod registra cada tamanho como fonte e escolhe (`ui/rs_fontpick.h`), igual nos três motores. O motor falso dos testes fazia a conta certa e escondia o defeito: agora faz a do OpenJK, e `run_tests` acusa letra esticada em qualquer menu em 1600x900, 1366x768, 1280x720 e 2560x1440.
+- **JoF, primeira abertura com letras estreitas**: o cliente dele limpa o aviso de mudança de `cl_ratioFix` antes do renderizador ver. O Resolve.exe passa `cl_ratioFix 0`; aberto sem ele, o ui reinicia o vídeo uma vez.
+- **Screenshot com menu aberto** (mesmo relato): o motor entrega a tecla ao menu e não roda o que está ligado a ela. `UI_RsScreenshotKey` roda, menos ao digitar num campo. Linha própria em Teclas.
+- **Tela cheia sem borda** em Configurações > Tela (`ui_rsDisplay`), com resoluções atuais (`ui_rsRes`, por `r_mode -1`). A opção 1280 x 720 usava `r_mode 13`, que não existe, e caía em 800x600.
+- Enter e setas mudam a opção com foco sem o mouse por cima.
 - Testes: `rs_dim_test`, `rs_dim_cg_test`, `rs_hit_test`, `rs_pmove_test` e `rs_hud_test` ampliados. No motor: Arena com bot (OpenJK) e com duas pessoas (OpenJK e EternalJK).
 
 ## 1.3.0 — 24/12/2026

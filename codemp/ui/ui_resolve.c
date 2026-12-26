@@ -127,6 +127,97 @@ void UI_RsTela_f( void ) {
 
 /*
 ===========================================================================
+Tela nas Configurações (1.3.1)
+
+O motor divide a escolha em r_fullscreen, r_noborder, r_mode e o tamanho
+personalizado. Aqui são duas linhas: ui_rsDisplay (0 tela cheia, 1 tela cheia
+sem borda, 2 janela) e ui_rsRes ("desktop", "custom" ou LxA). Nada muda até o
+botão Aplicar (vid_restart).
+===========================================================================
+*/
+
+enum { RS_DISP_FULL, RS_DISP_BORDERLESS, RS_DISP_WINDOW };
+
+static const char *rsResList[] = {	// as mesmas da lista em resolve-assets/gen_ui.py
+	"1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160", "2560x1080", "3440x1440",
+	"1280x800", "1680x1050", "1920x1200", "1024x768", "1280x1024", "1600x1200"
+};
+
+void UI_RsDisplayGet( void ) {
+	// os tamanhos prontos do motor (r_mode 0 a 12)
+	static const char *modes[] = { "320x240", "400x300", "512x384", "640x480", "800x600", "960x720", "1024x768",
+		"1152x864", "1280x1024", "1600x1200", "2048x1536", "856x480", "2400x600" };
+	const int	mode = (int)trap->Cvar_VariableValue( "r_mode" );
+	const char	*res = "custom";
+	char		now[32] = "";
+	int			i;
+
+	trap->Cvar_Set( "ui_rsDisplay", va( "%d", trap->Cvar_VariableValue( "r_fullscreen" ) ? RS_DISP_FULL
+		: trap->Cvar_VariableValue( "r_noborder" ) ? RS_DISP_BORDERLESS : RS_DISP_WINDOW ) );
+	if ( mode == -2 )
+		res = "desktop";
+	else {
+		if ( mode >= 0 && mode < (int)ARRAY_LEN( modes ) )
+			Q_strncpyz( now, modes[mode], sizeof( now ) );
+		else if ( mode == -1 )
+			Com_sprintf( now, sizeof( now ), "%dx%d", (int)trap->Cvar_VariableValue( "r_customwidth" ), (int)trap->Cvar_VariableValue( "r_customheight" ) );
+		for ( i = 0; i < (int)ARRAY_LEN( rsResList ); i++ )
+			if ( !strcmp( now, rsResList[i] ) )
+				res = rsResList[i];
+	}
+	trap->Cvar_Set( "ui_rsRes", res );
+}
+
+void UI_RsDisplayRes( void ) {
+	char	res[32];
+	int		w, h;
+
+	trap->Cvar_VariableStringBuffer( "ui_rsRes", res, sizeof( res ) );
+	if ( !Q_stricmp( res, "desktop" ) )
+		trap->Cvar_Set( "r_mode", "-2" );
+	else {
+		trap->Cvar_Set( "r_mode", "-1" );
+		if ( sscanf( res, "%dx%d", &w, &h ) == 2 ) {	// "custom" fica com o tamanho que já estava
+			trap->Cvar_Set( "r_customwidth", va( "%d", w ) );
+			trap->Cvar_Set( "r_customheight", va( "%d", h ) );
+		}
+	}
+}
+
+void UI_RsDisplayMode( void ) {
+	const int mode = (int)trap->Cvar_VariableValue( "ui_rsDisplay" );
+
+	trap->Cvar_Set( "r_fullscreen", mode == RS_DISP_FULL ? "1" : "0" );
+	trap->Cvar_Set( "r_noborder", mode == RS_DISP_BORDERLESS ? "1" : "0" );
+	if ( mode == RS_DISP_BORDERLESS ) {	// do tamanho da área de trabalho, no canto dela
+		trap->Cvar_Set( "r_centerWindow", "1" );
+		trap->Cvar_Set( "ui_rsRes", "desktop" );
+		UI_RsDisplayRes();
+	}
+}
+
+/*
+O motor manda as teclas para o menu e não roda o que está ligado a elas: com um
+menu aberto, /bind F11 screenshot não fazia nada.
+*/
+qboolean Menu_RsTyping( void );
+
+qboolean UI_RsScreenshotKey( int key, qboolean down ) {
+	char bind[256];
+
+	if ( key <= 0 || key >= MAX_KEYS || Menu_RsTyping() )
+		return qfalse;
+	bind[0] = 0;
+	trap->Key_GetBindingBuf( key, bind, sizeof( bind ) );
+	if ( Q_stricmpn( bind, "screenshot", 10 ) )
+		return qfalse;
+	if ( down )
+		trap->Cmd_ExecuteText( EXEC_APPEND, va( "%s\n", bind ) );
+	return qtrue;
+}
+
+/*
+===========================================================================
 Menu de opções do Resolve
 ===========================================================================
 */

@@ -56,11 +56,16 @@ ignores them.
 INSTALL (LINUX): the "resolve" folder next to OpenJK's "base" folder, and
 the executable started with +set fs_game resolve. The .dll files can stay.
 
-SCREEN: in the console (~ key) type /rs_tela to use your desktop
+SCREEN: Settings > Display has full screen, borderless full screen and
+window, and the resolution. Press Apply.
+Or, in the console (~ key), type /rs_tela to use your desktop
 resolution, or /rs_tela 1920 1080 for any size. If the picture looks
 blurry: /rs_tela nitida (textures and filters at maximum) or
 /rs_tela janela (borderless window the size of the screen).
 /rs_tela info shows the real size the game is drawing at.
+SCREENSHOTS: /bind F11 screenshot, or Settings > Keys > RESOLVE. Works with a
+menu open too. Saved in Documents\My Games\OpenJK\resolve\screenshots (with
+EternalJK, EternalJK instead of OpenJK).
 
 
 HOW BLOCKING WORKS

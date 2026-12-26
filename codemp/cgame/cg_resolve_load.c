@@ -11,7 +11,7 @@ Licença: GPLv2, a mesma do OpenJK.
 ===========================================================================
 */
 #include "cg_local.h"
-#include "../ui/rs_fonts.h"
+#include "../ui/rs_fontpick.h"	// e rs_fonts.h
 #include "game/bg_saga.h"	// bgSiegeClasses (sinal da classe no placar)
 
 #define RS_LD_FONTS		6	// rs_disp, rs_dispb, rs_text, rs_textb, rs_mono, rs_caps (ordem de rsFontInfo)
@@ -33,7 +33,7 @@ static const vec4_t ldRed	= { 1.000f, 0.231f, 0.306f, 1.0f };
 static struct {
 	qboolean	init;
 	int			fontKey;
-	qhandle_t	font[RS_LD_FONTS];
+	rsFontSet_t	font[RS_LD_FONTS];
 	qhandle_t	white, gradH, gradV, vignette, diamond, diamondLine;
 	float		vw, xs, sx, sy;			// largura virtual (unid. de altura), 640/vw, pixels por unidade
 	int			start;
@@ -142,12 +142,12 @@ static void LD_Screen( void ) {
 			best = i;
 	}
 	for ( i = 0; i < RS_LD_FONTS; i++ )
-		ld.font[i] = trap->R_RegisterFont( va( "%s_a%d", rsFontInfo[i].name, rsFontBuckets[best] ) );
+		RS_FontLoad( &ld.font[i], &rsFontInfo[i], rsFontBuckets[best] );
 }
 
 static qboolean LD_Init( void ) {
 	if ( ld.init )
-		return ld.font[LDF_TEXT] ? qtrue : qfalse;
+		return ld.font[LDF_TEXT].h[0] ? qtrue : qfalse;
 	ld.init = qtrue;
 	ld.white = trap->R_RegisterShaderNoMip( "white" );
 	ld.gradH = trap->R_RegisterShaderNoMip( "gfx/rs/grad_h" );
@@ -159,34 +159,25 @@ static qboolean LD_Init( void ) {
 	LD_Screen();
 	LD_LoadStrings();
 	ld.start = trap->Milliseconds();
-	return ld.font[LDF_TEXT] ? qtrue : qfalse;
+	return ld.font[LDF_TEXT].h[0] ? qtrue : qfalse;
 }
 
-static float LD_BaseOffset( const rsFontInfo_t *fi, float scale ) {
+static int LD_Pick( int font, float *scale ) {
 	char buf[16];
-	float sharp;
-	int req, i;
+
 	trap->Cvar_VariableStringBuffer( "r_fontSharpness", buf, sizeof( buf ) );
-	sharp = atof( buf );
-	if ( sharp <= 0 )
-		sharp = 1.0f;
-	req = (int)( fi->vpoint[0] * scale * sharp * ld.sy );
-	if ( fi->nv <= 1 || req <= fi->vpoint[0] )
-		return fi->voff[0] * scale;
-	for ( i = 1; i < fi->nv - 1; i++ ) {
-		if ( req <= fi->vpoint[i] )
-			break;
-	}
-	return fi->voff[i] * scale * fi->vpoint[0] / (float)fi->vpoint[i];
+	return RS_FontPick( &ld.font[font], &rsFontInfo[font], scale, ld.sy, atof( buf ) );
 }
 
 static float LD_TextW( const char *text, int font, float em ) {
 	float scale = em / rsFontInfo[font].em;
+	qhandle_t h;
 	if ( !text || !text[0] )
 		return 0;
+	h = ld.font[font].h[LD_Pick( font, &scale )];
 	if ( trap->ext.R_Font_StrLenPixels )
-		return trap->ext.R_Font_StrLenPixels( text, ld.font[font], scale );
-	return (float)trap->R_Font_StrLenPixels( text, ld.font[font], scale );
+		return trap->ext.R_Font_StrLenPixels( text, h, scale );
+	return (float)trap->R_Font_StrLenPixels( text, h, scale );
 }
 
 // y = linha de base; align 0 esquerda, 1 centro, 2 direita
@@ -194,6 +185,7 @@ static float LD_Text( float x, float y, int font, float em, const vec4_t color, 
 	const rsFontInfo_t *fi = &rsFontInfo[font];
 	float scale = em / fi->em, w;
 	vec4_t c;
+	int n;
 	if ( !text || !text[0] )
 		return 0;
 	w = LD_TextW( text, font, em );
@@ -202,7 +194,8 @@ static float LD_Text( float x, float y, int font, float em, const vec4_t color, 
 	else if ( align == 2 )
 		x -= w;
 	VectorCopy4( color, c );
-	trap->R_Font_DrawString( (int)floorf( x + 0.5f ), (int)floorf( y - LD_BaseOffset( fi, scale ) + 0.5f ), text, c, ld.font[font], -1, scale );
+	n = LD_Pick( font, &scale );
+	trap->R_Font_DrawString( (int)floorf( x + 0.5f ), (int)floorf( y - fi->voff[n] * scale + 0.5f ), text, c, ld.font[font].h[n], -1, scale );
 	return w;
 }
 
@@ -760,10 +753,10 @@ int CG_RsTextFont( int iMenuFont, float *scale ) {
 		return 0;
 	LD_Screen();
 	switch ( iMenuFont ) {
-	case FONT_SMALL:	*scale *= 1.05f; return ld.font[LDF_TEXT];
-	case FONT_MEDIUM:	*scale *= 1.10f; return ld.font[LDF_TEXT];
-	case FONT_LARGE:	*scale *= 0.92f; return ld.font[LDF_DISP];
-	case FONT_SMALL2:	*scale *= 0.95f; return ld.font[LDF_TEXT];
-	default:			*scale *= 1.10f; return ld.font[LDF_TEXT];
+	case FONT_SMALL:	*scale *= 1.05f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
+	case FONT_MEDIUM:	*scale *= 1.10f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
+	case FONT_LARGE:	*scale *= 0.92f; return ld.font[LDF_DISP].h[LD_Pick( LDF_DISP, scale )];
+	case FONT_SMALL2:	*scale *= 0.95f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
+	default:			*scale *= 1.10f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
 	}
 }

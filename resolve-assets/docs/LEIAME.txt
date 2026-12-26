@@ -55,11 +55,16 @@ o mod nao altera. Os arquivos .so sao a versao Linux; o Windows ignora.
 INSTALACAO (LINUX): a pasta "resolve" ao lado da pasta "base" do OpenJK e
 o executavel aberto com +set fs_game resolve. Os .dll podem ficar.
 
-TELA: no console (tecla ~) digite /rs_tela para usar a resolucao da area
+TELA: em Configuracoes > Tela ha tela cheia, tela cheia sem borda e janela, e
+a resolucao. Depois, Aplicar.
+Ou, no console (tecla ~), digite /rs_tela para usar a resolucao da area
 de trabalho, ou /rs_tela 1920 1080 para qualquer tamanho. Se a imagem
 ficar borrada: /rs_tela nitida (texturas e filtros no maximo) ou
 /rs_tela janela (janela sem borda do tamanho da tela). /rs_tela info
 mostra o tamanho real em que o jogo esta desenhando.
+CAPTURAS: /bind F11 screenshot, ou Configuracoes > Teclas > RESOLVE. Vale
+tambem com um menu aberto. Ficam em Documentos\My Games\OpenJK\resolve\
+screenshots (no EternalJK, EternalJK no lugar de OpenJK).
 
 
 COMO O BLOQUEIO FUNCIONA

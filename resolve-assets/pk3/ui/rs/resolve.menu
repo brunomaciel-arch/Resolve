@@ -1983,10 +1983,22 @@
 		}
 		itemDef
 		{
+			group		"rs_keys"
+			type			13
+			rect			236 280 372 20
+			rsStyle			3		// ROW
+			text		@RS_K_SHOT
+			cvar		"screenshot"
+			descText		@RS_K_SHOT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			name		"rs_defaultkeys"
 			group		"rs_keys"
 			type			1
-			rect			236 288 372 24
+			rect			236 309 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S

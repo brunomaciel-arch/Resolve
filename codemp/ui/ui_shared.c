@@ -101,6 +101,11 @@ displayContextDef_t *DC = NULL;
 static qboolean g_waitingForKey = qfalse;
 static qboolean g_editingField = qfalse;
 
+// RESOLVE 1.3.1: digitando num campo ou escolhendo uma tecla (as teclas não podem fazer outra coisa)
+qboolean Menu_RsTyping( void ) {
+	return ( g_editingField || g_waitingForKey ) ? qtrue : qfalse;
+}
+
 static itemDef_t *g_bindItem = NULL;
 static itemDef_t *g_editItem = NULL;
 
@@ -3353,10 +3358,15 @@ qboolean Item_ListBox_HandleKey(itemDef_t *item, int key, qboolean down, qboolea
 	return qfalse;
 }
 
+// RESOLVE 1.3.1: as linhas com foco respondem ao teclado sem o mouse por cima (o rodapé dos menus diz "Enter: mudar")
+static qboolean Item_RsKeyboard( const itemDef_t *item, int key ) {
+	return ( item->rsStyle && ( key == A_ENTER || key == A_KP_ENTER || key == A_CURSOR_LEFT || key == A_CURSOR_RIGHT ) ) ? qtrue : qfalse;
+}
+
 qboolean Item_YesNo_HandleKey(itemDef_t *item, int key) {
-  if (Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory) && item->window.flags & WINDOW_HASFOCUS && item->cvar)
+  if ((Item_RsKeyboard(item, key) || Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory)) && item->window.flags & WINDOW_HASFOCUS && item->cvar)
 	{
-		if (key == A_MOUSE1 || key == A_ENTER || key == A_MOUSE2 || key == A_MOUSE3)
+		if (key == A_MOUSE1 || key == A_ENTER || key == A_MOUSE2 || key == A_MOUSE3 || Item_RsKeyboard(item, key))
 		{
 	    DC->setCVar(item->cvar, va("%i", !DC->getCVarValue(item->cvar)));
 		  return qtrue;
@@ -3449,9 +3459,9 @@ qboolean Item_Multi_HandleKey(itemDef_t *item, int key)
 	multiDef_t *multiPtr = item->typeData.multi;
 	if (multiPtr)
 	{
-		if (Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory) && item->window.flags & WINDOW_HASFOCUS)
+		if ((Item_RsKeyboard(item, key) || Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory)) && item->window.flags & WINDOW_HASFOCUS)
 		{
-			if (key == A_MOUSE1 || key == A_ENTER || key == A_MOUSE2 || key == A_MOUSE3 || key == A_MWHEELDOWN || key == A_MWHEELUP)
+			if (key == A_MOUSE1 || key == A_ENTER || key == A_MOUSE2 || key == A_MOUSE3 || key == A_MWHEELDOWN || key == A_MWHEELUP || Item_RsKeyboard(item, key))
 			{
 				int current = Item_Multi_FindCvarByValue(item);
 				int max = Item_Multi_CountSettings(item);
@@ -4950,6 +4960,7 @@ static const char *g_bindCommands[] = {
 	"rs_dim",	// RESOLVE 1.3.1: Principal <-> Arena
 	"rs_menu",	// RESOLVE: abre o menu do Resolve
 	"rs_photo",	// RESOLVE 1.0.4: Photo mode
+	"screenshot",	// RESOLVE 1.3.1
 	"messagemode",
 	"messagemode2",
 	"messagemode3",

@@ -36,6 +36,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #include "cg_local.h"
 #include "ui/menudef.h"
 #include "rs_hud.h"
+#include "../ui/rs_fontpick.h"
 #include "ghoul2/G2.h"
 #include "qcommon/qfiles.h"	// RESOLVE: STYLE_DROPSHADOW e STYLE_BLINK
 
@@ -264,13 +265,13 @@ static void RS_DDiamondOutline( float cx, float cy, float rw, float rh, float t,
 // RESOLVE: fontes da interface nova também na HUD (resolve-assets/gen_fonts.py): nítidas e já
 // corrigidas para a proporção da tela, como nos menus. Maiúsculas na Rajdhani espaçada,
 // números na JetBrains Mono, o resto na Inter. Sem as fontes no pk3, volta à ocr_a do jogo.
-static qhandle_t rsHudFont[3];		// 0 maiúsculas, 1 números, 2 texto
+static rsFontSet_t rsHudFont[3];		// 0 maiúsculas, 1 números, 2 texto
+static const rsFontInfo_t *rsHudInfo[3] = { &rsFontInfo[5], &rsFontInfo[4], &rsFontInfo[2] };	// rs_caps, rs_mono, rs_text
 static int rsHudFontKey = -1;
 static int rsHudFontEm[3] = { 10, 7, 7 };
 
 static void RS_HudFonts( void ) {
 	static const int buckets[] = { 100, 83, 75, 56, 42 };
-	static const char *names[] = { "rs_caps", "rs_mono", "rs_text" };
 	float aspect = cgs.glconfig.vidHeight > 0 ? (float)cgs.glconfig.vidWidth / cgs.glconfig.vidHeight : 4.0f / 3.0f;
 	float want = 100.0f * ( 4.0f / 3.0f ) / aspect;
 	char acf[8];
@@ -292,7 +293,7 @@ static void RS_HudFonts( void ) {
 			best = i;
 	}
 	for ( i = 0; i < 3; i++ )
-		rsHudFont[i] = trap->R_RegisterFont( va( "%s_a%d", names[i], buckets[best] ) );
+		RS_FontLoad( &rsHudFont[i], rsHudInfo[i], buckets[best] );
 }
 
 // escolhe a fonte pelo texto: só números e sinais -> mono; tem minúscula -> texto; senão maiúsculas
@@ -312,26 +313,38 @@ static int RS_HudFontKind( const char *text ) {
 // largura e desenho com as fontes novas; a escala é a mesma da ocr_a (altura da maiúscula ~13,3 x escala)
 static const float rsHudEmPerScale[3] = { 22.2f, 18.6f, 18.4f };
 
+static qhandle_t RS_HudPick( int k, float *scale ) {
+	char buf[16];
+
+	trap->Cvar_VariableStringBuffer( "r_fontSharpness", buf, sizeof( buf ) );
+	return rsHudFont[k].h[RS_FontPick( &rsHudFont[k], rsHudInfo[k], scale, cgs.glconfig.vidHeight / 480.0f, atof( buf ) )];
+}
+
 static float RS_HudTextWidth( const char *text, float scale ) {
 	int k = RS_HudFontKind( text );
+	float sc = rsHudEmPerScale[k] * scale / rsHudFontEm[k];
+	qhandle_t h;
 	RS_HudFonts();
-	if ( !rsHudFont[k] )
+	if ( !rsHudFont[k].h[0] )
 		return CG_Text_Width( text, scale, FONT_SMALL );
-	return trap->R_Font_StrLenPixels( text, rsHudFont[k], rsHudEmPerScale[k] * scale / rsHudFontEm[k] );
+	h = RS_HudPick( k, &sc );
+	return trap->R_Font_StrLenPixels( text, h, sc );
 }
 
 static void RS_HudTextPaint( float x, float y, float scale, vec4_t c, const char *text, qboolean blink ) {
 	int k = RS_HudFontKind( text );
 	float sc;
+	qhandle_t h;
 	RS_HudFonts();
-	if ( !rsHudFont[k] ) {
+	if ( !rsHudFont[k].h[0] ) {
 		CG_Text_Paint( x, y, scale, c, text, 0, 0, blink ? ITEM_TEXTSTYLE_BLINK : ITEM_TEXTSTYLE_SHADOWED, FONT_SMALL );
 		return;
 	}
 	sc = rsHudEmPerScale[k] * scale / rsHudFontEm[k];
+	h = RS_HudPick( k, &sc );
 	// mesma linha de base da ocr_a: maiúscula de ~13,3 x escala a partir do topo
 	trap->R_Font_DrawString( (int)( x + 0.5f ), (int)( y + 14.0f * scale - rsHudEmPerScale[k] * scale * ( k == 0 ? 0.94f : 1.0f ) + 0.5f ),
-		text, c, rsHudFont[k] | STYLE_DROPSHADOW | ( blink ? STYLE_BLINK : 0 ), -1, sc );
+		text, c, h | STYLE_DROPSHADOW | ( blink ? STYLE_BLINK : 0 ), -1, sc );
 }
 
 // RESOLVE 1.0.4: as mesmas fontes para o Photo mode (cg_resolve_photo.c)

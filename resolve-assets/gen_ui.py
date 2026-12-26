@@ -685,6 +685,8 @@ def bind_rows():
 			  "Abre as opções do Resolve, no menu principal e no jogo."),
 			B("rs_photo", "PHOTO", "Photo mode", "Photo mode", "Free camera for photos and videos without the interface. Pauses demos and games against bots.",
 			  "Câmera livre para fotos e vídeos sem a interface. Pausa demos e partidas contra bots."),
+			B("screenshot", "SHOT", "Screenshot", "Captura de tela", "Works with a menu open too. Saved in Documents, My Games, OpenJK (or EternalJK), resolve, screenshots.",
+			  "Vale também com um menu aberto. Fica em Documentos, My Games, OpenJK (ou EternalJK), resolve, screenshots."),
 		]),
 	]
 
@@ -761,17 +763,20 @@ def settings_menu(name, ingame, start):
 	on_off = [(tr("ON", "On", "Ligado"), 1), (tr("OFF", "Off", "Desligado"), 0)]
 	on_off = [(on_off[1][0], 0), (on_off[0][0], 1)]
 	# --- tela
-	modes = [(tr("MODE_DESKTOP", "Desktop resolution", "Resolução da área de trabalho"), -2), (tr("MODE_CUSTOM", "Custom (r_customwidth)", "Personalizada (r_customwidth)"), -1),
-			 ("1280 x 720", 13), ("1280 x 1024", 8), ("1600 x 1200", 9), ("1024 x 768", 6)]
+	# as resoluções são as mesmas de rsResList (ui_resolve.c); r_mode só tem tamanhos antigos
+	modes = [(tr("MODE_DESKTOP", "Desktop resolution", "Resolução da área de trabalho"), "desktop")]
+	modes += [(tr("RES_" + r.upper(), r.replace("x", " x "), r.replace("x", " x ")), r) for r in ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160", "2560x1080", "3440x1440",
+			  "1280x800", "1680x1050", "1920x1200", "1024x768", "1280x1024", "1600x1200")]
+	modes += [(tr("MODE_CUSTOM", "Custom (r_customwidth)", "Personalizada (r_customwidth)"), "custom")]
 	rows("set_video", 92, [
 		dict(kind="sec", text=tr("S_DISPLAY", "Display", "Tela")),
-		dict(kind="multi", text=tr("O_MODE", "Resolution", "Resolução"), cvar="r_mode", cvarFloatList=modes,
+		dict(kind="multi", text=tr("O_DISP", "Display mode", "Modo de tela"), cvar="ui_rsDisplay",
+			 cvarFloatList=[(tr("DISP_FULL", "Full screen", "Tela cheia"), 0), (tr("DISP_BORDER", "Borderless full screen", "Tela cheia sem borda"), 1), (tr("DISP_WIN", "Window", "Janela"), 2)],
+			 action=[SND, "uiScript rs_displayMode"],
+			 descText=tr("O_DISP_D", "Borderless uses the desktop resolution and lets you switch windows without the screen blinking. Needs Apply.",
+						 "Sem borda usa a resolução da área de trabalho e deixa trocar de janela sem a tela piscar. Precisa aplicar.")),
+		dict(kind="multi", text=tr("O_MODE", "Resolution", "Resolução"), cvar="ui_rsRes", cvarStrList=modes, action=[SND, "uiScript rs_displayRes"],
 			 descText=tr("O_MODE_D", "Desktop resolution is the sharpest. Needs Apply.", "A resolução da área de trabalho é a mais nítida. Precisa aplicar.")),
-		dict(kind="multi", text=tr("O_FULL", "Full screen", "Tela cheia"), cvar="r_fullscreen", cvarFloatList=on_off,
-			 descText=tr("O_FULL_D", "Off with no border gives a borderless window. Needs Apply.", "Desligada e sem borda vira janela sem borda. Precisa aplicar.")),
-		dict(kind="multi", text=tr("O_BORDER", "Window border", "Borda da janela"), cvar="r_noborder",
-			 cvarFloatList=[(tr("ON", "On", "Ligado"), 0), (tr("OFF", "Off", "Desligado"), 1)],
-			 descText=tr("O_BORDER_D", "Only for windowed mode. Needs Apply.", "Só para o modo janela. Precisa aplicar.")),
 		dict(kind="multi", text=tr("O_VSYNC", "Vertical sync", "Sincronia vertical"), cvar="r_swapInterval", cvarFloatList=on_off,
 			 descText=tr("O_VSYNC_D", "Removes tearing; adds a little input delay.", "Tira o rasgo da imagem; adiciona um pouco de atraso.")),
 		dict(kind="multi", text=tr("O_FPS", "Frame limit", "Limite de quadros"), cvar="com_maxfps",
@@ -908,7 +913,7 @@ def settings_menu(name, ingame, start):
 	m.add(name="detail", style=DETAIL, r=(630, 92, 184, 240), rsAnchor=RIGHT, decoration=True)
 	hints(m, tr("HINTS_SETTINGS", "UP DOWN:choose|Enter:change|Backspace:clear key|Esc:back",
 				"UP DOWN:escolher|Enter:mudar|Backspace:apagar tecla|Esc:voltar"))
-	m.onOpen = ["uiScript loadControls"] + show(start, "keys_resolve" if start == "keys" and name.endswith("_rs") else None)
+	m.onOpen = ["uiScript loadControls", "uiScript rs_displayGet"] + show(start, "keys_resolve" if start == "keys" and name.endswith("_rs") else None)
 	return m
 
 

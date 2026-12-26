@@ -160,6 +160,9 @@ for spec in main.menu:main servers.menu:joinserver create.menu:createserver char
 		if [ $? -ne 0 ] || echo "$log" | grep -q "ERROR"; then echo "FALHOU: $m ($lang): $log" | head -3; UIOK=1; fi
 		[ -s "$OUT/ui.dump" ] || { echo "FALHOU: $m ($lang) não desenhou nada"; UIOK=1; }
 	done
+	for res in "1600 900" "1366 768" "1280 720" "2560 1440"; do	# 1.3.1: nenhuma letra esticada (o OpenJK errava abaixo de 960 linhas)
+		"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" /dev/null $res en "$ROOT/resolve-assets/pk3/ui/rs/$f" $m - >/dev/null 2>&1 || { echo "FALHOU: $m em $res"; UIOK=1; }
+	done
 done
 "$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 en "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @rgb || UIOK=1	# 1.0.4: cor livre
 for lang in en pt; do	# 0.6.1: tela de conexão
@@ -167,7 +170,7 @@ for lang in en pt; do	# 0.6.1: tela de conexão
 		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
 done
 for spec in resolve.menu:resolve character.menu:playerMenu character.menu:playerMenu2 ingame_char.menu:ingame_player ingame_char.menu:ingame_player2; do	# 1.2.1: grade de imagens com o mouse
-	for res in "1920 1080" "1024 768" "2560 1080" "1280 800" "3440 1440"; do
+	for res in "1920 1080" "1600 900" "1366 768" "1280 720" "3840 2160" "1024 768" "2560 1080" "1280 800" "3440 1440"; do
 		RS_GRID=1 "$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" /dev/null $res en "$ROOT/resolve-assets/pk3/ui/rs/${spec%%:*}" ${spec##*:} - 2>/dev/null || { echo "FALHOU: grade de ${spec##*:} em $res"; UIOK=1; }
 	done
 done
@@ -196,6 +199,7 @@ gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cga
 	"$ROOT/codemp/cgame/cg_resolve_load.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 LOK=0
 for lang in en pt; do
+	"$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" /dev/null 1600 900 $lang 4 >/dev/null 2>&1 || { echo "FALHOU: carregamento $lang em 1600x900"; LOK=1; }
 	for stage in 0 4 8; do
 		"$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/load.dump" 1920 1080 $lang $stage >/dev/null 2>&1 || { echo "FALHOU: carregamento $lang etapa $stage"; LOK=1; }
 		grep -q "levelshots/mp/duel1" "$OUT/load.dump" && grep -q "fonts/rs_dispb" "$OUT/load.dump" || { echo "FALHOU: carregamento sem foto ou fonte ($lang $stage)"; LOK=1; }
