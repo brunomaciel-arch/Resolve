@@ -5,7 +5,7 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
-## [1.3.0] - 2026-12-24
+## [1.3.0] - 2026-12-25
 
 ### Added
 - **Isolated private duels**: each pair fights in its own dimension of the same map, and several duels can run at once.
