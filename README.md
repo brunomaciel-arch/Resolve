@@ -70,11 +70,19 @@ Resolve is a game mod on top of [OpenJK](https://github.com/JACoders/OpenJK). It
     <td align="center"><sub>Server browser</sub></td>
     <td align="center"><sub>Character: saber, with kyber crystals, styles and trail</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/images/menu_ingame.jpg" alt="In-game menu over the match"></td>
+    <td><img src="docs/images/menu_profile.jpg" alt="Profile tab with the character and the numbers"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>In-game menu (screenshot)</sub></td>
+    <td align="center"><sub>Character: profile (screenshot)</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/images/hud.png" alt="HUD elements" width="100%"></p>
 
-<sub>Menus and HUD rendered outside the game by the mod's own drawing code (the same programs the
+<sub>The last two are screenshots. The other menus and the HUD were rendered outside the game by the mod's own drawing code (the same programs the
 tests use). In game, the menu background is the map's artwork and the 3D character and saber
 models are shown.</sub>
 
@@ -134,15 +142,23 @@ change that (`rs_combo*`) or go back to the original style rule (`rs_allStyles 0
 A style of its own for one saber: Desann's or Tavion's swings, your choice, with a DL-44 in the left hand. The pistol stays on
 the left thigh until you aim.
 
-- **Hold alternate attack** to draw and aim; attack shoots. Let go and it returns to the holster.
+<p align="center"><img src="docs/images/pistol.webp" alt="Shots from the left hand against a bot that blocks them with two sabers" width="100%"></p>
+
+- **Hold alternate attack** to draw and aim; attack shoots. Let go and it returns to the holster. Pressed during a swing, it
+  waits for the swing to end.
 - **Faster than the common pistol**: it fires 20% more often, and its shots fly 20% faster.
 - **Block** drops the aim and raises the guard at once, with the whole perfect window.
 - **The barrel follows the real line of the shot**, and the reticle marks where it lands.
 - **Two aiming poses**, seen by everyone, and the camera over either shoulder, in **F7 › Saber & Blaster Pistol**.
 
-<p align="center"><img src="docs/images/menu_pistol.jpg" alt="Saber &amp; Blaster Pistol tab in the F7 menu" width="80%"></p>
+<table>
+  <tr>
+    <td><img src="docs/images/photo_pistol.jpg" alt="The shot leaves the pistol in the left hand, with the saber drawn back"></td>
+    <td><img src="docs/images/menu_pistol.jpg" alt="Saber &amp; Blaster Pistol tab in the F7 menu"></td>
+  </tr>
+</table>
 
-The saber is not thrown in this style. It is not available in private duels, Siege or Jedi Master, and bots do not use it.
+In this style alternate attack is only the aim: no thrown saber and no two-button special. It is not available in private duels, Siege or Jedi Master, and bots do not use it.
 Servers can turn it off with `rs_pistolRule 0`.
 
 ### Holster
@@ -192,6 +208,8 @@ A private duel takes place in **a dimension of its own**: the same map, only for
 bodies, blades, shots, Force or sounds get in, and several duels can run at once. Challenge with your saber out, as in
 Jedi Academy; it takes **5 seconds without fighting** before you can challenge or accept.
 
+<p align="center"><img src="docs/images/duel_dimension.webp" alt="A private duel in its own dimension: one white saber against two" width="100%"></p>
+
 - **Outside**, you see the duelists and walk through them, so you can watch from up close without getting in the way.
   You can also make them translucent or hide them, with their sounds.
 - **The winner** returns with full health and Force, the shield from before the duel and clean Posture. A canceled duel
@@ -229,6 +247,8 @@ They are saved on your computer and only you can see them. **Reset numbers** cle
 
 Hold `G` to throw a hook where you aim: a wall, a ledge or a player up to 3000 units away. It pulls you there much faster
 than running, slows down on arrival, and you hang for as long as you hold the key.
+
+<p align="center"><img src="docs/images/photo_grapple.jpg" alt="Flying into a hall after letting go of the hook" width="100%"></p>
 
 - Let go halfway to keep the momentum, or jump to hop onto the ledge. Landing after it does not hurt.
 - On a player, it lets go by itself a few steps away, already slow.
@@ -309,6 +329,14 @@ that cools down and no blood. Both are on by default; **F7 › Effects** has the
   <tr>
     <td><img src="docs/images/photo_parry.jpg" alt="A running attack caught by the white saber"></td>
     <td><img src="docs/images/photo_window.jpg" alt="The same duel from behind, in front of the window"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/photo_duel_white.jpg" alt="Orange, purple and white sabers in a private duel"></td>
+    <td><img src="docs/images/photo_duel_close.jpg" alt="The white blade held against two sabers"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/photo_pistol_far.jpg" alt="Pistol shot crossing the courtyard"></td>
+    <td><img src="docs/images/photo_holdout.jpg" alt="White blade drawn back in front of the temple"></td>
   </tr>
 </table>
 <p align="center"><sub>Taken with Photo mode, with light color grading.</sub></p>

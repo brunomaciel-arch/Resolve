@@ -268,10 +268,10 @@ static void RS_GunCmd( playerState_t *ps ) {
 Sabre e pistola (1.2.2): o ataque alternativo seguro puxa a pistola e mira. O
 bloqueio tem prioridade: apertado na mira, a pistola sai e a guarda sobe no
 mesmo quadro. A mira espera o golpe acabar, e soltar a mira com o ataque
-apertado não vira golpe.
+apertado não vira golpe. Neste estilo o alternativo é só a mira: não sai o
+especial de Tavion ou Desann, nem junto do ataque primário (1.3.1).
 */
 #define RS_PISTOL_DRAW		150		// ms da mão no coldre até poder atirar
-#define RS_PISTOL_KATA		60		// ataque e alternativo quase juntos ainda são o especial do estilo
 
 static qboolean RS_PistolCanAim( playerState_t *ps ) {
 	if ( ps->saberInFlight || !ps->saberEntityNum || ps->saberLockTime > pm->cmd.serverTime )
@@ -300,9 +300,7 @@ static void RS_PistolCmd( playerState_t *ps ) {
 	const qboolean	attack = ( pm->cmd.buttons & BUTTON_ATTACK ) ? qtrue : qfalse;
 	const qboolean	alt = ( pm->cmd.buttons & BUTTON_ALT_ATTACK ) ? qtrue : qfalse;
 	const qboolean	block = ( pm->cmd.buttons & BUTTON_RS_BLOCK ) ? qtrue : qfalse;
-	const qboolean	altHeld = ( *flags2 & RS_FLAG2_PISTOLALT ) ? qtrue : qfalse;
 
-	*flags2 = alt ? ( *flags2 | RS_FLAG2_PISTOLALT ) : ( *flags2 & ~RS_FLAG2_PISTOLALT );
 	if ( !RS_PistolForm( ps ) || ps->weapon != WP_SABER ) {
 		RS_PistolStop( ps );
 		*flags2 &= ~RS_FLAG2_PISTOLHELD;
@@ -310,20 +308,14 @@ static void RS_PistolCmd( playerState_t *ps ) {
 	}
 
 	if ( *flags2 & RS_FLAG2_PISTOLAIM ) {
-		if ( ps->weaponTime <= RS_PISTOL_DRAW - RS_PISTOL_KATA )
-			*flags2 &= ~RS_FLAG2_PISTOLNEW;
-		if ( alt && attack && ( *flags2 & RS_FLAG2_PISTOLNEW ) && PM_CanDoKata() ) {
-			RS_PistolStop( ps );	// os dois botões juntos: especial, como sempre
-			return;
-		}
 		if ( !alt || block || !RS_PistolCanAim( ps ) ) {
 			RS_PistolStop( ps );
 			if ( attack )
 				*flags2 |= RS_FLAG2_PISTOLHELD;
 		}
 	}
-	else if ( alt && !attack && !block && ps->stats[STAT_RS_GUARD] <= 0 && ps->weaponTime <= 0 && RS_PistolCanAim( ps ) ) {
-		*flags2 |= RS_FLAG2_PISTOLAIM | RS_FLAG2_PISTOLNEW;
+	else if ( alt && !block && ps->stats[STAT_RS_GUARD] <= 0 && ps->weaponTime <= 0 && RS_PistolCanAim( ps ) ) {
+		*flags2 |= RS_FLAG2_PISTOLAIM;
 		*flags2 &= ~RS_FLAG2_PISTOLHELD;
 		ps->weaponTime = RS_PISTOL_DRAW;
 	}
@@ -338,9 +330,10 @@ static void RS_PistolCmd( playerState_t *ps ) {
 		*flags2 &= ~RS_FLAG2_PISTOLHELD;
 	else if ( *flags2 & RS_FLAG2_PISTOLHELD )
 		pm->cmd.buttons &= ~BUTTON_ATTACK;
-	// nesta forma o alternativo não arremessa o sabre; com o ataque já apertado, ainda é o especial do estilo
-	if ( alt && ( block || !( pm->cmd.buttons & BUTTON_ATTACK ) || altHeld || !PM_CanDoKata() ) )
-		pm->cmd.buttons &= ~BUTTON_ALT_ATTACK;
+	// o alternativo é só a mira: nem arremesso, nem especial. Seguro com o ataque, não
+	// deixa começar outro golpe: o atual termina e a pistola sobe
+	if ( alt )
+		pm->cmd.buttons &= ~( ( block || ( ps->brokenLimbs & ( 1 << BROKENLIMB_LARM ) ) ) ? BUTTON_ALT_ATTACK : ( BUTTON_ALT_ATTACK | BUTTON_ATTACK ) );
 }
 
 /*

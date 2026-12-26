@@ -795,6 +795,19 @@ static void test_grapple( void ) {
 	rsParams.rs_grapple = 0;
 	CHECK( !pull( 8, G, 0 ), "rs_grapple 0" );
 
+	/* 1.3.1: pose de voo, puxado e depois de solto, até parar no chão */
+	hang(); ps.groundEntityNum = ENTITYNUM_NONE; ps.legsAnim = BOTH_RUN1; ps.torsoAnim = BOTH_STAND1; ps.saberMove = LS_READY;
+	RS_GrappleFly(); CHECK( ps.legsAnim == BOTH_RUN1, "sem ter saído do chão pelo gancho: nada" );
+	pull( 8, G, 0 ); ps.torsoAnim = BOTH_FORCEGRIP_HOLD; RS_GrappleFly(); CHECK( ps.legsAnim == BOTH_FORCEINAIR1 && ps.torsoAnim == BOTH_FORCEGRIP_HOLD && ps.inAirAnim, "puxado: pernas voando, mãos na corda" );
+	pull( 8, 0, 0 ); ps.legsAnim = BOTH_INAIR1; RS_GrappleFly(); CHECK( ps.legsAnim == BOTH_FORCEINAIR1 && ps.torsoAnim == BOTH_FORCEINAIR1, "solto: o corpo todo, e a pose encolhida do JKA não fica" );
+	ps.torsoAnim = BOTH_A1_T__B_; ps.saberMove = LS_A_T2B; ps.weaponTime = 200; RS_GrappleFly(); CHECK( ps.torsoAnim == BOTH_A1_T__B_ && ps.legsAnim == BOTH_FORCEINAIR1, "golpe no ar: o tronco é dele" );
+	ps.saberMove = LS_READY; ps.weaponTime = 0; ps.torsoAnim = BOTH_STAND1; ps.stats[STAT_RS_GUARD] = 5; RS_GrappleFly(); CHECK( ps.torsoAnim == BOTH_STAND1, "guarda no ar: idem" ); ps.stats[STAT_RS_GUARD] = 0;
+	ps.groundEntityNum = 0; ps.legsAnim = BOTH_RUN1; ps.legsTimer = 0; VectorSet( ps.velocity, 400, 0, 0 ); RS_GrappleFly(); CHECK( ps.legsAnim == BOTH_RUN1, "raspou no chão: corre" );
+	ps.groundEntityNum = ENTITYNUM_NONE; RS_GrappleFly(); CHECK( ps.legsAnim == BOTH_FORCEINAIR1, "e volta a voar na beirada" );
+	ps.groundEntityNum = 0; ps.legsTimer = 0; VectorClear( ps.velocity ); RS_GrappleFly(); ps.groundEntityNum = ENTITYNUM_NONE; ps.legsAnim = BOTH_INAIR1; RS_GrappleFly(); CHECK( ps.legsAnim == BOTH_INAIR1, "parou no chão: daí em diante, o JKA" );
+	hang(); ps.groundEntityNum = ENTITYNUM_NONE; pull( 8, G, 0 ); pull( 8, 0, 0 ); ps.groundEntityNum = 0; VectorSet( ps.velocity, 300, 0, 0 ); pm->cmd.upmove = 127; RS_GrappleFly(); pm->cmd.upmove = 0;
+	ps.groundEntityNum = ENTITYNUM_NONE; ps.legsAnim = BOTH_JUMP1; RS_GrappleFly(); CHECK( ps.legsAnim == BOTH_JUMP1, "pulou do chão: a animação do pulo" );
+
 	hang();
 	ps.saberMove = LS_A_T2B;
 	ps.weaponTime = 40;
@@ -1031,12 +1044,20 @@ static void test_pistol( void ) {
 		CHECK( n[0] >= 29 && n[0] <= 31 && n[1] >= 35 && n[1] <= 37, "em 24 s: %d tiros a 100%%, %d a 120%%", n[0], n[1] );
 	}
 	pistolOn( SS_TAVION ); pst( 16, alt ); ps.weapon = WP_BLASTER; pst( 16, 0 ); CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_PISTOLAIM ), "trocou de arma" );
-	/* especial do estilo: os dois botões juntos */
-	pistolOn( SS_DESANN ); fakeKata = qtrue;
-	CHECK( pst( 16, alt | atk ) == ( alt | atk ) && !pistolFrame, "juntos: especial" );
-	pistolOn( SS_DESANN ); fakeKata = qtrue; pst( 16, alt ); CHECK( pst( 16, alt | atk ) == ( alt | atk ) && !pistolFrame && !shots, "ataque logo depois (32 ms): ainda é o especial" );
-	pistolOn( SS_DESANN ); fakeKata = qtrue; pst( 16, alt ); pst( 200, alt ); pst( 16, alt | atk ); pst( 800, alt | atk );
-	CHECK( shots == 2 && RS_PistolAiming( &ps ), "mirando de verdade: sempre tiro, nunca o especial (%d)", shots );
+	/* 1.3.1: neste estilo o alternativo nunca vira o especial de Tavion ou Desann, em nenhuma ordem */
+	for ( i = 0; i < 2; i++ ) {
+		int k, leak = 0;
+		pistolOn( i ? SS_DESANN : SS_TAVION ); fakeKata = qtrue;
+		CHECK( pst( 16, alt | atk ) == atk && pistolFrame && RS_PistolAiming( &ps ), "juntos: mira, não especial" );
+		pst( 200, alt | atk ); CHECK( shots == 1, "e atira (%d)", shots );
+		pistolOn( i ? SS_DESANN : SS_TAVION ); fakeKata = qtrue; pst( 16, alt ); CHECK( pst( 16, alt | atk ) == atk && RS_PistolAiming( &ps ), "ataque logo depois da mira: continua mirando" );
+		/* o caso do Bruno: golpe com o ataque seguro, e então o alternativo junto */
+		pistolOn( i ? SS_DESANN : SS_TAVION ); fakeKata = qtrue; pst( 16, atk ); PM_SetSaberMove( LS_A_T2B ); ps.weaponTime = 300;
+		for ( k = 0; k < 18; k++ ) leak |= pst( 16, alt | atk );
+		CHECK( !leak && !RS_PistolAiming( &ps ), "no meio do golpe, com os dois: nem especial, nem outro golpe" );
+		PM_SetSaberMove( LS_READY ); ps.weaponTime = 0; pst( 16, alt | atk ); pst( 16, alt | atk ); CHECK( RS_PistolAiming( &ps ), "golpe acabou: a pistola sobe" );
+		pistolOn( i ? SS_DESANN : SS_TAVION ); fakeKata = qtrue; ps.brokenLimbs = 1 << BROKENLIMB_LARM; CHECK( pst( 16, alt | atk ) == atk, "braço esquerdo quebrado: sem mira, o sabre segue" ); ps.brokenLimbs = 0;
+	}
 	/* mirar freia */
 	pistolOn( SS_TAVION ); pm->cmd.forwardmove = 127; pst( 16, alt ); CHECK( pm->cmd.forwardmove == 64, "correndo na mira: anda" );
 	/* a linha do tiro: à esquerda dos olhos, na direção do olhar */

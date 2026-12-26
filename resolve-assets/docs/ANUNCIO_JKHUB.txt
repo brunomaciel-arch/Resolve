@@ -74,6 +74,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [/list]
 
 [size=6][b]Private duels in their own dimension[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/duel_dimension.gif[/img][/center]
 [list]
 [*][b]The duel takes place in its own dimension:[/b] the same map, only for the two who accepted. Nobody else's bodies, blades, shots, Force or sounds get in, and several duels can run at once.
 [*][b]Watch without getting in the way:[/b] outside, you see the duelists and walk through them. You can also make them translucent or hide them, with their sounds.
@@ -92,11 +93,13 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [/list]
 
 [size=6][b]Your profile[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_profile.jpg[/img][/center]
 [list]
 [*]Kills, duels won, perfect blocks, streaks, decisive blows, returned shots that hit and more, against players, bots or both. In Character > Profile, with kills and duels also in the main menu. Saved on your computer, and only you can see it.
 [/list]
 
 [size=6][b]Grapple[/b][/size]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_grapple.jpg[/img][/center]
 [list]
 [*][b]Hold G[/b] to be pulled to the wall, ledge or player you aim at, much faster than running. Let go to keep the momentum, or jump to hop onto a ledge.
 [*]It needs 3 seconds without fighting, lets go when you attack, block or get hit, and does not work in duels: it is for reaching a fight, not for leaving one.
@@ -116,16 +119,18 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [/list]
 
 [size=6][b]Saber & Blaster Pistol[/b][/size]
-[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_pistol.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/pistol.gif[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_pistol.jpg[/img][/center]
 [list]
 [*][b]A fighting style of its own[/b], for one saber: Desann's or Tavion's swings, your choice, with a DL-44 pistol in the left hand.
-[*][b]Hold alternate attack[/b] to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh.
+[*][b]Hold alternate attack[/b] to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh. In this style that button only aims: no thrown saber and no two-button special.
 [*][b]Faster than the common pistol:[/b] it fires 20% more often, and its shots fly 20% faster.
 [*][b]Block drops the aim and raises the guard at once[/b], with the whole perfect window.
 [*][b]The barrel follows the real line of the shot[/b], and the reticle marks where it lands.
 [*]Two aiming poses, seen by everyone, and the camera over either shoulder.
 [*]Not available in private duels, Siege or Jedi Master, and bots do not use it.
 [/list]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_pistol.jpg[/img][/center]
 
 [size=6][b]Saber look[/b][/size]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/trail.jpg[/img][/center]
@@ -147,6 +152,9 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [size=6][b]Photo mode and camera[/b][/size]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_guard.jpg[/img][/center]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_window.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_duel_white.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_duel_close.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/photo_holdout.jpg[/img][/center]
 
 [size=4][b]Photo mode (F8 or /rs_photo)[/b][/size]
 [list]
@@ -163,6 +171,7 @@ Distance, height, shoulder, angle, tilt, field of view and smoothing, changed wi
 
 [size=6][b]New interface[/b][/size]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_main.jpg[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_ingame.jpg[/img][/center]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hud.png[/img][/center]
 [list]
 [*][b]HUD:[/b] guard ring around the crosshair (white while the perfect window lasts), Posture bar, result labels, posture over your opponents' heads, one sound per result and segmented ammo. The original HUD is one option away.
@@ -228,6 +237,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 [*]Profile tab with your numbers, and kills and duels won in the main menu.
 [*]Fixed blurry, stretched text below 960 lines on OpenJK and at any resolution on EternalJK.
 [*]Borderless full screen and current resolutions in Settings > Display, and the screenshot key works with a menu open.
+[*]Fixed: in Saber & Blaster Pistol, alternate attack held together with attack started a special instead of aiming.
+[*]Fixed: after letting go of the grapple, the character could look crouched in the air.
 [/list]
 
 [size=4][b]1.3.0[/b][/size]
@@ -331,7 +342,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 [*]Fonts under the SIL Open Font License 1.1: Rajdhani (Indian Type Foundry), Inter (The Inter Project Authors) and JetBrains Mono (JetBrains).
 [*]Inspired by Sekiro: Shadows Die Twice (posture), Movie Battles II (swingblock) and the SFX Sabers family of mods (saber look). The holster started from the idea in [url=https://github.com/JediofFreedom/JoF_EJK]Jedi of Freedom's EternalJK[/url], by lumaya and JoFKypdurron, and so did the isolated duels and the grapple, which JA+ and EternalJK already had.
 [/list]
-Gameplay images and clips were edited: framing, slow motion, color and, in the gameplay clip, depth of field. Menu and HUD images were rendered outside the game by the mod's own drawing code.
+Gameplay images and clips were edited: framing, slow motion, color and, in the gameplay clip, depth of field. The Profile and in-game menu images are screenshots; the other menu and HUD images were rendered outside the game by the mod's own drawing code.
 
 Star Wars and Jedi Academy are trademarks of their respective owners. Resolve is a non-commercial fan project, not affiliated with or endorsed by Lucasfilm, Disney, Activision or Raven Software.
 

@@ -70,11 +70,19 @@ O Resolve é um mod sobre o [OpenJK](https://github.com/JACoders/OpenJK). Ele s�
     <td align="center"><sub>Servidores</sub></td>
     <td align="center"><sub>Personagem: sabre, com cristais kyber, estilos e rastro</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/images/menu_ingame.jpg" alt="Menu dentro do jogo, sobre a partida"></td>
+    <td><img src="docs/images/menu_profile.jpg" alt="Aba Perfil com o personagem e os números"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Menu dentro do jogo (captura)</sub></td>
+    <td align="center"><sub>Personagem: perfil (captura)</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/images/hud.png" alt="Elementos da HUD" width="100%"></p>
 
-<sub>Menus e HUD desenhados fora do jogo pelo próprio código de desenho do mod (os mesmos programas
+<sub>As duas últimas são capturas. Os outros menus e a HUD foram desenhados fora do jogo pelo próprio código de desenho do mod (os mesmos programas
 dos testes). No jogo, o fundo dos menus é a arte do mapa e aparecem os modelos 3D do personagem e do
 sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 
@@ -134,15 +142,23 @@ Nenhum combo é sem fim: o Rápido, o Tavion, os dois sabres e o bastão param e
 Um estilo próprio, para um sabre: os golpes do Desann ou do Tavion, à sua escolha, com uma DL-44 na mão esquerda. A
 pistola fica na coxa esquerda até você mirar.
 
-- **Segure o ataque alternativo** para puxar e mirar; o ataque atira. Soltou, ela volta ao coldre.
+<p align="center"><img src="docs/images/pistol.webp" alt="Tiros com a mão esquerda contra um bot que os defende com dois sabres" width="100%"></p>
+
+- **Segure o ataque alternativo** para puxar e mirar; o ataque atira. Soltou, ela volta ao coldre. No meio de um golpe, ela
+  espera o golpe acabar.
 - **Mais rápida que a pistola comum**: atira 20% mais vezes, e o tiro viaja 20% mais rápido.
 - **O bloqueio** desfaz a mira e ergue a guarda na hora, com a janela do perfeito inteira.
 - **O cano acompanha a linha real do tiro**, e a mira marca onde ele acerta.
 - **Duas poses de mira**, que todos veem, e a câmera em qualquer um dos ombros, em **F7 › Saber & Blaster Pistol**.
 
-<p align="center"><img src="docs/images/menu_pistol.jpg" alt="Aba Saber &amp; Blaster Pistol do menu F7" width="80%"></p>
+<table>
+  <tr>
+    <td><img src="docs/images/photo_pistol.jpg" alt="O tiro sai da pistola na mão esquerda, com o sabre recolhido"></td>
+    <td><img src="docs/images/menu_pistol.jpg" alt="Aba Saber &amp; Blaster Pistol do menu F7"></td>
+  </tr>
+</table>
 
-O sabre não é arremessado neste estilo. Ele não vale em duelo privado, Siege nem Jedi Master, e os bots não usam. O servidor
+Neste estilo o ataque alternativo é só a mira: sem arremesso do sabre e sem o especial dos dois botões. Ele não vale em duelo privado, Siege nem Jedi Master, e os bots não usam. O servidor
 desliga com `rs_pistolRule 0`.
 
 ### Coldre
@@ -194,6 +210,8 @@ O duelo privado acontece numa **dimensão própria**: o mesmo mapa, só para os 
 Força e sons dos outros não entram, e vários duelos acontecem ao mesmo tempo. Desafie com o sabre na mão, como no Jedi
 Academy; só dá para desafiar ou aceitar depois de **5 segundos sem lutar**.
 
+<p align="center"><img src="docs/images/duel_dimension.webp" alt="Um duelo privado na sua própria dimensão: um sabre branco contra dois" width="100%"></p>
+
 - **De fora**, você vê os duelistas e passa por eles, então dá para assistir de perto sem atrapalhar. Também dá para
   deixá-los translúcidos ou escondê-los, com os sons.
 - **Quem vence** volta com a vida e a Força cheias, o escudo de antes do duelo e a Postura zerada. Um duelo cancelado
@@ -231,6 +249,8 @@ Eles ficam guardados no seu computador e só você vê. **Zerar números** apaga
 
 Segure `G` para lançar um gancho onde você mira: parede, beirada ou jogador, até 3000 unidades de distância. Ele puxa você
 bem mais rápido que a corrida, freia na chegada e deixa você pendurado enquanto segurar a tecla.
+
+<p align="center"><img src="docs/images/photo_grapple.jpg" alt="Voando para dentro de um salão depois de soltar o gancho" width="100%"></p>
 
 - Solte no meio do caminho para manter o embalo, ou pule para subir na beirada. Pousar depois dele não machuca.
 - Preso em um jogador, ele solta sozinho a poucos passos, já devagar.
@@ -311,6 +331,14 @@ brilhando até esfriar, sem sangue. Os dois vêm ligados; **F7 › Efeitos** tem
   <tr>
     <td><img src="docs/images/photo_parry.jpg" alt="Um ataque em corrida segurado pelo sabre branco"></td>
     <td><img src="docs/images/photo_window.jpg" alt="O mesmo duelo por trás, diante da janela"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/photo_duel_white.jpg" alt="Sabres laranja, roxo e branco num duelo privado"></td>
+    <td><img src="docs/images/photo_duel_close.jpg" alt="A lâmina branca segurando dois sabres"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/photo_pistol_far.jpg" alt="Tiro de pistola atravessando o pátio"></td>
+    <td><img src="docs/images/photo_holdout.jpg" alt="Lâmina branca recolhida diante do templo"></td>
   </tr>
 </table>
 <p align="center"><sub>Feitas com o Photo mode, com um leve ajuste de cor.</sub></p>

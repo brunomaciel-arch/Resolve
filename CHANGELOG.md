@@ -43,6 +43,9 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 - **A key bound to `screenshot` did nothing with a menu open.**
 - The 1280 x 720 option in Settings › Display opened the game in 800x600.
 - With the keyboard, Enter did not change an option unless the mouse was over it.
+- **Saber & Blaster Pistol**: holding attack and then alternate attack started Desann's or Tavion's special and the pistol never
+  came up. In this style alternate attack now only aims: the swing in progress ends and the pistol is drawn.
+- **Grapple**: letting go could leave the character in a crouched pose in the air. They now fly with open arms until they land.
 
 ## [1.3.0] - 2026-12-25
 

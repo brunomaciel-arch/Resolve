@@ -5188,6 +5188,8 @@ static void PM_Footsteps( void ) {
 	int			old;
 	int			setAnimFlags = 0;
 
+	RS_GrappleFly();	// RESOLVE 1.3.1: pose de voo depois do gancho
+
 	if ( (PM_InSaberAnim( (pm->ps->legsAnim) ) && !BG_SpinningSaberAnim( (pm->ps->legsAnim) ))
 		|| (pm->ps->legsAnim) == BOTH_STAND1
 		|| (pm->ps->legsAnim) == BOTH_STAND1TO2

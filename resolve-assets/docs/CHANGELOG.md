@@ -19,6 +19,9 @@ Peso da guarda, tiros para a mira, Arena e Perfil. Tudo em game, cgame e ui, sem
 - **Screenshot com menu aberto** (mesmo relato): o motor entrega a tecla ao menu e não roda o que está ligado a ela. `UI_RsScreenshotKey` roda, menos ao digitar num campo. Linha própria em Teclas.
 - **Tela cheia sem borda** em Configurações > Tela (`ui_rsDisplay`), com resoluções atuais (`ui_rsRes`, por `r_mode -1`). A opção 1280 x 720 usava `r_mode 13`, que não existe, e caía em 800x600.
 - Enter e setas mudam a opção com foco sem o mouse por cima.
+- **Saber & Blaster Pistol, alternativo é só a mira** (`RS_PistolCmd`; achado pelo Bruno): atacar e segurar o alternativo com o ataque ainda apertado soltava o especial do Tavion ou do Desann, e a pistola não subia. Agora o alternativo nunca chega ao sabre neste estilo. O golpe em curso acaba, a pistola sobe e o ataque seguro atira. O especial dos dois botões deixa de existir no estilo; em Desann + 1 e Tavion + 1 continua.
+- **Pose do gancho** (`RS_GrappleFly`, `RS_FLAG2_HOOKFLY`): o JKA só escolhe a pose de ar quando o personagem sai do chão pulando; puxado pelo gancho, as pernas ficavam como estavam ou encolhidas. Agora é a pose de voo (`BOTH_FORCEINAIR1`) puxado e depois de solto, até pousar, mesmo raspando no chão no caminho. Golpe, guarda e mira no ar ficam com o tronco.
+- **Travamento com screenshot no Perfil e Alt+Tab** (uma vez, com o Bruno): não reproduzido. Motor, renderizador e módulos com AddressSanitizer, no menu e em partida: Perfil aberto, screenshot, minimizar e voltar várias vezes, 42 trocas de personagem e `vid_restart`, sem nenhum erro de memória.
 - Testes: `rs_dim_test`, `rs_dim_cg_test`, `rs_hit_test`, `rs_pmove_test` e `rs_hud_test` ampliados. No motor: Arena com bot (OpenJK) e com duas pessoas (OpenJK e EternalJK).
 
 ## 1.3.0 — 24/12/2026

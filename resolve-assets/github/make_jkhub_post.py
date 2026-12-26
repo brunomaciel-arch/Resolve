@@ -7,6 +7,7 @@ editor do JKHub, que guarda titulos, listas e imagens).
 
     python3 resolve-assets/github/make_jkhub_post.py [pasta]
 """
+import base64
 import html
 import os
 import re
@@ -74,6 +75,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - Skill follows the `/addbot` level, or you can fix it with `/rs_botSkill 1-4`.
 
 # Private duels in their own dimension
+! duel_dimension.gif
 - **The duel takes place in its own dimension:** the same map, only for the two who accepted. Nobody else's bodies, blades, shots, Force or sounds get in, and several duels can run at once.
 - **Watch without getting in the way:** outside, you see the duelists and walk through them. You can also make them translucent or hide them, with their sounds.
 - **5 seconds without fighting** before you can challenge or accept.
@@ -88,9 +90,11 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - It takes 5 seconds without fighting another player: it is not an escape.
 
 # Your profile
+! menu_profile.jpg
 - Kills, duels won, perfect blocks, streaks, decisive blows, returned shots that hit and more, against players, bots or both. In Character > Profile, with kills and duels also in the main menu. Saved on your computer, and only you can see it.
 
 # Grapple
+! photo_grapple.jpg
 - **Hold G** to be pulled to the wall, ledge or player you aim at, much faster than running. Let go to keep the momentum, or jump to hop onto a ledge.
 - It needs 3 seconds without fighting, lets go when you attack, block or get hit, and does not work in duels: it is for reaching a fight, not for leaving one.
 
@@ -106,14 +110,16 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - Bots follow the same aiming rule. Grenades, mines, emplaced guns and vehicles work as in the original game.
 
 # Saber & Blaster Pistol
-! menu_pistol.jpg
+! pistol.gif
+! photo_pistol.jpg
 - **A fighting style of its own**, for one saber: Desann's or Tavion's swings, your choice, with a DL-44 pistol in the left hand.
-- **Hold alternate attack** to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh.
+- **Hold alternate attack** to draw the pistol and aim, and attack to shoot. Let go and it returns to the holster on the left thigh. In this style that button only aims: no thrown saber and no two-button special.
 - **Faster than the common pistol:** it fires 20% more often, and its shots fly 20% faster.
 - **Block drops the aim and raises the guard at once**, with the whole perfect window.
 - **The barrel follows the real line of the shot**, and the reticle marks where it lands.
 - Two aiming poses, seen by everyone, and the camera over either shoulder.
 - Not available in private duels, Siege or Jedi Master, and bots do not use it.
+! menu_pistol.jpg
 
 # Saber look
 ! trail.jpg
@@ -131,6 +137,9 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 # Photo mode and camera
 ! photo_guard.jpg
 ! photo_window.jpg
+! photo_duel_white.jpg
+! photo_duel_close.jpg
+! photo_holdout.jpg
 ## Photo mode (F8 or /rs_photo)
 - **Free camera** with collision, or orbit around any character, with lens in mm and roll.
 - **Image:** eight color filters, vignette, film grain, letterbox from 2.39:1 to vertical 9:16, composition guides, blade glow and up to three studio lights.
@@ -143,6 +152,7 @@ Distance, height, shoulder, angle, tilt, field of view and smoothing, changed wi
 
 # New interface
 ! menu_main.jpg
+! menu_ingame.jpg
 ! hud.png
 - **HUD:** guard ring around the crosshair (white while the perfect window lasts), Posture bar, result labels, posture over your opponents' heads, one sound per result and segmented ammo. The original HUD is one option away.
 - **Training mode** shows the exact timing of every block, and there is a **colorblind mode**.
@@ -193,6 +203,8 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - Profile tab with your numbers, and kills and duels won in the main menu.
 - Fixed blurry, stretched text below 960 lines on OpenJK and at any resolution on EternalJK.
 - Borderless full screen and current resolutions in Settings > Display, and the screenshot key works with a menu open.
+- Fixed: in Saber & Blaster Pistol, alternate attack held together with attack started a special instead of aiming.
+- Fixed: after letting go of the grapple, the character could look crouched in the air.
 ## 1.3.0
 - Private duels in their own dimension: nobody outside can hit, push or get in the way, and several duels run at once.
 - Outside a duel, you see the duelists and walk through them, or make them translucent or hidden.
@@ -258,7 +270,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - [OpenJK](https://github.com/JACoders/OpenJK) and its contributors, and Raven Software for releasing the Jedi Academy source code under the GPLv2. Resolve is released under the same license.
 - Fonts under the SIL Open Font License 1.1: Rajdhani (Indian Type Foundry), Inter (The Inter Project Authors) and JetBrains Mono (JetBrains).
 - Inspired by Sekiro: Shadows Die Twice (posture), Movie Battles II (swingblock) and the SFX Sabers family of mods (saber look). The holster started from the idea in [Jedi of Freedom's EternalJK](https://github.com/JediofFreedom/JoF_EJK), by lumaya and JoFKypdurron, and so did the isolated duels and the grapple, which JA+ and EternalJK already had.
-Gameplay images and clips were edited: framing, slow motion, color and, in the gameplay clip, depth of field. Menu and HUD images were rendered outside the game by the mod's own drawing code.
+Gameplay images and clips were edited: framing, slow motion, color and, in the gameplay clip, depth of field. The Profile and in-game menu images are screenshots; the other menu and HUD images were rendered outside the game by the mod's own drawing code.
 Star Wars and Jedi Academy are trademarks of their respective owners. Resolve is a non-commercial fan project, not affiliated with or endorsed by Lucasfilm, Disney, Activision or Raven Software.
 Bug reports and ideas are welcome in this thread or on [GitHub]({repo}/issues). For bugs, please include the output of `/rs_info` and, if you can, the console with `/rs_debug 1`.
 """.replace("{repo}", REPO)
@@ -308,4 +320,12 @@ if len(sys.argv) > 1:
 	with open(os.path.join(sys.argv[1], "post_jkhub.html"), "w", encoding="utf-8") as f:
 		f.write('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Resolve for JKHub</title>\n<style>body{max-width:860px;margin:24px auto;padding:0 16px;'
 				'font:16px/1.55 system-ui,sans-serif}</style></head><body>\n%s</body></html>\n' % render(False))
+	# prévia: as mesmas imagens dentro da página, para conferir antes de elas estarem no GitHub (não é para colar)
+	with open(os.path.join(sys.argv[1], "post_jkhub.html"), encoding="utf-8") as f:
+		page = f.read()
+	def embed(m):
+		with open(os.path.join(ROOT, "docs", "images", m.group(1)), "rb") as img:
+			return 'src="data:image/%s;base64,%s"' % (os.path.splitext(m.group(1))[1][1:].replace("jpg", "jpeg"), base64.b64encode(img.read()).decode())
+	with open(os.path.join(sys.argv[1], "post_jkhub_previa.html"), "w", encoding="utf-8") as f:
+		f.write(re.sub(r'src="%s([^"]+)"' % re.escape(RAW), embed, page))
 print("texto: %d palavras" % len(re.sub(r"\[[^\]]*\]", " ", bbcode).split()))

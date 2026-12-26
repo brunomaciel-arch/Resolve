@@ -86,13 +86,12 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
 #define RS_FLAG2_PISTOL		0x0040	// o jogador escolheu o estilo Saber & Blaster Pistol (posto pelo servidor, a partir do userinfo)
 #define RS_FLAG2_PISTOLAIM	0x0080	// pistola na mão esquerda, mirando (ataque alternativo seguro)
 #define RS_FLAG2_PISTOLPOSE2	0x0100	// pose da mira: 0 = pose 1 (raios da Força), 1 = pose 2 (provocação)
-#define RS_FLAG2_PISTOLNEW	0x0800	// acabou de puxar: ataque agora ainda é o especial do estilo
-#define RS_FLAG2_PISTOLALT	0x0400	// o ataque alternativo já estava apertado no quadro anterior
 #define RS_FLAG2_PISTOLHELD	0x0200	// soltou a mira com o ataque apertado: não vira golpe até soltar
 #define RS_FLAG2_GHOST		0x1000	// 1.3.0: acabou de sair de um duelo e ainda encosta em alguém: os dois se atravessam
 #define RS_DIMTAG_WORLD		33		// 1.3.0: etiqueta de camada de NPCs e das coisas deles
 #define RS_FLAG2_GUARDWAIT	0x2000	// 1.3.0: apertou o bloqueio desequilibrado por um perfeito e ainda segura: a guarda sobe quando o braço volta
 #define RS_FLAG2_GRAPPLE	0x4000	// 1.3.0: gancho preso: puxado até ps.lastHitLoc (bg_grapple.c)
+#define RS_FLAG2_HOOKFLY	0x0800	// 1.3.1: no ar por causa do gancho, puxado ou já solto: pose de voo até tocar o chão
 #define RS_FLAG2_GUARDWALK	0x0002	// correndo na guarda (ou na mira, 1.2.0): o movimento foi reduzido ao de andar (sem a guarda pesada)
 
 // modos da postura quebrada (rs_breakMode)

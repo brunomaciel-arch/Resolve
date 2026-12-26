@@ -91,11 +91,53 @@ qboolean RS_GrappleMove( void ) {
 	VectorAdd( ps->velocity, delta, ps->velocity );
 
 	if ( ps->velocity[2] > 0.0f || !pml.walking ) {
+		ps->stats[STAT_RS_FLAGS2] |= RS_FLAG2_HOOKFLY;
 		pml.groundPlane = pml.walking = qfalse;
 		ps->groundEntityNum = ENTITYNUM_NONE;
 	}
 	PM_StepSlideMove( qfalse );
 	return qtrue;
+}
+
+/*
+Pose de voo (1.3.1). O gancho tira a pessoa do chão sem pulo, e o JKA só escolhe
+a animação de quem está no ar na hora em que sai do chão: as pernas ficavam como
+estavam, num passo ou de joelhos dobrados. Aqui valem as do salto da Força, de
+braços abertos, puxado ou já solto, até tocar o chão ou fazer outra coisa.
+Chamado no fim do quadro, por PM_Footsteps.
+*/
+void RS_GrappleFly( void ) {
+	playerState_t	*ps = pm->ps;
+	const qboolean	pulled = RS_Grappling( ps );
+
+	if ( !( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_HOOKFLY ) )
+		return;
+	if ( ps->groundEntityNum != ENTITYNUM_NONE ) {
+		// raspar no chão e seguir no embalo não acaba o voo: na beirada seguinte viria a pose encolhida
+		// do JKA. Acaba quando a pessoa para ou pula
+		if ( pm->cmd.upmove > 0
+			|| ( ps->legsTimer <= 0 && ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1] < 40.0f * 40.0f ) )
+			ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_HOOKFLY;
+		return;
+	}
+	if ( pm->waterlevel > 1 || ps->pm_type != PM_NORMAL || ps->m_iVehicleNum || PM_InKnockDown( ps ) || ps->forceHandExtend == HANDEXTEND_CHOKE
+		|| BG_InSpecialJump( ps->legsAnim ) || BG_FlippingAnim( ps->legsAnim ) || BG_InRoll( ps, ps->legsAnim ) || BG_KickingAnim( ps->legsAnim )
+		|| BG_SaberInSpecial( ps->saberMove )
+		|| ( !pulled && ps->legsAnim >= BOTH_FORCEJUMP1 && ps->legsAnim <= BOTH_FORCELANDRIGHT1 && ps->legsAnim != BOTH_FORCEINAIR1 && ps->velocity[2] > 0.0f ) )
+	{
+		if ( !pulled )
+			ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_HOOKFLY;	// outro movimento, com a animação dele
+		return;
+	}
+	if ( ps->legsAnim != BOTH_FORCEINAIR1 )
+		PM_SetAnim( SETANIM_LEGS, BOTH_FORCEINAIR1, SETANIM_FLAG_OVERRIDE );
+	ps->inAirAnim = qtrue;	// ao tocar o chão, a animação de pouso
+	ps->pm_flags &= ~PMF_BACKWARDS_JUMP;
+	// sem golpe, guarda ou arma na mão, o tronco acompanha
+	if ( !pulled && ps->torsoAnim != BOTH_FORCEINAIR1 && ps->weaponTime <= 0 && ps->forceHandExtend == HANDEXTEND_NONE
+		&& ( ps->weapon == WP_MELEE || ( ps->weapon == WP_SABER && ( ps->saberMove == LS_READY || ps->saberMove == LS_NONE ) && !ps->saberBlocked
+			&& ps->stats[STAT_RS_GUARD] <= 0 && ps->stats[STAT_RS_BREAK] <= 0 && !RS_PistolAiming( ps ) ) ) )
+		PM_SetAnim( SETANIM_TORSO, BOTH_FORCEINAIR1, SETANIM_FLAG_OVERRIDE );
 }
 
 /*
