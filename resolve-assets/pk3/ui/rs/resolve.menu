@@ -1173,9 +1173,21 @@
 		}
 		itemDef
 		{
+			name		"arena_mall"
+			group		"rs_arena"
+			type			1
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_A_MALL
+			descText		@RS_A_MALL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_close ; exec "rs_dim main 32" ; }
+		}
+		itemDef
+		{
 			group		"rs_arena"
 			type			0
-			rect			236 204 372 14
+			rect			236 225 372 14
 			rsStyle			6		// SECTION
 			text		@RS_D_DIM
 			decoration
@@ -1185,7 +1197,7 @@
 		{
 			group		"rs_arena"
 			type			0
-			rect			236 222 372 26
+			rect			236 243 372 26
 			rsStyle			7		// TEXT
 			text		@RS_D_DIM1
 			font			7
@@ -1199,7 +1211,7 @@
 		{
 			group		"rs_arena"
 			type			0
-			rect			236 240 372 26
+			rect			236 261 372 26
 			rsStyle			7		// TEXT
 			text		@RS_D_DIM3
 			font			7
@@ -1213,7 +1225,7 @@
 		{
 			group		"rs_arena"
 			type			0
-			rect			236 268 372 26
+			rect			236 289 372 26
 			rsStyle			7		// TEXT
 			text		@RS_D_DIM4
 			font			7
@@ -1227,7 +1239,7 @@
 		{
 			group		"rs_arena"
 			type			0
-			rect			236 292 372 14
+			rect			236 313 372 14
 			rsStyle			6		// SECTION
 			text		@RS_G_RULES
 			decoration
@@ -1238,7 +1250,7 @@
 			name		"akv_0"
 			group		"rs_arena"
 			type			0
-			rect			236 310 372 20
+			rect			236 331 372 20
 			rsStyle			21		// KV
 			text		@RS_KV_ACALM
 			cvar		"rs_arenaCalm"

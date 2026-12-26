@@ -88,7 +88,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 
 # Arena
 - **A dimension for a group:** the same map, only with those who came in. The Main one can't see, hear or hit it. `/rs_dim` takes you there and back, in FFA and Team FFA.
-- **With bots too:** they follow you when nobody is left in the Main dimension, or `/rs_dim arena 3` brings the three nearest.
+- **With bots too:** they stay where they are until you bring them. `/rs_dim arena 3` brings the three nearest, and `/rs_dim main 32` takes them back.
 - It takes 5 seconds without fighting another player: it is not an escape.
 
 # Your profile

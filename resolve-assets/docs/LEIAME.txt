@@ -371,10 +371,12 @@ Outra dimensao do mesmo mapa, so com quem entrou nela. A Principal nao ve, nao
 ouve e nao acerta. FFA e Team FFA.
   /rs_dim                 vai e volta (tambem F7 > Arena, ou uma tecla)
   /rs_dim arena 3         leva os 3 bots mais perto
-- Os bots seguem voce quando nao sobra ninguem na Principal.
+  /rs_dim principal 32    traz todos os bots de volta para a Principal
+- Os bots ficam onde estao ate voce os levar.
 - Sao 5 s sem lutar com outro jogador. Lutar com bot nao conta.
 - Um duelo comecado la termina la. Os NPCs ficam na Principal.
-Servidor: /rs_arena 0 (desliga), /rs_arenaCalm 5000, /rs_arenaBots 1.
+Servidor: /rs_arena 0 (desliga), /rs_arenaCalm 5000, /rs_arenaBots 1
+(0 = ninguem os leva, 2 = seguem quem fica sozinho).
 
 
 PERFIL (1.3.1)

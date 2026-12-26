@@ -281,20 +281,36 @@ static void RS_ArenaBotFoe( gentity_t *bot ) {
 	RS_BotSetEnemy( bot - g_entities, foe );
 }
 
-static void RS_ArenaMove( gentity_t *ent, int dim, int bots ) {
-	gclient_t *c = ent->client;
+// bots que estão nesta dimensão, menos quem está em duelo
+static int RS_ArenaBotsIn( int dim ) {
+	int i, n = 0;
 
-	if ( c->pers.rsDim == dim )
+	for ( i = 0; i < level.maxclients; i++ )
+		if ( RS_IsPlaying( &g_entities[i] ) && ( g_entities[i].r.svFlags & SVF_BOT ) && !g_entities[i].client->ps.duelInProgress && g_entities[i].client->pers.rsDim == dim )
+			n++;
+	return n;
+}
+
+static void RS_ArenaMove( gentity_t *ent, int dim, int bots ) {
+	gclient_t	*c = ent->client;
+	const int	from = c->pers.rsDim;
+	int			i;
+
+	if ( from == dim )
 		return;
 	RS_GrappleDrop( ent );
 	c->pers.rsDim = dim;
 	c->rsLastFight = 0;
+	RS_DimRefresh();	// antes de tudo: sem isto, na primeira troca o RS_SameDim ainda não separa ninguém
 	if ( ent->r.svFlags & SVF_BOT )
 		RS_ArenaBotFoe( ent );
 	else
-		trap->SendServerCommand( ent - g_entities, va( "rsd dim %d %d", dim, bots ) );
+		trap->SendServerCommand( ent - g_entities, va( "rsd dim %d %d %d", dim, bots, RS_ArenaBotsIn( from ) - bots ) );	// quantos vão e quantos ficam
 	if ( RS_IsPlaying( ent ) && ent->health > 0 )
 		c->ps.stats[STAT_RS_FLAGS2] |= RS_FLAG2_GHOST;	// pode haver alguém neste ponto do outro lado
+	for ( i = 0; i < level.maxclients; i++ )	// os bots que ficaram largam quem saiu
+		if ( g_entities[i].inuse && g_entities[i].client && ( g_entities[i].r.svFlags & SVF_BOT ) && RS_BotEnemyOf( i ) == ent && !RS_SameDim( &g_entities[i], ent ) )
+			RS_BotSetEnemy( i, NULL );
 	RS_DimRefresh();
 }
 
@@ -327,11 +343,16 @@ static int RS_ArenaTakeBots( gentity_t *ent, int dim, int n ) {
 	return took;
 }
 
-// a cada quadro: bots sozinhos numa dimensão vão atrás das pessoas; e a configstring
+/*
+A cada quadro, e a configstring. Os bots ficam onde estão: só trocam quando alguém
+os leva. Segui-los sozinhos (rs_arenaBots 2) faz a Arena parecer igual à Principal
+para quem joga só com bots. Sem ninguém no servidor, todos voltam à Principal.
+*/
 static void RS_ArenaFrame( void ) {
 	static int	nextBots;
 	unsigned	mask = 0;
 	int			i, people[2] = { 0, 0 };
+	qboolean	anyone = qfalse;
 	const qboolean on = RS_ArenaMode();
 
 	if ( nextBots > level.time + 2000 )
@@ -342,10 +363,12 @@ static void RS_ArenaFrame( void ) {
 			continue;
 		if ( !on && e->client->pers.rsDim != RS_DIM_MAIN && !e->client->ps.duelInProgress )
 			RS_ArenaMove( e, RS_DIM_MAIN, 0 );	// desligaram a Arena
+		if ( !( e->r.svFlags & SVF_BOT ) )
+			anyone = qtrue;
 		if ( RS_IsPlaying( e ) && !( e->r.svFlags & SVF_BOT ) )
 			people[e->client->pers.rsDim == RS_DIM_ARENA ? 1 : 0]++;
 	}
-	if ( on && rsParams.rs_arenaBots && level.time >= nextBots && !people[0] != !people[1] ) {
+	if ( on && level.time >= nextBots && ( !anyone || ( rsParams.rs_arenaBots >= 2 && !people[0] != !people[1] ) ) ) {
 		const int to = people[1] ? RS_DIM_ARENA : RS_DIM_MAIN;
 
 		nextBots = level.time + 500;
@@ -371,7 +394,7 @@ esses tantos bots (e, se a pessoa já está lá, só os bots vão).
 void Cmd_RsDim_f( gentity_t *ent ) {
 	char		arg[32];
 	const int	me = ent - g_entities;
-	int			to, i, bots = 0, left = 0;
+	int			to, bots = 0, left = 0;
 
 	if ( !RS_ArenaMode() ) {
 		trap->SendServerCommand( me, "rsd nodim" );
@@ -414,8 +437,7 @@ void Cmd_RsDim_f( gentity_t *ent ) {
 		}
 		ent->client->pers.rsDimNext = level.time + 3000;
 		if ( bots )
-			for ( left = i = 0; i < level.maxclients; i++ )		// quantos vão, para o aviso
-				left += ( RS_IsPlaying( &g_entities[i] ) && ( g_entities[i].r.svFlags & SVF_BOT ) && !g_entities[i].client->ps.duelInProgress && g_entities[i].client->pers.rsDim != to );
+			left = RS_ArenaBotsIn( 1 - to );	// quantos vão, para o aviso
 		RS_ArenaMove( ent, to, Q_min( bots, left ) );
 		if ( bots )
 			RS_ArenaTakeBots( ent, to, bots );

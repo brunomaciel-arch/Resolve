@@ -350,7 +350,7 @@ static void RdMain( const char *result ) {
 }
 
 /*
-rsd dim <0|1> <bots> | dimbots <n> | dimwait <ms> | dimduel | nodim | dimhelp (1.3.1, Arena)
+rsd dim <0|1> <bots que vão> <bots que ficam> | dimbots <n> | dimwait <ms> | dimduel | nodim | dimhelp (1.3.1, Arena)
 rsd <tipo> ...: hello | start <adversário> <vitórias> <derrotas> | win | lose | draw | cancel (iguais) | calm <ms> | hook <ms>
 */
 void CG_RsDuelCommand( void ) {
@@ -366,7 +366,7 @@ void CG_RsDuelCommand( void ) {
 		return;
 	}
 	if ( !strcmp( what, "dim" ) || !strcmp( what, "dimbots" ) ) {
-		const int	bots = what[3] ? opp : wins;
+		const int	bots = what[3] ? opp : wins, stay = what[3] ? 0 : losses;
 
 		text[0] = 0;
 		if ( bots == 1 )
@@ -375,14 +375,21 @@ void CG_RsDuelCommand( void ) {
 			Q_strncpyz( text, RD_L( "Nenhum bot para trazer: todos já estão aqui, ou em duelo.", "No bots to bring: they are all here already, or in a duel." ), sizeof( text ) );
 		else if ( bots > 1 )
 			Com_sprintf( text, sizeof( text ), RD_L( "%d bots vieram com você.", "%d bots came with you." ), bots );
+		else if ( stay > 0 ) {	// os bots não trocam sozinhos: diz onde ficaram e como levar
+			if ( stay == 1 )
+				Q_strncpyz( text, opp ? RD_L( "1 bot ficou na Principal.", "1 bot stayed in the Main dimension." ) : RD_L( "1 bot ficou na Arena.", "1 bot stayed in the Arena." ), sizeof( text ) );
+			else
+				Com_sprintf( text, sizeof( text ), opp ? RD_L( "%d bots ficaram na Principal.", "%d bots stayed in the Main dimension." ) : RD_L( "%d bots ficaram na Arena.", "%d bots stayed in the Arena." ), stay );
+			Q_strcat( text, sizeof( text ), stay == 1 ? RD_L( " Para levá-lo: F7, Arena.", " To bring it: F7, Arena." ) : RD_L( " Para levá-los: F7, Arena.", " To bring them: F7, Arena." ) );
+		}
 		rd.calmUntil = 0;
 		if ( what[3] )
 			RdBanner( text, "", "", "" );
 		else if ( opp )
 			RdArena( "", text );
 		else {
-			RdBanner( text, RD_L( "DIMENSÃO PRINCIPAL", "MAIN DIMENSION" ), RD_L( "O combate livre do mapa, com todo mundo.", "The map's open combat, with everyone." ),
-				RD_L( "Para a Arena: F7, Arena, ou /rs_dim no console.", "To the Arena: F7, Arena, or /rs_dim in the console." ) );
+			RdBanner( stay > 0 && bots < 1 ? "" : text, RD_L( "DIMENSÃO PRINCIPAL", "MAIN DIMENSION" ), RD_L( "O combate livre do mapa, com todo mundo.", "The map's open combat, with everyone." ),
+				stay > 0 && bots < 1 ? text : RD_L( "Para a Arena: F7, Arena, ou /rs_dim no console.", "To the Arena: F7, Arena, or /rs_dim in the console." ) );
 		}
 		return;
 	}

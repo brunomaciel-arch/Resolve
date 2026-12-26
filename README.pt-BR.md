@@ -234,8 +234,8 @@ Servidor: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
 Uma terceira dimensão, para um grupo: o mesmo mapa, só com **quem entrou nela**. A Principal não vê, não ouve e não acerta, e
 `/rs_dim` leva e traz. FFA e Team FFA.
 
-- **Com bots**: quando não sobra ninguém na Principal, eles seguem você. Com mais gente no servidor, `/rs_dim arena 3` leva os
-  três mais perto.
+- **Com bots**: eles ficam onde estão até você os levar. `/rs_dim arena 3` leva os três mais perto, e `/rs_dim principal 32`
+  traz todos de volta.
 - **Não serve de fuga**: são 5 segundos sem lutar com outro jogador (`rs_arenaCalm`).
 - Um duelo começado na Arena termina na Arena. Os NPCs ficam na Principal.
 

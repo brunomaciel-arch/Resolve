@@ -232,8 +232,8 @@ Server: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
 A third dimension, for a group: the same map, only with **those who came in**. The Main one can't see, hear or hit it, and
 `/rs_dim` takes you there and back. FFA and Team FFA.
 
-- **With bots**: when nobody is left in the Main dimension, they follow you. With people around, `/rs_dim arena 3` brings the
-  three nearest.
+- **With bots**: they stay where they are until you bring them. `/rs_dim arena 3` brings the three nearest, and
+  `/rs_dim main 32` takes every bot back.
 - **Not an escape**: it takes 5 seconds without fighting another player (`rs_arenaCalm`).
 - A duel started in the Arena ends in the Arena. NPCs stay in the Main dimension.
 

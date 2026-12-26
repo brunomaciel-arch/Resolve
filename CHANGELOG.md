@@ -17,8 +17,8 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
   Posture bar (`rs_critBar`).
 - **Perfect block cues**: a ring that closes for as long as your counter deals extra damage (`rs_perfectRing`), the blade
   that goes white for an instant (`rs_perfectBlade`) and a tone that rises with each one in a row (`rs_perfectTone`).
-- **Arena** (`/rs_dim`): a second dimension of the same map, only with those who came in, in FFA and Team FFA. Bots follow
-  when nobody is left in the Main one, and `/rs_dim arena 3` brings the three nearest. It takes 5 seconds without fighting
+- **Arena** (`/rs_dim`): a second dimension of the same map, only with those who came in, in FFA and Team FFA. Bots stay
+  where they are until someone brings them: `/rs_dim arena 3` brings the three nearest, `/rs_dim main 32` takes them back. It takes 5 seconds without fighting
   another player. Server: `rs_arena`, `rs_arenaCalm`, `rs_arenaBots`.
 - **Profile tab** in Character: kills, duels won out of the total, perfect blocks, streaks, deaths, decisive blows, returned
   shots that hit and duels won without losing health, against players, bots or both. Kills and duels won also show in the

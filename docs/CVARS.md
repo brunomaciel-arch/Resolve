@@ -128,7 +128,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_duelIsolate` | `1` | Duelo privado isolado: a dupla fica numa camada só dela do mapa. Os outros veem e atravessam, sem atrapalhar (0 = como no JKA) |
 | `rs_arena` | `1` | Dimensão Arena: outra camada do mesmo mapa, só para quem entrar nela com /rs_dim. FFA e Team FFA (0 = desligada) |
 | `rs_arenaCalm` | `5000` | Arena: ms sem lutar com outro jogador para poder trocar de dimensão (0 = a qualquer hora) |
-| `rs_arenaBots` | `1` | Arena: os bots vão atrás das pessoas quando a dimensão deles fica sem ninguém, e /rs_dim arena 3 leva os 3 mais perto (0 = ficam na Principal) |
+| `rs_arenaBots` | `1` | Arena: 1 = os bots só trocam de dimensão quando alguém os leva (/rs_dim arena 3 leva os 3 mais perto); 2 = também seguem quem fica sozinho; 0 = ninguém os leva |
 | `rs_duelCalm` | `5000` | Só dá para desafiar ou aceitar um duelo depois destes ms sem bater nem apanhar (0 = a qualquer momento) |
 | `rs_duelDistance` | `1024` | Distância, em unidades do jogo, que cancela o duelo privado; cada um volta com a vida de antes (0 = nunca cancela) |
 | `rs_duelBots` | `1` | Bots aceitam duelo privado quando você os desafia, mesmo no meio da luta com eles (0 = só com o sabre apagado, como no JKA) |

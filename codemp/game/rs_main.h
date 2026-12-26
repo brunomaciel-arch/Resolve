@@ -61,6 +61,7 @@ void		RS_DimEndFrame( void );
 void		RS_DuelMarkFight( gentity_t *a, gentity_t *b );
 qboolean	RS_DuelMayEngage( gentity_t *ent, gentity_t *challenged );
 void		RS_DuelChallenged( gentity_t *ent, gentity_t *challenged );
+gentity_t	*RS_BotEnemyOf( int clientNum );
 void		RS_BotSetEnemy( int clientNum, gentity_t *enemy );
 void		RS_DuelStart( gentity_t *a, gentity_t *b );
 qboolean	RS_DuelWon( gentity_t *ent, gentity_t *opp );

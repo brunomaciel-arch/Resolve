@@ -1176,15 +1176,18 @@ def resolve_menu():
 	yy = 94
 	m.add(group="rs_arena", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=tr("A_SEC", "Change dimension", "Trocar de dimensão"))
 	yy += 18
-	bots_d = tr("A_BOTS_D", "Takes you there if you are not in the Arena yet, and brings the nearest bots along.",
-				"Leva você para lá, se ainda não estiver na Arena, e os bots mais perto vão junto.")
+	bots_d = tr("A_BOTS_D", "Takes you there if you are not in the Arena yet, and brings the nearest bots along. The others stay in the Main dimension.",
+				"Leva você para lá, se ainda não estiver na Arena, e os bots mais perto vão junto. Os outros ficam na Principal.")
 	for key, lab, cmd, desc in (
 		("go", tr("A_GO", "Go to the Arena / back to the Main", "Ir para a Arena / voltar à Principal"), "rs_dim",
-		 tr("A_GO_D", "The same map in another dimension, only with those who came in. Bots follow you when nobody is left in the Main one.",
-			"O mesmo mapa em outra dimensão, só com quem entrou nela. Os bots seguem você quando não sobra ninguém na Principal.")),
+		 tr("A_GO_D", "The same map in another dimension, only with those who came in. Bots stay where they are.",
+			"O mesmo mapa em outra dimensão, só com quem entrou nela. Os bots ficam onde estão.")),
 		("b1", tr("A_B1", "Arena with 1 bot", "Arena com 1 bot"), "rs_dim arena 1", bots_d),
 		("b3", tr("A_B3", "Arena with 3 bots", "Arena com 3 bots"), "rs_dim arena 3", bots_d),
-		("ball", tr("A_BALL", "Arena with every bot", "Arena com todos os bots"), "rs_dim arena 32", bots_d)):
+		("ball", tr("A_BALL", "Arena with every bot", "Arena com todos os bots"), "rs_dim arena 32", bots_d),
+		("mall", tr("A_MALL", "Main with every bot", "Principal com todos os bots"), "rs_dim main 32",
+		 tr("A_MALL_D", "Takes you to the Main dimension, if you are not there yet, and brings back every bot left in the Arena.",
+			"Leva você à Principal, se ainda não estiver nela, e traz de volta todos os bots que ficaram na Arena."))):
 		m.add(name="arena_" + key, group="rs_arena", type=T_BUTTON, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
 			  action=[SND, "uiScript rs_close", 'exec "%s"' % cmd])
 		yy += 21

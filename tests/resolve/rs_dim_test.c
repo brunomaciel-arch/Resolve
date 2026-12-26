@@ -24,9 +24,10 @@ static int sentTo[16], numSent;
 const char *G_GetStringEdString( char *a, char *b ) { (void)a; return b; }
 static int engaged = -1; static float engagedYaw;
 void Cmd_EngageDuel_f( gentity_t *e ) { engaged = e->s.number; engagedYaw = e->client->ps.viewangles[YAW]; }
-static gentity_t *botFoe;
+static gentity_t *botFoe, *fakeFoe;
 qboolean OnSameTeam( gentity_t *a, gentity_t *b ) { (void)a; (void)b; return qfalse; }
 void RS_BotSetEnemy( int n, gentity_t *e ) { (void)n; botFoe = e; }
+gentity_t *RS_BotEnemyOf( int n ) { (void)n; return fakeFoe; }
 static void Fake_Send( int to, const char *text ) { if ( numSent < 16 ) { sentTo[numSent] = to; Q_strncpyz( sent[numSent++], text, 256 ); } }
 
 /* traço falso: caixas alinhadas aos eixos, movimento só em x */
@@ -262,8 +263,17 @@ int main( void ) {
 		level.time += 1000; dim( p[0], NULL, NULL ); CHECK( p[0]->client->pers.rsDim == 1 && said( 0, "rsd dimwait 1000" ) + said( 0, "rsd dimwait 2000" ) >= 1, "não fica trocando sem parar (%s)", sent[0] );
 		level.time += 5000; RS_DuelMarkFight( p[0], p[1] ); dim( p[0], NULL, NULL ); CHECK( p[0]->client->pers.rsDim == 1 && said( 0, "rsd dimwait 5000" ), "lutou com uma pessoa: espera (%s)", sent[0] );
 		RS_DuelMarkFight( p[0], p[3] ); dim( p[0], "principal", NULL ); CHECK( p[0]->client->pers.rsDim == 0, "lutar com bot não prende" );
-		RS_DimFrame(); CHECK( !strcmp( arenaCs, "0" ), "bots sozinhos na Arena voltam para onde há gente (%s)", arenaCs );
-		p[1]->client->sess.sessionTeam = p[2]->client->sess.sessionTeam = TEAM_SPECTATOR; level.time += 9000; dim( p[0], "arena", NULL ); level.time += 600; RS_DimFrame(); CHECK( !strcmp( arenaCs, "39" ), "só você no servidor: os bots vão atrás (%s)", arenaCs );
+		CHECK( said( 0, "rsd dim 0 0 2" ), "avisa quantos bots ficaram na Arena (%s)", sent[0] ); level.time += 9000; RS_DimFrame(); CHECK( !strcmp( arenaCs, "18" ), "os bots levados ficam na Arena (%s)", arenaCs );
+		dim( p[0], "main", "32" ); RS_DimFrame(); CHECK( said( 0, "rsd dimbots 2" ) && !strcmp( arenaCs, "0" ), "/rs_dim main 32 traz todos de volta (%s)", arenaCs );
+		/* o que o Bruno achou: sozinho com bots, todos iam junto e nada parecia mudar */
+		p[1]->client->sess.sessionTeam = p[2]->client->sess.sessionTeam = TEAM_SPECTATOR; level.time += 9000; botFoe = p[0]; fakeFoe = p[0]; dim( p[0], NULL, NULL );
+		CHECK( said( 0, "rsd dim 1 0 3" ) && botFoe == NULL, "sozinho na Arena: 3 bots ficam, e largam quem saiu (%s)", sent[0] ); fakeFoe = NULL;
+		for ( k = 0; k < 20; k++ ) { level.time += 600; RS_DimFrame(); } CHECK( !strcmp( arenaCs, "1" ), "e não vão atrás (%s)", arenaCs );
+		dim( p[0], "arena", "1" ); RS_DimFrame(); CHECK( said( 0, "rsd dimbots 1" ) && !strcmp( arenaCs, "9" ), "só vai o que foi pedido (%s)", arenaCs );
+		level.time += 9000; dim( p[0], "principal", "32" ); RS_DimFrame(); CHECK( said( 0, "rsd dim 0 1 0" ) && !strcmp( arenaCs, "0" ), "volta com ele (%s)", sent[0] );
+		rsParams.rs_arenaBots = 0; dim( p[0], "arena", "3" ); level.time += 9000; dim( p[0], "arena", "3" ); RS_DimFrame(); CHECK( !strcmp( arenaCs, "1" ), "rs_arenaBots 0: ninguém os leva (%s)", arenaCs );
+		level.time += 9000; dim( p[0], "principal", NULL ); rsParams.rs_arenaBots = 2;
+		level.time += 9000; dim( p[0], "arena", NULL ); level.time += 600; RS_DimFrame(); CHECK( !strcmp( arenaCs, "39" ), "rs_arenaBots 2, só você no servidor: os bots vão atrás (%s)", arenaCs );
 		dim( p[1], "arena", NULL ); CHECK( p[1]->client->pers.rsDim == 1, "espectador escolhe o que assiste" );
 		CHECK( botFoe == p[0], "o bot chega atrás da pessoa" );
 		level.time += 9000; dim( p[0], NULL, NULL ); level.time += 9000; RS_DimFrame(); dim( p[0], "arena", "2" ); CHECK( said( 0, "rsd dim 1 2" ), "conta os bots que vão junto (%s)", sent[0] ); level.time += 600; RS_DimFrame();
@@ -271,6 +281,7 @@ int main( void ) {
 		p[0]->client->ps.duelInProgress = p[3]->client->ps.duelInProgress = qfalse; RS_DimFrame(); CHECK( RS_SameDim( p[0], p[4] ), "acabou: volta para a Arena" );
 		dim( p[0], "xyz", NULL ); CHECK( said( 0, "rsd dimhelp" ), "ajuda" );
 		level.gametype = GT_CTF; level.time += 9000; dim( p[0], NULL, NULL ); CHECK( said( 0, "rsd nodim" ), "não vale no CTF" ); level.gametype = GT_FFA;
+		rsParams.rs_arenaBots = 1; p[0]->inuse = p[1]->inuse = p[2]->inuse = qfalse; level.time += 9000; RS_DimFrame(); CHECK( p[3]->client->pers.rsDim == 0 && p[4]->client->pers.rsDim == 0, "servidor vazio: os bots voltam à Principal" ); p[0]->inuse = p[1]->inuse = p[2]->inuse = qtrue; dim( p[0], "arena", "3" );
 		rsParams.rs_arena = 0; RS_DimFrame(); CHECK( !strcmp( arenaCs, "0" ) && p[0]->client->pers.rsDim == 0, "rs_arena 0 devolve todos (%s)", arenaCs );
 		a = player( 0, 0 ); b = player( 1, 300 ); o = player( 2, 100 ); player( 3, 200 ); player( 4, 400 ); g_entities[5].inuse = g_entities[41].inuse = g_entities[42].inuse = qfalse;
 	}

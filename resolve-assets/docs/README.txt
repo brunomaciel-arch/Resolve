@@ -369,10 +369,12 @@ Another dimension of the same map, only with those who came in. The Main one
 can't see, hear or hit it. FFA and Team FFA.
   /rs_dim                 goes there and back (also F7 > Arena, or a key)
   /rs_dim arena 3         brings the 3 nearest bots
-- Bots follow you when nobody is left in the Main dimension.
+  /rs_dim main 32         takes every bot back to the Main dimension
+- Bots stay where they are until you bring them.
 - It takes 5 s without fighting another player. Fighting a bot does not count.
 - A duel started there ends there. NPCs stay in the Main dimension.
-Server: /rs_arena 0 (off), /rs_arenaCalm 5000, /rs_arenaBots 1.
+Server: /rs_arena 0 (off), /rs_arenaCalm 5000, /rs_arenaBots 1
+(0 = nobody can bring them, 2 = they follow whoever is left alone).
 
 
 PROFILE (1.3.1)
