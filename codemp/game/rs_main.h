@@ -43,7 +43,8 @@ void		RS_AIReset( int entityNum );
 // 1.2.0: armas de fogo
 void		RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up );
 void		RS_ShotBlocked( gentity_t *defender, gentity_t *shooter, int damage, qboolean returned );
-void		RS_ShotReturned( gentity_t *defender, gentity_t *missile );
+qboolean	RS_ShotReturned( gentity_t *defender, gentity_t *missile, int defLevel );
+qboolean	RS_ShotWillReturn( const gentity_t *defender, int defLevel );
 
 int			RS_BotSkillLevel( int entityNum );
 

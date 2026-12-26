@@ -415,6 +415,16 @@ static void test_break_pose( void ) {
 	RS_FilterCmd();
 	CHECK( pm->cmd.upmove == -127, "agachar continua valendo" );
 
+	/* 1.3.1: passado o empurrão, anda a 70% para fugir, com o tronco ainda aberto */
+	hold( 640, 16, 0 );
+	pm->cmd.forwardmove = 127; pm->cmd.rightmove = -127; pm->cmd.upmove = 127; pm->cmd.buttons = BUTTON_ATTACK | BUTTON_FORCEPOWER;
+	RS_FilterCmd();
+	CHECK( pm->cmd.forwardmove == 88 && pm->cmd.rightmove == -88 && pm->cmd.upmove == 0, "depois de rs_breakMove foge a 70%% (%d %d %d)", pm->cmd.forwardmove, pm->cmd.rightmove, pm->cmd.upmove );
+	CHECK( !( pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_FORCEPOWER ) ), "fugindo ainda não ataca nem usa a Força" );
+	frame( 16, 0 );
+	CHECK( ps.legsTimer == 0 && ps.torsoTimer > 2000 && RS_PostureBroken( &ps ), "pernas soltas, braços abertos (%d, %d)", ps.legsTimer, ps.torsoTimer );
+	rsParams.rs_breakMove = 0; pm->cmd.forwardmove = 127; RS_FilterCmd(); CHECK( !pm->cmd.forwardmove, "rs_breakMove 0: parado até o fim, como antes" ); rsParams.rs_breakMove = 600;
+
 	/* acaba: pose some, barra a zero */
 	hold( 3000, 25, 0 );
 	CHECK( !RS_PostureBroken( &ps ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKPOSE ) && ps.stats[STAT_RS_POSTURE] == 0, "fim da quebra" );

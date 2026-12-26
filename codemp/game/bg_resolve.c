@@ -54,6 +54,13 @@ static qboolean RS_CanUseGuard( playerState_t *ps ) {
 	return qtrue;
 }
 
+// 1.3.1: passado o empurrão, dá para andar (mais devagar) e tentar fugir do golpe decisivo
+static qboolean RS_BreakCanMove( const playerState_t *ps ) {
+	const int total = RS_Clamp( rsParams.rs_breakTime, 1, RS_STAT_MAXVALUE );
+
+	return ( rsParams.rs_breakMove > 0 && total - ps->stats[STAT_RS_BREAK] >= rsParams.rs_breakMove ) ? qtrue : qfalse;
+}
+
 /*
 Postura quebrada (rs_breakMode 0 e 1): o sabre é jogado para cima por cima
 da cabeça e o jogador fica assim, aberto, até a quebra acabar. A animação
@@ -79,8 +86,12 @@ static void RS_HoldBreakPose( playerState_t *ps ) {
 	// segura a pose e o braço até o fim
 	if ( ps->torsoAnim == RS_BREAK_ANIM && ps->torsoTimer < remaining )
 		ps->torsoTimer = remaining;
-	if ( ps->legsAnim == RS_BREAK_ANIM && ps->legsTimer < remaining )
-		ps->legsTimer = remaining;
+	if ( ps->legsAnim == RS_BREAK_ANIM ) {
+		if ( RS_BreakCanMove( ps ) )	// 1.3.1: as pernas já podem correr
+			ps->legsTimer = 0;
+		else if ( ps->legsTimer < remaining )
+			ps->legsTimer = remaining;
+	}
 	if ( ps->weaponTime < remaining )
 		ps->weaponTime = remaining;
 }
@@ -89,7 +100,8 @@ static void RS_HoldBreakPose( playerState_t *ps ) {
 RS_FilterCmd
 
 Chamado em PmoveSingle antes do movimento. Com a postura quebrada (modos
-0 e 1) o jogador não anda, não pula e não usa a Força: fica aberto.
+0 e 1) o jogador não pula, não ataca e não usa a Força: fica aberto. Até
+rs_breakMove também não anda; depois anda a rs_breakMoveSpeed %.
 */
 /*
 Ataque rápido (como no MB2 e no Serenity): na guarda, apertar o ataque não
@@ -389,10 +401,19 @@ void RS_FilterCmd( void ) {
 	}
 
 	ps->stats[STAT_RS_FLAGS] &= ~( RS_FLAG_QUICKARMED | RS_FLAG_QUICKGO );
-	pm->cmd.forwardmove = 0;
-	pm->cmd.rightmove = 0;
-	if ( pm->cmd.upmove > 0 )
-		pm->cmd.upmove = 0;
+	if ( RS_BreakCanMove( ps ) ) {
+		const int pct = RS_Clamp( rsParams.rs_breakMoveSpeed, 10, 100 );
+
+		pm->cmd.forwardmove = (signed char)( pm->cmd.forwardmove * pct / 100 );
+		pm->cmd.rightmove = (signed char)( pm->cmd.rightmove * pct / 100 );
+		pm->cmd.upmove = 0;		// nem pular nem rolar
+	}
+	else {
+		pm->cmd.forwardmove = 0;
+		pm->cmd.rightmove = 0;
+		if ( pm->cmd.upmove > 0 )
+			pm->cmd.upmove = 0;
+	}
 	pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_FORCEPOWER | BUTTON_FORCEGRIP
 		| BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_USE );
 }

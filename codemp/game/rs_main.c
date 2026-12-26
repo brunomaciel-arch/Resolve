@@ -11,6 +11,8 @@ Licença: GPLv2, a mesma do OpenJK.
 
 #include "g_local.h"
 #include "rs_main.h"
+
+void G_ReflectMissile( gentity_t *ent, gentity_t *missile, vec3_t forward );
 #include "rs_block.h"
 #include "w_saber.h"
 
@@ -442,6 +444,64 @@ static void RS_Stagger( gentity_t *ent, gentity_t *from ) {
 }
 
 /*
+1.3.1: a quebra empurra. O lado é o do golpe: a lâmina que vinha da esquerda de
+quem defendia joga ele para a direita. Golpe de frente, estocada e tiro
+empurram para trás. É curto: tira do lugar e devolve o controle (rs_breakMove).
+Na beira de um buraco não empurra, para a quebra não virar queda.
+Devolve o lado, visto por quem foi empurrado, para o rs_debug.
+*/
+static const char *RS_BreakPush( gentity_t *ent, gentity_t *from ) {
+	playerState_t	*ps = &ent->client->ps;
+	vec3_t			away, perp, blade, dir, ang, right, start, end;
+	float			speed = Com_Clamp( 0.0f, 600.0f, (float)rsParams.rs_breakPush ), side = 0.0f;
+	trace_t			tr;
+
+	if ( speed <= 0.0f || ps->m_iVehicleNum || ent->health <= 0 || !trap->Trace )
+		return "";
+	if ( from && from->client && from != ent ) {
+		VectorSubtract( ps->origin, from->client->ps.origin, away );
+		away[2] = 0.0f;
+	}
+	else
+		VectorClear( away );
+	VectorSet( ang, 0.0f, ps->viewangles[YAW], 0.0f );
+	AngleVectors( ang, dir, right, NULL );
+	if ( VectorNormalize( away ) < 1.0f )
+		VectorScale( dir, -1.0f, away );
+	VectorSet( perp, -away[1], away[0], 0.0f );
+
+	if ( from && from->client && from != ent && RS_InSwingMove( from->client->ps.saberMove ) && RS_BladeVelocity( from, blade ) )
+		side = 1.0f;
+	else if ( ( RS_InSwingMove( ps->saberMove ) || ps->saberBlocked == BLOCKED_PARRY_BROKEN ) && RS_BladeVelocity( ent, blade ) )
+		side = -1.0f;	// foi o próprio golpe, rebatido num perfeito: volta por onde veio
+	if ( side != 0.0f ) {
+		blade[2] = 0.0f;
+		side = VectorNormalize( blade ) < 60.0f ? 0.0f : side * DotProduct( blade, perp );
+	}
+
+	VectorScale( away, 1.0f - 0.65f * fabsf( side ), dir );
+	VectorMA( dir, side, perp, dir );
+	VectorNormalize( dir );
+
+	// há chão aonde ele vai parar?
+	VectorMA( ps->origin, 56.0f, dir, start );
+	trap->Trace( &tr, ps->origin, ent->r.mins, ent->r.maxs, start, ent->s.number, MASK_PLAYERSOLID, qfalse, 0, 0 );
+	VectorCopy( tr.endpos, start );
+	VectorCopy( start, end );
+	end[2] -= 72.0f;
+	trap->Trace( &tr, start, NULL, NULL, end, ent->s.number, MASK_PLAYERSOLID, qfalse, 0, 0 );
+	if ( ps->groundEntityNum != ENTITYNUM_NONE && tr.fraction == 1.0f )
+		return "";
+
+	ps->velocity[0] = dir[0] * speed;
+	ps->velocity[1] = dir[1] * speed;
+	ps->pm_time = 120;		// um instante sem atrito, senão ele nem sai do lugar
+	ps->pm_flags |= PMF_TIME_KNOCKBACK;
+	side = DotProduct( dir, right );
+	return side > 0.5f ? ", empurrado para a direita" : side < -0.5f ? ", empurrado para a esquerda" : ", empurrado para trás";
+}
+
+/*
 RS_ApplyBreak: a postura de "ent" acabou de quebrar.
   rs_breakMode 0: o pmove joga o sabre para cima e segura a pose aberta;
   rs_breakMode 1: o mesmo, e o sabre voa da mão (desarme do JKA);
@@ -452,7 +512,7 @@ static void RS_ApplyBreak( gentity_t *ent, gentity_t *from ) {
 	playerState_t	*ps = &ent->client->ps;
 	int				breakTime = ps->stats[STAT_RS_BREAK];
 	qboolean		disarmed = qfalse;
-	const char		*how;
+	const char		*how, *push;
 
 	ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_BREAKNEW;
 	ent->client->rs.prevBreak = breakTime;	// o aviso sai aqui; o RS_DebugEvents não repete
@@ -482,11 +542,13 @@ static void RS_ApplyBreak( gentity_t *ent, gentity_t *from ) {
 		break;
 	}
 
+	push = rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN ? "" : RS_BreakPush( ent, from );
+
 	RS_SendEvent( RS_EV_BREAK, ent, from, 0, 0, 0, 0 );
 	if ( disarmed )
 		RS_SendEvent( RS_EV_DISARM, ent, from, 0, 0, 0, 0 );
-	RS_DebugPrint( ent, from ? from : ent, "^3RESOLVE^7 ^1POSTURA QUEBRADA^7 | %s ^7%s por %d ms, sem bloquear, atacar nem andar; o próximo golpe que acertar tira +%d%%",
-		RS_Name( ent ), how, breakTime, rsParams.rs_breakDamageBonus );
+	RS_DebugPrint( ent, from ? from : ent, "^3RESOLVE^7 ^1POSTURA QUEBRADA^7 | %s ^7%s por %d ms, sem bloquear nem atacar%s; o próximo golpe que acertar tira +%d%%",
+		RS_Name( ent ), how, breakTime, push, rsParams.rs_breakDamageBonus );
 }
 
 /*
@@ -1527,29 +1589,111 @@ void RS_ShotBlocked( gentity_t *defender, gentity_t *shooter, int damage, qboole
 
 /*
 O sabre devolveu um tiro. Se a guarda ainda está na janela do perfeito, ele
-volta com mais dano. Para onde ele vai, e se volta, continua sendo só da Defesa
-de sabre. A janela vale para todos os tiros que chegarem dentro dela.
+volta com mais dano e (1.3.1, rs_gunPerfectAim) exatamente para a mira de quem
+defendeu: com Defesa de sabre 3, todos os tiros da janela; com 1 ou 2, um só
+por guarda erguida. Fora da janela, e nos outros tiros, o rumo é o do JKA
+(3 volta em quem atirou, 2 sai torto, 1 some).
 */
-void RS_ShotReturned( gentity_t *defender, gentity_t *missile ) {
+static qboolean RS_ShotPerfect( const gentity_t *defender ) {
+	const playerState_t *ps;
+
+	if ( !rsParams.rs_enable || !defender || !defender->client )
+		return qfalse;
+	ps = &defender->client->ps;
+	return ( RS_IsGuarding( ps ) && RS_GuardMs( ps ) <= rsParams.rs_pbWindow && !( ps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) ) ? qtrue : qfalse;
+}
+
+// quando esta guarda foi erguida, no relógio dos comandos dele: identifica o aperto
+static int RS_GuardStart( const playerState_t *ps ) {
+	return ps->commandTime - RS_GuardMs( ps );
+}
+
+static qboolean RS_ShotAims( const gentity_t *defender, int defLevel ) {
+	if ( !rsParams.rs_gunPerfectAim || !RS_ShotPerfect( defender ) )
+		return qfalse;
+	return ( defLevel >= FORCE_LEVEL_3 || !defender->client->rs.shotAimed
+		|| defender->client->rs.shotAimed != RS_GuardStart( &defender->client->ps ) + 1 ) ? qtrue : qfalse;
+}
+
+// este tiro vai voltar (ou sair torto), em vez de sumir na lâmina?
+qboolean RS_ShotWillReturn( const gentity_t *defender, int defLevel ) {
+	return ( defLevel != FORCE_LEVEL_1 || RS_ShotAims( defender, defLevel ) ) ? qtrue : qfalse;
+}
+
+// de onde o tiro está até o ponto que a mira mostra. Bots e NPCs erram conforme o nível.
+static void RS_ShotAimDir( gentity_t *defender, gentity_t *missile, vec3_t dir ) {
+	static const float	miss[4] = { 7.0f, 4.0f, 2.0f, 0.8f };	// graus
+	playerState_t		*ps = &defender->client->ps;
+	vec3_t				eye, angles, forward, end;
+	trace_t				tr;
+
+	VectorCopy( ps->origin, eye );
+	eye[2] += ps->viewheight;
+	VectorCopy( ps->viewangles, angles );
+	if ( !RS_IsHuman( defender ) ) {
+		const float m = miss[Com_Clampi( 0, 3, RS_BotSkillLevel( defender->s.number ) - 1 )];
+		angles[YAW] += flrand( -m, m );
+		angles[PITCH] += flrand( -m, m ) * 0.6f;
+	}
+	AngleVectors( angles, forward, NULL, NULL );
+	VectorMA( eye, 8192.0f, forward, end );
+	trap->Trace( &tr, eye, NULL, NULL, end, defender->s.number, MASK_SHOT, qfalse, 0, 0 );
+	VectorSubtract( tr.endpos, missile->r.currentOrigin, dir );
+	if ( tr.startsolid || DotProduct( dir, forward ) < 24.0f )
+		VectorCopy( forward, dir );		// alvo colado: o ponto pode ficar atrás do tiro
+	VectorNormalize( dir );
+}
+
+// Devolve qtrue se o tiro continua no ar.
+qboolean RS_ShotReturned( gentity_t *defender, gentity_t *missile, int defLevel ) {
 	const playerState_t	*ps;
+	const qboolean		aims = missile && RS_ShotAims( defender, defLevel ) ? qtrue : qfalse;
 	int					mult = rsParams.rs_gunPerfectMult, max;
 
-	if ( !rsParams.rs_enable || mult <= 100 || !defender || !defender->client || !missile )
-		return;
+	if ( !missile || !defender || !defender->client )
+		return ( defLevel != FORCE_LEVEL_1 ) ? qtrue : qfalse;
+	if ( defLevel == FORCE_LEVEL_1 && !aims )
+		return qfalse;
+	missile->rsReturned = qtrue;
+	if ( !RS_ShotPerfect( defender ) || ( !aims && mult <= 100 ) )
+		return qtrue;
 	ps = &defender->client->ps;
-	if ( !RS_IsGuarding( ps ) || RS_GuardMs( ps ) > rsParams.rs_pbWindow || ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) )
+
+	if ( aims ) {
+		vec3_t	dir;
+		float	speed;
+
+		if ( defLevel == FORCE_LEVEL_1 ) {	// ele ia sumir: passa a ser de quem defendeu, como nos outros níveis
+			AngleVectors( ps->viewangles, dir, NULL, NULL );
+			G_ReflectMissile( defender, missile, dir );
+		}
+		speed = VectorLength( missile->s.pos.trDelta );
+		RS_ShotAimDir( defender, missile, dir );
+		VectorScale( dir, speed, missile->s.pos.trDelta );
+		VectorCopy( missile->r.currentOrigin, missile->s.pos.trBase );
+		missile->s.pos.trTime = level.time;
+		defender->client->rs.shotAimed = RS_GuardStart( ps ) + 1;
+	}
+
+	if ( mult > 100 ) {
+		if ( !missile->rsShotDamage )
+			missile->rsShotDamage = missile->damage;
+		max = missile->rsShotDamage * ( rsParams.rs_gunPerfectMax > 100 ? rsParams.rs_gunPerfectMax : 100 ) / 100;
+		missile->damage = missile->damage * mult / 100;
+		if ( missile->damage > max )
+			missile->damage = max;
+		if ( missile->splashDamage > 0 )
+			missile->splashDamage = missile->splashDamage * mult / 100;
+		RS_SendEvent( RS_EV_PERFECT, defender, NULL, RS_GuardMs( ps ), defender->client->rs.shotGain, 0, RS_EVF_SHOT | ( aims ? RS_EVF_AIMED : 0 ) );
+	}
+	RS_DebugPrint( defender, NULL, "^3RESOLVE^7 TIRO DEVOLVIDO NO PERFEITO | %s ^7| guarda %d ms | dano %d (era %d)%s",
+		RS_Name( defender ), RS_GuardMs( ps ), missile->damage, missile->rsShotDamage ? missile->rsShotDamage : missile->damage, aims ? " | na mira" : "" );
+	return qtrue;
+}
+
+// um tiro devolvido por "owner" acertou "target" (para os números do perfil)
+void RS_ShotHit( gentity_t *target, gentity_t *owner ) {
+	if ( !rsParams.rs_enable || !target || !target->client || !owner || !owner->client || owner == target )
 		return;
-
-	if ( !missile->rsShotDamage )
-		missile->rsShotDamage = missile->damage;
-	max = missile->rsShotDamage * ( rsParams.rs_gunPerfectMax > 100 ? rsParams.rs_gunPerfectMax : 100 ) / 100;
-	missile->damage = missile->damage * mult / 100;
-	if ( missile->damage > max )
-		missile->damage = max;
-	if ( missile->splashDamage > 0 )
-		missile->splashDamage = missile->splashDamage * mult / 100;
-
-	RS_SendEvent( RS_EV_PERFECT, defender, NULL, RS_GuardMs( ps ), defender->client->rs.shotGain, 0, RS_EVF_SHOT );
-	RS_DebugPrint( defender, NULL, "^3RESOLVE^7 TIRO DEVOLVIDO NO PERFEITO | %s ^7| guarda %d ms | dano %d (era %d)",
-		RS_Name( defender ), RS_GuardMs( ps ), missile->damage, missile->rsShotDamage );
+	RS_SendEvent( RS_EV_SHOTHIT, target, owner, 0, 0, 0, RS_EVF_SHOT );
 }

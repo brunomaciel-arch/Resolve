@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.3.0"
+#define RS_VERSION		"1.3.1"
 
 // RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
 #define RS_ENGINE_CVAR		"rs_engine"
@@ -159,12 +159,14 @@ typedef enum rsEventKind_e {
 	RS_EV_DISARM,		// sabre arrancado da mão
 	RS_EV_CLASH,		// dois golpes se chocaram e se cancelaram
 	RS_EV_DECISIVE,		// golpe decisivo em quem estava com a postura quebrada
+	RS_EV_SHOTHIT,		// 1.3.1: um tiro devolvido pelo sabre acertou alguém
 	RS_EV_NUM
 } rsEventKind_t;
 
 #define RS_EVF_HEAVY		0x0001	// o bloqueio foi na guarda pesada
 #define RS_EVF_MASHLOCK		0x0002	// o perfeito virou normal por causa do anti-spam
 #define RS_EVF_COUNTER		0x0004	// o golpe foi um contra-ataque
+#define RS_EVF_AIMED		0x0010	// 1.3.1: o tiro voltou para a mira de quem defendeu
 #define RS_EVF_SHOT			0x0008	// 1.2.0: tiro defendido (1.3.0: qualquer resultado, custa Postura)
 
 // RESOLVE: utilidades compartilhadas (rs_shared.c)

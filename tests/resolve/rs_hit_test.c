@@ -215,6 +215,19 @@ static void botFrame( gentity_t *e, usercmd_t *uc, int msec ) {
 
 static void Fake_Trace( trace_t *r, const vec3_t s, const vec3_t mi, const vec3_t ma, const vec3_t e, int pass, int mask, int c, int tf, int lod ) { memset( r, 0, sizeof( *r ) ); r->fraction = 1.0f; r->entityNum = ENTITYNUM_NONE; }
 
+static float wallX;
+static void Fake_WallTrace( trace_t *tr, const vec3_t a, const vec3_t mn, const vec3_t mx, const vec3_t b, int p, int m, int c, int tf, int ul ) {
+	float f = ( wallX - a[0] ) / ( b[0] - a[0] ); int i; (void)mn; (void)mx; (void)p; (void)m; (void)c; (void)tf; (void)ul;
+	memset( tr, 0, sizeof( *tr ) ); tr->fraction = ( f > 0 && f < 1 ) ? f : 1.0f; tr->entityNum = ENTITYNUM_WORLD;
+	for ( i = 0; i < 3; i++ ) tr->endpos[i] = a[i] + ( b[i] - a[i] ) * tr->fraction;
+}
+static void Fake_FloorTrace( trace_t *tr, const vec3_t a, const vec3_t mn, const vec3_t mx, const vec3_t b, int p, int m, int c, int tf, int ul ) {
+	(void)mn; (void)mx; (void)p; (void)m; (void)c; (void)tf; (void)ul; memset( tr, 0, sizeof( *tr ) ); tr->fraction = b[2] < a[2] - 1 ? 0.4f : 1.0f; tr->entityNum = ENTITYNUM_WORLD; VectorCopy( b, tr->endpos );
+}
+static void Fake_VoidTrace( trace_t *tr, const vec3_t a, const vec3_t mn, const vec3_t mx, const vec3_t b, int p, int m, int c, int tf, int ul ) {
+	(void)a; (void)mn; (void)mx; (void)p; (void)m; (void)c; (void)tf; (void)ul; memset( tr, 0, sizeof( *tr ) ); tr->fraction = 1.0f; tr->entityNum = ENTITYNUM_NONE; VectorCopy( b, tr->endpos );
+}
+
 int main( void ) {
 	int r, dmg;
 
@@ -1367,16 +1380,67 @@ int main( void ) {
 		int i; float worst = 1.0f, sum = 0.0f;
 
 		memset( &shot, 0, sizeof( shot ) ); shot.damage = 20; shot.splashDamage = 40;
-		scene( 100, 0 ); RS_ShotReturned( def, &shot );
+		fakeImport.Trace = Fake_Trace;
+		scene( 100, 0 ); RS_ShotReturned( def, &shot, 3 );
 		CHECK( shot.damage == 30 && shot.splashDamage == 60, "perfeito: +50%% (%d, %d)", shot.damage, shot.splashDamage );
 		e = findEv( RS_EV_PERFECT ); CHECK( e && ( e->s.constantLight & RS_EVF_SHOT ) && e->s.otherEntityNum == 0, "evento do tiro" );
-		RS_ShotReturned( def, &shot ); RS_ShotReturned( def, &shot ); RS_ShotReturned( def, &shot );
+		RS_ShotReturned( def, &shot, 3 ); RS_ShotReturned( def, &shot, 3 ); RS_ShotReturned( def, &shot, 3 );
 		CHECK( shot.damage == 60, "ping-pong perfeito para em 300%% (%d)", shot.damage );
 		shot.damage = 20; shot.rsShotDamage = 0;
-		scene( 151, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20 && !evCount, "fora da janela: dano normal" );
-		scene( 100, 0 ); def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK; RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "anti-spam: dano normal" );
-		scene( -1, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "sem guarda (golpe que acertou o tiro): dano normal" );
-		rsParams.rs_gunPerfectMult = 100; scene( 100, 0 ); RS_ShotReturned( def, &shot ); CHECK( shot.damage == 20, "rs_gunPerfectMult 100: desligado" ); rsParams.rs_gunPerfectMult = 150;
+		scene( 151, 0 ); RS_ShotReturned( def, &shot, 3 ); CHECK( shot.damage == 20 && !evCount, "fora da janela: dano normal" );
+		scene( 100, 0 ); def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK; RS_ShotReturned( def, &shot, 3 ); CHECK( shot.damage == 20, "anti-spam: dano normal" );
+		scene( -1, 0 ); RS_ShotReturned( def, &shot, 3 ); CHECK( shot.damage == 20, "sem guarda (golpe que acertou o tiro): dano normal" );
+		rsParams.rs_gunPerfectMult = 100; scene( 100, 0 ); RS_ShotReturned( def, &shot, 3 ); CHECK( shot.damage == 20, "rs_gunPerfectMult 100: desligado" ); rsParams.rs_gunPerfectMult = 150; fakeImport.Trace = NULL;
+
+		/* 1.3.1: no perfeito o tiro vai para a mira; Defesa 3 sempre, 1 e 2 um por guarda */
+		{
+			void *before = (void *)fakeImport.Trace; vec3_t eye, f2, to, dir; playerState_t *p = &def->client->ps; int lvl, keep;
+
+			fakeImport.Trace = Fake_WallTrace; wallX = 400;
+#define AIM_SHOT( guard ) do { memset( &shot, 0, sizeof( shot ) ); shot.damage = 20; shot.r.ownerNum = 1; VectorSet( shot.r.currentOrigin, 22, 6, 30 ); VectorSet( shot.s.pos.trDelta, -2300, 0, 0 ); \
+	keep = def->client->rs.shotAimed; scene( guard, 0 ); def->client->rs.shotAimed = keep; def->r.svFlags = 0; VectorClear( p->origin ); p->viewheight = 36; VectorSet( p->viewangles, -4, 20, 0 ); } while ( 0 )
+			for ( lvl = 1; lvl <= 3; lvl++ ) {
+				AIM_SHOT( 100 ); def->client->rs.shotAimed = 0; p->commandTime = 90000;
+				CHECK( RS_ShotWillReturn( def, lvl ) && RS_ShotReturned( def, &shot, lvl ), "Defesa %d: o tiro do perfeito volta", lvl );
+				VectorSet( eye, 0, 0, 36 ); AngleVectors( p->viewangles, f2, NULL, NULL ); VectorMA( eye, 400.0f / f2[0], f2, to ); VectorSubtract( to, shot.r.currentOrigin, to ); VectorNormalize( to );
+				VectorCopy( shot.s.pos.trDelta, dir ); CHECK( fabsf( VectorNormalize( dir ) - 2300 ) < 2 && DotProduct( dir, to ) > 0.9999f, "Defesa %d: exatamente no ponto da mira (%.5f)", lvl, DotProduct( dir, to ) );
+				CHECK( shot.damage == 30, "Defesa %d: com o dano extra (%d)", lvl, shot.damage );
+				CHECK( findEv( RS_EV_PERFECT ) && ( findEv( RS_EV_PERFECT )->s.constantLight & RS_EVF_AIMED ), "aviso: na mira" );
+				/* segundo tiro na mesma guarda */
+				AIM_SHOT( 130 ); p->commandTime = 90030;
+				if ( lvl == 1 ) CHECK( !RS_ShotWillReturn( def, 1 ) && !RS_ShotReturned( def, &shot, 1 ), "Defesa 1: o segundo some, como antes" );
+				else { CHECK( RS_ShotReturned( def, &shot, lvl ), "volta" ); CHECK( ( shot.s.pos.trDelta[0] > 0 ) == ( lvl == 3 ), "Defesa %d: segundo tiro %s", lvl, lvl == 3 ? "também na mira" : "com o rumo do JKA" ); CHECK( shot.damage == 30, "dano extra igual a antes" ); }
+				/* guarda nova: outro tiro na mira */
+				AIM_SHOT( 60 ); p->commandTime = 92000; CHECK( RS_ShotReturned( def, &shot, lvl ) && shot.s.pos.trDelta[0] > 0, "Defesa %d: guarda nova, de novo na mira", lvl );
+			}
+			AIM_SHOT( 900 ); p->commandTime = 95000; CHECK( RS_ShotReturned( def, &shot, 3 ) && shot.s.pos.trDelta[0] < 0 && shot.damage == 20, "guarda comum: rumo e dano do JKA" );
+			CHECK( !RS_ShotReturned( def, &shot, 1 ), "guarda comum com Defesa 1: some" );
+			rsParams.rs_gunPerfectAim = 0; AIM_SHOT( 100 ); p->commandTime = 97000; CHECK( RS_ShotReturned( def, &shot, 3 ) && shot.s.pos.trDelta[0] < 0 && shot.damage == 30, "rs_gunPerfectAim 0: como na 1.3.0" ); rsParams.rs_gunPerfectAim = 1;
+			scene( 100, 0 ); RS_ShotHit( atk, def ); CHECK( findEv( RS_EV_SHOTHIT ) && findEv( RS_EV_SHOTHIT )->s.otherEntityNum2 == 0, "tiro devolvido que acertou avisa quem devolveu" );
+			fakeImport.Trace = before; def->client->rs.shotAimed = 0;
+		}
+
+		/* 1.3.1: a quebra empurra para o lado do golpe */
+		{
+			void *before = (void *)fakeImport.Trace; gclient_t *a = atk->client, *d = def->client; int k;
+
+			for ( k = 0; k < 4; k++ ) {	/* 0 lâmina para y negativo, 1 para y positivo, 2 sem medida, 3 beira de buraco */
+				scene( 1000, RS_PostureMax() - 1 ); fakeImport.Trace = k == 3 ? Fake_VoidTrace : Fake_FloorTrace;
+				VectorSet( a->ps.origin, 0, 0, 0 ); VectorSet( d->ps.origin, 50, 0, 0 ); VectorSet( d->ps.viewangles, 0, 180, 0 ); VectorClear( d->ps.velocity ); d->ps.pm_flags = 0; d->ps.groundEntityNum = ENTITYNUM_WORLD;
+				def->health = 100; a->ps.weapon = WP_SABER; a->olderIsValid = k != 2; a->lastSaberStorageTime = level.time; a->rs.saberMs = 50; a->saber[0].blade[0].lengthMax = 40;
+				VectorClear( a->olderSaberBase ); VectorClear( a->lastSaberBase_Always ); VectorSet( a->rs.olderSaberDir, 1, 0, 0 ); VectorSet( a->lastSaberDir_Always, 0.6f, k == 1 ? 0.8f : -0.8f, 0 );
+				a->ps.saberMove = LS_A_L2R; rs_debug.integer = 1; lastPrint[0] = 0; hit( 60, qfalse, NULL ); rs_debug.integer = 0;
+				CHECK( RS_PostureBroken( &d->ps ), "quebrou" );
+				if ( k == 3 ) { CHECK( VectorLength( d->ps.velocity ) == 0, "na beira de um buraco não empurra" ); continue; }
+				CHECK( fabsf( VectorLength( d->ps.velocity ) - 200 ) < 1 && d->ps.velocity[0] > 0, "empurrão de 200, para longe (%.0f %.0f)", d->ps.velocity[0], d->ps.velocity[1] );
+				if ( k < 2 ) CHECK( ( d->ps.velocity[1] > 100 ) == ( k == 1 ) && fabsf( d->ps.velocity[1] ) > 100, "para o lado aonde ia a lâmina (%.0f)", d->ps.velocity[1] );
+				else CHECK( fabsf( d->ps.velocity[1] ) < 1, "sem medida: para trás" );
+				/* olhando para o atacante (180 graus), a direita dele é y positivo */
+				CHECK( strstr( lastPrint, k == 0 ? "para a esquerda" : k == 1 ? "para a direita" : "para tr" ) != NULL, "o aviso diz o lado: %s", lastPrint );
+			}
+			rsParams.rs_breakPush = 0; scene( 1000, RS_PostureMax() - 1 ); VectorClear( d->ps.velocity ); hit( 60, qfalse, NULL ); CHECK( VectorLength( d->ps.velocity ) == 0, "rs_breakPush 0" ); rsParams.rs_breakPush = 200;
+			fakeImport.Trace = before; VectorClear( d->ps.velocity );
+		}
 
 		/* 1.3.0: defender tiro custa Postura: 20% do dano; ruim, perfeito e guarda pesada na proporção dos golpes */
 		{

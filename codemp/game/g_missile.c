@@ -512,6 +512,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 		vec3_t fwd;
 		gentity_t *te;
 		int otherDefLevel = other->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE];
+		qboolean rsReturned;
 
 		te = G_TempEntity( ent->r.currentOrigin, EV_SABER_BLOCK );
 		VectorCopy(ent->r.currentOrigin, te->s.origin);
@@ -534,7 +535,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 			}
 		}
 
-		RS_ShotBlocked( other, &g_entities[ent->r.ownerNum], ent->damage, otherDefLevel != FORCE_LEVEL_1 );	// RESOLVE 1.3.0: defender tiro custa Postura
+		RS_ShotBlocked( other, &g_entities[ent->r.ownerNum], ent->damage, RS_ShotWillReturn( other, otherDefLevel ) );	// RESOLVE 1.3.0: defender tiro custa Postura
 
 		AngleVectors(other->client->ps.viewangles, fwd, NULL, NULL);
 		if (otherDefLevel == FORCE_LEVEL_1)
@@ -549,8 +550,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 		{
 			G_ReflectMissile(other, ent, fwd);
 		}
-		if ( otherDefLevel != FORCE_LEVEL_1 )
-			RS_ShotReturned( other, ent );	// RESOLVE 1.2.0: no tempo do perfeito, volta mais forte
+		rsReturned = RS_ShotReturned( other, ent, otherDefLevel );	// RESOLVE 1.2.0: no tempo do perfeito, volta mais forte (1.3.1: e para a mira)
 		other->client->ps.saberBlockTime = level.time + (350 - (otherDefLevel*100)); //200;
 
 		//For jedi AI
@@ -561,7 +561,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 			other->client->ps.saberBlockTime = 0; //^_^
 		}
 
-		if (otherDefLevel == FORCE_LEVEL_1)
+		if (otherDefLevel == FORCE_LEVEL_1 && !rsReturned)
 		{
 			goto killProj;
 		}
@@ -586,6 +586,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 			vec3_t fwd;
 			gentity_t *te;
 			int otherDefLevel = otherOwner->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE];
+			qboolean rsReturned;
 
 			//in this case, deflect it even if we can't actually block it because it hit our saber
 			//WP_SaberCanBlock(otherOwner, ent->r.currentOrigin, 0, 0, qtrue, 0);
@@ -614,7 +615,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 				}
 			}
 
-			RS_ShotBlocked( otherOwner, &g_entities[ent->r.ownerNum], ent->damage, otherDefLevel != FORCE_LEVEL_1 );	// RESOLVE 1.3.0
+			RS_ShotBlocked( otherOwner, &g_entities[ent->r.ownerNum], ent->damage, RS_ShotWillReturn( otherOwner, otherDefLevel ) );	// RESOLVE 1.3.0
 
 			AngleVectors(otherOwner->client->ps.viewangles, fwd, NULL, NULL);
 
@@ -630,8 +631,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 			{
 				G_ReflectMissile(otherOwner, ent, fwd);
 			}
-			if ( otherDefLevel != FORCE_LEVEL_1 )
-				RS_ShotReturned( otherOwner, ent );	// RESOLVE 1.2.0: no tempo do perfeito, volta mais forte
+			rsReturned = RS_ShotReturned( otherOwner, ent, otherDefLevel );	// RESOLVE 1.2.0 e 1.3.1
 			otherOwner->client->ps.saberBlockTime = level.time + (350 - (otherDefLevel*100));//200;
 
 			//For jedi AI
@@ -642,7 +642,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 				otherOwner->client->ps.saberBlockTime = 0; //^_^
 			}
 
-			if (otherDefLevel == FORCE_LEVEL_1)
+			if (otherDefLevel == FORCE_LEVEL_1 && !rsReturned)
 			{
 				goto killProj;
 			}
@@ -707,6 +707,8 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 				didDmg = qtrue;
 			}
 
+			if ( didDmg && ent->rsReturned )	// RESOLVE 1.3.1
+				RS_ShotHit( other, &g_entities[ent->r.ownerNum] );
 			if (didDmg && other && other->client)
 			{ //What I'm wondering is why this isn't in the NPC pain funcs. But this is what SP does, so whatever.
 				class_t	npc_class = other->client->NPC_class;

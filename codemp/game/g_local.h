@@ -402,6 +402,7 @@ struct gentity_s {
 	// OpenJK add
 	int			useDebounceTime;	// for cultist_destroyer
 
+	qboolean	rsReturned;			// RESOLVE 1.3.1: tiro devolvido por um sabre
 	int			rsShotDamage;		// RESOLVE 1.2.0: dano original do tiro, para o limite do devolvido no perfeito
 };
 
@@ -837,6 +838,7 @@ struct gclient_s {
 		int		contactNext;
 		int		shotStart;		// 1.3.0: tiros defendidos: começo do segundo em que a cobrança é somada
 		int		shotSum;		//   quanto já cobraram nele
+		int		shotAimed;		// 1.3.1: a guarda (hora do aperto + 1) que já mandou um tiro para a mira
 		int		shotGain;		//   e quanto cobrou o último
 		int		restSwing;		// golpe emendado com a lâmina ainda encostada em quem acabou de bloquear: início dele
 		int		restTarget;		//   e quem bloqueou (cobrado depois de RS_SWING_WARMUP, se nada mais aconteceu)
@@ -1471,7 +1473,9 @@ void WP_SaberInitBladeData( gentity_t *ent );
 void RS_FireBash( gentity_t *ent );	// RESOLVE 1.2.0
 void RS_FirePistol( gentity_t *ent );	// RESOLVE 1.2.2
 void RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up );
-void RS_ShotReturned( gentity_t *defender, gentity_t *missile );
+qboolean RS_ShotReturned( gentity_t *defender, gentity_t *missile, int defLevel );
+qboolean RS_ShotWillReturn( const gentity_t *defender, int defLevel );
+void RS_ShotHit( gentity_t *target, gentity_t *owner );
 void WP_InitForcePowers( gentity_t *ent );
 void WP_SpawnInitForcePowers( gentity_t *ent );
 void WP_ForcePowersUpdate( gentity_t *self, usercmd_t *ucmd );

@@ -1165,6 +1165,21 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 	if ( rsParams.rs_botHighPosture > 0 && ps->stats[STAT_RS_POSTURE] >= rsParams.rs_botHighPosture )
 		st->retreatUntil = now + 1500;
 
+	// --- 1.3.1: a própria postura quebrou: passado o empurrão, foge do golpe decisivo (o Aprendiz se perde)
+	if ( RS_PostureBroken( ps ) && skill >= 2 && rsParams.rs_breakMove > 0 && ent->s.number < MAX_CLIENTS && ( ent->r.svFlags & SVF_BOT )
+		&& ps->groundEntityNum != ENTITYNUM_NONE && !ps->m_iVehicleNum ) {
+		vec3_t	to;
+
+		foe = RS_BotEnemyOf( ent->s.number );
+		if ( foe && foe->client && foe->health > 0 ) {
+			VectorSubtract( foe->client->ps.origin, ps->origin, to );
+			to[2] = 0.0f;
+			if ( VectorNormalize( to ) > 1.0f )
+				RS_AIMove( ent, ucmd, to, -1.0f, skill >= 3 ? ( ( ent->s.number & 1 ) ? 0.45f : -0.45f ) : 0.0f, qfalse );
+		}
+		ucmd->buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_RS_BLOCK );
+	}
+
 	// --- duelo (bots): distância, investidas pensadas, finta de leitura
 	if ( rsParams.rs_botDuel && ent->s.number < MAX_CLIENTS && ( ent->r.svFlags & SVF_BOT ) && !RS_PostureBroken( ps ) ) {
 		foe = RS_BotEnemyOf( ent->s.number );
