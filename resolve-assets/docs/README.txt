@@ -1,4 +1,4 @@
-RESOLVE 1.3.0 - timed saber combat for Jedi Academy
+RESOLVE 1.3.1 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
@@ -122,7 +122,14 @@ POSTURE
   health).
 - Full bar = POSTURE BROKEN: the saber is thrown up and you are open for
   3 s, unable to block, attack or use the Force. The first hit in that
-  time deals 50% more (DECISIVE BLOW).
+  time deals 50% more (DECISIVE BLOW). The blow that breaks you shoves you to
+  the side it was going; 0.6 s later you can walk again, slowly, and try to
+  get away (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
+- The view shakes with every block, more as the bar fills. From 80 on the
+  saber hums unevenly, a low beat speeds up and the bar flickers.
+- After a perfect block the blade goes white, a ring closes while your counter
+  deals extra damage, and each one in a row sounds a note higher.
+  Everything is optional in F7 > Guard and Posture (/rs_shake 0 = no shake).
 - Force Push and Pull only knock down someone at 80+ posture.
 - No Force power turns anyone's saber off.
 
@@ -350,6 +357,29 @@ Server: /rs_duelIsolate 0 (as in JKA), /rs_duelCalm 5000 (ms without
 fighting), /rs_duelDistance 1024 (distance that cancels; 0 = never).
 
 
+ARENA (1.3.1)
+-------------
+Another dimension of the same map, only with those who came in. The Main one
+can't see, hear or hit it. FFA and Team FFA.
+  /rs_dim                 goes there and back (also F7 > Arena, or a key)
+  /rs_dim arena 3         brings the 3 nearest bots
+- Bots follow you when nobody is left in the Main dimension.
+- It takes 5 s without fighting another player. Fighting a bot does not count.
+- A duel started there ends there. NPCs stay in the Main dimension.
+Server: /rs_arena 0 (off), /rs_arenaCalm 5000, /rs_arenaBots 1.
+
+
+PROFILE (1.3.1)
+---------------
+Character > Profile: kills, duels won / total, perfect blocks (of saber
+blows), best streak, deaths, kills per death, decisive blows, returned shots
+that hit, best duel streak and duels won without losing health. See all,
+players or bots (NPCs included). Kills and duels also show in the main menu;
+click your name there to open the Profile.
+Saved on your computer, in rs_profile. Only you can see it. Reset numbers
+clears it.
+
+
 GRAPPLE (1.3.0)
 ---------------
 Hold G (recommended keys; command +rs_grapple) to throw a hook where you aim
@@ -375,8 +405,9 @@ Hold BLOCK to aim.
 - Standing or walking, shots fly as in JKA. In the air or running they stray
   up to 3 degrees (/rs_gunRunSpread), and the reticle opens with them.
 - Saber: a shot returned with the guard up for less than 150 ms goes back with
-  50% more damage (/rs_gunPerfectMult). Whether it returns, and where, still
-  depends only on the Saber Defense level.
+  50% more damage (/rs_gunPerfectMult). With Saber Defense 3, every one of
+  them flies to your crosshair; with 1 and 2, only the first of each guard
+  (/rs_gunPerfectAim 0 = never). Outside that window, as in JKA.
 - Blocking shots costs Posture: 20% of their damage (/rs_shotPosture), more
   once the guard is in the red, half standing or walking. One second of fire
   never costs more than one saber blow.

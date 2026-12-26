@@ -5,6 +5,33 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.3.1] - 2026-12-26
+
+### Added
+- **Shots to the crosshair** (`rs_gunPerfectAim`): a shot blocked in the perfect window flies to where you are aiming, still
+  with 50% more damage. With Saber Defense 3, all of them. With 1 and 2, only the first of each guard. Outside the window,
+  nothing changes. Bots and NPCs do it with an error that depends on their level.
+- **Weight of the guard** (`rs_shake`): the view shakes with each block, more as your Posture fills up and above all after
+  80. A perfect block and a broken guard shake it the most. Your aim does not move.
+- **Critical Posture**, from 80 on: an unstable saber hum, a low beat that speeds up (`rs_critSound`) and a flickering
+  Posture bar (`rs_critBar`).
+- **Perfect block cues**: a ring that closes for as long as your counter deals extra damage (`rs_perfectRing`), the blade
+  that goes white for an instant (`rs_perfectBlade`) and a tone that rises with each one in a row (`rs_perfectTone`).
+- **Arena** (`/rs_dim`): a second dimension of the same map, only with those who came in, in FFA and Team FFA. Bots follow
+  when nobody is left in the Main one, and `/rs_dim arena 3` brings the three nearest. It takes 5 seconds without fighting
+  another player. Server: `rs_arena`, `rs_arenaCalm`, `rs_arenaBots`.
+- **Profile tab** in Character: kills, duels won out of the total, perfect blocks, streaks, deaths, decisive blows, returned
+  shots that hit and duels won without losing health, against players, bots or both. Kills and duels won also show in the
+  main menu. Saved only on your computer. Perfect blocks count saber blows, not shots.
+- **Guard and Posture** and **Arena** tabs in the F7 menu.
+
+### Changed
+- **Breaking a guard shoves the player to the side of the blow** (`rs_breakPush`): a swing from their left sends them to the
+  right, and an overhead one sends them back. It never throws anyone off a ledge.
+- **0.6 s after the break, they can walk again**, at 70% speed, and try to escape the decisive blow (`rs_breakMove`,
+  `rs_breakMoveSpeed`). Still no blocking, attacking, jumping or Force. Bots from Knight up run too.
+- Large menus no longer take up to two seconds to show their last items.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added

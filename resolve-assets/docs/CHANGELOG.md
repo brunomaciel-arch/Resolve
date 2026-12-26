@@ -1,5 +1,21 @@
 # RESOLVE — histórico de versões
 
+## 1.3.1 — 26/12/2026
+Peso da guarda, tiros para a mira, Arena e Perfil. Tudo em game, cgame e ui, sem mexer no motor.
+
+- **Tiro no perfeito vai para a mira** (`RS_ShotReturned`, `rs_gunPerfectAim` 1; regra do Bruno): Defesa 3, todos; Defesa 1 e 2, um por guarda (`rs.shotAimed` guarda a hora em que a guarda subiu). Na Defesa 1, esse tiro volta em vez de sumir. Continua +50% de dano. O alvo é o ponto da mira, do olho pelo `viewangles`. Bots e NPCs erram 7 / 4 / 2 / 0,8 graus do Aprendiz ao Grão-Mestre. Fora da janela, igual ao JKA.
+- No motor, 32 tiros de E-11 na guarda: Defesa 1, 1 devolvido e na mira; Defesa 2, 32 devolvidos e 1 na mira; Defesa 3, os 32 na mira e acertando a cabeça do atirador.
+- **Quebra empurra para o lado do golpe** (`RS_BreakPush`, `rs_breakPush` 200): da esquerda joga para a direita; de cima, para trás; cerca de 45 unidades, sem derrubar de beirada. O lado vem do desenho do golpe (`RS_SwingSide`), não da lâmina no contato: medido no motor, no começo do corte ela ainda desce para o lado de onde vai sair, e o empurrão saía ao contrário.
+- **Fuga** (`RS_BreakCanMove`): 600 ms depois da quebra (`rs_breakMove`) dá para andar a 70% (`rs_breakMoveSpeed`), com os braços ainda abertos, sem pular, atacar, bloquear ou usar a Força. Bots do Cavaleiro em diante fogem.
+- **Peso da guarda** (`cg_resolve_feel.c`, `rs_shake` 1): a câmera treme a cada defesa, mais com a Postura, com um salto depois de 80; maior no perfeito e na quebra. Só o desenho: a mira não sai do lugar.
+- **Postura crítica** (80+): zumbido instável e batida grave que acelera (`rs_critSound`), barra tremendo (`rs_critBar`).
+- **Perfeito**: anel que se fecha nos 0,6 s do contra-ataque (`rs_perfectRing`), lâmina branca (`rs_perfectBlade`), tom que sobe a cada um seguido (`rs_perfectTone`). Sons feitos por `gen_sounds.py`.
+- **Arena** (`rs_dim.c`, `/rs_dim [arena|principal] [bots]`): segunda camada do mapa para quem quiser, em FFA e Team FFA. Usa o filtro dos duelos, e a busca de quem está por perto (`EntitiesInBox`: Força, explosões) também passa a respeitar a dimensão de quem age. Quem está nela vai na configstring 33, e o cliente filtra a foto do mundo. 5 s sem lutar com pessoa (`rs_arenaCalm`), 3 s entre trocas. Bots vão atrás quando a dimensão deles fica sem ninguém (`rs_arenaBots`) e já chegam atrás da pessoa mais perto. Duelo começado na Arena volta para ela. NPCs ficam na Principal.
+- **Perfil** (`cg_resolve_profile.c`, `ui_resolve.c`): 4ª aba em Personagem, no menu e no jogo, com filtro Tudo / Pessoas / Bots (com NPCs) e Zerar números com confirmação. Kills e Duelos vencidos no menu principal, ao lado do cartão do jogador, que abre o Perfil. Tudo na cvar `rs_profile`, só no computador do jogador. Os perfeitos contam golpes de sabre, não tiros: uma rajada valeria dezenas.
+- **F7**: abas Guarda e Postura e Arena. Tecla própria para `rs_dim`.
+- Menus grandes: o atraso de entrada dos itens parava só no último (até 2 s na aba Tela do F7); agora para no 30º.
+- Testes: `rs_dim_test`, `rs_dim_cg_test`, `rs_hit_test`, `rs_pmove_test` e `rs_hud_test` ampliados. No motor: Arena com bot (OpenJK) e com duas pessoas (OpenJK e EternalJK).
+
 ## 1.3.0 — 24/12/2026
 Duelos privados isolados, em dimensão própria. Tudo em game, cgame e ui, sem mexer no motor.
 

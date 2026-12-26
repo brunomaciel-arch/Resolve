@@ -39,7 +39,8 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 
 ## Posture
 - **Blocking fills your bar, and regular attacks are free.** Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 2 s after the last hit, slower while you run or attack and when you are low on health.
-- **A full bar breaks your guard:** you are open for 3 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage.
+- **A full bar breaks your guard:** you are open for 3 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away.
+- **You feel the guard:** the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
 - **Heavy guard:** guarding while you walk or stand still halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
 
 ## Attack and defense tools
@@ -81,6 +82,14 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - The screen shows the change of dimension and your **score** against each opponent.
 - **Automatic chat messages** when you join the server and when you start, win or lose a duel (`/rs_msg`).
 
+# Arena
+- **A dimension for a group:** the same map, only with those who came in. The Main one can't see, hear or hit it. `/rs_dim` takes you there and back, in FFA and Team FFA.
+- **With bots too:** they follow you when nobody is left in the Main dimension, or `/rs_dim arena 3` brings the three nearest.
+- It takes 5 seconds without fighting another player: it is not an escape.
+
+# Your profile
+- Kills, duels won, perfect blocks, streaks, decisive blows, returned shots that hit and more, against players, bots or both. In Character > Profile, with kills and duels also in the main menu. Saved on your computer, and only you can see it.
+
 # Grapple
 - **Hold G** to be pulled to the wall, ledge or player you aim at, much faster than running. Let go to keep the momentum, or jump to hop onto a ledge.
 - It needs 3 seconds without fighting, lets go when you attack, block or get hit, and does not work in duels: it is for reaching a fight, not for leaving one.
@@ -91,7 +100,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **Aiming slows you to a walk**, like the saber guard. Shots stray up to 3 degrees while you are still running or in the air; standing or walking, they fly as in the original game.
 - **Light zoom and an over-the-shoulder camera**, with a reticle for each gun that shows the real spread and the charge of held shots.
 - **The crosshair marks where the shot will really land**, even with the camera over the shoulder.
-- **Returned shots:** deflect one inside the perfect window and it goes back with 50% more damage. Where it goes still depends on your Saber Defense level.
+- **Returned shots:** deflect one inside the perfect window and it goes back with 50% more damage. With Saber Defense 3 it flies to your crosshair; with 1 and 2, only the first shot of each guard does.
 - **Blocking shots costs Posture**, in proportion to their damage, and more once the guard is in the red. One second of fire never costs more than one saber blow.
 - **Automatic holster:** after 8 s unused, the pistol goes to the leg and bigger guns to the back. Aiming brings them back at once.
 - Bots follow the same aiming rule. Grenades, mines, emplaced guns and vehicles work as in the original game.
@@ -175,6 +184,13 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 
 # Version history
 1.0.3 was the first public release. 1.0.0 to 1.0.2 were test builds.
+## 1.3.1
+- Shots blocked in the perfect window fly to your crosshair: all of them with Saber Defense 3, the first of each guard with 1 and 2.
+- Breaking a guard shoves the player to the side of the blow. After 0.6 s they can walk again and try to escape the decisive blow.
+- The guard has weight: camera shake, unstable saber sound and flickering bar from 80 Posture on.
+- Perfect block cues: white blade, a closing ring for the counter and a rising tone for each one in a row.
+- Arena: a second dimension of the map for whoever comes in, bots included.
+- Profile tab with your numbers, and kills and duels won in the main menu.
 ## 1.3.0
 - Private duels in their own dimension: nobody outside can hit, push or get in the way, and several duels run at once.
 - Outside a duel, you see the duelists and walk through them, or make them translucent or hidden.
@@ -232,7 +248,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - New HUD, menus, loading screens and startup screen in two languages, rule presets and the Resolve.exe launcher.
 
 # What comes next
-- **1.3:** servers. Private isolated duels are in; next, an admin system, more blade styles and emotes.
+- **1.3:** servers. Private isolated duels and the Arena are in; next, an admin system, more blade styles and emotes.
 - **1.4:** single player, starting with the Resolve combat in the campaign.
 
 # Credits and license

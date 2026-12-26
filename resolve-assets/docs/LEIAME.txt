@@ -1,4 +1,4 @@
-RESOLVE 1.3.0 - combate de sabre por tempo para Jedi Academy
+RESOLVE 1.3.1 - combate de sabre por tempo para Jedi Academy
 (OpenJK e EternalJK)
 ============================================================
 Um projeto SDG.                                 (English: README.txt)
@@ -123,7 +123,14 @@ POSTURA
   pouca vida).
 - Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima e voce fica
   3 s aberto, sem bloquear, atacar nem usar a Forca. O primeiro golpe que
-  entrar nesse tempo tira 50% a mais (GOLPE DECISIVO).
+  entrar nesse tempo tira 50% a mais (GOLPE DECISIVO). O golpe que quebra joga
+  voce para o lado aonde ia; 0,6 s depois ja da para andar, devagar, e tentar
+  fugir (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
+- A vista treme a cada defesa, mais conforme a barra enche. A partir de 80 o
+  sabre zumbe instavel, uma batida grave acelera e a barra treme.
+- Depois de um perfeito a lamina fica branca, um anel se fecha enquanto o seu
+  contra-ataque tira mais, e cada um seguido soa uma nota mais alto.
+  Tudo opcional em F7 > Guarda e Postura (/rs_shake 0 = sem tremor).
 - Empurrao e Puxao da Forca so derrubam quem esta com postura 80+.
 - Nenhum poder da Forca desliga o sabre de ninguem.
 
@@ -352,6 +359,28 @@ Servidor: /rs_duelIsolate 0 (como no JKA), /rs_duelCalm 5000 (ms sem lutar),
 /rs_duelDistance 1024 (distancia que cancela; 0 = nunca).
 
 
+ARENA (1.3.1)
+-------------
+Outra dimensao do mesmo mapa, so com quem entrou nela. A Principal nao ve, nao
+ouve e nao acerta. FFA e Team FFA.
+  /rs_dim                 vai e volta (tambem F7 > Arena, ou uma tecla)
+  /rs_dim arena 3         leva os 3 bots mais perto
+- Os bots seguem voce quando nao sobra ninguem na Principal.
+- Sao 5 s sem lutar com outro jogador. Lutar com bot nao conta.
+- Um duelo comecado la termina la. Os NPCs ficam na Principal.
+Servidor: /rs_arena 0 (desliga), /rs_arenaCalm 5000, /rs_arenaBots 1.
+
+
+PERFIL (1.3.1)
+--------------
+Personagem > Perfil: kills, duelos vencidos / total, perfeitos (de golpes de
+sabre), melhor sequencia, mortes, kills por morte, golpes decisivos, tiros
+devolvidos que acertaram, melhor sequencia de duelos e duelos vencidos sem
+perder vida. Da para ver tudo, pessoas ou bots (com os NPCs). Kills e duelos
+aparecem tambem no menu principal; clique no seu nome ali para abrir o Perfil.
+Fica no seu computador, em rs_profile. So voce ve. Zerar numeros apaga.
+
+
 GANCHO (1.3.0)
 --------------
 Segure G (teclas recomendadas; comando +rs_grapple) para lancar um gancho onde
@@ -377,8 +406,9 @@ Segure o BLOQUEIO para mirar.
 - Parado ou andando o tiro e o do JKA. No ar ou correndo ele abre ate 3 graus
   (/rs_gunRunSpread), e a mira na tela abre junto.
 - Sabre: um tiro devolvido com a guarda erguida ha menos de 150 ms volta com
-  50% a mais de dano (/rs_gunPerfectMult). Devolver, e para onde, continua
-  sendo so do nivel de Defesa de sabre.
+  50% a mais de dano (/rs_gunPerfectMult). Com Defesa de sabre 3, todos vao
+  para a sua mira; com 1 e 2, so o primeiro de cada guarda
+  (/rs_gunPerfectAim 0 = nunca). Fora dessa janela, como no JKA.
 - Defender tiros custa Postura: 20% do dano deles (/rs_shotPosture), mais com
   a guarda no vermelho, metade parado ou andando. Um segundo de tiros nunca
   custa mais que um golpe de sabre.

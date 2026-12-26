@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.3.0" src="https://img.shields.io/badge/versão-1.3.0-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.3.1" src="https://img.shields.io/badge/versão-1.3.1-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -99,7 +99,12 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 - **Postura.** Defender enche a sua barra; atacar é de graça. Ela volta a cair 2 s depois do último
   ganho.
 - **Postura quebrada.** Barra cheia deixa você aberto por 3 s: sem bloquear nem atacar, e o próximo
-  golpe é **decisivo** (+50% de dano).
+  golpe é **decisivo** (+50% de dano). O golpe joga você para o lado aonde ia, e 0,6 s depois já dá para
+  andar e tentar fugir dele.
+- **A guarda tem peso.** A vista treme um pouco a cada defesa, mais conforme a sua Postura enche. A partir de 80, o
+  seu sabre zumbe instável, uma batida grave acelera e a barra treme. Depois de um perfeito, a lâmina fica branca, um anel se
+  fecha enquanto o seu contra-ataque causa dano a mais, e cada um seguido soa uma nota mais alto. Tudo opcional em
+  **F7 › Guarda e Postura**.
 - **Guarda pesada.** Parado ou andando (tecla de andar) na guarda, os bloqueios custam metade, o
   normal vai até 3 s e o ruim deixa passar só 25%. Correndo com a guarda erguida o personagem passa a
   andar, mas sem a guarda pesada.
@@ -169,8 +174,9 @@ do sabre.
 - **Zoom leve**, câmera por cima do ombro em terceira pessoa e uma **mira própria para cada arma**. Ela abre no ar,
   ou antes de você frear, até onde o tiro pode ir (3 graus), e mostra a carga dos tiros segurados. Parado ou andando, o tiro
   sai como no JKA.
-- **Tiro devolvido no perfeito**: com a guarda erguida há menos de 150 ms, o tiro volta com 50% a mais de dano. Para onde
-  ele vai continua dependendo só do nível de Defesa de sabre.
+- **Tiro devolvido no perfeito**: com a guarda erguida há menos de 150 ms, o tiro volta com 50% a mais de dano. Com
+  **Defesa de sabre 3, todos vão para a sua mira**. Com 1 e 2, só o primeiro de cada guarda. Fora dessa janela, ele vai para
+  onde o Jedi Academy manda.
 - **Defender tiros custa Postura**: um quinto do dano deles, quase o triplo disso com a guarda no vermelho, e metade parado
   ou andando. Um segundo de tiros nunca custa mais que um golpe de sabre.
 - **Coldre sozinho**: 8 segundos sem mirar nem atirar e a pistola vai para a perna, as outras armas para as costas. Mirar
@@ -200,6 +206,26 @@ Academy; só dá para desafiar ou aceitar depois de **5 segundos sem lutar**.
 
 Tudo fica na **aba Duelos** do menu F7, ou no console: `/rs_duelView 0-2`, `/rs_msg vencer Boa luta, {nome}!`.
 Servidor: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+
+### Arena
+
+Uma terceira dimensão, para um grupo: o mesmo mapa, só com **quem entrou nela**. A Principal não vê, não ouve e não acerta, e
+`/rs_dim` leva e traz. FFA e Team FFA.
+
+- **Com bots**: quando não sobra ninguém na Principal, eles seguem você. Com mais gente no servidor, `/rs_dim arena 3` leva os
+  três mais perto.
+- **Não serve de fuga**: são 5 segundos sem lutar com outro jogador (`rs_arenaCalm`).
+- Um duelo começado na Arena termina na Arena. Os NPCs ficam na Principal.
+
+Também em **F7 › Arena**, e dá para pôr numa tecla. Servidor: `/rs_arena`, `/rs_arenaCalm`, `/rs_arenaBots`.
+
+### Perfil
+
+**Personagem › Perfil** mostra os seus números: kills, duelos vencidos do total, perfeitos e melhor sequência; depois mortes,
+kills por morte, golpes decisivos, tiros devolvidos que acertaram, melhor sequência de duelos e duelos vencidos sem perder
+vida. Dá para ver tudo, só pessoas ou só bots. Kills e duelos também aparecem no menu principal, ao lado do seu nome.
+
+Eles ficam guardados no seu computador e só você vê. **Zerar números** apaga.
 
 ### Gancho
 
@@ -314,7 +340,7 @@ fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.3.0.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.3.1.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.
@@ -364,7 +390,7 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 
 ## Próximos passos
 
-- **1.3:** servidores. Os duelos privados isolados já estão aqui; depois, sistema de admin, mais tipos de lâmina e emotes.
+- **1.3:** servidores. Os duelos privados isolados e a Arena já estão aqui; depois, sistema de admin, mais tipos de lâmina e emotes.
 - **1.4:** singleplayer. Primeiro o combate do Resolve na campanha, depois inimigos e chefes, armas de fogo e efeitos, e
   por último os menus próprios e o Photo mode.
 

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -96,7 +96,12 @@ models are shown.</sub>
   (+3) and pushes the attacker's posture up (+20) while staggering him for 0.4 s. Posture drains
   again 2 s after the last hit.
 - **Broken posture.** A full bar leaves you open for 3 s: no blocking, no attacking, and the next
-  hit is a **decisive blow** (+50% damage).
+  hit is a **decisive blow** (+50% damage). The blow shoves you to the side it was going, and 0.6 s
+  later you can walk again and try to get away from it.
+- **You feel the guard.** The view shakes a little with every block, more as your Posture fills up. From 80 on
+  your saber hums unevenly, a low beat speeds up and the bar flickers. After a perfect block the blade goes white, a ring
+  closes for as long as your counter deals extra damage, and each one in a row sounds a note higher. All optional in
+  **F7 › Guard and Posture**.
 - **Heavy guard.** Standing still or walking (walk key) while guarding halves the posture cost,
   extends the normal block to 3 s and lets only 25% through on a poor block. Running with the guard
   up slows you to a walk, but without the heavy guard.
@@ -167,8 +172,9 @@ aiming the gun stays lowered: attack punches and alternate attack kicks. Aiming 
 - **Light zoom**, an over-the-shoulder camera in third person, and a **reticle for each gun**. It opens in the
   air, or before you slow down, as far as the shot can stray (3 degrees), and shows the charge of held shots. Standing or
   walking, shots fly as they do in JKA.
-- **Perfectly returned shots**: with the guard up for less than 150 ms, the shot goes back with 50% more damage. Where it
-  goes still depends only on your Saber Defense level.
+- **Perfectly returned shots**: with the guard up for less than 150 ms, the shot goes back with 50% more damage. With
+  **Saber Defense 3 it flies to your crosshair**, every one of them. With 1 and 2, only the first of each guard does. Outside
+  that window it goes where Jedi Academy sends it.
 - **Blocking shots costs Posture**: a fifth of their damage, nearly three times that once the guard is in the red, and half
   while standing or walking. One second of fire never costs more than one saber blow.
 - **Holsters by itself**: 8 seconds without aiming or shooting and the pistol goes to the leg, bigger guns to the back.
@@ -198,6 +204,26 @@ Jedi Academy; it takes **5 seconds without fighting** before you can challenge o
 
 It is all in the **Duels tab** of the F7 menu, or in the console: `/rs_duelView 0-2`, `/rs_msg win Good fight, {name}!`.
 Server: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+
+### Arena
+
+A third dimension, for a group: the same map, only with **those who came in**. The Main one can't see, hear or hit it, and
+`/rs_dim` takes you there and back. FFA and Team FFA.
+
+- **With bots**: when nobody is left in the Main dimension, they follow you. With people around, `/rs_dim arena 3` brings the
+  three nearest.
+- **Not an escape**: it takes 5 seconds without fighting another player (`rs_arenaCalm`).
+- A duel started in the Arena ends in the Arena. NPCs stay in the Main dimension.
+
+Also in **F7 › Arena**, and you can bind a key to it. Server: `/rs_arena`, `/rs_arenaCalm`, `/rs_arenaBots`.
+
+### Profile
+
+**Character › Profile** shows your numbers: kills, duels won out of the total, perfect blocks and best streak, then deaths,
+kills per death, decisive blows, returned shots that hit, best duel streak and duels won without losing health. See
+everything, only players or only bots. Kills and duels also show in the main menu, next to your name.
+
+They are saved on your computer and only you can see them. **Reset numbers** clears them.
 
 ### Grapple
 
@@ -312,7 +338,7 @@ can turn the mode off (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Download `RESOLVE-1.3.0.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.3.1.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.
@@ -363,7 +389,7 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 ## Roadmap
 
-- **1.3:** servers. Private isolated duels are in; next, a server admin system, more blade styles and emotes.
+- **1.3:** servers. Private isolated duels and the Arena are in; next, a server admin system, more blade styles and emotes.
 - **1.4:** single player. The Resolve combat in the campaign first, then enemies and bosses, firearms and effects,
   and last its own menus and Photo mode.
 
