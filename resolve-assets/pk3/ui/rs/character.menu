@@ -68,6 +68,16 @@
 		}
 		itemDef
 		{
+			name		"tab_playerProfile"
+			type			1
+			rect			382 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_PROFILE
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerMenu ; open playerProfile ; }
+		}
+		itemDef
+		{
 			name		"namefield"
 			type			4
 			rect			40 94 300 22
@@ -280,6 +290,16 @@
 			text		@RS_CH_TAB_SABER
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatecharmodel" ; close playerMenu2 ; open saberMenu ; }
+		}
+		itemDef
+		{
+			name		"tab_playerProfile"
+			type			1
+			rect			382 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_PROFILE
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "updatecharmodel" ; close playerMenu2 ; open playerProfile ; }
 		}
 		itemDef
 		{
@@ -531,6 +551,16 @@
 			rsSel			"="
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"tab_playerProfile"
+			type			1
+			rect			382 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_PROFILE
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerProfile ; }
 		}
 		itemDef
 		{
@@ -1165,6 +1195,548 @@
 			text		@RS_SB2_APPLY
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open main ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			300 446 514 16
+			rsStyle			13		// HINTS
+			rsAnchor			1
+			text		@RS_HINTS_CHAR
+			decoration
+			visible			1
+		}
+	}
+	// Perfil: os seus numeros
+	menuDef
+	{
+		name			"playerProfile"
+		fullScreen		1
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		background		"gfx/rs/ink"
+		onOpen { uiScript rs_profileModel ; hide pf_confirm ; show pf_reset ; }
+		onESC { play "sound/interface/esc.wav" ; close playerProfile ; open main ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 854 480
+			rsStyle			12		// BG
+			rsAnchor			2
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"character"
+			type			7
+			rect			-20 104 370 370
+			model_g2anim		"BOTH_STAND1"
+			asset_model		"models/players/kyle/model.glm"
+			model_angle		200
+			model_g2mins		-10 -15 -10
+			model_g2maxs		20 15 30
+			model_rotation		50
+			model_fovx		50
+			model_fovy		50
+			isCharacter		1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			40 22 520 24
+			rsStyle			25		// TITLE
+			text		@RS_CH_TITLE
+			rsSub		@RS_BACK
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerProfile ; open main ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu"
+			type			1
+			rect			40 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_MODEL
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerProfile ; open playerMenu ; }
+		}
+		itemDef
+		{
+			name		"tab_playerMenu2"
+			type			1
+			rect			154 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_CUSTOM
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerProfile ; open playerMenu2 ; }
+		}
+		itemDef
+		{
+			name		"tab_saberMenu"
+			type			1
+			rect			268 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_SABER
+			visible			1
+			action { play "sound/interface/button1.wav" ; close playerProfile ; open saberMenu ; }
+		}
+		itemDef
+		{
+			name		"tab_playerProfile"
+			type			1
+			rect			382 62 110 22
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_TAB_PROFILE
+			rsSel			"="
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"me"
+			type			0
+			rect			40 100 220 34
+			rsStyle			23		// PLAYERCARD
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"who_0"
+			type			1
+			rect			622 62 62 22
+			rsStyle			17		// SEGMENT
+			rsAnchor			1
+			text		@RS_PF_ALL
+			rsSel			"ui_rsPfWho=0"
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsPfWho 0 ; }
+		}
+		itemDef
+		{
+			name		"who_1"
+			type			1
+			rect			687 62 62 22
+			rsStyle			17		// SEGMENT
+			rsAnchor			1
+			text		@RS_PF_PEOPLE
+			rsSel			"ui_rsPfWho=1"
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsPfWho 1 ; }
+		}
+		itemDef
+		{
+			name		"who_2"
+			type			1
+			rect			752 62 62 22
+			rsStyle			17		// SEGMENT
+			rsAnchor			1
+			text		"Bots"
+			rsSel			"ui_rsPfWho=2"
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsPfWho 2 ; }
+		}
+		itemDef
+		{
+			name		"pfp0"
+			type			0
+			rect			320 100 119 62
+			rsStyle			8		// PANEL
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfl0"
+			type			0
+			rect			330 107 105 10
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_KILLS
+			font			8
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.55
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfv0"
+			type			0
+			rect			330 119 105 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			font			6
+			textscale			2.5
+			forecolor			0.949 0.965 0.98 1
+			cvar		"ui_rsPfKills"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfs0"
+			type			0
+			rect			330 148 105 9
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_KILLS_S
+			font			7
+			textscale			0.6
+			forecolor			0.247 0.878 1 0.8
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfp1"
+			type			0
+			rect			445 100 119 62
+			rsStyle			8		// PANEL
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfl1"
+			type			0
+			rect			455 107 105 10
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_DUELS
+			font			8
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.55
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfv1"
+			type			0
+			rect			455 119 105 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			font			6
+			textscale			2.5
+			forecolor			0.949 0.965 0.98 1
+			cvar		"ui_rsPfDuels"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfs1"
+			type			0
+			rect			455 148 105 9
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			font			7
+			textscale			0.6
+			forecolor			0.247 0.878 1 0.8
+			cvar		"ui_rsPfDuelsPct"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfp2"
+			type			0
+			rect			570 100 119 62
+			rsStyle			8		// PANEL
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfl2"
+			type			0
+			rect			580 107 105 10
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_PB
+			font			8
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.55
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfv2"
+			type			0
+			rect			580 119 105 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			font			6
+			textscale			2.5
+			forecolor			0.949 0.965 0.98 1
+			cvar		"ui_rsPfPerfect"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfs2"
+			type			0
+			rect			580 148 105 9
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			font			7
+			textscale			0.6
+			forecolor			0.247 0.878 1 0.8
+			cvar		"ui_rsPfPerfectPct"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfp3"
+			type			0
+			rect			695 100 119 62
+			rsStyle			8		// PANEL
+			rsAnchor			1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfl3"
+			type			0
+			rect			705 107 105 10
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_STREAK
+			font			8
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.55
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfv3"
+			type			0
+			rect			705 119 105 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			font			6
+			textscale			2.5
+			forecolor			0.949 0.965 0.98 1
+			cvar		"ui_rsPfStreak"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfs3"
+			type			0
+			rect			705 148 105 9
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_STREAK_S
+			font			7
+			textscale			0.6
+			forecolor			0.247 0.878 1 0.8
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfsec_a"
+			type			0
+			rect			320 182 240 14
+			rsStyle			6		// SECTION
+			rsAnchor			1
+			text		@RS_PF_COMBAT
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_a0"
+			type			0
+			rect			320 202 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_DEATHS
+			cvar		"ui_rsPfDeaths"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_a1"
+			type			0
+			rect			320 223 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_KD
+			cvar		"ui_rsPfKD"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_a2"
+			type			0
+			rect			320 244 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_DEC
+			cvar		"ui_rsPfDecisive"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_a3"
+			type			0
+			rect			320 265 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_SHOT
+			cvar		"ui_rsPfShots"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfsec_b"
+			type			0
+			rect			574 182 240 14
+			rsStyle			6		// SECTION
+			rsAnchor			1
+			text		@RS_PF_DU
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_b0"
+			type			0
+			rect			574 202 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_DW
+			cvar		"ui_rsPfWon"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_b1"
+			type			0
+			rect			574 223 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_DT
+			cvar		"ui_rsPfTotal"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_b2"
+			type			0
+			rect			574 244 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_DS
+			cvar		"ui_rsPfDuelStreak"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_b3"
+			type			0
+			rect			574 265 240 20
+			rsStyle			21		// KV
+			rsAnchor			1
+			text		@RS_PF_DB
+			cvar		"ui_rsPfClean"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"note"
+			type			0
+			rect			320 300 494 14
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_NOTE
+			font			7
+			textscale			0.68
+			forecolor			0.949 0.965 0.98 0.45
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"reset"
+			group		"pf_reset"
+			type			1
+			rect			674 410 140 26
+			rsStyle			5		// GHOST
+			rsAnchor			1
+			text		@RS_PF_RESET
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide pf_reset ; show pf_confirm ; }
+		}
+		itemDef
+		{
+			name		"reset_q"
+			group		"pf_confirm"
+			type			0
+			rect			414 410 200 26
+			rsStyle			7		// TEXT
+			rsAnchor			1
+			text		@RS_PF_RESET_Q
+			font			7
+			textscale			0.76
+			textalign			2
+			forecolor			0.949 0.965 0.98 0.8
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"reset_yes"
+			group		"pf_confirm"
+			type			1
+			rect			624 410 92 26
+			rsStyle			5		// GHOST
+			rsAnchor			1
+			text		@RS_PF_RESET_Y
+			rsColor			1 0.231 0.306 1
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_profileReset ; hide pf_confirm ; show pf_reset ; }
+		}
+		itemDef
+		{
+			name		"reset_no"
+			group		"pf_confirm"
+			type			1
+			rect			722 410 92 26
+			rsStyle			5		// GHOST
+			rsAnchor			1
+			text		@RS_PF_RESET_N
+			visible			0
+			action { play "sound/interface/button1.wav" ; hide pf_confirm ; show pf_reset ; }
 		}
 		itemDef
 		{

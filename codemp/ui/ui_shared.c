@@ -4947,6 +4947,7 @@ static const char *g_bindCommands[] = {
 	"invnext",
 	"invprev",
 	"meditate",
+	"rs_dim",	// RESOLVE 1.3.1: Principal <-> Arena
 	"rs_menu",	// RESOLVE: abre o menu do Resolve
 	"rs_photo",	// RESOLVE 1.0.4: Photo mode
 	"messagemode",

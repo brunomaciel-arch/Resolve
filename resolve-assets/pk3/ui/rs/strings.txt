@@ -38,6 +38,13 @@ RS_AD_VOTING	Allow votes	Permitir votações
 RS_AD_YES	Yes	Sim
 RS_APPLY	Apply	Aplicar
 RS_APPLY_D	Restarts the video to use the new display and graphics settings.	Reinicia o vídeo para usar os novos ajustes de tela e gráficos.
+RS_A_B1	Arena with 1 bot	Arena com 1 bot
+RS_A_B3	Arena with 3 bots	Arena com 3 bots
+RS_A_BALL	Arena with every bot	Arena com todos os bots
+RS_A_BOTS_D	Takes you there if you are not in the Arena yet, and brings the nearest bots along.	Leva você para lá, se ainda não estiver na Arena, e os bots mais perto vão junto.
+RS_A_GO	Go to the Arena / back to the Main	Ir para a Arena / voltar à Principal
+RS_A_GO_D	The same map in another dimension, only with those who came in. Bots follow you when nobody is left in the Main one.	O mesmo mapa em outra dimensão, só com quem entrou nela. Os bots seguem você quando não sobra ninguém na Principal.
+RS_A_SEC	Change dimension	Trocar de dimensão
 RS_BACK	Back	Voltar
 RS_BACK_GAME	Back	Voltar
 RS_BACK_MAIN	Main menu	Menu principal
@@ -127,6 +134,7 @@ RS_CH_SPECIES	Species	Espécie
 RS_CH_TAB_CUSTOM	Custom	Personalizar
 RS_CH_TAB_FORCE	Force	Força
 RS_CH_TAB_MODEL	Model	Modelo
+RS_CH_TAB_PROFILE	Profile	Perfil
 RS_CH_TAB_SABER	Saber	Sabre
 RS_CH_TEAMCOLOR	Team colors	Cores da equipe
 RS_CH_TITLE	Character	Personagem
@@ -163,6 +171,8 @@ RS_DM_TITLE	Demos	Demos
 RS_D_DIM	Dimensions	Dimensões
 RS_D_DIM1	Main: the map's open combat, with everyone.	Principal: o combate livre do mapa, com todo mundo.
 RS_D_DIM2	Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.	Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.
+RS_D_DIM3	Arena: free combat too, but only with those who came in. The Main one can't see, hear or hit it. FFA and Team FFA.	Arena: também é combate livre, mas só com quem entrou. A Principal não vê, não ouve e não acerta. FFA e Team FFA.
+RS_D_DIM4	Duel: just the two who accepted. Started in the Arena, it ends in the Arena.	Duelo: só os dois que aceitaram. Começado na Arena, termina na Arena.
 RS_D_GLOW	Glow on the duelists	Brilho nos duelistas
 RS_D_GLOW_D	The glow around you and your opponent during your own duel.	O brilho em volta de você e do adversário durante o seu duelo.
 RS_D_HUD	Duel notices and score	Avisos e placar do duelo
@@ -200,6 +210,24 @@ RS_FC_SIDE	Side	Lado
 RS_FC_SIDE_D	Light or dark side: each one opens its own powers.	Lado da Luz ou Sombrio: cada um abre os seus poderes.
 RS_FC_TEMPLATES	Saved setups	Montagens salvas
 RS_FC_TEMPLATES_D	Load a saved setup of powers.	Carrega uma montagem de poderes salva.
+RS_FE_BLADE	Blade turns white	Lâmina fica branca
+RS_FE_BLADE_D	The blade of whoever made the perfect block goes white for an instant. Not with the Classic (JKA) blade.	A lâmina de quem fez o perfeito fica branca por um instante. Não vale na lâmina Clássica (JKA).
+RS_FE_CBAR	Posture bar flickers	Barra de Postura treme
+RS_FE_CBAR_D	The Posture bar distorts slightly from 80 on.	A barra de Postura distorce de leve a partir de 80.
+RS_FE_CRIT	Critical Posture (80 or more)	Postura crítica (80 ou mais)
+RS_FE_CSOUND	Unstable saber and heartbeat	Sabre instável e batida grave
+RS_FE_CSOUND_D	Your saber hums unevenly and a low beat speeds up as the break gets closer. Only you hear it.	O seu sabre zumbe instável e uma batida grave acelera conforme a quebra se aproxima. Só você ouve.
+RS_FE_GUARD	Weight of the guard	Peso da guarda
+RS_FE_PERF	Perfect block	Bloqueio perfeito
+RS_FE_RING	Counter-attack ring	Anel do contra-ataque
+RS_FE_RING_D	A ring closes around the crosshair for as long as your counter-attack deals extra damage.	Um anel se fecha em volta da mira enquanto o seu contra-ataque causa dano a mais.
+RS_FE_S1	Light	Leve
+RS_FE_S2	Normal	Normal
+RS_FE_S3	Strong	Forte
+RS_FE_SHAKE	Camera shake	Tremor da câmera
+RS_FE_SHAKE_D	Every block shakes the view a little, more as your Posture fills up, above all after 80. A perfect block and a broken guard shake it the most. Your aim does not move.	Cada defesa treme um pouco a vista, mais conforme a sua Postura enche, principalmente depois de 80. O perfeito e a guarda quebrada tremem mais. A sua mira não sai do lugar.
+RS_FE_TONE	Rising tone	Tom que sobe
+RS_FE_TONE_D	Each perfect block in a row sounds one note higher.	Cada perfeito seguido soa uma nota mais alto.
 RS_FLASH_1	Screen edge	Borda da tela
 RS_FLASH_2	Crosshair	Mira
 RS_FM_0	Uninitiated	Não iniciado
@@ -367,6 +395,7 @@ RS_KT_FORCE2	Force 2	Força 2
 RS_KT_MOVE	Movement	Movimento
 RS_KT_OTHER	Other	Outros
 RS_KT_WEAPONS	Weapons	Armas
+RS_KV_ACALM	Without fighting a player before changing	Sem lutar com alguém antes de trocar
 RS_KV_DCALM	Without fighting before a duel	Sem lutar antes de duelar
 RS_KV_DDIST	Distance that cancels the duel	Distância que cancela o duelo
 RS_KV_DECISIVE	Decisive blow	Golpe decisivo
@@ -392,6 +421,8 @@ RS_K_CHAT	Chat	Conversa
 RS_K_CHAT_D	Message to everyone.	Mensagem para todos.
 RS_K_CROUCH	Crouch	Agachar
 RS_K_CROUCH_D	Crouches; with a direction, rolls.	Agacha; com uma direção, rola.
+RS_K_DIM	Main / Arena	Principal / Arena
+RS_K_DIM_D	Changes dimension: the open combat of the map or the Arena, only with those who came in.	Troca de dimensão: o combate livre do mapa ou a Arena, só com quem entrou nela.
 RS_K_DRAIN	Drain	Drenar
 RS_K_DRAIN_D	Force Drain.	Dreno da Força.
 RS_K_DUEL	Challenge to duel	Desafiar para duelo
@@ -539,6 +570,7 @@ RS_MAIN_NEW	How it works	Como funciona
 RS_MAIN_STATUS	Resolve rules	Regras do Resolve
 RS_MODE_CUSTOM	Custom (r_customwidth)	Personalizada (r_customwidth)
 RS_MODE_DESKTOP	Desktop resolution	Resolução da área de trabalho
+RS_NAV_CARD_D	Your profile: kills, duels, perfect blocks and streaks.	O seu perfil: kills, duelos, perfeitos e sequências.
 RS_NAV_CREATE	Create game	Criar partida
 RS_NAV_CREATE_D	Host your own game: map, mode, rules and bots.	Crie a sua partida: mapa, modo, regras e bots.
 RS_NAV_DEMOS	Demos	Demos
@@ -644,6 +676,29 @@ RS_O_VOL	Effects	Efeitos
 RS_O_VOL_D	Sabers, Force and world sounds.	Sabres, Força e sons do mundo.
 RS_O_VSYNC	Vertical sync	Sincronia vertical
 RS_O_VSYNC_D	Removes tearing; adds a little input delay.	Tira o rasgo da imagem; adiciona um pouco de atraso.
+RS_PF_ALL	All	Tudo
+RS_PF_COMBAT	Combat	Combate
+RS_PF_DB	Won without losing health	Vencidos sem perder vida
+RS_PF_DEATHS	Deaths	Mortes
+RS_PF_DEC	Decisive blows	Golpes decisivos
+RS_PF_DS	Best win streak	Melhor sequência de vitórias
+RS_PF_DT	Total	Total
+RS_PF_DU	Duels	Duelos
+RS_PF_DUELS	Duels won	Duelos vencidos
+RS_PF_DW	Won	Vencidos
+RS_PF_KD	Kills per death	Kills por morte
+RS_PF_KILLS	Kills	Kills
+RS_PF_KILLS_S	opponents defeated	adversários derrotados
+RS_PF_NOTE	Saved on this computer. Only you can see it. Bots includes NPCs.	Guardado neste computador. Só você vê. Bots inclui os NPCs.
+RS_PF_PB	Perfect blocks	Perfeitos
+RS_PF_PEOPLE	Players	Pessoas
+RS_PF_RESET	Reset numbers	Zerar números
+RS_PF_RESET_N	Keep	Manter
+RS_PF_RESET_Q	Erase all of them for good?	Apagar todos de vez?
+RS_PF_RESET_Y	Erase	Apagar
+RS_PF_SHOT	Returned shots that hit	Tiros devolvidos que acertaram
+RS_PF_STREAK	Best streak	Melhor sequência
+RS_PF_STREAK_S	kills without dying	kills sem morrer
 RS_PLAY_NOW	Play	Jogar
 RS_PLAY_NOW_D	Host a game with the current rules.	Crie uma partida com as regras atuais.
 RS_PRESET_HARD	Hardcore	Hardcore
@@ -676,8 +731,10 @@ RS_QG_START	Play	Jogar
 RS_QG_TITLE	Quick game	Jogo rápido
 RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
 RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
+RS_RC_ARENA	Arena	Arena
 RS_RC_CROSS	Crosshair	Mira
 RS_RC_DUEL	Duels	Duelos
+RS_RC_FEEL	Guard and Posture	Guarda e Postura
 RS_RC_FX	Effects	Efeitos
 RS_RC_GUNS	Firearms	Armas de fogo
 RS_RC_HUD	HUD	HUD

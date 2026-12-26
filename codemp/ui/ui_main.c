@@ -1439,6 +1439,9 @@ qboolean Load_Menu(int handle) {
 void UI_RsLoadMenus( void );	// RESOLVE: ui_resolve.c
 void UI_RsPlayDemo( const char *name );	// RESOLVE 1.2.0
 void UI_RsDefaultKeys( void );	// RESOLVE: ui_resolve.c
+void UI_RsProfileFrame( void );	// RESOLVE 1.3.1: ui_resolve.c
+void UI_RsProfileReset( void );
+void UI_RsProfileModel( void );
 
 void UI_LoadMenus(const char *menuFile, qboolean reset) {
 	pc_token_t token;
@@ -6202,6 +6205,10 @@ static void UI_RunMenuScript(char **args)
 			trap->Cmd_ExecuteText( EXEC_APPEND, "ui_load\n" );
 		} else if (Q_stricmp(name, "rs_dismember") == 0) {	// RESOLVE 1.0.4: no próprio jogo, a opção do menu vale também para o servidor
 			trap->Cvar_Set( "rs_dismember", UI_Cvar_VariableString( "rs_dismemberView" ) );
+		} else if (Q_stricmp(name, "rs_profileModel") == 0) {	// RESOLVE 1.3.1: aba Perfil
+			UI_RsProfileModel();
+		} else if (Q_stricmp(name, "rs_profileReset") == 0) {
+			UI_RsProfileReset();
 		} else if (Q_stricmp(name, "rs_defaultKeys") == 0) {	// RESOLVE: teclas recomendadas (aba RESOLVE do menu de teclas)
 			UI_RsDefaultKeys();
 		} else if (Q_stricmp(name, "rs_close") == 0) {	// RESOLVE: fecha o menu do Resolve (volta ao jogo ou ao menu principal)
@@ -9966,6 +9973,7 @@ void UI_Refresh( int realtime )
 	trap->G2API_SetTime(realtime, 0);
 	trap->G2API_SetTime(realtime, 1);
 	RS_UI_Frame();	// RESOLVE
+	UI_RsProfileFrame();	// RESOLVE 1.3.1
 	//ghoul2 timer must be explicitly updated during ui rendering.
 
 	uiInfo.uiDC.frameTime = realtime - uiInfo.uiDC.realTime;

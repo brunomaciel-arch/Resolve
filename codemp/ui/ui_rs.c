@@ -48,7 +48,7 @@ static const vec4_t RS_RED		= { 1.000f, 0.231f, 0.306f, 1.0f };	// #FF3B4E
 #define RS_DESIGN_W		854.0f		// largura de desenho dos menus largos (16:9 em 480 de altura)
 #define RS_HOVER_MS		110.0f		// tempo do realce de foco
 #define RS_APPEAR_MS	260.0f		// entrada dos itens ao abrir o menu
-#define RS_APPEAR_STEP	14.0f		// atraso entre itens na entrada
+#define RS_APPEAR_STEP	14.0f		// atraso entre itens na entrada (até o 30º: menus grandes não ficam esperando)
 
 static vmCvar_t ui_rsTheme;
 // RESOLVE 1.0.4: cor livre das lâminas (ver RS_UI_RgbSync)
@@ -814,7 +814,7 @@ static float RS_Appear( itemDef_t *item ) {
 	float t;
 	if ( !m || !m->rsOpenTime )
 		return 1.0f;
-	t = ( DC->realTime - m->rsOpenTime - item->rsIndex * RS_APPEAR_STEP ) / RS_APPEAR_MS;
+	t = ( DC->realTime - m->rsOpenTime - Q_min( item->rsIndex, 30 ) * RS_APPEAR_STEP ) / RS_APPEAR_MS;
 	if ( t <= 0 ) return 0;
 	if ( t >= 1 ) return 1;
 	return 1.0f - ( 1.0f - t ) * ( 1.0f - t ) * ( 1.0f - t );	// sai rápido, chega devagar
@@ -1607,6 +1607,11 @@ static void RS_PaintKV( itemDef_t *item, float a ) {
 	RS_HLine( r->x, r->y + r->h - 1.0f, r->w, RS_WHITE, 0.07f * a );
 }
 
+static const float *RS_CardHover( float a ) {
+	static vec4_t c;
+	RS_Color( RS_CYAN, 0.12f * a, c );
+	return c;
+}
 static void RS_PaintPlayerCard( itemDef_t *item, float a ) {
 	rectDef_t *r = &item->window.rect;
 	char name[64], clean[64], model[64], line[128], ini[2];
@@ -1623,6 +1628,8 @@ static void RS_PaintPlayerCard( itemDef_t *item, float a ) {
 	if ( model[0] ) model[0] = toupper( (unsigned char)model[0] );
 	ini[0] = clean[0] ? toupper( (unsigned char)clean[0] ) : '?';
 	ini[1] = 0;
+	if ( !( item->window.flags & WINDOW_DECORATION ) )	// 1.3.1: no menu principal, o cartão abre o Perfil
+		DC->fillRect( r->x - 6.0f * rsXs, r->y - 3.0f, r->w + 6.0f * rsXs, r->h + 6.0f, RS_CardHover( RS_Hover( item ) * a ) );
 	RS_Diamond( cx, cy, 14.0f, RS_WHITE, 0.12f * a, qfalse );
 	RS_Diamond( cx, cy, 14.0f, RS_CYAN, 0.9f * a, qtrue );
 	RS_Color( RS_WHITE, a, c );

@@ -61,6 +61,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_gunRunSpread` | `3` | Dispersão a mais, em graus, ao atirar no ar ou ainda correndo (parado ou andando não muda; 0 = nenhuma) |
 | `rs_shotPosture` | `20` | Defender tiros: Postura cobrada, em % do dano do tiro (ruim, perfeito e pesada mudam como nos golpes). Em 1 s, nunca mais que um golpe (0 = de graça) |
 | `rs_gunPerfectMult` | `150` | Dano, em %, do tiro devolvido pelo sabre com a guarda na janela do perfeito (100 = igual ao tiro comum) |
+| `rs_gunPerfectAim` | `1` | Tiro devolvido no perfeito vai para a mira de quem defendeu: todos com Defesa de sabre 3, um por guarda com 1 ou 2 (0 = rumo do JKA) |
 | `rs_gunPerfectMax` | `300` | Limite, em % do dano original, para o tiro devolvido no perfeito várias vezes |
 | `rs_blockArc` | `240` | Arco frontal, em graus, em que o bloqueio funciona. Golpes de fora dele (pelas costas) acertam sempre |
 | `rs_autoParry` | `1` | Na guarda, o sabre segue sozinho o golpe do adversário que está chegando, antes do contato (1 = ligado) |
@@ -82,7 +83,10 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_postureDecayHeavy` | `150` | Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido |
 | `rs_postureDecayMoving` | `50` | Porcentagem da queda correndo ou atacando. 50 = cai a metade |
 | `rs_postureDecayLowHP` | `30` | Porcentagem da queda quando a vida está quase no fim (sobe até 100% com a vida cheia) |
-| `rs_breakTime` | `3000` | Postura quebrada: por estes ms o jogador fica aberto, sem bloquear, atacar nem andar; depois a postura volta a 0 |
+| `rs_breakTime` | `3000` | Postura quebrada: por estes ms o jogador fica aberto, sem bloquear nem atacar; depois a postura volta a 0 |
+| `rs_breakPush` | `200` | Postura quebrada: empurrão, em unidades por segundo, para o lado aonde ia o golpe (0 = nenhum; não vale no modo da queda) |
+| `rs_breakMove` | `600` | Postura quebrada: ms até poder andar de novo, para tentar fugir do golpe decisivo (0 = fica parado até o fim) |
+| `rs_breakMoveSpeed` | `70` | Postura quebrada: velocidade ao fugir, em % da normal |
 | `rs_breakMode` | `0` | Postura quebrada: 0 = sabre jogado para cima, braços abertos; 1 = desarmado (o sabre voa) e aberto; 2 = queda do JKA |
 | `rs_breakDamageBonus` | `50` | Golpe decisivo: porcentagem de dano a mais no primeiro golpe que acerta quem está com a postura quebrada |
 | `rs_forceKnockPosture` | `80` | Força: Empurrão e Puxão só derrubam quem está com a postura neste valor ou acima; abaixo, o alvo só é empurrado (0 = como no JKA) |
@@ -122,6 +126,9 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | Cvar | Default | Descrição (pt-BR) |
 |---|---|---|
 | `rs_duelIsolate` | `1` | Duelo privado isolado: a dupla fica numa camada só dela do mapa. Os outros veem e atravessam, sem atrapalhar (0 = como no JKA) |
+| `rs_arena` | `1` | Dimensão Arena: outra camada do mesmo mapa, só para quem entrar nela com /rs_dim. FFA e Team FFA (0 = desligada) |
+| `rs_arenaCalm` | `5000` | Arena: ms sem lutar com outro jogador para poder trocar de dimensão (0 = a qualquer hora) |
+| `rs_arenaBots` | `1` | Arena: os bots vão atrás das pessoas quando a dimensão deles fica sem ninguém, e /rs_dim arena 3 leva os 3 mais perto (0 = ficam na Principal) |
 | `rs_duelCalm` | `5000` | Só dá para desafiar ou aceitar um duelo depois destes ms sem bater nem apanhar (0 = a qualquer momento) |
 | `rs_duelDistance` | `1024` | Distância, em unidades do jogo, que cancela o duelo privado; cada um volta com a vida de antes (0 = nunca cancela) |
 | `rs_duelBots` | `1` | Bots aceitam duelo privado quando você os desafia, mesmo no meio da luta com eles (0 = só com o sabre apagado, como no JKA) |
@@ -192,6 +199,13 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_hudColorblind` | `0` | Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado) |
 | `rs_hudChatScale` | `1.0` | Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica) |
 | `rs_hudScale` | `1.0` | Tamanho de todos os elementos da HUD do Resolve (1.0 = normal) |
+| `rs_shake` | `1` | Tremor da câmera ao defender: cresce com a Postura e é maior no perfeito e na quebra (0 = desligado, 0.5 = leve, 1 = normal, 1.5 = forte) |
+| `rs_critSound` | `1` | Postura crítica (a partir de 80): zumbido instável do sabre e uma batida grave que acelera (1 = ligado) |
+| `rs_critBar` | `1` | Postura crítica (a partir de 80): a barra de Postura treme (1 = ligado) |
+| `rs_perfectRing` | `1` | Depois de um perfeito, um anel se fecha na mira enquanto vale o dano a mais do contra-ataque (1 = ligado) |
+| `rs_perfectBlade` | `1` | A lâmina de quem fez o perfeito fica branca por um instante (1 = ligado; não vale na lâmina do JKA, rs_trail 1) |
+| `rs_perfectTone` | `1` | Um tom que sobe a cada perfeito seguido (1 = ligado) |
+| `rs_profile` | (empty) | Números do seu perfil, guardados neste computador (kills, duelos, perfeitos...). Veja em Personagem, Perfil; não edite à mão |
 | `rs_duelView` | `0` | Duelos dos outros: 0 = aparecem, 1 = translúcidos, 2 = escondidos (com os sons). Você sempre os atravessa, sem atrapalhar |
 | `rs_duelGlow` | `1` | Brilho em volta de você e do adversário no seu duelo privado (1 = como no JKA; 0 = sem brilho) |
 | `rs_hudDuel` | `1` | Aviso de troca de dimensão, placar do duelo e tempo que falta para desafiar (1 = ligado) |

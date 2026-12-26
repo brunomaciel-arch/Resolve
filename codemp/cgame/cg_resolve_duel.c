@@ -335,7 +335,7 @@ static void RdBanner( const char *result, const char *title, const char *line1, 
 static void RdArena( const char *result, const char *line2 ) {
 	RdBanner( result, RD_L( "DIMENSÃO ARENA", "ARENA DIMENSION" ),
 		RD_L( "O mesmo mapa, só com quem entrou aqui. A Principal não vê nem atrapalha.", "The same map, only with those who came in. The Main one can't see or get in the way." ),
-		line2 && line2[0] ? line2 : RD_L( "Para voltar: F7, Duelos, ou /rs_dim no console.", "To go back: F7, Duels, or /rs_dim in the console." ) );
+		line2 && line2[0] ? line2 : RD_L( "Para voltar: F7, Arena, ou /rs_dim no console.", "To go back: F7, Arena, or /rs_dim in the console." ) );
 }
 
 // a dimensão em que estou agora, fora de um duelo
@@ -371,7 +371,9 @@ void CG_RsDuelCommand( void ) {
 		text[0] = 0;
 		if ( bots == 1 )
 			Q_strncpyz( text, RD_L( "1 bot veio com você.", "1 bot came with you." ), sizeof( text ) );
-		else if ( bots > 1 || what[3] )
+		else if ( what[3] && !bots )
+			Q_strncpyz( text, RD_L( "Nenhum bot para trazer: todos já estão aqui, ou em duelo.", "No bots to bring: they are all here already, or in a duel." ), sizeof( text ) );
+		else if ( bots > 1 )
 			Com_sprintf( text, sizeof( text ), RD_L( "%d bots vieram com você.", "%d bots came with you." ), bots );
 		rd.calmUntil = 0;
 		if ( what[3] )
@@ -380,7 +382,7 @@ void CG_RsDuelCommand( void ) {
 			RdArena( "", text );
 		else {
 			RdBanner( text, RD_L( "DIMENSÃO PRINCIPAL", "MAIN DIMENSION" ), RD_L( "O combate livre do mapa, com todo mundo.", "The map's open combat, with everyone." ),
-				RD_L( "Para a Arena: F7, Duelos, ou /rs_dim no console.", "To the Arena: F7, Duels, or /rs_dim in the console." ) );
+				RD_L( "Para a Arena: F7, Arena, ou /rs_dim no console.", "To the Arena: F7, Arena, or /rs_dim in the console." ) );
 		}
 		return;
 	}
@@ -461,7 +463,7 @@ void CG_RsDrawDuel( void ) {
 	const float			s = RdScale();
 	const int			age = cg.time - rd.bannerTime;
 
-	if ( !rs_hudDuel.integer || !cg.snap )
+	if ( !rs_hudDuel.integer || !cg.snap || ( trap->Key_GetCatcher() & KEYCATCH_UI ) )	// por baixo de um menu, só atrapalha
 		return;
 
 	if ( rd.bannerTime && age >= 0 && age < RS_BANNER_MS ) {

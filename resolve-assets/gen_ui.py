@@ -369,7 +369,12 @@ def main_menu():
 		m.add(**kw)
 		y += 28 if i < len(nav) - 2 else 38
 	m.add(name="caption", style=CAPTION, r=(70, 366, 280, 36), decoration=True)
-	m.add(name="player", style=PLAYERCARD, r=(46, 414, 240, 34), decoration=True)
+	m.add(name="player", type=T_BUTTON, style=PLAYERCARD, r=(46, 414, 150, 34),
+		  descText=tr("NAV_CARD_D", "Your profile: kills, duels, perfect blocks and streaks.", "O seu perfil: kills, duelos, perfeitos e sequências."),
+		  action=[SND, "close all", "open playerProfile"])
+	for i, (x, w_, l, v) in enumerate([(206, 56, "@RS_PF_KILLS", "ui_rsPfMainKills"), (264, 86, "@RS_PF_DUELS", "ui_rsPfMainDuels")]):	# 1.3.1
+		m.add(name="pfl%d" % i, style=TEXT, r=(x, 419, w_, 10), text=l, font=F_TEXT, textscale=0.62, forecolor="0.949 0.965 0.98 0.5", decoration=True)
+		m.add(name="pfm%d" % i, style=TEXT, r=(x, 430, w_, 14), cvar=v, font=F_DISPB, textscale=1.25, forecolor="0.247 0.878 1 1", decoration=True)
 	m.add(name="version", style=TEXT, r=(46, 452, 240, 12), text="*ui_rsVersion", font=F_MONO, textscale=0.6,
 		  forecolor="0.949 0.965 0.98 0.35", decoration=True)
 	# idioma (canto de cima, à direita)
@@ -674,6 +679,8 @@ def bind_rows():
 			B("+rs_grapple", "GRAPPLE", "Grapple (hold)", "Gancho (segure)",
 			  "Pulls you to where you aim: a wall, a ledge or a player. Let go to keep the momentum; jump to hop off. Only out of combat and outside duels.",
 			  "Puxa você até onde está mirando: parede, beirada ou jogador. Soltar mantém o embalo; pular dá um impulso. Só fora de combate e fora dos duelos."),
+			B("rs_dim", "DIM", "Main / Arena", "Principal / Arena", "Changes dimension: the open combat of the map or the Arena, only with those who came in.",
+			  "Troca de dimensão: o combate livre do mapa ou a Arena, só com quem entrou nela."),
 			B("rs_menu", "RSMENU", "Resolve menu", "Menu do Resolve", "Opens the Resolve options, in the main menu and in game.",
 			  "Abre as opções do Resolve, no menu principal e no jogo."),
 			B("rs_photo", "PHOTO", "Photo mode", "Photo mode", "Free camera for photos and videos without the interface. Pauses demos and games against bots.",
@@ -918,7 +925,9 @@ def resolve_menu():
 			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
 			("guns", tr("RC_GUNS", "Firearms", "Armas de fogo")),
 			("pistol", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
+			("feel", tr("RC_FEEL", "Guard and Posture", "Guarda e Postura")),
 			("duel", tr("RC_DUEL", "Duels", "Duelos")),
+			("arena", tr("RC_ARENA", "Arena", "Arena")),
 			("fx", tr("RC_FX", "Effects", "Efeitos")),
 			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
 			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
@@ -1147,19 +1156,80 @@ def resolve_menu():
 		m.add(name="duel_%d" % i, group="rs_duel", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
 		yy += 21
 	yy += 6
-	m.add(group="rs_duel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=tr("D_DIM", "Dimensions", "Dimensões"))
+	m.add(group="rs_duel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text="@RS_G_RULES")
 	yy += 18
-	for lab in (tr("D_DIM1", "Main: the map's open combat, with everyone.", "Principal: o combate livre do mapa, com todo mundo."),
-				tr("D_DIM2", "Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.",
-				   "Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.")):
-		m.add(group="rs_duel", style=TEXT, r=(X, yy, W, 26), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
-			  forecolor="0.949 0.965 0.98 0.7", autowrapped=True, text=lab)
-		yy += 13
-	yy += 12
+	m.add(group="rs_duel", style=TEXT, r=(X, yy, W, 26), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
+		  forecolor="0.949 0.965 0.98 0.7", autowrapped=True,
+		  text=tr("D_DIM2", "Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.",
+				  "Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia."))
+	yy += 26
 	for i, (lab, cv, unit) in enumerate([(tr("KV_DCALM", "Without fighting before a duel", "Sem lutar antes de duelar"), "rs_duelCalm", "ms"),
 										 (tr("KV_DDIST", "Distance that cancels the duel", "Distância que cancela o duelo"), "rs_duelDistance", "")]):
 		m.add(name="dkv_%d" % i, group="rs_duel", style=KV, r=(X, yy, W, 18), visible=0, text=lab, cvar=cv, rsUnit=unit, decoration=True)
 		yy += 18
+	# Arena (1.3.1)
+	yy = 94
+	m.add(group="rs_arena", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=tr("A_SEC", "Change dimension", "Trocar de dimensão"))
+	yy += 18
+	bots_d = tr("A_BOTS_D", "Takes you there if you are not in the Arena yet, and brings the nearest bots along.",
+				"Leva você para lá, se ainda não estiver na Arena, e os bots mais perto vão junto.")
+	for key, lab, cmd, desc in (
+		("go", tr("A_GO", "Go to the Arena / back to the Main", "Ir para a Arena / voltar à Principal"), "rs_dim",
+		 tr("A_GO_D", "The same map in another dimension, only with those who came in. Bots follow you when nobody is left in the Main one.",
+			"O mesmo mapa em outra dimensão, só com quem entrou nela. Os bots seguem você quando não sobra ninguém na Principal.")),
+		("b1", tr("A_B1", "Arena with 1 bot", "Arena com 1 bot"), "rs_dim arena 1", bots_d),
+		("b3", tr("A_B3", "Arena with 3 bots", "Arena com 3 bots"), "rs_dim arena 3", bots_d),
+		("ball", tr("A_BALL", "Arena with every bot", "Arena com todos os bots"), "rs_dim arena 32", bots_d)):
+		m.add(name="arena_" + key, group="rs_arena", type=T_BUTTON, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
+			  action=[SND, "uiScript rs_close", 'exec "%s"' % cmd])
+		yy += 21
+	yy += 8
+	m.add(group="rs_arena", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=tr("D_DIM", "Dimensions", "Dimensões"))
+	yy += 18
+	for lab in (tr("D_DIM1", "Main: the map's open combat, with everyone.", "Principal: o combate livre do mapa, com todo mundo."),
+				tr("D_DIM3", "Arena: free combat too, but only with those who came in. The Main one can't see, hear or hit it. FFA and Team FFA.",
+				   "Arena: também é combate livre, mas só com quem entrou. A Principal não vê, não ouve e não acerta. FFA e Team FFA."),
+				tr("D_DIM4", "Duel: just the two who accepted. Started in the Arena, it ends in the Arena.",
+				   "Duelo: só os dois que aceitaram. Começado na Arena, termina na Arena.")):
+		m.add(group="rs_arena", style=TEXT, r=(X, yy, W, 26), visible=0, decoration=True, font=F_TEXT, textscale=0.72,
+			  forecolor="0.949 0.965 0.98 0.7", autowrapped=True, text=lab)
+		yy += 28 if "DIM3" in lab else 18
+	yy += 6
+	m.add(group="rs_arena", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text="@RS_G_RULES")
+	yy += 18
+	m.add(name="akv_0", group="rs_arena", style=KV, r=(X, yy, W, 20), visible=0, text=tr("KV_ACALM", "Without fighting a player before changing", "Sem lutar com alguém antes de trocar"),
+		  cvar="rs_arenaCalm", rsUnit="ms", decoration=True)
+	# peso da guarda, Postura crítica e perfeito (1.3.1)
+	yy = 94
+	feel = [("sec", tr("FE_GUARD", "Weight of the guard", "Peso da guarda")),
+		  (T_MULTI, tr("FE_SHAKE", "Camera shake", "Tremor da câmera"), dict(cvar="rs_shake",
+			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("FE_S1", "Light", "Leve"), 0.5), (tr("FE_S2", "Normal", "Normal"), 1), (tr("FE_S3", "Strong", "Forte"), 1.5)]),
+		   tr("FE_SHAKE_D", "Every block shakes the view a little, more as your Posture fills up, above all after 80. A perfect block and a broken guard shake it the most. Your aim does not move.",
+			  "Cada defesa treme um pouco a vista, mais conforme a sua Postura enche, principalmente depois de 80. O perfeito e a guarda quebrada tremem mais. A sua mira não sai do lugar.")),
+		  ("sec", tr("FE_CRIT", "Critical Posture (80 or more)", "Postura crítica (80 ou mais)")),
+		  (T_MULTI, tr("FE_CSOUND", "Unstable saber and heartbeat", "Sabre instável e batida grave"), dict(cvar="rs_critSound", cvarFloatList=on_off),
+		   tr("FE_CSOUND_D", "Your saber hums unevenly and a low beat speeds up as the break gets closer. Only you hear it.",
+			  "O seu sabre zumbe instável e uma batida grave acelera conforme a quebra se aproxima. Só você ouve.")),
+		  (T_MULTI, tr("FE_CBAR", "Posture bar flickers", "Barra de Postura treme"), dict(cvar="rs_critBar", cvarFloatList=on_off),
+		   tr("FE_CBAR_D", "The Posture bar distorts slightly from 80 on.", "A barra de Postura distorce de leve a partir de 80.")),
+		  ("sec", tr("FE_PERF", "Perfect block", "Bloqueio perfeito")),
+		  (T_MULTI, tr("FE_RING", "Counter-attack ring", "Anel do contra-ataque"), dict(cvar="rs_perfectRing", cvarFloatList=on_off),
+		   tr("FE_RING_D", "A ring closes around the crosshair for as long as your counter-attack deals extra damage.",
+			  "Um anel se fecha em volta da mira enquanto o seu contra-ataque causa dano a mais.")),
+		  (T_MULTI, tr("FE_BLADE", "Blade turns white", "Lâmina fica branca"), dict(cvar="rs_perfectBlade", cvarFloatList=on_off),
+		   tr("FE_BLADE_D", "The blade of whoever made the perfect block goes white for an instant. Not with the Classic (JKA) blade.",
+			  "A lâmina de quem fez o perfeito fica branca por um instante. Não vale na lâmina Clássica (JKA).")),
+		  (T_MULTI, tr("FE_TONE", "Rising tone", "Tom que sobe"), dict(cvar="rs_perfectTone", cvarFloatList=on_off),
+		   tr("FE_TONE_D", "Each perfect block in a row sounds one note higher.", "Cada perfeito seguido soa uma nota mais alto."))]
+	for i, it in enumerate(feel):
+		if it[0] == "sec":
+			yy += 10 if i else 0
+			m.add(group="rs_feel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
+			yy += 18
+			continue
+		t, lab, extra, desc = it
+		m.add(name="feel_%d" % i, group="rs_feel", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
+		yy += 21
 	# efeitos: lâmina, rastro e morte (1.0.4)
 	yy = 94
 	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),
@@ -1570,8 +1640,8 @@ def create_menu():
 
 # nomes das telas de personagem: menu principal ou dentro do jogo (lá os nomes são os do jogo,
 # para o motor e as telas antigas acharem: ingame_player, ingame_player2, ingame_saber)
-CHAR_MAIN = dict(model="playerMenu", custom="playerMenu2", saber="saberMenu", force=None, home="main", ingame=False)
-CHAR_GAME = dict(model="ingame_player", custom="ingame_player2", saber="ingame_saber", force="ingame_playerforce",
+CHAR_MAIN = dict(model="playerMenu", custom="playerMenu2", saber="saberMenu", profile="playerProfile", force=None, home="main", ingame=False)
+CHAR_GAME = dict(model="ingame_player", custom="ingame_player2", saber="ingame_saber", profile="ingame_profile", force="ingame_playerforce",
 				 home="ingame", ingame=True)
 
 
@@ -1580,6 +1650,8 @@ def char_tabs(m, current, N=CHAR_MAIN):
 			(N["saber"], tr("CH_TAB_SABER", "Saber", "Sabre"))]
 	if N["force"]:
 		tabs.append((N["force"], tr("CH_TAB_FORCE", "Force", "Força")))
+	tabs.append((N["profile"], tr("CH_TAB_PROFILE", "Profile", "Perfil")))	# 1.3.1
+	tw = 86 if N["force"] else 110
 	x = 40
 	for name, label in tabs:
 		act = [SND]
@@ -1590,12 +1662,12 @@ def char_tabs(m, current, N=CHAR_MAIN):
 		if name == N["force"]:
 			act.append("uiScript updateForceStatus")
 		act += ["close " + current, "open " + name]
-		kw = dict(name="tab_" + name, type=T_BUTTON, style=SEGMENT, r=(x, 62, 110, 22), text=label, action=act)
+		kw = dict(name="tab_" + name, type=T_BUTTON, style=SEGMENT, r=(x, 62, tw, 22), text=label, action=act)
 		if name == current:
 			kw["rsSel"] = ("", "")
 			kw["action"] = [SND]
 		m.add(**kw)
-		x += 114
+		x += tw + 4
 
 
 def char_model(m):
@@ -1604,6 +1676,65 @@ def char_model(m):
 		  raw=['model_g2anim\t\t"BOTH_WALK1"', 'asset_model\t\t"ui_char_model"', "model_angle\t\t180",
 			   "model_g2mins\t\t-10 -15 -10", "model_g2maxs\t\t20 15 30", "model_rotation\t\t50", "model_fovx\t\t50",
 			   "model_fovy\t\t50", "isCharacter\t\t1"])
+
+
+# ------------------------------------------------------------------ perfil (1.3.1)
+def profile_menu(N=CHAR_MAIN):
+	"""os números do jogador (cvar rs_profile, contados no cgame; ui_resolve.c prepara as cvars ui_rsPf*)"""
+	ing = N["ingame"]
+	m = Menu(N["profile"], not ing, "Perfil: os seus numeros" + (" (no jogo)" if ing else ""))
+	esc = ['play "sound/interface/esc.wav"', "close " + N["profile"], "open " + N["home"]]
+	m.onOpen = ["uiScript rs_profileModel", "hide pf_confirm", "show pf_reset"]
+	m.onESC = esc
+	background(m, ing)
+	m.add(name="character", type=7, r=(-20, 104, 370, 370), decoration=True,
+		  raw=['model_g2anim\t\t"BOTH_STAND1"', 'asset_model\t\t"models/players/kyle/model.glm"', "model_angle\t\t200",
+			   "model_g2mins\t\t-10 -15 -10", "model_g2maxs\t\t20 15 30", "model_rotation\t\t50", "model_fovx\t\t50",
+			   "model_fovy\t\t50", "isCharacter\t\t1"])
+	title(m, tr("CH_TITLE", "Character", "Personagem"), tr("BACK_GAME", "Back", "Voltar") if ing else "@RS_BACK", esc[1:])
+	char_tabs(m, N["profile"], N)
+	m.add(name="me", style=PLAYERCARD, r=(40, 100, 220, 34), decoration=True)
+	for i, l in enumerate([tr("PF_ALL", "All", "Tudo"), tr("PF_PEOPLE", "Players", "Pessoas"), "Bots"]):
+		m.add(name="who_%d" % i, type=T_BUTTON, style=SEGMENT, r=(622 + i * 65, 62, 62, 22), rsAnchor=RIGHT, text=l,
+			  rsSel=("ui_rsPfWho", str(i)), action=[SND, "setcvar ui_rsPfWho %d" % i])
+	x0, w, g = 320, 119, 6
+	faint = "0.949 0.965 0.98 0.55"
+	big = [(tr("PF_KILLS", "Kills", "Kills"), "ui_rsPfKills", dict(text=tr("PF_KILLS_S", "opponents defeated", "adversários derrotados"))),
+		   (tr("PF_DUELS", "Duels won", "Duelos vencidos"), "ui_rsPfDuels", dict(cvar="ui_rsPfDuelsPct")),
+		   (tr("PF_PB", "Perfect blocks", "Perfeitos"), "ui_rsPfPerfect", dict(cvar="ui_rsPfPerfectPct")),
+		   (tr("PF_STREAK", "Best streak", "Melhor sequência"), "ui_rsPfStreak", dict(text=tr("PF_STREAK_S", "kills without dying", "kills sem morrer")))]
+	for i, (label, cv, sub) in enumerate(big):
+		x = x0 + i * (w + g)
+		m.add(name="pfp%d" % i, style=PANEL, r=(x, 100, w, 62), rsAnchor=RIGHT, decoration=True)
+		m.add(name="pfl%d" % i, style=TEXT, r=(x + 10, 107, w - 14, 10), rsAnchor=RIGHT, text=label, font=F_TEXTB, textscale=0.68, forecolor=faint, decoration=True)
+		m.add(name="pfv%d" % i, style=TEXT, r=(x + 10, 119, w - 14, 26), rsAnchor=RIGHT, cvar=cv, font=F_DISPB, textscale=2.5,
+			  forecolor="0.949 0.965 0.98 1", decoration=True)
+		m.add(name="pfs%d" % i, style=TEXT, r=(x + 10, 148, w - 14, 9), rsAnchor=RIGHT, font=F_TEXT, textscale=0.6, forecolor="0.247 0.878 1 0.8", decoration=True, **sub)
+	cw = 240
+	for key, x, sec, rows in (
+		("a", x0, tr("PF_COMBAT", "Combat", "Combate"), [
+			(tr("PF_DEATHS", "Deaths", "Mortes"), "ui_rsPfDeaths"), (tr("PF_KD", "Kills per death", "Kills por morte"), "ui_rsPfKD"),
+			(tr("PF_DEC", "Decisive blows", "Golpes decisivos"), "ui_rsPfDecisive"),
+			(tr("PF_SHOT", "Returned shots that hit", "Tiros devolvidos que acertaram"), "ui_rsPfShots")]),
+		("b", x0 + cw + 14, tr("PF_DU", "Duels", "Duelos"), [
+			(tr("PF_DW", "Won", "Vencidos"), "ui_rsPfWon"), (tr("PF_DT", "Total", "Total"), "ui_rsPfTotal"),
+			(tr("PF_DS", "Best win streak", "Melhor sequência de vitórias"), "ui_rsPfDuelStreak"),
+			(tr("PF_DB", "Won without losing health", "Vencidos sem perder vida"), "ui_rsPfClean")])):
+		m.add(name="pfsec_" + key, style=SECTION, r=(x, 182, cw, 14), rsAnchor=RIGHT, text=sec, decoration=True)
+		for i, (lab, cv) in enumerate(rows):
+			m.add(name="pfkv_%s%d" % (key, i), style=KV, r=(x, 202 + i * 21, cw, 20), rsAnchor=RIGHT, decoration=True, text=lab, cvar=cv)
+	m.add(name="note", style=TEXT, r=(x0, 300, 494, 14), rsAnchor=RIGHT, font=F_TEXT, textscale=0.68, forecolor="0.949 0.965 0.98 0.45", decoration=True,
+		  text=tr("PF_NOTE", "Saved on this computer. Only you can see it. Bots includes NPCs.", "Guardado neste computador. Só você vê. Bots inclui os NPCs."))
+	m.add(name="reset", group="pf_reset", type=T_BUTTON, style=GHOST, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("PF_RESET", "Reset numbers", "Zerar números"),
+		  action=[SND, "hide pf_reset", "show pf_confirm"])
+	m.add(name="reset_q", group="pf_confirm", style=TEXT, r=(414, 410, 200, 26), rsAnchor=RIGHT, visible=0, textalign=2, font=F_TEXT, textscale=0.76,
+		  forecolor="0.949 0.965 0.98 0.8", decoration=True, text=tr("PF_RESET_Q", "Erase all of them for good?", "Apagar todos de vez?"))
+	m.add(name="reset_yes", group="pf_confirm", type=T_BUTTON, style=GHOST, r=(624, 410, 92, 26), rsAnchor=RIGHT, visible=0, rsColor=RED, text=tr("PF_RESET_Y", "Erase", "Apagar"),
+		  action=[SND, "uiScript rs_profileReset", "hide pf_confirm", "show pf_reset"])
+	m.add(name="reset_no", group="pf_confirm", type=T_BUTTON, style=GHOST, r=(722, 410, 92, 26), rsAnchor=RIGHT, visible=0, text=tr("PF_RESET_N", "Keep", "Manter"),
+		  action=[SND, "hide pf_confirm", "show pf_reset"])
+	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
+	return m
 
 
 def char_done(m, N, update):
@@ -2198,8 +2329,8 @@ def main():
 	write_menu("servers.menu", [servers_menu()])
 	write_menu("create.menu", [create_menu(), advanced_menu(), quick_menu()])
 	write_menu("popups.menu", popup_menus())
-	write_menu("character.menu", [player_menu(), player2_menu(), saber_menu()])
-	write_menu("ingame_char.menu", [player_menu(CHAR_GAME), player2_menu(CHAR_GAME), saber_menu(CHAR_GAME), force_menu()])
+	write_menu("character.menu", [player_menu(), player2_menu(), saber_menu(), profile_menu()])
+	write_menu("ingame_char.menu", [player_menu(CHAR_GAME), player2_menu(CHAR_GAME), saber_menu(CHAR_GAME), force_menu(), profile_menu(CHAR_GAME)])
 	write_menu("demos.menu", [demos_menu()])
 	write_menu("ingame_team.menu", [team_menu(), vote_menu(), callvote_menu(), addbot_menu()])
 	write_menu("quit.menu", [quit_menu()])

@@ -234,3 +234,154 @@ void UI_RsDefaultKeys( void ) {
 	Controls_GetConfig();
 	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8.\n" );
 }
+
+/*
+===========================================================================
+Perfil (1.3.1): os números que o jogo contou (cvar rs_profile, escrita por
+codemp/cgame/cg_resolve_profile.c), prontos para a aba Perfil e para o menu
+principal. Só ficam no computador do jogador.
+===========================================================================
+*/
+
+enum { PF_KILLS, PF_DEATHS, PF_PERFECT, PF_BLOCKS, PF_DECISIVE, PF_SHOTS, PF_DUELS_WON, PF_DUELS, PF_DUELS_CLEAN, PF_NUM };
+
+extern qboolean ItemParse_asset_model_go( itemDef_t *item, const char *name, int *runTimeLength );
+extern qboolean ItemParse_model_g2skin_go( itemDef_t *item, const char *skinName );
+extern qboolean ItemParse_model_g2anim_go( itemDef_t *item, const char *animName );
+
+static int Pf_Percent( int part, int total ) {
+	return total > 0 ? (int)( 100.0f * part / total + 0.5f ) : 0;
+}
+
+// lê o texto da cvar: 9 números de pessoas, 9 de bots, 4 grupos de 3 sequências
+static void Pf_Read( const char *text, int n[2][PF_NUM], int run[4][3] ) {
+	char	*p = (char *)text, *end;
+	int		i, count = 0;
+
+	memset( n, 0, sizeof( int ) * 2 * PF_NUM );
+	memset( run, 0, sizeof( int ) * 12 );
+	if ( strtol( p, &p, 10 ) != 1 )
+		return;
+	for ( i = 0; i < 2 * PF_NUM + 12; i++ ) {
+		const int v = (int)strtol( p, &end, 10 );
+		if ( end == p )
+			break;
+		if ( count < 2 * PF_NUM )
+			n[count / PF_NUM][count % PF_NUM] = v;
+		else
+			run[( count - 2 * PF_NUM ) / 3][( count - 2 * PF_NUM ) % 3] = v;
+		count++;
+		p = end;
+	}
+}
+
+static void Pf_Set( const char *name, int value ) {
+	trap->Cvar_Set( name, va( "%d", value ) );
+}
+
+// os quatro números grandes diminuem a letra para caber
+static void Pf_FitBig( const char *menuName, int item, const char *cvar, float full ) {
+	char		buf[32];
+	menuDef_t	*menu = Menus_FindByName( menuName );
+	itemDef_t	*it = menu ? (itemDef_t *)Menu_FindItemByName( menu, va( "pfv%d", item ) ) : NULL;
+	int			len;
+
+	if ( !it )
+		return;
+	trap->Cvar_VariableStringBuffer( cvar, buf, sizeof( buf ) );
+	len = strlen( buf );
+	it->textscale = len > 6 ? full * 6.0f / len : full;
+}
+
+// a cada quadro dos menus: só trabalha quando os números, o filtro ou o idioma mudam
+void UI_RsProfileFrame( void ) {
+	static char	last[MAX_CVAR_VALUE_STRING + 32] = "?";
+	char		text[MAX_CVAR_VALUE_STRING], lang[8], now[MAX_CVAR_VALUE_STRING + 32];
+	int			n[2][PF_NUM], run[4][3], v[PF_NUM], i, who;
+	qboolean	pt;
+
+	trap->Cvar_VariableStringBuffer( "rs_profile", text, sizeof( text ) );
+	trap->Cvar_VariableStringBuffer( "ui_rsLang", lang, sizeof( lang ) );
+	who = Com_Clampi( 0, 2, (int)trap->Cvar_VariableValue( "ui_rsPfWho" ) );
+	pt = ( lang[0] == 'p' ) ? qtrue : qfalse;
+	Com_sprintf( now, sizeof( now ), "%d %d %d %s", who, pt, Menu_Count(), text );
+	if ( !strcmp( now, last ) )
+		return;
+	Q_strncpyz( last, now, sizeof( last ) );
+
+	Pf_Read( text, n, run );
+	for ( i = 0; i < PF_NUM; i++ )
+		v[i] = who == 1 ? n[0][i] : who == 2 ? n[1][i] : n[0][i] + n[1][i];
+
+	// menu principal: sempre tudo
+	Pf_Set( "ui_rsPfMainKills", n[0][PF_KILLS] + n[1][PF_KILLS] );
+	trap->Cvar_Set( "ui_rsPfMainDuels", va( "%d/%d", n[0][PF_DUELS_WON] + n[1][PF_DUELS_WON], n[0][PF_DUELS] + n[1][PF_DUELS] ) );
+
+	Pf_Set( "ui_rsPfKills", v[PF_KILLS] );
+	trap->Cvar_Set( "ui_rsPfDuels", va( "%d/%d", v[PF_DUELS_WON], v[PF_DUELS] ) );
+	Pf_Set( "ui_rsPfPerfect", v[PF_PERFECT] );
+	Pf_Set( "ui_rsPfStreak", run[1][who] );
+	if ( v[PF_DUELS] )
+		trap->Cvar_Set( "ui_rsPfDuelsPct", va( pt ? "%d%% dos duelos" : "%d%% of all duels", Pf_Percent( v[PF_DUELS_WON], v[PF_DUELS] ) ) );
+	else
+		trap->Cvar_Set( "ui_rsPfDuelsPct", pt ? "nenhum duelo ainda" : "no duels yet" );
+	if ( v[PF_BLOCKS] )
+		trap->Cvar_Set( "ui_rsPfPerfectPct", va( pt ? "%d%% dos bloqueios" : "%d%% of all blocks", Pf_Percent( v[PF_PERFECT], v[PF_BLOCKS] ) ) );
+	else
+		trap->Cvar_Set( "ui_rsPfPerfectPct", pt ? "nenhum bloqueio ainda" : "no blocks yet" );
+
+	Pf_Set( "ui_rsPfDeaths", v[PF_DEATHS] );
+	trap->Cvar_Set( "ui_rsPfKD", va( "%.2f", (float)v[PF_KILLS] / ( v[PF_DEATHS] > 0 ? v[PF_DEATHS] : 1 ) ) );
+	Pf_Set( "ui_rsPfDecisive", v[PF_DECISIVE] );
+	Pf_Set( "ui_rsPfShots", v[PF_SHOTS] );
+	Pf_Set( "ui_rsPfWon", v[PF_DUELS_WON] );
+	Pf_Set( "ui_rsPfTotal", v[PF_DUELS] );
+	Pf_Set( "ui_rsPfDuelStreak", run[3][who] );
+	Pf_Set( "ui_rsPfClean", v[PF_DUELS_CLEAN] );
+
+	for ( i = 0; i < 2; i++ ) {
+		const char *menu = i ? "ingame_profile" : "playerProfile";
+		Pf_FitBig( menu, 0, "ui_rsPfKills", 2.5f );
+		Pf_FitBig( menu, 1, "ui_rsPfDuels", 2.5f );
+		Pf_FitBig( menu, 2, "ui_rsPfPerfect", 2.5f );
+		Pf_FitBig( menu, 3, "ui_rsPfStreak", 2.5f );
+	}
+}
+
+// dentro do jogo, o próprio jogo percebe que a cvar mudou e recomeça do zero
+void UI_RsProfileReset( void ) {
+	trap->Cvar_Set( "rs_profile", "" );
+}
+
+// o boneco da aba Perfil é o personagem que o jogador usa agora (cvar model: "pasta/skin" ou "pasta/cabeça|tronco|pernas")
+void UI_RsProfileModel( void ) {
+	char			model[MAX_QPATH], *skin, path[MAX_QPATH];
+	menuDef_t		*menu = Menu_GetFocused();
+	itemDef_t		*item = menu ? (itemDef_t *)Menu_FindItemByName( menu, "character" ) : NULL;
+	fileHandle_t	f = 0;
+	int				animRunLength;
+
+	if ( !item )
+		return;
+	trap->Cvar_VariableStringBuffer( "model", model, sizeof( model ) );
+	skin = strchr( model, '/' );
+	if ( skin )
+		*skin++ = 0;
+	Com_sprintf( path, sizeof( path ), "models/players/%s/model.glm", model );
+	if ( !model[0] || trap->FS_Open( path, &f, FS_READ ) <= 0 ) {	// personagem que não existe mais: o do JKA
+		Q_strncpyz( model, "kyle", sizeof( model ) );
+		skin = NULL;
+		Com_sprintf( path, sizeof( path ), "models/players/%s/model.glm", model );
+	}
+	if ( f )
+		trap->FS_Close( f );
+	ItemParse_model_g2anim_go( item, "BOTH_STAND1" );
+	ItemParse_asset_model_go( item, path, &animRunLength );
+	if ( !item->ghoul2 )
+		return;
+	if ( skin && strchr( skin, '|' ) )
+		Com_sprintf( path, sizeof( path ), "models/players/%s/|%s", model, skin );
+	else
+		Com_sprintf( path, sizeof( path ), "models/players/%s/model_%s.skin", model, ( skin && skin[0] ) ? skin : "default" );
+	ItemParse_model_g2skin_go( item, path );
+}

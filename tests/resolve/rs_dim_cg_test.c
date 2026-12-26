@@ -22,6 +22,7 @@ float CG_RsTextWidth( const char *t, float s ) { return strlen( t ) * 10 * s; }
 void CG_RsTextPaint( float x, float y, float s, vec4_t c, const char *t ) { (void)x; (void)y; (void)s; (void)c; (void)t; }
 void CG_FillRect( float x, float y, float w, float h, const float *c ) { (void)x; (void)y; (void)w; (void)h; (void)c; }
 static int Fake_Ms( void ) { return now; }
+static int Fake_Catcher( void ) { return 0; }
 static void Fake_Cmd( const char *s ) { Q_strncpyz( cmds[numCmds++ & 7], s, 400 ); }
 static void Fake_Cvar( const char *n, char *b, int size ) {
 	Q_strncpyz( b, !strcmp( n, "rs_msgEnter" ) ? cvEnter : !strcmp( n, "rs_msgDuelStart" ) ? cvStart : !strcmp( n, "rs_msgDuelWin" ) ? cvWin : !strcmp( n, "ui_rsLang" ) ? "pt" : "", size );
@@ -55,7 +56,7 @@ static char arenaCs[16];
 const char *CG_ConfigString( int n ) { return n == CS_RS_ARENA ? arenaCs : ""; }
 
 int main( void ) {
-	fakeImport.Cvar_VariableStringBuffer = Fake_Cvar; fakeImport.Milliseconds = Fake_Ms; fakeImport.SendClientCommand = Fake_Cmd;
+	fakeImport.Cvar_VariableStringBuffer = Fake_Cvar; fakeImport.Milliseconds = Fake_Ms; fakeImport.Key_GetCatcher = Fake_Catcher; fakeImport.SendClientCommand = Fake_Cmd;
 	trap = &fakeImport;
 	rsParams.rs_enable = rsParams.rs_duelIsolate = 1; rs_hudDuel.integer = 1; rs_hudScale.value = 1;
 	cg.snap = &s;

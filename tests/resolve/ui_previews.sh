@@ -80,3 +80,11 @@ for spec in 36_placar_pt:pt:ffa 37_scoreboard_team_en:en:team; do	# placar (TAB)
 	RS_SCORE=$mode "$LBIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" && python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
 done
 echo "prévias em $OUTDIR"
+PF="ui_rsPfWho=0;ui_rsPfMainKills=128;ui_rsPfMainDuels=14/21;ui_rsPfKills=128;ui_rsPfDuels=14/21;ui_rsPfDuelsPct=67% dos duelos;ui_rsPfPerfect=342;ui_rsPfPerfectPct=23% dos bloqueios;ui_rsPfStreak=9;ui_rsPfDeaths=74;ui_rsPfKD=1.73;ui_rsPfDecisive=31;ui_rsPfShots=26;ui_rsPfWon=14;ui_rsPfTotal=21;ui_rsPfDuelStreak=5;ui_rsPfClean=2;name=Peregrino;model=serath/default"
+RS_CVARS="$PF" shot 50_perfil_pt pt character.menu playerProfile who_0
+RS_CVARS="$PF" shot 51_perfil_jogo_en en ingame_char.menu ingame_profile reset_yes -pf_reset pf_confirm
+RS_CVARS="$PF" shot 52_principal_perfil_pt pt main.menu main player
+shot 53_resolve_guarda_pt pt resolve.menu resolve feel_1 -rs_rules rs_feel
+shot 54_resolve_arena_pt pt resolve.menu resolve arena_go -rs_rules rs_arena
+shot 55_resolve_duelos_pt pt resolve.menu resolve - -rs_rules rs_duel
+shot 56_resolve_teclas_pt pt resolve.menu resolve - -rs_rules rs_keys

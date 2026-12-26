@@ -244,7 +244,7 @@ void CG_RsProfileFrame( void ) {
 		pf.damageEvent = ps->damageEvent;
 		pf.health = ps->stats[STAT_HEALTH];
 	}
-	if ( pf.saveAt && trap->Milliseconds() >= pf.saveAt )
+	if ( pf.saveAt && ( trap->Milliseconds() >= pf.saveAt || ( trap->Key_GetCatcher() & KEYCATCH_UI ) ) )	// com o menu aberto, o Perfil mostra o de agora
 		PfSave();
 	if ( rs_profile.modificationCount != pf.seen ) {
 		pf.seen = rs_profile.modificationCount;

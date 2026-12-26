@@ -161,9 +161,62 @@
 		itemDef
 		{
 			name		"player"
-			type			0
-			rect			46 414 240 34
+			type			1
+			rect			46 414 150 34
 			rsStyle			23		// PLAYERCARD
+			descText		@RS_NAV_CARD_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open playerProfile ; }
+		}
+		itemDef
+		{
+			name		"pfl0"
+			type			0
+			rect			206 419 56 10
+			rsStyle			7		// TEXT
+			text		@RS_PF_KILLS
+			font			7
+			textscale			0.62
+			forecolor			0.949 0.965 0.98 0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfm0"
+			type			0
+			rect			206 430 56 14
+			rsStyle			7		// TEXT
+			font			6
+			textscale			1.25
+			forecolor			0.247 0.878 1 1
+			cvar		"ui_rsPfMainKills"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfl1"
+			type			0
+			rect			264 419 86 10
+			rsStyle			7		// TEXT
+			text		@RS_PF_DUELS
+			font			7
+			textscale			0.62
+			forecolor			0.949 0.965 0.98 0.5
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfm1"
+			type			0
+			rect			264 430 86 14
+			rsStyle			7		// TEXT
+			font			6
+			textscale			1.25
+			forecolor			0.247 0.878 1 1
+			cvar		"ui_rsPfMainDuels"
 			decoration
 			visible			1
 		}

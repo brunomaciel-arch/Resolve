@@ -373,6 +373,7 @@ static const char *gcmds[] = {
 	"noclip",
 	"notarget",
 	"NPC",
+	"rs_dim",	// RESOLVE 1.3.1: Principal <-> Arena
 	"say",
 	"say_team",
 	"setviewpos",
