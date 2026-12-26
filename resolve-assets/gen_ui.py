@@ -1687,7 +1687,7 @@ def profile_menu(N=CHAR_MAIN):
 	m.onOpen = ["uiScript rs_profileModel", "hide pf_confirm", "show pf_reset"]
 	m.onESC = esc
 	background(m, ing)
-	m.add(name="character", type=7, r=(-20, 104, 370, 370), decoration=True,
+	m.add(name="character", type=7, r=(4, 128, 322, 322), decoration=True,
 		  raw=['model_g2anim\t\t"BOTH_STAND1"', 'asset_model\t\t"models/players/kyle/model.glm"', "model_angle\t\t200",
 			   "model_g2mins\t\t-10 -15 -10", "model_g2maxs\t\t20 15 30", "model_rotation\t\t50", "model_fovx\t\t50",
 			   "model_fovy\t\t50", "isCharacter\t\t1"])

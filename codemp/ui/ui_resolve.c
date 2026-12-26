@@ -302,7 +302,10 @@ void UI_RsProfileFrame( void ) {
 
 	trap->Cvar_VariableStringBuffer( "rs_profile", text, sizeof( text ) );
 	trap->Cvar_VariableStringBuffer( "ui_rsLang", lang, sizeof( lang ) );
-	who = Com_Clampi( 0, 2, (int)trap->Cvar_VariableValue( "ui_rsPfWho" ) );
+	trap->Cvar_VariableStringBuffer( "ui_rsPfWho", now, sizeof( now ) );
+	if ( !now[0] )
+		trap->Cvar_Set( "ui_rsPfWho", "0" );	// para "Tudo" já aparecer marcado
+	who = Com_Clampi( 0, 2, atoi( now ) );
 	pt = ( lang[0] == 'p' ) ? qtrue : qfalse;
 	Com_sprintf( now, sizeof( now ), "%d %d %d %s", who, pt, Menu_Count(), text );
 	if ( !strcmp( now, last ) )

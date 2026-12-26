@@ -1235,7 +1235,7 @@
 		{
 			name		"character"
 			type			7
-			rect			-20 104 370 370
+			rect			4 128 322 322
 			model_g2anim		"BOTH_STAND1"
 			asset_model		"models/players/kyle/model.glm"
 			model_angle		200
