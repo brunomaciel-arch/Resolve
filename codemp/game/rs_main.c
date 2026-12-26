@@ -444,6 +444,24 @@ static void RS_Stagger( gentity_t *ent, gentity_t *from ) {
 }
 
 /*
+Para que lado o golpe corta, visto por quem golpeia: 1 = da esquerda para a
+direita, -1 = da direita para a esquerda, 0 = de cima para baixo. Vem do
+desenho do golpe, e não da lâmina no instante do contato: no começo do corte ela
+ainda está descendo para o lado de onde vai sair. Devolve qfalse nos golpes
+especiais, em que só a medida da lâmina serve.
+*/
+static qboolean RS_SwingSide( const playerState_t *ps, float *side ) {
+	static const float quadX[Q_NUM_QUADS] = { 0.7f, 1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f };	// Q_BR, Q_R, Q_TR, Q_T, Q_TL, Q_L, Q_BL, Q_B
+	const saberMoveData_t *m;
+
+	if ( ps->saberMove < LS_A_TL2BR || ps->saberMove > LS_A_T2B )
+		return qfalse;
+	m = &saberMoveData[ps->saberMove];
+	*side = Com_Clamp( -1.0f, 1.0f, ( quadX[m->endQuad] - quadX[m->startQuad] ) * 0.7f );
+	return qtrue;
+}
+
+/*
 1.3.1: a quebra empurra. O lado é o do golpe: a lâmina que vinha da esquerda de
 quem defendia joga ele para a direita. Golpe de frente, estocada e tiro
 empurram para trás. É curto: tira do lugar e devolve o controle (rs_breakMove).
@@ -453,7 +471,7 @@ Devolve o lado, visto por quem foi empurrado, para o rs_debug.
 static const char *RS_BreakPush( gentity_t *ent, gentity_t *from ) {
 	playerState_t	*ps = &ent->client->ps;
 	vec3_t			away, perp, blade, dir, ang, right, start, end;
-	float			speed = Com_Clamp( 0.0f, 600.0f, (float)rsParams.rs_breakPush ), side = 0.0f;
+	float			speed = Com_Clamp( 0.0f, 600.0f, (float)rsParams.rs_breakPush ), side = 0.0f, cut;
 	trace_t			tr;
 
 	if ( speed <= 0.0f || ps->m_iVehicleNum || ent->health <= 0 || !trap->Trace )
@@ -470,10 +488,15 @@ static const char *RS_BreakPush( gentity_t *ent, gentity_t *from ) {
 		VectorScale( dir, -1.0f, away );
 	VectorSet( perp, -away[1], away[0], 0.0f );
 
-	if ( from && from->client && from != ent && RS_InSwingMove( from->client->ps.saberMove ) && RS_BladeVelocity( from, blade ) )
+	// perp aponta para a esquerda de quem está em "from" e para a direita de "ent"
+	if ( from && from->client && from != ent && RS_SwingSide( &from->client->ps, &cut ) )
+		VectorScale( perp, -cut * 100.0f, blade ), side = 1.0f;
+	else if ( from && from->client && from != ent && RS_SwingSide( ps, &cut ) )
+		VectorScale( perp, cut * 100.0f, blade ), side = -1.0f;		// o próprio golpe, rebatido num perfeito: volta por onde veio
+	else if ( from && from->client && from != ent && RS_InSwingMove( from->client->ps.saberMove ) && RS_BladeVelocity( from, blade ) )
 		side = 1.0f;
 	else if ( ( RS_InSwingMove( ps->saberMove ) || ps->saberBlocked == BLOCKED_PARRY_BROKEN ) && RS_BladeVelocity( ent, blade ) )
-		side = -1.0f;	// foi o próprio golpe, rebatido num perfeito: volta por onde veio
+		side = -1.0f;
 	if ( side != 0.0f ) {
 		blade[2] = 0.0f;
 		side = VectorNormalize( blade ) < 60.0f ? 0.0f : side * DotProduct( blade, perp );

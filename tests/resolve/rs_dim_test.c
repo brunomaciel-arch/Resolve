@@ -266,7 +266,7 @@ int main( void ) {
 		p[1]->client->sess.sessionTeam = p[2]->client->sess.sessionTeam = TEAM_SPECTATOR; level.time += 9000; dim( p[0], "arena", NULL ); level.time += 600; RS_DimFrame(); CHECK( !strcmp( arenaCs, "39" ), "só você no servidor: os bots vão atrás (%s)", arenaCs );
 		dim( p[1], "arena", NULL ); CHECK( p[1]->client->pers.rsDim == 1, "espectador escolhe o que assiste" );
 		CHECK( botFoe == p[0], "o bot chega atrás da pessoa" );
-		level.time += 9000; dim( p[0], NULL, NULL ); level.time += 9000; dim( p[0], "arena", "2" ); CHECK( said( 0, "rsd dim 1 2" ), "conta os bots que vão junto (%s)", sent[0] ); level.time += 600; RS_DimFrame();
+		level.time += 9000; dim( p[0], NULL, NULL ); level.time += 9000; RS_DimFrame(); dim( p[0], "arena", "2" ); CHECK( said( 0, "rsd dim 1 2" ), "conta os bots que vão junto (%s)", sent[0] ); level.time += 600; RS_DimFrame();
 		duel( 0, 3 ); CHECK( !RS_SameDim( p[0], p[4] ) && RS_SameDim( p[0], p[3] ), "duelo dentro da Arena é outra camada" ); level.time += 9000; dim( p[0], NULL, NULL ); CHECK( said( 0, "rsd dimduel" ), "duelando não troca" );
 		p[0]->client->ps.duelInProgress = p[3]->client->ps.duelInProgress = qfalse; RS_DimFrame(); CHECK( RS_SameDim( p[0], p[4] ), "acabou: volta para a Arena" );
 		dim( p[0], "xyz", NULL ); CHECK( said( 0, "rsd dimhelp" ), "ajuda" );

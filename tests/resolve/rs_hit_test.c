@@ -17,6 +17,9 @@ a regra da Força.
 #include "game/g_local.h"
 #include "game/rs_block.h"
 
+/* só o lado dos golpes comuns, como em bg_saber.c */
+saberMoveData_t saberMoveData[LS_MOVE_MAX] = { [LS_A_TL2BR] = { .startQuad = Q_TL, .endQuad = Q_BR }, [LS_A_L2R] = { .startQuad = Q_L, .endQuad = Q_R }, [LS_A_BL2TR] = { .startQuad = Q_BL, .endQuad = Q_TR },
+	[LS_A_BR2TL] = { .startQuad = Q_BR, .endQuad = Q_TL }, [LS_A_R2L] = { .startQuad = Q_R, .endQuad = Q_L }, [LS_A_TR2BL] = { .startQuad = Q_TR, .endQuad = Q_BL }, [LS_A_T2B] = { .startQuad = Q_T, .endQuad = Q_B } };
 level_locals_t	level;
 gentity_t		g_entities[MAX_GENTITIES];
 gameImport_t	*trap = NULL;
@@ -1424,19 +1427,19 @@ int main( void ) {
 		{
 			void *before = (void *)fakeImport.Trace; gclient_t *a = atk->client, *d = def->client; int k;
 
-			for ( k = 0; k < 4; k++ ) {	/* 0 lâmina para y negativo, 1 para y positivo, 2 sem medida, 3 beira de buraco */
+			for ( k = 0; k < 6; k++ ) {	/* 0 da esquerda para a direita de quem golpeia (y negativo), 1 o contrário, 2 de cima, 3 beira de buraco, 4 especial: a lâmina vai para y positivo, 5 especial sem medida */
 				scene( 1000, RS_PostureMax() - 1 ); fakeImport.Trace = k == 3 ? Fake_VoidTrace : Fake_FloorTrace;
 				VectorSet( a->ps.origin, 0, 0, 0 ); VectorSet( d->ps.origin, 50, 0, 0 ); VectorSet( d->ps.viewangles, 0, 180, 0 ); VectorClear( d->ps.velocity ); d->ps.pm_flags = 0; d->ps.groundEntityNum = ENTITYNUM_WORLD;
-				def->health = 100; a->ps.weapon = WP_SABER; a->olderIsValid = k != 2; a->lastSaberStorageTime = level.time; a->rs.saberMs = 50; a->saber[0].blade[0].lengthMax = 40;
-				VectorClear( a->olderSaberBase ); VectorClear( a->lastSaberBase_Always ); VectorSet( a->rs.olderSaberDir, 1, 0, 0 ); VectorSet( a->lastSaberDir_Always, 0.6f, k == 1 ? 0.8f : -0.8f, 0 );
-				a->ps.saberMove = LS_A_L2R; rs_debug.integer = 1; lastPrint[0] = 0; hit( 60, qfalse, NULL ); rs_debug.integer = 0;
+				def->health = 100; a->ps.weapon = WP_SABER; a->olderIsValid = k != 5; a->lastSaberStorageTime = level.time; a->rs.saberMs = 50; a->saber[0].blade[0].lengthMax = 40;
+				VectorClear( a->olderSaberBase ); VectorClear( a->lastSaberBase_Always ); VectorSet( a->rs.olderSaberDir, 1, 0, 0 ); VectorSet( a->lastSaberDir_Always, 0.6f, k == 1 || k == 3 ? -0.8f : 0.8f, 0 );	/* no contato a lâmina ainda ia para o outro lado: não pode enganar */
+				a->ps.saberMove = k == 1 ? LS_A_R2L : k == 2 ? LS_A_T2B : k >= 4 ? LS_A_LUNGE : LS_A_L2R; rs_debug.integer = 1; lastPrint[0] = 0; hit( 60, qfalse, NULL ); rs_debug.integer = 0;
 				CHECK( RS_PostureBroken( &d->ps ), "quebrou" );
 				if ( k == 3 ) { CHECK( VectorLength( d->ps.velocity ) == 0, "na beira de um buraco não empurra" ); continue; }
 				CHECK( fabsf( VectorLength( d->ps.velocity ) - 200 ) < 1 && d->ps.velocity[0] > 0, "empurrão de 200, para longe (%.0f %.0f)", d->ps.velocity[0], d->ps.velocity[1] );
-				if ( k < 2 ) CHECK( ( d->ps.velocity[1] > 100 ) == ( k == 1 ) && fabsf( d->ps.velocity[1] ) > 100, "para o lado aonde ia a lâmina (%.0f)", d->ps.velocity[1] );
-				else CHECK( fabsf( d->ps.velocity[1] ) < 1, "sem medida: para trás" );
+				if ( k < 2 || k == 4 ) CHECK( ( d->ps.velocity[1] > 100 ) == ( k != 0 ) && fabsf( d->ps.velocity[1] ) > 100, "para o lado aonde ia a lâmina (%.0f)", d->ps.velocity[1] );
+				else CHECK( fabsf( d->ps.velocity[1] ) < 1, "de cima ou sem medida: para trás" );
 				/* olhando para o atacante (180 graus), a direita dele é y positivo */
-				CHECK( strstr( lastPrint, k == 0 ? "para a esquerda" : k == 1 ? "para a direita" : "para tr" ) != NULL, "o aviso diz o lado: %s", lastPrint );
+				CHECK( strstr( lastPrint, k == 0 ? "para a esquerda" : k == 1 || k == 4 ? "para a direita" : "para tr" ) != NULL, "o aviso diz o lado: %s", lastPrint );
 			}
 			rsParams.rs_breakPush = 0; scene( 1000, RS_PostureMax() - 1 ); VectorClear( d->ps.velocity ); hit( 60, qfalse, NULL ); CHECK( VectorLength( d->ps.velocity ) == 0, "rs_breakPush 0" ); rsParams.rs_breakPush = 200;
 			fakeImport.Trace = before; VectorClear( d->ps.velocity );
