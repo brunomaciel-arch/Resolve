@@ -288,6 +288,10 @@ int main( void ) {
 		a.numFrames = 20; a.frameLerp = 50;	/* 1 s */
 		c.currentState.userInt1 = 1;
 		{ float sp = CG_RsBreakAnimSpeed( &c, RS_BREAK_ANIM, &a ); CHECK( sp > 0.36f && sp < 0.38f, "1 s esticado para 2,7 s (velocidade %.3f)", sp ); }
+		{ animation_t v = a; rsParams.rs_pbOpenTime = 1200; v.numFrames = 10; v.frameLerp = 50;
+		  { float sp = CG_RsBreakAnimSpeed( &c, BOTH_V6_T__S6, &v ); CHECK( sp > 0.45f && sp < 0.47f, "dois sabres: 0,5 s esticado para 1,08 s (%.3f)", sp ); }
+		  v.frameLerp = 10; CHECK( CG_RsBreakAnimSpeed( &c, BOTH_V1__L_S1, &v ) == 0.45f, "animação curtíssima: não vira câmera lenta" );
+		  v.frameLerp = 120; CHECK( CG_RsBreakAnimSpeed( &c, BOTH_V1_BR_S1, &v ) == 1.0f, "a mais longa fica normal" ); }
 		CHECK( CG_RsBreakAnimSpeed( &c, BOTH_STAND1, &a ) == 1.0f, "outras animações na velocidade normal" );
 		c.currentState.userInt1 = 0;
 		CHECK( CG_RsBreakAnimSpeed( &c, RS_BREAK_ANIM, &a ) == 1.0f, "a mesma animação fora da quebra (perfeito comum) na velocidade normal" );

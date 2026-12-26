@@ -29,6 +29,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_pbAttacker` | `20` | Postura que o ATACANTE ganha quando o golpe dele é bloqueado no perfeito |
 | `rs_pbStagger` | `400` | Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito |
 | `rs_pbOpen` | `1` | Quem leva um bloqueio perfeito não consegue bloquear enquanto o braço está jogado para trás: é a hora do contra-ataque (0 = consegue) |
+| `rs_pbOpenTime` | `1200` | Tempo, em ms, que o braço fica jogado para trás depois de levar um perfeito, igual para um sabre, dois sabres e bastão (0 = depende da animação do estilo) |
 | `rs_pbMashLock` | `400` | Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito |
 | `rs_counterWindow` | `600` | Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano |
 | `rs_counterBonus` | `25` | Contra-ataque: porcentagem de dano a mais no golpe dentro da janela |

@@ -106,7 +106,7 @@ models are shown.</sub>
 - **Quick attack.** In guard, hold attack too and release block: the swing skips its wind-up
   (costs 10 posture).
 - **Counter and disarm.** After a perfect block your next hit within 0.6 s deals 25% more, and they cannot
-  raise the guard while the saber arm is thrown back; a perfect
+  raise the guard while the saber arm is thrown back (1.2 s for any number of sabers); a perfect
   against someone above 80 posture knocks the saber out of their hands.
 - **Feint.** In the first 0.6 s of a swing, the saber key cancels it.
 - **Specials** (lunge, kata, jumping attacks) go through the guard but cost their user 20 posture and

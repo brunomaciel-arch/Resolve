@@ -73,8 +73,8 @@ HOW BLOCKING WORKS
   degrees) is defended. Hits from behind always land.
 - The result depends on how long block was held when the swing arrived:
       up to 150 ms .... PERFECT: no damage. Your posture only goes +3;
-                        the attacker's goes +20 and he cannot attack for
-                        0.4 s.
+                        the attacker's goes +20 and he cannot attack or
+                        guard for 1.2 s (with one saber or two).
       up to 2 s ....... BLOCK: no damage, your posture +15.
       over 2 s ........ POOR: half the damage gets through, posture +40.
       key released .... NO BLOCK: full damage.

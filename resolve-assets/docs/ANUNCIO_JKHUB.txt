@@ -214,6 +214,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 [*]Change of dimension on screen, score against each opponent, automatic chat messages and a Duels tab in the F7 menu.
 [*]Grapple: hold G to be pulled to where you aim, out of combat only.
 [*]Whoever is perfectly blocked cannot raise the guard while the saber arm is thrown back.
+[*]The opening after a perfect block lasts the same for one saber, two sabers and staff.
 [*]Blocking shots costs Posture, and the pistol of Saber & Blaster Pistol is 20% faster.
 [*]Bots and saber NPCs block shots, without letting their Posture break from Knight up.
 [*]The glow on the two duelists is optional.

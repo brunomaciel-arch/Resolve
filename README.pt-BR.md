@@ -108,7 +108,7 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 - **Ataque rápido.** Na guarda, segure também o ataque e solte o bloqueio: o golpe sai sem a
   preparação (custa 10 de postura).
 - **Contra-ataque e desarme.** Depois de um perfeito, o próximo golpe em 0,6 s tira 25% a mais, e o outro não
-  consegue erguer a guarda enquanto o braço está jogado para trás; um
+  consegue erguer a guarda enquanto o braço está jogado para trás (1,2 s, com qualquer número de sabres); um
   perfeito contra quem está acima de 80 de postura arranca o sabre da mão dele.
 - **Finta.** Nos primeiros 0,6 s do golpe, a tecla do sabre cancela o ataque.
 - **Especiais** (estocada, kata, ataques saltando) passam pela guarda, mas custam 20 de postura a

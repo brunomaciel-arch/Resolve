@@ -579,7 +579,14 @@ void RS_PmoveFrame( void ) {
 
 	// --- atraso do bloqueio perfeito: aplica depois que o rebote já começou
 	if ( ( *flags & RS_FLAG_STAGGER ) && ps->saberBlocked == BLOCKED_NONE ) {
-		ps->weaponTime = RS_Clamp( ps->weaponTime + rsParams.rs_pbStagger, 0, RS_STAT_MAXVALUE );
+		// 1.3.0: a animação do braço para trás dura de 0,2 a 1,1 s conforme o estilo e a direção
+		// do golpe (dois sabres: sempre 0,45 s). Com rs_pbOpenTime, o tempo é o mesmo para todos.
+		if ( rsParams.rs_pbOpenTime > 0 && PM_SaberInBrokenParry( ps->saberMove ) ) {
+			ps->weaponTime = RS_Clamp( rsParams.rs_pbOpenTime, 1, RS_STAT_MAXVALUE );
+			ps->torsoTimer = ps->weaponTime;	// a pose dura o mesmo tempo (o cgame estica a animação)
+		}
+		else
+			ps->weaponTime = RS_Clamp( ps->weaponTime + rsParams.rs_pbStagger, 0, RS_STAT_MAXVALUE );
 		*flags &= ~RS_FLAG_STAGGER;
 	}
 }

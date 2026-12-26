@@ -1557,14 +1557,27 @@ void CG_RsDrawFlash( void ) {
 
 /*
 ===========================================================================
-Postura quebrada: a animação do sabre jogado para cima dura a quebra toda
+Postura quebrada: a animação do sabre jogado para cima dura a quebra toda.
+1.3.0: o mesmo para o braço jogado para trás por um perfeito, que dura
+rs_pbOpenTime em qualquer estilo. Nunca abaixo de 45% da velocidade: as mais
+curtas acabam antes e seguram a última pose.
 ===========================================================================
 */
 
 float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData ) {
 	float lengthMs, target;
 
-	if ( !rsParams.rs_enable || !cent || !cent->currentState.userInt1 || !animData )
+	if ( !rsParams.rs_enable || !cent || !animData )
+		return 1.0f;
+	if ( ( anim >= BOTH_V1_BR_S1 && anim <= BOTH_V1_B__S1 ) || ( anim >= BOTH_V6_BR_S6 && anim <= BOTH_V6_B__S6 )
+		|| ( anim >= BOTH_V7_BR_S7 && anim <= BOTH_V7_B__S7 ) ) {
+		lengthMs = animData->numFrames * fabsf( (float)animData->frameLerp );
+		target = rsParams.rs_pbOpenTime * 0.9f;
+		if ( rsParams.rs_pbOpenTime <= 0 || lengthMs <= 0.0f || target <= lengthMs )
+			return 1.0f;
+		return lengthMs / target < 0.45f ? 0.45f : lengthMs / target;
+	}
+	if ( !cent->currentState.userInt1 )
 		return 1.0f;
 	if ( anim != RS_BREAK_ANIM || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN )
 		return 1.0f;

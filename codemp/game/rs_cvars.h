@@ -36,6 +36,7 @@ RS_CVAR( rs_pbSelf,				"3",		RS_RULE,	"Postura que o DEFENSOR ganha num bloqueio
 RS_CVAR( rs_pbAttacker,			"20",		RS_RULE,	"Postura que o ATACANTE ganha quando o golpe dele é bloqueado no perfeito" )
 RS_CVAR( rs_pbStagger,			"400",		RS_RULE,	"Atraso, em ms, para o atacante poder atacar de novo depois de levar um bloqueio perfeito" )
 RS_CVAR( rs_pbOpen,				"1",		RS_RULE,	"Quem leva um bloqueio perfeito não consegue bloquear enquanto o braço está jogado para trás: é a hora do contra-ataque (0 = consegue)" )
+RS_CVAR( rs_pbOpenTime,			"1200",		RS_RULE,	"Tempo, em ms, que o braço fica jogado para trás depois de levar um perfeito, igual para um sabre, dois sabres e bastão (0 = depende da animação do estilo)" )
 RS_CVAR( rs_pbMashLock,			"400",		RS_RULE,	"Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito" )
 RS_CVAR( rs_counterWindow,		"600",		RS_RULE,	"Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano" )
 RS_CVAR( rs_counterBonus,			"25",		RS_RULE,	"Contra-ataque: porcentagem de dano a mais no golpe dentro da janela" )

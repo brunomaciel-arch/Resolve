@@ -524,7 +524,7 @@ int main( void ) {
 	scene( 112, 50 );
 	lastPrint[0] = 0;
 	hit( 60, qfalse, NULL );
-	CHECK( strstr( lastPrint, "PERFEITO" ) && strstr( lastPrint, "112 ms" ) && strstr( lastPrint, "atraso 400 ms" ) && strstr( lastPrint, "postura 0 -> 20" ),
+	CHECK( strstr( lastPrint, "PERFEITO" ) && strstr( lastPrint, "112 ms" ) && strstr( lastPrint, "aberto por 1200 ms" ) && strstr( lastPrint, "postura 0 -> 20" ),
 		"rs_debug mostra resultado, tempo e postura: %s", lastPrint );
 	scene( 50, 50 ); def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_MASHLOCK;
 	hit( 60, qfalse, NULL );

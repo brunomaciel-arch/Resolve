@@ -690,6 +690,27 @@ static void test_off_balance( void ) {
 	frame( 16, B );
 	CHECK( RS_IsGuarding( &ps ), "rs_pbOpen 0: como antes" );
 
+	/* o braço para trás dura o mesmo em qualquer estilo e direção */
+	{
+		static const int style[] = { SS_FAST, SS_MEDIUM, SS_STRONG, SS_DUAL, SS_STAFF };
+		int s, m, t;
+
+		for ( s = 0; s < 5; s++ ) for ( m = LS_V1_BR; m <= LS_V1_B_; m++ ) {
+			reset();
+			ps.fd.saberAnimLevel = ps.fd.saberDrawAnimLevel = style[s];
+			ps.saberMove = m; ps.saberBlocked = BLOCKED_NONE; ps.weaponTime = 100 + 90 * s;	/* o que sobrou da animação */
+			ps.stats[STAT_RS_FLAGS] |= RS_FLAG_STAGGER;
+			frame( 10, 0 );
+			for ( t = 0; t < 3000 && RS_OffBalance( &ps ); t += 10 ) { frame( 10, 0 ); if ( ps.weaponTime > 0 ) ps.weaponTime -= 10; }
+			if ( t < rsParams.rs_pbOpenTime - 30 || t > rsParams.rs_pbOpenTime + 30 ) CHECK( 0, "estilo %d, golpe %d: aberto %d ms", style[s], m, t );
+		}
+		CHECK( 1, "aberto pelo mesmo tempo" );
+		reset(); rsParams.rs_pbOpenTime = 0;
+		ps.saberMove = LS_V1_BR; ps.saberBlocked = BLOCKED_NONE; ps.weaponTime = 500; ps.stats[STAT_RS_FLAGS] |= RS_FLAG_STAGGER;
+		frame( 10, 0 );
+		CHECK( ps.weaponTime > 850 && ps.weaponTime <= 900, "rs_pbOpenTime 0: animação + rs_pbStagger (%d)", ps.weaponTime );
+	}
+
 	/* preparação do duelo */
 	reset();
 	ps.duelInProgress = qtrue;

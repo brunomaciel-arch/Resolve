@@ -73,8 +73,8 @@ COMO O BLOQUEIO FUNCIONA
 - O resultado depende de quanto tempo o bloqueio estava seguro quando o
   golpe chegou:
       ate 150 ms ...... PERFEITO: sem dano. Sua postura sobe so +3; a de
-                        quem atacou sobe +20, e ele fica 0,4 s sem poder
-                        atacar.
+                        quem atacou sobe +20, e ele fica 1,2 s sem poder
+                        atacar nem defender (com um ou dois sabres).
       ate 2 s ......... BLOQUEIO: sem dano, sua postura sobe +15.
       mais de 2 s ..... RUIM: metade do dano passa, sua postura sobe +40.
       tecla solta ..... SEM BLOQUEIO: dano inteiro.

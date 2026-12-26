@@ -750,7 +750,7 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 			aps->saberBlocked = BLOCKED_ATK_BOUNCE;
 		}
 	}
-	if ( !thrown && o.attackerStaggerMs > 0 && !atkBroke )
+	if ( !thrown && !atkBroke && ( o.attackerStaggerMs > 0 || ( result == RS_BLOCK_PERFECT && rsParams.rs_pbOpenTime > 0 ) ) )
 		aps->stats[STAT_RS_FLAGS] |= RS_FLAG_STAGGER;
 
 	// interrupção: acertado no meio do próprio golpe, o golpe do defensor é cancelado
@@ -791,7 +791,9 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 		char guardText[48];
 		char extraText[200] = "";
 
-		if ( o.attackerStaggerMs > 0 && !disarmed )
+		if ( !disarmed && aps->saberBlocked == BLOCKED_PARRY_BROKEN && rsParams.rs_pbOpenTime > 0 )
+			Q_strcat( extraText, sizeof( extraText ), va( ", aberto por %d ms", rsParams.rs_pbOpenTime ) );
+		else if ( o.attackerStaggerMs > 0 && !disarmed )
 			Q_strcat( extraText, sizeof( extraText ), va( ", atraso %d ms", o.attackerStaggerMs ) );
 		if ( disarmed )
 			Q_strcat( extraText, sizeof( extraText ), " | ^1DESARMADO^7" );
