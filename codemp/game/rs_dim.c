@@ -260,6 +260,27 @@ static qboolean RS_IsPlaying( const gentity_t *e ) {
 	return ( e->inuse && e->client && e->client->pers.connected == CON_CONNECTED && e->client->sess.sessionTeam != TEAM_SPECTATOR ) ? qtrue : qfalse;
 }
 
+// o bot que chega já vai atrás da pessoa mais perto (senão só a acharia de frente ou pelo barulho)
+static void RS_ArenaBotFoe( gentity_t *bot ) {
+	gentity_t	*foe = NULL;
+	float		bestDist = 0.0f;
+	int			i;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		gentity_t	*e = &g_entities[i];
+		float		d;
+
+		if ( !RS_IsPlaying( e ) || ( e->r.svFlags & SVF_BOT ) || e->health <= 0 || OnSameTeam( bot, e ) || !RS_SameDim( bot, e ) )
+			continue;
+		d = Distance( e->client->ps.origin, bot->client->ps.origin );
+		if ( !foe || d < bestDist ) {
+			foe = e;
+			bestDist = d;
+		}
+	}
+	RS_BotSetEnemy( bot - g_entities, foe );
+}
+
 static void RS_ArenaMove( gentity_t *ent, int dim, int bots ) {
 	gclient_t *c = ent->client;
 
@@ -269,7 +290,7 @@ static void RS_ArenaMove( gentity_t *ent, int dim, int bots ) {
 	c->pers.rsDim = dim;
 	c->rsLastFight = 0;
 	if ( ent->r.svFlags & SVF_BOT )
-		RS_BotSetEnemy( ent - g_entities, NULL );
+		RS_ArenaBotFoe( ent );
 	else
 		trap->SendServerCommand( ent - g_entities, va( "rsd dim %d %d", dim, bots ) );
 	if ( RS_IsPlaying( ent ) && ent->health > 0 )
@@ -350,7 +371,7 @@ esses tantos bots (e, se a pessoa já está lá, só os bots vão).
 void Cmd_RsDim_f( gentity_t *ent ) {
 	char		arg[32];
 	const int	me = ent - g_entities;
-	int			to, bots = 0, left = 0;
+	int			to, i, bots = 0, left = 0;
 
 	if ( !RS_ArenaMode() ) {
 		trap->SendServerCommand( me, "rsd nodim" );
@@ -393,8 +414,11 @@ void Cmd_RsDim_f( gentity_t *ent ) {
 		}
 		ent->client->pers.rsDimNext = level.time + 3000;
 		if ( bots )
-			bots = RS_ArenaTakeBots( ent, to, bots );
-		RS_ArenaMove( ent, to, bots );
+			for ( left = i = 0; i < level.maxclients; i++ )		// quantos vão, para o aviso
+				left += ( RS_IsPlaying( &g_entities[i] ) && ( g_entities[i].r.svFlags & SVF_BOT ) && !g_entities[i].client->ps.duelInProgress && g_entities[i].client->pers.rsDim != to );
+		RS_ArenaMove( ent, to, Q_min( bots, left ) );
+		if ( bots )
+			RS_ArenaTakeBots( ent, to, bots );
 	}
 	else if ( bots )
 		trap->SendServerCommand( me, va( "rsd dimbots %d", RS_ArenaTakeBots( ent, to, bots ) ) );
