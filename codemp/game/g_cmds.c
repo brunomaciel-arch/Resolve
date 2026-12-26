@@ -3401,6 +3401,7 @@ int cmdcmp( const void *a, const void *b ) {
 
 command_t commands[] = {
 	{ "addbot",				Cmd_AddBot_f,				0 },
+	{ "rs_dim",				Cmd_RsDim_f,				CMD_NOINTERMISSION },	// RESOLVE 1.3.1: Principal <-> Arena
 	{ "rs_info",			Cmd_RsInfo_f,				0 },	// RESOLVE: versão e valores do mod
 	{ "rs_style",			Cmd_RsStyle_f,				CMD_NOINTERMISSION|CMD_ALIVE },	// RESOLVE 1.1.0: vai direto a um estilo
 	{ "callteamvote",		Cmd_CallTeamVote_f,			CMD_NOINTERMISSION },

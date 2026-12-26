@@ -51,6 +51,9 @@ static const char *list( void ) { static char b[128]; int i; b[0] = 0; for ( i =
 
 void CG_RsProfileDuel( const char *what, int opp ) { (void)what; (void)opp; }
 
+static char arenaCs[16];
+const char *CG_ConfigString( int n ) { return n == CS_RS_ARENA ? arenaCs : ""; }
+
 int main( void ) {
 	fakeImport.Cvar_VariableStringBuffer = Fake_Cvar; fakeImport.Milliseconds = Fake_Ms; fakeImport.SendClientCommand = Fake_Cmd;
 	trap = &fakeImport;
@@ -81,6 +84,16 @@ int main( void ) {
 	rsParams.rs_duelIsolate = 0; scene( 0, qtrue, 1 ); CG_RsDimFilter( &s );
 	CHECK( s.numEntities == 12 && get( 2 )->solid == 99, "desligado: nada muda" );
 	rsParams.rs_duelIsolate = 1;
+
+	/* 1.3.1: Arena: eu (0), 4 e o tiro dele de um lado; os outros do outro */
+	rsParams.rs_arena = 1; strcpy( arenaCs, "11" ); scene( 0, qfalse, 0 ); CG_RsDimFilter( &s );
+	CHECK( !strcmp( list(), "4 62 70 71 " ), "na Arena: só ela e o mapa (%s)", list() );
+	strcpy( arenaCs, "10" ); scene( 0, qfalse, 0 ); CG_RsDimFilter( &s );
+	CHECK( !strcmp( list(), "1 2 3 50 60 61 63 70 71 72 " ), "da Principal, a Arena não aparece (%s)", list() );
+	strcpy( arenaCs, "3" ); scene( 0, qtrue, 1 ); CG_RsDimFilter( &s ); CHECK( !strcmp( list(), "1 60 70 71 " ), "duelando dentro da Arena: só a dupla (%s)", list() );
+	rsParams.rs_duelIsolate = 0; strcpy( arenaCs, "11" ); scene( 0, qfalse, 0 ); CG_RsDimFilter( &s ); CHECK( !strcmp( list(), "4 62 70 71 " ), "sem duelo isolado a Arena continua valendo (%s)", list() ); rsParams.rs_duelIsolate = 1;
+	rsd( "dim", "1", "2", "" ); CG_RsDrawDuel(); rsd( "dimwait", "3000", "", "" ); CG_RsDrawDuel(); rsd( "dim", "0", "0", "" ); rsd( "dimbots", "1", "", "" ); rsd( "nodim", "", "", "" ); CG_RsDrawDuel();
+	arenaCs[0] = 0;
 
 	/* mensagens automáticas */
 	CG_RsDuelReset();

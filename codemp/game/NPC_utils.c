@@ -1122,6 +1122,9 @@ qboolean NPC_ValidEnemy( gentity_t *ent )
 	if ( ent == NPCS.NPC )
 		return qfalse;
 
+	if ( !RS_SameDim( NPCS.NPC, ent ) )	// RESOLVE 1.3.1: está em outra dimensão
+		return qfalse;
+
 	//Must not be deleted
 	if ( ent->inuse == qfalse )
 		return qfalse;

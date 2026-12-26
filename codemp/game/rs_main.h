@@ -44,6 +44,7 @@ void		RS_AIReset( int entityNum );
 void		RS_GunSpread( gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up );
 void		RS_ShotBlocked( gentity_t *defender, gentity_t *shooter, int damage, qboolean returned );
 qboolean	RS_ShotReturned( gentity_t *defender, gentity_t *missile, int defLevel );
+void		Cmd_RsDim_f( gentity_t *ent );	// 1.3.1: /rs_dim
 qboolean	RS_ShotWillReturn( const gentity_t *defender, int defLevel );
 
 int			RS_BotSkillLevel( int entityNum );

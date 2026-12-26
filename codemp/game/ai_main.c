@@ -1881,6 +1881,9 @@ int PassStandardEnemyChecks(bot_state_t *bs, gentity_t *en)
 		return 0;
 	}
 
+	if ( !RS_SameDim( &g_entities[bs->client], en ) )	// RESOLVE 1.3.1: está em outra dimensão
+		return 0;
+
 	if (level.gametype == GT_JEDIMASTER && !en->client->ps.isJediMaster && !bs->cur_ps.isJediMaster)
 	{ //rules for attacking non-JM in JM mode
 		vec3_t vs;

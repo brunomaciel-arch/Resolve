@@ -507,6 +507,8 @@ typedef struct clientPersistant_s {
 	char		guid[33];
 
 	qboolean	rsHello;			// RESOLVE 1.3.0: entrou agora no servidor e ainda não foi avisado
+	int			rsDim;				// RESOLVE 1.3.1: 0 = Principal, 1 = Arena
+	int			rsDimNext;			// RESOLVE 1.3.1: level.time a partir do qual pode trocar de novo
 } clientPersistant_t;
 
 typedef struct renderInfo_s

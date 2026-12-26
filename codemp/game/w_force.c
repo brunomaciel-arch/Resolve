@@ -558,6 +558,9 @@ int ForcePowerUsableOn(gentity_t *attacker, gentity_t *other, forcePowers_t forc
 	}
 
 	//Dueling fighters cannot use force powers on others, with the exception of force push when locked with each other
+	if ( attacker && other && !RS_SameDim( attacker, other ) )	// RESOLVE 1.3.1: está em outra dimensão
+		return 0;
+
 	if (attacker && attacker->client && attacker->client->ps.duelInProgress)
 	{
 		return 0;

@@ -1,6 +1,6 @@
 /*
 ===========================================================================
-RESOLVE 1.3.0 — dimensões e duelos isolados (só servidor)
+RESOLVE 1.3.0 — dimensões, duelos isolados e Arena (só servidor)
 
 Cada dupla que duela fica numa camada própria do mesmo mapa. Quem está em
 outra camada não esbarra, não acerta e não é acertado. A regra é uma só,
@@ -12,6 +12,10 @@ RS_SameDim, usada em quatro lugares:
   - rede: cada tiro, som e efeito leva uma etiqueta com o dono, e o cliente
     (cg_resolve_duel.c) tira da própria tela e do próprio som o que não é da
     camada dele.
+
+A Arena (1.3.1) é outra camada, para vários jogadores: entra e sai quem quer,
+com /rs_dim. Um duelo começado nela volta para ela. Quem está em qual fica na
+configstring CS_RS_ARENA.
 
 A ideia de isolar o duelo sem mexer no motor vem do EternalJK/JA+. A técnica
 aqui é outra: em vez de trocar o dono das entidades, o traço que bateu em
@@ -29,9 +33,12 @@ static void RS_DuelBotAnswer( gentity_t *bot );
 
 #define RS_DIM_ANY		-1		// do mapa: existe em todas as camadas
 #define RS_DIM_MAIN		0		// a Principal
+#define RS_DIM_ARENA	1		// a Arena (1.3.1)
 #define RS_DUEL_PREPARE	2000	// ms de contagem entre aceitar e começar (o mesmo do JKA)
 #define RS_DIM_DUEL		100		// + o menor número da dupla
 
+static int		(*rsEngineBox)( const vec3_t mins, const vec3_t maxs, int *list, int maxcount );
+static unsigned	rsArenaMask;		// quem está na Arena (o que já foi para a configstring)
 static void		(*rsEngineTrace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask, int capsule, int traceFlags, int useLod );
 static qboolean	rsDimActive;		// há duelo isolado ou alguém saindo de um: só então o traço é conferido
 static int		rsActor;			// etiqueta de quem está agindo agora
@@ -62,6 +69,11 @@ int RS_DimTag( const gentity_t *ent ) {
 	return 0;
 }
 
+// em que dimensão a pessoa está quando não duela
+static int RS_ArenaOf( const gentity_t *ent ) {
+	return ( rsParams.rs_enable && rsParams.rs_arena && ent->client->pers.rsDim == RS_DIM_ARENA ) ? RS_DIM_ARENA : RS_DIM_MAIN;
+}
+
 static int RS_DimOf( const gentity_t *ent ) {
 	const int tag = RS_DimTag( ent );
 	const gentity_t *owner;
@@ -71,8 +83,10 @@ static int RS_DimOf( const gentity_t *ent ) {
 	if ( tag == RS_DIMTAG_WORLD )
 		return RS_DIM_MAIN;
 	owner = &g_entities[tag - 1];
-	if ( !owner->client || !RS_DuelIsolated( owner ) )
+	if ( !owner->client )
 		return RS_DIM_MAIN;
+	if ( !RS_DuelIsolated( owner ) )
+		return RS_ArenaOf( owner );
 	return RS_DIM_DUEL + ( owner->client->ps.duelIndex < owner->s.number ? owner->client->ps.duelIndex : owner->s.number );
 }
 
@@ -134,14 +148,36 @@ static void RS_DimTrace( trace_t *results, const vec3_t start, const vec3_t mins
 		g_entities[list[n]].r.contents = saved[n];
 }
 
+/*
+1.3.1: quem está por perto (explosões, Força, nascimento, golpes em área). Essa
+busca não diz para quem é; vale a dimensão de quem está agindo.
+*/
+static int RS_DimBox( const vec3_t mins, const vec3_t maxs, int *list, int maxcount ) {
+	int			i, n = 0, count = rsEngineBox( mins, maxs, list, maxcount );
+	int			mine;
+
+	if ( !rsDimActive || !rsActor )
+		return count;
+	mine = rsActor == RS_DIMTAG_WORLD ? RS_DIM_MAIN : RS_DimOf( &g_entities[rsActor - 1] );
+	for ( i = 0; i < count; i++ ) {
+		const int dim = RS_DimOf( &g_entities[list[i]] );
+		if ( dim == RS_DIM_ANY || dim == mine )
+			list[n++] = list[i];
+	}
+	return n;
+}
+
 // a tabela do motor com o nosso traço no lugar do dele
 gameImport_t *RS_DimTable( gameImport_t *import ) {
 	static gameImport_t table;
 
 	table = *import;
 	rsEngineTrace = import->Trace;
+	rsEngineBox = import->EntitiesInBox;
 	table.Trace = RS_DimTrace;
+	table.EntitiesInBox = RS_DimBox;
 	rsDimActive = qfalse;
+	rsArenaMask = ~0u;		// mapa novo: a configstring está vazia
 	return &table;
 }
 
@@ -191,7 +227,7 @@ static void RS_DimRefresh( void ) {
 	rsDimActive = qfalse;
 	for ( i = 0; i < level.maxclients; i++ ) {
 		gentity_t *e = &g_entities[i];
-		if ( e->inuse && e->client && ( RS_DuelIsolated( e ) || RS_IsGhost( e ) ) ) {
+		if ( e->inuse && e->client && ( RS_DuelIsolated( e ) || RS_IsGhost( e ) || RS_ArenaOf( e ) != RS_DIM_MAIN ) ) {
 			rsDimActive = qtrue;
 			return;
 		}
@@ -208,6 +244,160 @@ static qboolean RS_Overlaps( const gentity_t *a, const gentity_t *b ) {
 			return qfalse;
 	}
 	return qtrue;
+}
+
+/*
+===========================================================================
+Arena (1.3.1)
+===========================================================================
+*/
+
+static qboolean RS_ArenaMode( void ) {
+	return ( rsParams.rs_enable && rsParams.rs_arena && ( level.gametype == GT_FFA || level.gametype == GT_TEAM ) ) ? qtrue : qfalse;
+}
+
+static qboolean RS_IsPlaying( const gentity_t *e ) {
+	return ( e->inuse && e->client && e->client->pers.connected == CON_CONNECTED && e->client->sess.sessionTeam != TEAM_SPECTATOR ) ? qtrue : qfalse;
+}
+
+static void RS_ArenaMove( gentity_t *ent, int dim, int bots ) {
+	gclient_t *c = ent->client;
+
+	if ( c->pers.rsDim == dim )
+		return;
+	RS_GrappleDrop( ent );
+	c->pers.rsDim = dim;
+	c->rsLastFight = 0;
+	if ( ent->r.svFlags & SVF_BOT )
+		RS_BotSetEnemy( ent - g_entities, NULL );
+	else
+		trap->SendServerCommand( ent - g_entities, va( "rsd dim %d %d", dim, bots ) );
+	if ( RS_IsPlaying( ent ) && ent->health > 0 )
+		c->ps.stats[STAT_RS_FLAGS2] |= RS_FLAG2_GHOST;	// pode haver alguém neste ponto do outro lado
+	RS_DimRefresh();
+}
+
+// leva os n bots livres mais perto de quem pediu
+static int RS_ArenaTakeBots( gentity_t *ent, int dim, int n ) {
+	int took = 0;
+
+	while ( took < n ) {
+		gentity_t	*best = NULL;
+		float		bestDist = 0.0f;
+		int			i;
+
+		for ( i = 0; i < level.maxclients; i++ ) {
+			gentity_t	*b = &g_entities[i];
+			float		d;
+
+			if ( !RS_IsPlaying( b ) || !( b->r.svFlags & SVF_BOT ) || b->client->ps.duelInProgress || b->client->pers.rsDim == dim )
+				continue;
+			d = Distance( b->client->ps.origin, ent->client->ps.origin );
+			if ( !best || d < bestDist ) {
+				best = b;
+				bestDist = d;
+			}
+		}
+		if ( !best )
+			break;
+		RS_ArenaMove( best, dim, 0 );
+		took++;
+	}
+	return took;
+}
+
+// a cada quadro: bots sozinhos numa dimensão vão atrás das pessoas; e a configstring
+static void RS_ArenaFrame( void ) {
+	static int	nextBots;
+	unsigned	mask = 0;
+	int			i, people[2] = { 0, 0 };
+	const qboolean on = RS_ArenaMode();
+
+	if ( nextBots > level.time + 2000 )
+		nextBots = 0;		// mapa novo
+	for ( i = 0; i < level.maxclients; i++ ) {
+		gentity_t *e = &g_entities[i];
+		if ( !e->inuse || !e->client )
+			continue;
+		if ( !on && e->client->pers.rsDim != RS_DIM_MAIN && !e->client->ps.duelInProgress )
+			RS_ArenaMove( e, RS_DIM_MAIN, 0 );	// desligaram a Arena
+		if ( RS_IsPlaying( e ) && !( e->r.svFlags & SVF_BOT ) )
+			people[e->client->pers.rsDim == RS_DIM_ARENA ? 1 : 0]++;
+	}
+	if ( on && rsParams.rs_arenaBots && level.time >= nextBots && !people[0] != !people[1] ) {
+		const int to = people[1] ? RS_DIM_ARENA : RS_DIM_MAIN;
+
+		nextBots = level.time + 500;
+		for ( i = 0; i < level.maxclients; i++ ) {
+			gentity_t *e = &g_entities[i];
+			if ( RS_IsPlaying( e ) && ( e->r.svFlags & SVF_BOT ) && !e->client->ps.duelInProgress )
+				RS_ArenaMove( e, to, 0 );
+		}
+	}
+	for ( i = 0; i < level.maxclients; i++ )
+		if ( g_entities[i].inuse && g_entities[i].client && RS_ArenaOf( &g_entities[i] ) == RS_DIM_ARENA )
+			mask |= 1u << i;
+	if ( mask != rsArenaMask ) {
+		rsArenaMask = mask;
+		trap->SetConfigstring( CS_RS_ARENA, va( "%x", mask ) );
+	}
+}
+
+/*
+/rs_dim [arena | principal] [bots]: sem nada, troca. Com um número, leva junto
+esses tantos bots (e, se a pessoa já está lá, só os bots vão).
+*/
+void Cmd_RsDim_f( gentity_t *ent ) {
+	char		arg[32];
+	const int	me = ent - g_entities;
+	int			to, bots = 0, left = 0;
+
+	if ( !RS_ArenaMode() ) {
+		trap->SendServerCommand( me, "rsd nodim" );
+		return;
+	}
+	to = ent->client->pers.rsDim == RS_DIM_ARENA ? RS_DIM_MAIN : RS_DIM_ARENA;
+	if ( trap->Argc() > 1 ) {
+		trap->Argv( 1, arg, sizeof( arg ) );
+		if ( !Q_stricmpn( arg, "ar", 2 ) || !strcmp( arg, "1" ) )
+			to = RS_DIM_ARENA;
+		else if ( !Q_stricmpn( arg, "pr", 2 ) || !Q_stricmpn( arg, "ma", 2 ) || !strcmp( arg, "0" ) )
+			to = RS_DIM_MAIN;
+		else {
+			trap->SendServerCommand( me, "rsd dimhelp" );
+			return;
+		}
+	}
+	if ( trap->Argc() > 2 && rsParams.rs_arenaBots ) {
+		trap->Argv( 2, arg, sizeof( arg ) );
+		bots = Com_Clampi( 0, MAX_CLIENTS, atoi( arg ) );
+	}
+
+	if ( ent->client->pers.rsDim != to ) {
+		if ( ent->client->ps.duelInProgress ) {
+			trap->SendServerCommand( me, "rsd dimduel" );
+			return;
+		}
+		if ( RS_IsPlaying( ent ) && ent->health > 0 ) {
+			const int foe = ent->client->rsLastFoe - 1;
+
+			// lutar com um bot não prende ninguém, como no desafio de duelo
+			if ( rsParams.rs_arenaCalm > 0 && ent->client->rsLastFight && !( foe >= 0 && foe < MAX_CLIENTS && ( g_entities[foe].r.svFlags & SVF_BOT ) ) )
+				left = ent->client->rsLastFight + rsParams.rs_arenaCalm - level.time;
+			if ( left < ent->client->pers.rsDimNext - level.time )
+				left = ent->client->pers.rsDimNext - level.time;
+		}
+		if ( left > 0 ) {
+			trap->SendServerCommand( me, va( "rsd dimwait %d", left ) );
+			return;
+		}
+		ent->client->pers.rsDimNext = level.time + 3000;
+		if ( bots )
+			bots = RS_ArenaTakeBots( ent, to, bots );
+		RS_ArenaMove( ent, to, bots );
+	}
+	else if ( bots )
+		trap->SendServerCommand( me, va( "rsd dimbots %d", RS_ArenaTakeBots( ent, to, bots ) ) );
 }
 
 // começo de cada quadro do servidor
@@ -230,6 +420,7 @@ void RS_DimFrame( void ) {
 		if ( j == level.num_entities || a->health <= 0 )
 			a->client->ps.stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GHOST;
 	}
+	RS_ArenaFrame();	// 1.3.1
 	RS_DimRefresh();
 }
 

@@ -90,11 +90,19 @@ static qboolean said( int to, const char *what ) {
 	return qfalse;
 }
 
+static char arenaCs[32] = "?"; static int csSets;
+static void Fake_CS( int n, const char *v ) { if ( n == CS_RS_ARENA ) { Q_strncpyz( arenaCs, v, sizeof( arenaCs ) ); csSets++; } }
+static int Fake_Box( const vec3_t mn, const vec3_t mx, int *l, int max ) { int i, n = 0; (void)mn; (void)mx; for ( i = 0; i < level.num_entities && n < max; i++ ) if ( g_entities[i].inuse && g_entities[i].r.linked ) l[n++] = i; return n; }
+static const char *av[3] = { "rs_dim", "", "" }; static int ac = 1;
+static int Fake_Argc( void ) { return ac; }
+static void Fake_Argv( int n, char *b, int sz ) { Q_strncpyz( b, n < ac ? av[n] : "", sz ); }
+static void dim( gentity_t *e, const char *a, const char *b ) { av[1] = a ? a : ""; av[2] = b ? b : ""; ac = b ? 3 : a ? 2 : 1; numSent = 0; Cmd_RsDim_f( e ); }
+
 int main( void ) {
 	gentity_t *a, *b, *c, *d, *o, *e;
 
 	fakeImport.Trace = Fake_Trace;
-	fakeImport.SendServerCommand = Fake_Send;
+	fakeImport.SendServerCommand = Fake_Send; fakeImport.SetConfigstring = Fake_CS; fakeImport.EntitiesInBox = Fake_Box; fakeImport.Argc = Fake_Argc; fakeImport.Argv = Fake_Argv;
 	trap = RS_DimTable( &fakeImport );
 	rsParams.rs_enable = 1; rsParams.rs_duelIsolate = 1; rsParams.rs_duelCalm = 5000; rsParams.rs_duelDistance = 1024;
 	level.maxclients = 8; level.num_entities = 64; level.time = 100000; level.clients = clients;
@@ -232,6 +240,37 @@ int main( void ) {
 	CHECK( b->client->ps.stats[STAT_RS_BREAK] == 0 && b->client->ps.stats[STAT_RS_FLAGS] == RS_FLAG_BTN_BLOCK && b->client->ps.stats[STAT_RS_GUARD] < 0, "quebra e guarda também" );
 	CHECK( RS_DuelPreparing( &a->client->ps, level.time + 1999 ) && !RS_DuelPreparing( &a->client->ps, level.time + 2001 ), "a contagem acaba" );
 	a->client->ps.duelInProgress = b->client->ps.duelInProgress = qfalse;
+
+	/* 1.3.1: Arena */
+	{
+		int k, list[64], n, seen;
+		gentity_t *p[6];
+
+		rsParams.rs_arena = 1; rsParams.rs_arenaCalm = 5000; rsParams.rs_arenaBots = 1; rsParams.rs_duelBots = 1; level.gametype = GT_FFA; level.time += 60000;
+		for ( k = 0; k < 6; k++ ) { p[k] = player( k, 100.0f * k ); p[k]->client->pers.connected = CON_CONNECTED; p[k]->client->sess.sessionTeam = TEAM_FREE; if ( k >= 3 ) p[k]->r.svFlags |= SVF_BOT; }
+		thing( 41, ET_MISSILE, 0, 0, 10 ); thing( 42, ET_MISSILE, 1, 0, 10 );
+		RS_DimFrame(); CHECK( !strcmp( arenaCs, "0" ), "começa vazia (%s)", arenaCs );
+		dim( p[0], NULL, NULL ); RS_DimFrame();
+		CHECK( p[0]->client->pers.rsDim == 1 && said( 0, "rsd dim 1 0" ) && !strcmp( arenaCs, "1" ), "/rs_dim leva para a Arena (%s)", arenaCs );
+		CHECK( !RS_SameDim( p[0], p[1] ) && RS_SameDim( p[1], p[2] ) && !RS_SameDim( &g_entities[41], p[1] ) && RS_SameDim( &g_entities[41], p[0] ) && RS_SameDim( &g_entities[40], p[0] ), "os tiros vão junto; o mapa é das duas" );
+		CHECK( hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ) == 40, "na Arena, atravessa quem ficou" );
+		RS_DimActor( p[0] ); n = trap->EntitiesInBox( vec3_origin, vec3_origin, list, 64 ); for ( seen = 0, k = 0; k < n; k++ ) if ( list[k] < 8 ) seen |= 1 << list[k]; CHECK( seen == 1, "Força e explosões: só a dimensão de quem age (%x)", seen );
+		RS_DimActor( p[1] ); n = trap->EntitiesInBox( vec3_origin, vec3_origin, list, 64 ); for ( seen = 0, k = 0; k < n; k++ ) if ( list[k] < 8 ) seen |= 1 << list[k]; CHECK( seen == 0x3E, "e a Principal não alcança a Arena (%x)", seen ); RS_DimActor( NULL );
+		level.time += 1000; RS_DimFrame(); CHECK( !strcmp( arenaCs, "1" ), "ainda há gente na Principal: os bots ficam (%s)", arenaCs );
+		dim( p[0], "arena", "2" ); RS_DimFrame(); CHECK( said( 0, "rsd dimbots 2" ) && !strcmp( arenaCs, "19" ), "/rs_dim arena 2 leva os dois bots mais perto (%s)", arenaCs );
+		level.time += 1000; dim( p[0], NULL, NULL ); CHECK( p[0]->client->pers.rsDim == 1 && said( 0, "rsd dimwait 1000" ) + said( 0, "rsd dimwait 2000" ) >= 1, "não fica trocando sem parar (%s)", sent[0] );
+		level.time += 5000; RS_DuelMarkFight( p[0], p[1] ); dim( p[0], NULL, NULL ); CHECK( p[0]->client->pers.rsDim == 1 && said( 0, "rsd dimwait 5000" ), "lutou com uma pessoa: espera (%s)", sent[0] );
+		RS_DuelMarkFight( p[0], p[3] ); dim( p[0], "principal", NULL ); CHECK( p[0]->client->pers.rsDim == 0, "lutar com bot não prende" );
+		RS_DimFrame(); CHECK( !strcmp( arenaCs, "0" ), "bots sozinhos na Arena voltam para onde há gente (%s)", arenaCs );
+		p[1]->client->sess.sessionTeam = p[2]->client->sess.sessionTeam = TEAM_SPECTATOR; level.time += 9000; dim( p[0], "arena", NULL ); level.time += 600; RS_DimFrame(); CHECK( !strcmp( arenaCs, "39" ), "só você no servidor: os bots vão atrás (%s)", arenaCs );
+		dim( p[1], "arena", NULL ); CHECK( p[1]->client->pers.rsDim == 1, "espectador escolhe o que assiste" );
+		duel( 0, 3 ); CHECK( !RS_SameDim( p[0], p[4] ) && RS_SameDim( p[0], p[3] ), "duelo dentro da Arena é outra camada" ); level.time += 9000; dim( p[0], NULL, NULL ); CHECK( said( 0, "rsd dimduel" ), "duelando não troca" );
+		p[0]->client->ps.duelInProgress = p[3]->client->ps.duelInProgress = qfalse; RS_DimFrame(); CHECK( RS_SameDim( p[0], p[4] ), "acabou: volta para a Arena" );
+		dim( p[0], "xyz", NULL ); CHECK( said( 0, "rsd dimhelp" ), "ajuda" );
+		level.gametype = GT_CTF; level.time += 9000; dim( p[0], NULL, NULL ); CHECK( said( 0, "rsd nodim" ), "não vale no CTF" ); level.gametype = GT_FFA;
+		rsParams.rs_arena = 0; RS_DimFrame(); CHECK( !strcmp( arenaCs, "0" ) && p[0]->client->pers.rsDim == 0, "rs_arena 0 devolve todos (%s)", arenaCs );
+		a = player( 0, 0 ); b = player( 1, 300 ); o = player( 2, 100 ); player( 3, 200 ); player( 4, 400 ); g_entities[5].inuse = g_entities[41].inuse = g_entities[42].inuse = qfalse;
+	}
 
 	/* desligado: tudo como no JKA */
 	rsParams.rs_duelIsolate = 0; a->health = b->health = 100; duel( 0, 1 );

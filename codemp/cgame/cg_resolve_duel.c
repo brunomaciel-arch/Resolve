@@ -8,6 +8,7 @@ dimensão dele, num lugar só: a foto do mundo que chega do servidor (snapshot),
 antes de qualquer código do jogo a ler.
 
   - num duelo isolado: sobram você, o adversário e o que é do mapa;
+  - Arena (1.3.1): quem está nela só vê quem está nela, e a Principal não a vê;
   - fora dele: os duelistas continuam ali, mas sem corpo sólido, para a
     previsão do seu movimento também atravessar. rs_duelView escolhe se
     aparecem, ficam translúcidos ou somem.
@@ -34,6 +35,7 @@ static struct {
 	qboolean	welcome;	// mostrar a Principal assim que entrar no jogo (quem chega como espectador ainda não entrou)
 	int			calmUntil, calmShown;
 	qboolean	calmHook;		// o aviso é do gancho, não do duelo
+	qboolean	calmDim;		// o aviso é da troca de dimensão
 	int			wins, losses, opponent;
 	// chat na fila
 	char		queue[4][MAX_SAY_TEXT + 32];
@@ -52,7 +54,7 @@ static qboolean RdPT( void ) {
 
 // texto no idioma do menu, já em Latin-1 (o código está em UTF-8; as fontes e os nomes dos jogadores não)
 static const char *RD_L( const char *pt, const char *en ) {
-	static char			buf[8][160];
+	static char			buf[8][200];
 	static int			next;
 	const unsigned char	*in = (const unsigned char *)( RdPT() ? pt : en );
 	char				*out = buf[next = ( next + 1 ) & 7];
@@ -96,13 +98,60 @@ static qboolean RdKeepInDuel( const snapshot_t *s, const entityState_t *es ) {
 	return ( !tag || RdMine( s, tag - 1 ) ) ? qtrue : qfalse;
 }
 
+// 1.3.1: quem está na Arena, um bit por jogador (configstring do servidor)
+static unsigned RdArenaMask( void ) {
+	const char *cs;
+
+	if ( !rsParams.rs_enable || !rsParams.rs_arena )
+		return 0;
+	cs = CG_ConfigString( CS_RS_ARENA );
+	return ( cs && cs[0] ) ? (unsigned)strtoul( cs, NULL, 16 ) : 0;
+}
+
+static qboolean RdInArena( unsigned mask, int client ) {
+	return ( client >= 0 && client < MAX_CLIENTS && ( mask & ( 1u << client ) ) ) ? qtrue : qfalse;
+}
+
+// está na outra dimensão (Principal x Arena)? O que é do mapa existe nas duas.
+static qboolean RdOtherDim( const entityState_t *es, unsigned mask, qboolean mine ) {
+	int tag;
+
+	if ( es->number < MAX_CLIENTS && es->eType == ET_PLAYER )
+		return RdInArena( mask, es->number ) != mine ? qtrue : qfalse;
+	if ( es->eType == ET_NPC )
+		return mine;
+	tag = RS_UnpackDimTag( es );
+	if ( !tag )
+		return qfalse;
+	return ( tag == RS_DIMTAG_WORLD ? qfalse : RdInArena( mask, tag - 1 ) ) != mine ? qtrue : qfalse;
+}
+
+static void RdArenaFilter( snapshot_t *s ) {
+	const unsigned	mask = RdArenaMask();
+	const qboolean	mine = RdInArena( mask, s->ps.clientNum );
+	int				i, n = 0;
+
+	if ( !mask )
+		return;
+	for ( i = 0; i < s->numEntities; i++ ) {
+		if ( RdOtherDim( &s->entities[i], mask, mine ) )
+			continue;
+		if ( n != i )
+			s->entities[n] = s->entities[i];
+		n++;
+	}
+	s->numEntities = n;
+}
+
 void CG_RsDimFilter( snapshot_t *s ) {
 	const qboolean	ghost = ( rsParams.rs_enable && ( s->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST ) ) ? qtrue : qfalse;
 	const qboolean	watching = ( s->ps.pm_type == PM_SPECTATOR || s->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) ? qtrue : qfalse;
 	qboolean		hide;
 	int				i, n = 0;
 
-	if ( !RdIsolated() )
+	if ( rsParams.rs_enable && ( ghost || !s->ps.duelInProgress ) )
+		RdArenaFilter( s );
+	if ( !RdIsolated() && !ghost )
 		return;
 	for ( i = 0; i < s->numEntities; i++ ) {
 		const entityState_t *es = &s->entities[i];
@@ -115,12 +164,12 @@ void CG_RsDimFilter( snapshot_t *s ) {
 		entityState_t	*es = &s->entities[i];
 		const qboolean	player = ( es->number < MAX_CLIENTS && es->eType == ET_PLAYER ) ? qtrue : qfalse;
 
-		if ( s->ps.duelInProgress ) {
+		if ( s->ps.duelInProgress && RdIsolated() ) {
 			if ( !RdKeepInDuel( s, es ) )
 				continue;
 		}
 		else if ( player ) {
-			if ( es->bolt1 ) {
+			if ( es->bolt1 && RdIsolated() ) {
 				if ( hide )
 					continue;
 				es->solid = 0;
@@ -283,17 +332,29 @@ static void RdBanner( const char *result, const char *title, const char *line1, 
 	rd.bannerTime = cg.time;
 }
 
+static void RdArena( const char *result, const char *line2 ) {
+	RdBanner( result, RD_L( "DIMENSÃO ARENA", "ARENA DIMENSION" ),
+		RD_L( "O mesmo mapa, só com quem entrou aqui. A Principal não vê nem atrapalha.", "The same map, only with those who came in. The Main one can't see or get in the way." ),
+		line2 && line2[0] ? line2 : RD_L( "Para voltar: F7, Duelos, ou /rs_dim no console.", "To go back: F7, Duels, or /rs_dim in the console." ) );
+}
+
+// a dimensão em que estou agora, fora de um duelo
 static void RdMain( const char *result ) {
+	if ( cg.snap && RdInArena( RdArenaMask(), cg.snap->ps.clientNum ) ) {
+		RdArena( result, NULL );
+		return;
+	}
 	RdBanner( result, RD_L( "DIMENSÃO PRINCIPAL", "MAIN DIMENSION" ),
 		RD_L( "O combate livre do mapa, com todo mundo.", "The map's open combat, with everyone." ),
 		RD_L( "Para um duelo só de vocês dois, desafie alguém com o sabre na mão.", "For a duel with just the two of you, challenge someone with your saber out." ) );
 }
 
 /*
+rsd dim <0|1> <bots> | dimbots <n> | dimwait <ms> | dimduel | nodim | dimhelp (1.3.1, Arena)
 rsd <tipo> ...: hello | start <adversário> <vitórias> <derrotas> | win | lose | draw | cancel (iguais) | calm <ms> | hook <ms>
 */
 void CG_RsDuelCommand( void ) {
-	char			what[16], result[128];
+	char			what[16], result[128], text[128];
 	const int		opp = atoi( CG_Argv( 2 ) ), wins = atoi( CG_Argv( 3 ) ), losses = atoi( CG_Argv( 4 ) );
 	const qboolean	iso = RdIsolated();
 	const char		*name;
@@ -304,7 +365,33 @@ void CG_RsDuelCommand( void ) {
 		rd.welcome = qtrue;
 		return;
 	}
-	if ( !strcmp( what, "calm" ) || !strcmp( what, "hook" ) ) {
+	if ( !strcmp( what, "dim" ) || !strcmp( what, "dimbots" ) ) {
+		const int	bots = what[3] ? opp : wins;
+
+		text[0] = 0;
+		if ( bots == 1 )
+			Q_strncpyz( text, RD_L( "1 bot veio com você.", "1 bot came with you." ), sizeof( text ) );
+		else if ( bots > 1 || what[3] )
+			Com_sprintf( text, sizeof( text ), RD_L( "%d bots vieram com você.", "%d bots came with you." ), bots );
+		rd.calmUntil = 0;
+		if ( what[3] )
+			RdBanner( text, "", "", "" );
+		else if ( opp )
+			RdArena( "", text );
+		else {
+			RdBanner( text, RD_L( "DIMENSÃO PRINCIPAL", "MAIN DIMENSION" ), RD_L( "O combate livre do mapa, com todo mundo.", "The map's open combat, with everyone." ),
+				RD_L( "Para a Arena: F7, Duelos, ou /rs_dim no console.", "To the Arena: F7, Duels, or /rs_dim in the console." ) );
+		}
+		return;
+	}
+	if ( !strcmp( what, "nodim" ) || !strcmp( what, "dimduel" ) || !strcmp( what, "dimhelp" ) ) {
+		RdBanner( what[0] == 'n' ? RD_L( "A Arena não está disponível aqui (só FFA e Team FFA)", "The Arena is not available here (FFA and Team FFA only)" )
+			: what[3] == 'd' ? RD_L( "Termine o duelo antes de trocar de dimensão", "Finish the duel before changing dimensions" )
+			: RD_L( "Use /rs_dim arena, /rs_dim principal ou /rs_dim arena 3 (leva 3 bots)", "Use /rs_dim arena, /rs_dim main or /rs_dim arena 3 (brings 3 bots)" ), "", "", "" );
+		return;
+	}
+	if ( !strcmp( what, "calm" ) || !strcmp( what, "hook" ) || !strcmp( what, "dimwait" ) ) {
+		rd.calmDim = ( what[0] == 'd' ) ? qtrue : qfalse;
 		rd.calmHook = ( what[0] == 'h' ) ? qtrue : qfalse;
 		rd.calmUntil = cg.time + opp;
 		rd.calmShown = cg.time;
@@ -401,10 +488,20 @@ void CG_RsDrawDuel( void ) {
 		RdText( 34.0f, 0.72f * s, white, 0.9f, va( "%s ^7%s ^7x %s", RD_L( "Duelo:", "Duel:" ), RdName( cg.snap->ps.clientNum ), RdName( cg.snap->ps.duelIndex ) ) );
 	else if ( cg.snap->ps.duelInProgress && rsParams.rs_enable )
 		RdText( 34.0f, 0.72f * s, white, 0.9f, va( "%s ^7%s   %d x %d", RD_L( "Duelo:", "Duel:" ), RdName( cg.snap->ps.duelIndex ), rd.wins, rd.losses ) );
+	else {	// 1.3.1: lembra que está na Arena, e com quantos
+		const unsigned	mask = RdArenaMask();
+		int				i, n = 0;
+
+		if ( RdInArena( mask, cg.snap->ps.clientNum ) ) {
+			for ( i = 0; i < MAX_CLIENTS; i++ )
+				n += ( mask >> i ) & 1;
+			RdText( 34.0f, 0.72f * s, dim, 0.9f, va( n == 1 ? RD_L( "Arena: só você", "Arena: just you" ) : RD_L( "Arena: %d lutadores", "Arena: %d fighters" ), n ) );
+		}
+	}
 
 	if ( rd.calmUntil > cg.time && cg.time - rd.calmShown < 2500 && !cg.snap->ps.duelInProgress ) {
-		RdText( 300.0f, 0.95f * s, amber, 1.0f, va( rd.calmHook ? RD_L( "GANCHO EM %d S", "GRAPPLE IN %d S" ) : RD_L( "DUELO EM %d S", "DUEL IN %d S" ), ( rd.calmUntil - cg.time + 999 ) / 1000 ) );
-		RdText( 300.0f + 20.0f * s, 0.72f * s, dim, 1.0f, rd.calmHook ? RD_L( "Você lutou há pouco: o gancho não serve para fugir.", "You were just fighting: the grapple is not an escape." )
+		RdText( 300.0f, 0.95f * s, amber, 1.0f, va( rd.calmDim ? RD_L( "TROCAR DE DIMENSÃO EM %d S", "CHANGE DIMENSION IN %d S" ) : rd.calmHook ? RD_L( "GANCHO EM %d S", "GRAPPLE IN %d S" ) : RD_L( "DUELO EM %d S", "DUEL IN %d S" ), ( rd.calmUntil - cg.time + 999 ) / 1000 ) );
+		RdText( 300.0f + 20.0f * s, 0.72f * s, dim, 1.0f, rd.calmDim ? RD_L( "Você lutou há pouco: a troca não serve para fugir.", "You were just fighting: changing is not an escape." ) : rd.calmHook ? RD_L( "Você lutou há pouco: o gancho não serve para fugir.", "You were just fighting: the grapple is not an escape." )
 			: RD_L( "Você lutou há pouco: espere e desafie de novo.", "You were just fighting: wait, then challenge again." ) );
 	}
 }
