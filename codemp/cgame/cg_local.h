@@ -164,6 +164,7 @@ typedef struct lerpFrame_s {
 
 	float		animationSpeed;		// scale the animation speed
 	float		animationTorsoSpeed;
+	int			rsOpenTime;			// RESOLVE 1.3.0: quando o braço foi jogado para trás por um perfeito (0 = não está)
 
 	qboolean	torsoYawing;
 } lerpFrame_t;

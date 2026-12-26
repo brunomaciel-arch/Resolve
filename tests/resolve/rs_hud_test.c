@@ -163,6 +163,11 @@ void CG_RegisterWeapon( int weaponNum ) { (void)weaponNum; }	/* cg_weapons.c */
 float CG_RsGunAimFrac( void ) { return 1.0f; }
 float CG_RsGunOpenFrac( void ) { return 0.0f; }
 
+static struct { float frame, speed; int sets; } bone;
+static qboolean boneFrame( void *g, const char *b, const int t, float *f, int *m, const int i ) { (void)g; (void)b; (void)t; (void)m; (void)i; *f = bone.frame; return qtrue; }
+static qboolean boneAnim( void *g, const int i, const char *b, const int s, const int e, const int fl, const float sp, const int t, const float f, const int bl ) {
+	(void)g; (void)i; (void)b; (void)s; (void)e; (void)fl; (void)t; (void)bl; bone.speed = sp; bone.frame = f; bone.sets++; return qtrue; }
+
 int main( void ) {
 	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.R_SetColor = (void *)F_SetColor; fake.R_RegisterShaderNoMip = (void *)F_Reg;
 	fake.R_RegisterFont = F_RegFont; fake.Cvar_VariableStringBuffer = F_CvarBuf;
@@ -288,10 +293,29 @@ int main( void ) {
 		a.numFrames = 20; a.frameLerp = 50;	/* 1 s */
 		c.currentState.userInt1 = 1;
 		{ float sp = CG_RsBreakAnimSpeed( &c, RS_BREAK_ANIM, &a ); CHECK( sp > 0.36f && sp < 0.38f, "1 s esticado para 2,7 s (velocidade %.3f)", sp ); }
-		{ animation_t v = a; rsParams.rs_pbOpenTime = 1200; v.numFrames = 10; v.frameLerp = 50;
-		  { float sp = CG_RsBreakAnimSpeed( &c, BOTH_V6_T__S6, &v ); CHECK( sp > 0.45f && sp < 0.47f, "dois sabres: 0,5 s esticado para 1,08 s (%.3f)", sp ); }
-		  v.frameLerp = 10; CHECK( CG_RsBreakAnimSpeed( &c, BOTH_V1__L_S1, &v ) == 0.45f, "animação curtíssima: não vira câmera lenta" );
-		  v.frameLerp = 120; CHECK( CG_RsBreakAnimSpeed( &c, BOTH_V1_BR_S1, &v ) == 1.0f, "a mais longa fica normal" ); }
+		/* braço para trás pelo perfeito: segura a pose aberta e volta só no fim, no mesmo tempo total em qualquer animação */
+		{
+			static const struct { int anim, frames, lerp; } v[] = { { BOTH_V1__L_S1, 6, 40 }, { BOTH_V6_T__S6, 10, 50 }, { BOTH_V7_T__S7, 11, 50 }, { BOTH_V1_T__S1, 9, 100 }, { BOTH_V1_BR_S1, 12, 100 } };
+			int k, t; static int fakeG2;
+
+			rsParams.rs_pbOpenTime = 1200; fake.G2API_GetBoneFrame = boneFrame; fake.G2API_SetBoneAnim = boneAnim;
+			for ( k = 0; k < 5; k++ ) {
+				animation_t an; lerpFrame_t lf; float at700 = 0, end = 0;
+				memset( &an, 0, sizeof( an ) ); memset( &lf, 0, sizeof( lf ) );
+				an.firstFrame = 100; an.numFrames = v[k].frames; an.frameLerp = v[k].lerp; an.loopFrames = -1;
+				c.ghoul2 = &fakeG2; lf.animation = &an; lf.animationTorsoSpeed = 1.0f; lf.rsOpenTime = cg.time;
+				bone.frame = 100; bone.speed = 50.0f / an.frameLerp * CG_RsBreakAnimSpeed( &c, v[k].anim, &an ); bone.sets = 0;
+				for ( t = 0; t < 1200; t += 10 ) {
+					cg.time += 10; bone.frame += bone.speed * 10 / 50.0f; if ( bone.frame > 100 + an.numFrames ) { bone.frame = 100 + an.numFrames; if ( !end ) end = t; }
+					CG_RsOpenAnimFrame( &c, &lf, v[k].anim, qtrue );
+					if ( t == 500 ) at700 = ( bone.frame - 100 ) / an.numFrames;
+				}
+				CHECK( at700 < 0.2f, "animação %d: quase na metade do tempo ainda aberta (%.2f)", v[k].anim, at700 );
+				CHECK( end > 1080 && end < 1200, "animação %d: volta perto do fim (%.0f ms)", v[k].anim, end );
+				CHECK( bone.sets == 2, "uma troca só (tronco e Motion): %d", bone.sets );
+			}
+			c.ghoul2 = NULL;
+		}
 		CHECK( CG_RsBreakAnimSpeed( &c, BOTH_STAND1, &a ) == 1.0f, "outras animações na velocidade normal" );
 		c.currentState.userInt1 = 0;
 		CHECK( CG_RsBreakAnimSpeed( &c, RS_BREAK_ANIM, &a ) == 1.0f, "a mesma animação fora da quebra (perfeito comum) na velocidade normal" );

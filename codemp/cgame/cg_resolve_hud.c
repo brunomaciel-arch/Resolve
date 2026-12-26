@@ -36,6 +36,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #include "cg_local.h"
 #include "ui/menudef.h"
 #include "rs_hud.h"
+#include "ghoul2/G2.h"
 #include "qcommon/qfiles.h"	// RESOLVE: STYLE_DROPSHADOW e STYLE_BLINK
 
 qboolean CG_WorldCoordToScreenCoordFloat( vec3_t worldCoord, float *x, float *y );
@@ -1556,11 +1557,68 @@ void CG_RsDrawFlash( void ) {
 }
 
 /*
+1.3.0: braço jogado para trás por um perfeito. A pose dura rs_pbOpenTime em
+qualquer estilo. Nas animações BOTH_V* os primeiros quadros são os mais abertos
+e o resto é a volta: esticar tudo por igual fazia a pessoa parecer pronta bem
+antes da hora. O começo segura a pose aberta, e a volta sai um pouco mais
+lenta que a normal e termina junto com o tempo.
+*/
+static qboolean RS_IsOpenAnim( int anim ) {
+	return ( ( anim >= BOTH_V1_BR_S1 && anim <= BOTH_V1_B__S1 )
+		|| ( anim >= BOTH_V6_BR_S6 && anim <= BOTH_V6_B__S6 )
+		|| ( anim >= BOTH_V7_BR_S7 && anim <= BOTH_V7_B__S7 ) ) ? qtrue : qfalse;
+}
+
+#define RS_OPEN_HOLD	0.15f	// parte da animação que fica na pose aberta (em V1_BL e V6_BR ela já fecha no 3º quadro)
+
+// Velocidade das duas partes. Devolve quanto dura a primeira, em ms (0 = não mexe).
+static int RS_OpenAnimPlan( const animation_t *animData, float *hold, float *back ) {
+	float	length = animData->numFrames * fabsf( (float)animData->frameLerp );
+	float	total = rsParams.rs_pbOpenTime * 0.97f;
+	float	backMs;
+
+	if ( rsParams.rs_pbOpenTime <= 0 || length <= 0.0f )
+		return 0;
+	backMs = length * ( 1.0f - RS_OPEN_HOLD ) * 1.2f;
+	if ( backMs < 300.0f )
+		backMs = 300.0f;
+	if ( backMs > total * 0.55f )
+		backMs = total * 0.55f;
+	*back = length * ( 1.0f - RS_OPEN_HOLD ) / backMs;
+	*hold = length * RS_OPEN_HOLD / ( total - backMs );
+	return (int)( total - backMs );
+}
+
+// Chamado a cada quadro com a animação do tronco (ou das pernas) em andamento.
+void CG_RsOpenAnimFrame( centity_t *cent, lerpFrame_t *lf, int anim, qboolean torsoOnly ) {
+	const char	*bone = torsoOnly ? "lower_lumbar" : "model_root";
+	animation_t	*a = lf->animation;
+	float		hold, back, frame = 0.0f, mult;
+	int			ms;
+
+	if ( !lf->rsOpenTime || !a || !cent->ghoul2 || !rsParams.rs_enable )
+		return;
+	if ( !RS_IsOpenAnim( anim ) || a->frameLerp <= 0 || cent->noLumbar || ( ms = RS_OpenAnimPlan( a, &hold, &back ) ) <= 0 ) {
+		lf->rsOpenTime = 0;
+		return;
+	}
+	if ( cg.time - lf->rsOpenTime < ms )
+		return;
+	lf->rsOpenTime = 0;		// a volta: do quadro em que está, mais depressa
+	mult = torsoOnly ? lf->animationTorsoSpeed : lf->animationSpeed;
+	trap->G2API_GetBoneFrame( cent->ghoul2, bone, cg.time, &frame, NULL, 0 );
+	if ( frame < a->firstFrame || frame > a->firstFrame + a->numFrames )
+		frame = a->firstFrame + a->numFrames * RS_OPEN_HOLD;
+	trap->G2API_SetBoneAnim( cent->ghoul2, 0, bone, a->firstFrame, a->firstFrame + a->numFrames, BONE_ANIM_OVERRIDE_FREEZE,
+		50.0f / a->frameLerp * back * mult, cg.time, frame, 0 );
+	if ( torsoOnly )
+		trap->G2API_SetBoneAnim( cent->ghoul2, 0, "Motion", a->firstFrame, a->firstFrame + a->numFrames, BONE_ANIM_OVERRIDE_FREEZE,
+			50.0f / a->frameLerp * back * mult, cg.time, frame, 0 );
+}
+
+/*
 ===========================================================================
 Postura quebrada: a animação do sabre jogado para cima dura a quebra toda.
-1.3.0: o mesmo para o braço jogado para trás por um perfeito, que dura
-rs_pbOpenTime em qualquer estilo. Nunca abaixo de 45% da velocidade: as mais
-curtas acabam antes e seguram a última pose.
 ===========================================================================
 */
 
@@ -1569,13 +1627,9 @@ float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData ) {
 
 	if ( !rsParams.rs_enable || !cent || !animData )
 		return 1.0f;
-	if ( ( anim >= BOTH_V1_BR_S1 && anim <= BOTH_V1_B__S1 ) || ( anim >= BOTH_V6_BR_S6 && anim <= BOTH_V6_B__S6 )
-		|| ( anim >= BOTH_V7_BR_S7 && anim <= BOTH_V7_B__S7 ) ) {
-		lengthMs = animData->numFrames * fabsf( (float)animData->frameLerp );
-		target = rsParams.rs_pbOpenTime * 0.9f;
-		if ( rsParams.rs_pbOpenTime <= 0 || lengthMs <= 0.0f || target <= lengthMs )
-			return 1.0f;
-		return lengthMs / target < 0.45f ? 0.45f : lengthMs / target;
+	if ( RS_IsOpenAnim( anim ) ) {
+		float hold, back;
+		return RS_OpenAnimPlan( animData, &hold, &back ) ? hold : 1.0f;
 	}
 	if ( !cent->currentState.userInt1 )
 		return 1.0f;

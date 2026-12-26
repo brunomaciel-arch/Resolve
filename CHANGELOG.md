@@ -31,7 +31,8 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
   lands. After the first hit they recover in 0.3 s.
 - **The opening after a perfect block now lasts the same for every saber type** (`rs_pbOpenTime`, 1.2 s). It used to follow
   the animation: from 0.6 to 1.5 s with one saber, depending on the swing, and always 0.85 s with two sabers, which could
-  guard and attack again sooner. The arm pose now lasts as long as the opening.
+  guard and attack again sooner. The arm stays thrown back and only
+  comes down near the end, so you can see when the other player is ready again.
 - **Blocking shots costs Posture** (`rs_shotPosture`): 20% of the shot's damage in a normal block (E-11: 4, against 15 for a
   saber blow), almost three times that once the guard is in the red, half in heavy guard and 1 in the perfect window. All
   the shots of one second never cost more than one blow, so rapid fire wears a guard down without breaking it at once.

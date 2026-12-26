@@ -31,6 +31,7 @@ void CG_RsCrosshairFlash( float frac, const vec4_t color );
 void CG_RsResetHUD( void );
 qboolean CG_RsDrawFullHUD( centity_t *cent );
 float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData );
+void CG_RsOpenAnimFrame( centity_t *cent, lerpFrame_t *lf, int anim, qboolean torsoOnly );
 float CG_RsTextWidth( const char *text, float scale );
 void CG_RsTextPaint( float x, float y, float scale, vec4_t color, const char *text );
 

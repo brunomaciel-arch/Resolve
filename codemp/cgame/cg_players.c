@@ -2924,6 +2924,7 @@ static void CG_SetLerpFrameAnimation( centity_t *cent, clientInfo_t *ci, lerpFra
 
 		// RESOLVE: postura quebrada: o sabre jogado para cima dura o tempo todo da quebra
 		animSpeed *= CG_RsBreakAnimSpeed( cent, newAnimation, anim );
+		lf->rsOpenTime = cg.time;	// RESOLVE 1.3.0: ver CG_RsOpenAnimFrame
 		if ( torsoOnly )	// RESOLVE 1.2.2: a pose da pistola é um quadro parado
 			CG_RsPistolFreeze( cent, newAnimation, anim, &firstFrame, &lastFrame, &flags, &animSpeed );
 
@@ -3273,6 +3274,7 @@ static void CG_RunLerpFrame( centity_t *cent, clientInfo_t *ci, lerpFrame_t *lf,
 		{
 			CG_SetLerpFrameAnimation( cent, ci, lf, newAnimation, speedScale, torsoOnly, flipState);
 		}
+		CG_RsOpenAnimFrame( cent, lf, newAnimation, torsoOnly );	// RESOLVE 1.3.0
 	}
 
 	lf->lastFlip = flipState;
