@@ -141,6 +141,7 @@ static void CG_Obituary( entityState_t *ent ) {
 		trap->Error( ERR_DROP, "CG_Obituary: target out of range" );
 	}
 	ci = &cgs.clientinfo[target];
+	CG_RsProfileObituary( target, attacker, mod );	// RESOLVE 1.3.1
 
 	if ( attacker < 0 || attacker >= MAX_CLIENTS ) {
 		attacker = ENTITYNUM_WORLD;

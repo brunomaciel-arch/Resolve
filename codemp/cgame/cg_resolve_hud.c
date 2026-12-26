@@ -453,6 +453,10 @@ void CG_RsCombatEvent( centity_t *cent ) {
 	if ( rsHud.sounds[kind] && !( kind == RS_EV_NORMAL && ( flags & RS_EVF_SHOT ) ) )
 		trap->S_StartSound( cent->lerpOrigin, ENTITYNUM_WORLD, CHAN_AUTO, rsHud.sounds[kind] );
 
+	CG_RsFeelEvent( kind, subject, other, flags );	// 1.3.1
+	CG_RsProfileCombat( kind, subject, other, flags );
+	if ( kind == RS_EV_SHOTHIT )
+		return;
 	if ( subject == me || other == me )
 		rsHud.lastActive = cg.time;
 
@@ -473,7 +477,7 @@ void CG_RsCombatEvent( centity_t *cent ) {
 			else
 				Com_sprintf( buf, sizeof( buf ), "%s +%d", kind == RS_EV_NORMAL ? RS_L( "BLOQUEIO", "BLOCK" ) : RS_L( "RUIM", "POOR" ), subjectGain );
 			if ( ( flags & RS_EVF_SHOT ) && !detail[0] )	// 1.2.0
-				Q_strncpyz( detail, kind == RS_EV_PERFECT ? RS_L( "tiro devolvido mais forte", "shot sent back stronger" ) : RS_L( "tiro", "shot" ), sizeof( detail ) );
+				Q_strncpyz( detail, kind == RS_EV_PERFECT ? ( flags & RS_EVF_AIMED ) ? RS_L( "tiro na mira", "shot on target" ) : RS_L( "tiro devolvido mais forte", "shot sent back stronger" ) : RS_L( "tiro", "shot" ), sizeof( detail ) );
 			if ( rs_hudText.integer )
 				RS_SetLabel( buf, detail, RS_KindColor( kind ), qfalse );
 			if ( kind == RS_EV_PERFECT || !( flags & RS_EVF_SHOT ) )	// uma rajada não enche o histórico
@@ -669,6 +673,39 @@ static float RS_Frac( float v ) {
 	return f;
 }
 
+// 1.3.1: Postura crítica: a barra treme e deixa um fantasma vermelho. Devolve a força (0 = parada).
+static float RS_CriticalJitter( float scale, float *dx, float *dy ) {
+	const float	crit = rs_critBar.integer ? CG_RsCritical() : 0.0f;
+	const float	t = cg.time * 0.001f, amp = ( 0.5f + 1.5f * crit ) * scale;
+
+	*dx = *dy = 0.0f;
+	if ( crit <= 0.0f )
+		return 0.0f;
+	*dx = amp * 0.6f * ( sinf( t * 71.0f ) + 0.6f * sinf( t * 113.0f + 1.3f ) );
+	*dy = amp * 0.5f * ( sinf( t * 89.0f + 0.7f ) + 0.6f * sinf( t * 137.0f ) );
+	return crit;
+}
+
+// 1.3.1: janela do contra-ataque: um anel que se fecha sobre a mira
+static void RS_DrawCounterRing( void ) {
+	const float	left = CG_RsCounterLeft(), scale = RS_Scale();
+	const float	cx = SCREEN_WIDTH * 0.5f, cy = SCREEN_HEIGHT * 0.5f, end = 8.0f * scale;
+	const float	radius = end + ( RS_RING_RADIUS * 1.5f * scale - end ) * left, dot = 1.6f * scale;
+	vec4_t		c;
+	int			i;
+
+	if ( left <= 0.0f )
+		return;
+	for ( i = 0; i < 48; i++ ) {
+		const float ang = i * ( 2.0f * M_PI / 48.0f );
+		RS_SetColor( c, rsAmber, 0.35f );
+		if ( !( i & 1 ) )
+			RS_Rect( cx + cosf( ang ) * end * rsF - dot * 0.3f * rsF, cy + sinf( ang ) * end - dot * 0.3f, dot * 0.6f * rsF, dot * 0.6f, c );
+		RS_SetColor( c, rsAmber, left > 0.25f ? 0.95f : left * 3.8f );
+		RS_Rect( cx + cosf( ang ) * radius * rsF - dot * 0.5f * rsF, cy + sinf( ang ) * radius - dot * 0.5f, dot * rsF, dot, c );
+	}
+}
+
 /*
 Barra central (rs_hudStyle 0): duas lâminas finas que saem de um cristal
 kyber no meio e crescem para as pontas. Pontas chanfradas, realce branco
@@ -688,8 +725,13 @@ static void RS_DrawPostureCenter( const playerState_t *ps ) {
 	const float	*col = RS_PostureColor( frac, broken );
 	vec4_t		c, bg;
 	char		num[8];
+	float		jx, jy, crit = broken ? 0.0f : RS_CriticalJitter( scale, &jx, &jy );
 
 	rsAnchor = RS_CENTER;
+	if ( crit > 0.0f ) {
+		cx += jx;
+		y += jy;
+	}
 
 	// fundo das duas lâminas (chanfradas para fora)
 	RS_SetColor( bg, rsBg, alpha );
@@ -701,6 +743,11 @@ static void RS_DrawPostureCenter( const playerState_t *ps ) {
 
 	// enchimento do meio para fora
 	fill = len * frac;
+	if ( crit > 0.0f && fill > 0.0f ) {	// 1.3.1
+		RS_SetColor( c, rsRed, 0.45f * crit );
+		RS_DPara( cx - gap - fill - jx * 2.5f, y - jy * 2.0f, fill, h, slant, c );
+		RS_DPara( cx + gap - jx * 2.5f, y - jy * 2.0f, fill, h, -slant, c );
+	}
 	RS_SetColor( c, col, alpha * ( broken ? ( ( cg.time / 150 ) & 1 ? 1.0f : 0.45f ) : 1.0f ) );
 	if ( fill > 0.0f ) {
 		RS_DPara( cx - gap - fill, y, fill, h, slant, c );
@@ -841,8 +888,15 @@ static void RS_DrawLeftCluster( centity_t *cent ) {
 	if ( rs_hudPosture.integer && rs_hudStyle.integer == 1 ) {
 		float	ph = 3.0f * scale, py = y - 1.0f * scale;
 		float	alpha = broken ? 1.0f : RS_IdleAlpha();
-		float	knock;
+		float	knock, jx, jy, crit = broken ? 0.0f : RS_CriticalJitter( scale, &jx, &jy );
+		const float	home = bx;
 
+		if ( crit > 0.0f ) {	// 1.3.1
+			RS_SetColor( c, rsRed, 0.45f * crit );
+			RS_DPara( bx - jx * 1.5f, py - jy * 2.0f, w * pfrac, ph, ph * 0.8f, c );
+			bx += jx;
+			py += jy;
+		}
 		RS_DrawLeftBar( bx, py, w, ph, pfrac, pcol, alpha * ( broken ? ( ( cg.time / 150 ) & 1 ? 1.0f : 0.45f ) : 1.0f ) );
 		if ( !broken && cg.time - rsHud.gainTime < 400 ) {
 			float from = RS_Frac( rsHud.gainFrom );
@@ -863,6 +917,7 @@ static void RS_DrawLeftCluster( centity_t *cent ) {
 			RS_SetColor( c, pcol, alpha );
 			RS_DText( bx + w + 9.0f * scale, py - 4.5f * scale, RS_FONT_SCALE_TINY * scale, c, buf, 0, qfalse );
 		}
+		bx = home;
 	}
 
 	// 2) Vida, com o rastro vermelho do dano
@@ -1677,6 +1732,7 @@ void CG_RsDrawHUD( void ) {
 	}
 
 	RS_DrawRing( ps );
+	RS_DrawCounterRing();	// 1.3.1
 	if ( rs_hudPosture.integer && rs_hudStyle.integer != 1 )
 		RS_DrawPostureCenter( ps );	// 0 (HUD do JKA) e 2 (HUD completa com a Postura no centro)
 	if ( rs_hudEnemy.integer && cg.snap )

@@ -55,7 +55,8 @@ void CG_Trace( trace_t *result, const vec3_t start, const vec3_t mins, const vec
 // fontes novas da HUD: o teste não tem o pk3, então a HUD volta para a fonte do jogo (CG_Text_Paint acima)
 static qhandle_t F_RegFont( const char *n ) { (void)n; return 0; }
 static const char *fakeLang = "pt";
-static void F_CvarBuf( const char *n, char *b, int sz ) { if ( sz > 0 ) b[0] = 0; if ( !strcmp( n, "ui_rsLang" ) ) Q_strncpyz( b, fakeLang, sz ); }
+static char profile[256];
+static void F_CvarBuf( const char *n, char *b, int sz ) { if ( sz > 0 ) b[0] = 0; if ( !strcmp( n, "rs_profile" ) ) Q_strncpyz( b, profile, sz ); if ( !strcmp( n, "ui_rsLang" ) ) Q_strncpyz( b, fakeLang, sz ); }
 
 static void setcv( vmCvar_t *v, const char *s ) { Q_strncpyz( v->string, s, sizeof( v->string ) ); v->integer = atoi( s ); v->value = (float)atof( s ); }
 static void defaults( void ) {
@@ -64,6 +65,18 @@ static void defaults( void ) {
 	#undef RS_CVAR
 }
 static void draw( void ) { pics = texts = 0; allText[0] = 0; minX = 9999; maxX = -9999; CG_RsDrawFullHUD( &cg_entities[0] ); CG_RsDrawHUD(); }
+/* 1.3.1: peso da guarda e perfil */
+qboolean CG_RsPhotoActive( void ) { return qfalse; }
+qboolean CG_RsCamFrozen( void ) { return qfalse; }
+qboolean CG_RsSimulating( void ) { return qfalse; }
+void CG_RsDecisiveHit( int e ) { (void)e; }
+static int localSounds, loops, cvarSets, msNow;
+static void F_Local( sfxHandle_t s, int c ) { (void)c; if ( s ) localSounds++; }
+static void F_Loop( int e, const vec3_t o, const vec3_t v, sfxHandle_t s ) { (void)e; (void)o; (void)v; if ( s ) loops++; }
+static void F_CvarSet( const char *n, const char *v ) { if ( !strcmp( n, "rs_profile" ) ) { Q_strncpyz( profile, v, sizeof( profile ) ); Q_strncpyz( rs_profile.string, v, sizeof( rs_profile.string ) ); rs_profile.modificationCount++; cvarSets++; } }
+static int F_Ms( void ) { return msNow; }
+static int prof( int field ) { char *p = profile; int v = -1; while ( field-- >= 0 ) v = strtol( p, &p, 10 ); v = strtol( p, &p, 10 ); return v; }	/* 0 = primeiro número depois da versão */
+
 static void ev( int kind, int subject, int other, int guardMs, int sg, int og, int flags ) {
 	centity_t *c = &cg_entities[500];
 	memset( c, 0, sizeof( *c ) );
@@ -172,6 +185,7 @@ int main( void ) {
 	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.R_SetColor = (void *)F_SetColor; fake.R_RegisterShaderNoMip = (void *)F_Reg;
 	fake.R_RegisterFont = F_RegFont; fake.Cvar_VariableStringBuffer = F_CvarBuf;
 	trap = &fake;
+	fake.S_StartLocalSound = (void *)F_Local; fake.S_AddLoopingSound = (void *)F_Loop; fake.Cvar_Set = (void *)F_CvarSet; fake.Milliseconds = (void *)F_Ms;
 	defaults();
 	RS_ParamsDefault( &rsParams );
 	cg.snap = &snap;
@@ -404,6 +418,59 @@ int main( void ) {
 		if ( getenv( "RS_HUD_LANG" ) )
 			fakeLang = getenv( "RS_HUD_LANG" );	/* idioma da prévia (pt ou en) */
 		scene_dump( getenv( "RS_HUD_DUMP" ) );
+	}
+
+	/* 1.3.1: tremor da guarda */
+	{
+		float a0, a50, a79, a80, a100, peak[4]; int k, t; static const int kinds[] = { RS_EV_NORMAL, RS_EV_NORMAL, RS_EV_PERFECT, RS_EV_BREAK }, post[] = { 10, 85, 10, 100 };
+
+		RS_ParamsDefault( &rsParams ); setcv( &rs_shake, "1" ); setcv( &rs_critSound, "1" ); setcv( &rs_critBar, "1" ); setcv( &rs_perfectRing, "1" ); setcv( &rs_perfectBlade, "1" ); setcv( &rs_perfectTone, "1" );
+		a0 = CG_RsGuardShake( 0 ); a50 = CG_RsGuardShake( .5f ); a79 = CG_RsGuardShake( .79f ); a80 = CG_RsGuardShake( .8f ); a100 = CG_RsGuardShake( 1 );
+		CHECK( a0 < a50 && a50 < a79 && a80 > a79 * 1.35f && a100 > a80, "cresce com a Postura e muda de patamar em 80 (%.2f %.2f %.2f | %.2f %.2f)", a0, a50, a79, a80, a100 );
+		for ( k = 0; k < 4; k++ ) {
+			CG_RsFeelRegister(); player( 100, 0, 100, post[k], 500 ); cg.time += 5000; ev( kinds[k], 0, 1, 100, 5, 5, 0 );
+			for ( peak[k] = 0, t = 0; t < 700; t += 5 ) { cg.time += 5; VectorClear( cg.refdef.viewangles ); cg.refdef.fov_x = 90; CG_RsFeelView(); if ( fabsf( cg.refdef.viewangles[PITCH] ) + fabsf( cg.refdef.viewangles[ROLL] ) > peak[k] ) peak[k] = fabsf( cg.refdef.viewangles[PITCH] ) + fabsf( cg.refdef.viewangles[ROLL] ); }
+			CHECK( VectorLength( cg.refdef.viewangles ) == 0, "o tremor acaba sozinho" );
+		}
+		CHECK( peak[1] > peak[0] * 2 && peak[2] > peak[0] * 2 && peak[3] > peak[2] * 1.5f && peak[3] > peak[1] * 1.5f, "defesa %.2f, crítica %.2f, perfeito %.2f, quebra %.2f graus", peak[0], peak[1], peak[2], peak[3] );
+		setcv( &rs_shake, "0" ); ev( RS_EV_BREAK, 0, 1, 0, 0, 0, 0 ); cg.time += 30; VectorClear( cg.refdef.viewangles ); CG_RsFeelView(); CHECK( VectorLength( cg.refdef.viewangles ) == 0, "rs_shake 0: nada" ); setcv( &rs_shake, "1" );
+		CG_RsFeelRegister(); ev( RS_EV_NORMAL, 1, 2, 100, 5, 5, 0 ); cg.time += 30; CG_RsFeelView(); CHECK( VectorLength( cg.refdef.viewangles ) == 0, "a defesa dos outros não treme a minha tela" );
+
+		/* Postura crítica */
+		CG_RsFeelRegister(); player( 100, 0, 100, 79, -1 ); loops = localSounds = 0; CG_RsFeelFrame(); CHECK( CG_RsCritical() == 0 && !loops && !localSounds, "79: ainda não" );
+		player( 100, 0, 100, 80, -1 ); CG_RsFeelFrame(); CHECK( CG_RsCritical() >= 0.25f && loops == 1 && localSounds == 1, "80: zumbido e batida" );
+		for ( localSounds = 0, t = 0; t < 4000; t += 20 ) { cg.time += 20; CG_RsFeelFrame(); } k = localSounds;
+		player( 100, 0, 100, 99, -1 ); for ( localSounds = 0, t = 0; t < 4000; t += 20 ) { cg.time += 20; CG_RsFeelFrame(); }
+		CHECK( localSounds > k && k >= 3, "a batida acelera perto da quebra (%d, %d em 4 s)", k, localSounds );
+		player( 100, 0, 100, 77, -1 ); CG_RsFeelFrame(); CHECK( CG_RsCritical() > 0, "folga: 77 ainda avisa" ); player( 100, 0, 100, 75, -1 ); CG_RsFeelFrame(); CHECK( CG_RsCritical() == 0, "75: acabou" );
+		player( 100, 0, 100, 90, -1 ); setcv( &rs_critSound, "0" ); loops = localSounds = 0; CG_RsFeelFrame(); CHECK( !loops && !localSounds && CG_RsCritical() > 0, "sem som, só a barra" ); setcv( &rs_critSound, "1" );
+		player( 100, 0, 100, 90, -1 ); draw(); k = pics; setcv( &rs_critBar, "0" ); draw(); CHECK( pics < k, "a barra crítica desenha o fantasma (%d, %d)", k, pics ); setcv( &rs_critBar, "1" );
+
+		/* perfeito */
+		CG_RsFeelRegister(); player( 100, 0, 100, 0, 60 ); cg.time += 20000; ev( RS_EV_PERFECT, 0, 1, 60, 3, 20, 0 ); CHECK( CG_RsBladeWhite( 0 ) > 0.9f && CG_RsBladeWhite( 1 ) == 0, "lâmina branca só de quem defendeu" );
+		CHECK( CG_RsCounterLeft() > 0.99f, "anel do contra-ataque abre" ); cg.time += 300; CHECK( fabsf( CG_RsCounterLeft() - 0.5f ) < 0.02f && CG_RsBladeWhite( 0 ) == 0, "fecha junto com a janela" ); cg.time += 301; CHECK( CG_RsCounterLeft() == 0, "fechou" );
+		ev( RS_EV_PERFECT, 0, 1, 60, 1, 0, RS_EVF_SHOT ); CHECK( CG_RsCounterLeft() == 0, "tiro devolvido não abre contra-ataque" );
+	}
+
+	/* 1.3.1: perfil */
+	{
+		int k;
+		profile[0] = 0; rs_profile.string[0] = 0; for ( k = 0; k < 4; k++ ) { cgs.clientinfo[k].infoValid = qtrue; cgs.clientinfo[k].botSkill = k == 2 ? 5 : -1; } cgs.maxclients = 4; cgs.gametype = GT_FFA;
+		player( 100, 0, 100, 0, 60 ); snap.ps.persistant[PERS_TEAM] = TEAM_FREE; CG_RsProfileInit();
+		CG_RsProfileObituary( 2, 0, MOD_SABER ); CG_RsProfileObituary( 2, 0, MOD_SABER ); CG_RsProfileObituary( 1, 0, MOD_SABER ); CG_RsProfileObituary( 1, 2, MOD_SABER );
+		CHECK( prof( 0 ) == 1 && prof( 9 ) == 2, "kills: 1 pessoa, 2 bots (%s)", profile );
+		CHECK( prof( 18 ) == 3 && prof( 21 ) == 3 && prof( 19 ) == 1 && prof( 20 ) == 2, "sequências (%s)", profile );
+		CG_RsProfileObituary( 0, 2, MOD_SABER ); CHECK( prof( 10 ) == 1 && prof( 18 ) == 0 && prof( 21 ) == 3, "morrer zera a sequência e guarda a melhor (%s)", profile );
+		CG_RsProfileObituary( 0, 0, MOD_TEAM_CHANGE ); CHECK( prof( 1 ) == 0 && prof( 10 ) == 1, "trocar de equipe não é morte" );
+		cvarSets = 0; ev( RS_EV_PERFECT, 0, 1, 60, 3, 20, 0 ); ev( RS_EV_NORMAL, 0, 1, 600, 3, 0, 0 ); ev( RS_EV_NORMAL, 0, 1, 600, 3, 0, RS_EVF_SHOT ); ev( RS_EV_DECISIVE, 2, 0, 0, 0, 0, 0 ); ev( RS_EV_SHOTHIT, 1, 0, 0, 0, 0, RS_EVF_SHOT ); ev( RS_EV_DECISIVE, 1, 2, 0, 0, 0, 0 );
+		CHECK( cvarSets == 0, "não grava a cada bloqueio" ); msNow += 10001; CG_RsProfileFrame(); CHECK( cvarSets == 1 && prof( 2 ) == 1 && prof( 3 ) == 2 && prof( 13 ) == 1 && prof( 5 ) == 1, "perfeito, bloqueios, decisivo, tiro (%s)", profile );
+		CG_RsProfileDuel( "start", 2 ); CG_RsProfileFrame(); CG_RsProfileDuel( "win", 2 ); CHECK( prof( 15 ) == 1 && prof( 16 ) == 1 && prof( 17 ) == 1, "duelo vencido sem perder vida (%s)", profile );
+		CG_RsProfileDuel( "start", 1 ); snap.ps.damageEvent++; snap.ps.stats[STAT_HEALTH] = 60; CG_RsProfileFrame(); snap.ps.stats[STAT_HEALTH] = 100; CG_RsProfileFrame(); CG_RsProfileDuel( "win", 1 ); CHECK( prof( 6 ) == 1 && prof( 7 ) == 1 && prof( 8 ) == 0, "vencido, mas perdeu vida (%s)", profile );
+		CG_RsProfileDuel( "start", 1 ); CG_RsProfileDuel( "cancel", 1 ); CHECK( prof( 7 ) == 1, "cancelado não conta" ); CG_RsProfileDuel( "start", 1 ); CG_RsProfileDuel( "lose", 1 ); CHECK( prof( 6 ) == 1 && prof( 7 ) == 2 && prof( 24 ) == 0 && prof( 27 ) == 2, "derrota: 1/2 e a sequência acaba (%s)", profile );
+		CG_RsProfileInit(); CG_RsProfileObituary( 1, 0, MOD_SABER ); CHECK( prof( 0 ) == 2 && prof( 9 ) == 2 && prof( 7 ) == 2, "continua de onde parou no próximo mapa (%s)", profile );
+		profile[0] = 0; rs_profile.string[0] = 0; rs_profile.modificationCount++; CG_RsProfileFrame(); CG_RsProfileObituary( 1, 0, MOD_SABER ); CHECK( prof( 0 ) == 1 && prof( 9 ) == 0, "zerar pelo menu no meio da partida (%s)", profile );
+		cg.demoPlayback = qtrue; CG_RsProfileObituary( 1, 0, MOD_SABER ); cg.demoPlayback = qfalse; snap.ps.pm_flags |= PMF_FOLLOW; CG_RsProfileObituary( 1, 0, MOD_SABER ); CHECK( prof( 0 ) == 1, "demo e assistindo não contam" );
+		{ int i; char big[256] = "1"; for ( i = 0; i < 30; i++ ) Q_strcat( big, sizeof( big ), " 9999999" ); CHECK( strlen( big ) < 256, "o maior perfil cabe na cvar (%d)", (int)strlen( big ) ); }
 	}
 
 	printf( "%d verificações, %d falhas\n", checks, failures );

@@ -79,6 +79,8 @@ static float Kill( float dt, int start, qboolean decisive, vec3_t dirOut, int *r
 	return VectorNormalize( dirOut );
 }
 
+float CG_RsBladeWhite( int e ) { (void)e; return 0.0f; }	/* 1.3.1: cg_resolve_feel.c fica fora deste teste */
+
 int main( void ) {
 	int at, i; vec3_t d; float ref = 0, f;
 	trap = &imp;

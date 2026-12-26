@@ -617,14 +617,18 @@ static void RsSweep( rsBladeHist_t *h, centity_t *cent, const vec3_t org, const 
 Desenha a lâmina (núcleo + halo) e, com rs_trail 2 ou 3, o rastro do golpe.
 rgb: cor do halo e da luz, de 0 a 1.
 */
-void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, const vec3_t dir, float len, float lenMax, float radius, const vec3_t rgb, int rfx, qboolean trail, qboolean doLight ) {
+void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, const vec3_t dir, float len, float lenMax, float radius, const vec3_t color, int rfx, qboolean trail, qboolean doLight ) {
 	refEntity_t	re;
-	vec3_t		mid;
+	vec3_t		mid, rgb;
+	const float	white = CG_RsBladeWhite( cent->currentState.number );	// 1.3.1: acabou de fazer um perfeito
 	float		mult, dist, px, rGlow, rCore, flick, bright = 1.0f;
 	int			i, seed = cent->currentState.number * 7 + saberNum * 3 + bladeNum;
 
 	if ( len < 0.5f )
 		return;
+	for ( i = 0; i < 3; i++ )
+		rgb[i] = color[i] + ( 1.0f - color[i] ) * white;
+	radius *= 1.0f + 0.45f * white;
 	mult = ( len < lenMax ) ? 1.0f + 2.0f / len : 1.0f;	// acendendo: um clarão curto, como no JKA
 	if ( mult > 3.0f )
 		mult = 3.0f;

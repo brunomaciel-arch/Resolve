@@ -2634,11 +2634,14 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	}
 
 	CG_RsDuelFrame();	// RESOLVE 1.3.0: mensagens automáticas na fila
+	CG_RsProfileFrame();	// RESOLVE 1.3.1: números do perfil
 	CG_RsGunFrame();	// RESOLVE 1.2.0: mira das armas de fogo
 	CG_RsPhotoFrame();	// RESOLVE 1.0.4: Photo mode (teclas, congelar, câmera; decide se você aparece)
 
 	// build cg.refdef
 	inwater = CG_CalcViewValues();
+	CG_RsFeelFrame();	// RESOLVE 1.3.1: aviso de Postura crítica
+	CG_RsFeelView();	// RESOLVE 1.3.1: tremor da guarda
 	CG_RsPhotoView();	// RESOLVE 1.0.4: a vista do Photo mode no lugar da do jogo
 	CG_SetupFrustum();
 

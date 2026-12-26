@@ -32,6 +32,26 @@ void CG_RsResetHUD( void );
 qboolean CG_RsDrawFullHUD( centity_t *cent );
 float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData );
 void CG_RsOpenAnimFrame( centity_t *cent, lerpFrame_t *lf, int anim, qboolean torsoOnly );
+
+// RESOLVE 1.3.1: peso da guarda, Postura crítica e perfeito (cg_resolve_feel.c)
+void CG_RsFeelRegister( void );
+void CG_RsFeelEvent( int kind, int subject, int other, int flags );
+void CG_RsFeelFrame( void );
+void CG_RsFeelView( void );
+float CG_RsGuardShake( float posture );
+int CG_RsCriticalPoint( void );
+float CG_RsCritical( void );
+float CG_RsBladeWhite( int entNum );
+float CG_RsCounterLeft( void );
+
+// RESOLVE 1.3.1: números do perfil (cg_resolve_profile.c)
+void CG_RsProfileInit( void );
+void CG_RsProfileCombat( int kind, int subject, int other, int flags );
+void CG_RsProfileObituary( int target, int attacker, int mod );
+void CG_RsProfileDuel( const char *what, int opponent );
+void CG_RsProfileFrame( void );
+void CG_RsProfileShutdown( void );
+
 float CG_RsTextWidth( const char *text, float scale );
 void CG_RsTextPaint( float x, float y, float scale, vec4_t color, const char *text );
 

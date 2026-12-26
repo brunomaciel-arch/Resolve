@@ -49,6 +49,8 @@ static void scene( int me, qboolean dueling, int opp ) {
 static entityState_t *get( int num ) { int i; for ( i = 0; i < s.numEntities; i++ ) if ( s.entities[i].number == num ) return &s.entities[i]; return NULL; }
 static const char *list( void ) { static char b[128]; int i; b[0] = 0; for ( i = 0; i < s.numEntities; i++ ) Q_strcat( b, sizeof( b ), va( "%d ", s.entities[i].number ) ); return b; }
 
+void CG_RsProfileDuel( const char *what, int opp ) { (void)what; (void)opp; }
+
 int main( void ) {
 	fakeImport.Cvar_VariableStringBuffer = Fake_Cvar; fakeImport.Milliseconds = Fake_Ms; fakeImport.SendClientCommand = Fake_Cmd;
 	trap = &fakeImport;

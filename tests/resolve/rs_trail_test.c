@@ -215,6 +215,8 @@ static int Render( char **v ) {
 	return 0;
 }
 
+float CG_RsBladeWhite( int e ) { (void)e; return 0.0f; }	/* 1.3.1: cg_resolve_feel.c fica fora deste teste */
+
 int main( int argc, char **argv ) {
 	int i, k, style; vec3_t o, d, z = { 0, 0, 0 }, tip, vel;
 	Setup();

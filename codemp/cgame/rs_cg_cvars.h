@@ -37,6 +37,17 @@ RS_CVAR( rs_hudColorblind,	"0",	CVAR_ARCHIVE,	"Modo daltônico: troca cores por 
 RS_CVAR( rs_hudChatScale,		"1.0",	CVAR_ARCHIVE,	"Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica)" )
 RS_CVAR( rs_hudScale,			"1.0",	CVAR_ARCHIVE,	"Tamanho de todos os elementos da HUD do Resolve (1.0 = normal)" )
 
+// RESOLVE 1.3.1: peso da guarda, Postura crítica e perfeito (cg_resolve_feel.c)
+RS_CVAR( rs_shake,			"1",	CVAR_ARCHIVE,	"Tremor da câmera ao defender: cresce com a Postura e é maior no perfeito e na quebra (0 = desligado, 0.5 = leve, 1 = normal, 1.5 = forte)" )
+RS_CVAR( rs_critSound,		"1",	CVAR_ARCHIVE,	"Postura crítica (a partir de 80): zumbido instável do sabre e uma batida grave que acelera (1 = ligado)" )
+RS_CVAR( rs_critBar,			"1",	CVAR_ARCHIVE,	"Postura crítica (a partir de 80): a barra de Postura treme (1 = ligado)" )
+RS_CVAR( rs_perfectRing,		"1",	CVAR_ARCHIVE,	"Depois de um perfeito, um anel se fecha na mira enquanto vale o dano a mais do contra-ataque (1 = ligado)" )
+RS_CVAR( rs_perfectBlade,		"1",	CVAR_ARCHIVE,	"A lâmina de quem fez o perfeito fica branca por um instante (1 = ligado; não vale na lâmina do JKA, rs_trail 1)" )
+RS_CVAR( rs_perfectTone,		"1",	CVAR_ARCHIVE,	"Um tom que sobe a cada perfeito seguido (1 = ligado)" )
+
+// RESOLVE 1.3.1: números do perfil (cg_resolve_profile.c); o menu lê daqui
+RS_CVAR( rs_profile,			"",		CVAR_ARCHIVE,	"Números do seu perfil, guardados neste computador (kills, duelos, perfeitos...). Veja em Personagem, Perfil; não edite à mão" )
+
 // RESOLVE 1.3.0: duelos isolados e mensagens automáticas (cg_resolve_duel.c)
 RS_CVAR( rs_duelView,			"0",	CVAR_ARCHIVE,	"Duelos dos outros: 0 = aparecem, 1 = translúcidos, 2 = escondidos (com os sons). Você sempre os atravessa, sem atrapalhar" )
 RS_CVAR( rs_duelGlow,			"1",	CVAR_ARCHIVE,	"Brilho em volta de você e do adversário no seu duelo privado (1 = como no JKA; 0 = sem brilho)" )

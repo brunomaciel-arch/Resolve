@@ -63,6 +63,8 @@ set(MPCGameFiles ${MPCGameFiles} ${MPCGameGameFiles})
 set(MPCGameCgameFiles
 	"${MPDir}/cgame/cg_resolve.c" # RESOLVE
 	"${MPDir}/cgame/cg_resolve_hud.c" # RESOLVE
+	"${MPDir}/cgame/cg_resolve_feel.c" # RESOLVE 1.3.1: tremor da guarda, Postura crítica e sinais do perfeito
+	"${MPDir}/cgame/cg_resolve_profile.c" # RESOLVE 1.3.1: números do perfil
 	"${MPDir}/cgame/cg_resolve_load.c" # RESOLVE
 	"${MPDir}/cgame/cg_resolve_photo.c" # RESOLVE 1.0.4: câmera e Photo mode
 	"${MPDir}/cgame/cg_resolve_clock.c" # RESOLVE 1.2.0: pausa de verdade no Photo mode

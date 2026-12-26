@@ -311,6 +311,7 @@ void CG_RsDuelCommand( void ) {
 		return;
 	}
 
+	CG_RsProfileDuel( what, opp );	// 1.3.1
 	name = RdName( opp );
 	rd.opponent = opp;
 	rd.wins = wins;

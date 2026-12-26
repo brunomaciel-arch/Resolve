@@ -2578,6 +2578,8 @@ Ghoul2 Insert End
 	CG_RsResetHUD();	// RESOLVE: HUD limpa a cada mapa
 	CG_RsDuelReset();	// RESOLVE 1.3.0
 	CG_RsRegisterMedia();	// RESOLVE: sons dos resultados
+	CG_RsFeelRegister();	// RESOLVE 1.3.1
+	CG_RsProfileInit();	// RESOLVE 1.3.1
 	CG_RsTrailRegister();	// RESOLVE 1.0.4: lâmina e rastro
 	CG_RsDeathRegister();	// RESOLVE 1.0.4: ragdoll e corte quente
 
@@ -2703,6 +2705,7 @@ void CG_Shutdown( void )
 {
 	BG_ClearAnimsets(); //free all dynamic allocations made through the engine
 
+	CG_RsProfileShutdown();	// RESOLVE 1.3.1: grava os números do perfil
 	CG_RsPhotoShutdown();	// RESOLVE 1.2.0: termina o vídeo que estava gravando
 	CG_RsRewindReset();
 	CG_RsPistolReset();	// RESOLVE 1.2.2
