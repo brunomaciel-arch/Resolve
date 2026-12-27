@@ -240,6 +240,7 @@ static void RS_UpdateSavedRules( void ) {
 		{ 132.1f, &rs_kickRoll, "rs_kickRoll", "350", "400" },	// o primeiro pacote de teste da 1.3.2 salvou 350
 		{ 132.2f, &rs_feintLimit, "rs_feintLimit", "60", "85" },	// e os dois primeiros, 60
 		{ 132.3f, &rs_breakTime, "rs_breakTime", "3000", "1500" },
+		{ 132.3f, &rs_breakDecay, "rs_breakDecay", "8", "15" },	// pacotes de teste de 27/12
 	};
 	vmCvar_t	saved;
 	float		latest = 0.0f;

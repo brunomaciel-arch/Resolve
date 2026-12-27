@@ -45,7 +45,7 @@ static char svSaved[16];
 static struct { const char *name; vmCvar_t *cv; char v[16]; } sv[] = {
 	{ "rs_pistolRate", &rs_pistolRate, "130" }, { "rs_pistolSpeed", &rs_pistolSpeed, "130" }, { "rs_postureDelay", &rs_postureDelay, "3000" }, { "rs_postureDecay", &rs_postureDecay, "3" },
 	{ "rs_kickRoll", &rs_kickRoll, "400" }, { "rs_feintLimit", &rs_feintLimit, "85" }, { "rs_breakTime", &rs_breakTime, "1500" }, { "rs_blockArc", &rs_blockArc, "240" },
-	{ "rs_postureDecayHeavy", &rs_postureDecayHeavy, "150" }, { "rs_quickAttackCut", &rs_quickAttackCut, "0" }, { "rs_botSkill", &rs_botSkill, "0" },
+	{ "rs_postureDecayHeavy", &rs_postureDecayHeavy, "150" }, { "rs_quickAttackCut", &rs_quickAttackCut, "0" }, { "rs_botSkill", &rs_botSkill, "0" }, { "rs_breakDecay", &rs_breakDecay, "15" },
 };
 static char *svOf( const char *n ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( !strcmp( n, sv[i].name ) ) return sv[i].v; CHECK( !strcmp( n, "rs_rulesSaved" ), "cvar inesperada: %s", n ); return svSaved; }
 static void svPut( const char *n, const char *v ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( !strcmp( n, sv[i].name ) ) { Q_strncpyz( sv[i].v, v, 16 ); Q_strncpyz( sv[i].cv->string, v, 16 ); sv[i].cv->integer = atoi( v ); } }
@@ -162,6 +162,9 @@ int main( int argc, char **argv ) {
 	{	/* regras salvas pela 0.3.x (o caso do Bruno, openjk.cfg de 27/12): tudo vai ao padrão. Sem os dois sinais juntos, são escolhas e ficam */
 		static const char *old[][3] = { { "rs_blockArc", "180", "240" }, { "rs_postureDecayHeavy", "200", "150" }, { "rs_postureDecay", "10", "3" }, { "rs_postureDelay", "1000", "3000" },
 			{ "rs_quickAttackCut", "50", "0" }, { "rs_breakTime", "1500", "1500" }, { "rs_botSkill", "2", "0" } };
+		/* todo padrão que já saiu num pacote e mudou precisa de troca: aqui, o 8 do pacote de 27/12 */
+		svPut( "rs_breakDecay", "8" ); savedInit( "130", "130", "132.2" ); CHECK( rsParams.rs_breakDecay == 15, "queda depois da quebra salva em 8: %d", rsParams.rs_breakDecay );
+		svPut( "rs_breakDecay", "8" ); savedInit( "130", "130", "132.3" ); CHECK( rsParams.rs_breakDecay == 8, "escolheu 8 depois: fica" ); svPut( "rs_breakDecay", "15" );
 		int k, m;
 		svPut( "rs_feintLimit", "85" ); svPut( "rs_kickRoll", "400" );
 		for ( m = 0; m < 3; m++ ) {
