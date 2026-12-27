@@ -6020,9 +6020,12 @@ extern int PM_KickMoveForConditions(void);
 RESOLVE: chute com as mãos livres (1.1.1) ou com a arma de fogo na mão (1.2.0).
 O do JKA (g_debugMelee), numa função só. qtrue = o chute começou.
 */
-static qboolean PM_RsKick( void )
+qboolean PM_RsKick( void )
 {
-	const qboolean rsKick = ( RS_FistsKick() || ( pm->ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK ) ) ? qtrue : qfalse;
+	const qboolean rsKick = ( RS_FistsKick() || ( pm->ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK ) || RS_KickWanted() ) ? qtrue : qfalse;
+
+	if ( rsKick && RS_KickWaitMs( pm->ps, pm->cmd.serverTime ) > 0 )
+		return qfalse;	// 1.3.2: espera entre um chute e outro
 
 	if (!BG_KickingAnim(pm->ps->torsoAnim) &&
 		!BG_KickingAnim(pm->ps->legsAnim) &&
@@ -6087,6 +6090,8 @@ static qboolean PM_RsKick( void )
 				if (pm->ps->legsAnim == kickAnim)
 				{
 					pm->ps->weaponTime = pm->ps->legsTimer;
+					if ( rsKick )
+						RS_KickNote( pm->ps, pm->cmd.serverTime );	// 1.3.2
 					return qtrue;
 				}
 			}
@@ -8278,6 +8283,14 @@ void PM_AdjustAttackStates( pmove_t *pmove )
 	}
 }
 
+// RESOLVE 1.3.2: levantar rolando para o lado segue tambem para a frente ou para tras se a tecla estiver segura
+static signed char RS_RollDiagonal( int forwardmove )
+{
+	if ( !rsParams.rs_enable || !forwardmove )
+		return 0;
+	return forwardmove > 0 ? 48 : -48;
+}
+
 void BG_CmdForRoll( playerState_t *ps, int anim, usercmd_t *pCmd )
 {
 	switch ( (anim) )
@@ -8299,7 +8312,7 @@ void BG_CmdForRoll( playerState_t *ps, int anim, usercmd_t *pCmd )
 		pCmd->rightmove = -127;
 		break;
 	case BOTH_GETUP_BROLL_R:
-		pCmd->forwardmove = 0;
+		pCmd->forwardmove = RS_RollDiagonal( pCmd->forwardmove );	// RESOLVE 1.3.2: diagonais
 		pCmd->rightmove = 48;
 		//NOTE: speed is 400
 		break;
@@ -8318,7 +8331,7 @@ void BG_CmdForRoll( playerState_t *ps, int anim, usercmd_t *pCmd )
 		break;
 
 	case BOTH_GETUP_BROLL_L:
-		pCmd->forwardmove = 0;
+		pCmd->forwardmove = RS_RollDiagonal( pCmd->forwardmove );	// RESOLVE 1.3.2: diagonais
 		pCmd->rightmove = -48;
 		//NOTE: speed is 400
 		break;

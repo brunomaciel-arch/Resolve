@@ -31,6 +31,8 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_pbOpen` | `1` | Quem leva um bloqueio perfeito não consegue bloquear enquanto o braço está jogado para trás: é a hora do contra-ataque (0 = consegue) |
 | `rs_pbOpenTime` | `1200` | Tempo, em ms, que o braço fica jogado para trás depois de levar um perfeito, igual para um sabre, dois sabres e bastão (0 = depende da animação do estilo) |
 | `rs_pbMashLock` | `400` | Anti-spam: se o bloqueio for solto e apertado de novo em menos destes ms, a nova pressão não pode dar perfeito |
+| `rs_guardResume` | `1` | Reapertar o bloqueio dentro de rs_pbMashLock continua o tempo de guarda de onde parou, se ela não defendeu nada (0 = começa do zero, só sem o perfeito) |
+| `rs_guardFree` | `1` | Quem defendeu um golpe de sabre, no perfeito ou no normal, pode soltar e reapertar na hora, com tempo novo e direito ao perfeito (0 = a trava vale sempre) |
 | `rs_counterWindow` | `600` | Contra-ataque: depois de um bloqueio perfeito, por estes ms o próximo golpe de quem defendeu tira mais dano |
 | `rs_counterBonus` | `25` | Contra-ataque: porcentagem de dano a mais no golpe dentro da janela |
 | `rs_disarmPosture` | `80` | Desarme: um bloqueio perfeito contra quem está com a postura acima deste valor arranca o sabre dele (0 = sem desarme) |
@@ -45,9 +47,13 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_blockPoorDamage` | `50` | Porcentagem do dano que passa num bloqueio ruim (0 a 100) |
 | `rs_blockPoorPosture` | `40` | Postura que o defensor ganha num bloqueio ruim |
 | `rs_guardEnterPosture` | `0` | Postura que o jogador ganha toda vez que aperta a tecla de bloqueio (0 = de graça) |
-| `rs_heavyGuardPosture` | `50` | Guarda pesada (andando devagar ou parado na guarda): porcentagem da postura dos bloqueios que ainda é cobrada |
+| `rs_heavyGuardPosture` | `50` | Guarda pesada (andando com a tecla de andar): porcentagem da postura dos bloqueios que ainda é cobrada |
 | `rs_heavyNormalMax` | `3000` | Guarda pesada: tempo de guarda máximo, em ms, para o bloqueio ainda ser normal (em vez de ruim) |
 | `rs_heavyPoorDamage` | `25` | Guarda pesada: porcentagem do dano que passa num bloqueio ruim |
+| `rs_heavyStill` | `0` | Guarda pesada também parado (1), ou só andando com a tecla de andar (0). Parado, a Postura continua caindo mais rápido |
+| `rs_repeatDrop` | `20` | Golpes seguidos na mesma direção: % a menos de Postura no defensor a cada repetição (20 = 15, 12, 9, 6). 0 = desligado |
+| `rs_repeatMin` | `40` | Golpes seguidos na mesma direção: o mínimo, em % da Postura normal |
+| `rs_repeatReset` | `3000` | Golpes seguidos na mesma direção: ms sem golpear para voltar ao normal (mudar a direção também volta) |
 | `rs_swingBlock` | `1` | Swingblock (MB2): bloqueio seguro no próprio golpe ergue a guarda quando ele acaba e segura chutes e socos. Não vale no ar (1 = ligado) |
 | `rs_meleeBlockPosture` | `5` | Postura que a guarda (ou o swingblock) ganha ao segurar um chute ou soco; metade na guarda pesada |
 | `rs_guardWalk` | `1` | Correndo com a guarda erguida, o personagem passa a andar. Só a tecla de andar (ou ficar parado) dá a guarda pesada (1 = ligado) |
@@ -78,8 +84,8 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 |---|---|---|
 | `rs_postureMax` | `100` | Postura máxima. O jogador nasce com 0; ao chegar no máximo, a postura quebra |
 | `rs_attackPosture` | `0` | Postura que um golpe comum dá a quem golpeia (0 = de graça) |
-| `rs_postureDecay` | `3` | Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar |
-| `rs_postureDelay` | `2000` | Depois de ganhar postura, quantos ms até ela começar a cair |
+| `rs_postureDecay` | `2` | Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar |
+| `rs_postureDelay` | `3000` | Depois de ganhar postura, quantos ms até ela começar a cair |
 | `rs_postureDecayHeavy` | `150` | Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido |
 | `rs_postureDecayMoving` | `50` | Porcentagem da queda correndo ou atacando. 50 = cai a metade |
 | `rs_postureDecayLowHP` | `30` | Porcentagem da queda quando a vida está quase no fim (sobe até 100% com a vida cheia) |
@@ -98,11 +104,28 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_specialsBlockable` | `0` | Golpes especiais (estocada, kata, salto) podem ser bloqueados pela guarda (1) ou são imbloqueáveis como no JKA (0) |
 | `rs_specialPosture` | `20` | Postura que quem usa um golpe especial (estocada, kata, salto) ganha |
 | `rs_specialOpening` | `1000` | Abertura depois de um golpe especial: por estes ms quem golpeou não pode bloquear nem atacar |
-| `rs_feintWindow` | `600` | Finta: até quantos ms depois do início do golpe a tecla de ligar o sabre ainda cancela o ataque |
+| `rs_stabFree` | `1` | Golpe em quem está caído (para a frente e ataque, perto dele): não custa Postura nem deixa abertura (0 = como os outros especiais) |
+| `rs_feintLimit` | `60` | Finta: até que parte do golpe dá para cancelar, em % do tempo que a lâmina leva para chegar em cada estilo (0 = sem finta) |
+| `rs_feintPosture` | `4` | Finta: Postura que a primeira custa; cada uma seguida custa mais isto (4, 8, 12, 16). 0 = de graça |
+| `rs_feintReset` | `3000` | Finta: ms sem fintar para o custo voltar ao da primeira |
+| `rs_feintBonus` | `5` | Postura a mais no defensor, no primeiro golpe depois de uma finta (não vale contra o perfeito) |
+| `rs_feintBonusTime` | `1000` | Por quantos ms depois da finta o golpe seguinte ainda ganha rs_feintBonus |
 | `rs_feintRecover` | `100` | Finta: tempo, em ms, até poder atacar de novo depois de cancelar um golpe |
 | `rs_idleStance` | `1` | Parado com o sabre ligado, o personagem fica na pose de desarmado (1) ou na pose de prontidão do JKA (0) |
 | `rs_idleMove` | `1` | Andando e correndo fora da guarda, usa os movimentos de desarmado (1) ou os de sabre do JKA (0) |
 | `rs_readyHold` | `300` | Depois de um golpe, a pose de prontidão continua por estes ms antes de relaxar |
+
+### Chute (1.3.2)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_kick` | `1` | Chute na tecla própria (+rs_kick) em todos os estilos; o ataque alternativo do bastão passa a arremessar (0 = como no JKA: só o bastão chuta, no alternativo) |
+| `rs_kickWait` | `5000` | Chute: espera, em ms, até o próximo, mesmo errando; vale também com as mãos livres e com a arma de fogo (0 = sem espera) |
+| `rs_kickPosture` | `5` | Chute: Postura em quem é acertado sem guarda |
+| `rs_kickPerfect` | `15` | Chute: Postura em quem acabou de levar um bloqueio perfeito (e cai) |
+| `rs_kickPush` | `40` | Chute: empurrão, em unidades por segundo, em quem não cai |
+| `rs_kickRoll` | `350` | Quem cai por um chute pode sair rolando depois destes ms (outras quedas: 700) |
+| `rs_throwOneBlade` | `1` | Sabre com mais de uma lâmina arremessado: só uma causa dano no voo, como o sabre comum (0 = todas) |
 
 ### Camera and Photo mode (1.0.4)
 
@@ -179,6 +202,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | Cvar | Default | Descrição (pt-BR) |
 |---|---|---|
 | `rs_hudStyle` | `1` | 1 = HUD completa do Resolve (Postura em cima da vida); 2 = HUD completa e a Postura no centro; 0 = HUD do JKA e a Postura no centro |
+| `rs_kickHint` | `0` | De uso interno: 1 = já avisou uma vez que o chute tem tecla própria |
 | `rs_hudRing` | `1` | Anel de guarda em volta da mira enquanto o bloqueio está pressionado (1 = ligado) |
 | `rs_hudPosture` | `1` | Barra de Postura (1 = ligada) |
 | `rs_hudX` | `0` | Desloca a barra de Postura (ou o canto da vida, na HUD completa) na horizontal, em pixels da tela virtual 640x480 |

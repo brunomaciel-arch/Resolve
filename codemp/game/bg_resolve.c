@@ -225,6 +225,24 @@ int RS_GunTorsoAnim( const playerState_t *ps ) {
 }
 
 /*
+Chute na tecla própria (rs_kick, 1.3.2). Vale com o sabre em qualquer estilo
+(PM_RsSaberKick, bg_saber.c), com as mãos livres e com a arma de fogo na mão. A
+espera (rs_kickWait) é uma só para todos, e o chute que erra também a gasta.
+*/
+qboolean RS_KickWanted( void ) {
+	const playerState_t *ps = pm->ps;
+
+	return ( ( pm->cmd.buttons & BUTTON_RS_KICK ) && RS_KickRule( ps ) && !RS_KickWaitMs( ps, pm->cmd.serverTime )
+		&& ps->stats[STAT_HEALTH] > 0 && ps->stats[STAT_RS_BREAK] <= 0 && !ps->m_iVehicleNum && !ps->emplacedIndex
+		&& ps->forceHandExtend == HANDEXTEND_NONE && ps->saberLockTime <= pm->cmd.serverTime ) ? qtrue : qfalse;
+}
+
+// com a tecla própria, o ataque alternativo do bastão arremessa, como nos outros estilos
+qboolean RS_StaffThrows( const playerState_t *ps ) {
+	return RS_KickRule( ps );
+}
+
+/*
 Armas de fogo (1.2.0): decide, antes do tiro, se o quadro é de mira. Mirando,
 os botões seguem para o jogo. Sem mirar, saem do comando e viram soco ou chute
 (feitos no PM_Weapon, que tem os tempos da arma).
@@ -237,6 +255,12 @@ static void RS_GunCmd( playerState_t *ps ) {
 	*flags2 &= ~( RS_FLAG2_GUNPUNCH | RS_FLAG2_GUNKICK );
 	if ( !RS_GunRule( ps ) ) {
 		*flags2 &= ~( RS_FLAG2_GUNAIM | RS_FLAG2_GUNHELD );
+		return;
+	}
+
+	if ( !charging && RS_KickWanted() ) {	// 1.3.2: a tecla de chute vale mesmo na mira
+		*flags2 = ( *flags2 & ~RS_FLAG2_GUNAIM ) | RS_FLAG2_GUNKICK;
+		pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK );
 		return;
 	}
 
@@ -300,7 +324,7 @@ static void RS_PistolCmd( playerState_t *ps ) {
 	int				*flags2 = &ps->stats[STAT_RS_FLAGS2];
 	const qboolean	attack = ( pm->cmd.buttons & BUTTON_ATTACK ) ? qtrue : qfalse;
 	const qboolean	alt = ( pm->cmd.buttons & BUTTON_ALT_ATTACK ) ? qtrue : qfalse;
-	const qboolean	block = ( pm->cmd.buttons & BUTTON_RS_BLOCK ) ? qtrue : qfalse;
+	const qboolean	block = ( ( pm->cmd.buttons & BUTTON_RS_BLOCK ) || RS_KickWanted() ) ? qtrue : qfalse;	// 1.3.2: o chute também tira a mira
 
 	if ( !RS_PistolForm( ps ) || ps->weapon != WP_SABER ) {
 		RS_PistolStop( ps );
@@ -374,6 +398,8 @@ void RS_FilterCmd( void ) {
 	rsForcedWalk = qfalse;
 	ps->stats[STAT_RS_FLAGS2] &= ~RS_FLAG2_GUARDWALK;
 	RS_FistsCmd( ps );
+	if ( RS_FistsKick() && RS_KickWanted() )	// 1.3.2: mãos livres: a tecla de chute é o alternativo
+		pm->cmd.buttons = ( pm->cmd.buttons & ~BUTTON_ATTACK ) | BUTTON_ALT_ATTACK;
 	RS_GunCmd( ps );
 	RS_PistolCmd( ps );
 	if ( !rsParams.rs_enable )
@@ -382,7 +408,7 @@ void RS_FilterCmd( void ) {
 	// 1.3.0: preparação do duelo: nada de atacar, bloquear ou usar a Força até começar
 	if ( RS_DuelPreparing( ps, pm->cmd.serverTime ) )
 		pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_FORCEPOWER | BUTTON_FORCEGRIP
-			| BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_USE | BUTTON_RS_BLOCK | BUTTON_RS_FEINT | BUTTON_RS_GRAPPLE );
+			| BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_USE | BUTTON_RS_BLOCK | BUTTON_RS_FEINT | BUTTON_RS_GRAPPLE | BUTTON_RS_KICK );
 
 	if ( !RS_PostureBroken( ps ) || rsParams.rs_breakMode == RS_BREAK_KNOCKDOWN ) {
 		if ( !RS_PostureBroken( ps ) ) {
@@ -409,19 +435,23 @@ void RS_FilterCmd( void ) {
 			pm->cmd.upmove = 0;
 	}
 	pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_FORCEPOWER | BUTTON_FORCEGRIP
-		| BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_USE );
+		| BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_USE | BUTTON_RS_KICK );
 }
 
 static void RS_ReleaseGuard( playerState_t *ps ) {
 	if ( ps->stats[STAT_RS_GUARD] > 0 )
 		ps->stats[STAT_RS_GUARD] = -1;
+	RS_SetHeld( ps, 0 );	// 1.3.2: quem golpeou, chutou ou perdeu a guarda não tem tempo a continuar
 }
 
 /*
 Finta: troca o golpe pela pose de prontidão. O que o golpe já tiver
-custado de Postura (só os especiais custam) não volta.
+custado de Postura (só os especiais custam) não volta. 1.3.2: a finta também
+custa (4, 8, 12, 16...), e pode quebrar a Postura de quem abusa dela.
 */
 static void RS_DoFeint( playerState_t *ps ) {
+	int cost;
+
 	ps->saberBlocked = BLOCKED_NONE;
 	ps->torsoTimer = 0;
 	if ( PM_InSaberAnim( ps->legsAnim ) )
@@ -433,6 +463,9 @@ static void RS_DoFeint( playerState_t *ps ) {
 	ps->weaponstate = WEAPON_READY;
 	ps->stats[STAT_RS_SWING] = rsParams.rs_readyHold > 0 ? -RS_Clamp( rsParams.rs_readyHold, 0, RS_STAT_MAXVALUE ) : 0;
 	ps->stats[STAT_RS_FLAGS] |= RS_FLAG_FEINTED;
+	cost = RS_FeintCost( ps );
+	RS_FeintNote( ps, pm->cmd.serverTime );
+	RS_AddPosture( ps, cost );
 }
 
 /*
@@ -447,7 +480,7 @@ void RS_PmoveFrame( void ) {
 	int				msec = pml.msec;
 	int				*flags = &ps->stats[STAT_RS_FLAGS];
 	int				*flags2 = &ps->stats[STAT_RS_FLAGS2];
-	qboolean		blockBtn, feintBtn, blockPressed, feintPressed, canGuard, onGround, autoGuard, offBalance;
+	qboolean		blockBtn, feintBtn, blockPressed, feintPressed, canGuard, onGround, autoGuard, offBalance, moving;
 
 	if ( !rsParams.rs_enable ) {
 		ps->stats[STAT_RS_GUARD] = 0;
@@ -455,11 +488,13 @@ void RS_PmoveFrame( void ) {
 		ps->stats[STAT_RS_SWING] = 0;
 		*flags = 0;
 		*flags2 = 0;
+		RS_MemoClear( ps );
 		return;
 	}
 
 	if ( msec < 0 )
 		msec = 0;
+	RS_MemoExpire( ps, pm->cmd.serverTime );
 
 	// --- postura quebrada (ou abertura de especial): conta para baixo
 	if ( ps->stats[STAT_RS_BREAK] > 0 ) {
@@ -523,10 +558,10 @@ void RS_PmoveFrame( void ) {
 	canGuard = RS_CanUseGuard( ps );
 	onGround = ( ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
 
-	// --- guarda pesada: andando devagar (tecla de andar) ou parado, no chão.
-	// A corrida reduzida a andar pela guarda (rs_guardWalk) não conta.
-	if ( ( ( ( pm->cmd.buttons & BUTTON_WALKING ) && !rsForcedWalk ) || ( !pm->cmd.forwardmove && !pm->cmd.rightmove ) )
-		&& onGround )
+	// --- guarda pesada: andando com a tecla de andar, no chão. A corrida reduzida a andar
+	// pela guarda (rs_guardWalk) não conta. 1.3.2: parado também não (rs_heavyStill 1 = conta).
+	moving = ( pm->cmd.forwardmove || pm->cmd.rightmove ) ? qtrue : qfalse;
+	if ( onGround && ( moving ? ( ( pm->cmd.buttons & BUTTON_WALKING ) && !rsForcedWalk ) : rsParams.rs_heavyStill ) )
 		*flags |= RS_FLAG_HEAVY;
 	else
 		*flags &= ~RS_FLAG_HEAVY;
@@ -554,7 +589,12 @@ void RS_PmoveFrame( void ) {
 	if ( ps->stats[STAT_RS_GUARD] > 0 ) {
 		// soltou, perdeu o sabre, quebrou a guarda ou começou a atacar: a guarda cai
 		if ( !blockBtn || !canGuard || offBalance || ps->stats[STAT_RS_BREAK] > 0 || ps->stats[STAT_RS_SWING] > 0 ) {
+			const int held = ( !blockBtn && canGuard && !offBalance && ps->stats[STAT_RS_BREAK] <= 0 && ps->stats[STAT_RS_SWING] <= 0 ) ? RS_GuardMs( ps ) : 0;
+
 			RS_ReleaseGuard( ps );
+			// 1.3.2: soltou uma guarda que não defendeu nada: reapertar logo continua daqui
+			if ( rsParams.rs_guardResume && !RS_MemoGet( ps, RS_MEMO_DEFENDED ) )
+				RS_SetHeld( ps, held );
 			// soltou o bloqueio no meio de uma aparada: pode atacar na hora (contra-ataque)
 			if ( !blockBtn && ps->stats[STAT_RS_BREAK] <= 0 && PM_SaberInParry( ps->saberMove )
 				&& !( *flags & RS_FLAG_STAGGER ) && ps->weaponTime > 0 )
@@ -576,12 +616,21 @@ void RS_PmoveFrame( void ) {
 			&& ps->stats[STAT_RS_SWING] <= 0
 			&& !BG_SaberInAttack( ps->saberMove ) )
 		{
-			if ( RS_MsSinceRelease( ps ) < rsParams.rs_pbMashLock || ( *flags2 & RS_FLAG2_GUARDWAIT ) )
+			int resume = 0;
+
+			// anti-spam. 1.3.2: pune só a guarda vazia; quem defendeu um golpe reaperta livre
+			if ( *flags2 & RS_FLAG2_GUARDWAIT )
 				*flags |= RS_FLAG_MASHLOCK;
+			else if ( RS_MsSinceRelease( ps ) < rsParams.rs_pbMashLock && !( rsParams.rs_guardFree && RS_MemoGet( ps, RS_MEMO_DEFENDED ) ) ) {
+				*flags |= RS_FLAG_MASHLOCK;
+				resume = rsParams.rs_guardResume ? RS_HeldMs( ps ) : 0;
+			}
 			else
 				*flags &= ~RS_FLAG_MASHLOCK;
 
-			ps->stats[STAT_RS_GUARD] = 1;
+			ps->stats[STAT_RS_GUARD] = 1 + resume;
+			RS_SetHeld( ps, 0 );
+			RS_MemoSet( ps, RS_MEMO_DEFENDED, 0 );
 			*flags2 &= ~( RS_FLAG2_SWINGBLOCK | RS_FLAG2_GUARDWAIT );
 			if ( RS_AddPosture( ps, RS_ScaleCost( rsParams.rs_guardEnterPosture, ( *flags & RS_FLAG_HEAVY ) ? qtrue : qfalse ) ) )
 				RS_ReleaseGuard( ps );	// entrar na guarda encheu a postura e ela quebrou
@@ -627,19 +676,20 @@ void RS_OnSaberMove( int oldMove, int newMove ) {
 
 	// um especial que termina deixa uma abertura (aplicada no próximo quadro,
 	// depois que o código do sabre terminar de ajustar o weaponTime)
-	if ( RS_IsSpecialMove( oldMove ) && !RS_IsSpecialMove( newMove ) && rsParams.rs_specialOpening > 0 )
+	if ( RS_IsSpecialMove( oldMove ) && !RS_IsSpecialMove( newMove ) && rsParams.rs_specialOpening > 0 && !RS_FreeSpecial( oldMove ) )
 		ps->stats[STAT_RS_FLAGS] |= RS_FLAG_OPENING;
 
 	if ( !newSwing )
 		return;
 
 	ps->stats[STAT_RS_SWING] = 1;
+	RS_MemoSet( ps, RS_MEMO_CHAINED, PM_SaberInStart( newMove ) ? 0 : 1 );	// 1.3.2
 	RS_ReleaseGuard( ps );
 	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_QUICKGO ) {	// é o ataque rápido: o próximo quadro corta a preparação
 		ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_QUICKGO;
 		ps->stats[STAT_RS_FLAGS] |= RS_FLAG_QUICKCUT;
 	}
-	RS_AddPosture( ps, RS_IsSpecialMove( newMove ) ? rsParams.rs_specialPosture : rsParams.rs_attackPosture );
+	RS_AddPosture( ps, !RS_IsSpecialMove( newMove ) ? rsParams.rs_attackPosture : RS_FreeSpecial( newMove ) ? 0 : rsParams.rs_specialPosture );
 }
 
 /*

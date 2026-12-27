@@ -89,6 +89,77 @@ RS_CAM_THIRD	Third person	Terceira pessoa
 RS_CAM_THIRD_D	Camera behind the character also with guns and Force (the saber is always in third person).	Câmera atrás do personagem também com armas e Força (com o sabre ela é sempre em terceira pessoa).
 RS_CAM_VERT	Height	Altura
 RS_CAM_VERT_D	Height of the point the camera looks at.	Altura do ponto para onde a câmera olha.
+RS_CB_C2	2, 4, 6, 8...	2, 4, 6, 8...
+RS_CB_C4	4, 8, 12, 16...	4, 8, 12, 16...
+RS_CB_C6	6, 12, 18, 24...	6, 12, 18, 24...
+RS_CB_COST	Feint cost	Custo da finta
+RS_CB_COST_D	Posture each feint in a row costs. After 3 s without feinting it goes back to the first.	Postura que cada finta seguida custa. Depois de 3 s sem fintar, volta ao custo da primeira.
+RS_CB_D1	1	1
+RS_CB_D2	2	2
+RS_CB_D3	3	3
+RS_CB_D4	4	4
+RS_CB_D5	5	5
+RS_CB_D6	6	6
+RS_CB_DECAY	Falls per second	Cai por segundo
+RS_CB_DECAY_D	Faster in guard standing still or walking; slower running, swinging or wounded.	Mais rápido na guarda, parado ou devagar; mais lento correndo, golpeando ou ferido.
+RS_CB_DELAY	Starts after	Começa depois de
+RS_CB_DELAY_D	Time without gaining Posture before it starts to fall.	Tempo sem ganhar Postura até ela começar a cair.
+RS_CB_FEINT	Feint works up to	Finta possível até
+RS_CB_FEINT_D	How much of the swing can still be canceled, before the blade arrives. The time depends on the style.	Que parte do golpe ainda dá para cancelar, antes de a lâmina chegar. O tempo depende do estilo.
+RS_CB_FREE	Free after a block	Livre depois de defender
+RS_CB_FREEF	Free	De graça
+RS_CB_FREE_D	Whoever blocked a saber blow, perfect or normal, can press again at once with a fresh guard, perfect included.	Quem defendeu um golpe de sabre, no perfeito ou no normal, reaperta na hora com a guarda nova e direito ao perfeito.
+RS_CB_GUARD	Guard	Guarda
+RS_CB_HEAVY	Heavy guard	Guarda pesada
+RS_CB_HEAVY_D	The heavy guard costs half the Posture. Standing still, Posture recovers faster either way.	A guarda pesada custa metade da Postura. Parado, a Postura cai mais rápido de qualquer jeito.
+RS_CB_HV0	Walk key only	Só com a tecla de andar
+RS_CB_HV1	Also standing still	Também parado
+RS_CB_K10	+10 Posture	+10 de Postura
+RS_CB_K15	+15 Posture	+15 de Postura
+RS_CB_K20	+20 Posture	+20 de Postura
+RS_CB_K25	+25 Posture	+25 de Postura
+RS_CB_K5	+5 Posture	+5 de Postura
+RS_CB_KICK	Kick	Chute
+RS_CB_KICKKEY	Kick on its own key	Chute na tecla própria
+RS_CB_KICKKEY_D	Every style kicks, and the staff throws with the alternate attack. Off: only the staff kicks, as in JKA. Set the key in Keys.	Todos os estilos chutam, e o bastão arremessa no ataque alternativo. Desligado: só o bastão chuta, como no JKA. Defina a tecla em Teclas.
+RS_CB_KPERF	After a perfect block	Depois de um perfeito
+RS_CB_KPERF_D	Posture the kick adds to whoever just took a perfect block. They also fall, unless it breaks their Posture.	Postura que o chute soma em quem acabou de levar um perfeito. Ele também cai, a não ser que a Postura quebre.
+RS_CB_KROLL	Roll after a kick	Rolar depois do chute
+RS_CB_KROLL_D	How soon whoever fell to a kick can roll away. Other falls: 0.7 s.	Em quanto tempo quem caiu por um chute pode sair rolando. Outras quedas: 0,7 s.
+RS_CB_KWAIT	Wait between kicks	Espera entre chutes
+RS_CB_KWAIT_D	Also counts when the kick misses.	Conta também quando o chute erra.
+RS_CB_M10	-10% Posture	-10% de Postura
+RS_CB_M20	-20% Posture	-20% de Postura
+RS_CB_M30	-30% Posture	-30% de Postura
+RS_CB_NOFEINT	No feint	Sem finta
+RS_CB_NOWAIT	None	Nenhuma
+RS_CB_P40	40%	40%
+RS_CB_P50	50%	50%
+RS_CB_P60	60%	60%
+RS_CB_P70	70%	70%
+RS_CB_P80	80%	80%
+RS_CB_POST	Posture recovery	Recuperação da Postura
+RS_CB_R250	From 0.25 s	A partir de 0,25 s
+RS_CB_R350	From 0.35 s	A partir de 0,35 s
+RS_CB_R500	From 0.5 s	A partir de 0,5 s
+RS_CB_R700	From 0.7 s	A partir de 0,7 s
+RS_CB_REPEAT	Same direction, each time	Mesma direção, a cada golpe
+RS_CB_REPEAT_D	Swings in a row in the same direction press less: 15, 12, 9, 6. Changing direction, or 3 s without swinging, goes back to 15.	Golpes seguidos na mesma direção pressionam menos: 15, 12, 9, 6. Mudar a direção, ou 3 s sem golpear, volta a 15.
+RS_CB_RES0	Starts over	Começa do zero
+RS_CB_RES1	Time goes on	O tempo continua
+RS_CB_RESUME	Pressing again at once	Reapertar em seguida
+RS_CB_RESUME_D	Letting go and pressing again within 0.4 s, after a guard that blocked nothing, does not renew the guard time.	Soltar e apertar de novo em menos de 0,4 s, depois de uma guarda que não defendeu nada, não renova o tempo da guarda.
+RS_CB_S1000	1 s	1 s
+RS_CB_S10000	10 s	10 s
+RS_CB_S1500	1.5 s	1,5 s
+RS_CB_S2000	2 s	2 s
+RS_CB_S2500	2.5 s	2,5 s
+RS_CB_S3000	3 s	3 s
+RS_CB_S3500	3.5 s	3,5 s
+RS_CB_S4000	4 s	4 s
+RS_CB_S5000	5 s	5 s
+RS_CB_S7000	7 s	7 s
+RS_CB_SWING	Swings and feint	Golpes e finta
 RS_CG_ADVANCED	Advanced	Avançado
 RS_CG_CAPS	Capture limit	Limite de capturas
 RS_CG_CLOSED	Closed	Fechada
@@ -160,8 +231,8 @@ RS_C_SOUND	Sound	Som
 RS_C_UI	Interface	Interface
 RS_C_VIDEO	Display	Tela
 RS_DEFAULT_KEYS	Use recommended keys	Usar teclas recomendadas
-RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, grapple on G, Resolve menu on F7, Photo mode on F8.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8.
-RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · G · F7 · F8	Mouse 2 · Mouse 3 · G · F7 · F8
+RS_DEFAULT_KEYS_D	Block on the right mouse button, alternate attack on the wheel button, grapple on G, kick on X if it is free, Resolve menu on F7, Photo mode on F8.	Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, chute no X se ele estiver livre, menu do Resolve no F7, Photo mode no F8.
+RS_DEFAULT_KEYS_S	Mouse 2 · Mouse 3 · G · X · F7 · F8	Mouse 2 · Mouse 3 · G · X · F7 · F8
 RS_DETAIL_EMPTY	Point at an option to see what it does.	Aponte para uma opção para ver o que ela faz.
 RS_DISM_FULL	Full	Completo
 RS_DISM_LIMBS	Limbs only	Só membros
@@ -411,7 +482,7 @@ RS_K_3RD_D	Switches between first and third person.	Troca entre primeira e terce
 RS_K_ABSORB	Absorb	Absorção
 RS_K_ABSORB_D	Force Absorb.	Absorção da Força.
 RS_K_ALT	Alternate attack	Ataque alternativo
-RS_K_ALT_D	Saber: throws it (staff with a direction: kick; Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.	Sabre: arremessa (bastão com uma direção: chute; Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute.
+RS_K_ALT_D	Saber: throws it, staff included (Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.	Sabre: arremessa, até o bastão (Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute.
 RS_K_ATTACK	Attack	Atacar
 RS_K_ATTACK_D	Swings the saber or fires the weapon.	Golpeia com o sabre ou atira com a arma.
 RS_K_BACK	Backpedal	Andar para trás
@@ -454,6 +525,8 @@ RS_K_INVP	Previous item	Item anterior
 RS_K_INVP_D	Selects the previous item.	Escolhe o item anterior.
 RS_K_JUMP	Jump	Pular
 RS_K_JUMP_D	Jumps. Hold for a Force jump.	Pula. Segure para o pulo da Força.
+RS_K_KICK	Kick (suggested: X)	Chute (sugestão: X)
+RS_K_KICK_D	In every style, to the side you are moving. Right after your perfect block it knocks down and adds Posture. Lowers your guard; 5 s between kicks, even if it misses.	Em todos os estilos, para o lado em que você anda. Logo depois do seu perfeito, derruba e soma Postura. Baixa a sua guarda; 5 s entre chutes, mesmo errando.
 RS_K_LEFT	Step left	Passo à esquerda
 RS_K_LEFT_D	Steps to the left.	Anda de lado para a esquerda.
 RS_K_LIGHT	Lightning	Relâmpago
@@ -539,7 +612,7 @@ RS_K_W8_D	Readies the Golan Arms flechette.	Pega a flechette Golan Arms.
 RS_K_W9	Merr-Sonn launcher	Lançador Merr-Sonn
 RS_K_W9_D	Readies the rocket launcher.	Pega o lança-foguetes.
 RS_K_WALK	Walk / run	Andar / correr
-RS_K_WALK_D	Held: switches between walking and running. Walking slowly also gives Resolve's heavy guard.	Segurando: troca entre andar e correr. Andar devagar também dá a guarda pesada do Resolve.
+RS_K_WALK_D	Held: switches between walking and running. In guard, walking gives Resolve's heavy guard.	Segurando: troca entre andar e correr. Andar devagar também dá a guarda pesada do Resolve.
 RS_K_WN	Next weapon	Próxima arma
 RS_K_WN_D	Selects the next weapon.	Escolhe a próxima arma.
 RS_K_WP	Previous weapon	Arma anterior
@@ -737,6 +810,7 @@ RS_QG_TITLE	Quick game	Jogo rápido
 RS_Q_BODY	Your settings are already saved.	Os seus ajustes já estão salvos.
 RS_Q_TITLE	Quit Jedi Academy?	Sair do Jedi Academy?
 RS_RC_ARENA	Arena	Arena
+RS_RC_COMBAT	Combat	Combate
 RS_RC_CROSS	Crosshair	Mira
 RS_RC_DUEL	Duels	Duelos
 RS_RC_FEEL	Guard and Posture	Guarda e Postura
@@ -877,17 +951,22 @@ RS_TC_BLUE	Blue	Azul
 RS_TC_DEFAULT	Default	Padrão
 RS_TC_RED	Red	Vermelha
 RS_TIP_1	Hold block just before the hit lands: within 150 ms it is a PERFECT block.	Segure o bloqueio logo antes do golpe chegar: até 150 ms é um bloqueio PERFEITO.
-RS_TIP_10	Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.	Finta: aperte a tecla do sabre nos primeiros 0,6 s do golpe para cancelar. Os bots caem.
+RS_TIP_10	Feint: press the saber key early in a swing to cancel it. Each one in a row costs more Posture.	Finta: aperte a tecla do sabre no começo do golpe para cancelar. Cada uma seguida custa mais Postura.
 RS_TIP_11	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
 RS_TIP_12	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
 RS_TIP_13	Your guard covers 240 degrees in front. Hits from behind always land.	A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam.
 RS_TIP_14	F8 opens Photo mode. In demos and against bots: P plays and pauses, V records a video, click takes a photo.	F8 abre o Photo mode. Em demos e contra bots: P toca e pausa, V grava um vídeo, clique tira foto.
+RS_TIP_15	After a PERFECT block, choose: strike for more damage, or KICK to add Posture and knock them down.	Depois de um PERFEITO, escolha: golpear tira mais vida; CHUTAR soma Postura e derruba.
+RS_TIP_16	Swinging the same way again and again presses less and less. Change direction.	Golpear sempre para o mesmo lado pressiona cada vez menos. Mude a direção.
+RS_TIP_17	Blocked a blow? Let go and press again right away: a fresh guard, perfect included.	Defendeu um golpe? Solte e aperte de novo na hora: guarda nova, com direito ao perfeito.
+RS_TIP_18	Tapping block at nothing does not renew the guard: its time goes on, with no perfect.	Tocar o bloqueio à toa não renova a guarda: o tempo dela continua, sem perfeito.
+RS_TIP_19	Knocked down by a kick? Any direction rolls you away before the next blow lands.	Caiu por um chute? Qualquer direção faz você sair rolando antes do próximo golpe.
 RS_TIP_2	Only the defender's Posture fills. Attacking is free; being blocked perfectly is not.	Só a Postura de quem defende enche. Atacar é de graça; levar um perfeito, não.
 RS_TIP_3	Holding the guard too long turns it BAD: half the damage gets through.	Segurar a guarda tempo demais vira RUIM: metade do dano passa.
 RS_TIP_4	A full Posture bar breaks your guard for 3 seconds. The next hit is a DECISIVE BLOW.	Barra de Postura cheia quebra a guarda por 3 segundos. O próximo golpe é DECISIVO.
 RS_TIP_5	After a PERFECT block you have 0.6 s to counter for 25% more damage.	Depois de um PERFEITO você tem 0,6 s para contra-atacar com 25% a mais.
 RS_TIP_6	Quick attack: in guard, press and hold attack, then let go of block. The swing skips its wind-up.	Ataque rápido: na guarda, segure o ataque e solte o bloqueio. O golpe sai sem preparação.
-RS_TIP_7	Standing still or walking slowly in guard is a HEAVY guard: blocks cost half the Posture.	Parado ou andando devagar na guarda é GUARDA PESADA: os bloqueios custam metade da Postura.
+RS_TIP_7	Walking in guard with the walk key is a HEAVY guard: blocks cost half the Posture.	Andar na guarda com a tecla de andar é GUARDA PESADA: os bloqueios custam metade da Postura.
 RS_TIP_8	Swingblock: hold block during your swing and the guard comes up the moment it ends. Not in the air.	Swingblock: segure o bloqueio no seu golpe e a guarda sobe assim que ele acaba. No ar não vale.
 RS_TIP_9	Special moves go through any guard, but leave the attacker open for a second. Punish them.	Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna.
 RS_TM_AUTO	Auto	Automática

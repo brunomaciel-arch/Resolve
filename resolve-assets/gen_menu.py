@@ -77,10 +77,10 @@ bind("b_bloqueio", "Bloquear (segure):", "+rs_block", L, y,
      "Segure para erguer a guarda. Soltar no meio da aparada libera o ataque na hora.")
 y += 20
 bind("b_alt", "Ataque alternativo:", "+altattack", L, y,
-     "Arremesso do sabre. No estilo bastao, com uma direcao, e o chute.")
+     "Arremesso do sabre, em todos os estilos.")
 y += 20
 bind("b_finta", "Finta / ligar sabre:", "weapon 1", L, y,
-     "No comeco do golpe (ate 0,6 s), cancela o ataque. Fora dele, liga e desliga o sabre.")
+     "No comeco do golpe, cancela o ataque. Fora dele, liga e desliga o sabre.")
 y += 20
 bind("b_menu", "Este menu:", "rs_menu", L, y, "Tecla para abrir este menu dentro do jogo.")
 y += 20

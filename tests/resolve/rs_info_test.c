@@ -41,15 +41,15 @@ static void Fake_Cvar_Register( vmCvar_t *vmCvar, const char *name, const char *
 	vmCvar->value = (float)atof( def );
 }
 /* configuração salva de quem já jogou */
-static char svRate[16], svSpeed[16], svSaved[16];
-static char *svOf( const char *n ) { return !strcmp( n, "rs_pistolRate" ) ? svRate : !strcmp( n, "rs_pistolSpeed" ) ? svSpeed : svSaved; }
+static char svRate[16], svSpeed[16], svSaved[16], svDelay[16] = "2000", svDecay[16] = "3";
+static char *svOf( const char *n ) { return !strcmp( n, "rs_pistolRate" ) ? svRate : !strcmp( n, "rs_pistolSpeed" ) ? svSpeed : !strcmp( n, "rs_postureDelay" ) ? svDelay : !strcmp( n, "rs_postureDecay" ) ? svDecay : svSaved; }
 static void Fake_RegSaved( vmCvar_t *cv, const char *name, const char *def, uint32_t flags ) {
 	(void)def;
 	CHECK( !strcmp( name, "rs_rulesSaved" ) && ( flags & CVAR_ARCHIVE ), "só registra a marca, e salva" );
 	Q_strncpyz( cv->string, svSaved, sizeof( cv->string ) ); cv->integer = atoi( svSaved );
 }
 static void Fake_SetSaved( const char *name, const char *v ) { Q_strncpyz( svOf( name ), v, 16 ); }
-static void Fake_UpdSaved( vmCvar_t *cv ) { Q_strncpyz( cv->string, cv == &rs_pistolRate ? svRate : svSpeed, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); }
+static void Fake_UpdSaved( vmCvar_t *cv ) { Q_strncpyz( cv->string, cv == &rs_pistolRate ? svRate : cv == &rs_pistolSpeed ? svSpeed : cv == &rs_postureDelay ? svDelay : svDecay, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); }
 static void savedInit( const char *rate, const char *speed, const char *mark ) {
 	Q_strncpyz( svRate, rate, 16 ); Q_strncpyz( svSpeed, speed, 16 ); Q_strncpyz( svSaved, mark, 16 );
 	Fake_UpdSaved( &rs_pistolRate ); Fake_UpdSaved( &rs_pistolSpeed );
@@ -113,10 +113,25 @@ int main( int argc, char **argv ) {
 	/* 1.3.1: padrão novo da pistola chega a quem tem o antigo salvo, uma vez só */
 	CHECK( rs_pistolRate.integer == 130 && rs_pistolSpeed.integer == 130, "pistola do estilo: 130%% da comum" );
 	fakeImport.Cvar_Register = Fake_RegSaved; fakeImport.Cvar_Set = Fake_SetSaved; fakeImport.Cvar_Update = Fake_UpdSaved;
-	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "131" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
+	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "132" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
 	savedInit( "150", "120", "0" ); CHECK( rsParams.rs_pistolRate == 150 && rsParams.rs_pistolSpeed == 130, "valor escolhido pela pessoa fica" );
 	savedInit( "120", "120", "131" ); CHECK( rsParams.rs_pistolRate == 120 && rsParams.rs_pistolSpeed == 120, "escolheu 120 depois: fica" );
-	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "131" ), "instalação nova" );
+	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "132" ), "instalação nova" );
+	/* 1.3.2: recuperação da Postura mais lenta: padrão antigo, par do Hardcore antigo e escolhas da pessoa */
+	{
+		static const struct { const char *delay, *decay, *mark; int wantDelay, wantDecay; } c[] = {
+			{ "2000", "3", "131", 3000, 2 }, { "2500", "2", "131", 3500, 1 }, { "1500", "5", "0", 1500, 5 }, { "4000", "3", "131", 4000, 2 },
+			{ "2500", "3", "131", 2500, 2 }, { "2000", "3", "132", 2000, 3 }, { "2500", "2", "132", 2500, 2 }, { "3000", "2", "0", 3000, 2 },
+		};
+		int k;
+		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
+			Q_strncpyz( svDelay, c[k].delay, 16 ); Q_strncpyz( svDecay, c[k].decay, 16 );
+			Q_strncpyz( rs_postureDelay.string, c[k].delay, 16 ); rs_postureDelay.integer = atoi( c[k].delay );
+			Q_strncpyz( rs_postureDecay.string, c[k].decay, 16 ); rs_postureDecay.integer = atoi( c[k].decay );
+			savedInit( "130", "130", c[k].mark );
+			CHECK( rsParams.rs_postureDelay == c[k].wantDelay && rsParams.rs_postureDecay == c[k].wantDecay, "salvo %s e %s (marca %s): virou %d e %d", c[k].delay, c[k].decay, c[k].mark, rsParams.rs_postureDelay, rsParams.rs_postureDecay );
+		}
+	}
 	fakeImport.Cvar_Register = Fake_Cvar_Register;
 
 	/* console do servidor */

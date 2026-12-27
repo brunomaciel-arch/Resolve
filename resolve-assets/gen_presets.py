@@ -21,7 +21,7 @@ PRESETS = {
                 "rs_botSkill": "1"},
                {"rs_hudTiming": "1"}),
     "hardcore": ("Hardcore: perfeito em 100 ms, postura recupera devagar, golpe decisivo +75%, bots Mestre.",
-                 {"rs_pbWindow": "100", "rs_blockNormalMax": "1500", "rs_postureDecay": "2", "rs_postureDelay": "2500",
+                 {"rs_pbWindow": "100", "rs_blockNormalMax": "1500", "rs_postureDecay": "1", "rs_postureDelay": "3500",
                   "rs_breakDamageBonus": "75", "rs_pbMashLock": "500", "rs_botSkill": "3"},
                  {"rs_hudTiming": "0"}),
 }

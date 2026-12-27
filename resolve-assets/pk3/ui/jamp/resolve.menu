@@ -116,7 +116,7 @@
 			textaligny 0
 			forecolor 0.95 0.96 0.98 1
 			cvar "+altattack"
-			desctext "Arremesso do sabre. No estilo bastao, com uma direcao, e o chute."
+			desctext "Arremesso do sabre, em todos os estilos."
 			visible 1
 		}
 
@@ -133,7 +133,7 @@
 			textaligny 0
 			forecolor 0.95 0.96 0.98 1
 			cvar "weapon 1"
-			desctext "No comeco do golpe (ate 0,6 s), cancela o ataque. Fora dele, liga e desliga o sabre."
+			desctext "No comeco do golpe, cancela o ataque. Fora dele, liga e desliga o sabre."
 			visible 1
 		}
 

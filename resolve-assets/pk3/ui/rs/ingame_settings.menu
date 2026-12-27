@@ -1380,6 +1380,18 @@
 			type			13
 			rect			236 186 372 19
 			rsStyle			3		// ROW
+			text		@RS_K_KICK
+			cvar		"+rs_kick"
+			descText		@RS_K_KICK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
 			text		@RS_K_GRAPPLE
 			cvar		"+rs_grapple"
 			descText		@RS_K_GRAPPLE_D
@@ -1390,7 +1402,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 206 372 19
+			rect			236 226 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_DIM
 			cvar		"rs_dim"
@@ -1402,7 +1414,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 226 372 19
+			rect			236 246 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_RSMENU
 			cvar		"rs_menu"
@@ -1414,7 +1426,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 246 372 19
+			rect			236 266 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_PHOTO
 			cvar		"rs_photo"
@@ -1426,7 +1438,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 266 372 19
+			rect			236 286 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_SHOT
 			cvar		"screenshot"
@@ -1439,7 +1451,7 @@
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 294 372 24
+			rect			236 314 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S
@@ -3076,6 +3088,18 @@
 			type			13
 			rect			236 186 372 19
 			rsStyle			3		// ROW
+			text		@RS_K_KICK
+			cvar		"+rs_kick"
+			descText		@RS_K_KICK_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"keys_resolve"
+			type			13
+			rect			236 206 372 19
+			rsStyle			3		// ROW
 			text		@RS_K_GRAPPLE
 			cvar		"+rs_grapple"
 			descText		@RS_K_GRAPPLE_D
@@ -3086,7 +3110,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 206 372 19
+			rect			236 226 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_DIM
 			cvar		"rs_dim"
@@ -3098,7 +3122,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 226 372 19
+			rect			236 246 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_RSMENU
 			cvar		"rs_menu"
@@ -3110,7 +3134,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 246 372 19
+			rect			236 266 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_PHOTO
 			cvar		"rs_photo"
@@ -3122,7 +3146,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 266 372 19
+			rect			236 286 372 19
 			rsStyle			3		// ROW
 			text		@RS_K_SHOT
 			cvar		"screenshot"
@@ -3135,7 +3159,7 @@
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 294 372 24
+			rect			236 314 372 24
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
 			rsSub		@RS_DEFAULT_KEYS_S

@@ -161,19 +161,199 @@ qboolean RS_SaberRelaxed( const playerState_t *ps ) {
 }
 
 /*
-Finta: só no começo do golpe (rs_feintWindow) e nunca em golpe especial.
+===========================================================================
+Memória de rede em pedaços (1.3.2; ver rs_public.h)
+===========================================================================
+*/
+
+static const struct { byte shift, bits; } rsMemo[RS_MEMO_NUM] = {
+	{ 0, 8 },	// HELD
+	{ 8, 1 },	// DEFENDED
+	{ 9, 1 },	// CHAINED
+	{ 10, 4 },	// FEINTS (14 e 15 livres)
+	{ 16, 5 },	// FEINTAT
+	{ 21, 1 },	// KICKON
+	{ 22, 6 },	// KICKAT
+};
+
+#define RS_MEMO_USERBITS	12
+
+// os campos de 1 bit do playerState, na ordem em que entram depois dos 16 de STAT_RS_MEMO
+static void *RS_MemoField( playerState_t *ps, int i ) {
+	switch ( i ) {
+	case 0:		return &ps->userInt1;
+	case 1:		return &ps->userInt2;
+	case 2:		return &ps->userInt3;
+	case 3:		return &ps->userFloat1;
+	case 4:		return &ps->userFloat2;
+	case 5:		return &ps->userFloat3;
+	case 6: case 7: case 8:	return &ps->userVec1[i - 6];
+	default:	return &ps->userVec2[i - 9];
+	}
+}
+
+static void RS_PutBit( void *field, int bit );
+static int RS_GetBit( const void *field );
+
+int RS_MemoGet( const playerState_t *ps, rsMemo_t field ) {
+	const int	shift = rsMemo[field].shift, bits = rsMemo[field].bits;
+	int			i, v = 0;
+
+	if ( shift < 16 )
+		return ( ( ps->stats[STAT_RS_MEMO] & 0xffff ) >> shift ) & ( ( 1 << bits ) - 1 );
+	for ( i = 0; i < bits; i++ )
+		v |= RS_GetBit( RS_MemoField( (playerState_t *)ps, shift - 16 + i ) ) << i;
+	return v;
+}
+
+void RS_MemoSet( playerState_t *ps, rsMemo_t field, int value ) {
+	const int	shift = rsMemo[field].shift, bits = rsMemo[field].bits, mask = ( 1 << bits ) - 1;
+	int			i;
+
+	if ( shift < 16 ) {
+		const int v = ( ps->stats[STAT_RS_MEMO] & 0xffff & ~( mask << shift ) ) | ( ( value & mask ) << shift );
+
+		ps->stats[STAT_RS_MEMO] = (short)v;	// o mesmo número que chega do outro lado da rede
+		return;
+	}
+	for ( i = 0; i < bits; i++ )
+		RS_PutBit( RS_MemoField( ps, shift - 16 + i ), ( value >> i ) & 1 );
+}
+
+void RS_MemoClear( playerState_t *ps ) {
+	int i;
+
+	ps->stats[STAT_RS_MEMO] = 0;
+	for ( i = 0; i < RS_MEMO_USERBITS; i++ )
+		RS_PutBit( RS_MemoField( ps, i ), 0 );
+}
+
+// unidade de uma marca de hora, para "total" caber em steps passos com folga na volta do contador
+static int RS_StampUnit( int total, int steps ) {
+	return total > 0 ? total / steps + 1 : 1;
+}
+
+static int RS_StampAge( const playerState_t *ps, rsMemo_t field, int unit, int now ) {
+	const int mask = ( 1 << rsMemo[field].bits ) - 1;
+
+	return ( ( now / unit - RS_MemoGet( ps, field ) ) & mask ) * unit;
+}
+
+#define RS_FEINT_STEPS	24		// de 32
+#define RS_KICK_STEPS	56		// de 64
+
+void RS_MemoExpire( playerState_t *ps, int now ) {
+	const int feint = rsParams.rs_feintReset;
+
+	if ( RS_MemoGet( ps, RS_MEMO_FEINTS ) && ( feint <= 0 || RS_StampAge( ps, RS_MEMO_FEINTAT, RS_StampUnit( feint, RS_FEINT_STEPS ), now ) >= feint ) ) {
+		RS_MemoSet( ps, RS_MEMO_FEINTS, 0 );
+		RS_MemoSet( ps, RS_MEMO_FEINTAT, 0 );
+	}
+	if ( RS_MemoGet( ps, RS_MEMO_KICKON ) && !RS_KickWaitMs( ps, now ) ) {
+		RS_MemoSet( ps, RS_MEMO_KICKON, 0 );
+		RS_MemoSet( ps, RS_MEMO_KICKAT, 0 );
+	}
+}
+
+// --- guarda: quanto a que acabou de ser solta durou
+static int RS_HeldUnit( void ) {
+	const int nm = rsParams.rs_blockNormalMax, hv = rsParams.rs_heavyNormalMax;
+
+	return RS_StampUnit( nm > hv ? nm : hv, 240 );	// o teto dos 8 bits já é um bloqueio ruim
+}
+
+int RS_HeldMs( const playerState_t *ps ) {
+	return RS_MemoGet( ps, RS_MEMO_HELD ) * RS_HeldUnit();
+}
+
+void RS_SetHeld( playerState_t *ps, int ms ) {
+	int v = ms > 0 ? ( ms + RS_HeldUnit() - 1 ) / RS_HeldUnit() : 0;
+
+	RS_MemoSet( ps, RS_MEMO_HELD, v > 255 ? 255 : v );
+}
+
+// --- finta
+// ms do início do golpe até a lâmina chegar, por estilo (também é o ponto de partida dos bots)
+static const int rsImpactTable[SS_NUM_SABER_STYLES][2] = {
+	//  inteiro  encadeado
+	{	450,	230	},	// SS_NONE
+	{	350,	180	},	// SS_FAST
+	{	450,	230	},	// SS_MEDIUM
+	{	600,	300	},	// SS_STRONG
+	{	600,	300	},	// SS_DESANN
+	{	350,	180	},	// SS_TAVION
+	{	400,	200	},	// SS_DUAL
+	{	400,	200	},	// SS_STAFF
+};
+
+int RS_ImpactMs( int style, qboolean chained ) {
+	if ( style < 0 || style >= SS_NUM_SABER_STYLES )
+		style = SS_MEDIUM;
+	return rsImpactTable[style][chained ? 1 : 0];
+}
+
+int RS_FeintLimit( const playerState_t *ps ) {
+	return RS_ImpactMs( ps->fd.saberAnimLevel, RS_MemoGet( ps, RS_MEMO_CHAINED ) ? qtrue : qfalse ) * rsParams.rs_feintLimit / 100;
+}
+
+int RS_FeintCost( const playerState_t *ps ) {
+	return rsParams.rs_feintPosture > 0 ? rsParams.rs_feintPosture * ( RS_MemoGet( ps, RS_MEMO_FEINTS ) + 1 ) : 0;
+}
+
+void RS_FeintNote( playerState_t *ps, int now ) {
+	const int n = RS_MemoGet( ps, RS_MEMO_FEINTS );
+
+	if ( rsParams.rs_feintReset <= 0 )
+		return;
+	RS_MemoSet( ps, RS_MEMO_FEINTS, n < 15 ? n + 1 : 15 );
+	RS_MemoSet( ps, RS_MEMO_FEINTAT, now / RS_StampUnit( rsParams.rs_feintReset, RS_FEINT_STEPS ) );
+}
+
+// --- chute. NPCs seguem o JKA.
+qboolean RS_KickRule( const playerState_t *ps ) {
+	return ( rsParams.rs_enable && rsParams.rs_kick && ps->clientNum < MAX_CLIENTS ) ? qtrue : qfalse;
+}
+
+int RS_KickWaitMs( const playerState_t *ps, int now ) {
+	int left;
+
+	if ( rsParams.rs_kickWait <= 0 || !RS_MemoGet( ps, RS_MEMO_KICKON ) )
+		return 0;
+	left = rsParams.rs_kickWait - RS_StampAge( ps, RS_MEMO_KICKAT, RS_StampUnit( rsParams.rs_kickWait, RS_KICK_STEPS ), now );
+	return left > 0 ? left : 0;
+}
+
+void RS_KickNote( playerState_t *ps, int now ) {
+	if ( rsParams.rs_kickWait <= 0 )
+		return;
+	RS_MemoSet( ps, RS_MEMO_KICKON, 1 );
+	RS_MemoSet( ps, RS_MEMO_KICKAT, now / RS_StampUnit( rsParams.rs_kickWait, RS_KICK_STEPS ) );
+}
+
+/*
+Golpe em quem está caído (LS_STABDOWN_*): o JKA só o solta com um adversário no
+chão à frente. É a recompensa de derrubar alguém, então não paga como os outros
+especiais. Continua sendo um golpe especial no resto.
+*/
+qboolean RS_FreeSpecial( int saberMove ) {
+	return ( rsParams.rs_stabFree && ( saberMove == LS_STABDOWN || saberMove == LS_STABDOWN_DUAL || saberMove == LS_STABDOWN_STAFF ) ) ? qtrue : qfalse;
+}
+
+/*
+Finta: só no começo do golpe (rs_feintLimit % do tempo que a lâmina leva para
+chegar, 1.3.2) e nunca em golpe especial.
 */
 qboolean RS_CanFeint( const playerState_t *ps ) {
 	int swing = ps->stats[STAT_RS_SWING];
 	int move = ps->saberMove;
 
-	if ( !rsParams.rs_enable || rsParams.rs_feintWindow <= 0 )
+	if ( !rsParams.rs_enable || rsParams.rs_feintLimit <= 0 )
 		return qfalse;
 	if ( ps->weapon != WP_SABER || ps->saberInFlight )
 		return qfalse;
 	if ( BG_SabersOff( (playerState_t *)ps ) )
 		return qfalse;
-	if ( swing <= 0 || swing - 1 > rsParams.rs_feintWindow )
+	if ( swing <= 0 || swing - 1 > RS_FeintLimit( ps ) )
 		return qfalse;
 	if ( BG_SaberInSpecial( move ) )
 		return qfalse;

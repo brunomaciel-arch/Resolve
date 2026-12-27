@@ -14,6 +14,8 @@ void		RS_GrappleFly( void );		// 1.3.1: pose de voo de quem saiu do chão pelo g
 qboolean	RS_GrappleWeapon( void );	// 1.3.0: gancho: mãos na corda, nada de arma neste quadro
 qboolean	RS_PistolWeapon( void );	// 1.2.2: quadro da pistola na mão esquerda (qtrue = o sabre não faz nada)
 qboolean	RS_FistsKick( void );	// 1.1.1: mãos livres, o ataque alternativo chuta
+qboolean	RS_KickWanted( void );	// 1.3.2: a tecla de chute está apertada e o chute pode sair
+qboolean	RS_StaffThrows( const playerState_t *ps );	// 1.3.2: o alternativo do bastão arremessa
 void		RS_OnSaberMove( int oldMove, int newMove );
 short		RS_RemapSaberMove( short newMove );
 int			RS_RelaxedLocomotion( int anim );

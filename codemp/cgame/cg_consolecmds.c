@@ -298,6 +298,8 @@ static consoleCommand_t	commands[] = {
 	{ "-rs_block",					CG_RsBlockUp_f },		// RESOLVE
 	{ "+rs_grapple",				CG_RsGrappleDown_f },	// RESOLVE 1.3.0: gancho (segurar)
 	{ "-rs_grapple",				CG_RsGrappleUp_f },		// RESOLVE 1.3.0
+	{ "+rs_kick",					CG_RsKickDown_f },		// RESOLVE 1.3.2: chute
+	{ "-rs_kick",					CG_RsKickUp_f },		// RESOLVE 1.3.2
 	{ "rs_stow",					CG_RsStow_f },			// RESOLVE 1.1.0: guardar o sabre de verdade / sacar
 	{ "+scores",					CG_ScoresDown_f },
 	{ "-scores",					CG_ScoresUp_f },

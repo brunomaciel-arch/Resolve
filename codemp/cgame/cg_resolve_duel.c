@@ -32,6 +32,7 @@ static struct {
 	// aviso no alto da tela
 	char		result[128], title[64], line1[128], line2[128];
 	int			bannerTime;
+	int			aliveSince;		// 1.3.2: para o aviso do chute
 	qboolean	welcome;	// mostrar a Principal assim que entrar no jogo (quem chega como espectador ainda não entrou)
 	int			calmUntil, calmShown;
 	qboolean	calmHook;		// o aviso é do gancho, não do duelo
@@ -456,8 +457,32 @@ static void RdText( float y, float scale, const vec4_t base, float alpha, const 
 }
 
 // todo quadro, também como espectador e com a HUD desligada
+/*
+1.3.2: o chute ganhou tecla própria e ela nasce em branco (o Q, do JKA, já tem função).
+Avisa uma vez só, com o jogador vivo e sem outro aviso na tela.
+*/
+static void RdKickHint( void ) {
+	if ( rs_kickHint.integer || !cg.snap || cg.demoPlayback || !RS_KickRule( &cg.snap->ps ) )
+		return;
+	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR || cg.snap->ps.stats[STAT_HEALTH] <= 0 || ( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) {
+		rd.aliveSince = 0;
+		return;
+	}
+	if ( !rd.aliveSince )
+		rd.aliveSince = cg.time;
+	if ( cg.time - rd.aliveSince < 9000 || cg.time - rd.bannerTime < 9000 )
+		return;
+	trap->Cvar_Set( "rs_kickHint", "1" );
+	if ( trap->Key_GetKey( "+rs_kick" ) != -1 )
+		return;
+	RdBanner( "", RD_L( "CHUTE COM TECLA PRÓPRIA", "KICK HAS ITS OWN KEY" ),
+		RD_L( "Vale em todos os estilos. O ataque alternativo do bastão agora arremessa.", "It works in every style. The staff's alternate attack now throws." ),
+		RD_L( "Escolha a tecla em F7, Teclas (sugestão: X).", "Pick the key in F7, Keys (suggestion: X)." ) );
+}
+
 void CG_RsDuelFrame( void ) {
 	RdQueueRun();
+	RdKickHint();
 	if ( rd.welcome && cg.snap && RdIsolated() && cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR ) {
 		rd.welcome = qfalse;
 		RdMain( "" );

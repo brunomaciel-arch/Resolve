@@ -108,9 +108,9 @@ int main( void ) {
 			{ "rs_pbMashLock", "400" }, { "rs_pbSelf", "3" }, { "rs_pbAttacker", "20" },
 			{ "rs_blockNormalPosture", "15" }, { "rs_blockPoorPosture", "40" }, { "rs_blockPoorDamage", "50" },
 			{ "rs_attackPosture", "0" }, { "rs_postureMax", "100" }, { "rs_breakTime", "3000" }, { "rs_breakMode", "0" },
-			{ "rs_postureDecay", "3" }, { "rs_postureDelay", "2000" }, { "rs_clashPosture", "10" },
+			{ "rs_postureDecay", "2" }, { "rs_postureDelay", "3000" }, { "rs_clashPosture", "10" },
 			{ "rs_autoParry", "1" }, { "rs_quickAttack", "1" }, { "rs_quickAttackPosture", "10" }, { "rs_quickAttackCut", "0" }, { "rs_blockArc", "240" },
-			{ "rs_specialPosture", "20" }, { "rs_specialOpening", "1000" }, { "rs_feintWindow", "600" },
+			{ "rs_specialPosture", "20" }, { "rs_specialOpening", "1000" }, { "rs_feintLimit", "60" }, { "rs_feintPosture", "4" }, { "rs_kickWait", "5000" }, { "rs_kickPerfect", "15" }, { "rs_kickPosture", "5" }, { "rs_kickRoll", "350" }, { "rs_heavyStill", "0" },
 			{ "rs_counterWindow", "600" }, { "rs_counterBonus", "25" }, { "rs_disarmPosture", "80" },
 			{ "rs_forceKnockPosture", "80" },
 		};
@@ -133,6 +133,8 @@ int main( void ) {
 	CHECK( STAT_RS_SWING < MAX_STATS, "STAT_RS_SWING passa do limite de %d", MAX_STATS );
 	CHECK( STAT_RS_GUARD == STAT_RS_POSTURE + 1 && STAT_RS_SWING == STAT_RS_POSTURE + 4, "slots do mod em sequência" );
 	CHECK( BUTTON_RS_FEINT == 8192 && !( BUTTON_RS_FEINT & BUTTON_RS_BLOCK ), "botão de finta é o bit 13" );
+	CHECK( STAT_RS_MEMO == 15 && STAT_RS_MEMO < MAX_STATS, "STAT_RS_MEMO é o último slot" );
+	CHECK( BUTTON_RS_KICK == 32768, "chute é o bit 15, o último que a rede leva" );
 	CHECK( BUTTON_RS_BLOCK == 4096, "BUTTON_RS_BLOCK deve ser o bit 12 (4096)" );
 	CHECK( !( BUTTON_RS_BLOCK & ( BUTTON_ATTACK|BUTTON_TALK|BUTTON_USE_HOLDABLE|BUTTON_GESTURE|BUTTON_WALKING|BUTTON_USE|
 		BUTTON_FORCEGRIP|BUTTON_ALT_ATTACK|BUTTON_ANY|BUTTON_FORCEPOWER|BUTTON_FORCE_LIGHTNING|BUTTON_FORCE_DRAIN ) ),

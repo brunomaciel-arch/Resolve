@@ -241,6 +241,11 @@ void CG_RsFeelEvent( int kind, int subject, int other, int flags ) {
 			rf.streak = 0;
 		break;
 
+	case RS_EV_KICK:	// 1.3.2
+		if ( subject == me )
+			RfShake( ( flags & RS_EVF_FELL ) ? 1.5f : 0.6f, 260, RfSideOf( other ) );
+		break;
+
 	case RS_EV_BREAK:
 		if ( subject != me )
 			break;

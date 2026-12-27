@@ -40,7 +40,7 @@ static int			serverTime;
 qboolean PM_SaberInStart( int move ) { return ( move >= LS_S_TL2BR && move <= LS_S_T2B ) ? qtrue : qfalse; }
 qboolean PM_SaberInTransition( int move ) { return ( move >= LS_T1_BR__R && move <= LS_T1_BL__L ) ? qtrue : qfalse; }
 qboolean BG_SaberInAttack( int move ) { return ( ( move >= LS_A_TL2BR && move <= LS_A_T2B ) || move == LS_A_LUNGE ) ? qtrue : qfalse; }
-qboolean BG_SaberInSpecial( int move ) { return ( move == LS_A_LUNGE ) ? qtrue : qfalse; }
+qboolean BG_SaberInSpecial( int move ) { return ( move == LS_A_LUNGE || move == LS_STABDOWN ) ? qtrue : qfalse; }
 qboolean BG_KickMove( int move ) { return ( move >= LS_KICK_F && move <= LS_KICK_L_AIR ) ? qtrue : qfalse; }
 qboolean BG_SabersOff( playerState_t *p ) { return p->saberHolstered ? qtrue : qfalse; }
 qboolean PM_InKnockDown( playerState_t *p ) { (void)p; return qfalse; }
@@ -233,7 +233,7 @@ static void test_swing_and_feint( void ) {
 	frame( 16, BUTTON_RS_FEINT );
 	CHECK( ps.saberMove == LS_READY, "finta voltou para a prontidão" );
 	CHECK( ps.weaponTime == 100, "finta: pode atacar de novo em 100 ms (veio %d)", ps.weaponTime );
-	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "finta não mexe na postura" );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 4, "1.3.2: a primeira finta custa 4 (veio %d)", ps.stats[STAT_RS_POSTURE] );
 	CHECK( ps.stats[STAT_RS_SWING] == -300, "postura pronta por 300 ms depois da finta (veio %d)", ps.stats[STAT_RS_SWING] );
 	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_FEINTED, "marca a finta para o rs_debug" );
 
@@ -251,13 +251,13 @@ static void test_swing_and_feint( void ) {
 	frame( 16, BUTTON_RS_FEINT );
 	CHECK( ps.saberMove == LS_A_T2B, "616 ms de golpe: a tecla não cancela mais" );
 
-	/* 590 ms ainda cancela */
-	reset();
+	/* 1.3.2: até 60% do tempo que a lâmina leva para chegar */
+	reset(); ps.fd.saberAnimLevel = SS_STRONG;
 	PM_SetSaberMove( LS_S_T2B );
 	PM_SetSaberMove( LS_A_T2B );
-	hold( 574, 41, 0 );
+	hold( 340, 34, 0 );
 	frame( 16, BUTTON_RS_FEINT );
-	CHECK( ps.saberMove == LS_READY, "590 ms de golpe: ainda finta" );
+	CHECK( ps.saberMove == LS_READY, "356 ms de golpe no Forte: ainda finta" );
 
 	/* segurar o botão de finta não repete a finta */
 	reset();
@@ -357,8 +357,10 @@ static void test_heavy( void ) {
 	reset();
 	pm->cmd.forwardmove = 0; pm->cmd.rightmove = 0;
 	ps.groundEntityNum = 0;
-	frame( 16, B );	/* parado: pesada */
-	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY, "parado na guarda = pesada" );
+	frame( 16, B );
+	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ), "1.3.2: parado na guarda não é mais a pesada" );
+	rsParams.rs_heavyStill = 1; frame( 16, B );
+	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY, "rs_heavyStill 1: parado na guarda = pesada" );
 	rsParams.rs_guardEnterPosture = 10;	/* se o servidor cobrar para erguer a guarda, a pesada paga metade */
 	frame( 16, 0 ); frame( 16, B );
 	CHECK( ps.stats[STAT_RS_POSTURE] == 5, "erguer a pesada com custo 10 = 5 (veio %d)", ps.stats[STAT_RS_POSTURE] );
@@ -1073,6 +1075,136 @@ static void test_pistol( void ) {
 	CHECK( form && aim && pose2 && fabs( RS_UnpackPosture( &es ) - 0.5 ) < 0.01, "mira para os outros, sem mexer na postura" );
 }
 
+/* 1.3.2 ------------------------------------------------------------------- */
+
+static void press( int ms, int step ) { hold( ms, step, B ); }
+
+/* a memória em pedaços: cada campo guarda o seu, sem mexer nos outros, e sobrevive à rede */
+static void test_memo( void ) {
+	static const int bits[RS_MEMO_NUM] = { 8, 1, 1, 4, 5, 1, 6 };
+	int f, g, v, want[RS_MEMO_NUM], bad = 0;
+	playerState_t other;
+	reset();
+	for ( v = 0; v < 3000; v++ ) {
+		for ( f = 0; f < RS_MEMO_NUM; f++ ) { want[f] = rand() & ( ( 1 << bits[f] ) - 1 ); RS_MemoSet( &ps, f, want[f] ); }
+		/* a rede: stats como short com sinal, os 12 campos com 1 bit cada */
+		memset( &other, 0, sizeof( other ) );
+		other.stats[STAT_RS_MEMO] = (short)( ps.stats[STAT_RS_MEMO] & 0xffff );
+		if ( other.stats[STAT_RS_MEMO] != ps.stats[STAT_RS_MEMO] ) bad++;
+		#define NETBIT( fld ) { int b; memcpy( &b, &ps.fld, 4 ); if ( b & ~1 ) bad++; b &= 1; memcpy( &other.fld, &b, 4 ); }
+		NETBIT( userInt1 ) NETBIT( userInt2 ) NETBIT( userInt3 ) NETBIT( userFloat1 ) NETBIT( userFloat2 ) NETBIT( userFloat3 )
+		NETBIT( userVec1[0] ) NETBIT( userVec1[1] ) NETBIT( userVec1[2] ) NETBIT( userVec2[0] ) NETBIT( userVec2[1] ) NETBIT( userVec2[2] )
+		for ( g = 0; g < RS_MEMO_NUM; g++ ) if ( RS_MemoGet( &other, g ) != want[g] ) bad++;
+	}
+	CHECK( !bad, "memória de rede: %d erros", bad );
+	RS_MemoClear( &ps );
+	for ( g = 0; g < RS_MEMO_NUM; g++ ) CHECK( RS_MemoGet( &ps, g ) == 0, "limpa" );
+}
+
+/* horas: vencem no tempo da cvar, com qualquer valor dela e em qualquer ponto do relógio */
+static void test_memo_time( void ) {
+	static const int cv[] = { 0, 200, 1000, 3000, 5000, 12000, 60000 };
+	int i, k;
+	for ( i = 0; i < (int)ARRAY_LEN( cv ); i++ )
+		for ( k = 0; k < 40; k++ ) {
+			int t, over = -1, foverAt = -1, start;
+			reset(); rsParams.rs_kickWait = cv[i]; rsParams.rs_feintReset = cv[i];
+			serverTime = start = 1000 + rand() % 5000000;
+			RS_KickNote( &ps, start ); RS_FeintNote( &ps, start );
+			for ( t = 0; t <= cv[i] * 3 + 100; t += 25 ) {
+				RS_MemoExpire( &ps, start + t );
+				if ( over < 0 && !RS_KickWaitMs( &ps, start + t ) ) over = t;
+				if ( foverAt < 0 && !RS_MemoGet( &ps, RS_MEMO_FEINTS ) ) foverAt = t;
+				if ( ( over >= 0 && RS_KickWaitMs( &ps, start + t ) ) || ( foverAt >= 0 && RS_MemoGet( &ps, RS_MEMO_FEINTS ) ) ) { CHECK( 0, "voltou sozinho (cvar %d, %d ms)", cv[i], t ); break; }
+			}
+			CHECK( over >= cv[i] - cv[i] / 50 - 2 && over <= cv[i] + cv[i] / 50 + 26, "chute: espera %d, liberou em %d", cv[i], over );
+			CHECK( foverAt >= cv[i] - cv[i] / 20 - 2 && foverAt <= cv[i] + cv[i] / 20 + 26, "finta: volta em %d, voltou em %d", cv[i], foverAt );
+		}
+}
+
+/* itens 1 e 4 */
+static void test_guard_resume( void ) {
+	reset(); frame( 10, B ); press( 1000, 10 ); frame( 10, 0 ); hold( 200, 10, 0 ); frame( 10, B );
+	CHECK( RS_GuardMs( &ps ) >= 1000 && RS_GuardMs( &ps ) <= 1015, "guarda vazia, reaperto em 210 ms: continua de 1000 (veio %d)", RS_GuardMs( &ps ) );
+	CHECK( RS_ResolveBlock( RS_GuardMs( &ps ), ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK, &rsParams ) == RS_BLOCK_NORMAL, "normal, sem perfeito" );
+	/* tocar a tecla não renova mais o bloqueio normal */
+	{ int i; for ( i = 0; i < 12; i++ ) { press( 200, 10 ); frame( 10, 0 ); hold( 100, 10, 0 ); frame( 10, B ); } }
+	CHECK( RS_ResolveBlock( RS_GuardMs( &ps ), qtrue, &rsParams ) == RS_BLOCK_POOR, "tocando a tecla sem defender, o bloqueio vira ruim (%d ms)", RS_GuardMs( &ps ) );
+	/* esperou a trava: do zero, com perfeito */
+	frame( 10, 0 ); hold( 400, 10, 0 ); frame( 10, B );
+	CHECK( RS_GuardMs( &ps ) == 0 && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ), "410 ms solto: do zero" );
+	/* toque curtíssimo repetido: continua sem perfeito */
+	reset(); frame( 10, B ); press( 30, 10 ); frame( 10, 0 ); hold( 60, 10, 0 ); frame( 10, B );
+	CHECK( ( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) && RS_GuardMs( &ps ) >= 30 && RS_GuardMs( &ps ) < 45, "toque: continua de 30 (%d)", RS_GuardMs( &ps ) );
+	/* defendeu um golpe: livre na hora, uma vez */
+	reset(); frame( 10, B ); press( 1500, 10 ); RS_MemoSet( &ps, RS_MEMO_DEFENDED, 1 ); press( 100, 10 ); frame( 10, 0 ); frame( 10, 0 ); frame( 10, B );
+	CHECK( RS_GuardMs( &ps ) == 0 && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ), "defendeu: reaperta do zero, com perfeito (%d)", RS_GuardMs( &ps ) );
+	press( 100, 10 ); frame( 10, 0 ); frame( 10, 0 ); frame( 10, B );
+	CHECK( ( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) && RS_GuardMs( &ps ) >= 100, "a seguinte, vazia: trava" );
+	/* golpear zera o relógio antigo: o swingblock não herda um bloqueio ruim */
+	reset(); ps.groundEntityNum = 0; frame( 10, B ); press( 2500, 10 ); frame( 10, 0 );
+	PM_SetSaberMove( LS_A_T2B ); hold( 200, 10, B ); PM_SetSaberMove( LS_READY ); frame( 10, B ); frame( 10, B );
+	CHECK( RS_IsGuarding( &ps ) && RS_GuardMs( &ps ) < 30, "ataque rápido e swingblock: guarda nova (%d ms)", RS_GuardMs( &ps ) );
+	/* a guarda caiu por outro motivo (mão usando a Força): sem tempo a continuar */
+	reset(); frame( 10, B ); press( 2500, 10 ); ps.forceHandExtend = HANDEXTEND_FORCEPUSH; frame( 10, B ); ps.forceHandExtend = HANDEXTEND_NONE; frame( 10, 0 ); frame( 10, B );
+	CHECK( RS_GuardMs( &ps ) == 0, "Força no meio da guarda: do zero (%d)", RS_GuardMs( &ps ) );
+	/* desligadas, as regras de antes */
+	reset(); rsParams.rs_guardResume = 0; frame( 10, B ); press( 1000, 10 ); frame( 10, 0 ); frame( 10, B );
+	CHECK( RS_GuardMs( &ps ) == 0 && ( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ), "rs_guardResume 0: como na 1.3.1" );
+	reset(); rsParams.rs_guardFree = 0; frame( 10, B ); press( 50, 10 ); RS_MemoSet( &ps, RS_MEMO_DEFENDED, 1 ); frame( 10, 0 ); frame( 10, B );
+	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK, "rs_guardFree 0: a trava vale sempre" );
+}
+
+/* item 3 */
+static void test_feint_cost( void ) {
+	static const struct { int style, whole, chain; } lim[] = { { SS_FAST, 210, 108 }, { SS_TAVION, 210, 108 }, { SS_MEDIUM, 270, 138 }, { SS_STRONG, 360, 180 }, { SS_DESANN, 360, 180 }, { SS_DUAL, 240, 120 }, { SS_STAFF, 240, 120 } };
+	int i, want = 0;
+	for ( i = 0; i < (int)ARRAY_LEN( lim ); i++ ) {
+		int c;
+		for ( c = 0; c < 2; c++ ) {
+			const int l = c ? lim[i].chain : lim[i].whole;
+			reset(); ps.fd.saberAnimLevel = lim[i].style;
+			PM_SetSaberMove( c ? LS_A_T2B : LS_S_T2B );
+			CHECK( RS_FeintLimit( &ps ) == l, "estilo %d %s: limite %d (veio %d)", lim[i].style, c ? "encadeado" : "inteiro", l, RS_FeintLimit( &ps ) );
+			ps.stats[STAT_RS_SWING] = l + 1; CHECK( RS_CanFeint( &ps ), "no limite: finta" );
+			ps.stats[STAT_RS_SWING] = l + 2; CHECK( !RS_CanFeint( &ps ), "depois: não" );
+		}
+	}
+	reset(); ps.fd.saberAnimLevel = SS_MEDIUM;
+	for ( i = 1; i <= 5; i++ ) {
+		PM_SetSaberMove( LS_S_T2B ); frame( 100, 0 ); frame( 16, BUTTON_RS_FEINT ); frame( 200, 0 ); want += 4 * i;
+		CHECK( ps.stats[STAT_RS_POSTURE] == want, "finta %d: %d (veio %d)", i, want, ps.stats[STAT_RS_POSTURE] );
+	}
+	hold( 2700, 50, 0 ); CHECK( RS_FeintCost( &ps ) == 24, "2,9 s depois: ainda conta (%d)", RS_FeintCost( &ps ) );
+	hold( 300, 50, 0 ); CHECK( RS_FeintCost( &ps ) == 4, "3,2 s sem fintar: volta a 4 (%d)", RS_FeintCost( &ps ) );
+	/* o custo pode quebrar a própria Postura */
+	ps.stats[STAT_RS_POSTURE] = 97; PM_SetSaberMove( LS_S_T2B ); frame( 50, 0 ); frame( 16, BUTTON_RS_FEINT );
+	CHECK( RS_PostureBroken( &ps ) && ps.weaponTime >= 2900, "finta com a Postura no limite: quebra (%d ms sem atacar)", ps.weaponTime );
+	reset(); rsParams.rs_feintPosture = 0; PM_SetSaberMove( LS_S_T2B ); frame( 50, 0 ); frame( 16, BUTTON_RS_FEINT );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 0 && ps.saberMove == LS_READY, "rs_feintPosture 0: de graça" );
+}
+
+/* item 6, a parte da tecla (o chute em si é do bg_saber.c, testado no motor) */
+static void test_kick_key( void ) {
+	const int K = BUTTON_RS_KICK;
+	#define CMD( b ) ( serverTime += 16, pm->cmd.serverTime = serverTime, pm->cmd.buttons = ( b ), RS_FilterCmd() )
+	reset(); CMD( K ); CHECK( RS_KickWanted() && RS_StaffThrows( &ps ), "sabre na mão: pode chutar" );
+	RS_KickNote( &ps, serverTime ); CMD( K ); CHECK( !RS_KickWanted() && RS_KickWaitMs( &ps, serverTime ) > 4800, "acabou de chutar: espera (%d)", RS_KickWaitMs( &ps, serverTime ) );
+	serverTime += 5100; CMD( K ); RS_PmoveFrame(); CHECK( RS_KickWanted() && !RS_MemoGet( &ps, RS_MEMO_KICKON ), "5,1 s depois: pode" );
+	ps.stats[STAT_RS_BREAK] = 500; CMD( K ); CHECK( !RS_KickWanted(), "Postura quebrada ou abertura: não" ); ps.stats[STAT_RS_BREAK] = 0;
+	ps.duelInProgress = qtrue; ps.duelTime = serverTime + 1000; CMD( K ); CHECK( !( pm->cmd.buttons & K ), "contagem do duelo: não" ); ps.duelInProgress = qfalse;
+	rsParams.rs_kick = 0; CMD( K ); CHECK( !RS_KickWanted() && !RS_StaffThrows( &ps ), "rs_kick 0: como no JKA" ); rsParams.rs_kick = 1;
+	ps.clientNum = MAX_CLIENTS; CHECK( !RS_StaffThrows( &ps ), "NPC segue o JKA" ); ps.clientNum = 0;
+	/* mãos livres e arma de fogo usam a mesma tecla e a mesma espera */
+	ps.weapon = WP_MELEE; CMD( K | BUTTON_ATTACK ); CHECK( ( pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_ALT_ATTACK ) ) == BUTTON_ALT_ATTACK, "mãos livres: vira o chute" );
+	ps.weapon = WP_BLASTER; CMD( K | B ); CHECK( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK, "arma de fogo, até na mira" );
+	RS_KickNote( &ps, serverTime ); CMD( K | B ); CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK ) && ( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNAIM ), "na espera: segue mirando" );
+	/* golpe em quem está caído: sem custo nem abertura */
+	reset(); RS_OnSaberMove( LS_READY, LS_STABDOWN ); CHECK( ps.stats[STAT_RS_POSTURE] == 0, "golpe no caído não custa Postura" );
+	RS_OnSaberMove( LS_STABDOWN, LS_READY ); CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_OPENING ), "nem deixa abertura" );
+	reset(); PM_SetSaberMove( LS_A_LUNGE ); CHECK( ps.stats[STAT_RS_POSTURE] == 20, "os outros especiais continuam custando" );
+}
+
 int main( void ) {
 	test_pistol();
 	test_guns();
@@ -1086,6 +1218,11 @@ int main( void ) {
 	test_disabled_and_no_saber();
 	test_special();
 	test_heavy();
+	test_memo();
+	test_memo_time();
+	test_guard_resume();
+	test_feint_cost();
+	test_kick_key();
 	test_locomotion();
 	test_break_pose();
 	test_release_parry();

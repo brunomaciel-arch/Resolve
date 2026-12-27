@@ -10,6 +10,8 @@ RESOLVE — funções do cliente usadas pelos arquivos do jogo base
 void CG_RsBlockDown_f( void );
 void CG_RsGrappleDown_f( void );	// 1.3.0: gancho (cg_resolve_grapple.c)
 void CG_RsGrappleUp_f( void );
+void CG_RsKickDown_f( void );	// 1.3.2: chute (cg_resolve_hud.c)
+void CG_RsKickUp_f( void );
 qboolean CG_RsGrapple( centity_t *cent );
 void CG_RsBlockUp_f( void );
 void CG_RsInfo_f( void );

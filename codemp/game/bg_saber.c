@@ -2779,6 +2779,48 @@ qboolean PM_SwimmingAnim( int anim );
 int PM_SaberBounceForAttack( int move );
 qboolean BG_SuperBreakLoseAnim( int anim );
 qboolean BG_SuperBreakWinAnim( int anim );
+/*
+RESOLVE 1.3.2: chute na tecla própria, em qualquer estilo (rs_kick). Sai da
+prontidão, da guarda, de uma aparada e da volta de um golpe; no meio do golpe ou
+com o braço jogado para trás, não. qtrue = o chute começou neste quadro.
+*/
+extern qboolean PM_RsKick( void );
+static qboolean PM_RsSaberKick( void )
+{
+	playerState_t	*ps = pm->ps;
+	int				move;
+
+	if ( !RS_KickWanted() || ps->saberInFlight || ( ps->pm_flags & PMF_DUCKED ) || pm->cmd.upmove < 0 )
+		return qfalse;
+	if ( BG_SabersOff( ps ) )
+		return ( ps->weaponTime <= 0 ) ? PM_RsKick() : qfalse;	// sabre apagado: o das mãos livres
+	if ( RS_OffBalance( ps ) || ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_STAGGER ) || RS_InSwingMove( ps->saberMove )
+		|| ps->saberBlocked == BLOCKED_ATK_BOUNCE )
+		return qfalse;
+	if ( ps->weaponTime > 0 && !PM_SaberInReturn( ps->saberMove ) && !PM_SaberInParry( ps->saberMove ) )
+		return qfalse;	// ocupado: sai assim que acabar, se a tecla continuar segura
+
+	if ( ps->groundEntityNum == ENTITYNUM_NONE )
+	{//no ar, com a altura que o JKA pede para o chute do bastão
+		const float dist = PM_GroundDistance();
+
+		if ( ( BG_FlippingAnim( ps->legsAnim ) && ps->legsTimer > 0 ) || dist <= 64.0f || dist <= -ps->velocity[2] - 64.0f )
+			return qfalse;
+	}
+	move = PM_KickMoveForConditions();
+	if ( move == -1 )
+		move = LS_KICK_F;	// sem direção: para a frente
+	if ( ps->groundEntityNum == ENTITYNUM_NONE )
+		move = move == LS_KICK_B ? LS_KICK_B_AIR : move == LS_KICK_R ? LS_KICK_R_AIR : move == LS_KICK_L ? LS_KICK_L_AIR : LS_KICK_F_AIR;
+
+	ps->saberBlocked = BLOCKED_NONE;
+	ps->weaponTime = 0;
+	ps->stats[STAT_RS_FLAGS] &= ~( RS_FLAG_QUICKARMED | RS_FLAG_QUICKGO );
+	PM_SetSaberMove( move );	// derruba a própria guarda (RS_OnSaberMove)
+	RS_KickNote( ps, pm->cmd.serverTime );
+	return qtrue;
+}
+
 void PM_WeaponLightsaber(void)
 {
 	int			addTime;
@@ -2891,6 +2933,11 @@ void PM_WeaponLightsaber(void)
 		}
 	}
 
+	if ( PM_RsSaberKick() )	// RESOLVE 1.3.2
+	{
+		return;
+	}
+
 	if (BG_SabersOff( pm->ps ))
 	{
 		if (pm->ps->saberMove != LS_READY)
@@ -2972,7 +3019,7 @@ void PM_WeaponLightsaber(void)
 
 	if ( (pm->cmd.buttons & BUTTON_ALT_ATTACK) )
 	{ //might as well just check for a saber throw right here
-		if (pm->ps->fd.saberAnimLevel == SS_STAFF)
+		if (pm->ps->fd.saberAnimLevel == SS_STAFF && !RS_StaffThrows( pm->ps ))	// RESOLVE 1.3.2: o chute tem tecla própria
 		{ //kick instead of doing a throw
 			//if in a saber attack return anim, can interrupt it with a kick
 			if ( pm->ps->weaponTime > 0//can't fire yet
@@ -2996,6 +3043,7 @@ void PM_WeaponLightsaber(void)
 			}
 		}
 		else if ( pm->ps->weaponTime < 1&&
+				!( pm->ps->fd.saberAnimLevel == SS_STAFF && PM_CanDoKata() ) &&	// RESOLVE 1.3.2: os dois juntos continuam sendo o especial do bastão
 				pm->ps->saberCanThrow &&
 				//pm->ps->fd.forcePower >= forcePowerNeeded[pm->ps->fd.forcePowerLevel[FP_SABERTHROW]][FP_SABERTHROW] &&
 				!BG_HasYsalamiri(pm->gametype, pm->ps) &&
@@ -3439,7 +3487,7 @@ weapChecks:
 	// *********************************************************
 	// Check for WEAPON ATTACK
 	// *********************************************************
-	if (pm->ps->fd.saberAnimLevel == SS_STAFF &&
+	if (pm->ps->fd.saberAnimLevel == SS_STAFF && !RS_StaffThrows( pm->ps ) &&	// RESOLVE 1.3.2
 		(pm->cmd.buttons & BUTTON_ALT_ATTACK))
 	{ //ok, try a kick I guess.
 		int kickMove = -1;

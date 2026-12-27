@@ -213,6 +213,7 @@ void RS_ClientSpawn( gentity_t *ent ) {
 	ps->stats[STAT_RS_FLAGS] = 0;
 	ps->stats[STAT_RS_SWING] = 0;
 	ps->stats[STAT_RS_FLAGS2] = 0;
+	RS_MemoClear( ps );
 	memset( &ent->client->rs, 0, sizeof( ent->client->rs ) );
 	ent->client->rs.prevGuard = ps->stats[STAT_RS_GUARD];
 	ent->client->rs.lastThink = level.time;
@@ -235,12 +236,21 @@ static void RS_UpdateSavedRules( void ) {
 	static const struct { int since; vmCvar_t *cv; const char *name, *oldDef, *newDef; } changed[] = {
 		{ 131, &rs_pistolRate, "rs_pistolRate", "120", "130" },
 		{ 131, &rs_pistolSpeed, "rs_pistolSpeed", "120", "130" },
+		{ 132, &rs_postureDelay, "rs_postureDelay", "2000", "3000" },
+		{ 132, &rs_postureDecay, "rs_postureDecay", "3", "2" },
 	};
 	vmCvar_t	saved;
 	int			latest = 0;
 	size_t		i;
 
 	trap->Cvar_Register( &saved, "rs_rulesSaved", "0", CVAR_ARCHIVE );	// de uso interno
+	// 1.3.2: o par do preset Hardcore de antes (queda 2 é também o padrão novo, então vai junto)
+	if ( saved.integer < 132 && !strcmp( rs_postureDelay.string, "2500" ) && !strcmp( rs_postureDecay.string, "2" ) ) {
+		trap->Cvar_Set( "rs_postureDelay", "3500" );
+		trap->Cvar_Set( "rs_postureDecay", "1" );
+		trap->Cvar_Update( &rs_postureDelay );
+		trap->Cvar_Update( &rs_postureDecay );
+	}
 	for ( i = 0; i < ARRAY_LEN( changed ); i++ ) {
 		if ( changed[i].since > latest )
 			latest = changed[i].since;
@@ -628,6 +638,37 @@ static int RS_SwingStart( const playerState_t *ps ) {
 	return ps->commandTime - ps->stats[STAT_RS_SWING];
 }
 
+/*
+Golpes seguidos na mesma direção (rs_repeatDrop, 1.3.2): cada repetição pressiona
+menos a Postura de quem defende. Vale o golpe dado, mesmo no vazio; mudar a
+direção ou ficar rs_repeatReset ms sem golpear volta ao normal.
+*/
+static void RS_NoteSwingDir( gentity_t *ent ) {
+	const playerState_t	*ps = &ent->client->ps;
+	struct rsClient		*rs = &ent->client->rs;
+	int					dir, start;
+
+	if ( ps->stats[STAT_RS_SWING] <= 0 || ps->saberMove < LS_A_TL2BR || ps->saberMove > LS_A_T2B )
+		return;
+	dir = ps->saberMove - LS_A_TL2BR + 1;
+	start = RS_SwingStart( ps );
+	if ( !rs->dirLast || abs( start - rs->dirSwing ) > RS_SWING_TOLERANCE ) {
+		rs->dirCount = ( dir == rs->dirLast && level.time - rs->dirTime < rsParams.rs_repeatReset ) ? rs->dirCount + 1 : 0;
+		rs->dirLast = dir;
+		rs->dirSwing = start;
+	}
+	rs->dirTime = level.time;
+}
+
+// % da Postura normal que o golpe atual cobra de quem o defende
+static int RS_RepeatPct( gentity_t *ent ) {
+	int pct;
+
+	RS_NoteSwingDir( ent );
+	pct = 100 - RS_ClampPercent( rsParams.rs_repeatDrop ) * ent->client->rs.dirCount;
+	return pct < RS_ClampPercent( rsParams.rs_repeatMin ) ? RS_ClampPercent( rsParams.rs_repeatMin ) : pct;
+}
+
 // o contato anterior deste mesmo golpe com este adversário, ou NULL
 static struct rsContact *RS_FindContact( gentity_t *attacker, int target, qboolean thrown ) {
 	const playerState_t	*aps = &attacker->client->ps;
@@ -712,14 +753,23 @@ int RS_ThrownHit( gentity_t *attacker, gentity_t *defender, gentity_t *saber, ve
 	return RS_ResolveHit( attacker, defender, point, dmg, unblockable, saber );
 }
 
+// Postura de um bloqueio com a direção repetida e o bônus da finta; um bloqueio que custa nunca fica de graça
+static int RS_PressurePosture( int base, int pct, int bonus ) {
+	int v = base * pct / 100;
+
+	if ( base > 0 && v < 1 )
+		v = 1;
+	return v + bonus;
+}
+
 static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable, gentity_t *thrown ) {
 	struct rsContact	*contact;
 	playerState_t		*dps, *aps;
 	rsBlockResult_t		result;
 	rsBlockOutcome_t	o;
 	rsParams_t			p;
-	int					guardMs, defBefore, atkBefore, evFlags = 0;
-	qboolean			late, mash, heavy = qfalse, disarmed = qfalse, countered = qfalse, interrupted = qfalse;
+	int					guardMs, defBefore, atkBefore, evFlags = 0, pressure = 100;
+	qboolean			late, mash, feinted = qfalse, heavy = qfalse, disarmed = qfalse, countered = qfalse, interrupted = qfalse;
 	qboolean			first, decisive = qfalse, defBroke = qfalse, atkBroke = qfalse;
 	const char			*note = "";
 
@@ -786,8 +836,14 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 			note = " (tecla solta)";
 	}
 
-	// guarda pesada: andando devagar ou parado na guarda
+	// guarda pesada: andando com a tecla de andar
 	p = rsParams;
+	if ( guardMs >= 0 && !thrown ) {	// 1.3.2: direção repetida pressiona menos; o golpe depois da finta, um pouco mais
+		pressure = RS_RepeatPct( attacker );
+		feinted = ( attacker->client->rs.feintSwing && abs( RS_SwingStart( aps ) - attacker->client->rs.feintSwing ) <= RS_SWING_TOLERANCE ) ? qtrue : qfalse;
+		p.rs_blockNormalPosture = RS_PressurePosture( p.rs_blockNormalPosture, pressure, feinted ? p.rs_feintBonus : 0 );
+		p.rs_blockPoorPosture = RS_PressurePosture( p.rs_blockPoorPosture, pressure, feinted ? p.rs_feintBonus : 0 );
+	}
 	if ( guardMs >= 0 && ( dps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) ) {
 		heavy = qtrue;
 		evFlags |= RS_EVF_HEAVY;
@@ -841,6 +897,10 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 	atkBefore = aps->stats[STAT_RS_POSTURE];
 	if ( result == RS_BLOCK_PERFECT && rsParams.rs_disarmPosture > 0 && atkBefore > rsParams.rs_disarmPosture )
 		disarmed = RS_Disarm( attacker, defender );
+
+	// 1.3.2: esta guarda defendeu um golpe: soltar e reapertar na hora é livre. O bloqueio ruim não conta.
+	if ( result != RS_BLOCK_NONE )
+		RS_MemoSet( dps, RS_MEMO_DEFENDED, result == RS_BLOCK_POOR ? 0 : 1 );
 
 	// postura: bloquear enche a de quem defende; o perfeito enche a do atacante
 	if ( o.defenderPosture )
@@ -915,6 +975,10 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 			Q_strcat( extraText, sizeof( extraText ), va( " | CONTRA-ATAQUE +%d%%", rsParams.rs_counterBonus ) );
 		if ( decisive )
 			Q_strcat( extraText, sizeof( extraText ), va( " | ^1GOLPE DECISIVO^7 +%d%%", rsParams.rs_breakDamageBonus ) );
+		if ( result != RS_BLOCK_NONE && result != RS_BLOCK_PERFECT && pressure < 100 )
+			Q_strcat( extraText, sizeof( extraText ), va( " | direcao repetida: %d%% da Postura", pressure ) );
+		if ( result != RS_BLOCK_NONE && result != RS_BLOCK_PERFECT && feinted )
+			Q_strcat( extraText, sizeof( extraText ), " | depois de uma finta" );
 		if ( interrupted )
 			Q_strcat( extraText, sizeof( extraText ), " | golpe do defensor interrompido" );
 
@@ -961,6 +1025,82 @@ qboolean RS_KickCanKnockdown( gentity_t *target ) {
 	if ( rsParams.rs_forceKnockPosture > 0 && ps->stats[STAT_RS_POSTURE] >= rsParams.rs_forceKnockPosture )
 		return qtrue;
 	return qfalse;
+}
+
+/*
+RS_KickHit (1.3.2)
+
+Um chute acertou "target" sem a guarda no caminho (RS_GuardStopsMelee já passou).
+  - acabou de levar um perfeito: +rs_kickPerfect e cai
+  - abertura de especial ou Postura de rs_forceKnockPosture: +rs_kickPosture e cai
+  - Postura já quebrada: cai, sem somar
+  - nenhum desses: +rs_kickPosture e um empurrão leve
+Se a Postura encheu com o chute, vale a quebra normal, sem queda. Quem já está no
+chão não cai de novo. "getup": o chute de quem se levanta rolando não soma Postura.
+Devolve qfalse se a regra é a do JKA.
+*/
+#define RS_KICK_FALL_PUSH	80.0f	// quem cai fica ao alcance do golpe seguinte
+
+qboolean RS_KickHit( gentity_t *attacker, gentity_t *target, const vec3_t dir, qboolean getup ) {
+	playerState_t	*ps;
+	qboolean		perfect, fall, down;
+	int				before, gain;
+	float			push;
+	vec3_t			d;
+
+	if ( !rsParams.rs_enable || !rsParams.rs_kick || !attacker || !attacker->client || !target || !target->client || target->health <= 0 )
+		return qfalse;
+	if ( target->s.eType == ET_NPC && target->s.NPC_class == CLASS_VEHICLE )
+		return qfalse;
+	ps = &target->client->ps;
+	attacker->client->rs.counterUntil = 0;	// a escolha depois do perfeito foi o chute, não o golpe mais forte
+
+	perfect = ( RS_OffBalance( ps ) || PM_SaberInBrokenParry( ps->saberMove ) || ps->saberBlocked == BLOCKED_PARRY_BROKEN ) ? qtrue : qfalse;
+	fall = RS_KickCanKnockdown( target );
+	down = ( ps->forceHandExtend == HANDEXTEND_KNOCKDOWN || PM_InKnockDown( ps ) || !BG_KnockDownable( ps ) ) ? qtrue : qfalse;
+	before = ps->stats[STAT_RS_POSTURE];
+	gain = ( getup || RS_PostureBroken( ps ) ) ? 0 : perfect ? rsParams.rs_kickPerfect : rsParams.rs_kickPosture;
+
+	if ( gain > 0 && RS_AddPosture( ps, gain ) ) {
+		RS_SendEvent( RS_EV_KICK, target, attacker, 0, ps->stats[STAT_RS_POSTURE] - before, 0, 0 );
+		RS_DebugPrint( attacker, target, "^3RESOLVE^7 CHUTE | %s ^7postura %d -> %d", RS_Name( target ), before, ps->stats[STAT_RS_POSTURE] );
+		RS_ApplyBreak( target, attacker );	// encheu: a quebra normal, sem queda
+		return qtrue;
+	}
+
+	if ( down )
+		fall = qfalse;
+	VectorSet( d, dir[0], dir[1], 0.0f );
+	VectorNormalize( d );
+	push = fall ? RS_KICK_FALL_PUSH : (float)rsParams.rs_kickPush;
+	if ( push > 0.0f )
+		VectorMA( ps->velocity, push, d, ps->velocity );
+	if ( fall ) {
+		ps->forceHandExtend = HANDEXTEND_KNOCKDOWN;
+		ps->forceHandExtendTime = level.time + 700;
+		ps->forceDodgeAnim = 0;
+		ps->quickerGetup = qfalse;
+		target->client->rs.kickRollAt = rsParams.rs_kickRoll > 0 ? level.time + rsParams.rs_kickRoll : 0;
+		target->client->rs.openEnd = 0;
+	}
+	RS_SendEvent( RS_EV_KICK, target, attacker, 0, ps->stats[STAT_RS_POSTURE] - before, 0, fall ? RS_EVF_FELL : 0 );
+	RS_DebugPrint( attacker, target, "^3RESOLVE^7 CHUTE%s | %s ^7postura %d -> %d%s", perfect ? " depois do perfeito" : "",
+		RS_Name( target ), before, ps->stats[STAT_RS_POSTURE], fall ? " | caiu" : "" );
+	return qtrue;
+}
+
+// caído por um chute, com uma direção apertada: já pode sair rolando?
+qboolean RS_KickRollReady( gentity_t *ent ) {
+	const usercmd_t	*cmd = &ent->client->pers.cmd;
+	int				at = ent->client->rs.kickRollAt;
+
+	if ( at && ( ent->r.svFlags & SVF_BOT ) ) {	// os bots seguram a direção o tempo todo: os mais fracos demoram a rolar
+		const int skill = RS_BotSkillLevel( ent->s.number );
+		at += skill == 1 ? 10000 : skill == 2 ? 200 : skill == 3 ? 80 : 0;
+	}
+
+	return ( rsParams.rs_enable && at && level.time >= at && level.time < at + 1000 && ent->health > 0 && !ent->client->ps.forceDodgeAnim
+		&& ( cmd->forwardmove || cmd->rightmove ) ) ? qtrue : qfalse;
 }
 
 /*
@@ -1355,8 +1495,8 @@ static void RS_DebugEvents( gentity_t *ent ) {
 		// guarda erguida agora
 		if ( guard > 0 && client->rs.prevGuard <= 0 ) {
 			if ( flags & RS_FLAG_MASHLOCK )
-				RS_DebugSelf( ent, 1, "^3RESOLVE^7 ANTI-SPAM | soltou e apertou em menos de %d ms: este bloqueio não pode ser perfeito | postura %d",
-					rsParams.rs_pbMashLock, posture );
+				RS_DebugSelf( ent, 1, "^3RESOLVE^7 ANTI-SPAM | soltou e apertou em menos de %d ms: a guarda continua de %d ms, sem perfeito | postura %d",
+					rsParams.rs_pbMashLock, guard - 1, posture );
 			else
 				RS_DebugSelf( ent, 2, "^3RESOLVE^7 guarda erguida%s | postura %d", ( flags & RS_FLAG_HEAVY ) ? " (pesada)" : "", posture );
 		}
@@ -1424,7 +1564,9 @@ void RS_ClientThink( gentity_t *ent ) {
 	}
 	else if ( posture > 0 && !RS_PostureBroken( ps ) && level.time - client->rs.lastGain >= rsParams.rs_postureDelay ) {
 		moving = ( ps->stats[STAT_RS_SWING] > 0 ) ? qtrue : qfalse;
-		heavy = ( !moving && RS_IsGuarding( ps ) && ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY ) ) ? qtrue : qfalse;
+		// guarda andando devagar ou parado (1.3.2: parado não é mais a guarda pesada, mas a queda continua igual)
+		heavy = ( !moving && RS_IsGuarding( ps ) && ( ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY )
+			|| ( ps->groundEntityNum != ENTITYNUM_NONE && !client->pers.cmd.forwardmove && !client->pers.cmd.rightmove ) ) ) ? qtrue : qfalse;
 		if ( !moving && !heavy && ps->groundEntityNum != ENTITYNUM_NONE ) {
 			float speed2 = ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1];
 			if ( speed2 > 150.0f * 150.0f )
@@ -1442,6 +1584,10 @@ void RS_ClientThink( gentity_t *ent ) {
 	// 1.3.0: a espera depois de um choque é só do golpe que chocou: o próximo já conta
 	if ( ps->stats[STAT_RS_SWING] > 0 && abs( RS_SwingStart( ps ) - client->rs.lastSwing ) > RS_SWING_TOLERANCE ) {
 		client->rs.lastSwing = RS_SwingStart( ps );
+		// 1.3.2: o primeiro golpe depois de uma finta
+		if ( client->rs.feintAt && level.time - client->rs.feintAt <= rsParams.rs_feintBonusTime )
+			client->rs.feintSwing = client->rs.lastSwing;
+		client->rs.feintAt = 0;
 		if ( !ps->saberInFlight )
 			ps->saberAttackWound = 0;
 	}
@@ -1463,6 +1609,7 @@ void RS_ClientThink( gentity_t *ent ) {
 		client->rs.restSwing = 0;
 	}
 
+	RS_NoteSwingDir( ent );	// 1.3.2
 	RS_AutoParry( ent );
 	RS_GrappleClientThink( ent );	// 1.3.0
 
@@ -1479,7 +1626,10 @@ void RS_ClientThink( gentity_t *ent ) {
 
 	if ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_FEINTED ) {
 		ps->stats[STAT_RS_FLAGS] &= ~RS_FLAG_FEINTED;
-		RS_DebugSelf( ent, 1, "^3RESOLVE^7 FINTA | golpe cancelado | postura %d", ps->stats[STAT_RS_POSTURE] );
+		client->rs.feintAt = level.time;
+		client->rs.feintSwing = 0;
+		client->rs.lastGain = level.time;	// 1.3.2: cada finta recomeça a espera para a Postura cair
+		RS_DebugSelf( ent, 1, "^3RESOLVE^7 FINTA %d | golpe cancelado | postura %d", RS_MemoGet( ps, RS_MEMO_FEINTS ), ps->stats[STAT_RS_POSTURE] );
 	}
 
 	RS_DebugEvents( ent );

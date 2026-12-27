@@ -3909,6 +3909,11 @@ static QINLINE qboolean CheckSaberDamage(gentity_t *self, int rSaberNum, int rBl
 
 	selfSaberLevel = G_SaberAttackPower(self, SaberAttacking(self));
 
+	if ( rsThrown && rBladeNum > 0 && rsParams.rs_enable && rsParams.rs_throwOneBlade )
+	{// RESOLVE 1.3.2: arremessado, so a primeira lamina conta, como no sabre comum
+		return qfalse;
+	}
+
 	//Add the standard radius into the box size
 	saberBoxSize += (self->client->saber[rSaberNum].blade[rBladeNum].radius*0.5f);
 
@@ -7790,7 +7795,11 @@ static gentity_t *G_KickTrace( gentity_t *ent, vec3_t kickDir, float kickDist, v
 					G_Damage( hitEnt, ent, ent, kickDir, trace.endpos, kickDamage, DAMAGE_NO_KNOCKBACK, MOD_MELEE );
 				}
 			}
-			if ( hitEnt->client
+			if ( hitEnt->client && hitEnt->takedamage && G_CanBeEnemy(ent, hitEnt)
+				&& RS_KickHit( ent, hitEnt, kickDir, ( ent->client->ps.legsAnim >= BOTH_GETUP_BROLL_B && ent->client->ps.legsAnim <= BOTH_GETUP_FROLL_R ) ? qtrue : qfalse ) )
+			{// RESOLVE 1.3.2: Postura, queda e empurrao do chute
+			}
+			else if ( hitEnt->client
 				&& !(hitEnt->client->ps.pm_flags&PMF_TIME_KNOCKBACK) //not already flying through air?  Intended to stop multiple hits, but...
 				&& G_CanBeEnemy(ent, hitEnt) )
 			{//FIXME: this should not always work
@@ -8619,7 +8628,8 @@ void WP_SaberPositionUpdate( gentity_t *self, usercmd_t *ucmd )
 
 	if (self->client->ps.saberThrowDelay < level.time)
 	{
-		if ( (self->client->saber[0].saberFlags&SFL_NOT_THROWABLE) )
+		if ( (self->client->saber[0].saberFlags&SFL_NOT_THROWABLE)
+			&& !( RS_KickRule( &self->client->ps ) && self->client->saber[0].numBlades > 1 && !self->client->saber[1].model[0] ) )	// RESOLVE 1.3.2: o bastao arremessa com as duas laminas acesas
 		{//cant throw it normally!
 			if ( (self->client->saber[0].saberFlags&SFL_SINGLE_BLADE_THROWABLE) )
 			{//but can throw it if only have 1 blade on

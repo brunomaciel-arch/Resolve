@@ -317,13 +317,28 @@ teclas do menu, senão o saveControls do fechamento gravaria as antigas por cima
 */
 void Controls_GetConfig( void );
 void UI_RsDefaultKeys( void ) {
+	char		bind[MAX_STRING_CHARS];
+	int			i;
+	qboolean	kick = qfalse;
+
 	trap->Key_SetBinding( A_MOUSE2, "+rs_block" );
 	trap->Key_SetBinding( A_MOUSE3, "+altattack" );
 	trap->Key_SetBinding( A_CAP_G, "+rs_grapple" );	// RESOLVE 1.3.0
+	// 1.3.2: chute no X, só se ele estiver livre e o chute ainda não tiver tecla
+	for ( i = 0; i < MAX_KEYS && !kick; i++ ) {
+		trap->Key_GetBindingBuf( i, bind, sizeof( bind ) );
+		if ( !Q_stricmp( bind, "+rs_kick" ) )
+			kick = qtrue;
+	}
+	if ( !kick ) {
+		trap->Key_GetBindingBuf( A_CAP_X, bind, sizeof( bind ) );
+		if ( !bind[0] )
+			trap->Key_SetBinding( A_CAP_X, "+rs_kick" );
+	}
 	trap->Key_SetBinding( A_F7, "rs_menu" );
 	trap->Key_SetBinding( A_F8, "rs_photo" );	// RESOLVE 1.0.4
 	Controls_GetConfig();
-	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8.\n" );
+	Com_Printf( "RESOLVE: bloqueio no botao direito, ataque alternativo na rodinha, gancho no G, chute no X (se livre), menu do Resolve no F7, Photo mode no F8.\n" );
 }
 
 /*

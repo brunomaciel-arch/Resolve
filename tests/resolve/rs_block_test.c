@@ -136,16 +136,16 @@ static void test_decay( void ) {
 	rsParams_t p;
 	RS_ParamsDefault( &p );
 
-	/* 3 pontos por segundo, parado, vida cheia: 3000 milésimos */
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 3000, "parado: 3/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
-	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 4500, "guarda pesada: 150%%" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 1500, "correndo ou atacando: metade" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 0, 100, &p ) == 900, "sem vida: 30%%" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) == 1950, "meia vida: 65%% (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) );
-	CHECK( RS_PostureDecay( 50, qfalse, qfalse, 100, 100, &p ) == 150, "um quadro de 50 ms = 0,15 ponto" );
+	/* 1.3.2: 2 pontos por segundo, parado, vida cheia: 2000 milésimos */
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 2000, "parado: 2/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
+	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 3000, "guarda pesada: 150%%" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 1000, "correndo ou atacando: metade" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 0, 100, &p ) == 600, "sem vida: 30%%" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) == 1300, "meia vida: 65%% (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 50, 100, &p ) );
+	CHECK( RS_PostureDecay( 50, qfalse, qfalse, 100, 100, &p ) == 100, "um quadro de 50 ms = 0,1 ponto" );
 	CHECK( RS_PostureDecay( 0, qfalse, qfalse, 100, 100, &p ) == 0, "0 ms não cai nada" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 500, 100, &p ) == 3000, "vida acima do máximo conta como cheia" );
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 0, &p ) == 3000, "vida máxima 0 não divide por zero" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 500, 100, &p ) == 2000, "vida acima do máximo conta como cheia" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 0, &p ) == 2000, "vida máxima 0 não divide por zero" );
 	{
 		int a = RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p );
 		int b = RS_PostureDecay( 1000, qfalse, qfalse, 70, 100, &p );
@@ -244,10 +244,11 @@ static void test_state( void ) {
 	ps.stats[STAT_RS_SWING] = 1;
 	CHECK( RS_CanFeint( &ps ), "início do golpe pode fintar" );
 	ps.saberMove = LS_A_TL2BR;
-	ps.stats[STAT_RS_SWING] = 601;	/* 600 ms */
-	CHECK( RS_CanFeint( &ps ), "600 ms ainda pode fintar" );
-	ps.stats[STAT_RS_SWING] = 602;	/* 601 ms */
-	CHECK( !RS_CanFeint( &ps ), "601 ms já não pode fintar" );
+	ps.fd.saberAnimLevel = SS_MEDIUM;
+	ps.stats[STAT_RS_SWING] = 271;	/* 270 ms: 60% de 450 */
+	CHECK( RS_CanFeint( &ps ), "270 ms ainda pode fintar" );
+	ps.stats[STAT_RS_SWING] = 272;	/* 271 ms */
+	CHECK( !RS_CanFeint( &ps ), "271 ms já não pode fintar" );
 	ps.stats[STAT_RS_SWING] = 50;
 	ps.saberMove = LS_A_LUNGE;
 	CHECK( !RS_CanFeint( &ps ), "golpe especial não pode fintar" );
@@ -257,8 +258,8 @@ static void test_state( void ) {
 	ps.saberHolstered = 2;
 	CHECK( !RS_CanFeint( &ps ), "sabre desligado não finta" );
 	ps.saberHolstered = 0;
-	rsParams.rs_feintWindow = 0;
-	CHECK( !RS_CanFeint( &ps ), "rs_feintWindow 0 desliga a finta" );
+	rsParams.rs_feintLimit = 0;
+	CHECK( !RS_CanFeint( &ps ), "rs_feintLimit 0 desliga a finta" );
 	RS_ParamsDefault( &rsParams );
 }
 

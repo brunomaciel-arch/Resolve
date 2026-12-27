@@ -117,14 +117,14 @@ TIPS = [
 	 "Depois de um PERFEITO você tem 0,6 s para contra-atacar com 25% a mais."),
 	("Quick attack: in guard, press and hold attack, then let go of block. The swing skips its wind-up.",
 	 "Ataque rápido: na guarda, segure o ataque e solte o bloqueio. O golpe sai sem preparação."),
-	("Standing still or walking slowly in guard is a HEAVY guard: blocks cost half the Posture.",
-	 "Parado ou andando devagar na guarda é GUARDA PESADA: os bloqueios custam metade da Postura."),
+	("Walking in guard with the walk key is a HEAVY guard: blocks cost half the Posture.",
+	 "Andar na guarda com a tecla de andar é GUARDA PESADA: os bloqueios custam metade da Postura."),
 	("Swingblock: hold block during your swing and the guard comes up the moment it ends. Not in the air.",
 	 "Swingblock: segure o bloqueio no seu golpe e a guarda sobe assim que ele acaba. No ar não vale."),
 	("Special moves go through any guard, but leave the attacker open for a second. Punish them.",
 	 "Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna."),
-	("Feint: press the saber key in the first 0.6 s of a swing to cancel it. Bots fall for it.",
-	 "Finta: aperte a tecla do sabre nos primeiros 0,6 s do golpe para cancelar. Os bots caem."),
+	("Feint: press the saber key early in a swing to cancel it. Each one in a row costs more Posture.",
+	 "Finta: aperte a tecla do sabre no começo do golpe para cancelar. Cada uma seguida custa mais Postura."),
 	("A PERFECT block against someone above 80 Posture tears the saber out of their hands.",
 	 "Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele."),
 	("Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.",
@@ -133,6 +133,16 @@ TIPS = [
 	 "A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam."),
 	("F8 opens Photo mode. In demos and against bots: P plays and pauses, V records a video, click takes a photo.",
 	 "F8 abre o Photo mode. Em demos e contra bots: P toca e pausa, V grava um vídeo, clique tira foto."),
+	("After a PERFECT block, choose: strike for more damage, or KICK to add Posture and knock them down.",
+	 "Depois de um PERFEITO, escolha: golpear tira mais vida; CHUTAR soma Postura e derruba."),
+	("Swinging the same way again and again presses less and less. Change direction.",
+	 "Golpear sempre para o mesmo lado pressiona cada vez menos. Mude a direção."),
+	("Blocked a blow? Let go and press again right away: a fresh guard, perfect included.",
+	 "Defendeu um golpe? Solte e aperte de novo na hora: guarda nova, com direito ao perfeito."),
+	("Tapping block at nothing does not renew the guard: its time goes on, with no perfect.",
+	 "Tocar o bloqueio à toa não renova a guarda: o tempo dela continua, sem perfeito."),
+	("Knocked down by a kick? Any direction rolls you away before the next blow lands.",
+	 "Caiu por um chute? Qualquer direção faz você sair rolando antes do próximo golpe."),
 ]
 for i, (en, pt) in enumerate(TIPS):
 	tr("TIP_%d" % (i + 1), en, pt)
@@ -594,7 +604,7 @@ def bind_rows():
 			B("+moveright", "RIGHT", "Step right", "Passo à direita", "Steps to the right.", "Anda de lado para a direita."),
 			B("+left", "TURNL", "Turn left", "Virar à esquerda", "Turns left (keyboard look).", "Vira para a esquerda (olhar pelo teclado)."),
 			B("+right", "TURNR", "Turn right", "Virar à direita", "Turns right (keyboard look).", "Vira para a direita (olhar pelo teclado)."),
-			B("+speed", "WALK", "Walk / run", "Andar / correr", "Held: switches between walking and running. Walking slowly also gives Resolve's heavy guard.",
+			B("+speed", "WALK", "Walk / run", "Andar / correr", "Held: switches between walking and running. In guard, walking gives Resolve's heavy guard.",
 			  "Segurando: troca entre andar e correr. Andar devagar também dá a guarda pesada do Resolve."),
 			B("+strafe", "STRAFE", "Sidestep / turn", "Andar de lado / virar", "Held: turning keys step sideways.", "Segurando: as teclas de virar andam de lado."),
 			B("+moveup", "JUMP", "Jump", "Pular", "Jumps. Hold for a Force jump.", "Pula. Segure para o pulo da Força."),
@@ -602,8 +612,8 @@ def bind_rows():
 		]),
 		("keys_action", tr("KT_ACTION", "Combat", "Combate"), [
 			B("+attack", "ATTACK", "Attack", "Atacar", "Swings the saber or fires the weapon.", "Golpeia com o sabre ou atira com a arma."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
-			  "Sabre: arremessa (bastão com uma direção: chute; Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it, staff included (Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa, até o bastão (Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
 			B("+use", "USE", "Use", "Usar", "Uses doors, buttons and vehicles.", "Usa portas, botões e veículos."),
 			B("+button2", "USEITEM", "Use item", "Usar item", "Uses the selected item.", "Usa o item escolhido."),
@@ -671,11 +681,14 @@ def bind_rows():
 			B("+rs_block", "BLOCK", "Block / aim (hold)", "Bloquear / mirar",
 			  "Saber: hold to defend; pressing close to the impact is a perfect block. Firearm: hold to aim; only then attack shoots.",
 			  "Sabre: segure para defender; apertar perto do impacto é o bloqueio perfeito. Arma de fogo: segure para mirar; só assim o ataque atira."),
-			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it (staff with a direction: kick; Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
-			  "Sabre: arremessa (bastão com uma direção: chute; Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
+			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it, staff included (Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
+			  "Sabre: arremessa, até o bastão (Saber & Blaster Pistol: segure para mirar). Arma na mira: tiro especial. Mãos livres ou arma baixa: chute."),
 			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
 			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
+			B("+rs_kick", "KICK", "Kick (suggested: X)", "Chute (sugestão: X)",
+			  "In every style, to the side you are moving. Right after your perfect block it knocks down and adds Posture. Lowers your guard; 5 s between kicks, even if it misses.",
+			  "Em todos os estilos, para o lado em que você anda. Logo depois do seu perfeito, derruba e soma Postura. Baixa a sua guarda; 5 s entre chutes, mesmo errando."),
 			B("+rs_grapple", "GRAPPLE", "Grapple (hold)", "Gancho (segure)",
 			  "Pulls you to where you aim: a wall, a ledge or a player. Let go to keep the momentum; jump to hop off. Only out of combat and outside duels.",
 			  "Puxa você até onde está mirando: parede, beirada ou jogador. Soltar mantém o embalo; pular dá um impulso. Só fora de combate e fora dos duelos."),
@@ -861,9 +874,9 @@ def settings_menu(name, ingame, start):
 		yend = rows(g, 106, items, rh=20)
 		if g == "keys_resolve":
 			m.add(name="rs_defaultkeys", group=g, type=T_BUTTON, style=GHOST, r=(X, yend + 8, W, 24), visible=0, rsColor=AMBER,
-				  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8"),
-				  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, Resolve menu on F7, Photo mode on F8.",
-							  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8."),
+				  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8"),
+				  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, kick on X if it is free, Resolve menu on F7, Photo mode on F8.",
+							  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, chute no X se ele estiver livre, menu do Resolve no F7, Photo mode no F8."),
 				  action=[SND, "uiScript rs_defaultKeys"])
 	# --- jogo
 	rows("set_game", 92, [
@@ -926,7 +939,7 @@ def resolve_menu():
 	background(m, False)
 	title(m, "Resolve", tr("BACK", "Back", "Voltar"), esc,
 		  tr("RS_SUB", "combat options", "opções do combate"))
-	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("hud", tr("RC_HUD", "HUD", "HUD")),
+	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("combat", tr("RC_COMBAT", "Combat", "Combate")), ("hud", tr("RC_HUD", "HUD", "HUD")),
 			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
 			("guns", tr("RC_GUNS", "Firearms", "Armas de fogo")),
 			("pistol", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
@@ -991,6 +1004,66 @@ def resolve_menu():
 		  text=tr("RS_RULES_NOTE", "Rules apply to the whole server. In your own game they change right away; type /rs_info in the console for every value.",
 				  "As regras valem para o servidor inteiro. No seu jogo, mudam na hora; digite /rs_info no console para ver todos os valores."))
 	on_off = [(tr("OFF", "Off", "Desligado"), 0), (tr("ON", "On", "Ligado"), 1)]
+	# combate (1.3.2): regras do servidor, uma por cvar
+	yy = 92
+
+	def pct(*v):
+		return [(tr("CB_P%d" % n, "%d%%" % n, "%d%%" % n), n) for n in v]
+
+	def secs(*v):
+		return [(tr("CB_S%d" % n, ("%g s" % (n / 1000)), ("%g s" % (n / 1000)).replace(".", ",")), n) for n in v]
+	combat = [("sec", tr("CB_GUARD", "Guard", "Guarda")),
+		  (T_MULTI, tr("CB_RESUME", "Pressing again at once", "Reapertar em seguida"), dict(cvar="rs_guardResume",
+			cvarFloatList=[(tr("CB_RES1", "Time goes on", "O tempo continua"), 1), (tr("CB_RES0", "Starts over", "Começa do zero"), 0)]),
+		   tr("CB_RESUME_D", "Letting go and pressing again within 0.4 s, after a guard that blocked nothing, does not renew the guard time.",
+			  "Soltar e apertar de novo em menos de 0,4 s, depois de uma guarda que não defendeu nada, não renova o tempo da guarda.")),
+		  (T_MULTI, tr("CB_FREE", "Free after a block", "Livre depois de defender"), dict(cvar="rs_guardFree", cvarFloatList=on_off),
+		   tr("CB_FREE_D", "Whoever blocked a saber blow, perfect or normal, can press again at once with a fresh guard, perfect included.",
+			  "Quem defendeu um golpe de sabre, no perfeito ou no normal, reaperta na hora com a guarda nova e direito ao perfeito.")),
+		  (T_MULTI, tr("CB_HEAVY", "Heavy guard", "Guarda pesada"), dict(cvar="rs_heavyStill",
+			cvarFloatList=[(tr("CB_HV0", "Walk key only", "Só com a tecla de andar"), 0), (tr("CB_HV1", "Also standing still", "Também parado"), 1)]),
+		   tr("CB_HEAVY_D", "The heavy guard costs half the Posture. Standing still, Posture recovers faster either way.",
+			  "A guarda pesada custa metade da Postura. Parado, a Postura cai mais rápido de qualquer jeito.")),
+		  ("sec", tr("CB_SWING", "Swings and feint", "Golpes e finta")),
+		  (T_MULTI, tr("CB_REPEAT", "Same direction, each time", "Mesma direção, a cada golpe"), dict(cvar="rs_repeatDrop",
+			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("CB_M10", "-10% Posture", "-10% de Postura"), 10), (tr("CB_M20", "-20% Posture", "-20% de Postura"), 20), (tr("CB_M30", "-30% Posture", "-30% de Postura"), 30)]),
+		   tr("CB_REPEAT_D", "Swings in a row in the same direction press less: 15, 12, 9, 6. Changing direction, or 3 s without swinging, goes back to 15.",
+			  "Golpes seguidos na mesma direção pressionam menos: 15, 12, 9, 6. Mudar a direção, ou 3 s sem golpear, volta a 15.")),
+		  (T_MULTI, tr("CB_FEINT", "Feint works up to", "Finta possível até"), dict(cvar="rs_feintLimit",
+			cvarFloatList=[(tr("CB_NOFEINT", "No feint", "Sem finta"), 0)] + pct(40, 50, 60, 70, 80)),
+		   tr("CB_FEINT_D", "How much of the swing can still be canceled, before the blade arrives. The time depends on the style.",
+			  "Que parte do golpe ainda dá para cancelar, antes de a lâmina chegar. O tempo depende do estilo.")),
+		  (T_MULTI, tr("CB_COST", "Feint cost", "Custo da finta"), dict(cvar="rs_feintPosture",
+			cvarFloatList=[(tr("CB_FREEF", "Free", "De graça"), 0), (tr("CB_C2", "2, 4, 6, 8...", "2, 4, 6, 8..."), 2), (tr("CB_C4", "4, 8, 12, 16...", "4, 8, 12, 16..."), 4), (tr("CB_C6", "6, 12, 18, 24...", "6, 12, 18, 24..."), 6)]),
+		   tr("CB_COST_D", "Posture each feint in a row costs. After 3 s without feinting it goes back to the first.",
+			  "Postura que cada finta seguida custa. Depois de 3 s sem fintar, volta ao custo da primeira.")),
+		  ("sec", tr("CB_KICK", "Kick", "Chute")),
+		  (T_MULTI, tr("CB_KICKKEY", "Kick on its own key", "Chute na tecla própria"), dict(cvar="rs_kick", cvarFloatList=on_off),
+		   tr("CB_KICKKEY_D", "Every style kicks, and the staff throws with the alternate attack. Off: only the staff kicks, as in JKA. Set the key in Keys.",
+			  "Todos os estilos chutam, e o bastão arremessa no ataque alternativo. Desligado: só o bastão chuta, como no JKA. Defina a tecla em Teclas.")),
+		  (T_MULTI, tr("CB_KWAIT", "Wait between kicks", "Espera entre chutes"), dict(cvar="rs_kickWait", cvarFloatList=[(tr("CB_NOWAIT", "None", "Nenhuma"), 0)] + secs(2000, 3000, 4000, 5000, 7000, 10000)),
+		   tr("CB_KWAIT_D", "Also counts when the kick misses.", "Conta também quando o chute erra.")),
+		  (T_MULTI, tr("CB_KPERF", "After a perfect block", "Depois de um perfeito"), dict(cvar="rs_kickPerfect",
+			cvarFloatList=[(tr("CB_K%d" % n, "+%d Posture" % n, "+%d de Postura" % n), n) for n in (5, 10, 15, 20, 25)]),
+		   tr("CB_KPERF_D", "Posture the kick adds to whoever just took a perfect block. They also fall, unless it breaks their Posture.",
+			  "Postura que o chute soma em quem acabou de levar um perfeito. Ele também cai, a não ser que a Postura quebre.")),
+		  (T_MULTI, tr("CB_KROLL", "Roll after a kick", "Rolar depois do chute"), dict(cvar="rs_kickRoll", cvarFloatList=[(tr("CB_R250", "From 0.25 s", "A partir de 0,25 s"), 250), (tr("CB_R350", "From 0.35 s", "A partir de 0,35 s"), 350),
+			(tr("CB_R500", "From 0.5 s", "A partir de 0,5 s"), 500), (tr("CB_R700", "From 0.7 s", "A partir de 0,7 s"), 700)]),
+		   tr("CB_KROLL_D", "How soon whoever fell to a kick can roll away. Other falls: 0.7 s.", "Em quanto tempo quem caiu por um chute pode sair rolando. Outras quedas: 0,7 s.")),
+		  ("sec", tr("CB_POST", "Posture recovery", "Recuperação da Postura")),
+		  (T_MULTI, tr("CB_DELAY", "Starts after", "Começa depois de"), dict(cvar="rs_postureDelay", cvarFloatList=secs(1000, 1500, 2000, 2500, 3000, 3500, 4000)),
+		   tr("CB_DELAY_D", "Time without gaining Posture before it starts to fall.", "Tempo sem ganhar Postura até ela começar a cair.")),
+		  (T_MULTI, tr("CB_DECAY", "Falls per second", "Cai por segundo"), dict(cvar="rs_postureDecay", cvarFloatList=[(tr("CB_D%d" % n, str(n), str(n)), n) for n in range(1, 7)]),
+		   tr("CB_DECAY_D", "Faster in guard standing still or walking; slower running, swinging or wounded.", "Mais rápido na guarda, parado ou devagar; mais lento correndo, golpeando ou ferido."))]
+	for i, it in enumerate(combat):
+		if it[0] == "sec":
+			yy += 5 if i else 0
+			m.add(group="rs_combat", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
+			yy += 16
+			continue
+		t, lab, extra, desc = it
+		m.add(name="combat_%d" % i, group="rs_combat", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
+		yy += 20
 	# HUD
 	yy = 92
 	m.add(group="rs_hud", style=SECTION, r=(X, yy + 2, W, 14), visible=0, decoration=True, text=tr("RC_HUD", "HUD", "HUD"))
@@ -1308,9 +1381,9 @@ def resolve_menu():
 		m.add(group="rs_keys", type=T_BIND, style=ROW, r=(X, yy, W, 20), visible=0, cvar=c, text=l, descText=d, action=[SND])
 		yy += 21
 	m.add(name="rs_defaultkeys", group="rs_keys", type=T_BUTTON, style=GHOST, r=(X, yy + 8, W, 24), visible=0, rsColor=AMBER,
-		  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 F7 \u00b7 F8"),
-		  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, Resolve menu on F7, Photo mode on F8.",
-					  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, menu do Resolve no F7, Photo mode no F8."),
+		  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8"),
+		  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, kick on X if it is free, Resolve menu on F7, Photo mode on F8.",
+					  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, chute no X se ele estiver livre, menu do Resolve no F7, Photo mode no F8."),
 		  action=[SND, "uiScript rs_defaultKeys"])
 	# tela
 	m.add(group="rs_screen", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("C_VIDEO", "Display", "Tela"))

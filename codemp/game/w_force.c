@@ -4945,14 +4945,14 @@ qboolean G_SpecialRollGetup(gentity_t *self)
 
 	if (/*!self->client->pers.cmd.upmove &&*/
 		self->client->pers.cmd.rightmove > 0 &&
-		!self->client->pers.cmd.forwardmove)
+		(rsParams.rs_enable || !self->client->pers.cmd.forwardmove))	// RESOLVE 1.3.2: diagonais
 	{
 		G_SetAnim(self, &self->client->pers.cmd, SETANIM_BOTH, BOTH_GETUP_BROLL_R, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD, 0);
 		rolled = qtrue;
 	}
 	else if (/*!self->client->pers.cmd.upmove &&*/
 		self->client->pers.cmd.rightmove < 0 &&
-		!self->client->pers.cmd.forwardmove)
+		(rsParams.rs_enable || !self->client->pers.cmd.forwardmove))	// RESOLVE 1.3.2: diagonais
 	{
 		G_SetAnim(self, &self->client->pers.cmd, SETANIM_BOTH, BOTH_GETUP_BROLL_L, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD, 0);
 		rolled = qtrue;
@@ -5080,6 +5080,11 @@ void WP_ForcePowersUpdate( gentity_t *self, usercmd_t *ucmd )
 		self->client->ps.saberBlocked = 0;
 		self->client->ps.weaponTime = 0;
 		self->client->ps.weaponstate = WEAPON_READY;
+		if ( RS_KickRollReady( self ) && G_SpecialRollGetup( self ) )
+		{ // RESOLVE 1.3.2: quem caiu por um chute sai rolando mais cedo
+			self->client->ps.forceHandExtend = HANDEXTEND_NONE;
+			self->client->rs.kickRollAt = 0;
+		}
 	}
 	else if (self->client->ps.forceHandExtend != HANDEXTEND_NONE &&
 		self->client->ps.forceHandExtendTime < level.time)

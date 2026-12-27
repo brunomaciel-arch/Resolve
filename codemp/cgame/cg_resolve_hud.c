@@ -118,6 +118,7 @@ void CG_RsRegisterMedia( void ) {
 	rsHud.mediaLoaded = qtrue;
 }
 
+
 /*
 ===========================================================================
 Proporção da tela
@@ -558,6 +559,20 @@ void CG_RsCombatEvent( centity_t *cent ) {
 		}
 		break;
 
+	case RS_EV_KICK:	// 1.3.2
+		if ( subject == me && rs_hudText.integer ) {
+			if ( subjectGain > 0 )
+				Com_sprintf( buf, sizeof( buf ), "%s +%d", RS_L( "CHUTE", "KICK" ), subjectGain );
+			else
+				Q_strncpyz( buf, RS_L( "CHUTE", "KICK" ), sizeof( buf ) );
+			RS_SetLabel( buf, ( flags & RS_EVF_FELL ) ? RS_L( "uma direção: sai rolando", "any direction: roll away" ) : NULL, rsRed, qfalse );
+		}
+		else if ( other == me && subjectGain > 0 ) {
+			Com_sprintf( buf, sizeof( buf ), "+%d", subjectGain );
+			RS_AddFloater( subject, buf, rsAmber );
+		}
+		break;
+
 	case RS_EV_DECISIVE:
 		CG_RsDecisiveHit( subject );	// RESOLVE 1.0.4: se for fatal, o corpo voa mais
 		if ( other == me && rs_hudText.integer )
@@ -567,6 +582,30 @@ void CG_RsCombatEvent( centity_t *cent ) {
 	default:
 		break;
 	}
+}
+
+/*
+Chute (1.3.2): +rs_kick / -rs_kick repassam para o botão 15, como o +rs_block faz com
+o 12. Apertado antes da hora, a tela diz quanto falta: sem isso pareceria que falhou.
+*/
+void CG_RsKickDown_f( void ) {
+	const playerState_t *ps = &cg.predictedPlayerState;
+
+	trap->SendConsoleCommand( va( "+button%i %s %s\n", RS_KICK_BUTTON_INDEX, CG_Argv( 1 ), CG_Argv( 2 ) ) );
+	if ( cg.snap && !cg.demoPlayback && rs_hudText.integer && RS_KickRule( ps ) && ps->stats[STAT_HEALTH] > 0 ) {
+		const int left = RS_KickWaitMs( ps, ps->commandTime );
+
+		if ( left > 150 ) {
+			char buf[32];
+
+			Com_sprintf( buf, sizeof( buf ), RS_L( "em %d,%d s", "in %d.%d s" ), left / 1000, left % 1000 / 100 );
+			RS_SetLabel( RS_L( "CHUTE", "KICK" ), buf, rsWhite, qfalse );
+		}
+	}
+}
+
+void CG_RsKickUp_f( void ) {
+	trap->SendConsoleCommand( va( "-button%i %s %s\n", RS_KICK_BUTTON_INDEX, CG_Argv( 1 ), CG_Argv( 2 ) ) );
 }
 
 /*

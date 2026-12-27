@@ -16,6 +16,7 @@ Todas são opções pessoais de cada jogador e ficam salvas no config.
 #endif
 
 RS_CVAR( rs_hudStyle,			"1",	CVAR_ARCHIVE,	"1 = HUD completa do Resolve (Postura em cima da vida); 2 = HUD completa e a Postura no centro; 0 = HUD do JKA e a Postura no centro" )
+RS_CVAR( rs_kickHint,			"0",	CVAR_ARCHIVE,	"De uso interno: 1 = já avisou uma vez que o chute tem tecla própria" )
 RS_CVAR( rs_hudRing,			"1",	CVAR_ARCHIVE,	"Anel de guarda em volta da mira enquanto o bloqueio está pressionado (1 = ligado)" )
 RS_CVAR( rs_hudPosture,		"1",	CVAR_ARCHIVE,	"Barra de Postura (1 = ligada)" )
 RS_CVAR( rs_hudX,				"0",	CVAR_ARCHIVE,	"Desloca a barra de Postura (ou o canto da vida, na HUD completa) na horizontal, em pixels da tela virtual 640x480" )

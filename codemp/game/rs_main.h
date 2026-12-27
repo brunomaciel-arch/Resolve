@@ -31,6 +31,8 @@ qboolean	RS_DismemberAllowed( int limbType );					// rs_dismember 1 = só membro
 void		RS_DeathPush( gentity_t *self, gentity_t *attacker, int mod );
 
 qboolean	RS_InBlockArc( gentity_t *defender, gentity_t *attacker );
+qboolean	RS_KickHit( gentity_t *attacker, gentity_t *target, const vec3_t dir, qboolean getup );	// 1.3.2: efeito de um chute que acertou
+qboolean	RS_KickRollReady( gentity_t *ent );		// 1.3.2: caído por um chute, já pode sair rolando
 qboolean	RS_KickCanKnockdown( gentity_t *target );
 const char	*RS_Name( gentity_t *ent );
 void QDECL	RS_DebugPrint( gentity_t *a, gentity_t *b, const char *fmt, ... );

@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.3.1"
+#define RS_VERSION		"1.3.2"
 
 // RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
 #define RS_ENGINE_CVAR		"rs_engine"
@@ -35,6 +35,10 @@ Licença: GPLv2, a mesma do OpenJK.
 //  - bit 14: gancho (1.3.0). O comando +rs_grapple (cgame) aperta este botão.
 #define RS_GRAPPLE_BUTTON_INDEX	14
 #define BUTTON_RS_GRAPPLE	(1 << RS_GRAPPLE_BUTTON_INDEX)	// 16384
+//  - bit 15: chute (1.3.2). O comando +rs_kick (cgame) aperta este botão. É o último: ações
+//            novas daqui em diante vão por comando ou por generic_cmd, não por botão.
+#define RS_KICK_BUTTON_INDEX	15
+#define BUTTON_RS_KICK		(1 << RS_KICK_BUTTON_INDEX)		// 32768
 #define RS_HOOK_MARK		77		// entityState_t.generic1 da entidade do gancho
 
 // RESOLVE: limites de valores guardados em ps.stats[].
@@ -59,7 +63,33 @@ Significado dos slots de ps.stats[] (enum em bg_public.h):
                     0: parado, sabre relaxado.
   STAT_RS_FLAGS2   bits RS_FLAG2_* abaixo (1.0.3; os 16 bits de STAT_RS_FLAGS
                    acabaram, e o bit 0x8000 viraria sinal na rede).
+  STAT_RS_MEMO     memória curta da 1.3.2, em pedaços: use RS_MemoGet e
+                   RS_MemoSet, nunca o valor direto.
 */
+
+/*
+RESOLVE 1.3.2: memória de rede em pedaços
+
+Regras como "quantas fintas seguidas" e "quanto falta para o próximo chute"
+precisam do mesmo número no servidor e na previsão do cliente. Em vez de um
+slot inteiro para cada uma, dividem 28 bits: os 16 de STAT_RS_MEMO e 12 campos
+de 1 bit do playerState feitos para mods (userInt1 a userVec2[2]), que o motor
+já envia e ninguém usava. Continua valendo com qualquer motor do JKA.
+
+Horas são guardadas como marca do relógio do jogador (cmd.serverTime), em
+unidades tiradas da própria cvar, e apagadas quando vencem: não há contagem
+para ser feita quadro a quadro, e nenhum valor de cvar estoura o espaço.
+*/
+typedef enum rsMemo_e {
+	RS_MEMO_HELD,		// 8 bits: quanto a guarda solta agora há pouco ficou erguida
+	RS_MEMO_DEFENDED,	// 1 bit: ela defendeu um golpe de sabre (o próximo aperto é livre)
+	RS_MEMO_CHAINED,	// 1 bit: o golpe atual já começou no ataque (encadeado ou ataque rápido)
+	RS_MEMO_FEINTS,		// 4 bits: fintas seguidas
+	RS_MEMO_FEINTAT,	// 5 bits: hora da última
+	RS_MEMO_KICKON,		// 1 bit: esperando para chutar de novo
+	RS_MEMO_KICKAT,		// 6 bits: hora do último chute
+	RS_MEMO_NUM
+} rsMemo_t;
 #define RS_FLAG_MASHLOCK		0x0001	// esta pressão do bloqueio não pode dar perfeito (anti-spam)
 #define RS_FLAG_BTN_BLOCK		0x0002	// botão de bloqueio estava apertado no quadro anterior
 #define RS_FLAG_BTN_FEINT		0x0004	// botão de finta estava apertado no quadro anterior
@@ -159,6 +189,7 @@ typedef enum rsEventKind_e {
 	RS_EV_CLASH,		// dois golpes se chocaram e se cancelaram
 	RS_EV_DECISIVE,		// golpe decisivo em quem estava com a postura quebrada
 	RS_EV_SHOTHIT,		// 1.3.1: um tiro devolvido pelo sabre acertou alguém
+	RS_EV_KICK,			// 1.3.2: um chute acertou
 	RS_EV_NUM
 } rsEventKind_t;
 
@@ -166,6 +197,7 @@ typedef enum rsEventKind_e {
 #define RS_EVF_MASHLOCK		0x0002	// o perfeito virou normal por causa do anti-spam
 #define RS_EVF_COUNTER		0x0004	// o golpe foi um contra-ataque
 #define RS_EVF_AIMED		0x0010	// 1.3.1: o tiro voltou para a mira de quem defendeu
+#define RS_EVF_FELL			0x0020	// 1.3.2: o chute derrubou
 #define RS_EVF_SHOT			0x0008	// 1.2.0: tiro defendido (1.3.0: qualquer resultado, custa Postura)
 
 // RESOLVE: utilidades compartilhadas (rs_shared.c)
@@ -187,6 +219,20 @@ qboolean	RS_InSwingMove( int saberMove );				// início, golpe, transição ou e
 qboolean	RS_IsSpecialMove( int saberMove );				// golpe especial de sabre (chute não conta)
 qboolean	RS_SaberRelaxed( const playerState_t *ps );	// sabre abaixado (pose de desarmado)
 qboolean	RS_CanFeint( const playerState_t *ps );		// pode cancelar o golpe agora
+int			RS_MemoGet( const playerState_t *ps, rsMemo_t field );	// 1.3.2: memória de rede em pedaços
+void		RS_MemoSet( playerState_t *ps, rsMemo_t field, int value );
+void		RS_MemoClear( playerState_t *ps );
+void		RS_MemoExpire( playerState_t *ps, int now );	// apaga as horas vencidas
+int			RS_HeldMs( const playerState_t *ps );			// ms da guarda solta agora há pouco (0 = nada a continuar)
+void		RS_SetHeld( playerState_t *ps, int ms );
+int			RS_ImpactMs( int style, qboolean chained );		// do começo do golpe até a lâmina chegar
+int			RS_FeintLimit( const playerState_t *ps );		// até quantos ms do golpe atual dá para fintar
+int			RS_FeintCost( const playerState_t *ps );		// Postura que a próxima finta custa
+void		RS_FeintNote( playerState_t *ps, int now );
+qboolean	RS_KickRule( const playerState_t *ps );			// a tecla de chute vale para este jogador
+int			RS_KickWaitMs( const playerState_t *ps, int now );	// ms até poder chutar de novo (0 = já pode)
+void		RS_KickNote( playerState_t *ps, int now );
+qboolean	RS_FreeSpecial( int saberMove );				// golpe em quem está caído: sem custo nem abertura
 int			RS_PostureMax( void );							// rs_postureMax dentro dos limites
 qboolean	RS_AddPosture( playerState_t *ps, int delta );	// soma, limita e quebra a postura no máximo (devolve qtrue se quebrou agora)
 qboolean	RS_PostureBroken( const playerState_t *ps );	// está no tempo de postura quebrada

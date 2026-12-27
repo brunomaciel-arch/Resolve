@@ -61,6 +61,11 @@ DUELO (só bots, com rs_botDuel; NPCs têm a IA de Jedi deles)
   - Sai da frente dos especiais imbloqueáveis e recua às vezes quando o
     golpe vem, para ele passar no vazio e punir.
   - Não arremessa o sabre de perto.
+  - 1.3.2: varia a direção dos golpes (repetir pressiona menos), conta o custo
+    das fintas, solta e reaperta livre depois de defender, e do Cavaleiro em
+    diante escolhe entre golpear e chutar: depois do próprio perfeito, na
+    abertura de um especial ou com a Postura do outro no limite. Quem ele
+    derruba, ataca no chão.
 
 Dificuldade: rs_botSkill 1 (Aprendiz), 2 (Cavaleiro), 3 (Mestre),
 4 (Grão-Mestre) ou 0 (segue o nível do /addbot: 1-2 Aprendiz, 3 Cavaleiro,
@@ -82,6 +87,7 @@ float RS_BotSkillOf( int clientNum );			// ai_main.c
 gentity_t *RS_BotEnemyOf( int clientNum );		// ai_main.c
 qboolean BG_SabersOff( playerState_t *ps );
 qboolean PM_SaberInStart( int move );
+qboolean PM_InKnockDown( playerState_t *ps );
 
 #define RS_AI_LEVELS			4		// Aprendiz, Cavaleiro, Mestre, Grão-Mestre
 
@@ -94,6 +100,8 @@ qboolean PM_SaberInStart( int move );
 #define RS_AI_DUEL_RANGE		384		// até esta distância do inimigo o bot luta como duelista
 #define RS_AI_MAX_DZ			56		// diferença de altura máxima para o duelo
 #define RS_AI_STRIKE			76		// distância em que o golpe do bot alcança
+#define RS_AI_KICK_RANGE		54		// 1.3.2: distância em que o chute alcança (o pé passa uns 46 do centro, mais meia caixa)
+#define RS_AI_KICK_IMPACT		250		// ms do começo do chute até o pé chegar
 #define RS_AI_TOO_CLOSE		48		// mais perto que isso: dá um passo para trás
 #define RS_AI_EVADE_RANGE		220		// especial imbloqueável vindo de até esta distância: sai da frente
 #define RS_AI_PRESS_TIMEOUT	2500	// investida que não chega a golpear em tanto tempo desiste
@@ -141,15 +149,19 @@ typedef struct rsAIProfile_s {
 	int			shotLimit;		// Postura, em % do máximo, em que para de defender (acima de 100 = nunca)
 	int			shotResume;		// quanto ela precisa baixar, em %, para voltar a defender
 	int			shotKeep;		// ms com a guarda erguida depois do último tiro
+	// 1.3.2
+	int			feintMax;		// fintas seguidas, no máximo (cada uma custa mais Postura)
+	int			varySwing;		// % de não repetir a direção do golpe anterior
+	int			kick;			// % de preferir o chute quando ele derruba
 } rsAIProfile_t;
 
 static const rsAIProfile_t rsAIProfile[RS_AI_LEVELS + 1] = {
 	{ 0 },
-	//  reação  espera       golpes  leitura salvar  ver  desvio recuo  explora pesada troca  swingblock | tiros: defende perfeito desvia limite volta segura
-	{   450,   250,  900,   1, 3,    0,     15,     0,    25,    0,   qfalse, qfalse, qfalse,   0,   55,  0,  0, 101,  0, 900 },	// Aprendiz
-	{   280,   450, 1300,   1, 2,   30,     50,    15,    55,   10,   qfalse, qtrue,  qfalse,  50,   75, 10, 40,  75, 20, 600 },	// Cavaleiro
-	{   160,   550, 1500,   1, 3,   70,     85,    50,    85,   25,   qtrue,  qtrue,  qtrue,   90,   90, 45, 75,  60, 25, 400 },	// Mestre
-	{    90,   450, 1200,   2, 3,   90,    100,    80,   100,   35,   qtrue,  qtrue,  qtrue,  100,  100, 75, 95,  50, 30, 300 },	// Grão-Mestre
+	//  reação  espera       golpes  leitura salvar  ver  desvio recuo  explora pesada troca  swingblock | tiros: defende perfeito desvia limite volta segura | fintas varia chute
+	{   450,   250,  900,   1, 3,    0,     15,     0,    25,    0,   qfalse, qfalse, qfalse,   0,   55,  0,  0, 101,  0, 900,   1,  0,  0 },	// Aprendiz
+	{   280,   450, 1300,   1, 2,   30,     50,    15,    55,   10,   qfalse, qtrue,  qfalse,  50,   75, 10, 40,  75, 20, 600,   1, 50, 30 },	// Cavaleiro
+	{   160,   550, 1500,   1, 3,   70,     85,    50,    85,   25,   qtrue,  qtrue,  qtrue,   90,   90, 45, 75,  60, 25, 400,   2, 85, 45 },	// Mestre
+	{    90,   450, 1200,   2, 3,   90,    100,    80,   100,   35,   qtrue,  qtrue,  qtrue,  100,  100, 75, 95,  50, 30, 300,   3, 100, 55 },	// Grão-Mestre
 };
 
 typedef struct rsAIState_s {
@@ -194,28 +206,19 @@ typedef struct rsAIState_s {
 	int			swingDir;			// lado do golpe da investida (-1, 0, 1)
 	int			ownSwingPrev;
 	int			ownKind;
+	qboolean	baitRolled;			// 1.3.2: já decidiu a finta de isca neste golpe
 	qboolean	readRolled;			// já decidiu a finta de leitura neste golpe
 	int			waitUntil;			// depois de fintar, espera a guarda dele envelhecer
 	int			lastPosture;
+	int			kickUntil;			// 1.3.2: tentando o chute até aqui
+	int			counterSeen;		// perfeito para o qual já escolheu entre golpe e chute (counterUntil)
+	int			kickSeen;			// abertura para a qual já decidiu (Postura dele + 1)
 	int			evadeMove;			// especial de que já decidiu desviar (0 = nenhum)
 	qboolean	evading;
 	qboolean	feintNow;			// toca a finta neste quadro
 } rsAIState_t;
 
 static rsAIState_t rsAI[MAX_GENTITIES];
-
-// ms do início do golpe até a lâmina chegar, por estilo: ponto de partida
-static const int rsImpactTable[SS_NUM_SABER_STYLES][2] = {
-	//  inteiro  encadeado
-	{	450,	230	},	// SS_NONE
-	{	350,	180	},	// SS_FAST
-	{	450,	230	},	// SS_MEDIUM
-	{	600,	300	},	// SS_STRONG
-	{	600,	300	},	// SS_DESANN
-	{	350,	180	},	// SS_TAVION
-	{	400,	200	},	// SS_DUAL
-	{	400,	200	},	// SS_STAFF
-};
 
 void RS_AIReset( int entityNum ) {
 	if ( entityNum < 0 || entityNum >= MAX_GENTITIES )
@@ -271,7 +274,7 @@ static int RS_AIImpactMs( rsAIState_t *st, int style, int kind ) {
 		style = SS_MEDIUM;
 	if ( kind != RS_AI_CHAIN )
 		kind = RS_AI_FULL;
-	return st->learned[style][kind] > 0 ? st->learned[style][kind] : rsImpactTable[style][kind];
+	return st->learned[style][kind] > 0 ? st->learned[style][kind] : RS_ImpactMs( style, kind == RS_AI_CHAIN ? qtrue : qfalse );
 }
 
 // Golpe com a preparação inteira ou encadeado? (visto pela primeira vez agora)
@@ -380,6 +383,34 @@ static int RS_AISpacing( void ) {
 	return s;
 }
 
+/*
+1.3.2: dá para pagar mais uma finta? Cada nível tem um limite de fintas seguidas
+e não finta com a Postura perto de quebrar. "must" = para conseguir defender:
+aí vale gastar mais.
+*/
+static qboolean RS_AICanFeint( const playerState_t *ps, const rsAIProfile_t *pr, qboolean must ) {
+	if ( !rsParams.rs_botFeint || !RS_CanFeint( ps ) || RS_MemoGet( ps, RS_MEMO_FEINTS ) >= pr->feintMax )
+		return qfalse;
+	return ( ( ps->stats[STAT_RS_POSTURE] + RS_FeintCost( ps ) ) * 100 < RS_PostureMax() * ( must ? 85 : 55 ) ) ? qtrue : qfalse;
+}
+
+// lado do próximo golpe: repetir a direção pressiona menos (rs_repeatDrop)
+static int RS_AINextSwingDir( const rsAIProfile_t *pr, int last ) {
+	if ( rsParams.rs_repeatDrop > 0 && Q_irand( 1, 100 ) <= pr->varySwing )
+		return ( last + 1 + Q_irand( 1, 2 ) ) % 3 - 1;
+	return Q_irand( -1, 1 );
+}
+
+// ms que a guarda precisa ficar solta para o próximo aperto valer de novo
+static int RS_AIPressLock( const playerState_t *ps ) {
+	return ( rsParams.rs_guardFree && RS_MemoGet( ps, RS_MEMO_DEFENDED ) ) ? 30 : rsParams.rs_pbMashLock + 20;
+}
+
+static qboolean RS_AICanKick( const playerState_t *ps ) {
+	return ( RS_KickRule( ps ) && !RS_KickWaitMs( ps, level.time ) && ps->groundEntityNum != ENTITYNUM_NONE
+		&& ps->stats[STAT_RS_BREAK] <= 0 && !RS_OffBalance( ps ) ) ? qtrue : qfalse;
+}
+
 static qboolean RS_AIPostureHigh( const playerState_t *ps ) {
 	return ( ps->stats[STAT_RS_POSTURE] * 100 >= RS_PostureMax() * 60 ) ? qtrue : qfalse;
 }
@@ -482,7 +513,7 @@ static int RS_AIOpening( int skill, const rsAIProfile_t *pr, const playerState_t
 
 	if ( dist > spacing + 64 )
 		return RS_OPEN_NONE;	// longe demais para aproveitar
-	if ( fps->stats[STAT_RS_BREAK] > 0 )
+	if ( fps->stats[STAT_RS_BREAK] > 0 || PM_InKnockDown( (playerState_t *)fps ) )	// 1.3.2: caído também
 		return RS_OPEN_EXPOSED;
 	if ( skill >= 2 && fps->stats[STAT_RS_SWING] < 0 && !RS_IsGuarding( fps ) )
 		return RS_OPEN_WHIFF;
@@ -490,7 +521,7 @@ static int RS_AIOpening( int skill, const rsAIProfile_t *pr, const playerState_t
 		g = RS_GuardMs( fps );
 		if ( g > rsParams.rs_pbWindow )
 			return RS_OPEN_OLDGUARD;
-		if ( g < 0 && RS_MsSinceRelease( fps ) < rsParams.rs_pbMashLock / 2 )
+		if ( g < 0 && RS_MsSinceRelease( fps ) < rsParams.rs_pbMashLock / 2 && RS_AIPressLock( fps ) > 30 )
 			return RS_OPEN_LOCKED;
 	}
 	if ( skill >= 2 && RS_AIPostureHigh( fps ) )
@@ -526,9 +557,9 @@ static void RS_AIDuel( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, int ski
 	// golpe novo do próprio bot: conta a investida
 	if ( swing > 0 && ( st->ownSwingPrev <= 0 || swing < st->ownSwingPrev ) ) {
 		st->comboLeft--;
-		st->readRolled = qfalse;
+		st->readRolled = st->baitRolled = qfalse;
 		st->ownKind = RS_AISwingKind( ps );
-		st->swingDir = Q_irand( -1, 1 );
+		st->swingDir = RS_AINextSwingDir( pr, st->swingDir );
 		// último golpe da investida: swingblock, a guarda volta assim que ele acaba
 		if ( st->phase == RS_DUEL_PRESS && st->comboLeft <= 0 && rsParams.rs_swingBlock && !st->holding
 			&& pr->swingGuard > 0 && Q_irand( 1, 100 ) <= pr->swingGuard )
@@ -560,6 +591,18 @@ static void RS_AIDuel( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, int ski
 	else
 		st->evadeMove = 0;
 
+	// 1.3.2: chute em quem vai cair: a abertura de um especial, ou a Postura no limite sem guarda
+	if ( skill >= 2 && !st->kickUntil && swing <= 0 && !st->holding && dist < RS_AI_KICK_RANGE + 30 && RS_AICanKick( ps )
+		&& !RS_PostureBroken( fps ) && !PM_InKnockDown( fps ) && !RS_IsGuarding( fps )
+		&& ( ( fps->stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED )
+			|| ( rsParams.rs_forceKnockPosture > 0 && fps->stats[STAT_RS_POSTURE] >= rsParams.rs_forceKnockPosture ) )
+		&& st->kickSeen != fps->stats[STAT_RS_POSTURE] + 1 )
+	{
+		st->kickSeen = fps->stats[STAT_RS_POSTURE] + 1;	// decide uma vez por abertura
+		if ( Q_irand( 1, 100 ) <= pr->kick )
+			st->kickUntil = now + 500;
+	}
+
 	// abertura do adversário (o bot demora um pouco para notar)
 	open = RS_AIOpening( skill, pr, fps, dist, spacing );
 	if ( open ) {
@@ -584,13 +627,28 @@ static void RS_AIDuel( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, int ski
 		}
 
 		// finta de leitura: ele ergueu a guarda a tempo de um perfeito contra este golpe
-		if ( swing > 0 && !st->readRolled && pr->feintRead > 0 && rsParams.rs_botFeint && RS_CanFeint( ps ) ) {
+		if ( swing > 0 && !st->readRolled && pr->feintRead > 0 && RS_AICanFeint( ps, pr, qfalse ) ) {
 			int g = RS_GuardMs( fps );
 
-			if ( g >= 0 && !( fps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) ) {
-				int left = RS_AIImpactMs( st, ps->fd.saberAnimLevel, st->ownKind ) - ( swing - 1 );
+			const int impact = RS_AIImpactMs( st, ps->fd.saberAnimLevel, st->ownKind );
 
-				if ( g + left <= rsParams.rs_pbWindow + 30 ) {
+			// 1.3.2: a finta só cabe em parte do golpe, antes da hora de o outro apertar. Além de ler
+			// a guarda, o bot às vezes finta de isca: o outro gasta a guarda no vazio.
+			if ( g < 0 && !st->baitRolled && ( swing - 1 ) * 100 >= impact * 40 ) {
+				st->baitRolled = qtrue;
+				if ( Q_irand( 1, 100 ) <= pr->feintRead / 4 ) {
+					st->readRolled = qtrue;
+					st->feintNow = qtrue;
+					st->comboLeft++;
+					st->waitUntil = now + Q_irand( 100, 250 );
+					if ( rs_debug.integer >= 2 )
+						RS_DebugPrint( ent, foe, "^3RESOLVE^7 bot %s ^7fintou de isca", RS_Name( ent ) );
+				}
+			}
+			else if ( g >= 0 && !( fps->stats[STAT_RS_FLAGS] & RS_FLAG_MASHLOCK ) ) {
+				int left = impact - ( swing - 1 );
+
+				if ( g + left <= rsParams.rs_pbWindow + 60 ) {
 					st->readRolled = qtrue;
 					if ( Q_irand( 1, 100 ) <= pr->feintRead ) {
 						st->feintNow = qtrue;
@@ -604,8 +662,13 @@ static void RS_AIDuel( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, int ski
 			}
 		}
 
-		if ( dist > RS_AI_STRIKE )
+		if ( PM_InKnockDown( fps ) )
+			approach = 1.0f;	// 1.3.2: caído: para a frente e ataque, o golpe próprio do JKA
+		else if ( dist > RS_AI_STRIKE ) {
 			approach = 1.0f;
+			if ( dist < RS_AI_STRIKE + 50 )
+				strafe = 0.5f * (float)st->swingDir;	// o primeiro golpe também varia
+		}
 		else if ( dist < RS_AI_TOO_CLOSE )
 			approach = -0.6f;
 		else {
@@ -630,7 +693,7 @@ static void RS_AIDuel( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, int ski
 			st->comboLeft = ( open == RS_OPEN_EXPOSED ) ? 4 : Q_irand( pr->comboMin, pr->comboMax );
 			st->lastPosture = ps->stats[STAT_RS_POSTURE];
 			st->waitUntil = 0;
-			st->swingDir = Q_irand( -1, 1 );
+			st->swingDir = RS_AINextSwingDir( pr, st->swingDir );
 			if ( actOpen && rs_debug.integer >= 2 )
 				RS_DebugPrint( ent, foe, "^3RESOLVE^7 bot %s ^7investe: abertura de %s ^7(%s)", RS_Name( ent ), RS_Name( foe ), rsOpenName[open] );
 			approach = 1.0f;
@@ -677,6 +740,28 @@ static void RS_AIDuel( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, int ski
 		ucmd->buttons |= BUTTON_ATTACK;
 	else
 		ucmd->buttons &= ~BUTTON_ATTACK;
+}
+
+// chega perto e chuta; devolve qfalse quando desistiu ou o chute já saiu
+static qboolean RS_AIDoKick( gentity_t *ent, usercmd_t *ucmd, rsAIState_t *st, gentity_t *foe ) {
+	vec3_t	dir;
+	float	dist;
+
+	if ( !foe || !foe->client || foe->health <= 0 || level.time > st->kickUntil || !RS_AICanKick( &ent->client->ps ) )
+		return qfalse;
+	VectorSubtract( foe->client->ps.origin, ent->client->ps.origin, dir );
+	dir[2] = 0.0f;
+	dist = VectorNormalize( dir );
+	RS_AIMove( ent, ucmd, dir, 1.0f, 0.0f, qfalse );
+	ucmd->buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_RS_BLOCK | BUTTON_RS_FEINT );
+	if ( dist <= RS_AI_KICK_RANGE ) {	// o chute vai para onde ele olha: tira o passo de lado
+		ucmd->rightmove = 0;
+		ucmd->forwardmove = 127;
+		ucmd->buttons |= BUTTON_RS_KICK;
+	}
+	st->holding = qfalse;
+	st->pressAt = 0;
+	return qtrue;
 }
 
 /*
@@ -860,7 +945,10 @@ static void RS_AIShots( gentity_t *ent, rsAIState_t *st, int skill, qboolean swo
 
 	// --- a guarda que já está erguida contra tiros
 	if ( st->holding && st->shotHold ) {
-		const qboolean	gap = ( !shot || eta > 160 ) ? qtrue : qfalse;
+		// 1.3.2: guarda que só defendeu tiros não fica livre: para o tempo recomeçar do zero,
+		// ela precisa ficar solta o tempo da trava inteiro
+		const int		off = rsParams.rs_guardResume ? RS_AIPressLock( ps ) : 50;
+		const qboolean	gap = ( !shot || eta > off + 110 ) ? qtrue : qfalse;
 		qboolean		renew = qfalse;
 
 		if ( skill >= 2 && ( st->shotRest || ( shot && block && ps->stats[STAT_RS_POSTURE] + RS_AIShotCost( ps, damage, redAt ) >= max ) ) ) {
@@ -878,12 +966,16 @@ static void RS_AIShots( gentity_t *ent, rsAIState_t *st, int skill, qboolean swo
 		if ( skill == 2 )
 			renew = ( guardMs > redAt + 400 ) ? qtrue : qfalse;	// só percebe depois de entrar no vermelho
 		else if ( skill >= 3 )
-			renew = ( ( guardMs > redAt - 400 && gap ) || guardMs > redAt - 60 ) ? qtrue : qfalse;
+			renew = ( ( guardMs > redAt - 400 - off * 2 && gap ) || guardMs > redAt - 60 ) ? qtrue : qfalse;
 		if ( renew ) {
 			st->holding = qfalse;
-			st->pressAt = now + 50;		// solta um instante e ergue de novo
-			if ( st->releaseAt < now + 300 )
-				st->releaseAt = now + 300;
+			st->pressAt = now + off;	// solta e ergue de novo; se vier tiro no meio, sai da linha
+			if ( !gap && skill >= 3 ) {
+				st->dodgeUntil = st->pressAt;
+				st->dodgeDir = side;
+			}
+			if ( st->releaseAt < st->pressAt + 250 )
+				st->releaseAt = st->pressAt + 250;
 			return;
 		}
 	}
@@ -958,6 +1050,10 @@ static void RS_AIShots( gentity_t *ent, rsAIState_t *st, int skill, qboolean swo
 			RS_Name( ent ), skill, eta, st->pressAt - now, ps->stats[STAT_RS_POSTURE] );
 }
 
+static gentity_t *RS_AIFoe( gentity_t *ent ) {
+	return ( ent->s.number < MAX_CLIENTS && ( ent->r.svFlags & SVF_BOT ) ) ? RS_BotEnemyOf( ent->s.number ) : NULL;
+}
+
 /*
 ===========================================================================
 RS_AIUserCmd
@@ -1006,6 +1102,7 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 	skill = RS_AISkill( ent );
 	pr = &rsAIProfile[skill];
 	st->feintNow = qfalse;
+	ucmd->buttons &= ~BUTTON_RS_KICK;
 
 	// --- 1 e 2: golpe novo de um inimigo? estima o contato e marca a hora de apertar
 	threat = RS_AIFindThreat( ent );
@@ -1014,7 +1111,7 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 
 		if ( threat->s.number != st->threat || swing < st->lastSwing ) {
 			int kind = RS_AISwingKind( &threat->client->ps );
-			int impact = RS_AIImpactMs( st, threat->client->ps.fd.saberAnimLevel, kind ) - ( swing - 1 );
+			int impact = ( BG_KickMove( threat->client->ps.saberMove ) ? RS_AI_KICK_IMPACT : RS_AIImpactMs( st, threat->client->ps.fd.saberAnimLevel, kind ) ) - ( swing - 1 );
 			int mean, var, early = 0, press, chance;
 
 			if ( impact < 0 )
@@ -1047,8 +1144,8 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 
 				if ( st->holding ) {
 					// já está na guarda: solta e aperta de novo só se der tempo sem cair no anti-spam
-					if ( skill >= 2 && press - now >= rsParams.rs_pbMashLock + 20 ) {
-						st->holding = qfalse;
+					if ( skill >= 2 && press - now >= RS_AIPressLock( ps ) ) {
+						st->holding = qfalse;	// 1.3.2: se esta guarda defendeu algo, dá tempo quase sempre
 						st->pressAt = press;
 					}
 					if ( st->releaseAt < now + impact + RS_AI_RELEASE_AFTER )
@@ -1098,7 +1195,7 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 			st->holdSince = now;
 			st->pressAt = 0;
 		}
-		else if ( !st->feintTried && rsParams.rs_botFeint && RS_CanFeint( ps ) ) {
+		else if ( !st->feintTried && RS_AICanFeint( ps, pr, qtrue ) ) {
 			qboolean mineFirst = qfalse;
 
 			st->feintTried = qtrue;
@@ -1132,6 +1229,28 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 			st->pressAt = now + 1;
 		}
 	}
+
+	// --- 1.3.2: depois do próprio perfeito, golpear (mais dano) ou chutar (mais Postura, e derruba)?
+	if ( st->kickUntil && !RS_AIDoKick( ent, ucmd, st, RS_AIFoe( ent ) ) )
+		st->kickUntil = 0;
+	else if ( !st->kickUntil && st->counterStage == 0 && st->holding && skill >= 2 && ent->client->rs.counterUntil > now
+		&& st->counterSeen != ent->client->rs.counterUntil && RS_AICanKick( ps ) )
+	{
+		foe = RS_AIFoe( ent );
+		st->counterSeen = ent->client->rs.counterUntil;	// decide uma vez por perfeito
+		if ( foe && foe->client && RS_OffBalance( &foe->client->ps )
+			&& Distance( foe->client->ps.origin, ps->origin ) < RS_AI_KICK_RANGE + 30
+			&& Q_irand( 1, 100 ) <= ( ( skill >= 3 && foe->client->ps.stats[STAT_RS_POSTURE] + rsParams.rs_kickPerfect >= RS_PostureMax() ) ? 95 : pr->kick ) )
+		{	// com a Postura dele no limite, o chute quebra
+			st->kickUntil = now + 450;
+			if ( rs_debug.integer >= 2 )
+				RS_DebugPrint( ent, foe, "^3RESOLVE^7 bot %s ^7escolheu o chute depois do perfeito", RS_Name( ent ) );
+			if ( !RS_AIDoKick( ent, ucmd, st, foe ) )
+				st->kickUntil = 0;
+		}
+	}
+	if ( st->kickUntil )
+		return;
 
 	// --- 7: depois de um perfeito, contra-ataque rápido (Mestre sempre, Cavaleiro às vezes)
 	if ( st->counterStage == 0 && st->holding && ent->client->rs.counterUntil > now

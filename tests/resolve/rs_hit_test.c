@@ -265,7 +265,7 @@ int main( void ) {
 	atk->client->ps.stats[STAT_RS_SWING] = 120;
 	hit( 60, qfalse, NULL );
 	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 15, "primeiro contato: +15" );
-	level.time += 400; atk->client->ps.stats[STAT_RS_SWING] = 520; evCount = 0;
+	level.time += 400; atk->client->ps.stats[STAT_RS_SWING] = 520; evCount = 0; atk->client->ps.saberMove = LS_A_L2R;
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_NORMAL && def->client->ps.stats[STAT_RS_POSTURE] == 30, "com o relógio do jogador parado, 520 é outro golpe (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	scene( 1000, 0 );
@@ -274,7 +274,7 @@ int main( void ) {
 	level.time += 400; atk->client->ps.commandTime += 400; atk->client->ps.stats[STAT_RS_SWING] = 520; evCount = 0;
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_HIT_REPEAT && dmg == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 15 && evCount == 0, "mesmo golpe: já foi cobrado (postura %d)", def->client->ps.stats[STAT_RS_POSTURE] );
-	atk->client->ps.stats[STAT_RS_SWING] = 1;	/* golpe novo */
+	atk->client->ps.stats[STAT_RS_SWING] = 1; atk->client->ps.saberMove = LS_A_L2R;	/* golpe novo, de outro lado */
 	r = hit( 60, qfalse, &dmg );
 	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 30, "golpe novo: cobra de novo (%d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	level.time += 301; atk->client->ps.commandTime += 301; atk->client->ps.stats[STAT_RS_SWING] += 301;
@@ -292,7 +292,7 @@ int main( void ) {
 		for ( i = 0; i < 10; i++ ) {
 			level.time += 900; atk->client->ps.commandTime += 900;
 			atk->client->ps.stats[STAT_RS_SWING] = 200 + i * 15;
-			atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.saberBlocked = BLOCKED_NONE;
+			atk->client->ps.saberMove = i & 1 ? LS_A_L2R : LS_A_TL2BR; atk->client->ps.saberBlocked = BLOCKED_NONE;
 			def->client->ps.stats[STAT_RS_GUARD] = 1001;
 			if ( hit( 60, qfalse, NULL ) == RS_BLOCK_NORMAL ) total++;
 			hit( 60, qfalse, NULL ); hit( 1, qfalse, NULL );	/* o resto do golpe */
@@ -702,27 +702,27 @@ int main( void ) {
 	scene( 2500, 50 );
 	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_POOR, "sem a pesada, 2,5 s é ruim" );
 
-	/* a barra esvazia com o tempo (RS_ClientThink), depois de 2 s sem subir */
+	/* a barra esvazia com o tempo (RS_ClientThink), depois de 3 s sem subir (1.3.2) */
 	scene( -1, 50 );
 	level.time = 20000;
 	RS_ClientThink( def );		/* primeiro quadro: marca o relógio */
 	{
 		int i;
-		for ( i = 0; i < 39; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* 1,95 s */
+		for ( i = 0; i < 59; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* 2,95 s */
 	}
-	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 50, "nos 2 primeiros segundos depois de subir não cai (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 50, "nos 3 primeiros segundos depois de subir não cai (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	{
 		int i;
-		for ( i = 0; i < 41; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* chega aos 4 s: 2 s caindo */
+		for ( i = 0; i < 41; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* chega aos 5 s: 2 s caindo */
 	}
-	CHECK( def->client->ps.stats[STAT_RS_POSTURE] >= 43 && def->client->ps.stats[STAT_RS_POSTURE] <= 45, "parado: cai 3 por segundo (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] >= 45 && def->client->ps.stats[STAT_RS_POSTURE] <= 47, "parado: cai 2 por segundo (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	{
 		int before = def->client->ps.stats[STAT_RS_POSTURE], i;
 		def->client->ps.stats[STAT_RS_GUARD] = 1;
 		def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 		for ( i = 0; i < 40; i++ ) { level.time += 50; RS_ClientThink( def ); }
-		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 8 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 10,
-			"guarda pesada: cai 4,5 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 5 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 7,
+			"na guarda, parado ou devagar: cai 3 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
 		def->client->ps.stats[STAT_RS_GUARD] = -5000;
 		def->client->ps.stats[STAT_RS_FLAGS] = 0;
 	}
@@ -1135,7 +1135,7 @@ int main( void ) {
 				def->client->ps.saberMove = LS_S_TL2BR; def->client->ps.stats[STAT_RS_SWING] = 1; def->client->ps.fd.saberAnimLevel = SS_MEDIUM;
 				level.time += 3000;	/* espera vencida: investe */
 				memset( &uc, 0, sizeof( uc ) ); botFrame( def, &uc, 25 );
-				def->client->ps.stats[STAT_RS_SWING] = 351;		/* 450 - 350: faltam ~100 ms */
+				def->client->ps.stats[STAT_RS_SWING] = 246;		/* 450 - 270: faltam ~180 ms, o fim da finta */
 				atk->client->ps.stats[STAT_RS_GUARD] = 1;		/* guarda nova agora */
 				memset( &uc, 0, sizeof( uc ) ); level.time += 25; botFrame( def, &uc, 25 );
 				if ( uc.buttons & BUTTON_RS_FEINT ) feints++;
@@ -1600,6 +1600,113 @@ int main( void ) {
 			memset( m, 0, sizeof( *m ) );
 		}
 		level.num_entities = 0; RS_UpdateParams();
+	}
+
+	/* ---------------- 1.3.2 ---------------- */
+	RS_UpdateParams();
+	{	/* golpes na mesma direção: 15, 12, 9, 6; pesada 7, 6, 4, 3; ruim na mesma proporção */
+		static const int want[4][5] = { { 15, 12, 9, 6, 6 }, { 7, 6, 4, 3, 3 }, { 40, 32, 24, 16, 16 }, { 20, 16, 12, 8, 8 } };
+		int m, i;
+		for ( m = 0; m < 4; m++ ) {
+			scene( m >= 2 ? 3500 : 1000, 0 ); atk->client->ps.commandTime = 60000;
+			for ( i = 0; i < 8; i++ ) {
+				level.time += 700; atk->client->ps.commandTime += 700; atk->client->ps.stats[STAT_RS_SWING] = 300; atk->client->ps.saberBlocked = 0;
+				if ( i == 5 ) atk->client->ps.saberMove = LS_A_R2L;		/* mudou a direção */
+				if ( i == 7 ) { level.time += 3100; atk->client->ps.commandTime += 3100; }	/* 3 s sem golpear */
+				def->client->ps.stats[STAT_RS_POSTURE] = 0; def->client->ps.stats[STAT_RS_GUARD] = m >= 2 ? 3501 : 1001;
+				def->client->ps.stats[STAT_RS_FLAGS] = ( m & 1 ) ? RS_FLAG_HEAVY : 0;
+				hit( 60, qfalse, NULL );
+				CHECK( def->client->ps.stats[STAT_RS_POSTURE] == ( i < 5 ? want[m][i] : i == 6 ? want[m][1] : want[m][0] ), "modo %d, golpe %d: %d", m, i, def->client->ps.stats[STAT_RS_POSTURE] );
+			}
+		}
+		/* o perfeito não muda */
+		scene( 1000, 0 ); atk->client->ps.commandTime = 60000;
+		for ( i = 0; i < 4; i++ ) { level.time += 700; atk->client->ps.commandTime += 700; atk->client->ps.stats[STAT_RS_SWING] = 300; atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.saberBlocked = 0; atk->client->ps.stats[STAT_RS_POSTURE] = def->client->ps.stats[STAT_RS_POSTURE] = 0; def->client->ps.stats[STAT_RS_GUARD] = 51; hit( 60, qfalse, NULL ); }
+		CHECK( atk->client->ps.stats[STAT_RS_POSTURE] == 20 && def->client->ps.stats[STAT_RS_POSTURE] == 3, "perfeito na 4a repetição: 20 e 3 (%d e %d)", atk->client->ps.stats[STAT_RS_POSTURE], def->client->ps.stats[STAT_RS_POSTURE] );
+	}
+	{	/* golpe depois da finta: +5 no primeiro, até 1 s, menos no perfeito */
+		static const struct { int wait, guard, want; } c[] = { { 500, 1000, 20 }, { 1200, 1000, 15 }, { 500, 50, 3 } };
+		int k;
+		for ( k = 0; k < 3; k++ ) {
+			scene( c[k].guard, 0 ); atk->client->ps.commandTime = 60000; atk->client->ps.saberMove = LS_READY; atk->client->rs.lastThink = level.time;
+			atk->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_FEINTED; RS_ClientThink( atk );
+			level.time += c[k].wait; atk->client->ps.commandTime += c[k].wait; atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1; RS_ClientThink( atk );
+			level.time += 200; atk->client->ps.commandTime += 200; atk->client->ps.stats[STAT_RS_SWING] = 201; RS_ClientThink( atk );
+			hit( 60, qfalse, NULL );
+			CHECK( def->client->ps.stats[STAT_RS_POSTURE] == c[k].want, "finta e golpe %d ms depois: %d (veio %d)", c[k].wait, c[k].want, def->client->ps.stats[STAT_RS_POSTURE] );
+			if ( k ) continue;
+			level.time += 700; atk->client->ps.commandTime += 700; atk->client->ps.saberMove = LS_A_R2L; atk->client->ps.stats[STAT_RS_SWING] = 1; RS_ClientThink( atk );
+			level.time += 200; atk->client->ps.commandTime += 200; atk->client->ps.stats[STAT_RS_SWING] = 201; def->client->ps.stats[STAT_RS_POSTURE] = 0; def->client->ps.stats[STAT_RS_GUARD] = 1001; hit( 60, qfalse, NULL );
+			CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 15, "o segundo golpe não ganha (%d)", def->client->ps.stats[STAT_RS_POSTURE] );
+		}
+	}
+	/* a guarda que defendeu fica marcada; a do bloqueio ruim, não; o resto do mesmo golpe não marca de novo */
+	scene( 50, 0 ); atk->client->ps.commandTime = 60000; atk->client->ps.stats[STAT_RS_SWING] = 200; hit( 60, qfalse, NULL );
+	CHECK( RS_MemoGet( &def->client->ps, RS_MEMO_DEFENDED ), "perfeito: livre" );
+	RS_MemoSet( &def->client->ps, RS_MEMO_DEFENDED, 0 ); def->client->ps.stats[STAT_RS_GUARD] = 1; hit( 60, qfalse, NULL );
+	CHECK( !RS_MemoGet( &def->client->ps, RS_MEMO_DEFENDED ), "o resto do mesmo golpe não é defesa nova" );
+	scene( 1000, 0 ); hit( 60, qfalse, NULL ); CHECK( RS_MemoGet( &def->client->ps, RS_MEMO_DEFENDED ), "normal: livre" );
+	scene( 2500, 0 ); RS_MemoSet( &def->client->ps, RS_MEMO_DEFENDED, 1 ); hit( 60, qfalse, NULL ); CHECK( !RS_MemoGet( &def->client->ps, RS_MEMO_DEFENDED ), "ruim: punido" );
+	scene( 1000, 0 ); RS_GuardStopsMelee( atk, def ); CHECK( !RS_MemoGet( &def->client->ps, RS_MEMO_DEFENDED ), "chute segurado não conta" );
+
+	{	/* o chute: a tabela do plano */
+		static const struct { const char *what; int move, brk, flags, posture, wantPosture; qboolean falls, breaks; } c[] = {
+			{ "sem guarda", LS_READY, 0, 0, 20, 25, qfalse, qfalse },
+			{ "depois do perfeito", LS_V1_BR, 0, 0, 20, 35, qtrue, qfalse },
+			{ "abertura de especial", LS_READY, 500, RS_FLAG_EXPOSED, 20, 25, qtrue, qfalse },
+			{ "Postura 80", LS_READY, 0, 0, 80, 85, qtrue, qfalse },
+			{ "Postura 79", LS_READY, 0, 0, 74, 79, qfalse, qfalse },
+			{ "já quebrada", LS_READY, 2000, RS_FLAG_BROKEN, 100, 100, qtrue, qfalse },
+			{ "perfeito enche a barra", LS_V1_BR, 0, 0, 85, 100, qfalse, qtrue },
+			{ "comum enche a barra", LS_READY, 0, 0, 96, 100, qfalse, qtrue },
+		};
+		static const vec3_t d = { 1, 0, 0 };
+		int k;
+		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
+			playerState_t *t;
+			gentity_t *ev;
+			scene( -1, c[k].posture ); def->health = 100; t = &def->client->ps; t->saberMove = c[k].move; t->weaponTime = c[k].move == LS_V1_BR ? 900 : 0;
+			t->stats[STAT_RS_BREAK] = c[k].brk; t->stats[STAT_RS_FLAGS] = c[k].flags; atk->client->rs.counterUntil = level.time + 500;
+			CHECK( RS_KickHit( atk, def, d, qfalse ), "%s: tratado", c[k].what );
+			CHECK( t->stats[STAT_RS_POSTURE] == c[k].wantPosture, "%s: Postura %d (veio %d)", c[k].what, c[k].wantPosture, t->stats[STAT_RS_POSTURE] );
+			CHECK( ( t->forceHandExtend == HANDEXTEND_KNOCKDOWN ) == c[k].falls, "%s: %s", c[k].what, c[k].falls ? "cai" : "não cai" );
+			CHECK( RS_PostureBroken( t ) == ( c[k].breaks || ( c[k].flags & RS_FLAG_BROKEN ) ), "%s: quebra", c[k].what );
+			CHECK( atk->client->rs.counterUntil == 0, "%s: o chute gasta o contra-ataque", c[k].what );
+			CHECK( t->velocity[2] == 0, "%s: ninguém sobe", c[k].what );
+			if ( !c[k].falls && !c[k].breaks ) CHECK( t->velocity[0] == 40, "%s: empurrão leve (%.0f)", c[k].what, t->velocity[0] );
+			ev = findEv( RS_EV_KICK ); CHECK( ev && ( ( ev->s.constantLight & RS_EVF_FELL ) != 0 ) == c[k].falls, "%s: aviso", c[k].what );
+		}
+		/* quem já está no chão não cai de novo; levantar rolando não soma; desligado, regra do JKA */
+		scene( -1, 85 ); def->health = 100; def->client->ps.legsAnim = BOTH_KNOCKDOWN1; RS_KickHit( atk, def, d, qfalse ); CHECK( def->client->ps.forceHandExtend == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 90, "caído: não cai de novo" );
+		scene( -1, 20 ); def->health = 100; RS_KickHit( atk, def, d, qtrue ); CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 20, "o chute de quem levanta não soma" );
+		rsParams.rs_kick = 0; CHECK( !RS_KickHit( atk, def, d, qfalse ), "rs_kick 0" ); RS_UpdateParams();
+		/* rolar: 350 ms, só com uma direção */
+		scene( -1, 80 ); def->health = 100; def->r.svFlags = 0; RS_KickHit( atk, def, d, qfalse );
+		def->client->pers.cmd.rightmove = 127; level.time += 340; CHECK( !RS_KickRollReady( def ), "340 ms: ainda não rola" );
+		level.time += 10; CHECK( RS_KickRollReady( def ), "350 ms: rola" );
+		def->client->pers.cmd.rightmove = 0; CHECK( !RS_KickRollReady( def ), "sem direção: fica caído" );
+		scene( -1, 0 ); def->health = 100; def->client->pers.cmd.rightmove = 127; def->client->ps.forceHandExtend = HANDEXTEND_KNOCKDOWN; CHECK( !RS_KickRollReady( def ), "outras quedas: como antes" );
+	}
+	{	/* bots: o chute depois do perfeito e o limite das fintas */
+		int k, n, kicks;
+		usercmd_t uc;
+		level.num_entities = 2;
+		for ( k = 1; k <= 4; k++ ) {
+			rsParams.rs_botSkill = k; kicks = 0;
+			for ( n = 0; n < 200; n++ ) {
+				scene( 60, 0 ); def->inuse = atk->inuse = qtrue; def->health = atk->health = 100; RS_AIReset( 0 ); botEnemyStub = atk;
+				VectorSet( atk->client->ps.viewangles, 0, 180, 0 );
+				atk->client->ps.saberMove = LS_READY; memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+				atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 440; memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+				level.time += 25; memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+				atk->client->ps.saberMove = LS_V1_BR; atk->client->ps.weaponTime = 1200; atk->client->ps.stats[STAT_RS_SWING] = 0; def->client->rs.counterUntil = level.time + 600;
+				memset( &uc, 0, sizeof( uc ) ); RS_AIUserCmd( def, &uc );
+				if ( uc.buttons & BUTTON_RS_KICK ) { kicks++; CHECK( uc.forwardmove > 0 && !uc.rightmove && !( uc.buttons & ( BUTTON_ATTACK | BUTTON_RS_BLOCK ) ), "chute limpo, para a frente" ); }
+			}
+			printf( "bots nivel %d: chute depois do perfeito em %d de 200\n", k, kicks );
+			CHECK( k == 1 ? kicks == 0 : ( kicks > 20 && kicks < 160 ), "nível %d: escolhe entre golpe e chute (%d)", k, kicks );
+		}
+		level.num_entities = 0; botEnemyStub = NULL; RS_UpdateParams();
 	}
 
 	printf( "%d verificações, %d falhas\n", checks, failures );
