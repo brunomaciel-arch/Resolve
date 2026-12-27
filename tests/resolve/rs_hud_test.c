@@ -306,7 +306,7 @@ int main( void ) {
 		memset( &c, 0, sizeof( c ) ); memset( &a, 0, sizeof( a ) );
 		a.numFrames = 20; a.frameLerp = 50;	/* 1 s */
 		c.currentState.userInt1 = 1;
-		{ float sp = CG_RsBreakAnimSpeed( &c, RS_BREAK_ANIM, &a ); CHECK( sp > 0.36f && sp < 0.38f, "1 s esticado para 2,7 s (velocidade %.3f)", sp ); }
+		{ float sp = CG_RsBreakAnimSpeed( &c, RS_BREAK_ANIM, &a ); CHECK( sp > 0.73f && sp < 0.75f, "1 s esticado para 1,35 s (velocidade %.3f)", sp ); }
 		/* braço para trás pelo perfeito: segura a pose aberta e volta só no fim, no mesmo tempo total em qualquer animação */
 		{
 			static const struct { int anim, frames, lerp; } v[] = { { BOTH_V1__L_S1, 6, 40 }, { BOTH_V6_T__S6, 10, 50 }, { BOTH_V7_T__S7, 11, 50 }, { BOTH_V1_T__S1, 9, 100 }, { BOTH_V1_BR_S1, 12, 100 } };

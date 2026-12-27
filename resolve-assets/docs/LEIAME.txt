@@ -152,18 +152,18 @@ POSTURA
 -------
 - Comeca em 0 e vai ate 100. So quem DEFENDE enche a barra; atacar e de
   graca, e golpe no corpo tira vida sem mexer na postura.
-- Ela esvazia sozinha 3 s depois da ultima subida, 2 pontos por segundo (mais
+- Ela esvazia sozinha 3 s depois da ultima subida, 3 pontos por segundo (mais
   rapido na guarda, parado ou devagar, mais devagar correndo, atacando ou com
   pouca vida).
 - Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima e voce fica
-  3 s aberto, sem bloquear, atacar nem usar a Forca. O primeiro golpe que
+  1,5 s aberto, sem bloquear, atacar nem usar a Forca. O primeiro golpe que
   entrar nesse tempo tira 50% a mais (GOLPE DECISIVO). O golpe que quebra joga
   voce para o lado aonde ia; 0,6 s depois ja da para andar, devagar, e tentar
   fugir (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
 - A barra CONTINUA CHEIA depois da quebra (/rs_breakPosture 100; 0 = zera,
-  como antes). 1 s depois da quebra ela comeca a cair, 8 pontos por segundo,
-  mesmo golpeando, ai pela metade (/rs_breakDelay 1000, /rs_breakDecay 8). Se
-  voce for atacado de novo, ela trava no valor em que estava ate passarem 3 s
+  como antes). 1 s depois da quebra ela comeca a cair, 15 pontos por segundo,
+  mesmo correndo, golpeando ou ferido (/rs_breakDelay 1000, /rs_breakDecay 15,
+  /rs_breakDecayFull 1). Se voce for atacado de novo, ela trava no valor em que estava ate passarem 3 s
   sem outro ataque. Com a barra cheia qualquer ganho quebra de novo, menos o
   seu proprio perfeito, em golpe ou tiro (/rs_pbSafe 1).
 - A vista treme a cada defesa, mais conforme a barra enche. A partir de 80 o
@@ -524,7 +524,7 @@ COMANDOS E AJUSTES
 Todos os numeros das regras sao cvars rs_* do servidor. Exemplos:
   /rs_pbWindow 200          janela do perfeito maior
   /rs_postureDecay 6        postura esvazia duas vezes mais rapido
-  /rs_breakTime 2000        postura quebrada dura menos
+  /rs_breakTime 2000        postura quebrada dura mais
   /rs_breakMode 1           postura quebrada tambem desarma (2 = queda)
   /rs_quickAttack 0         desliga o ataque rapido
   /rs_autoParry 0           o sabre nao segue sozinho o golpe

@@ -412,12 +412,12 @@ int main( void ) {
 	scene( 1000, 90 );
 	r = hit( 60, qfalse, &dmg );
 	CHECK( r == RS_BLOCK_NORMAL && dmg == 0, "o bloqueio que quebra ainda defende o golpe" );
-	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 100 && def->client->ps.stats[STAT_RS_BREAK] == 3000 && RS_PostureBroken( &def->client->ps ),
-		"barra cheia e 3000 ms de quebra (%d, %d)", def->client->ps.stats[STAT_RS_POSTURE], def->client->ps.stats[STAT_RS_BREAK] );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 100 && def->client->ps.stats[STAT_RS_BREAK] == 1500 && RS_PostureBroken( &def->client->ps ),
+		"barra cheia e 1500 ms de quebra (%d, %d)", def->client->ps.stats[STAT_RS_POSTURE], def->client->ps.stats[STAT_RS_BREAK] );
 	CHECK( def->client->ps.forceHandExtend != HANDEXTEND_KNOCKDOWN && disarmCalls == 0, "modo 0: nem queda nem desarme" );
 	CHECK( parryCalls == 0, "quem quebrou não apara" );
 	CHECK( !RS_IsGuarding( &def->client->ps ) && def->client->ps.stats[STAT_RS_GUARD] < 0, "a guarda cai" );
-	CHECK( def->client->ps.weaponTime >= 3000, "não ataca a quebra toda" );
+	CHECK( def->client->ps.weaponTime >= 1500, "não ataca a quebra toda" );
 	CHECK( findEv( RS_EV_BREAK ) && findEv( RS_EV_BREAK )->s.otherEntityNum == 0, "evento POSTURA QUEBRADA do defensor" );
 	CHECK( !( def->client->ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKNEW ), "a quebra é aplicada uma vez" );
 
@@ -447,7 +447,7 @@ int main( void ) {
 	rsParams.rs_breakMode = RS_BREAK_KNOCKDOWN;
 	scene( 1000, 90 );
 	hit( 60, qfalse, NULL );
-	CHECK( def->client->ps.forceHandExtend == HANDEXTEND_KNOCKDOWN && def->client->ps.forceHandExtendTime == level.time + 1500, "modo 2: queda como o Empurrão nível 3" );
+	CHECK( def->client->ps.forceHandExtend == HANDEXTEND_KNOCKDOWN && def->client->ps.forceHandExtendTime == level.time + 750, "modo 2: queda como o Empurrão nível 3" );
 	/* quem não pode cair (veículo) cambaleia em pé */
 	scene( 2500, 70 );
 	def->client->ps.m_iVehicleNum = 1;
@@ -715,14 +715,14 @@ int main( void ) {
 		int i;
 		for ( i = 0; i < 41; i++ ) { level.time += 50; RS_ClientThink( def ); }	/* chega aos 5 s: 2 s caindo */
 	}
-	CHECK( def->client->ps.stats[STAT_RS_POSTURE] >= 45 && def->client->ps.stats[STAT_RS_POSTURE] <= 47, "parado: cai 2 por segundo (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( def->client->ps.stats[STAT_RS_POSTURE] >= 43 && def->client->ps.stats[STAT_RS_POSTURE] <= 45, "parado: cai 3 por segundo (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	{
 		int before = def->client->ps.stats[STAT_RS_POSTURE], i;
 		def->client->ps.stats[STAT_RS_GUARD] = 1;
 		def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 		for ( i = 0; i < 40; i++ ) { level.time += 50; RS_ClientThink( def ); }
-		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 5 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 7,
-			"na guarda, parado ou devagar: cai 3 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
+		CHECK( before - def->client->ps.stats[STAT_RS_POSTURE] >= 8 && before - def->client->ps.stats[STAT_RS_POSTURE] <= 10,
+			"na guarda, parado ou devagar: cai 4,5 por segundo (%d -> %d em 2 s)", before, def->client->ps.stats[STAT_RS_POSTURE] );
 		def->client->ps.stats[STAT_RS_GUARD] = -5000;
 		def->client->ps.stats[STAT_RS_FLAGS] = 0;
 	}
@@ -1687,7 +1687,7 @@ int main( void ) {
 		def->client->pers.cmd.rightmove = 0; CHECK( !RS_KickRollReady( def ), "sem direção: fica caído" );
 		scene( -1, 0 ); def->health = 100; def->client->pers.cmd.rightmove = 127; def->client->ps.forceHandExtend = HANDEXTEND_KNOCKDOWN; CHECK( !RS_KickRollReady( def ), "outras quedas: como antes" );
 	}
-	{	/* sair da quebra: 1 s e começa a cair 8 por segundo, mesmo golpeando; atacado, trava por 3 s */
+	{	/* sair da quebra: 1 s e começa a cair 15 por segundo, com qualquer vida, correndo ou golpeando; atacado, trava por 3 s */
 		playerState_t *t = &def->client->ps;
 		int i, k, before;
 		#define RUN( ms ) for ( i = 0; i < ( ms ) / 50; i++ ) { level.time += 50; RS_ClientThink( def ); }
@@ -1695,17 +1695,23 @@ int main( void ) {
 			def->client->rs.breakWait = 0; def->client->rs.decayMilli = 0; t->stats[STAT_RS_BREAK] = 3000; t->stats[STAT_RS_FLAGS] = RS_FLAG_BROKEN; RS_ClientThink( def ); RUN( 3000 ); t->stats[STAT_RS_BREAK] = 0; t->stats[STAT_RS_FLAGS] = 0; }
 		LEAVE_BREAK(); CHECK( t->stats[STAT_RS_POSTURE] == 100, "não cai durante a quebra (%d)", t->stats[STAT_RS_POSTURE] );
 		RUN( 900 ); CHECK( t->stats[STAT_RS_POSTURE] == 100, "0,9 s: ainda cheia (%d)", t->stats[STAT_RS_POSTURE] );
-		RUN( 2100 ); CHECK( abs( 84 - t->stats[STAT_RS_POSTURE] ) <= 1, "3 s: 2 s de queda, 16 pontos (%d)", t->stats[STAT_RS_POSTURE] );
-		/* golpear não trava: só cai pela metade, como sempre */
+		RUN( 2100 ); CHECK( abs( 70 - t->stats[STAT_RS_POSTURE] ) <= 1, "3 s: 2 s de queda, 30 pontos (%d)", t->stats[STAT_RS_POSTURE] );
+		/* ferido e correndo: o mesmo ritmo; com rs_breakDecayFull 0, a vida e a corrida atrasam */
+		for ( k = 0; k < 2; k++ ) {
+			LEAVE_BREAK(); rsParams.rs_breakDecayFull = !k; t->stats[STAT_HEALTH] = def->health = 34; t->velocity[0] = 250; RUN( 3000 );
+			CHECK( abs( ( k ? 92 : 70 ) - t->stats[STAT_RS_POSTURE] ) <= 1, "vida 34, correndo, rs_breakDecayFull %d: %d", !k, t->stats[STAT_RS_POSTURE] );
+		}
+		rsParams.rs_breakDecayFull = 1;
+		/* golpear não trava nem atrasa */
 		LEAVE_BREAK();
 		for ( i = 0; i < 60; i++ ) { level.time += 50; t->stats[STAT_RS_SWING] = 1 + i * 50; RS_ClientThink( def ); } t->stats[STAT_RS_SWING] = 0;
-		CHECK( abs( 92 - t->stats[STAT_RS_POSTURE] ) <= 1, "3 s golpeando: 8 pontos (%d)", t->stats[STAT_RS_POSTURE] );
-		/* atacado: fica no valor em que estava, 3 s; cada ataque recomeça; depois segue a 8 por segundo */
+		CHECK( abs( 70 - t->stats[STAT_RS_POSTURE] ) <= 1, "3 s golpeando: 30 pontos (%d)", t->stats[STAT_RS_POSTURE] );
+		/* atacado: fica no valor em que estava, 3 s; cada ataque recomeça; depois segue a 15 por segundo */
 		for ( k = 0; k < 2; k++ ) {
 			LEAVE_BREAK(); RUN( k ? 500 : 3000 ); before = t->stats[STAT_RS_POSTURE]; RS_NoteAttacked( def );
 			RUN( 2900 ); CHECK( t->stats[STAT_RS_POSTURE] == before, "atacado: fica em %d (%d)", before, t->stats[STAT_RS_POSTURE] );
 			RS_NoteAttacked( def ); RUN( 2900 ); CHECK( t->stats[STAT_RS_POSTURE] == before, "de novo: fica em %d (%d)", before, t->stats[STAT_RS_POSTURE] );
-			RUN( 2100 ); CHECK( abs( before - 16 - t->stats[STAT_RS_POSTURE] ) <= 1, "largado: volta a cair 8 por segundo (%d -> %d)", before, t->stats[STAT_RS_POSTURE] );
+			RUN( 2100 ); CHECK( abs( before - 30 - t->stats[STAT_RS_POSTURE] ) <= 1, "largado: volta a cair 15 por segundo (%d -> %d)", before, t->stats[STAT_RS_POSTURE] );
 		}
 		/* golpe de verdade, sem guarda e no perfeito */
 		for ( k = 0; k < 2; k++ ) {
@@ -1714,7 +1720,7 @@ int main( void ) {
 		}
 		/* esvaziou: a próxima barra cai na velocidade comum, e ser atacado não trava mais nada */
 		LEAVE_BREAK(); RUN( 16000 ); CHECK( t->stats[STAT_RS_POSTURE] == 0, "esvazia (%d)", t->stats[STAT_RS_POSTURE] );
-		RS_AddPosture( t, 50 ); RUN( 13000 ); CHECK( abs( 30 - t->stats[STAT_RS_POSTURE] ) <= 1, "barra nova: 2 por segundo (%d)", t->stats[STAT_RS_POSTURE] );
+		RS_AddPosture( t, 50 ); RUN( 13000 ); CHECK( abs( 20 - t->stats[STAT_RS_POSTURE] ) <= 1, "barra nova: 3 por segundo (%d)", t->stats[STAT_RS_POSTURE] );
 		before = t->stats[STAT_RS_POSTURE]; RS_NoteAttacked( def ); RUN( 2000 ); CHECK( t->stats[STAT_RS_POSTURE] < before, "fora da quebra, golpe no corpo não trava" );
 	}
 	{	/* o perfeito num tiro também não quebra; o normal quebra */

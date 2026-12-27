@@ -28,11 +28,15 @@ Combat with a higher skill ceiling. Every rule has its own cvar and a place in t
   16... Posture in a row (`rs_feintPosture`, `rs_feintReset`). The first swing within 1 s after it, if blocked, adds 5
   Posture (`rs_feintBonus`).
 - **Swings in a row in the same direction** press less: 15, 12, 9, 6 (`rs_repeatDrop`, `rs_repeatMin`, `rs_repeatReset`).
-- **Posture recovery**: starts after 3 s and falls 2 points per second (was 2 s and 3 points). Saved old defaults are updated
+- **Posture recovery**: starts after 3 s instead of 2, still at 3 points per second. Saved old defaults are updated
   once; any other value stays. The Hardcore preset is now 3.5 s and 1 point.
-- **A broken guard no longer empties the bar**: you come out with it full (`rs_breakPosture`). 1 s later it starts to fall, 8
-  points per second until empty, even while swinging (`rs_breakDelay`, `rs_breakDecay`). Being attacked again freezes it
+- **A broken guard no longer empties the bar**: you come out with it full (`rs_breakPosture`). 1 s later it starts to fall, 15
+  points per second until empty, even while running, swinging or wounded (`rs_breakDelay`, `rs_breakDecay`,
+  `rs_breakDecayFull`). Being attacked again freezes it
   where it was for 3 s. A perfect block, on a blow or a shot, never breaks whoever makes it (`rs_pbSafe`). The Training preset still empties it.
+- **A broken guard** leaves you open for 1.5 s instead of 3 (`rs_breakTime`).
+- Loading a map lists, in the console, the rules that are not at their default. Rules saved by the 0.3 test builds are
+  brought up to date once.
 - The strike against someone on the ground (forward + attack) costs no Posture and leaves no opening (`rs_stabFree`), and
   comes out right after a kick when the keys are already held.
 - Bots vary their swings, bait with feints, press again after a block and, from Knight up, choose between striking and

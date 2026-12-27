@@ -84,15 +84,16 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 |---|---|---|
 | `rs_postureMax` | `100` | Postura máxima. O jogador nasce com 0; ao chegar no máximo, a postura quebra |
 | `rs_attackPosture` | `0` | Postura que um golpe comum dá a quem golpeia (0 = de graça) |
-| `rs_postureDecay` | `2` | Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar |
+| `rs_postureDecay` | `3` | Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar |
 | `rs_postureDelay` | `3000` | Depois de ganhar postura, quantos ms até ela começar a cair |
 | `rs_postureDecayHeavy` | `150` | Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido |
 | `rs_postureDecayMoving` | `50` | Porcentagem da queda correndo ou atacando. 50 = cai a metade |
 | `rs_postureDecayLowHP` | `30` | Porcentagem da queda quando a vida está quase no fim (sobe até 100% com a vida cheia) |
-| `rs_breakTime` | `3000` | Postura quebrada: por estes ms o jogador fica aberto, sem bloquear nem atacar (a postura com que ele sai: rs_breakPosture) |
+| `rs_breakTime` | `1500` | Postura quebrada: por estes ms o jogador fica aberto, sem bloquear nem atacar (a postura com que ele sai: rs_breakPosture) |
 | `rs_breakPosture` | `100` | Postura, em % da barra, com que se sai da quebra. Quando ela começa a cair: rs_breakDelay (0 = zera, como até a 1.3.1) |
 | `rs_breakDelay` | `1000` | Depois do fim da quebra, quantos ms até a Postura começar a cair, mesmo golpeando. Ser atacado trava a queda por rs_postureDelay |
-| `rs_breakDecay` | `8` | Pontos de Postura que caem por segundo depois de uma quebra, até a barra esvaziar, no lugar de rs_postureDecay (0 = igual ao normal) |
+| `rs_breakDecay` | `15` | Pontos de Postura que caem por segundo depois de uma quebra, até a barra esvaziar (0 = igual ao normal) |
+| `rs_breakDecayFull` | `1` | A queda depois de uma quebra é sempre a de rs_breakDecay: vida baixa, corrida e golpes não a atrasam (0 = atrasam, como na queda comum) |
 | `rs_pbSafe` | `1` | Um bloqueio perfeito, de golpe ou de tiro, nunca quebra a Postura de quem o faz: é a saída de quem está com a barra cheia (0 = pode quebrar) |
 | `rs_breakPush` | `200` | Postura quebrada: empurrão, em unidades por segundo, para o lado aonde ia o golpe (0 = nenhum; não vale no modo da queda) |
 | `rs_breakMove` | `600` | Postura quebrada: ms até poder andar de novo, para tentar fugir do golpe decisivo (0 = fica parado até o fim) |

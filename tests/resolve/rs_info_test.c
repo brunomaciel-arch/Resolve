@@ -41,18 +41,23 @@ static void Fake_Cvar_Register( vmCvar_t *vmCvar, const char *name, const char *
 	vmCvar->value = (float)atof( def );
 }
 /* configuração salva de quem já jogou */
-static char svRate[16], svSpeed[16], svSaved[16], svDelay[16] = "2000", svDecay[16] = "3", svRoll[16] = "400", svFeint[16] = "85";
-static char *svOf( const char *n ) { return !strcmp( n, "rs_pistolRate" ) ? svRate : !strcmp( n, "rs_pistolSpeed" ) ? svSpeed : !strcmp( n, "rs_postureDelay" ) ? svDelay : !strcmp( n, "rs_postureDecay" ) ? svDecay : !strcmp( n, "rs_kickRoll" ) ? svRoll : !strcmp( n, "rs_feintLimit" ) ? svFeint : svSaved; }
+static char svSaved[16];
+static struct { const char *name; vmCvar_t *cv; char v[16]; } sv[] = {
+	{ "rs_pistolRate", &rs_pistolRate, "130" }, { "rs_pistolSpeed", &rs_pistolSpeed, "130" }, { "rs_postureDelay", &rs_postureDelay, "3000" }, { "rs_postureDecay", &rs_postureDecay, "3" },
+	{ "rs_kickRoll", &rs_kickRoll, "400" }, { "rs_feintLimit", &rs_feintLimit, "85" }, { "rs_breakTime", &rs_breakTime, "1500" }, { "rs_blockArc", &rs_blockArc, "240" },
+	{ "rs_postureDecayHeavy", &rs_postureDecayHeavy, "150" }, { "rs_quickAttackCut", &rs_quickAttackCut, "0" }, { "rs_botSkill", &rs_botSkill, "0" },
+};
+static char *svOf( const char *n ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( !strcmp( n, sv[i].name ) ) return sv[i].v; CHECK( !strcmp( n, "rs_rulesSaved" ), "cvar inesperada: %s", n ); return svSaved; }
+static void svPut( const char *n, const char *v ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( !strcmp( n, sv[i].name ) ) { Q_strncpyz( sv[i].v, v, 16 ); Q_strncpyz( sv[i].cv->string, v, 16 ); sv[i].cv->integer = atoi( v ); } }
 static void Fake_RegSaved( vmCvar_t *cv, const char *name, const char *def, uint32_t flags ) {
 	(void)def;
 	CHECK( !strcmp( name, "rs_rulesSaved" ) && ( flags & CVAR_ARCHIVE ), "só registra a marca, e salva" );
 	Q_strncpyz( cv->string, svSaved, sizeof( cv->string ) ); cv->integer = atoi( svSaved ); cv->value = (float)atof( svSaved );
 }
 static void Fake_SetSaved( const char *name, const char *v ) { Q_strncpyz( svOf( name ), v, 16 ); }
-static void Fake_UpdSaved( vmCvar_t *cv ) { Q_strncpyz( cv->string, cv == &rs_pistolRate ? svRate : cv == &rs_pistolSpeed ? svSpeed : cv == &rs_postureDelay ? svDelay : cv == &rs_kickRoll ? svRoll : cv == &rs_feintLimit ? svFeint : svDecay, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); }
+static void Fake_UpdSaved( vmCvar_t *cv ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( sv[i].cv == cv ) { Q_strncpyz( cv->string, sv[i].v, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); return; } CHECK( 0, "cvar inesperada" ); }
 static void savedInit( const char *rate, const char *speed, const char *mark ) {
-	Q_strncpyz( svRate, rate, 16 ); Q_strncpyz( svSpeed, speed, 16 ); Q_strncpyz( svSaved, mark, 16 );
-	Fake_UpdSaved( &rs_pistolRate ); Fake_UpdSaved( &rs_pistolSpeed );
+	svPut( "rs_pistolRate", rate ); svPut( "rs_pistolSpeed", speed ); Q_strncpyz( svSaved, mark, 16 );
 	RS_Init();
 }
 static int Fake_Argc( void ) { return fakeArgc; }
@@ -113,25 +118,25 @@ int main( int argc, char **argv ) {
 	/* 1.3.1: padrão novo da pistola chega a quem tem o antigo salvo, uma vez só */
 	CHECK( rs_pistolRate.integer == 130 && rs_pistolSpeed.integer == 130, "pistola do estilo: 130%% da comum" );
 	fakeImport.Cvar_Register = Fake_RegSaved; fakeImport.Cvar_Set = Fake_SetSaved; fakeImport.Cvar_Update = Fake_UpdSaved;
-	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "132.2" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
+	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "132.3" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
 	savedInit( "150", "120", "0" ); CHECK( rsParams.rs_pistolRate == 150 && rsParams.rs_pistolSpeed == 130, "valor escolhido pela pessoa fica" );
 	savedInit( "120", "120", "131" ); CHECK( rsParams.rs_pistolRate == 120 && rsParams.rs_pistolSpeed == 120, "escolheu 120 depois: fica" );
-	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "132.2" ), "instalação nova" );
+	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "132.3" ), "instalação nova" );
 	/* 350 salvo pelo primeiro pacote de teste da 1.3.2: vira 400 uma vez; escolha da pessoa e escolha posterior ficam */
 	{
 		static const struct { const char *roll, *mark; int want; } c[] = { { "350", "132", 400 }, { "350", "132.1", 350 }, { "500", "132", 500 }, { "400", "0", 400 }, { "350", "133", 350 } };
 		int k;
 		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
-			Q_strncpyz( svRoll, c[k].roll, 16 ); Q_strncpyz( rs_kickRoll.string, c[k].roll, 16 ); rs_kickRoll.integer = atoi( c[k].roll );
+			svPut( "rs_kickRoll", c[k].roll );
 			savedInit( "130", "130", c[k].mark );
-			CHECK( rsParams.rs_kickRoll == c[k].want && !strcmp( svSaved, !strcmp( c[k].mark, "133" ) ? "133" : "132.2" ), "rolar salvo %s (marca %s): %d, marca %s", c[k].roll, c[k].mark, rsParams.rs_kickRoll, svSaved );
+			CHECK( rsParams.rs_kickRoll == c[k].want && !strcmp( svSaved, !strcmp( c[k].mark, "133" ) ? "133" : "132.3" ), "rolar salvo %s (marca %s): %d, marca %s", c[k].roll, c[k].mark, rsParams.rs_kickRoll, svSaved );
 		}
 	}
 	{	/* finta: 60 salvo pelos primeiros pacotes de teste vira 85; o que a pessoa escolheu fica */
 		static const struct { const char *v, *mark; int want; } c[] = { { "60", "132", 85 }, { "60", "132.1", 85 }, { "60", "132.2", 60 }, { "80", "132.1", 80 }, { "0", "132", 0 } };
 		int k;
 		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
-			Q_strncpyz( svFeint, c[k].v, 16 ); Q_strncpyz( rs_feintLimit.string, c[k].v, 16 ); rs_feintLimit.integer = atoi( c[k].v );
+			svPut( "rs_feintLimit", c[k].v );
 			savedInit( "130", "130", c[k].mark );
 			CHECK( rsParams.rs_feintLimit == c[k].want, "finta salva em %s (marca %s): %d", c[k].v, c[k].mark, rsParams.rs_feintLimit );
 		}
@@ -139,19 +144,38 @@ int main( int argc, char **argv ) {
 	/* 1.3.2: recuperação da Postura mais lenta: padrão antigo, par do Hardcore antigo e escolhas da pessoa */
 	{
 		static const struct { const char *delay, *decay, *mark; int wantDelay, wantDecay; } c[] = {
-			{ "2000", "3", "131", 3000, 2 }, { "2500", "2", "131", 3500, 1 }, { "1500", "5", "0", 1500, 5 }, { "4000", "3", "131", 4000, 2 },
-			{ "2500", "3", "131", 2500, 2 }, { "2000", "3", "132", 2000, 3 }, { "2500", "2", "132", 2500, 2 }, { "3000", "2", "0", 3000, 2 },
+			{ "2000", "3", "131", 3000, 3 }, { "2500", "2", "131", 3500, 1 }, { "1500", "5", "0", 1500, 5 }, { "4000", "3", "131", 4000, 3 }, { "2500", "3", "131", 2500, 3 },
+			{ "2000", "3", "132", 2000, 3 }, { "3000", "2", "132", 3000, 3 }, { "3000", "2", "132.2", 3000, 3 }, { "3000", "2", "132.3", 3000, 2 }, { "3000", "2", "0", 3000, 2 }, { "3500", "1", "132.2", 3500, 1 },
 		};
 		int k;
 		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
-			Q_strncpyz( svDelay, c[k].delay, 16 ); Q_strncpyz( svDecay, c[k].decay, 16 );
-			Q_strncpyz( rs_postureDelay.string, c[k].delay, 16 ); rs_postureDelay.integer = atoi( c[k].delay );
-			Q_strncpyz( rs_postureDecay.string, c[k].decay, 16 ); rs_postureDecay.integer = atoi( c[k].decay );
+			svPut( "rs_postureDelay", c[k].delay ); svPut( "rs_postureDecay", c[k].decay );
 			savedInit( "130", "130", c[k].mark );
 			CHECK( rsParams.rs_postureDelay == c[k].wantDelay && rsParams.rs_postureDecay == c[k].wantDecay, "salvo %s e %s (marca %s): virou %d e %d", c[k].delay, c[k].decay, c[k].mark, rsParams.rs_postureDelay, rsParams.rs_postureDecay );
 		}
 	}
+	{	/* tempo da quebra: 3000 salvo vira 1500 uma vez; escolha posterior fica */
+		static const struct { const char *v, *mark; int want; } c[] = { { "3000", "131", 1500 }, { "3000", "132.2", 1500 }, { "3000", "132.3", 3000 }, { "2000", "131", 2000 } };
+		int k;
+		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) { svPut( "rs_breakTime", c[k].v ); savedInit( "130", "130", c[k].mark ); CHECK( rsParams.rs_breakTime == c[k].want, "quebra salva %s (marca %s): %d", c[k].v, c[k].mark, rsParams.rs_breakTime ); }
+	}
+	{	/* regras salvas pela 0.3.x (o caso do Bruno, openjk.cfg de 27/12): tudo vai ao padrão. Sem os dois sinais juntos, são escolhas e ficam */
+		static const char *old[][3] = { { "rs_blockArc", "180", "240" }, { "rs_postureDecayHeavy", "200", "150" }, { "rs_postureDecay", "10", "3" }, { "rs_postureDelay", "1000", "3000" },
+			{ "rs_quickAttackCut", "50", "0" }, { "rs_breakTime", "1500", "1500" }, { "rs_botSkill", "2", "0" } };
+		int k, m;
+		svPut( "rs_feintLimit", "85" ); svPut( "rs_kickRoll", "400" );
+		for ( m = 0; m < 3; m++ ) {
+			for ( k = 0; k < (int)ARRAY_LEN( old ); k++ ) svPut( old[k][0], old[k][1] );
+			if ( m == 1 ) svPut( "rs_blockArc", "240" );
+			captured[0] = 0; savedInit( "130", "130", m == 2 ? "132.3" : "132.2" );
+			for ( k = 1; k < (int)ARRAY_LEN( old ); k++ ) CHECK( !strcmp( svOf( old[k][0] ), old[k][m ? 1 : 2] ), "0.3.x, caso %d: %s ficou %s", m, old[k][0], svOf( old[k][0] ) );
+			CHECK( !strstr( captured, "fora do padrao" ) == ( m == 0 ), "aviso de regras fora do padrão, caso %d: %s", m, captured );
+			if ( m == 1 ) CHECK( strstr( captured, "rs_postureDecay 10" ) && !strstr( captured, "rs_blockArc" ), "o aviso diz quais: %s", captured );
+		}
+		for ( k = 0; k < (int)ARRAY_LEN( old ); k++ ) svPut( old[k][0], old[k][2] );
+	}
 	fakeImport.Cvar_Register = Fake_Cvar_Register;
+	reset();
 
 	/* console do servidor */
 	reset(); fakeArgs[0] = "rs_info"; fakeArgc = 1;

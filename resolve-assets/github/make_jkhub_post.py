@@ -39,8 +39,8 @@ Hold block (right mouse button with the recommended keys). What happens depends 
 The saber follows the incoming swing on its own, so blocking is about timing and not aim. The guard covers 240 degrees: the front and the sides. Hits from behind always land.
 
 ## Posture
-- **Blocking fills your bar, and regular attacks are free.** Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 3 s after the last hit, 2 points per second, slower while you run or attack and when you are low on health.
-- **A full bar breaks your guard:** you are open for 3 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away. Your bar stays full, starts to drain 1 s later at 8 points per second, and freezes for 3 s whenever you are attacked again. With a full bar any gain breaks you again, except your own perfect block.
+- **Blocking fills your bar, and regular attacks are free.** Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 3 s after the last hit, 3 points per second, slower while you run or attack and when you are low on health.
+- **A full bar breaks your guard:** you are open for 1.5 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away. Your bar stays full, starts to drain 1 s later at 15 points per second, and freezes for 3 s whenever you are attacked again. With a full bar any gain breaks you again, except your own perfect block.
 - **You feel the guard:** the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
 - **Heavy guard:** guarding while you walk with the walk key halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
 ! menu_guard.jpg
@@ -207,8 +207,9 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - Swings in a row in the same direction press less: 15, 12, 9, 6.
 - Letting go and pressing block again no longer renews a guard that blocked nothing. After blocking a saber blow, the next press is free, perfect included.
 - The heavy guard now needs the walk key; standing still keeps the faster recovery.
-- Posture recovers more slowly: after 3 s, 2 points per second.
-- A broken guard no longer empties your bar: 1 s after the break it falls 8 points per second, and being attacked freezes it for 3 s.
+- Posture recovers more slowly: after 3 s, 3 points per second.
+- A broken guard leaves you open for 1.5 s instead of 3.
+- A broken guard no longer empties your bar: 1 s after the break it falls 15 points per second, even when wounded, and being attacked freezes it for 3 s.
 - Bots use all of it: they vary their swings, bait with feints and choose between striking and kicking.
 - New Combat tab in the F7 menu, with a switch for each rule.
 ## 1.3.1

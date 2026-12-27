@@ -102,11 +102,11 @@ models are shown.</sub>
   sides (240°) can be blocked; hits from behind always land.
 - **Posture.** Defending fills your Posture bar; attacking is free. A perfect block barely costs you
   (+3) and pushes the attacker's posture up (+20) while staggering him for 0.4 s. Posture drains
-  again 3 s after the last hit, 2 points per second.
-- **Broken posture.** A full bar leaves you open for 3 s: no blocking, no attacking, and the next
+  again 3 s after the last hit, 3 points per second.
+- **Broken posture.** A full bar leaves you open for 1.5 s: no blocking, no attacking, and the next
   hit is a **decisive blow** (+50% damage). The blow shoves you to the side it was going, and 0.6 s
   later you can walk again and try to get away from it. Your bar **stays full** afterwards: 1 s after the
-  break it starts to drain, 8 points per second, even while you swing (at half speed). Get attacked again and it freezes
+  break it starts to drain, 15 points per second, even while you run, swing or are wounded. Get attacked again and it freezes
   where it was until 3 s go by in peace. With a full bar any gain breaks you again, except a perfect block, which never
   breaks whoever makes it.
 - **You feel the guard.** The view shakes a little with every block, more as your Posture fills up. From 80 on

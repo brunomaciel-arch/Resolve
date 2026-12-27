@@ -237,9 +237,9 @@ static void RS_UpdateSavedRules( void ) {
 		{ 131, &rs_pistolRate, "rs_pistolRate", "120", "130" },
 		{ 131, &rs_pistolSpeed, "rs_pistolSpeed", "120", "130" },
 		{ 132, &rs_postureDelay, "rs_postureDelay", "2000", "3000" },
-		{ 132, &rs_postureDecay, "rs_postureDecay", "3", "2" },
 		{ 132.1f, &rs_kickRoll, "rs_kickRoll", "350", "400" },	// o primeiro pacote de teste da 1.3.2 salvou 350
 		{ 132.2f, &rs_feintLimit, "rs_feintLimit", "60", "85" },	// e os dois primeiros, 60
+		{ 132.3f, &rs_breakTime, "rs_breakTime", "3000", "1500" },
 	};
 	vmCvar_t	saved;
 	float		latest = 0.0f;
@@ -251,6 +251,26 @@ static void RS_UpdateSavedRules( void ) {
 		trap->Cvar_Set( "rs_postureDelay", "3500" );
 		trap->Cvar_Set( "rs_postureDecay", "1" );
 		trap->Cvar_Update( &rs_postureDelay );
+		trap->Cvar_Update( &rs_postureDecay );
+	}
+	// Regras salvas pela 0.3.x (17/12/2026), que nunca chegaram a mudar. Os dois primeiros valores não estão em
+	// nenhum menu e, juntos, só existiram como padrão naquela versão: não são escolha da pessoa.
+	if ( saved.value < 132.3f && !strcmp( rs_blockArc.string, "180" ) && !strcmp( rs_postureDecayHeavy.string, "200" ) ) {
+		static const struct { vmCvar_t *cv; const char *name, *oldDef, *newDef; } old[] = {
+			{ &rs_blockArc, "rs_blockArc", "180", "240" }, { &rs_postureDecayHeavy, "rs_postureDecayHeavy", "200", "150" },
+			{ &rs_postureDecay, "rs_postureDecay", "10", "3" }, { &rs_postureDelay, "rs_postureDelay", "1000", "3000" },
+			{ &rs_quickAttackCut, "rs_quickAttackCut", "50", "0" }, { &rs_botSkill, "rs_botSkill", "2", "0" },
+		};
+		for ( i = 0; i < ARRAY_LEN( old ); i++ ) {
+			if ( !strcmp( old[i].cv->string, old[i].oldDef ) ) {
+				trap->Cvar_Set( old[i].name, old[i].newDef );
+				trap->Cvar_Update( old[i].cv );
+			}
+		}
+	}
+	// os primeiros pacotes de teste da 1.3.2 salvaram a queda em 2; antes e depois deles, o padrão é 3
+	if ( saved.value >= 132.0f && saved.value < 132.3f && !strcmp( rs_postureDecay.string, "2" ) ) {
+		trap->Cvar_Set( "rs_postureDecay", "3" );
 		trap->Cvar_Update( &rs_postureDecay );
 	}
 	for ( i = 0; i < ARRAY_LEN( changed ); i++ ) {
@@ -267,10 +287,22 @@ static void RS_UpdateSavedRules( void ) {
 
 // Chamado em G_InitGame, depois do registro das cvars.
 void RS_Init( void ) {
+	char	list[512] = "";
+	int		count = 0;
+
 	RS_UpdateSavedRules();
 	RS_UpdateParams();
 	trap->Print( "^3%s^7 %s carregado (combate %s). Digite /rs_info para ver os valores.\n",
 		RS_NAME, RS_VERSION, rs_enable.integer ? "ligado" : "desligado" );
+
+	// 1.3.2: regras salvas diferentes do padrão. Sem isto, um valor antigo passa despercebido.
+	#define RS_CVAR( name, defVal, flags, desc ) \
+		if ( ( flags ) == ( RS_RULE ) && strcmp( name.string, defVal ) ) { \
+			count++; Q_strcat( list, sizeof( list ), va( "%s%s %s", list[0] ? ", " : "", #name, name.string ) ); }
+		#include "rs_cvars.h"
+	#undef RS_CVAR
+	if ( count )
+		trap->Print( "^3%s^7 %d regra(s) fora do padrao: %s\n", RS_NAME, count, list );
 }
 
 /*
@@ -1601,7 +1633,8 @@ void RS_ClientThink( gentity_t *ent ) {
 		client->rs.decayMilli = 0;
 	}
 	else if ( posture > 0 && !RS_PostureBroken( ps ) && level.time - client->rs.lastGain >= ( client->rs.breakWait == 1 ? rsParams.rs_breakDelay : rsParams.rs_postureDelay ) ) {
-		rsParams_t rules = rsParams;
+		rsParams_t	rules = rsParams;
+		int			decay;
 
 		moving = ( ps->stats[STAT_RS_SWING] > 0 ) ? qtrue : qfalse;
 		// guarda andando devagar ou parado (1.3.2: parado não é mais a guarda pesada, mas a queda continua igual)
@@ -1613,9 +1646,13 @@ void RS_ClientThink( gentity_t *ent ) {
 				moving = qtrue;	// correndo
 		}
 
+		// 1.3.2: depois de uma quebra, rs_breakDecay por segundo; com rs_breakDecayFull, ferido, correndo ou golpeando também
 		if ( client->rs.breakWait && rsParams.rs_breakDecay > rsParams.rs_postureDecay )
-			rules.rs_postureDecay = rsParams.rs_breakDecay;	// guarda, corrida e vida baixa contam do mesmo jeito
-		client->rs.decayMilli += RS_PostureDecay( msec, heavy, moving, ps->stats[STAT_HEALTH], ps->stats[STAT_MAX_HEALTH], &rules );
+			rules.rs_postureDecay = rsParams.rs_breakDecay;
+		decay = RS_PostureDecay( msec, heavy, moving, ps->stats[STAT_HEALTH], ps->stats[STAT_MAX_HEALTH], &rules );
+		if ( client->rs.breakWait && rsParams.rs_breakDecayFull && rsParams.rs_breakDecay > 0 )
+			decay = rules.rs_postureDecay * msec;
+		client->rs.decayMilli += decay;
 		if ( client->rs.decayMilli >= 1000 ) {
 			RS_AddPosture( ps, -( client->rs.decayMilli / 1000 ) );
 			client->rs.decayMilli %= 1000;

@@ -178,11 +178,11 @@ static void test_guard_break( void ) {
 	hold( 200, 20, B );
 	ps.stats[STAT_RS_POSTURE] = 90;
 	CHECK( RS_AddPosture( &ps, 15 ), "90 + 15 quebra" );
-	CHECK( ps.stats[STAT_RS_BREAK] == 3000 && !RS_IsGuarding( &ps ), "postura quebrada: 3000 ms sem guarda (veio %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_BREAK] == 1500 && !RS_IsGuarding( &ps ), "postura quebrada: 1500 ms sem guarda (veio %d)", ps.stats[STAT_RS_BREAK] );
 
 	hold( 700, 20, B );	/* segurando a tecla durante o cambaleio */
 	CHECK( !RS_IsGuarding( &ps ), "segurar não ergue a guarda durante a quebra" );
-	CHECK( ps.stats[STAT_RS_BREAK] == 2300, "faltam 2300 ms (veio %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_BREAK] == 800, "faltam 800 ms (veio %d)", ps.stats[STAT_RS_BREAK] );
 	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && RS_PostureBroken( &ps ), "barra cheia durante a quebra" );
 
 	frame( 16, 0 );		/* soltou durante a quebra */
@@ -344,10 +344,10 @@ static void test_special( void ) {
 	reset();
 	ps.stats[STAT_RS_POSTURE] = 85;
 	PM_SetSaberMove( LS_A_LUNGE );
-	CHECK( RS_PostureBroken( &ps ) && ps.stats[STAT_RS_BREAK] == 3000, "85 + 20: quebrou (break %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( RS_PostureBroken( &ps ) && ps.stats[STAT_RS_BREAK] == 1500, "85 + 20: quebrou (break %d)", ps.stats[STAT_RS_BREAK] );
 	PM_SetSaberMove( LS_READY );
 	frame( 16, 0 );
-	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ) && ps.stats[STAT_RS_BREAK] == 3000 - 16, "a quebra manda, não a abertura (break %d)", ps.stats[STAT_RS_BREAK] );
+	CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ) && ps.stats[STAT_RS_BREAK] == 1500 - 16, "a quebra manda, não a abertura (break %d)", ps.stats[STAT_RS_BREAK] );
 
 	/* chute não é especial: de graça e não abre a guarda */
 	reset();
@@ -406,8 +406,8 @@ static void test_break_pose( void ) {
 	frame( 16, 0 );
 	CHECK( ps.saberMove == RS_BREAK_SABERMOVE, "sabre jogado para cima (move %d)", ps.saberMove );
 	CHECK( ps.torsoAnim == RS_BREAK_ANIM && ps.legsAnim == RS_BREAK_ANIM, "pose do corpo todo" );
-	CHECK( ps.torsoTimer >= 3000 - 32 && ps.legsTimer >= 3000 - 32, "pose segurada a quebra toda (torso %d, pernas %d)", ps.torsoTimer, ps.legsTimer );
-	CHECK( ps.weaponTime >= 3000 - 32, "sem atacar a quebra toda (%d)", ps.weaponTime );
+	CHECK( ps.torsoTimer >= 1500 - 32 && ps.legsTimer >= 1500 - 32, "pose segurada a quebra toda (torso %d, pernas %d)", ps.torsoTimer, ps.legsTimer );
+	CHECK( ps.weaponTime >= 1500 - 32, "sem atacar a quebra toda (%d)", ps.weaponTime );
 	CHECK( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKPOSE, "pose marcada" );
 	frame( 16, 0 );
 	CHECK( setAnimCalls == 1, "a pose é posta uma vez só (chamadas %d)", setAnimCalls );
@@ -429,7 +429,7 @@ static void test_break_pose( void ) {
 	CHECK( pm->cmd.forwardmove == 88 && pm->cmd.rightmove == -88 && pm->cmd.upmove == 0, "depois de rs_breakMove foge a 70%% (%d %d %d)", pm->cmd.forwardmove, pm->cmd.rightmove, pm->cmd.upmove );
 	CHECK( !( pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_FORCEPOWER ) ), "fugindo ainda não ataca nem usa a Força" );
 	frame( 16, 0 );
-	CHECK( ps.legsTimer == 0 && ps.torsoTimer > 2000 && RS_PostureBroken( &ps ), "pernas soltas, braços abertos (%d, %d)", ps.legsTimer, ps.torsoTimer );
+	CHECK( ps.legsTimer == 0 && ps.torsoTimer > 700 && RS_PostureBroken( &ps ), "pernas soltas, braços abertos (%d, %d)", ps.legsTimer, ps.torsoTimer );
 	rsParams.rs_breakMove = 0; pm->cmd.forwardmove = 127; RS_FilterCmd(); CHECK( !pm->cmd.forwardmove, "rs_breakMove 0: parado até o fim, como antes" ); rsParams.rs_breakMove = 600;
 
 	/* acaba: pose some, a barra continua cheia (1.3.2) */
@@ -1185,7 +1185,7 @@ static void test_feint_cost( void ) {
 	hold( 300, 50, 0 ); CHECK( RS_FeintCost( &ps ) == 4, "3,2 s sem fintar: volta a 4 (%d)", RS_FeintCost( &ps ) );
 	/* o custo pode quebrar a própria Postura */
 	ps.stats[STAT_RS_POSTURE] = 97; PM_SetSaberMove( LS_S_T2B ); frame( 50, 0 ); frame( 16, BUTTON_RS_FEINT );
-	CHECK( RS_PostureBroken( &ps ) && ps.weaponTime >= 2900, "finta com a Postura no limite: quebra (%d ms sem atacar)", ps.weaponTime );
+	CHECK( RS_PostureBroken( &ps ) && ps.weaponTime >= 1400, "finta com a Postura no limite: quebra (%d ms sem atacar)", ps.weaponTime );
 	reset(); rsParams.rs_feintPosture = 0; PM_SetSaberMove( LS_S_T2B ); frame( 50, 0 ); frame( 16, BUTTON_RS_FEINT );
 	CHECK( ps.stats[STAT_RS_POSTURE] == 0 && ps.saberMove == LS_READY, "rs_feintPosture 0: de graça" );
 }

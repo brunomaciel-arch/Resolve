@@ -92,9 +92,9 @@ RS_CAM_VERT_D	Height of the point the camera looks at.	Altura do ponto para onde
 RS_CB_BP0	Back to zero	Volta a zero
 RS_CB_BP100	Stays full	Continua cheia
 RS_CB_BRKP	After the break	Depois da quebra
-RS_CB_BRKP_D	Posture you come out with. 1 s later it falls 8 points per second. Being attacked again freezes it for the wait below.	Postura com que você sai. 1 s depois ela cai 8 pontos por segundo. Ser atacado de novo trava a queda pela espera abaixo.
+RS_CB_BRKP_D	Posture you come out with. 1 s later it falls 15 points per second. Being attacked again freezes it for the wait below.	Postura com que você sai. 1 s depois ela cai 15 pontos por segundo. Ser atacado de novo trava a queda pela espera abaixo.
 RS_CB_BRKT	Broken for	Tempo da quebra
-RS_CB_BRKT_D	How long a broken guard leaves you open. The first 0.6 s are standing still; then you can walk slowly.	Quanto tempo a Postura quebrada deixa você aberto. Os primeiros 0,6 s são parado; depois dá para andar devagar.
+RS_CB_BRKT_D	How long a broken guard leaves you open (default 1.5 s). The first 0.6 s are standing still; then you can walk slowly.	Quanto tempo a Postura quebrada deixa você aberto (padrão 1,5 s). Os primeiros 0,6 s são parado; depois dá para andar devagar.
 RS_CB_C2	2, 4, 6, 8...	2, 4, 6, 8...
 RS_CB_C4	4, 8, 12, 16...	4, 8, 12, 16...
 RS_CB_C6	6, 12, 18, 24...	6, 12, 18, 24...
@@ -974,7 +974,7 @@ RS_TIP_18	Tapping block at nothing does not renew the guard: its time goes on, w
 RS_TIP_19	Knocked down by a kick? Any direction rolls you away before the next blow lands.	Caiu por um chute? Qualquer direção faz você sair rolando antes do próximo golpe.
 RS_TIP_2	Only the defender's Posture fills. Attacking is free; being blocked perfectly is not.	Só a Postura de quem defende enche. Atacar é de graça; levar um perfeito, não.
 RS_TIP_3	Holding the guard too long turns it BAD: half the damage gets through.	Segurar a guarda tempo demais vira RUIM: metade do dano passa.
-RS_TIP_4	A full Posture bar breaks your guard for 3 seconds. The next hit is a DECISIVE BLOW.	Barra de Postura cheia quebra a guarda por 3 segundos. O próximo golpe é DECISIVO.
+RS_TIP_4	A full Posture bar breaks your guard for 1.5 seconds. The next hit is a DECISIVE BLOW.	Barra de Postura cheia quebra a guarda por 1,5 segundo. O próximo golpe é DECISIVO.
 RS_TIP_5	After a PERFECT block you have 0.6 s to counter for 25% more damage.	Depois de um PERFEITO você tem 0,6 s para contra-atacar com 25% a mais.
 RS_TIP_6	Quick attack: in guard, press and hold attack, then let go of block. The swing skips its wind-up.	Ataque rápido: na guarda, segure o ataque e solte o bloqueio. O golpe sai sem preparação.
 RS_TIP_7	Walking in guard with the walk key is a HEAVY guard: blocks cost half the Posture.	Andar na guarda com a tecla de andar é GUARDA PESADA: os bloqueios custam metade da Postura.

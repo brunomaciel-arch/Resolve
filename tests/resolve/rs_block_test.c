@@ -136,7 +136,9 @@ static void test_decay( void ) {
 	rsParams_t p;
 	RS_ParamsDefault( &p );
 
-	/* 1.3.2: 2 pontos por segundo, parado, vida cheia: 2000 milésimos */
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 3000, "padrão: 3/s" );
+	/* as contas, com 2 pontos por segundo, parado, vida cheia: 2000 milésimos */
+	p.rs_postureDecay = 2;
 	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 2000, "parado: 2/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );
 	CHECK( RS_PostureDecay( 1000, qtrue, qfalse, 100, 100, &p ) == 3000, "guarda pesada: 150%%" );
 	CHECK( RS_PostureDecay( 1000, qfalse, qtrue, 100, 100, &p ) == 1000, "correndo ou atacando: metade" );
@@ -202,10 +204,10 @@ static void test_state( void ) {
 	ps.stats[STAT_RS_GUARD] = 500;
 	ps.stats[STAT_RS_FLAGS] = RS_FLAG_EXPOSED;
 	CHECK( RS_AddPosture( &ps, 15 ), "99 + 15 quebra a postura" );
-	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && ps.stats[STAT_RS_BREAK] == 3000 && RS_PostureBroken( &ps ),
-		"quebrada: barra 100 e 3000 ms (veio %d, %d)", ps.stats[STAT_RS_POSTURE], ps.stats[STAT_RS_BREAK] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 100 && ps.stats[STAT_RS_BREAK] == 1500 && RS_PostureBroken( &ps ),
+		"quebrada: barra 100 e 1500 ms (veio %d, %d)", ps.stats[STAT_RS_POSTURE], ps.stats[STAT_RS_BREAK] );
 	CHECK( ( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKNEW ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_EXPOSED ), "marca quebra nova e limpa a abertura" );
-	CHECK( !RS_IsGuarding( &ps ) && ps.weaponTime >= 3000, "quebrada: sem guarda e sem atacar" );
+	CHECK( !RS_IsGuarding( &ps ) && ps.weaponTime >= 1500, "quebrada: sem guarda e sem atacar" );
 	ps.stats[STAT_RS_BREAK] = 700;
 	CHECK( !RS_AddPosture( &ps, 40 ) && ps.stats[STAT_RS_BREAK] == 700, "já quebrada: encher mais não reinicia o tempo" );
 	RS_AddPosture( &ps, 500 );

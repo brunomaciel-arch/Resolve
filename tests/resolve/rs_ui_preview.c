@@ -152,7 +152,7 @@ static int GetConfigString( int idx, char *b, int sz ) {
 	if ( idx == CS_SERVERINFO )
 		Q_strncpyz( b, "\\sv_hostname\\^5Yavin ^7Saber Club\\mapname\\mp/ffa3\\g_gametype\\3", sz );
 	else
-		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\100\\rs_blockNormalMax\\1500\\rs_postureDecay\\2\\rs_breakTime\\3000", sz );
+		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\100\\rs_blockNormalMax\\1500\\rs_postureDecay\\3\\rs_breakTime\\1500", sz );
 	return 1;
 }
 static void PrintImpl( const char *fmt, ... ) { va_list a; va_start( a, fmt ); vfprintf( stderr, fmt, a ); va_end( a ); }

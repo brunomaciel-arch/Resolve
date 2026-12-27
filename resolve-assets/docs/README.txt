@@ -149,18 +149,18 @@ POSTURE
 -------
 - Starts at 0 and goes up to 100. Only DEFENDING fills it; attacking is
   free, and body hits take health without touching posture.
-- It drains on its own 3 s after the last rise, 2 points per second (faster in
+- It drains on its own 3 s after the last rise, 3 points per second (faster in
   guard, standing or walking slowly, slower while running, attacking or low on
   health).
 - Full bar = POSTURE BROKEN: the saber is thrown up and you are open for
-  3 s, unable to block, attack or use the Force. The first hit in that
+  1.5 s, unable to block, attack or use the Force. The first hit in that
   time deals 50% more (DECISIVE BLOW). The blow that breaks you shoves you to
   the side it was going; 0.6 s later you can walk again, slowly, and try to
   get away (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
 - The bar STAYS FULL after the break (/rs_breakPosture 100; 0 = empties, as
-  before). 1 s after the break it starts to drain, 8 points per second, even
-  while you swing (at half speed) (/rs_breakDelay 1000, /rs_breakDecay 8). If
-  you are attacked again it freezes where it was until 3 s go by without
+  before). 1 s after the break it starts to drain, 15 points per second, even
+  while you run, swing or are wounded (/rs_breakDelay 1000, /rs_breakDecay 15,
+  /rs_breakDecayFull 1). If you are attacked again it freezes where it was until 3 s go by without
   another attack. With a full bar any gain breaks you again, except your own
   perfect block, on sabers or shots (/rs_pbSafe 1).
 - The view shakes with every block, more as the bar fills. From 80 on the
@@ -520,7 +520,7 @@ COMMANDS AND TWEAKS
 Every rule number is a server rs_* cvar. Examples:
   /rs_pbWindow 200          bigger perfect window
   /rs_postureDecay 6        posture drains twice as fast
-  /rs_breakTime 2000        broken posture lasts less
+  /rs_breakTime 2000        broken posture lasts longer
   /rs_breakMode 1           broken posture also disarms (2 = knockdown)
   /rs_quickAttack 0         no quick attack
   /rs_autoParry 0           the saber does not follow the swing on its own
