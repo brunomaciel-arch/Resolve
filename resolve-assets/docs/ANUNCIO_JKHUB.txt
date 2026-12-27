@@ -235,7 +235,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 
 [size=4][b]1.3.2[/b][/size]
 [list]
-[*]Kicks have their own key and work in every style. After your perfect block they add 15 posture and knock down; whoever falls can roll away after 0.35 s, diagonals included.
+[*]Kicks have their own key and work in every style. After your perfect block they add 15 posture and knock down; whoever falls can roll away after 0.4 s, diagonals included.
 [*]The staff can be thrown, with both blades lit and the damage of a single saber.
 [*]Feints only work early in the swing and cost posture: 4, 8, 12, 16 in a row. The next swing presses a little more.
 [*]Swings in a row in the same direction press less: 15, 12, 9, 6.

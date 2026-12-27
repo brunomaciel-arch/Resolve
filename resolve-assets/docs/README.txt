@@ -134,7 +134,7 @@ HOW BLOCKING WORKS
   your perfect it is a choice: attacking deals 25% more damage, kicking adds
   posture. Kicking lowers your own guard. 5 s between kicks, even if they
   miss (/rs_kickWait). Whoever falls from a kick can roll away, in any
-  direction, after 0.35 s (/rs_kickRoll). /rs_kick 0 = only the staff kicks,
+  direction, after 0.4 s (/rs_kickRoll). /rs_kick 0 = only the staff kicks,
   as in JKA.
 - AGAINST SOMEONE ON THE GROUND: forward + attack near them is JKA's own
   strike. It costs no posture and leaves no opening (/rs_stabFree).

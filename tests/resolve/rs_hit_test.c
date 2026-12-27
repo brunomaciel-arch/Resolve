@@ -1680,10 +1680,10 @@ int main( void ) {
 		scene( -1, 85 ); def->health = 100; def->client->ps.legsAnim = BOTH_KNOCKDOWN1; RS_KickHit( atk, def, d, qfalse ); CHECK( def->client->ps.forceHandExtend == 0 && def->client->ps.stats[STAT_RS_POSTURE] == 90, "caído: não cai de novo" );
 		scene( -1, 20 ); def->health = 100; RS_KickHit( atk, def, d, qtrue ); CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 20, "o chute de quem levanta não soma" );
 		rsParams.rs_kick = 0; CHECK( !RS_KickHit( atk, def, d, qfalse ), "rs_kick 0" ); RS_UpdateParams();
-		/* rolar: 350 ms, só com uma direção */
+		/* rolar: 400 ms, só com uma direção */
 		scene( -1, 80 ); def->health = 100; def->r.svFlags = 0; RS_KickHit( atk, def, d, qfalse );
-		def->client->pers.cmd.rightmove = 127; level.time += 340; CHECK( !RS_KickRollReady( def ), "340 ms: ainda não rola" );
-		level.time += 10; CHECK( RS_KickRollReady( def ), "350 ms: rola" );
+		def->client->pers.cmd.rightmove = 127; level.time += 390; CHECK( !RS_KickRollReady( def ), "390 ms: ainda não rola" );
+		level.time += 10; CHECK( RS_KickRollReady( def ), "400 ms: rola" );
 		def->client->pers.cmd.rightmove = 0; CHECK( !RS_KickRollReady( def ), "sem direção: fica caído" );
 		scene( -1, 0 ); def->health = 100; def->client->pers.cmd.rightmove = 127; def->client->ps.forceHandExtend = HANDEXTEND_KNOCKDOWN; CHECK( !RS_KickRollReady( def ), "outras quedas: como antes" );
 	}

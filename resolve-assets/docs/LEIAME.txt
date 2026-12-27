@@ -137,7 +137,7 @@ COMO O BLOQUEIO FUNCIONA
   do seu perfeito, e uma escolha: atacar tira 25% a mais de vida; chutar soma
   postura. Chutar baixa a sua guarda. Sao 5 s entre chutes, mesmo errando
   (/rs_kickWait). Quem cai por um chute pode sair rolando, para qualquer lado,
-  depois de 0,35 s (/rs_kickRoll). /rs_kick 0 = so o bastao chuta, como no JKA.
+  depois de 0,4 s (/rs_kickRoll). /rs_kick 0 = so o bastao chuta, como no JKA.
 - EM QUEM ESTA CAIDO: para a frente e ataque, perto dele, e o golpe proprio do
   JKA. Nao custa postura nem deixa abertura (/rs_stabFree).
 - ARREMESSO DO BASTAO: o ataque alternativo arremessa tambem o bastao. As duas

@@ -467,7 +467,7 @@
 			rsStyle			3		// ROW
 			text		@RS_CB_FEINT
 			cvar		"rs_feintLimit"
-			cvarFloatList	{ @RS_CB_NOFEINT 0 @RS_CB_P40 40 @RS_CB_P50 50 @RS_CB_P60 60 @RS_CB_P70 70 @RS_CB_P80 80 }
+			cvarFloatList	{ @RS_CB_NOFEINT 0 @RS_CB_P40 40 @RS_CB_P50 50 @RS_CB_P60 60 @RS_CB_P70 70 @RS_CB_P80 80 @RS_CB_P90 90 @RS_CB_P100 100 }
 			descText		@RS_CB_FEINT_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -547,7 +547,7 @@
 			rsStyle			3		// ROW
 			text		@RS_CB_KROLL
 			cvar		"rs_kickRoll"
-			cvarFloatList	{ @RS_CB_R250 250 @RS_CB_R350 350 @RS_CB_R500 500 @RS_CB_R700 700 }
+			cvarFloatList	{ @RS_CB_R250 250 @RS_CB_R350 350 @RS_CB_R400 400 @RS_CB_R500 500 @RS_CB_R700 700 }
 			descText		@RS_CB_KROLL_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }

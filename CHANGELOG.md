@@ -14,7 +14,7 @@ Combat with a higher skill ceiling. Every rule has its own cvar and a place in t
   Settings › Keys › RESOLVE (suggestion: X). Someone who just took your perfect block gets +15 Posture and falls; on a
   special-move opening or at 80 Posture or more, +5 and a fall; anyone else, +5 and a light nudge. If it fills the bar, the
   guard breaks as usual. 5 s between kicks, even when they miss (`rs_kickWait`). Landing one uses up the counter bonus.
-- **Rolling away from a kick** after 0.35 s, in any direction, diagonals included (`rs_kickRoll`). Other falls keep 0.7 s.
+- **Rolling away from a kick** after 0.4 s, in any direction, diagonals included (`rs_kickRoll`). Other falls keep 0.7 s.
 - **The staff can be thrown** with the alternate attack. Both blades stay lit, but only one deals damage in flight
   (`rs_throwOneBlade`).
 - **Combat** tab in the F7 menu.

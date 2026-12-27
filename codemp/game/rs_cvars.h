@@ -120,7 +120,7 @@ RS_CVAR( rs_kickPosture,			"5",		RS_RULE,	"Chute: Postura em quem é acertado se
 RS_CVAR( rs_kickPerfect,			"15",		RS_RULE,	"Chute: Postura em quem acabou de levar um bloqueio perfeito (e cai)" )
 RS_CVAR( rs_kickPush,				"40",		RS_RULE,	"Chute: empurrão, em unidades por segundo, em quem não cai" )
 RS_CVAR( rs_kickStep,				"110",		RS_RULE,	"Chute: passo na direção dele enquanto a perna sobe, para alcançar de onde o sabre alcança (0 = parado, como no JKA; 64 = andando; até 127)" )
-RS_CVAR( rs_kickRoll,				"350",		RS_RULE,	"Quem cai por um chute pode sair rolando depois destes ms (outras quedas: 700)" )
+RS_CVAR( rs_kickRoll,				"400",		RS_RULE,	"Quem cai por um chute pode sair rolando depois destes ms (outras quedas: 700)" )
 RS_CVAR( rs_throwOneBlade,		"1",		RS_RULE,	"Sabre com mais de uma lâmina arremessado: só uma causa dano no voo, como o sabre comum (0 = todas)" )
 
 // --- Câmera e Photo mode (1.0.4) ------------------------------------------------

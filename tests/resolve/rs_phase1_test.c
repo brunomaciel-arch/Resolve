@@ -110,7 +110,7 @@ int main( void ) {
 			{ "rs_attackPosture", "0" }, { "rs_postureMax", "100" }, { "rs_breakTime", "3000" }, { "rs_breakMode", "0" },
 			{ "rs_postureDecay", "2" }, { "rs_postureDelay", "3000" }, { "rs_clashPosture", "10" },
 			{ "rs_autoParry", "1" }, { "rs_quickAttack", "1" }, { "rs_quickAttackPosture", "10" }, { "rs_quickAttackCut", "0" }, { "rs_blockArc", "240" },
-			{ "rs_specialPosture", "20" }, { "rs_specialOpening", "1000" }, { "rs_feintLimit", "60" }, { "rs_feintPosture", "4" }, { "rs_kickWait", "5000" }, { "rs_kickPerfect", "15" }, { "rs_kickPosture", "5" }, { "rs_kickRoll", "350" }, { "rs_heavyStill", "0" },
+			{ "rs_specialPosture", "20" }, { "rs_specialOpening", "1000" }, { "rs_feintLimit", "60" }, { "rs_feintPosture", "4" }, { "rs_kickWait", "5000" }, { "rs_kickPerfect", "15" }, { "rs_kickPosture", "5" }, { "rs_kickRoll", "400" }, { "rs_heavyStill", "0" },
 			{ "rs_counterWindow", "600" }, { "rs_counterBonus", "25" }, { "rs_disarmPosture", "80" },
 			{ "rs_forceKnockPosture", "80" },
 		};

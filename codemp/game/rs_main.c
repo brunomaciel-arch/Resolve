@@ -233,19 +233,20 @@ para o novo, uma vez só (rs_rulesSaved guarda até onde já foi). Outro valor �
 escolha da pessoa e fica.
 */
 static void RS_UpdateSavedRules( void ) {
-	static const struct { int since; vmCvar_t *cv; const char *name, *oldDef, *newDef; } changed[] = {
+	static const struct { float since; vmCvar_t *cv; const char *name, *oldDef, *newDef; } changed[] = {
 		{ 131, &rs_pistolRate, "rs_pistolRate", "120", "130" },
 		{ 131, &rs_pistolSpeed, "rs_pistolSpeed", "120", "130" },
 		{ 132, &rs_postureDelay, "rs_postureDelay", "2000", "3000" },
 		{ 132, &rs_postureDecay, "rs_postureDecay", "3", "2" },
+		{ 132.1f, &rs_kickRoll, "rs_kickRoll", "350", "400" },	// o primeiro pacote de teste da 1.3.2 salvou 350
 	};
 	vmCvar_t	saved;
-	int			latest = 0;
+	float		latest = 0.0f;
 	size_t		i;
 
 	trap->Cvar_Register( &saved, "rs_rulesSaved", "0", CVAR_ARCHIVE );	// de uso interno
 	// 1.3.2: o par do preset Hardcore de antes (queda 2 é também o padrão novo, então vai junto)
-	if ( saved.integer < 132 && !strcmp( rs_postureDelay.string, "2500" ) && !strcmp( rs_postureDecay.string, "2" ) ) {
+	if ( saved.value < 132.0f && !strcmp( rs_postureDelay.string, "2500" ) && !strcmp( rs_postureDecay.string, "2" ) ) {
 		trap->Cvar_Set( "rs_postureDelay", "3500" );
 		trap->Cvar_Set( "rs_postureDecay", "1" );
 		trap->Cvar_Update( &rs_postureDelay );
@@ -254,13 +255,13 @@ static void RS_UpdateSavedRules( void ) {
 	for ( i = 0; i < ARRAY_LEN( changed ); i++ ) {
 		if ( changed[i].since > latest )
 			latest = changed[i].since;
-		if ( saved.integer < changed[i].since && !strcmp( changed[i].cv->string, changed[i].oldDef ) ) {
+		if ( saved.value < changed[i].since && !strcmp( changed[i].cv->string, changed[i].oldDef ) ) {
 			trap->Cvar_Set( changed[i].name, changed[i].newDef );
 			trap->Cvar_Update( changed[i].cv );
 		}
 	}
-	if ( saved.integer < latest )
-		trap->Cvar_Set( "rs_rulesSaved", va( "%i", latest ) );
+	if ( saved.value < latest )
+		trap->Cvar_Set( "rs_rulesSaved", va( "%g", latest ) );
 }
 
 // Chamado em G_InitGame, depois do registro das cvars.

@@ -130,7 +130,7 @@ models are shown.</sub>
   back to 15.
 - **Kick, on its own key, in every style.** After your perfect block it is a choice: strike for more damage, or kick for +15
   Posture and a knockdown. It also knocks down whoever is recovering from a special or at 80 Posture or more; anyone else
-  only gets +5 and a nudge. 5 s between kicks, even when they miss, and whoever falls can roll away after 0.35 s.
+  only gets +5 and a nudge. 5 s between kicks, even when they miss, and whoever falls can roll away after 0.4 s.
 - **Specials** (lunge, kata, jumping attacks) go through the guard but cost their user 20 posture and
   leave them open for a second. The one against someone on the ground (forward + attack) is free. **Kicks** are stopped by
   the guard.

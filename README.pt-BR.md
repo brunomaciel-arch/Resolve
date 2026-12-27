@@ -129,7 +129,7 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 - **Varie os golpes.** Golpes seguidos na mesma direção pressionam cada vez menos: 15, 12, 9, 6. Mudar a direção volta a 15.
 - **Chute, com tecla própria, em todos os estilos.** Depois do seu perfeito, é uma escolha: golpear tira mais vida; chutar
   soma +15 de Postura e derruba. Também derruba quem está na abertura de um especial ou com 80 de Postura ou mais; nos
-  outros, +5 e um empurrão leve. São 5 s entre chutes, mesmo errando, e quem cai pode sair rolando depois de 0,35 s.
+  outros, +5 e um empurrão leve. São 5 s entre chutes, mesmo errando, e quem cai pode sair rolando depois de 0,4 s.
 - **Especiais** (estocada, kata, ataques saltando) passam pela guarda, mas custam 20 de postura a
   quem usa e o deixam aberto por 1 s. O golpe em quem está caído (para a frente e ataque) é de
   graça. **Chutes** são segurados pela guarda.
