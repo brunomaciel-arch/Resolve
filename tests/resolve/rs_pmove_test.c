@@ -227,8 +227,8 @@ static void test_swing_and_feint( void ) {
 	CHECK( ps.stats[STAT_RS_POSTURE] == 0 && ps.stats[STAT_RS_SWING] == 1, "golpe encadeado: de graça e relógio zerado" );
 
 	/* finta dentro da janela */
-	frame( 100, 0 );
-	CHECK( RS_CanFeint( &ps ), "100 ms de golpe: pode fintar" );
+	frame( 70, 0 );
+	CHECK( RS_CanFeint( &ps ), "70 ms de golpe encadeado: pode fintar" );
 	ps.weaponTime = 500;
 	frame( 16, BUTTON_RS_FEINT );
 	CHECK( ps.saberMove == LS_READY, "finta voltou para a prontidão" );
@@ -1157,7 +1157,7 @@ static void test_guard_resume( void ) {
 
 /* item 3 */
 static void test_feint_cost( void ) {
-	static const struct { int style, whole, chain; } lim[] = { { SS_FAST, 210, 108 }, { SS_TAVION, 210, 108 }, { SS_MEDIUM, 270, 138 }, { SS_STRONG, 360, 180 }, { SS_DESANN, 360, 180 }, { SS_DUAL, 240, 120 }, { SS_STAFF, 240, 120 } };
+	static const struct { int style, whole, chain; } lim[] = { { SS_FAST, 261, 69 }, { SS_TAVION, 153, 93 }, { SS_MEDIUM, 243, 93 }, { SS_STRONG, 537, 135 }, { SS_DESANN, 375, 123 }, { SS_DUAL, 291, 108 }, { SS_STAFF, 285, 105 } };
 	int i, want = 0;
 	for ( i = 0; i < (int)ARRAY_LEN( lim ); i++ ) {
 		int c;
@@ -1168,6 +1168,7 @@ static void test_feint_cost( void ) {
 			CHECK( RS_FeintLimit( &ps ) == l, "estilo %d %s: limite %d (veio %d)", lim[i].style, c ? "encadeado" : "inteiro", l, RS_FeintLimit( &ps ) );
 			ps.stats[STAT_RS_SWING] = l + 1; CHECK( RS_CanFeint( &ps ), "no limite: finta" );
 			ps.stats[STAT_RS_SWING] = l + 2; CHECK( !RS_CanFeint( &ps ), "depois: não" );
+			ps.saberMove = LS_T1_BR__R; CHECK( RS_CanFeint( &ps ), "entre dois golpes: dá para cancelar" );
 		}
 	}
 	reset(); ps.fd.saberAnimLevel = SS_MEDIUM;

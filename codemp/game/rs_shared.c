@@ -273,17 +273,19 @@ void RS_SetHeld( playerState_t *ps, int ms ) {
 }
 
 // --- finta
-// ms do início do golpe até a lâmina chegar, por estilo (também é o ponto de partida dos bots)
+// ms do início do golpe até a lâmina chegar, por estilo (também é o ponto de partida dos bots).
+// 1.3.2: medido nas animações do JKA, na média das direções: a preparação inteira mais a metade
+// do golpe. Antes era um palpite, que errava por 300 ms no Forte.
 static const int rsImpactTable[SS_NUM_SABER_STYLES][2] = {
 	//  inteiro  encadeado
-	{	450,	230	},	// SS_NONE
-	{	350,	180	},	// SS_FAST
-	{	450,	230	},	// SS_MEDIUM
-	{	600,	300	},	// SS_STRONG
-	{	600,	300	},	// SS_DESANN
-	{	350,	180	},	// SS_TAVION
-	{	400,	200	},	// SS_DUAL
-	{	400,	200	},	// SS_STAFF
+	{	405,	155	},	// SS_NONE
+	{	435,	115	},	// SS_FAST
+	{	405,	155	},	// SS_MEDIUM
+	{	895,	225	},	// SS_STRONG
+	{	625,	205	},	// SS_DESANN
+	{	255,	155	},	// SS_TAVION
+	{	485,	180	},	// SS_DUAL
+	{	475,	175	},	// SS_STAFF
 };
 
 int RS_ImpactMs( int style, qboolean chained ) {
@@ -353,7 +355,10 @@ qboolean RS_CanFeint( const playerState_t *ps ) {
 		return qfalse;
 	if ( BG_SabersOff( (playerState_t *)ps ) )
 		return qfalse;
-	if ( swing <= 0 || swing - 1 > RS_FeintLimit( ps ) )
+	if ( swing <= 0 )
+		return qfalse;
+	// entre um golpe e o seguinte (transição) é a preparação do próximo: dá para cancelar sempre
+	if ( !PM_SaberInTransition( move ) && swing - 1 > RS_FeintLimit( ps ) )
 		return qfalse;
 	if ( BG_SaberInSpecial( move ) )
 		return qfalse;

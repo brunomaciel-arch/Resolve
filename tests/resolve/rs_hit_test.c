@@ -868,7 +868,7 @@ int main( void ) {
 				level.num_entities = 2;
 				def->inuse = atk->inuse = qtrue; def->health = atk->health = 100;
 				VectorSet( atk->client->ps.viewangles, 0, 180, 0 );
-				atk->client->ps.fd.saberAnimLevel = SS_MEDIUM;	/* tabela: 450 ms até o contato (com a preparação) */
+				atk->client->ps.fd.saberAnimLevel = SS_MEDIUM;	/* tabela: 405 ms até o contato (com a preparação) */
 				atk->client->ps.saberMove = LS_S_TL2BR;
 				atk->client->ps.stats[STAT_RS_SWING] = 1;
 				RS_AIReset( 0 );
@@ -879,20 +879,20 @@ int main( void ) {
 					botFrame( def, &uc, 25 );
 					if ( pressT < 0 && ( uc.buttons & BUTTON_RS_BLOCK ) ) pressT = t;
 					if ( pressT >= 0 && releaseT < 0 && !( uc.buttons & BUTTON_RS_BLOCK ) ) releaseT = t;
-					if ( t < 450 && ( uc.buttons & BUTTON_ATTACK ) ) { CHECK( 0, "nível %d: atacou enquanto esperava para defender (t %d)", skills[k], t ); break; }
+					if ( t < 405 && ( uc.buttons & BUTTON_ATTACK ) ) { CHECK( 0, "nível %d: atacou enquanto esperava para defender (t %d)", skills[k], t ); break; }
 					level.time += 25;
 					atk->client->ps.stats[STAT_RS_SWING] += 25;
 				}
 				if ( pressT < 0 ) { CHECK( 0, "nível %d: não apertou o bloqueio", skills[k] ); continue; }
 				{
-					int g = 449 - pressT;	/* guarda no contato (o golpe chega em 449 ms do relógio dele) */
+					int g = 404 - pressT;	/* guarda no contato (o golpe chega em 404 ms do relógio dele) */
 					sum += g;
 					if ( g <= 150 ) perfect++;
 					if ( g < minG ) minG = g;
 					if ( g > maxG ) maxG = g;
 				}
 				if ( trial == 0 )
-					CHECK( releaseT > 449 && releaseT <= 449 + 300 + 50, "nível %d: solta logo depois do golpe (solta em %d ms)", skills[k], releaseT );
+					CHECK( releaseT > 404 && releaseT <= 404 + 300 + 50, "nível %d: solta logo depois do golpe (solta em %d ms)", skills[k], releaseT );
 			}
 			printf( "bots nivel %d: guarda no contato %d a %d ms (media %d), perfeito em %d de 300\n", skills[k], minG, maxG, sum / 300, perfect );
 			CHECK( minG > 0, "nível %d: nunca aperta tarde (mínimo %d)", skills[k], minG );
@@ -1135,7 +1135,7 @@ int main( void ) {
 				def->client->ps.saberMove = LS_S_TL2BR; def->client->ps.stats[STAT_RS_SWING] = 1; def->client->ps.fd.saberAnimLevel = SS_MEDIUM;
 				level.time += 3000;	/* espera vencida: investe */
 				memset( &uc, 0, sizeof( uc ) ); botFrame( def, &uc, 25 );
-				def->client->ps.stats[STAT_RS_SWING] = 246;		/* 450 - 270: faltam ~180 ms, o fim da finta */
+				def->client->ps.stats[STAT_RS_SWING] = 231;		/* 405 - 230: faltam ~175 ms, o fim da finta */
 				atk->client->ps.stats[STAT_RS_GUARD] = 1;		/* guarda nova agora */
 				memset( &uc, 0, sizeof( uc ) ); level.time += 25; botFrame( def, &uc, 25 );
 				if ( uc.buttons & BUTTON_RS_FEINT ) feints++;
@@ -1198,8 +1198,8 @@ int main( void ) {
 
 		/* o golpe do bot chega antes: não finta (a interrupção é dele) */
 		rsParams.rs_botSkill = 4; DUEL_SETUP( 70 );
-		def->client->ps.saberMove = LS_S_TL2BR; def->client->ps.stats[STAT_RS_SWING] = 401; def->client->ps.fd.saberAnimLevel = SS_MEDIUM;	/* faltam ~50 ms */
-		atk->client->ps.saberMove = LS_S_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1; atk->client->ps.fd.saberAnimLevel = SS_STRONG;	/* 600 ms */
+		def->client->ps.saberMove = LS_S_TL2BR; def->client->ps.stats[STAT_RS_SWING] = 356; def->client->ps.fd.saberAnimLevel = SS_MEDIUM;	/* faltam ~50 ms */
+		atk->client->ps.saberMove = LS_S_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1; atk->client->ps.fd.saberAnimLevel = SS_STRONG;	/* 895 ms */
 		for ( t = 0, feints = 0; t < 600; t += 25 ) {
 			memset( &uc, 0, sizeof( uc ) ); botFrame( def, &uc, 25 );
 			if ( uc.buttons & BUTTON_RS_FEINT ) feints++;
@@ -1208,18 +1208,18 @@ int main( void ) {
 		}
 		CHECK( feints == 0, "golpe do bot chega antes: não finta (%d)", feints );
 
-		/* golpe encadeado: a guarda sobe a tempo (contato em ~230 ms, não 450) */
+		/* golpe encadeado: a guarda sobe a tempo (contato em ~155 ms, não 405) */
 		rsParams.rs_botSkill = 4; cnt = 0;
 		for ( n = 0; n < 100; n++ ) {
 			int up = -1;
 			DUEL_SETUP( 70 );
 			atk->client->ps.saberMove = LS_A_TL2BR; atk->client->ps.stats[STAT_RS_SWING] = 1; atk->client->ps.fd.saberAnimLevel = SS_MEDIUM;
-			for ( t = 0; t <= 230; t += 25 ) {
+			for ( t = 0; t <= 155; t += 25 ) {
 				memset( &uc, 0, sizeof( uc ) ); botFrame( def, &uc, 25 );
 				if ( up < 0 && def->client->ps.stats[STAT_RS_GUARD] > 0 ) up = t;
 				atk->client->ps.stats[STAT_RS_SWING] += 25; level.time += 25;
 			}
-			if ( up >= 0 && 230 - up <= 150 ) cnt++;
+			if ( up >= 0 && 155 - up <= 150 ) cnt++;
 		}
 		printf( "bots nivel 4: golpe encadeado bloqueado no perfeito em %d de 100\n", cnt );
 		CHECK( cnt >= 85, "golpe encadeado: a guarda sobe a tempo do perfeito (%d de 100)", cnt );
