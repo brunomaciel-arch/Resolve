@@ -24,12 +24,15 @@ Combat with a higher skill ceiling. Every rule has its own cvar and a place in t
   perfect (`rs_guardResume`). A guard that blocked a saber blow, perfect or normal, can be pressed again at once, with a
   fresh time and the right to a perfect (`rs_guardFree`).
 - **Heavy guard** only while walking with the walk key (`rs_heavyStill`). Standing still keeps the faster Posture recovery.
-- **Feint**: only up to about 60% of the swing, by style (`rs_feintLimit`, replaces `rs_feintWindow`), and it costs 4, 8, 12,
+- **Feint**: only up to 85% of the swing, by style (`rs_feintLimit`, replaces `rs_feintWindow`), and it costs 4, 8, 12,
   16... Posture in a row (`rs_feintPosture`, `rs_feintReset`). The first swing within 1 s after it, if blocked, adds 5
   Posture (`rs_feintBonus`).
 - **Swings in a row in the same direction** press less: 15, 12, 9, 6 (`rs_repeatDrop`, `rs_repeatMin`, `rs_repeatReset`).
 - **Posture recovery**: starts after 3 s and falls 2 points per second (was 2 s and 3 points). Saved old defaults are updated
   once; any other value stays. The Hardcore preset is now 3.5 s and 1 point.
+- **A broken guard no longer empties the bar**: you come out with it full (`rs_breakPosture`). It starts to fall after 3 s
+  without swinging or gaining any, then 8 points per second until empty (`rs_breakDecay`). A perfect block never breaks whoever
+  makes it (`rs_pbSafe`). The Training preset still empties it.
 - The strike against someone on the ground (forward + attack) costs no Posture and leaves no opening (`rs_stabFree`), and
   comes out right after a kick when the keys are already held.
 - Bots vary their swings, bait with feints, press again after a block and, from Knight up, choose between striking and

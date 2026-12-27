@@ -113,9 +113,9 @@ COMO O BLOQUEIO FUNCIONA
   golpes que se chocam se cancelam e custam 10 de postura a cada um.
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
   mas enchem +20 a postura de quem usou e o deixam 1 s aberto.
-- FINTA: no comeco do golpe, ate cerca de 60% dele, a tecla de ligar o
+- FINTA: durante o golpe, ate 85% dele, a tecla de ligar o
   sabre ("weapon 1", normalmente a tecla 1) cancela o ataque. O tempo depende
-  do estilo: uns 0,15 s no Tavion, 0,5 s no Forte (/rs_feintLimit). Entre dois
+  do estilo: uns 0,2 s no Tavion, 0,75 s no Forte (/rs_feintLimit). Entre dois
   golpes encadeados sempre vale. Fintas seguidas custam 4, 8, 12, 16... da sua
   postura, e voltam a 4 depois de 3 s sem fintar (/rs_feintPosture,
   /rs_feintReset). O primeiro golpe ate 1 s depois de uma finta, se defendido,
@@ -160,6 +160,10 @@ POSTURA
   entrar nesse tempo tira 50% a mais (GOLPE DECISIVO). O golpe que quebra joga
   voce para o lado aonde ia; 0,6 s depois ja da para andar, devagar, e tentar
   fugir (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
+- A barra CONTINUA CHEIA depois da quebra (/rs_breakPosture 100; 0 = zera,
+  como antes). Ela comeca a cair depois de 3 s sem golpear nem ganhar Postura,
+  e ai 8 pontos por segundo, ate esvaziar (/rs_breakDecay 8). Ate la
+  qualquer ganho quebra de novo, menos o seu proprio perfeito (/rs_pbSafe 1).
 - A vista treme a cada defesa, mais conforme a barra enche. A partir de 80 o
   sabre zumbe instavel, uma batida grave acelera e a barra treme.
 - Depois de um perfeito a lamina fica branca, um anel se fecha enquanto o seu

@@ -17,7 +17,7 @@ rules = [(n, v) for n, v, f in cvars if n not in ("rs_version", "rs_debug",
 PRESETS = {
     "padrao": ("Regras padrao: perfeito em 150 ms.", {}, {}),
     "treino": ("Treino: perfeito em 250 ms, postura recupera mais rapido, bots Aprendiz, modo treino ligado.",
-               {"rs_pbWindow": "250", "rs_blockNormalMax": "2500", "rs_postureDecay": "5", "rs_postureDelay": "1500",
+               {"rs_pbWindow": "250", "rs_blockNormalMax": "2500", "rs_postureDecay": "5", "rs_postureDelay": "1500", "rs_breakPosture": "0",
                 "rs_botSkill": "1"},
                {"rs_hudTiming": "1"}),
     "hardcore": ("Hardcore: perfeito em 100 ms, postura recupera devagar, golpe decisivo +75%, bots Mestre.",

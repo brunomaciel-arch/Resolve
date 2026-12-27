@@ -527,7 +527,7 @@ void RS_PmoveFrame( void ) {
 		ps->stats[STAT_RS_BREAK] = RS_Clamp( ps->stats[STAT_RS_BREAK] - msec, 0, RS_STAT_MAXVALUE );
 		if ( ps->stats[STAT_RS_BREAK] == 0 ) {
 			if ( *flags & RS_FLAG_BROKEN )
-				ps->stats[STAT_RS_POSTURE] = 0;	// passou o cambaleio: postura volta ao calmo, como no Sekiro
+				ps->stats[STAT_RS_POSTURE] = RS_PostureMax() * RS_Clamp( rsParams.rs_breakPosture, 0, 100 ) / 100;	// 1.3.2: não zera mais (a queda: RS_ClientThink)
 			*flags &= ~( RS_FLAG_EXPOSED | RS_FLAG_BROKEN | RS_FLAG_DECISIVE | RS_FLAG_BREAKPOSE );
 		}
 	}

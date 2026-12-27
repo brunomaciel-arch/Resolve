@@ -89,6 +89,12 @@ RS_CAM_THIRD	Third person	Terceira pessoa
 RS_CAM_THIRD_D	Camera behind the character also with guns and Force (the saber is always in third person).	Câmera atrás do personagem também com armas e Força (com o sabre ela é sempre em terceira pessoa).
 RS_CAM_VERT	Height	Altura
 RS_CAM_VERT_D	Height of the point the camera looks at.	Altura do ponto para onde a câmera olha.
+RS_CB_BP0	Back to zero	Volta a zero
+RS_CB_BP100	Stays full	Continua cheia
+RS_CB_BRKP	After the break	Depois da quebra
+RS_CB_BRKP_D	Posture you come out with. It only starts to fall after the wait below without swinging or gaining any, then falls 8 points per second until empty.	Postura com que você sai. Ela só começa a cair depois da espera abaixo sem golpear nem ganhar; aí cai 8 pontos por segundo até esvaziar.
+RS_CB_BRKT	Broken for	Tempo da quebra
+RS_CB_BRKT_D	How long a broken guard leaves you open. The first 0.6 s are standing still; then you can walk slowly.	Quanto tempo a Postura quebrada deixa você aberto. Os primeiros 0,6 s são parado; depois dá para andar devagar.
 RS_CB_C2	2, 4, 6, 8...	2, 4, 6, 8...
 RS_CB_C4	4, 8, 12, 16...	4, 8, 12, 16...
 RS_CB_C6	6, 12, 18, 24...	6, 12, 18, 24...
@@ -138,9 +144,11 @@ RS_CB_P40	40%	40%
 RS_CB_P50	50%	50%
 RS_CB_P60	60%	60%
 RS_CB_P70	70%	70%
+RS_CB_P75	75%	75%
 RS_CB_P80	80%	80%
+RS_CB_P85	85%	85%
 RS_CB_P90	90%	90%
-RS_CB_POST	Posture recovery	Recuperação da Postura
+RS_CB_POST	Broken guard and recovery	Quebra e recuperação da Postura
 RS_CB_R250	From 0.25 s	A partir de 0,25 s
 RS_CB_R350	From 0.35 s	A partir de 0,35 s
 RS_CB_R400	From 0.4 s	A partir de 0,4 s
@@ -954,7 +962,7 @@ RS_TC_BLUE	Blue	Azul
 RS_TC_DEFAULT	Default	Padrão
 RS_TC_RED	Red	Vermelha
 RS_TIP_1	Hold block just before the hit lands: within 150 ms it is a PERFECT block.	Segure o bloqueio logo antes do golpe chegar: até 150 ms é um bloqueio PERFEITO.
-RS_TIP_10	Feint: press the saber key early in a swing to cancel it. Each one in a row costs more Posture.	Finta: aperte a tecla do sabre no começo do golpe para cancelar. Cada uma seguida custa mais Postura.
+RS_TIP_10	Feint: press the saber key before the blade lands to cancel it. Each one in a row costs more Posture.	Finta: aperte a tecla do sabre antes de a lâmina chegar para cancelar. Cada uma seguida custa mais Postura.
 RS_TIP_11	A PERFECT block against someone above 80 Posture tears the saber out of their hands.	Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele.
 RS_TIP_12	Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.	Aperte F7 (ou /rs_menu) a qualquer hora: teclas, HUD, presets de regras e bots.
 RS_TIP_13	Your guard covers 240 degrees in front. Hits from behind always land.	A guarda cobre 240 graus à frente. Golpes pelas costas sempre acertam.

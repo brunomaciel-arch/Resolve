@@ -189,7 +189,11 @@ static void test_guard_break( void ) {
 	hold( 2300, 20, 0 );
 	ps.weaponTime = 0;	/* no jogo, o PM_Weapon desconta */
 	CHECK( ps.stats[STAT_RS_BREAK] == 0 && !RS_PostureBroken( &ps ), "quebra acabou" );
-	CHECK( ps.stats[STAT_RS_POSTURE] == 0, "depois do cambaleio a barra volta a 0 (veio %d)", ps.stats[STAT_RS_POSTURE] );
+	CHECK( ps.stats[STAT_RS_POSTURE] == 100, "1.3.2: a barra continua cheia depois da quebra (veio %d)", ps.stats[STAT_RS_POSTURE] );
+	{ static const int c[][2] = { { 0, 0 }, { 50, 50 }, { 75, 75 }, { 100, 100 }, { 300, 100 } }; int k;
+	  for ( k = 0; k < 5; k++ ) { playerState_t keep = ps; rsParams.rs_breakPosture = c[k][0]; ps.stats[STAT_RS_POSTURE] = 95; RS_AddPosture( &ps, 15 ); hold( 3100, 50, 0 );
+		CHECK( ps.stats[STAT_RS_POSTURE] == c[k][1] && !RS_PostureBroken( &ps ), "rs_breakPosture %d: sai com %d (veio %d)", c[k][0], c[k][1], ps.stats[STAT_RS_POSTURE] ); ps = keep; }
+	  rsParams.rs_breakPosture = 100; }
 	frame( 16, B );
 	CHECK( RS_IsGuarding( &ps ), "aperto novo ergue a guarda" );
 
@@ -428,9 +432,9 @@ static void test_break_pose( void ) {
 	CHECK( ps.legsTimer == 0 && ps.torsoTimer > 2000 && RS_PostureBroken( &ps ), "pernas soltas, braços abertos (%d, %d)", ps.legsTimer, ps.torsoTimer );
 	rsParams.rs_breakMove = 0; pm->cmd.forwardmove = 127; RS_FilterCmd(); CHECK( !pm->cmd.forwardmove, "rs_breakMove 0: parado até o fim, como antes" ); rsParams.rs_breakMove = 600;
 
-	/* acaba: pose some, barra a zero */
+	/* acaba: pose some, a barra continua cheia (1.3.2) */
 	hold( 3000, 25, 0 );
-	CHECK( !RS_PostureBroken( &ps ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKPOSE ) && ps.stats[STAT_RS_POSTURE] == 0, "fim da quebra" );
+	CHECK( !RS_PostureBroken( &ps ) && !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_BREAKPOSE ) && ps.stats[STAT_RS_POSTURE] == 100, "fim da quebra" );
 	pm->cmd.forwardmove = 127;
 	RS_FilterCmd();
 	CHECK( pm->cmd.forwardmove == 127, "depois da quebra anda de novo" );
@@ -1158,7 +1162,7 @@ static void test_guard_resume( void ) {
 
 /* item 3 */
 static void test_feint_cost( void ) {
-	static const struct { int style, whole, chain; } lim[] = { { SS_FAST, 261, 69 }, { SS_TAVION, 153, 93 }, { SS_MEDIUM, 243, 93 }, { SS_STRONG, 537, 135 }, { SS_DESANN, 375, 123 }, { SS_DUAL, 291, 108 }, { SS_STAFF, 285, 105 } };
+	static const struct { int style, whole, chain; } lim[] = { { SS_FAST, 369, 97 }, { SS_TAVION, 216, 131 }, { SS_MEDIUM, 344, 131 }, { SS_STRONG, 760, 191 }, { SS_DESANN, 531, 174 }, { SS_DUAL, 412, 153 }, { SS_STAFF, 403, 148 } };
 	int i, want = 0;
 	for ( i = 0; i < (int)ARRAY_LEN( lim ); i++ ) {
 		int c;

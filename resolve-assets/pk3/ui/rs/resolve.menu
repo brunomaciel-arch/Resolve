@@ -397,7 +397,7 @@
 			name		"combat_1"
 			group		"rs_combat"
 			type			12
-			rect			236 108 372 20
+			rect			236 107 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_RESUME
 			cvar		"rs_guardResume"
@@ -411,7 +411,7 @@
 			name		"combat_2"
 			group		"rs_combat"
 			type			12
-			rect			236 128 372 20
+			rect			236 126 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_FREE
 			cvar		"rs_guardFree"
@@ -425,7 +425,7 @@
 			name		"combat_3"
 			group		"rs_combat"
 			type			12
-			rect			236 148 372 20
+			rect			236 145 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_HEAVY
 			cvar		"rs_heavyStill"
@@ -438,7 +438,7 @@
 		{
 			group		"rs_combat"
 			type			0
-			rect			236 173 372 14
+			rect			236 167 372 14
 			rsStyle			6		// SECTION
 			text		@RS_CB_SWING
 			decoration
@@ -449,7 +449,7 @@
 			name		"combat_5"
 			group		"rs_combat"
 			type			12
-			rect			236 189 372 20
+			rect			236 182 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_REPEAT
 			cvar		"rs_repeatDrop"
@@ -463,11 +463,11 @@
 			name		"combat_6"
 			group		"rs_combat"
 			type			12
-			rect			236 209 372 20
+			rect			236 201 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_FEINT
 			cvar		"rs_feintLimit"
-			cvarFloatList	{ @RS_CB_NOFEINT 0 @RS_CB_P40 40 @RS_CB_P50 50 @RS_CB_P60 60 @RS_CB_P70 70 @RS_CB_P80 80 @RS_CB_P90 90 @RS_CB_P100 100 }
+			cvarFloatList	{ @RS_CB_NOFEINT 0 @RS_CB_P40 40 @RS_CB_P50 50 @RS_CB_P60 60 @RS_CB_P70 70 @RS_CB_P80 80 @RS_CB_P85 85 @RS_CB_P90 90 @RS_CB_P100 100 }
 			descText		@RS_CB_FEINT_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -477,7 +477,7 @@
 			name		"combat_7"
 			group		"rs_combat"
 			type			12
-			rect			236 229 372 20
+			rect			236 220 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_COST
 			cvar		"rs_feintPosture"
@@ -490,7 +490,7 @@
 		{
 			group		"rs_combat"
 			type			0
-			rect			236 254 372 14
+			rect			236 242 372 14
 			rsStyle			6		// SECTION
 			text		@RS_CB_KICK
 			decoration
@@ -501,7 +501,7 @@
 			name		"combat_9"
 			group		"rs_combat"
 			type			12
-			rect			236 270 372 20
+			rect			236 257 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KICKKEY
 			cvar		"rs_kick"
@@ -515,7 +515,7 @@
 			name		"combat_10"
 			group		"rs_combat"
 			type			12
-			rect			236 290 372 20
+			rect			236 276 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KWAIT
 			cvar		"rs_kickWait"
@@ -529,7 +529,7 @@
 			name		"combat_11"
 			group		"rs_combat"
 			type			12
-			rect			236 310 372 20
+			rect			236 295 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KPERF
 			cvar		"rs_kickPerfect"
@@ -543,7 +543,7 @@
 			name		"combat_12"
 			group		"rs_combat"
 			type			12
-			rect			236 330 372 20
+			rect			236 314 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KROLL
 			cvar		"rs_kickRoll"
@@ -556,7 +556,7 @@
 		{
 			group		"rs_combat"
 			type			0
-			rect			236 355 372 14
+			rect			236 336 372 14
 			rsStyle			6		// SECTION
 			text		@RS_CB_POST
 			decoration
@@ -567,7 +567,35 @@
 			name		"combat_14"
 			group		"rs_combat"
 			type			12
-			rect			236 371 372 20
+			rect			236 351 372 19
+			rsStyle			3		// ROW
+			text		@RS_CB_BRKT
+			cvar		"rs_breakTime"
+			cvarFloatList	{ @RS_CB_S1000 1000 @RS_CB_S1500 1500 @RS_CB_S2000 2000 @RS_CB_S2500 2500 @RS_CB_S3000 3000 }
+			descText		@RS_CB_BRKT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"combat_15"
+			group		"rs_combat"
+			type			12
+			rect			236 370 372 19
+			rsStyle			3		// ROW
+			text		@RS_CB_BRKP
+			cvar		"rs_breakPosture"
+			cvarFloatList	{ @RS_CB_BP0 0 @RS_CB_P50 50 @RS_CB_P75 75 @RS_CB_BP100 100 }
+			descText		@RS_CB_BRKP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"combat_16"
+			group		"rs_combat"
+			type			12
+			rect			236 389 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_DELAY
 			cvar		"rs_postureDelay"
@@ -578,10 +606,10 @@
 		}
 		itemDef
 		{
-			name		"combat_15"
+			name		"combat_17"
 			group		"rs_combat"
 			type			12
-			rect			236 391 372 20
+			rect			236 408 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_DECAY
 			cvar		"rs_postureDecay"

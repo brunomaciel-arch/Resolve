@@ -123,8 +123,8 @@ TIPS = [
 	 "Swingblock: segure o bloqueio no seu golpe e a guarda sobe assim que ele acaba. No ar não vale."),
 	("Special moves go through any guard, but leave the attacker open for a second. Punish them.",
 	 "Golpes especiais passam pela guarda, mas deixam quem usou aberto por 1 segundo. Puna."),
-	("Feint: press the saber key early in a swing to cancel it. Each one in a row costs more Posture.",
-	 "Finta: aperte a tecla do sabre no começo do golpe para cancelar. Cada uma seguida custa mais Postura."),
+	("Feint: press the saber key before the blade lands to cancel it. Each one in a row costs more Posture.",
+	 "Finta: aperte a tecla do sabre antes de a lâmina chegar para cancelar. Cada uma seguida custa mais Postura."),
 	("A PERFECT block against someone above 80 Posture tears the saber out of their hands.",
 	 "Um PERFEITO contra quem está acima de 80 de Postura arranca o sabre da mão dele."),
 	("Press F7 (or /rs_menu) anytime for keys, HUD, rule presets and bot difficulty.",
@@ -1030,7 +1030,7 @@ def resolve_menu():
 		   tr("CB_REPEAT_D", "Swings in a row in the same direction press less: 15, 12, 9, 6. Changing direction, or 3 s without swinging, goes back to 15.",
 			  "Golpes seguidos na mesma direção pressionam menos: 15, 12, 9, 6. Mudar a direção, ou 3 s sem golpear, volta a 15.")),
 		  (T_MULTI, tr("CB_FEINT", "Feint works up to", "Finta possível até"), dict(cvar="rs_feintLimit",
-			cvarFloatList=[(tr("CB_NOFEINT", "No feint", "Sem finta"), 0)] + pct(40, 50, 60, 70, 80, 90, 100)),
+			cvarFloatList=[(tr("CB_NOFEINT", "No feint", "Sem finta"), 0)] + pct(40, 50, 60, 70, 80, 85, 90, 100)),
 		   tr("CB_FEINT_D", "How much of the swing can still be canceled, before the blade arrives. The time depends on the style.",
 			  "Que parte do golpe ainda dá para cancelar, antes de a lâmina chegar. O tempo depende do estilo.")),
 		  (T_MULTI, tr("CB_COST", "Feint cost", "Custo da finta"), dict(cvar="rs_feintPosture",
@@ -1050,20 +1050,27 @@ def resolve_menu():
 		  (T_MULTI, tr("CB_KROLL", "Roll after a kick", "Rolar depois do chute"), dict(cvar="rs_kickRoll", cvarFloatList=[(tr("CB_R250", "From 0.25 s", "A partir de 0,25 s"), 250), (tr("CB_R350", "From 0.35 s", "A partir de 0,35 s"), 350), (tr("CB_R400", "From 0.4 s", "A partir de 0,4 s"), 400),
 			(tr("CB_R500", "From 0.5 s", "A partir de 0,5 s"), 500), (tr("CB_R700", "From 0.7 s", "A partir de 0,7 s"), 700)]),
 		   tr("CB_KROLL_D", "How soon whoever fell to a kick can roll away. Other falls: 0.7 s.", "Em quanto tempo quem caiu por um chute pode sair rolando. Outras quedas: 0,7 s.")),
-		  ("sec", tr("CB_POST", "Posture recovery", "Recuperação da Postura")),
+		  ("sec", tr("CB_POST", "Broken guard and recovery", "Quebra e recuperação da Postura")),
+		  (T_MULTI, tr("CB_BRKT", "Broken for", "Tempo da quebra"), dict(cvar="rs_breakTime", cvarFloatList=secs(1000, 1500, 2000, 2500, 3000)),
+		   tr("CB_BRKT_D", "How long a broken guard leaves you open. The first 0.6 s are standing still; then you can walk slowly.",
+			  "Quanto tempo a Postura quebrada deixa você aberto. Os primeiros 0,6 s são parado; depois dá para andar devagar.")),
+		  (T_MULTI, tr("CB_BRKP", "After the break", "Depois da quebra"), dict(cvar="rs_breakPosture",
+			cvarFloatList=[(tr("CB_BP0", "Back to zero", "Volta a zero"), 0)] + pct(50, 75) + [(tr("CB_BP100", "Stays full", "Continua cheia"), 100)]),
+		   tr("CB_BRKP_D", "Posture you come out with. It only starts to fall after the wait below without swinging or gaining any, then falls 8 points per second until empty.",
+			  "Postura com que você sai. Ela só começa a cair depois da espera abaixo sem golpear nem ganhar; aí cai 8 pontos por segundo até esvaziar.")),
 		  (T_MULTI, tr("CB_DELAY", "Starts after", "Começa depois de"), dict(cvar="rs_postureDelay", cvarFloatList=secs(1000, 1500, 2000, 2500, 3000, 3500, 4000)),
 		   tr("CB_DELAY_D", "Time without gaining Posture before it starts to fall.", "Tempo sem ganhar Postura até ela começar a cair.")),
 		  (T_MULTI, tr("CB_DECAY", "Falls per second", "Cai por segundo"), dict(cvar="rs_postureDecay", cvarFloatList=[(tr("CB_D%d" % n, str(n), str(n)), n) for n in range(1, 7)]),
 		   tr("CB_DECAY_D", "Faster in guard standing still or walking; slower running, swinging or wounded.", "Mais rápido na guarda, parado ou devagar; mais lento correndo, golpeando ou ferido."))]
 	for i, it in enumerate(combat):
 		if it[0] == "sec":
-			yy += 5 if i else 0
+			yy += 3 if i else 0
 			m.add(group="rs_combat", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
-			yy += 16
+			yy += 15
 			continue
 		t, lab, extra, desc = it
-		m.add(name="combat_%d" % i, group="rs_combat", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
-		yy += 20
+		m.add(name="combat_%d" % i, group="rs_combat", type=t, style=ROW, r=(X, yy, W, 19), visible=0, text=lab, descText=desc, action=[SND], **extra)
+		yy += 19
 	# HUD
 	yy = 92
 	m.add(group="rs_hud", style=SECTION, r=(X, yy + 2, W, 14), visible=0, decoration=True, text=tr("RC_HUD", "HUD", "HUD"))

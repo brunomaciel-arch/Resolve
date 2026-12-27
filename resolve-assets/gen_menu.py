@@ -80,7 +80,7 @@ bind("b_alt", "Ataque alternativo:", "+altattack", L, y,
      "Arremesso do sabre, em todos os estilos.")
 y += 20
 bind("b_finta", "Finta / ligar sabre:", "weapon 1", L, y,
-     "No comeco do golpe, cancela o ataque. Fora dele, liga e desliga o sabre.")
+     "Durante o golpe, cancela o ataque. Fora dele, liga e desliga o sabre.")
 y += 20
 bind("b_menu", "Este menu:", "rs_menu", L, y, "Tecla para abrir este menu dentro do jogo.")
 y += 20

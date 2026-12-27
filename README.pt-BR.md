@@ -109,7 +109,9 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
   ganho, 2 pontos por segundo.
 - **Postura quebrada.** Barra cheia deixa você aberto por 3 s: sem bloquear nem atacar, e o próximo
   golpe é **decisivo** (+50% de dano). O golpe joga você para o lado aonde ia, e 0,6 s depois já dá para
-  andar e tentar fugir dele.
+  andar e tentar fugir dele. A barra **continua cheia** depois: só começa a cair após 3 s sem golpear nem ganhar Postura,
+  e aí 8 pontos por segundo, até esvaziar. Até lá, qualquer ganho quebra de novo, menos o bloqueio perfeito, que
+  nunca quebra quem o faz.
 - **A guarda tem peso.** A vista treme um pouco a cada defesa, mais conforme a sua Postura enche. A partir de 80, o
   seu sabre zumbe instável, uma batida grave acelera e a barra treme. Depois de um perfeito, a lâmina fica branca, um anel se
   fecha enquanto o seu contra-ataque causa dano a mais, e cada um seguido soa uma nota mais alto. Tudo opcional em
@@ -124,7 +126,7 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 - **Contra-ataque e desarme.** Depois de um perfeito, o próximo golpe em 0,6 s tira 25% a mais, e o outro não
   consegue erguer a guarda enquanto o braço está jogado para trás (1,2 s, com qualquer número de sabres); um
   perfeito contra quem está acima de 80 de postura arranca o sabre da mão dele.
-- **Finta.** No começo do golpe (até cerca de 60% dele), a tecla do sabre cancela o ataque. Cada finta seguida custa mais da
+- **Finta.** Durante o golpe, até pouco antes de a lâmina chegar (85% dele), a tecla do sabre cancela o ataque. Cada finta seguida custa mais da
   sua Postura (4, 8, 12, 16...), e o primeiro golpe depois dela pressiona um pouco mais quem defende.
 - **Varie os golpes.** Golpes seguidos na mesma direção pressionam cada vez menos: 15, 12, 9, 6. Mudar a direção volta a 15.
 - **Chute, com tecla própria, em todos os estilos.** Depois do seu perfeito, é uma escolha: golpear tira mais vida; chutar

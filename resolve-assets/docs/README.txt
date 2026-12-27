@@ -111,9 +111,9 @@ HOW BLOCKING WORKS
   swings that meet cancel each other and cost 10 posture each.
 - SPECIAL MOVES (lunge, kata, jumping attacks) go through the guard, but
   add +20 posture to the user and leave them open for 1 s.
-- FEINT: early in a swing, up to about 60% of it, the saber toggle key
+- FEINT: during a swing, up to 85% of it, the saber toggle key
   ("weapon 1", usually key 1) cancels the attack. The time depends on the
-  style: about 0.15 s with Tavion, 0.5 s with Strong (/rs_feintLimit).
+  style: about 0.2 s with Tavion, 0.75 s with Strong (/rs_feintLimit).
   Between two chained swings it always works. Feints in a row cost 4, 8, 12,
   16... of your posture, back to 4 after 3 s without one (/rs_feintPosture,
   /rs_feintReset). The first swing within 1 s after a feint, if blocked,
@@ -157,6 +157,10 @@ POSTURE
   time deals 50% more (DECISIVE BLOW). The blow that breaks you shoves you to
   the side it was going; 0.6 s later you can walk again, slowly, and try to
   get away (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
+- The bar STAYS FULL after the break (/rs_breakPosture 100; 0 = empties, as
+  before). It starts to drain after 3 s without swinging or gaining any, then
+  8 points per second until it is empty (/rs_breakDecay 8). Until then any
+  gain breaks you again, except your own perfect block (/rs_pbSafe 1).
 - The view shakes with every block, more as the bar fills. From 80 on the
   saber hums unevenly, a low beat speeds up and the bar flickers.
 - After a perfect block the blade goes white, a ring closes while your counter

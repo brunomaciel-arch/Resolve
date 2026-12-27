@@ -245,10 +245,10 @@ static void test_state( void ) {
 	CHECK( RS_CanFeint( &ps ), "início do golpe pode fintar" );
 	ps.saberMove = LS_A_TL2BR;
 	ps.fd.saberAnimLevel = SS_MEDIUM;
-	ps.stats[STAT_RS_SWING] = 244;	/* 243 ms: 60% de 405 */
-	CHECK( RS_CanFeint( &ps ), "243 ms ainda pode fintar" );
-	ps.stats[STAT_RS_SWING] = 245;	/* 244 ms */
-	CHECK( !RS_CanFeint( &ps ), "244 ms já não pode fintar" );
+	ps.stats[STAT_RS_SWING] = 345;	/* 344 ms: 85% de 405 */
+	CHECK( RS_CanFeint( &ps ), "344 ms ainda pode fintar" );
+	ps.stats[STAT_RS_SWING] = 346;	/* 345 ms */
+	CHECK( !RS_CanFeint( &ps ), "345 ms já não pode fintar" );
 	ps.stats[STAT_RS_SWING] = 50;
 	ps.saberMove = LS_A_LUNGE;
 	CHECK( !RS_CanFeint( &ps ), "golpe especial não pode fintar" );

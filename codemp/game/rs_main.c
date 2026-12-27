@@ -239,6 +239,7 @@ static void RS_UpdateSavedRules( void ) {
 		{ 132, &rs_postureDelay, "rs_postureDelay", "2000", "3000" },
 		{ 132, &rs_postureDecay, "rs_postureDecay", "3", "2" },
 		{ 132.1f, &rs_kickRoll, "rs_kickRoll", "350", "400" },	// o primeiro pacote de teste da 1.3.2 salvou 350
+		{ 132.2f, &rs_feintLimit, "rs_feintLimit", "60", "85" },	// e os dois primeiros, 60
 	};
 	vmCvar_t	saved;
 	float		latest = 0.0f;
@@ -904,6 +905,10 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 		RS_MemoSet( dps, RS_MEMO_DEFENDED, result == RS_BLOCK_POOR ? 0 : 1 );
 
 	// postura: bloquear enche a de quem defende; o perfeito enche a do atacante
+	if ( result == RS_BLOCK_PERFECT && rsParams.rs_pbSafe && defBefore + o.defenderPosture >= RS_PostureMax() ) {
+		o.defenderPosture = defBefore < RS_PostureMax() ? RS_PostureMax() - 1 - defBefore : 0;	// 1.3.2: o perfeito não quebra quem o faz
+		defender->client->rs.lastGain = level.time;
+	}
 	if ( o.defenderPosture )
 		defBroke = RS_AddPosture( dps, o.defenderPosture );
 	if ( o.attackerPosture )
@@ -1567,11 +1572,24 @@ void RS_ClientThink( gentity_t *ent ) {
 	posture = ps->stats[STAT_RS_POSTURE];
 	if ( posture > client->rs.prevPosture )
 		client->rs.lastGain = level.time;
+	// 1.3.2: a quebra não zera a barra: para ela começar a cair, rs_postureDelay longe da luta, sem golpear nem ganhar
+	if ( RS_PostureBroken( ps ) ) {
+		client->rs.lastGain = level.time;
+		client->rs.breakWait = 1;
+	}
+	else if ( posture <= 0 || ps->stats[STAT_HEALTH] <= 0 )
+		client->rs.breakWait = 0;	// esvaziou: volta tudo ao normal
+	else if ( client->rs.breakWait == 1 && ps->stats[STAT_RS_SWING] > 0 )
+		client->rs.lastGain = level.time;
 
 	if ( ps->stats[STAT_HEALTH] <= 0 || client->sess.sessionTeam == TEAM_SPECTATOR ) {
 		client->rs.decayMilli = 0;
 	}
 	else if ( posture > 0 && !RS_PostureBroken( ps ) && level.time - client->rs.lastGain >= rsParams.rs_postureDelay ) {
+		rsParams_t rules = rsParams;
+
+		if ( client->rs.breakWait )
+			client->rs.breakWait = 2;
 		moving = ( ps->stats[STAT_RS_SWING] > 0 ) ? qtrue : qfalse;
 		// guarda andando devagar ou parado (1.3.2: parado não é mais a guarda pesada, mas a queda continua igual)
 		heavy = ( !moving && RS_IsGuarding( ps ) && ( ( ps->stats[STAT_RS_FLAGS] & RS_FLAG_HEAVY )
@@ -1582,7 +1600,9 @@ void RS_ClientThink( gentity_t *ent ) {
 				moving = qtrue;	// correndo
 		}
 
-		client->rs.decayMilli += RS_PostureDecay( msec, heavy, moving, ps->stats[STAT_HEALTH], ps->stats[STAT_MAX_HEALTH], &rsParams );
+		if ( client->rs.breakWait && rsParams.rs_breakDecay > rsParams.rs_postureDecay )
+			rules.rs_postureDecay = rsParams.rs_breakDecay;	// guarda, corrida e vida baixa contam do mesmo jeito
+		client->rs.decayMilli += RS_PostureDecay( msec, heavy, moving, ps->stats[STAT_HEALTH], ps->stats[STAT_MAX_HEALTH], &rules );
 		if ( client->rs.decayMilli >= 1000 ) {
 			RS_AddPosture( ps, -( client->rs.decayMilli / 1000 ) );
 			client->rs.decayMilli %= 1000;

@@ -105,7 +105,9 @@ models are shown.</sub>
   again 3 s after the last hit, 2 points per second.
 - **Broken posture.** A full bar leaves you open for 3 s: no blocking, no attacking, and the next
   hit is a **decisive blow** (+50% damage). The blow shoves you to the side it was going, and 0.6 s
-  later you can walk again and try to get away from it.
+  later you can walk again and try to get away from it. Your bar **stays full** afterwards: it only starts to drain after
+  3 s without swinging or gaining any, then 8 points per second until it is empty. Until then any gain breaks you
+  again, except a perfect block, which never breaks whoever makes it.
 - **You feel the guard.** The view shakes a little with every block, more as your Posture fills up. From 80 on
   your saber hums unevenly, a low beat speeds up and the bar flickers. After a perfect block the blade goes white, a ring
   closes for as long as your counter deals extra damage, and each one in a row sounds a note higher. All optional in
@@ -124,7 +126,7 @@ models are shown.</sub>
 - **Counter and disarm.** After a perfect block your next hit within 0.6 s deals 25% more, and they cannot
   raise the guard while the saber arm is thrown back (1.2 s for any number of sabers); a perfect
   against someone above 80 posture knocks the saber out of their hands.
-- **Feint.** Early in a swing (up to about 60% of it), the saber key cancels it. Each feint in a row costs more of your
+- **Feint.** During a swing, until just before the blade lands (85% of it), the saber key cancels it. Each feint in a row costs more of your
   Posture (4, 8, 12, 16...), and the first swing after one presses the defender a little more.
 - **Vary your swings.** Blows in a row in the same direction press less and less: 15, 12, 9, 6. Changing direction brings it
   back to 15.

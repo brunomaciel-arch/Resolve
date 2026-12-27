@@ -41,15 +41,15 @@ static void Fake_Cvar_Register( vmCvar_t *vmCvar, const char *name, const char *
 	vmCvar->value = (float)atof( def );
 }
 /* configuração salva de quem já jogou */
-static char svRate[16], svSpeed[16], svSaved[16], svDelay[16] = "2000", svDecay[16] = "3", svRoll[16] = "400";
-static char *svOf( const char *n ) { return !strcmp( n, "rs_pistolRate" ) ? svRate : !strcmp( n, "rs_pistolSpeed" ) ? svSpeed : !strcmp( n, "rs_postureDelay" ) ? svDelay : !strcmp( n, "rs_postureDecay" ) ? svDecay : !strcmp( n, "rs_kickRoll" ) ? svRoll : svSaved; }
+static char svRate[16], svSpeed[16], svSaved[16], svDelay[16] = "2000", svDecay[16] = "3", svRoll[16] = "400", svFeint[16] = "85";
+static char *svOf( const char *n ) { return !strcmp( n, "rs_pistolRate" ) ? svRate : !strcmp( n, "rs_pistolSpeed" ) ? svSpeed : !strcmp( n, "rs_postureDelay" ) ? svDelay : !strcmp( n, "rs_postureDecay" ) ? svDecay : !strcmp( n, "rs_kickRoll" ) ? svRoll : !strcmp( n, "rs_feintLimit" ) ? svFeint : svSaved; }
 static void Fake_RegSaved( vmCvar_t *cv, const char *name, const char *def, uint32_t flags ) {
 	(void)def;
 	CHECK( !strcmp( name, "rs_rulesSaved" ) && ( flags & CVAR_ARCHIVE ), "só registra a marca, e salva" );
 	Q_strncpyz( cv->string, svSaved, sizeof( cv->string ) ); cv->integer = atoi( svSaved ); cv->value = (float)atof( svSaved );
 }
 static void Fake_SetSaved( const char *name, const char *v ) { Q_strncpyz( svOf( name ), v, 16 ); }
-static void Fake_UpdSaved( vmCvar_t *cv ) { Q_strncpyz( cv->string, cv == &rs_pistolRate ? svRate : cv == &rs_pistolSpeed ? svSpeed : cv == &rs_postureDelay ? svDelay : cv == &rs_kickRoll ? svRoll : svDecay, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); }
+static void Fake_UpdSaved( vmCvar_t *cv ) { Q_strncpyz( cv->string, cv == &rs_pistolRate ? svRate : cv == &rs_pistolSpeed ? svSpeed : cv == &rs_postureDelay ? svDelay : cv == &rs_kickRoll ? svRoll : cv == &rs_feintLimit ? svFeint : svDecay, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); }
 static void savedInit( const char *rate, const char *speed, const char *mark ) {
 	Q_strncpyz( svRate, rate, 16 ); Q_strncpyz( svSpeed, speed, 16 ); Q_strncpyz( svSaved, mark, 16 );
 	Fake_UpdSaved( &rs_pistolRate ); Fake_UpdSaved( &rs_pistolSpeed );
@@ -113,10 +113,10 @@ int main( int argc, char **argv ) {
 	/* 1.3.1: padrão novo da pistola chega a quem tem o antigo salvo, uma vez só */
 	CHECK( rs_pistolRate.integer == 130 && rs_pistolSpeed.integer == 130, "pistola do estilo: 130%% da comum" );
 	fakeImport.Cvar_Register = Fake_RegSaved; fakeImport.Cvar_Set = Fake_SetSaved; fakeImport.Cvar_Update = Fake_UpdSaved;
-	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "132.1" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
+	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "132.2" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
 	savedInit( "150", "120", "0" ); CHECK( rsParams.rs_pistolRate == 150 && rsParams.rs_pistolSpeed == 130, "valor escolhido pela pessoa fica" );
 	savedInit( "120", "120", "131" ); CHECK( rsParams.rs_pistolRate == 120 && rsParams.rs_pistolSpeed == 120, "escolheu 120 depois: fica" );
-	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "132.1" ), "instalação nova" );
+	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "132.2" ), "instalação nova" );
 	/* 350 salvo pelo primeiro pacote de teste da 1.3.2: vira 400 uma vez; escolha da pessoa e escolha posterior ficam */
 	{
 		static const struct { const char *roll, *mark; int want; } c[] = { { "350", "132", 400 }, { "350", "132.1", 350 }, { "500", "132", 500 }, { "400", "0", 400 }, { "350", "133", 350 } };
@@ -124,7 +124,16 @@ int main( int argc, char **argv ) {
 		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
 			Q_strncpyz( svRoll, c[k].roll, 16 ); Q_strncpyz( rs_kickRoll.string, c[k].roll, 16 ); rs_kickRoll.integer = atoi( c[k].roll );
 			savedInit( "130", "130", c[k].mark );
-			CHECK( rsParams.rs_kickRoll == c[k].want && !strcmp( svSaved, !strcmp( c[k].mark, "133" ) ? "133" : "132.1" ), "rolar salvo %s (marca %s): %d, marca %s", c[k].roll, c[k].mark, rsParams.rs_kickRoll, svSaved );
+			CHECK( rsParams.rs_kickRoll == c[k].want && !strcmp( svSaved, !strcmp( c[k].mark, "133" ) ? "133" : "132.2" ), "rolar salvo %s (marca %s): %d, marca %s", c[k].roll, c[k].mark, rsParams.rs_kickRoll, svSaved );
+		}
+	}
+	{	/* finta: 60 salvo pelos primeiros pacotes de teste vira 85; o que a pessoa escolheu fica */
+		static const struct { const char *v, *mark; int want; } c[] = { { "60", "132", 85 }, { "60", "132.1", 85 }, { "60", "132.2", 60 }, { "80", "132.1", 80 }, { "0", "132", 0 } };
+		int k;
+		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
+			Q_strncpyz( svFeint, c[k].v, 16 ); Q_strncpyz( rs_feintLimit.string, c[k].v, 16 ); rs_feintLimit.integer = atoi( c[k].v );
+			savedInit( "130", "130", c[k].mark );
+			CHECK( rsParams.rs_feintLimit == c[k].want, "finta salva em %s (marca %s): %d", c[k].v, c[k].mark, rsParams.rs_feintLimit );
 		}
 	}
 	/* 1.3.2: recuperação da Postura mais lenta: padrão antigo, par do Hardcore antigo e escolhas da pessoa */

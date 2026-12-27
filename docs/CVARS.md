@@ -89,7 +89,10 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_postureDecayHeavy` | `150` | Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido |
 | `rs_postureDecayMoving` | `50` | Porcentagem da queda correndo ou atacando. 50 = cai a metade |
 | `rs_postureDecayLowHP` | `30` | Porcentagem da queda quando a vida está quase no fim (sobe até 100% com a vida cheia) |
-| `rs_breakTime` | `3000` | Postura quebrada: por estes ms o jogador fica aberto, sem bloquear nem atacar; depois a postura volta a 0 |
+| `rs_breakTime` | `3000` | Postura quebrada: por estes ms o jogador fica aberto, sem bloquear nem atacar (a postura com que ele sai: rs_breakPosture) |
+| `rs_breakPosture` | `100` | Postura, em % da barra, com que se sai da quebra. Ela só começa a cair depois de rs_postureDelay sem golpear nem ganhar Postura (0 = zera, como até a 1.3.1) |
+| `rs_breakDecay` | `8` | Pontos de Postura que caem por segundo depois de uma quebra, até a barra esvaziar, no lugar de rs_postureDecay (0 = igual ao normal) |
+| `rs_pbSafe` | `1` | Um bloqueio perfeito nunca quebra a Postura de quem o faz: é a saída de quem está com a barra cheia (0 = pode quebrar) |
 | `rs_breakPush` | `200` | Postura quebrada: empurrão, em unidades por segundo, para o lado aonde ia o golpe (0 = nenhum; não vale no modo da queda) |
 | `rs_breakMove` | `600` | Postura quebrada: ms até poder andar de novo, para tentar fugir do golpe decisivo (0 = fica parado até o fim) |
 | `rs_breakMoveSpeed` | `70` | Postura quebrada: velocidade ao fugir, em % da normal |
@@ -105,7 +108,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_specialPosture` | `20` | Postura que quem usa um golpe especial (estocada, kata, salto) ganha |
 | `rs_specialOpening` | `1000` | Abertura depois de um golpe especial: por estes ms quem golpeou não pode bloquear nem atacar |
 | `rs_stabFree` | `1` | Golpe em quem está caído (para a frente e ataque, perto dele): não custa Postura nem deixa abertura (0 = como os outros especiais) |
-| `rs_feintLimit` | `60` | Finta: até que parte do golpe dá para cancelar, em % do tempo que a lâmina leva para chegar em cada estilo (0 = sem finta) |
+| `rs_feintLimit` | `85` | Finta: até que parte do golpe dá para cancelar, em % do tempo que a lâmina leva para chegar em cada estilo (0 = sem finta) |
 | `rs_feintPosture` | `4` | Finta: Postura que a primeira custa; cada uma seguida custa mais isto (4, 8, 12, 16). 0 = de graça |
 | `rs_feintReset` | `3000` | Finta: ms sem fintar para o custo voltar ao da primeira |
 | `rs_feintBonus` | `5` | Postura a mais no defensor, no primeiro golpe depois de uma finta (não vale contra o perfeito) |

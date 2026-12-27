@@ -102,6 +102,7 @@ qboolean PM_InKnockDown( playerState_t *ps );
 #define RS_AI_STRIKE			76		// distância em que o golpe do bot alcança
 #define RS_AI_KICK_RANGE		66		// 1.3.2: distância em que o chute alcança, com o passo (rs_kickStep)
 #define RS_AI_KICK_IMPACT		250		// ms do começo do chute até o pé chegar
+#define RS_AI_RETREAT_MS		6000	// 1.3.2: quanto recua de uma vez com a Postura alta
 #define RS_AI_TOO_CLOSE		48		// mais perto que isso: dá um passo para trás
 #define RS_AI_EVADE_RANGE		220		// especial imbloqueável vindo de até esta distância: sai da frente
 #define RS_AI_PRESS_TIMEOUT	2500	// investida que não chega a golpear em tanto tempo desiste
@@ -178,6 +179,7 @@ typedef struct rsAIState_s {
 	qboolean	feintTried;			// já decidiu se finta o próprio golpe para defender este
 	int			stepBackUntil;		// recuando para o golpe passar no vazio
 	int			retreatUntil;		// recuando por postura alta
+	int			retreatSince;		// 1.3.2: desde quando (depois de um tempo volta à luta, e recua de novo)
 	int			counterStage;		// ataque rápido depois do perfeito: 1 carrega, 2 solta
 	int			counterUntil;
 	int			swings;				// golpes vistos (para o "cedo de propósito")
@@ -1281,8 +1283,16 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 	}
 
 	// --- 5: postura alta: recua e não ataca até baixar
-	if ( rsParams.rs_botHighPosture > 0 && ps->stats[STAT_RS_POSTURE] >= rsParams.rs_botHighPosture )
-		st->retreatUntil = now + 1500;
+	// 1.3.2: a barra não zera mais na quebra. Para o bot não passar meio minuto só fugindo, ele se
+	// recompõe por RS_AI_RETREAT_MS, luta por outro tanto e recua de novo se ainda precisar.
+	if ( rsParams.rs_botHighPosture > 0 && ps->stats[STAT_RS_POSTURE] >= rsParams.rs_botHighPosture ) {
+		if ( !st->retreatSince || now - st->retreatSince >= RS_AI_RETREAT_MS * 2 || now < st->retreatSince )
+			st->retreatSince = now;
+		if ( now - st->retreatSince < RS_AI_RETREAT_MS )
+			st->retreatUntil = now + 1500;
+	}
+	else
+		st->retreatSince = 0;
 
 	// --- 1.3.1: a própria postura quebrou: passado o empurrão, foge do golpe decisivo (o Aprendiz se perde)
 	if ( RS_PostureBroken( ps ) && skill >= 2 && rsParams.rs_breakMove > 0 && ent->s.number < MAX_CLIENTS && ( ent->r.svFlags & SVF_BOT )
