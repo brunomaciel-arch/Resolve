@@ -28,6 +28,52 @@ Licença: GPLv2, a mesma do OpenJK.
 #include "ui_rs.h"
 #include "rs_fontpick.h"	// e rs_fonts.h
 #include "../game/rs_public.h"
+#include "../game/rs_saved.h"
+
+// 1.3.2: as regras e as opções pessoais, com o padrão de cada uma (ver rs_saved.h)
+static const rsSavedCvar_t rsRules[] = {
+	#define RS_CVAR( name, defVal, flags, desc ) { #name, defVal, flags },
+		#include "game/rs_cvars.h"
+	#undef RS_CVAR
+	{ NULL, NULL, 0 }
+};
+static const rsSavedCvar_t rsOptions[] = {
+	#define RS_CVAR( name, defVal, flags, desc ) { #name, defVal, flags },
+		#include "cgame/rs_cg_cvars.h"
+	#undef RS_CVAR
+	{ NULL, NULL, 0 }
+};
+static const rsOldDefault_t rsOldOptions[] = {
+	#define RS_OLD_OPTION( name, defVal ) { name, defVal },
+		#include "game/rs_old_defaults.h"
+	#undef RS_OLD_OPTION
+	{ NULL, NULL }
+};
+
+// Estamos na nossa própria casa (menu principal ou partida nossa), e não no servidor de outra pessoa?
+static qboolean RS_AtHome( void ) {
+	uiClientState_t	cs;
+	char			running[16];
+
+	trap->Cvar_VariableStringBuffer( "sv_running", running, sizeof( running ) );
+	if ( atoi( running ) )
+		return qtrue;
+	trap->GetClientState( &cs );
+	return ( cs.connState <= CA_DISCONNECTED ) ? qtrue : qfalse;
+}
+
+/*
+Uma vez por segundo, no menu e nas partidas próprias, guarda as regras da pessoa;
+de volta do servidor de outra, devolve. O cgame marca a ida (CG_RsAway).
+*/
+static void RS_WatchRules( void ) {
+	if ( !RS_AtHome() )
+		return;
+	if ( RS_MineAway() )
+		RS_RestoreRules( rsRules );
+	else
+		RS_RememberRules( rsRules );
+}
 
 extern displayContextDef_t *DC;
 extern const char *Item_Multi_Setting( itemDef_t *item );
@@ -270,9 +316,19 @@ void RS_UI_Init( void ) {
 		int n, i;
 		// todas as opções pessoais do cgame: no menu principal, antes da primeira partida, elas ainda
 		// não existiam, e as linhas de liga/desliga apareciam com o valor errado
-		#define RS_CVAR( name, defVal, flags, desc ) trap->Cvar_Register( &c, #name, defVal, flags );
+		#define RS_CVAR( name, defVal, flags, desc ) trap->Cvar_Register( &c, #name, defVal, RS_NODEF( flags ) );
 		#include "cgame/rs_cg_cvars.h"
 		#undef RS_CVAR
+		// 1.3.2: as regras também. O que é igual ao padrão não fica salvo, então aqui elas podem não existir ainda
+		for ( i = 0; rsRules[i].name; i++ )
+			if ( rsRules[i].flags & CVAR_ARCHIVE )
+				trap->Cvar_Register( &c, rsRules[i].name, rsRules[i].def, rsRules[i].flags );
+		RS_RegisterMine();
+		trap->Cvar_Register( &c, "ui_rsSaved", "0", CVAR_ARCHIVE );
+		RS_DropOldDefaults( rsOptions, c.integer < 133 ? rsOldOptions : NULL );
+		if ( c.integer < 133 )
+			trap->Cvar_Set( "ui_rsSaved", "133" );
+		RS_WatchRules();
 		for ( n = 0; n < 2; n++ )
 			for ( i = 0; i < 3; i++ )
 				trap->Cvar_Register( &c, rsRgbCvars[n][i], def[n][i], CVAR_ARCHIVE );
@@ -282,7 +338,14 @@ void RS_UI_Init( void ) {
 		trap->Cvar_Register( &ui_rsStyleShow, "ui_rsStyleShow", "0", CVAR_TEMP );
 	}
 	trap->Cvar_Register( &ui_rsVersion, "ui_rsVersion", RS_VERSION, CVAR_ROM );
-	trap->Cvar_Set( "ui_rsVersion", RS_VERSION );
+	{	// 1.3.2: a versão no menu diz de qual pacote são os arquivos
+		vmCvar_t mixed;
+		trap->Cvar_Register( &mixed, "ui_rsMixed", "0", CVAR_TEMP );
+		if ( RS_MixedFiles( "ui" ) || mixed.integer )
+			trap->Cvar_Set( "ui_rsVersion", !Q_stricmp( ui_rsLang.string, "pt" ) ? RS_VERSION "  ^1ARQUIVOS MISTURADOS: COPIE O ZIP DE NOVO" : RS_VERSION "  ^1MIXED FILES: COPY THE ZIP AGAIN" );
+		else
+			trap->Cvar_Set( "ui_rsVersion", RS_BUILD[0] ? RS_VERSION "  " RS_BUILD : RS_VERSION );
+	}
 
 	// troca a tradução do jogo pela nossa primeiro (cópia da tabela de funções do motor)
 	if ( trap != &rsTrap ) {
@@ -437,6 +500,13 @@ static void RS_UI_RgbSync( void ) {
 }
 
 void RS_UI_Frame( void ) {
+	static int next = 0;
+	int now = trap->Milliseconds();
+
+	if ( now >= next || now < next - 5000 ) {	// 1.3.2
+		next = now + 1000;
+		RS_WatchRules();
+	}
 	RS_UI_RgbSync();
 	trap->Cvar_Update( &ui_rsTheme );
 	trap->Cvar_Update( &ui_rsLang );

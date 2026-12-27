@@ -196,3 +196,6 @@ compile_commands.json
 cmake-build-*
 resolve-assets/art/out/
 resolve-assets/launcher/icon_preview.png
+
+# RESOLVE: gerado por resolve-assets/build.sh
+codemp/game/rs_build.h

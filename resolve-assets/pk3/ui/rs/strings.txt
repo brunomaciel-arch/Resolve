@@ -92,7 +92,7 @@ RS_CAM_VERT_D	Height of the point the camera looks at.	Altura do ponto para onde
 RS_CB_BP0	Back to zero	Volta a zero
 RS_CB_BP100	Stays full	Continua cheia
 RS_CB_BRKP	After the break	Depois da quebra
-RS_CB_BRKP_D	Posture you come out with. 1 s later it falls 15 points per second. Being attacked again freezes it for the wait below.	Postura com que você sai. 1 s depois ela cai 15 pontos por segundo. Ser atacado de novo trava a queda pela espera abaixo.
+RS_CB_BRKP_D	Posture you come out with. 1 s later it falls 15 points per second, half while you swing. Being attacked or blocked freezes it for the wait below.	Postura com que você sai. 1 s depois ela cai 15 pontos por segundo, metade golpeando. Ser atacado ou defendido trava a queda pela espera abaixo.
 RS_CB_BRKT	Broken for	Tempo da quebra
 RS_CB_BRKT_D	How long a broken guard leaves you open (default 1.5 s). The first 0.6 s are standing still; then you can walk slowly.	Quanto tempo a Postura quebrada deixa você aberto (padrão 1,5 s). Os primeiros 0,6 s são parado; depois dá para andar devagar.
 RS_CB_C2	2, 4, 6, 8...	2, 4, 6, 8...

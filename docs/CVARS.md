@@ -93,7 +93,9 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_breakPosture` | `100` | Postura, em % da barra, com que se sai da quebra. Quando ela começa a cair: rs_breakDelay (0 = zera, como até a 1.3.1) |
 | `rs_breakDelay` | `1000` | Depois do fim da quebra, quantos ms até a Postura começar a cair, mesmo golpeando. Ser atacado trava a queda por rs_postureDelay |
 | `rs_breakDecay` | `15` | Pontos de Postura que caem por segundo depois de uma quebra, até a barra esvaziar (0 = igual ao normal) |
-| `rs_breakDecayFull` | `1` | A queda depois de uma quebra é sempre a de rs_breakDecay: vida baixa, corrida e golpes não a atrasam (0 = atrasam, como na queda comum) |
+| `rs_breakDecayFull` | `1` | A queda depois de uma quebra é sempre a de rs_breakDecay: vida baixa e corrida não a atrasam (0 = atrasam, como na queda comum) |
+| `rs_breakDecaySwing` | `50` | Porcentagem dessa queda enquanto se golpeia: 50 = metade, 100 = golpear não atrasa |
+| `rs_breakBlocked` | `1` | Depois de uma quebra, ter o próprio golpe defendido também trava a queda por rs_postureDelay |
 | `rs_pbSafe` | `1` | Um bloqueio perfeito, de golpe ou de tiro, nunca quebra a Postura de quem o faz: é a saída de quem está com a barra cheia (0 = pode quebrar) |
 | `rs_breakPush` | `200` | Postura quebrada: empurrão, em unidades por segundo, para o lado aonde ia o golpe (0 = nenhum; não vale no modo da queda) |
 | `rs_breakMove` | `600` | Postura quebrada: ms até poder andar de novo, para tentar fugir do golpe decisivo (0 = fica parado até o fim) |

@@ -16,6 +16,17 @@ JOBS=$(nproc 2>/dev/null || echo 2)
 [ -f build-linux/CMakeCache.txt ] || cmake -S . -B build-linux $OPTS
 [ -f build-win/CMakeCache.txt ] || cmake -S . -B build-win $OPTS \
 	-DCMAKE_TOOLCHAIN_FILE="$ROOT/cmake/Toolchains/x86_64-w64-mingw32.cmake" -DCMAKE_SIZEOF_VOID_P=8
+
+# de qual pacote são os arquivos: aparece no menu ao lado da versão, e os módulos avisam se o
+# pk3 for de outro (codemp/game/rs_saved.h). O "+" diz que havia mudanças fora do git.
+BUILD=$(git rev-parse --short=7 HEAD)
+[ -z "$(git status --porcelain --untracked-files=no)" ] || BUILD="$BUILD+"
+if [ "$(cat build-linux/rs_build.txt 2>/dev/null)" != "$BUILD" ] || [ ! -f codemp/game/rs_build.h ]; then
+	echo "$BUILD" > build-linux/rs_build.txt
+	printf '// gerado por resolve-assets/build.sh\n#define RS_BUILD "%s"\n' "$BUILD" > codemp/game/rs_build.h
+	touch codemp/game/rs_main.c codemp/cgame/cg_resolve.c codemp/ui/ui_rs.c
+fi
+
 cmake --build build-linux -j "$JOBS"
 cmake --build build-win -j "$JOBS"
 

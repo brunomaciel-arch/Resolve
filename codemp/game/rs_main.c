@@ -15,6 +15,7 @@ Licença: GPLv2, a mesma do OpenJK.
 void G_ReflectMissile( gentity_t *ent, gentity_t *missile, vec3_t forward );
 #include "rs_block.h"
 #include "w_saber.h"
+#include "rs_saved.h"
 
 qboolean PM_SaberInBrokenParry( int move );
 qboolean PM_SaberInKnockaway( int move );
@@ -226,9 +227,31 @@ void RS_UpdateParams( void ) {
 	#undef RS_CVAR
 }
 
+// Todas as regras, com o padrão de cada uma, e os padrões salvos por versões antigas.
+static const rsSavedCvar_t rsRules[] = {
+	#define RS_CVAR( name, defVal, flags, desc ) { #name, defVal, flags },
+		#include "rs_cvars.h"
+	#undef RS_CVAR
+	{ NULL, NULL, 0 }
+};
+static const rsOldDefault_t rsOldRules[] = {
+	#define RS_OLD_RULE( name, defVal ) { name, defVal },
+		#include "rs_old_defaults.h"
+	#undef RS_OLD_RULE
+	{ NULL, NULL }
+};
+
+// Em G_ShutdownGame: as regras desta partida são as da pessoa, antes de ela entrar em outro servidor.
+void RS_Shutdown( void ) {
+	RS_RememberRules( rsRules );
+}
+
 /*
-As regras ficam salvas na configuração de quem hospeda, então um padrão novo não
-chega a quem já jogou. Quando um padrão muda, quem ainda está com o antigo passa
+Só para configurações salvas até a 1.3.2, que guardavam também o que era padrão. De lá
+para cá um padrão novo chega sozinho (rs_saved.h) e NADA precisa ser acrescentado aqui.
+
+As regras ficavam salvas na configuração de quem hospeda, então um padrão novo não
+chegava a quem já jogou. Quando um padrão muda, quem ainda está com o antigo passa
 para o novo, uma vez só (rs_rulesSaved guarda até onde já foi). Outro valor é
 escolha da pessoa e fica.
 */
@@ -243,7 +266,6 @@ static void RS_UpdateSavedRules( void ) {
 		{ 132.3f, &rs_breakDecay, "rs_breakDecay", "8", "15" },	// pacotes de teste de 27/12
 	};
 	vmCvar_t	saved;
-	float		latest = 0.0f;
 	size_t		i;
 
 	trap->Cvar_Register( &saved, "rs_rulesSaved", "0", CVAR_ARCHIVE );	// de uso interno
@@ -275,15 +297,15 @@ static void RS_UpdateSavedRules( void ) {
 		trap->Cvar_Update( &rs_postureDecay );
 	}
 	for ( i = 0; i < ARRAY_LEN( changed ); i++ ) {
-		if ( changed[i].since > latest )
-			latest = changed[i].since;
 		if ( saved.value < changed[i].since && !strcmp( changed[i].cv->string, changed[i].oldDef ) ) {
 			trap->Cvar_Set( changed[i].name, changed[i].newDef );
 			trap->Cvar_Update( changed[i].cv );
 		}
 	}
-	if ( saved.value < latest )
-		trap->Cvar_Set( "rs_rulesSaved", va( "%g", latest ) );
+	// de agora em diante só o que a pessoa mudou é salvo; a configuração de antes tinha tudo
+	RS_DropOldDefaults( rsRules, saved.value < 133.0f ? rsOldRules : NULL );
+	if ( saved.value < 133.0f )
+		trap->Cvar_Set( "rs_rulesSaved", "133" );
 }
 
 // Chamado em G_InitGame, depois do registro das cvars.
@@ -291,7 +313,13 @@ void RS_Init( void ) {
 	char	list[512] = "";
 	int		count = 0;
 
+	RS_RegisterMine();
+	if ( RS_MineAway() )
+		RS_RestoreRules( rsRules );	// voltou do servidor de outra pessoa direto para uma partida própria
 	RS_UpdateSavedRules();
+	#define RS_CVAR( name, defVal, flags, desc ) trap->Cvar_Update( &name );
+		#include "rs_cvars.h"
+	#undef RS_CVAR
 	RS_UpdateParams();
 	trap->Print( "^3%s^7 %s carregado (combate %s). Digite /rs_info para ver os valores.\n",
 		RS_NAME, RS_VERSION, rs_enable.integer ? "ligado" : "desligado" );
@@ -302,6 +330,7 @@ void RS_Init( void ) {
 			count++; Q_strcat( list, sizeof( list ), va( "%s%s %s", list[0] ? ", " : "", #name, name.string ) ); }
 		#include "rs_cvars.h"
 	#undef RS_CVAR
+	RS_MixedFiles( "jampgame" );
 	if ( count )
 		trap->Print( "^3%s^7 %d regra(s) fora do padrao: %s\n", RS_NAME, count, list );
 }
@@ -943,6 +972,8 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 		defender->client->rs.lastGain = level.time;
 	}
 	RS_NoteAttacked( defender );	// 1.3.2
+	if ( result != RS_BLOCK_NONE && rsParams.rs_breakBlocked )
+		RS_NoteAttacked( attacker );	// golpe defendido: a barra de quem atacou também trava
 	if ( o.defenderPosture )
 		defBroke = RS_AddPosture( dps, o.defenderPosture );
 	if ( o.attackerPosture )
@@ -1197,6 +1228,9 @@ qboolean RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target ) {
 	G_Sound( target, CHAN_AUTO, G_SoundIndex( "sound/weapons/saber/saberblock3" ) );
 	RS_DebugPrint( target, attacker, "^3RESOLVE^7 %s | %s ^7segurou o golpe desarmado de %s ^7(+%d postura)",
 		swingBlock && !guard ? "SWINGBLOCK" : "GUARDA", RS_Name( target ), RS_Name( attacker ), gain );
+	RS_NoteAttacked( target );
+	if ( rsParams.rs_breakBlocked )
+		RS_NoteAttacked( attacker );	// 1.3.2: chute ou soco defendido
 	if ( gain > 0 && RS_AddPosture( ps, gain ) )
 		RS_ApplyBreak( target, attacker );
 	return qtrue;
@@ -1647,12 +1681,12 @@ void RS_ClientThink( gentity_t *ent ) {
 				moving = qtrue;	// correndo
 		}
 
-		// 1.3.2: depois de uma quebra, rs_breakDecay por segundo; com rs_breakDecayFull, ferido, correndo ou golpeando também
+		// 1.3.2: depois de uma quebra, rs_breakDecay por segundo; com rs_breakDecayFull, ferido ou correndo também. Golpear custa: rs_breakDecaySwing %
 		if ( client->rs.breakWait && rsParams.rs_breakDecay > rsParams.rs_postureDecay )
 			rules.rs_postureDecay = rsParams.rs_breakDecay;
 		decay = RS_PostureDecay( msec, heavy, moving, ps->stats[STAT_HEALTH], ps->stats[STAT_MAX_HEALTH], &rules );
 		if ( client->rs.breakWait && rsParams.rs_breakDecayFull && rsParams.rs_breakDecay > 0 )
-			decay = rules.rs_postureDecay * msec;
+			decay = rules.rs_postureDecay * msec * ( ps->stats[STAT_RS_SWING] > 0 ? Com_Clampi( 0, 100, rsParams.rs_breakDecaySwing ) : 100 ) / 100;
 		client->rs.decayMilli += decay;
 		if ( client->rs.decayMilli >= 1000 ) {
 			RS_AddPosture( ps, -( client->rs.decayMilli / 1000 ) );

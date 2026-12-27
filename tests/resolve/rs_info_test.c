@@ -40,26 +40,40 @@ static void Fake_Cvar_Register( vmCvar_t *vmCvar, const char *name, const char *
 	vmCvar->integer = atoi( def );
 	vmCvar->value = (float)atof( def );
 }
-/* configuração salva de quem já jogou */
-static char svSaved[16];
-static struct { const char *name; vmCvar_t *cv; char v[16]; } sv[] = {
-	{ "rs_pistolRate", &rs_pistolRate, "130" }, { "rs_pistolSpeed", &rs_pistolSpeed, "130" }, { "rs_postureDelay", &rs_postureDelay, "3000" }, { "rs_postureDecay", &rs_postureDecay, "3" },
-	{ "rs_kickRoll", &rs_kickRoll, "400" }, { "rs_feintLimit", &rs_feintLimit, "85" }, { "rs_breakTime", &rs_breakTime, "1500" }, { "rs_blockArc", &rs_blockArc, "240" },
-	{ "rs_postureDecayHeavy", &rs_postureDecayHeavy, "150" }, { "rs_quickAttackCut", &rs_quickAttackCut, "0" }, { "rs_botSkill", &rs_botSkill, "0" }, { "rs_breakDecay", &rs_breakDecay, "15" },
-};
-static char *svOf( const char *n ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( !strcmp( n, sv[i].name ) ) return sv[i].v; CHECK( !strcmp( n, "rs_rulesSaved" ), "cvar inesperada: %s", n ); return svSaved; }
-static void svPut( const char *n, const char *v ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( !strcmp( n, sv[i].name ) ) { Q_strncpyz( sv[i].v, v, 16 ); Q_strncpyz( sv[i].cv->string, v, 16 ); sv[i].cv->integer = atoi( v ); } }
-static void Fake_RegSaved( vmCvar_t *cv, const char *name, const char *def, uint32_t flags ) {
-	(void)def;
-	CHECK( !strcmp( name, "rs_rulesSaved" ) && ( flags & CVAR_ARCHIVE ), "só registra a marca, e salva" );
-	Q_strncpyz( cv->string, svSaved, sizeof( cv->string ) ); cv->integer = atoi( svSaved ); cv->value = (float)atof( svSaved );
+/* configuração salva de quem já jogou: um motor de mentira, com as cvars todas */
+static struct { char name[40], v[1000]; } sv[400];
+static int svCount;
+static char *svOf( const char *n ) {
+	int i;
+	for ( i = 0; i < svCount; i++ ) if ( !strcmp( n, sv[i].name ) ) return sv[i].v;
+	Q_strncpyz( sv[svCount].name, n, sizeof( sv[0].name ) ); return sv[svCount++].v;
 }
-static void Fake_SetSaved( const char *name, const char *v ) { Q_strncpyz( svOf( name ), v, 16 ); }
-static void Fake_UpdSaved( vmCvar_t *cv ) { size_t i; for ( i = 0; i < ARRAY_LEN( sv ); i++ ) if ( sv[i].cv == cv ) { Q_strncpyz( cv->string, sv[i].v, sizeof( cv->string ) ); cv->integer = atoi( cv->string ); return; } CHECK( 0, "cvar inesperada" ); }
+static void svPut( const char *n, const char *v ) { Q_strncpyz( svOf( n ), v, sizeof( sv[0].v ) ); }
+static void svLoad( vmCvar_t *cv, const char *v ) { Q_strncpyz( cv->string, v, sizeof( cv->string ) ); cv->integer = atoi( v ); cv->value = (float)atof( v ); }
+static void Fake_RegSaved( vmCvar_t *cv, const char *name, const char *def, uint32_t flags ) { char *v = svOf( name ); (void)flags; if ( !v[0] ) Q_strncpyz( v, def, 1000 ); svLoad( cv, v ); }
+static void Fake_SetSaved( const char *name, const char *v ) { svPut( name, v ); }
+static void Fake_GetSaved( const char *name, char *buf, int len ) { Q_strncpyz( buf, svOf( name ), len ); }
+static void Fake_UpdSaved( vmCvar_t *cv ) {
+	#define RS_CVAR( n, defVal, flags, desc ) if ( cv == &n ) { svLoad( cv, svOf( #n ) ); return; }
+		#include "game/rs_cvars.h"
+	#undef RS_CVAR
+	CHECK( 0, "cvar inesperada" );
+}
+static void svDefaults( void ) {
+	svCount = 0;
+	#define RS_CVAR( n, defVal, flags, desc ) svPut( #n, defVal ); svLoad( &n, defVal );
+		#include "game/rs_cvars.h"
+	#undef RS_CVAR
+}
+#define svSaved svOf( "rs_rulesSaved" )
 static void savedInit( const char *rate, const char *speed, const char *mark ) {
-	svPut( "rs_pistolRate", rate ); svPut( "rs_pistolSpeed", speed ); Q_strncpyz( svSaved, mark, 16 );
+	svPut( "rs_pistolRate", rate ); svPut( "rs_pistolSpeed", speed ); svPut( "rs_rulesSaved", mark );
+	#define RS_CVAR( n, defVal, flags, desc ) svLoad( &n, svOf( #n ) );
+		#include "game/rs_cvars.h"
+	#undef RS_CVAR
 	RS_Init();
 }
+static int Fake_NoFile( const char *p, fileHandle_t *f, fsMode_t m ) { (void)p; (void)m; *f = 0; return -1; }
 static int Fake_Argc( void ) { return fakeArgc; }
 static void Fake_Argv( int n, char *buf, int len ) { Q_strncpyz( buf, n < fakeArgc ? fakeArgs[n] : "", len ); }
 static void QDECL Fake_Print( const char *fmt, ... ) {
@@ -117,11 +131,11 @@ int main( int argc, char **argv ) {
 
 	/* 1.3.1: padrão novo da pistola chega a quem tem o antigo salvo, uma vez só */
 	CHECK( rs_pistolRate.integer == 130 && rs_pistolSpeed.integer == 130, "pistola do estilo: 130%% da comum" );
-	fakeImport.Cvar_Register = Fake_RegSaved; fakeImport.Cvar_Set = Fake_SetSaved; fakeImport.Cvar_Update = Fake_UpdSaved;
-	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "132.3" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
+	fakeImport.Cvar_Register = Fake_RegSaved; fakeImport.Cvar_Set = Fake_SetSaved; fakeImport.Cvar_Update = Fake_UpdSaved; fakeImport.Cvar_VariableStringBuffer = Fake_GetSaved; fakeImport.FS_Open = Fake_NoFile; svDefaults();
+	savedInit( "120", "120", "0" ); CHECK( rsParams.rs_pistolRate == 130 && rsParams.rs_pistolSpeed == 130 && !strcmp( svSaved, "133" ), "padrão antigo salvo: passa para 130 (%d, %d, %s)", rsParams.rs_pistolRate, rsParams.rs_pistolSpeed, svSaved );
 	savedInit( "150", "120", "0" ); CHECK( rsParams.rs_pistolRate == 150 && rsParams.rs_pistolSpeed == 130, "valor escolhido pela pessoa fica" );
 	savedInit( "120", "120", "131" ); CHECK( rsParams.rs_pistolRate == 120 && rsParams.rs_pistolSpeed == 120, "escolheu 120 depois: fica" );
-	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "132.3" ), "instalação nova" );
+	savedInit( "130", "130", "0" ); CHECK( rsParams.rs_pistolRate == 130 && !strcmp( svSaved, "133" ), "instalação nova" );
 	/* 350 salvo pelo primeiro pacote de teste da 1.3.2: vira 400 uma vez; escolha da pessoa e escolha posterior ficam */
 	{
 		static const struct { const char *roll, *mark; int want; } c[] = { { "350", "132", 400 }, { "350", "132.1", 350 }, { "500", "132", 500 }, { "400", "0", 400 }, { "350", "133", 350 } };
@@ -129,7 +143,7 @@ int main( int argc, char **argv ) {
 		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
 			svPut( "rs_kickRoll", c[k].roll );
 			savedInit( "130", "130", c[k].mark );
-			CHECK( rsParams.rs_kickRoll == c[k].want && !strcmp( svSaved, !strcmp( c[k].mark, "133" ) ? "133" : "132.3" ), "rolar salvo %s (marca %s): %d, marca %s", c[k].roll, c[k].mark, rsParams.rs_kickRoll, svSaved );
+			CHECK( rsParams.rs_kickRoll == c[k].want && !strcmp( svSaved, "133" ), "rolar salvo %s (marca %s): %d, marca %s", c[k].roll, c[k].mark, rsParams.rs_kickRoll, svSaved );
 		}
 	}
 	{	/* finta: 60 salvo pelos primeiros pacotes de teste vira 85; o que a pessoa escolheu fica */
@@ -164,7 +178,7 @@ int main( int argc, char **argv ) {
 			{ "rs_quickAttackCut", "50", "0" }, { "rs_breakTime", "1500", "1500" }, { "rs_botSkill", "2", "0" } };
 		/* todo padrão que já saiu num pacote e mudou precisa de troca: aqui, o 8 do pacote de 27/12 */
 		svPut( "rs_breakDecay", "8" ); savedInit( "130", "130", "132.2" ); CHECK( rsParams.rs_breakDecay == 15, "queda depois da quebra salva em 8: %d", rsParams.rs_breakDecay );
-		svPut( "rs_breakDecay", "8" ); savedInit( "130", "130", "132.3" ); CHECK( rsParams.rs_breakDecay == 8, "escolheu 8 depois: fica" ); svPut( "rs_breakDecay", "15" );
+		svPut( "rs_breakDecay", "8" ); savedInit( "130", "130", "133" ); CHECK( rsParams.rs_breakDecay == 8, "escolheu 8 depois: fica" ); svPut( "rs_breakDecay", "15" );
 		int k, m;
 		svPut( "rs_feintLimit", "85" ); svPut( "rs_kickRoll", "400" );
 		for ( m = 0; m < 3; m++ ) {

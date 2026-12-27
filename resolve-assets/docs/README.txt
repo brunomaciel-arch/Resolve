@@ -159,9 +159,10 @@ POSTURE
   get away (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
 - The bar STAYS FULL after the break (/rs_breakPosture 100; 0 = empties, as
   before). 1 s after the break it starts to drain, 15 points per second, even
-  while you run, swing or are wounded (/rs_breakDelay 1000, /rs_breakDecay 15,
-  /rs_breakDecayFull 1). If you are attacked again it freezes where it was until 3 s go by without
-  another attack. With a full bar any gain breaks you again, except your own
+  while you run or are wounded; swinging halves that (/rs_breakDelay 1000,
+  /rs_breakDecay 15, /rs_breakDecaySwing 50). If you are attacked again, or
+  your own swing is blocked, it freezes where it was until 3 s go by without
+  either (/rs_breakBlocked 1). With a full bar any gain breaks you again, except your own
   perfect block, on sabers or shots (/rs_pbSafe 1).
 - The view shakes with every block, more as the bar fills. From 80 on the
   saber hums unevenly, a low beat speeds up and the bar flickers.

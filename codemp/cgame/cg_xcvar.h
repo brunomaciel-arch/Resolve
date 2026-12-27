@@ -194,7 +194,8 @@ XCVAR_DEF( ui_tm2_cnt,							"0",					NULL,					CVAR_ROM|CVAR_INTERNAL )
 XCVAR_DEF( ui_tm3_cnt,							"0",					NULL,					CVAR_ROM|CVAR_INTERNAL )
 
 // RESOLVE: cvars visuais do mod. A lista completa, com descrições, fica em rs_cg_cvars.h
-#define RS_CVAR( name, defVal, flags, desc ) XCVAR_DEF( name, defVal, NULL, flags )
+// 1.3.2: o que e igual ao padrao nao e salvo (game/rs_saved.h)
+#define RS_CVAR( name, defVal, flags, desc ) XCVAR_DEF( name, defVal, NULL, ( ( flags ) & CVAR_ARCHIVE ) ? ( flags ) | CVAR_NODEFAULT : ( flags ) )
 	#include "rs_cg_cvars.h"
 #undef RS_CVAR
 

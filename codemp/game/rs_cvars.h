@@ -8,11 +8,13 @@ Esta lista é a fonte única: ela é expandida em g_xcvar.h (registro das
 cvars) e em rs_main.c (tabela do /rs_info com as descrições).
 
 Flags usadas:
-  RS_RULE = CVAR_ARCHIVE|CVAR_SYSTEMINFO
+  RS_RULE = CVAR_ARCHIVE|CVAR_SYSTEMINFO|CVAR_NODEFAULT
             salva no config e é enviada aos clientes, para que a previsão
             de movimento e a HUD usem os mesmos números do servidor.
-  RS_BOT  = CVAR_ARCHIVE
+  RS_BOT  = CVAR_ARCHIVE|CVAR_NODEFAULT
             só o servidor precisa saber.
+  CVAR_NODEFAULT: valor igual ao padrão não é salvo, para um padrão novo
+            chegar a quem já jogou (ver rs_saved.h).
 ===========================================================================
 */
 
@@ -22,8 +24,8 @@ Flags usadas:
 	#error "defina RS_CVAR antes de incluir rs_cvars.h"
 #endif
 
-#define RS_RULE	(CVAR_ARCHIVE|CVAR_SYSTEMINFO)
-#define RS_BOT	(CVAR_ARCHIVE)
+#define RS_RULE	(CVAR_ARCHIVE|CVAR_SYSTEMINFO|CVAR_NODEFAULT)
+#define RS_BOT	(CVAR_ARCHIVE|CVAR_NODEFAULT)
 
 // --- Geral -------------------------------------------------------------------
 RS_CVAR( rs_version,				RS_VERSION,	CVAR_ROM|CVAR_SERVERINFO,	"Versão do Resolve carregada no servidor (somente leitura)" )
@@ -94,7 +96,9 @@ RS_CVAR( rs_breakTime,			"1500",		RS_RULE,	"Postura quebrada: por estes ms o jog
 RS_CVAR( rs_breakPosture,			"100",		RS_RULE,	"Postura, em % da barra, com que se sai da quebra. Quando ela começa a cair: rs_breakDelay (0 = zera, como até a 1.3.1)" )
 RS_CVAR( rs_breakDelay,			"1000",		RS_RULE,	"Depois do fim da quebra, quantos ms até a Postura começar a cair, mesmo golpeando. Ser atacado trava a queda por rs_postureDelay" )
 RS_CVAR( rs_breakDecay,			"15",		RS_RULE,	"Pontos de Postura que caem por segundo depois de uma quebra, até a barra esvaziar (0 = igual ao normal)" )
-RS_CVAR( rs_breakDecayFull,		"1",		RS_RULE,	"A queda depois de uma quebra é sempre a de rs_breakDecay: vida baixa, corrida e golpes não a atrasam (0 = atrasam, como na queda comum)" )
+RS_CVAR( rs_breakDecayFull,		"1",		RS_RULE,	"A queda depois de uma quebra é sempre a de rs_breakDecay: vida baixa e corrida não a atrasam (0 = atrasam, como na queda comum)" )
+RS_CVAR( rs_breakDecaySwing,		"50",		RS_RULE,	"Porcentagem dessa queda enquanto se golpeia: 50 = metade, 100 = golpear não atrasa" )
+RS_CVAR( rs_breakBlocked,			"1",		RS_RULE,	"Depois de uma quebra, ter o próprio golpe defendido também trava a queda por rs_postureDelay" )
 RS_CVAR( rs_pbSafe,				"1",		RS_RULE,	"Um bloqueio perfeito, de golpe ou de tiro, nunca quebra a Postura de quem o faz: é a saída de quem está com a barra cheia (0 = pode quebrar)" )
 RS_CVAR( rs_breakPush,			"200",		RS_RULE,	"Postura quebrada: empurrão, em unidades por segundo, para o lado aonde ia o golpe (0 = nenhum; não vale no modo da queda)" )
 RS_CVAR( rs_breakMove,			"600",		RS_RULE,	"Postura quebrada: ms até poder andar de novo, para tentar fugir do golpe decisivo (0 = fica parado até o fim)" )

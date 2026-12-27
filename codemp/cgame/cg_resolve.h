@@ -16,6 +16,7 @@ qboolean CG_RsGrapple( centity_t *cent );
 void CG_RsBlockUp_f( void );
 void CG_RsInfo_f( void );
 void CG_RsParseParams( void );
+void CG_RsAway( void );
 qboolean CG_RsTryFeint( void );
 
 // HUD (cg_resolve_hud.c)

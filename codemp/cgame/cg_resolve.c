@@ -11,6 +11,7 @@ Licença: GPLv2, a mesma do OpenJK.
 
 #include "cg_local.h"
 #include "cg_resolve.h"
+#include "game/rs_saved.h"
 
 /*
 ===========================================================================
@@ -78,6 +79,17 @@ veria a guarda e o golpe "tremendo" na tela.
 
 void CG_RsParseParams( void ) {
 	RS_ParamsFromInfo( &rsParams, CG_ConfigString( CS_SYSTEMINFO ) );
+}
+
+// 1.3.2, em CG_Init: no servidor de outra pessoa o motor já gravou as regras dela por cima das nossas.
+// Marca a ida, e na volta o ui (ou a nossa próxima partida) devolve as nossas (game/rs_saved.h).
+void CG_RsAway( void ) {
+	char running[16];
+
+	RS_MixedFiles( "cgame" );
+	trap->Cvar_VariableStringBuffer( "sv_running", running, sizeof( running ) );
+	if ( !atoi( running ) )
+		trap->Cvar_Set( "rs_mineAway", "1" );
 }
 
 /*

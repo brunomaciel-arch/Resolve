@@ -20,6 +20,10 @@ strip "$MOD"/*.so
 
 # pk3 (zip renomeado; zz_ faz carregar por último)
 ( cd "$ROOT/resolve-assets/pk3" && zip -q -X -r "$MOD/zz_resolve.pk3" . )
+if [ -f "$ROOT/build-linux/rs_build.txt" ]; then
+	tr -d '\n' < "$ROOT/build-linux/rs_build.txt" > "$OUT/rs_build.txt"
+	( cd "$OUT" && zip -q -X "$MOD/zz_resolve.pk3" rs_build.txt && rm rs_build.txt )
+fi
 
 # documentos (CRLF para abrir bem no Bloco de Notas)
 for f in LEIAME.txt README.txt CHANGELOG.md description.txt; do

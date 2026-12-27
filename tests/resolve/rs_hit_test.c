@@ -1702,10 +1702,10 @@ int main( void ) {
 			CHECK( abs( ( k ? 92 : 70 ) - t->stats[STAT_RS_POSTURE] ) <= 1, "vida 34, correndo, rs_breakDecayFull %d: %d", !k, t->stats[STAT_RS_POSTURE] );
 		}
 		rsParams.rs_breakDecayFull = 1;
-		/* golpear não trava nem atrasa */
+		/* golpear não trava, mas a queda cai pela metade */
 		LEAVE_BREAK();
 		for ( i = 0; i < 60; i++ ) { level.time += 50; t->stats[STAT_RS_SWING] = 1 + i * 50; RS_ClientThink( def ); } t->stats[STAT_RS_SWING] = 0;
-		CHECK( abs( 70 - t->stats[STAT_RS_POSTURE] ) <= 1, "3 s golpeando: 30 pontos (%d)", t->stats[STAT_RS_POSTURE] );
+		CHECK( abs( 85 - t->stats[STAT_RS_POSTURE] ) <= 1, "3 s golpeando: 15 pontos, a metade (%d)", t->stats[STAT_RS_POSTURE] );
 		/* atacado: fica no valor em que estava, 3 s; cada ataque recomeça; depois segue a 15 por segundo */
 		for ( k = 0; k < 2; k++ ) {
 			LEAVE_BREAK(); RUN( k ? 500 : 3000 ); before = t->stats[STAT_RS_POSTURE]; RS_NoteAttacked( def );
@@ -1718,6 +1718,16 @@ int main( void ) {
 			LEAVE_BREAK(); RUN( 3000 ); before = t->stats[STAT_RS_POSTURE]; t->stats[STAT_RS_GUARD] = k ? 1 + 50 : -5000; hit( 20, qfalse, NULL );
 			CHECK( def->client->rs.breakWait == 2 && def->client->rs.lastGain == level.time && t->stats[STAT_RS_POSTURE] == before + ( k ? 3 : 0 ), "golpe %s: trava em %d (%d)", k ? "no perfeito" : "no corpo", before, t->stats[STAT_RS_POSTURE] );
 		}
+		/* golpe próprio defendido: a barra de quem atacou, saído de uma quebra, trava também; no corpo de quem não defende, não */
+		for ( k = 0; k < 4; k++ ) {
+			static const struct { int guard, blocked; qboolean locks; } b[] = { { 500, 1, qtrue }, { 5000, 1, qtrue }, { -5000, 1, qfalse }, { 500, 0, qfalse } };
+			LEAVE_BREAK(); RUN( 3000 ); scene( b[k].guard, 0 ); rsParams.rs_breakBlocked = b[k].blocked;
+			atk->client->rs.breakWait = 1; atk->client->rs.lastGain = level.time - 5000; atk->client->ps.stats[STAT_RS_POSTURE] = 60;
+			hit( 20, qfalse, NULL );
+			CHECK( ( atk->client->rs.breakWait == 2 && atk->client->rs.lastGain == level.time ) == b[k].locks && atk->client->ps.stats[STAT_RS_POSTURE] == 60, "golpe defendido, caso %d: trava %d, Postura %d", k, atk->client->rs.breakWait == 2, atk->client->ps.stats[STAT_RS_POSTURE] );
+			atk->client->rs.breakWait = 0; atk->client->ps.stats[STAT_RS_POSTURE] = 0;
+		}
+		rsParams.rs_breakBlocked = 1;
 		/* esvaziou: a próxima barra cai na velocidade comum, e ser atacado não trava mais nada */
 		LEAVE_BREAK(); RUN( 16000 ); CHECK( t->stats[STAT_RS_POSTURE] == 0, "esvazia (%d)", t->stats[STAT_RS_POSTURE] );
 		RS_AddPosture( t, 50 ); RUN( 13000 ); CHECK( abs( 20 - t->stats[STAT_RS_POSTURE] ) <= 1, "barra nova: 3 por segundo (%d)", t->stats[STAT_RS_POSTURE] );
