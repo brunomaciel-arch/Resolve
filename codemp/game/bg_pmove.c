@@ -10548,6 +10548,7 @@ void PmoveSingle (pmove_t *pmove) {
 		pm->cmd.forwardmove = 0;
 		pm->cmd.rightmove = 0;
 		pm->cmd.upmove = 0;
+		RS_KickStepCmd();	// RESOLVE 1.3.2: passo do chute
 	}
 
 	if (pm->ps->fd.forceGripCripple)

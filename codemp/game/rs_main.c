@@ -1094,9 +1094,17 @@ qboolean RS_KickRollReady( gentity_t *ent ) {
 	const usercmd_t	*cmd = &ent->client->pers.cmd;
 	int				at = ent->client->rs.kickRollAt;
 
-	if ( at && ( ent->r.svFlags & SVF_BOT ) ) {	// os bots seguram a direção o tempo todo: os mais fracos demoram a rolar
-		const int skill = RS_BotSkillLevel( ent->s.number );
+	if ( at && ( ent->r.svFlags & SVF_BOT ) ) {	// os mais fracos demoram a rolar; todos saem de lado ou para trás
+		const int	skill = RS_BotSkillLevel( ent->s.number );
+		usercmd_t	*move = &ent->client->pers.cmd;
+
 		at += skill == 1 ? 10000 : skill == 2 ? 200 : skill == 3 ? 80 : 0;
+		if ( level.time >= at ) {
+			const int side = Q_irand( 0, 4 );
+
+			move->forwardmove = side == 4 ? -127 : 0;
+			move->rightmove = side == 4 ? 0 : ( side & 1 ) ? 127 : -127;
+		}
 	}
 
 	return ( rsParams.rs_enable && at && level.time >= at && level.time < at + 1000 && ent->health > 0 && !ent->client->ps.forceDodgeAnim

@@ -237,6 +237,32 @@ qboolean RS_KickWanted( void ) {
 		&& ps->forceHandExtend == HANDEXTEND_NONE && ps->saberLockTime <= pm->cmd.serverTime ) ? qtrue : qfalse;
 }
 
+/*
+O pé do chute do JKA alcança uns 50 entre os dois; o sabre, 60 a 75. Sem este
+passo, o chute depois de um perfeito passaria no vazio. Só enquanto a perna sobe.
+*/
+#define RS_KICK_STEP_MS		300
+
+void RS_KickStepCmd( void ) {
+	const playerState_t	*ps = pm->ps;
+	const int			step = RS_Clamp( rsParams.rs_kickStep, 0, 127 );
+	int					forward = 0, right = 0;
+
+	if ( !step || !RS_KickRule( ps ) || !RS_MemoGet( ps, RS_MEMO_KICKON ) || ps->groundEntityNum == ENTITYNUM_NONE )
+		return;
+	switch ( ps->legsAnim ) {
+	case BOTH_A7_KICK_F:	forward = step; break;
+	case BOTH_A7_KICK_B:	forward = -step; break;
+	case BOTH_A7_KICK_R:	right = step; break;
+	case BOTH_A7_KICK_L:	right = -step; break;
+	default:				return;
+	}
+	if ( PM_AnimLength( 0, (animNumber_t)ps->legsAnim ) - ps->legsTimer >= RS_KICK_STEP_MS )
+		return;
+	pm->cmd.forwardmove = (signed char)forward;
+	pm->cmd.rightmove = (signed char)right;
+}
+
 // com a tecla própria, o ataque alternativo do bastão arremessa, como nos outros estilos
 qboolean RS_StaffThrows( const playerState_t *ps ) {
 	return RS_KickRule( ps );

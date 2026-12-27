@@ -63,6 +63,7 @@ void PM_SetAnim( int parts, int anim, int flags ) {
 	if ( parts & SETANIM_LEGS ) { pm->ps->legsAnim = anim; pm->ps->legsTimer = 500; }
 }
 
+int PM_AnimLength( int index, animNumber_t anim ) { (void)index; (void)anim; return 700; }
 /* igual ao real no que importa: troca o movimento e avisa o mod */
 saberMoveData_t saberMoveData[LS_MOVE_MAX];	/* só o chain_attack interessa aqui */
 void PM_SetSaberMove( short newMove ) {
@@ -1200,6 +1201,16 @@ static void test_kick_key( void ) {
 	ps.weapon = WP_MELEE; CMD( K | BUTTON_ATTACK ); CHECK( ( pm->cmd.buttons & ( BUTTON_ATTACK | BUTTON_ALT_ATTACK ) ) == BUTTON_ALT_ATTACK, "mãos livres: vira o chute" );
 	ps.weapon = WP_BLASTER; CMD( K | B ); CHECK( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK, "arma de fogo, até na mira" );
 	RS_KickNote( &ps, serverTime ); CMD( K | B ); CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK ) && ( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNAIM ), "na espera: segue mirando" );
+	/* o passo do chute: só na subida da perna, na direção dele, e só com a tecla própria */
+	{
+		static const struct { int anim, timer, f, r; } st[] = { { BOTH_A7_KICK_F, 600, 80, 0 }, { BOTH_A7_KICK_B, 600, -80, 0 }, { BOTH_A7_KICK_R, 600, 0, 80 }, { BOTH_A7_KICK_L, 600, 0, -80 }, { BOTH_A7_KICK_F, 390, 0, 0 }, { BOTH_A7_KICK_F_AIR, 600, 0, 0 } };
+		int k;
+		for ( k = 0; k < (int)ARRAY_LEN( st ); k++ ) {
+			reset(); ps.groundEntityNum = 0; RS_KickNote( &ps, serverTime ); ps.legsAnim = st[k].anim; ps.legsTimer = st[k].timer; pm->cmd.forwardmove = pm->cmd.rightmove = 0;
+			RS_KickStepCmd(); CHECK( pm->cmd.forwardmove == st[k].f && pm->cmd.rightmove == st[k].r, "passo %d: %d %d", k, pm->cmd.forwardmove, pm->cmd.rightmove );
+		}
+		reset(); ps.groundEntityNum = 0; ps.legsAnim = BOTH_A7_KICK_F; ps.legsTimer = 600; pm->cmd.forwardmove = 0; RS_KickStepCmd(); CHECK( pm->cmd.forwardmove == 0, "sem o chute da tecla: parado" );
+	}
 	/* golpe em quem está caído: sem custo nem abertura */
 	reset(); RS_OnSaberMove( LS_READY, LS_STABDOWN ); CHECK( ps.stats[STAT_RS_POSTURE] == 0, "golpe no caído não custa Postura" );
 	RS_OnSaberMove( LS_STABDOWN, LS_READY ); CHECK( !( ps.stats[STAT_RS_FLAGS] & RS_FLAG_OPENING ), "nem deixa abertura" );

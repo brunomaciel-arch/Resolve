@@ -124,6 +124,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_kickPosture` | `5` | Chute: Postura em quem é acertado sem guarda |
 | `rs_kickPerfect` | `15` | Chute: Postura em quem acabou de levar um bloqueio perfeito (e cai) |
 | `rs_kickPush` | `40` | Chute: empurrão, em unidades por segundo, em quem não cai |
+| `rs_kickStep` | `80` | Chute: passo na direção dele enquanto a perna sobe, para alcançar de onde o sabre alcança (0 = parado, como no JKA; 64 = andando; até 127) |
 | `rs_kickRoll` | `350` | Quem cai por um chute pode sair rolando depois destes ms (outras quedas: 700) |
 | `rs_throwOneBlade` | `1` | Sabre com mais de uma lâmina arremessado: só uma causa dano no voo, como o sabre comum (0 = todas) |
 

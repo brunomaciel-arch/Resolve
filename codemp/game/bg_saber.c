@@ -2922,6 +2922,11 @@ void PM_WeaponLightsaber(void)
 		//done?  be immeditately ready to do an attack
 		pm->ps->saberMove = LS_READY;
 		pm->ps->weaponTime = 0;
+		if ( RS_KickRule( pm->ps ) )
+		{// RESOLVE 1.3.2: neste quadro o movimento ainda foi zerado pelo chute. Golpear so no proximo,
+		 // com a direcao que o jogador segura (para a frente em quem caiu e o golpe proprio do JKA)
+			pm->cmd.buttons &= ~BUTTON_ATTACK;
+		}
 	}
 
 	if ( BG_SuperBreakLoseAnim( pm->ps->torsoAnim )

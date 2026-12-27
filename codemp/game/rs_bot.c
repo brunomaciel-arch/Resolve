@@ -100,7 +100,7 @@ qboolean PM_InKnockDown( playerState_t *ps );
 #define RS_AI_DUEL_RANGE		384		// até esta distância do inimigo o bot luta como duelista
 #define RS_AI_MAX_DZ			56		// diferença de altura máxima para o duelo
 #define RS_AI_STRIKE			76		// distância em que o golpe do bot alcança
-#define RS_AI_KICK_RANGE		54		// 1.3.2: distância em que o chute alcança (o pé passa uns 46 do centro, mais meia caixa)
+#define RS_AI_KICK_RANGE		66		// 1.3.2: distância em que o chute alcança, com o passo (rs_kickStep)
 #define RS_AI_KICK_IMPACT		250		// ms do começo do chute até o pé chegar
 #define RS_AI_TOO_CLOSE		48		// mais perto que isso: dá um passo para trás
 #define RS_AI_EVADE_RANGE		220		// especial imbloqueável vindo de até esta distância: sai da frente
