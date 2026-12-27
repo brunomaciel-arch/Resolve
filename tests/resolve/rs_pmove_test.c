@@ -1203,7 +1203,7 @@ static void test_kick_key( void ) {
 	RS_KickNote( &ps, serverTime ); CMD( K | B ); CHECK( !( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNKICK ) && ( ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GUNAIM ), "na espera: segue mirando" );
 	/* o passo do chute: só na subida da perna, na direção dele, e só com a tecla própria */
 	{
-		static const struct { int anim, timer, f, r; } st[] = { { BOTH_A7_KICK_F, 600, 80, 0 }, { BOTH_A7_KICK_B, 600, -80, 0 }, { BOTH_A7_KICK_R, 600, 0, 80 }, { BOTH_A7_KICK_L, 600, 0, -80 }, { BOTH_A7_KICK_F, 390, 0, 0 }, { BOTH_A7_KICK_F_AIR, 600, 0, 0 } };
+		static const struct { int anim, timer, f, r; } st[] = { { BOTH_A7_KICK_F, 600, 110, 0 }, { BOTH_A7_KICK_B, 600, -110, 0 }, { BOTH_A7_KICK_R, 600, 0, 110 }, { BOTH_A7_KICK_L, 600, 0, -110 }, { BOTH_A7_KICK_F, 390, 0, 0 }, { BOTH_A7_KICK_F_AIR, 600, 0, 0 } };
 		int k;
 		for ( k = 0; k < (int)ARRAY_LEN( st ); k++ ) {
 			reset(); ps.groundEntityNum = 0; RS_KickNote( &ps, serverTime ); ps.legsAnim = st[k].anim; ps.legsTimer = st[k].timer; pm->cmd.forwardmove = pm->cmd.rightmove = 0;

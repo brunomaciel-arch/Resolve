@@ -408,7 +408,7 @@ static int RS_AIPressLock( const playerState_t *ps ) {
 
 static qboolean RS_AICanKick( const playerState_t *ps ) {
 	return ( RS_KickRule( ps ) && !RS_KickWaitMs( ps, level.time ) && ps->groundEntityNum != ENTITYNUM_NONE
-		&& ps->stats[STAT_RS_BREAK] <= 0 && !RS_OffBalance( ps ) ) ? qtrue : qfalse;
+		&& ps->stats[STAT_RS_BREAK] <= 0 && ps->forceHandExtend == HANDEXTEND_NONE && !RS_OffBalance( ps ) ) ? qtrue : qfalse;
 }
 
 static qboolean RS_AIPostureHigh( const playerState_t *ps ) {
