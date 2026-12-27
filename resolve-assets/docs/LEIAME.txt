@@ -161,9 +161,11 @@ POSTURA
   voce para o lado aonde ia; 0,6 s depois ja da para andar, devagar, e tentar
   fugir (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
 - A barra CONTINUA CHEIA depois da quebra (/rs_breakPosture 100; 0 = zera,
-  como antes). Ela comeca a cair depois de 3 s sem golpear nem ganhar Postura,
-  e ai 8 pontos por segundo, ate esvaziar (/rs_breakDecay 8). Ate la
-  qualquer ganho quebra de novo, menos o seu proprio perfeito (/rs_pbSafe 1).
+  como antes). 1 s depois da quebra ela comeca a cair, 8 pontos por segundo,
+  mesmo golpeando, ai pela metade (/rs_breakDelay 1000, /rs_breakDecay 8). Se
+  voce for atacado de novo, ela trava no valor em que estava ate passarem 3 s
+  sem outro ataque. Com a barra cheia qualquer ganho quebra de novo, menos o
+  seu proprio perfeito, em golpe ou tiro (/rs_pbSafe 1).
 - A vista treme a cada defesa, mais conforme a barra enche. A partir de 80 o
   sabre zumbe instavel, uma batida grave acelera e a barra treme.
 - Depois de um perfeito a lamina fica branca, um anel se fecha enquanto o seu

@@ -158,9 +158,11 @@ POSTURE
   the side it was going; 0.6 s later you can walk again, slowly, and try to
   get away (/rs_breakPush 200, /rs_breakMove 600, /rs_breakMoveSpeed 70).
 - The bar STAYS FULL after the break (/rs_breakPosture 100; 0 = empties, as
-  before). It starts to drain after 3 s without swinging or gaining any, then
-  8 points per second until it is empty (/rs_breakDecay 8). Until then any
-  gain breaks you again, except your own perfect block (/rs_pbSafe 1).
+  before). 1 s after the break it starts to drain, 8 points per second, even
+  while you swing (at half speed) (/rs_breakDelay 1000, /rs_breakDecay 8). If
+  you are attacked again it freezes where it was until 3 s go by without
+  another attack. With a full bar any gain breaks you again, except your own
+  perfect block, on sabers or shots (/rs_pbSafe 1).
 - The view shakes with every block, more as the bar fills. From 80 on the
   saber hums unevenly, a low beat speeds up and the bar flickers.
 - After a perfect block the blade goes white, a ring closes while your counter

@@ -61,6 +61,7 @@ void		RS_DimStampFor( gentity_t *e, const gentity_t *from );
 void		RS_DimFrame( void );
 void		RS_DimEndFrame( void );
 void		RS_DuelMarkFight( gentity_t *a, gentity_t *b );
+void		RS_NoteAttacked( gentity_t *ent );	// 1.3.2: atacado depois de uma quebra: a Postura para de cair
 qboolean	RS_DuelMayEngage( gentity_t *ent, gentity_t *challenged );
 void		RS_DuelChallenged( gentity_t *ent, gentity_t *challenged );
 gentity_t	*RS_BotEnemyOf( int clientNum );

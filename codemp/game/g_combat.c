@@ -4594,6 +4594,8 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec3_
 			return;
 		}
 	}
+	if ( damage > 0 && targ && targ->client && attacker && attacker->client && attacker != targ )
+		RS_NoteAttacked( targ );	// RESOLVE 1.3.2: apanhou depois de uma quebra: a Postura para de cair
 
 	if ( !(dflags & DAMAGE_NO_PROTECTION) )
 	{//rage overridden by no_protection

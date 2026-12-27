@@ -30,9 +30,9 @@ Combat with a higher skill ceiling. Every rule has its own cvar and a place in t
 - **Swings in a row in the same direction** press less: 15, 12, 9, 6 (`rs_repeatDrop`, `rs_repeatMin`, `rs_repeatReset`).
 - **Posture recovery**: starts after 3 s and falls 2 points per second (was 2 s and 3 points). Saved old defaults are updated
   once; any other value stays. The Hardcore preset is now 3.5 s and 1 point.
-- **A broken guard no longer empties the bar**: you come out with it full (`rs_breakPosture`). It starts to fall after 3 s
-  without swinging or gaining any, then 8 points per second until empty (`rs_breakDecay`). A perfect block never breaks whoever
-  makes it (`rs_pbSafe`). The Training preset still empties it.
+- **A broken guard no longer empties the bar**: you come out with it full (`rs_breakPosture`). 1 s later it starts to fall, 8
+  points per second until empty, even while swinging (`rs_breakDelay`, `rs_breakDecay`). Being attacked again freezes it
+  where it was for 3 s. A perfect block, on a blow or a shot, never breaks whoever makes it (`rs_pbSafe`). The Training preset still empties it.
 - The strike against someone on the ground (forward + attack) costs no Posture and leaves no opening (`rs_stabFree`), and
   comes out right after a kick when the keys are already held.
 - Bots vary their swings, bait with feints, press again after a block and, from Knight up, choose between striking and

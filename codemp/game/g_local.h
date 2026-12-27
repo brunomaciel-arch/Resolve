@@ -858,7 +858,7 @@ struct gclient_s {
 		int		dirTime;		//   level.time em que ele ainda acontecia
 		int		feintAt;		// level.time da última finta (0 = nenhuma, ou já usada)
 		int		feintSwing;		// início do golpe que ganhou o bônus dela
-		int		breakWait;		// saiu de uma quebra: 1 = golpear também recomeça a espera; 2 = já caindo, rs_breakDecay por segundo até esvaziar
+		int		breakWait;		// saiu de uma quebra (cai rs_breakDecay por segundo até esvaziar): 1 = espera rs_breakDelay; 2 = atacado ou ganhou Postura, espera rs_postureDelay
 		int		kickRollAt;		// caiu por um chute: level.time a partir do qual pode sair rolando
 	} rs;
 };

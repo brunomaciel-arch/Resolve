@@ -109,9 +109,9 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
   ganho, 2 pontos por segundo.
 - **Postura quebrada.** Barra cheia deixa você aberto por 3 s: sem bloquear nem atacar, e o próximo
   golpe é **decisivo** (+50% de dano). O golpe joga você para o lado aonde ia, e 0,6 s depois já dá para
-  andar e tentar fugir dele. A barra **continua cheia** depois: só começa a cair após 3 s sem golpear nem ganhar Postura,
-  e aí 8 pontos por segundo, até esvaziar. Até lá, qualquer ganho quebra de novo, menos o bloqueio perfeito, que
-  nunca quebra quem o faz.
+  andar e tentar fugir dele. A barra **continua cheia** depois: 1 s após a quebra ela começa a cair, 8 pontos por
+  segundo, mesmo golpeando (aí pela metade). Se atacarem você de novo, ela trava no valor em que estava até passarem 3 s
+  sem outro ataque. Com a barra cheia, qualquer ganho quebra de novo, menos o bloqueio perfeito, que nunca quebra quem o faz.
 - **A guarda tem peso.** A vista treme um pouco a cada defesa, mais conforme a sua Postura enche. A partir de 80, o
   seu sabre zumbe instável, uma batida grave acelera e a barra treme. Depois de um perfeito, a lâmina fica branca, um anel se
   fecha enquanto o seu contra-ataque causa dano a mais, e cada um seguido soa uma nota mais alto. Tudo opcional em
