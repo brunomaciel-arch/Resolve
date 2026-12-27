@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.3.2" src="https://img.shields.io/badge/version-1.3.2-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -102,7 +102,7 @@ models are shown.</sub>
   sides (240°) can be blocked; hits from behind always land.
 - **Posture.** Defending fills your Posture bar; attacking is free. A perfect block barely costs you
   (+3) and pushes the attacker's posture up (+20) while staggering him for 0.4 s. Posture drains
-  again 2 s after the last hit.
+  again 3 s after the last hit, 2 points per second.
 - **Broken posture.** A full bar leaves you open for 3 s: no blocking, no attacking, and the next
   hit is a **decisive blow** (+50% damage). The blow shoves you to the side it was going, and 0.6 s
   later you can walk again and try to get away from it.
@@ -110,7 +110,10 @@ models are shown.</sub>
   your saber hums unevenly, a low beat speeds up and the bar flickers. After a perfect block the blade goes white, a ring
   closes for as long as your counter deals extra damage, and each one in a row sounds a note higher. All optional in
   **F7 › Guard and Posture**.
-- **Heavy guard.** Standing still or walking (walk key) while guarding halves the posture cost,
+- **Your guard has a memory.** Letting go and pressing again within 0.4 s after blocking nothing does not renew it: its
+  time goes on, with no perfect. Block a saber blow, though, and you can press again at once with a fresh guard, perfect
+  included.
+- **Heavy guard.** Walking with the walk key while guarding halves the posture cost,
   extends the normal block to 3 s and lets only 25% through on a poor block. Running with the guard
   up slows you to a walk, but without the heavy guard.
 - **Swingblock** (as in *Movie Battles II*). Hold block during your own swing and the guard comes up
@@ -121,10 +124,16 @@ models are shown.</sub>
 - **Counter and disarm.** After a perfect block your next hit within 0.6 s deals 25% more, and they cannot
   raise the guard while the saber arm is thrown back (1.2 s for any number of sabers); a perfect
   against someone above 80 posture knocks the saber out of their hands.
-- **Feint.** In the first 0.6 s of a swing, the saber key cancels it.
+- **Feint.** Early in a swing (up to about 60% of it), the saber key cancels it. Each feint in a row costs more of your
+  Posture (4, 8, 12, 16...), and the first swing after one presses the defender a little more.
+- **Vary your swings.** Blows in a row in the same direction press less and less: 15, 12, 9, 6. Changing direction brings it
+  back to 15.
+- **Kick, on its own key, in every style.** After your perfect block it is a choice: strike for more damage, or kick for +15
+  Posture and a knockdown. It also knocks down whoever is recovering from a special or at 80 Posture or more; anyone else
+  only gets +5 and a nudge. 5 s between kicks, even when they miss, and whoever falls can roll away after 0.35 s.
 - **Specials** (lunge, kata, jumping attacks) go through the guard but cost their user 20 posture and
-  leave them open for a second. **Kicks** only knock down someone who is exposed, and the guard
-  stops them.
+  leave them open for a second. The one against someone on the ground (forward + attack) is free. **Kicks** are stopped by
+  the guard.
 - **The Force** cannot switch sabers off, and Push only knocks down a player whose posture is 80 or
   higher.
 
@@ -194,7 +203,7 @@ aiming the gun stays lowered: attack punches and alternate attack kicks. Aiming 
   **Saber Defense 3 it flies to your crosshair**, every one of them. With 1 and 2, only the first of each guard does. Outside
   that window it goes where Jedi Academy sends it.
 - **Blocking shots costs Posture**: a fifth of their damage, nearly three times that once the guard is in the red, and half
-  while standing or walking. One second of fire never costs more than one saber blow.
+  in the heavy guard. One second of fire never costs more than one saber blow.
 - **Holsters by itself**: 8 seconds without aiming or shooting and the pistol goes to the leg, bigger guns to the back.
   Aiming brings it back at once.
 - **HUD**: name, segmented ammo and a strip for weapons, Force powers and items in the Resolve style.
@@ -266,7 +275,8 @@ Server: `/rs_grapple 0-2` (2 = also in duels), `/rs_grappleRange`, `/rs_grappleS
 | Action | Recommended key |
 |---|---|
 | Block with the saber / aim with a gun (hold) | Right mouse button |
-| Alternate attack / special shot / kick / aim the pistol in Saber & Blaster Pistol (hold) | Mouse wheel button |
+| Alternate attack (saber throw, staff included) / special shot / aim the pistol in Saber & Blaster Pistol (hold) | Mouse wheel button |
+| Kick | `X`, if it is free |
 | Feint / saber on-off / put away (hold) | `1` |
 | Saber style | `L` |
 | Walk (heavy guard) | `Shift` |
@@ -370,7 +380,7 @@ can turn the mode off (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Download `RESOLVE-1.3.1.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.3.2.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.

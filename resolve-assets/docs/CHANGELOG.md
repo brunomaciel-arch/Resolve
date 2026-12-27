@@ -1,5 +1,23 @@
 # RESOLVE — histórico de versões
 
+## 1.3.2 — em teste
+Combate com teto de habilidade mais alto. Tudo em game, cgame e ui, sem mexer no motor. Cada regra tem a sua cvar e lugar na aba nova Combate do F7.
+
+- **Memória de rede em pedaços** (`RS_MemoGet`, `RS_MemoSet`): as regras novas precisam do mesmo número no servidor e na previsão do cliente, e os slots estavam no fim. Agora 28 bits são divididos em campos: o último slot de `stats` (`STAT_RS_MEMO`) e 12 campos de 1 bit do `playerState` feitos para mods, que o motor já envia. Horas são marcas do relógio do jogador, em unidades tiradas da própria cvar. Conferido com servidor OpenJK e cliente EternalJK. Usa 26 bits; sobram 2.
+- **Reaperto** (`rs_guardResume`, `rs_guardFree`): menos de 400 ms depois de uma guarda vazia, o tempo continua de onde parou, sem perfeito. Quem defendeu golpe de sabre no perfeito ou no normal reaperta livre. Ruim, tiro e chute segurado não liberam. Golpear zera o tempo antigo, para o swingblock não nascer ruim.
+- **Guarda pesada só com a tecla de andar** (`rs_heavyStill` 0). Parado mantém só a recuperação x1,5. Vale também para tiros.
+- **Finta** (`rs_feintLimit` 60, no lugar de `rs_feintWindow`): até 60% do tempo até a lâmina chegar. Os tempos eram palpite; agora vêm das animações reais, conferidos no motor (inteiro / encadeado, ms): Rápido 435 / 115, Médio 405 / 155, Forte 895 / 225, Desann 625 / 205, Tavion 255 / 155, dois sabres 485 / 180, bastão 475 / 175. Limites: 261 / 69, 243 / 93, 537 / 135, 375 / 123, 153 / 93, 291 / 108, 285 / 105. Na transição entre golpes encadeados, sempre. Custa 4, 8, 12... e pode quebrar a Postura de quem finta.
+- **Golpe depois da finta** até 1 s, se defendido: +5 (`rs_feintBonus`).
+- **Direção repetida**: 15, 12, 9, 6; pesada 7, 6, 4, 3; ruim 40, 32, 24, 16. O perfeito não muda. Golpe no vazio também conta.
+- **Chute** (`+rs_kick`, botão 15, o último; `RS_KickHit`): tabela no LEIAME. O dano continua 2 a 3. `rs_kickStep` 80: um passo enquanto a perna sobe, porque o pé do JKA alcança menos que o sabre (no motor, o alcance foi de 45 para 75 unidades). No motor, 6 de 6 chutes depois do perfeito a 60 unidades derrubaram, de 20 para 35 de Postura.
+- **Rolar aos 350 ms** só para quem caiu por chute, com diagonais (`RS_KickRollReady`). No motor, rolando de lado, os cinco estilos de um sabre erraram o golpe emendado no chute.
+- **Golpe em quem está caído** (`LS_STABDOWN`): sem +20 nem abertura. Segurar frente e ataque durante o chute agora o solta (antes a direção se perdia no quadro em que o chute acabava e saía um golpe comum).
+- **Arremesso do bastão** (`rs_throwOneBlade`): só a lâmina 0 causa dano no voo. No motor, somando seis distâncias, de 163 a 328 unidades: bastão 229, sabre comum 239, bastão com as duas 354; parado a 220, 59 a 75 contra 54 do sabre e 85 a 137 com as duas.
+- **Recuperação**: 3 s e 2 por segundo. Hardcore 3,5 s e 1. Valores antigos salvos trocados uma vez, com o par do Hardcore antigo.
+- **Bots**: variam a direção (50 / 85 / 100%), limitam fintas pela Postura, fintam de isca, reapertam livre depois de defender e, do Cavaleiro em diante, escolhem entre golpe e chute. Na guarda contra tiros, soltam a tecla os 400 ms da trava para renovar. Rolam de lado ou para trás.
+- Menu: aba Combate, linha Chute em Teclas (sugestão: X), aviso único para quem não tem a tecla. "Usar teclas recomendadas" só usa o X se ele estiver livre. `/rs_menu feel` e `/rs_menu arena` abrem direto na aba.
+- Testes: rede, tempos, reaperto, custo da finta, direção, tabela do chute, rolamento e bots.
+
 ## 1.3.1 — 26/12/2026
 Peso da guarda, tiros para a mira, Arena e Perfil. Tudo em game, cgame e ui, sem mexer no motor.
 

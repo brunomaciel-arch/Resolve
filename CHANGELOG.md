@@ -5,6 +5,36 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.3.2] - Unreleased
+
+Combat with a higher skill ceiling. Every rule has its own cvar and a place in the new **Combat** tab of the F7 menu.
+
+### Added
+- **Kick on its own key** (`+rs_kick`), in every saber style, with free hands and with a gun. No key by default: pick one in
+  Settings › Keys › RESOLVE (suggestion: X). Someone who just took your perfect block gets +15 Posture and falls; on a
+  special-move opening or at 80 Posture or more, +5 and a fall; anyone else, +5 and a light nudge. If it fills the bar, the
+  guard breaks as usual. 5 s between kicks, even when they miss (`rs_kickWait`). Landing one uses up the counter bonus.
+- **Rolling away from a kick** after 0.35 s, in any direction, diagonals included (`rs_kickRoll`). Other falls keep 0.7 s.
+- **The staff can be thrown** with the alternate attack. Both blades stay lit, but only one deals damage in flight
+  (`rs_throwOneBlade`).
+- **Combat** tab in the F7 menu.
+
+### Changed
+- **Pressing block again within 0.4 s** after a guard that blocked nothing no longer renews it: its time goes on, with no
+  perfect (`rs_guardResume`). A guard that blocked a saber blow, perfect or normal, can be pressed again at once, with a
+  fresh time and the right to a perfect (`rs_guardFree`).
+- **Heavy guard** only while walking with the walk key (`rs_heavyStill`). Standing still keeps the faster Posture recovery.
+- **Feint**: only up to about 60% of the swing, by style (`rs_feintLimit`, replaces `rs_feintWindow`), and it costs 4, 8, 12,
+  16... Posture in a row (`rs_feintPosture`, `rs_feintReset`). The first swing within 1 s after it, if blocked, adds 5
+  Posture (`rs_feintBonus`).
+- **Swings in a row in the same direction** press less: 15, 12, 9, 6 (`rs_repeatDrop`, `rs_repeatMin`, `rs_repeatReset`).
+- **Posture recovery**: starts after 3 s and falls 2 points per second (was 2 s and 3 points). Saved old defaults are updated
+  once; any other value stays. The Hardcore preset is now 3.5 s and 1 point.
+- The strike against someone on the ground (forward + attack) costs no Posture and leaves no opening (`rs_stabFree`), and
+  comes out right after a kick when the keys are already held.
+- Bots vary their swings, bait with feints, press again after a block and, from Knight up, choose between striking and
+  kicking. They now estimate swings from the real animation times.
+
 ## [1.3.1] - 2026-12-26
 
 ### Added

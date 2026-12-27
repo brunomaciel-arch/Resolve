@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.3.1" src="https://img.shields.io/badge/versão-1.3.1-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.3.2" src="https://img.shields.io/badge/versão-1.3.2-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -102,10 +102,11 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
   pode ser defendido; golpes pelas costas sempre acertam.
 - **Perfeito** (até 150 ms de guarda): sem dano, sua postura sobe só +3 e a de quem atacou sobe +20,
   com 0,4 s de desequilíbrio. **Bloqueio** (até 2 s): sem dano, +15 de postura. **Ruim** (mais de
-  2 s): metade do dano passa, +40 de postura. Soltar e apertar de novo em menos de 0,4 s nunca dá
-  perfeito.
-- **Postura.** Defender enche a sua barra; atacar é de graça. Ela volta a cair 2 s depois do último
-  ganho.
+  2 s): metade do dano passa, +40 de postura. Soltar e apertar de novo em menos de 0,4 s sem
+  ter defendido nada não renova a guarda: o tempo dela continua, sem perfeito. Quem defendeu um golpe de sabre pode reapertar
+  na hora, com a guarda nova e direito ao perfeito.
+- **Postura.** Defender enche a sua barra; atacar é de graça. Ela volta a cair 3 s depois do último
+  ganho, 2 pontos por segundo.
 - **Postura quebrada.** Barra cheia deixa você aberto por 3 s: sem bloquear nem atacar, e o próximo
   golpe é **decisivo** (+50% de dano). O golpe joga você para o lado aonde ia, e 0,6 s depois já dá para
   andar e tentar fugir dele.
@@ -113,7 +114,7 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
   seu sabre zumbe instável, uma batida grave acelera e a barra treme. Depois de um perfeito, a lâmina fica branca, um anel se
   fecha enquanto o seu contra-ataque causa dano a mais, e cada um seguido soa uma nota mais alto. Tudo opcional em
   **F7 › Guarda e Postura**.
-- **Guarda pesada.** Parado ou andando (tecla de andar) na guarda, os bloqueios custam metade, o
+- **Guarda pesada.** Andando com a tecla de andar na guarda, os bloqueios custam metade, o
   normal vai até 3 s e o ruim deixa passar só 25%. Correndo com a guarda erguida o personagem passa a
   andar, mas sem a guarda pesada.
 - **Swingblock** (como no *Movie Battles II*). Segure o bloqueio durante o seu golpe e a guarda sobe
@@ -123,9 +124,15 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
 - **Contra-ataque e desarme.** Depois de um perfeito, o próximo golpe em 0,6 s tira 25% a mais, e o outro não
   consegue erguer a guarda enquanto o braço está jogado para trás (1,2 s, com qualquer número de sabres); um
   perfeito contra quem está acima de 80 de postura arranca o sabre da mão dele.
-- **Finta.** Nos primeiros 0,6 s do golpe, a tecla do sabre cancela o ataque.
+- **Finta.** No começo do golpe (até cerca de 60% dele), a tecla do sabre cancela o ataque. Cada finta seguida custa mais da
+  sua Postura (4, 8, 12, 16...), e o primeiro golpe depois dela pressiona um pouco mais quem defende.
+- **Varie os golpes.** Golpes seguidos na mesma direção pressionam cada vez menos: 15, 12, 9, 6. Mudar a direção volta a 15.
+- **Chute, com tecla própria, em todos os estilos.** Depois do seu perfeito, é uma escolha: golpear tira mais vida; chutar
+  soma +15 de Postura e derruba. Também derruba quem está na abertura de um especial ou com 80 de Postura ou mais; nos
+  outros, +5 e um empurrão leve. São 5 s entre chutes, mesmo errando, e quem cai pode sair rolando depois de 0,35 s.
 - **Especiais** (estocada, kata, ataques saltando) passam pela guarda, mas custam 20 de postura a
-  quem usa e o deixam aberto por 1 s. **Chutes** só derrubam quem está exposto, e a guarda os segura.
+  quem usa e o deixam aberto por 1 s. O golpe em quem está caído (para a frente e ataque) é de
+  graça. **Chutes** são segurados pela guarda.
 - **A Força** não desliga sabres, e o Empurrão só derruba quem está com a postura em 80 ou mais.
 
 <p align="center"><img src="docs/images/menu_guard.jpg" alt="Aba Guarda e Postura do menu F7" width="80%"></p>
@@ -195,8 +202,8 @@ do sabre.
 - **Tiro devolvido no perfeito**: com a guarda erguida há menos de 150 ms, o tiro volta com 50% a mais de dano. Com
   **Defesa de sabre 3, todos vão para a sua mira**. Com 1 e 2, só o primeiro de cada guarda. Fora dessa janela, ele vai para
   onde o Jedi Academy manda.
-- **Defender tiros custa Postura**: um quinto do dano deles, quase o triplo disso com a guarda no vermelho, e metade parado
-  ou andando. Um segundo de tiros nunca custa mais que um golpe de sabre.
+- **Defender tiros custa Postura**: um quinto do dano deles, quase o triplo disso com a guarda no vermelho, e metade na
+  guarda pesada. Um segundo de tiros nunca custa mais que um golpe de sabre.
 - **Coldre sozinho**: 8 segundos sem mirar nem atirar e a pistola vai para a perna, as outras armas para as costas. Mirar
   traz de volta na hora.
 - **HUD**: nome, munição em segmentos e uma tira de troca de armas, poderes e itens no estilo do Resolve.
@@ -268,7 +275,8 @@ Servidor: `/rs_grapple 0-2` (2 = também nos duelos), `/rs_grappleRange`, `/rs_g
 | Ação | Tecla recomendada |
 |---|---|
 | Bloquear com o sabre / mirar com a arma (segurar) | Botão direito do mouse |
-| Ataque alternativo / tiro especial / chute / mirar com a pistola no Saber & Blaster Pistol (segurar) | Botão da rodinha |
+| Ataque alternativo (arremesso, até do bastão) / tiro especial / mirar com a pistola no Saber & Blaster Pistol (segurar) | Botão da rodinha |
+| Chute | `X`, se estiver livre |
 | Finta / ligar e desligar o sabre / guardar (segurar) | `1` |
 | Estilo do sabre | `L` |
 | Andar (guarda pesada) | `Shift` |
@@ -372,7 +380,7 @@ fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.3.1.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.3.2.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.

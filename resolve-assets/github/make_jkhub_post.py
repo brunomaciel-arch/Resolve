@@ -39,10 +39,10 @@ Hold block (right mouse button with the recommended keys). What happens depends 
 The saber follows the incoming swing on its own, so blocking is about timing and not aim. The guard covers 240 degrees: the front and the sides. Hits from behind always land.
 
 ## Posture
-- **Blocking fills your bar, and regular attacks are free.** Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 2 s after the last hit, slower while you run or attack and when you are low on health.
+- **Blocking fills your bar, and regular attacks are free.** Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 3 s after the last hit, 2 points per second, slower while you run or attack and when you are low on health.
 - **A full bar breaks your guard:** you are open for 3 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away.
 - **You feel the guard:** the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
-- **Heavy guard:** guarding while you walk or stand still halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
+- **Heavy guard:** guarding while you walk with the walk key halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
 ! menu_guard.jpg
 
 ## Attack and defense tools
@@ -51,10 +51,13 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **Disarm:** a perfect block against someone above 80 posture knocks the saber out of their hands.
 - **Swingblock** (as in Movie Battles II): hold block during your own swing and the guard comes up the moment it ends. Meanwhile, kicks and punches from the front do not get through.
 - **Quick attack:** in guard, hold attack too and release block. The swing skips its wind-up, for 10 posture.
-- **Feint:** in the first 0.6 s of a swing, the saber key cancels it.
+- **Feint:** early in a swing, the saber key cancels it. Each feint in a row costs more of your posture: 4, 8, 12, 16.
+- **Vary your swings:** blows in a row in the same direction press less and less, 15, 12, 9, 6. Changing direction brings it back to 15.
+- **Kick, on its own key, in every style:** after your perfect block, strike for more damage or kick for +15 posture and a knockdown. 5 s between kicks, and whoever falls can roll away.
+- **A guard with a memory:** tapping block at nothing does not renew it. Block a saber blow, and you can press again at once with a fresh guard, perfect included.
 - **Interrupt and clash:** hitting someone during their swing cancels it. Two swings that meet cancel each other and cost both players 10 posture.
 - **Special moves** go through the guard, but cost their user 20 posture and leave them open for 1 s.
-- **Kicks and punches** are stopped by the guard, and kicks only knock down someone who is already exposed.
+- **Kicks and punches** are stopped by the guard, and kicks only knock down someone who just took a perfect block, is recovering from a special or has 80 posture or more.
 - **The Force** cannot switch sabers off, and Push and Pull only knock down players at 80 posture or more.
 
 ## Fighting styles
@@ -185,7 +188,8 @@ Distance, height, shoulder, angle, tilt, field of view and smoothing, changed wi
 Put the `resolve` folder next to `base` and start `openjk.x86_64 +set fs_game resolve`. On EternalJK, add `+set fs_globalcfg 0`.
 ## Recommended keys
 - **Right mouse button:** block with the saber, aim with a gun (hold)
-- **Mouse wheel button:** alternate attack, special shot, kick
+- **Mouse wheel button:** saber throw, special shot
+- **X:** kick, if the key is free
 - **1:** feint, saber on and off, put the saber away (hold)
 - **L:** saber style
 - **Shift:** walk (heavy guard)
@@ -196,6 +200,16 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 
 # Version history
 1.0.3 was the first public release. 1.0.0 to 1.0.2 were test builds.
+## 1.3.2
+- Kicks have their own key and work in every style. After your perfect block they add 15 posture and knock down; whoever falls can roll away after 0.35 s, diagonals included.
+- The staff can be thrown, with both blades lit and the damage of a single saber.
+- Feints only work early in the swing and cost posture: 4, 8, 12, 16 in a row. The next swing presses a little more.
+- Swings in a row in the same direction press less: 15, 12, 9, 6.
+- Letting go and pressing block again no longer renews a guard that blocked nothing. After blocking a saber blow, the next press is free, perfect included.
+- The heavy guard now needs the walk key; standing still keeps the faster recovery.
+- Posture recovers more slowly: after 3 s, 2 points per second.
+- Bots use all of it: they vary their swings, bait with feints and choose between striking and kicking.
+- New Combat tab in the F7 menu, with a switch for each rule.
 ## 1.3.1
 - Shots blocked in the perfect window fly to your crosshair: all of them with Saber Defense 3, the first of each guard with 1 and 2.
 - Breaking a guard shoves the player to the side of the blow. After 0.6 s they can walk again and try to escape the decisive blow.

@@ -1,4 +1,4 @@
-RESOLVE 1.3.1 - timed saber combat for Jedi Academy
+RESOLVE 1.3.2 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
@@ -47,7 +47,7 @@ INSTALL (WINDOWS)
    used: EternalJK's own menus, HUD and features do not show up here.
 6. First time: main menu > Settings > Keys, RESOLVE tab, "Use recommended
    keys" (block on the right mouse button, alt attack on the wheel,
-   Resolve menu on F7).
+   kick on X if it is free, Resolve menu on F7).
 
 The game window shows OpenJK's name and icon: that comes from the engine,
 which the mod does not change. The .so files are for Linux; Windows
@@ -83,7 +83,10 @@ HOW BLOCKING WORKS
       up to 2 s ....... BLOCK: no damage, your posture +15.
       over 2 s ........ POOR: half the damage gets through, posture +40.
       key released .... NO BLOCK: full damage.
-- Anti-spam: releasing and pressing again within 0.4 s gives no perfect.
+- Anti-spam: releasing and pressing again within 0.4 s, after a guard that
+  blocked nothing, does not renew it: its time goes on, with no perfect
+  (/rs_guardResume). If it blocked a saber blow, perfect or normal, press
+  again at once: a fresh guard, perfect included (/rs_guardFree).
 - COUNTER: after a perfect, your next hit within 0.6 s deals 25% more.
   Releasing block in the middle of a parry frees your attack at once.
 - QUICK ATTACK: while guarding, press attack and hold both (a yellow
@@ -92,12 +95,11 @@ HOW BLOCKING WORKS
   posture.
 - DISARM: a perfect against someone above 80 posture knocks their saber
   away for 3 s.
-- HEAVY GUARD: guarding while standing or walking slowly (with the walk
-  key), blocks fill half the posture, "block" lasts up to 3 s and "poor"
-  lets only 25% through.
-- RUNNING IN GUARD: running with the guard up slows you to a walk, but it
-  is a normal guard. Only the walk key (or standing still) gives the heavy
-  guard.
+- HEAVY GUARD: guarding while walking with the walk key, blocks fill half the
+  posture, "block" lasts up to 3 s and "poor" lets only 25% through.
+- RUNNING IN GUARD: running with the guard up slows you to a walk, but it is a
+  normal guard. Only the walk key gives the heavy guard (/rs_heavyStill 1 =
+  standing still too, as before 1.3.2).
 - SWINGBLOCK (as in MB2): hold block during your swing and the guard
   comes up on its own the moment the swing ends, no new press needed.
   Meanwhile, kicks and punches from the front do not get through (as in
@@ -109,11 +111,36 @@ HOW BLOCKING WORKS
   swings that meet cancel each other and cost 10 posture each.
 - SPECIAL MOVES (lunge, kata, jumping attacks) go through the guard, but
   add +20 posture to the user and leave them open for 1 s.
-- FEINT: in the first 0.6 s of a swing, the saber toggle key ("weapon 1",
-  usually key 1) cancels the attack.
-- KICK (staff style only: direction + alt attack) only knocks down someone
-  exposed: broken posture, special-move opening, off balance or 80+
-  posture.
+- FEINT: early in a swing, up to about 60% of it, the saber toggle key
+  ("weapon 1", usually key 1) cancels the attack. The time depends on the
+  style: about 0.15 s with Tavion, 0.5 s with Strong (/rs_feintLimit).
+  Between two chained swings it always works. Feints in a row cost 4, 8, 12,
+  16... of your posture, back to 4 after 3 s without one (/rs_feintPosture,
+  /rs_feintReset). The first swing within 1 s after a feint, if blocked,
+  adds 5 more posture to the defender (/rs_feintBonus).
+- SAME DIRECTION: swings in a row in the same direction press less: 15, 12,
+  9, 6 (heavy guard: 7, 6, 4, 3). Changing direction, or 3 s without
+  swinging, goes back to 15 (/rs_repeatDrop, /rs_repeatMin, /rs_repeatReset).
+- KICK: its own key, in every saber style, with free hands and with a gun.
+  No key by default: Settings > Keys > RESOLVE > Kick (suggestion: X), or
+  /bind x +rs_kick. It goes the way you are moving; standing, forward.
+      just took your perfect ... +15 posture and falls
+      special-move opening ..... +5 and falls
+      80 posture or more ....... +5 and falls
+      posture already broken ... falls
+      none of these ............ +5 and a light nudge
+      guard or swingblock ...... stops the kick, +5 (half in heavy guard)
+  If the kick fills the bar, the posture breaks as usual, with no fall. After
+  your perfect it is a choice: attacking deals 25% more damage, kicking adds
+  posture. Kicking lowers your own guard. 5 s between kicks, even if they
+  miss (/rs_kickWait). Whoever falls from a kick can roll away, in any
+  direction, after 0.35 s (/rs_kickRoll). /rs_kick 0 = only the staff kicks,
+  as in JKA.
+- AGAINST SOMEONE ON THE GROUND: forward + attack near them is JKA's own
+  strike. It costs no posture and leaves no opening (/rs_stabFree).
+- STAFF THROW: the alternate attack throws the staff too. Both blades stay
+  lit, but only one deals damage in flight, as with a single saber
+  (/rs_throwOneBlade 0 = both).
 - THE GUARD STOPS KICKS AND PUNCHES from the front, with no damage or push,
   but costs +5 posture (half in heavy guard). Swingblock stops them too.
 
@@ -122,8 +149,8 @@ POSTURE
 -------
 - Starts at 0 and goes up to 100. Only DEFENDING fills it; attacking is
   free, and body hits take health without touching posture.
-- It drains on its own 2 s after the last rise, 3 points per second
-  (faster in heavy guard, slower while running, attacking or low on
+- It drains on its own 3 s after the last rise, 2 points per second (faster in
+  guard, standing or walking slowly, slower while running, attacking or low on
   health).
 - Full bar = POSTURE BROKEN: the saber is thrown up and you are open for
   3 s, unable to block, attack or use the Force. The first hit in that
@@ -417,7 +444,7 @@ Hold BLOCK to aim.
   them flies to your crosshair; with 1 and 2, only the first of each guard
   (/rs_gunPerfectAim 0 = never). Outside that window, as in JKA.
 - Blocking shots costs Posture: 20% of their damage (/rs_shotPosture), more
-  once the guard is in the red, half standing or walking. One second of fire
+  once the guard is in the red, half in the heavy guard. One second of fire
   never costs more than one saber blow.
 - Bots and saber NPCs block shots too (/rs_botShots). An Apprentice lets the
   Posture break; the others stop before that and dodge until it recovers.

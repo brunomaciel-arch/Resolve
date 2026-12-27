@@ -1,4 +1,4 @@
-RESOLVE 1.3.1 - combate de sabre por tempo para Jedi Academy
+RESOLVE 1.3.2 - combate de sabre por tempo para Jedi Academy
 (OpenJK e EternalJK)
 ============================================================
 Um projeto SDG.                                 (English: README.txt)
@@ -47,7 +47,7 @@ INSTALACAO (WINDOWS)
    usado: menus, HUD e recursos proprios do EternalJK nao aparecem aqui.
 6. Na primeira vez: menu principal > Configuracoes > Teclas, aba RESOLVE,
    botao "Usar teclas recomendadas" (bloqueio no botao direito, ataque
-   alternativo na rodinha, menu do Resolve no F7).
+   alternativo na rodinha, chute no X se estiver livre, menu do Resolve no F7).
 
 A janela do jogo mostra o nome e o icone do OpenJK: isso e do motor, que
 o mod nao altera. Os arquivos .so sao a versao Linux; o Windows ignora.
@@ -83,7 +83,11 @@ COMO O BLOQUEIO FUNCIONA
       ate 2 s ......... BLOQUEIO: sem dano, sua postura sobe +15.
       mais de 2 s ..... RUIM: metade do dano passa, sua postura sobe +40.
       tecla solta ..... SEM BLOQUEIO: dano inteiro.
-- Anti-spam: soltar e apertar de novo em menos de 0,4 s nao da perfeito.
+- Anti-spam: soltar e apertar de novo em menos de 0,4 s, depois de uma guarda
+  que nao defendeu nada, nao a renova: o tempo dela continua, sem perfeito
+  (/rs_guardResume). Se ela defendeu um golpe de sabre, no perfeito ou no
+  normal, reaperte na hora: guarda nova, com direito ao perfeito
+  (/rs_guardFree).
 - CONTRA-ATAQUE: depois de um perfeito, o seu proximo golpe em 0,6 s tira
   25% a mais. Soltar o bloqueio no meio de uma aparada libera o ataque na
   hora.
@@ -92,12 +96,12 @@ COMO O BLOQUEIO FUNCIONA
   seguro: o golpe sai direto, sem a preparacao. Custa 10 de postura.
 - DESARME: um perfeito contra quem esta com a postura acima de 80 arranca
   o sabre dele por 3 s.
-- GUARDA PESADA: na guarda parado ou andando devagar (com a tecla de
-  andar), os bloqueios enchem metade da postura, o "normal" vai ate 3 s e
-  o "ruim" deixa passar so 25% do dano.
-- CORRER NA GUARDA: correndo com a guarda erguida, o personagem passa a
-  andar, mas a guarda e a normal. So a tecla de andar (ou ficar parado) da
-  a guarda pesada.
+- GUARDA PESADA: na guarda, andando com a tecla de andar, os bloqueios enchem
+  metade da postura, o "normal" vai ate 3 s e o "ruim" deixa passar so 25% do
+  dano.
+- CORRER NA GUARDA: correndo com a guarda erguida, o personagem passa a andar,
+  mas a guarda e a normal. So a tecla de andar da a guarda pesada
+  (/rs_heavyStill 1 = parado tambem, como antes da 1.3.2).
 - SWINGBLOCK (como no MB2): segure o bloqueio durante o seu golpe e a
   guarda sobe sozinha assim que o golpe acaba, sem apertar de novo.
   Nesse meio tempo, chutes e socos pela frente nao entram (como na
@@ -109,11 +113,36 @@ COMO O BLOQUEIO FUNCIONA
   golpes que se chocam se cancelam e custam 10 de postura a cada um.
 - GOLPES ESPECIAIS (estocada, kata, ataque saltando) passam pela guarda,
   mas enchem +20 a postura de quem usou e o deixam 1 s aberto.
-- FINTA: nos primeiros 0,6 s de um golpe, a tecla de ligar o sabre
-  ("weapon 1", normalmente a tecla 1) cancela o ataque.
-- CHUTE (so no estilo bastao: direcao + ataque alternativo) so derruba
-  quem esta exposto: postura quebrada, abertura de especial, desequilibrado
-  ou com postura 80+.
+- FINTA: no comeco do golpe, ate cerca de 60% dele, a tecla de ligar o
+  sabre ("weapon 1", normalmente a tecla 1) cancela o ataque. O tempo depende
+  do estilo: uns 0,15 s no Tavion, 0,5 s no Forte (/rs_feintLimit). Entre dois
+  golpes encadeados sempre vale. Fintas seguidas custam 4, 8, 12, 16... da sua
+  postura, e voltam a 4 depois de 3 s sem fintar (/rs_feintPosture,
+  /rs_feintReset). O primeiro golpe ate 1 s depois de uma finta, se defendido,
+  soma mais 5 na postura de quem defendeu (/rs_feintBonus).
+- MESMA DIRECAO: golpes seguidos na mesma direcao pressionam menos: 15, 12, 9,
+  6 (na guarda pesada: 7, 6, 4, 3). Mudar a direcao, ou 3 s sem golpear, volta
+  a 15 (/rs_repeatDrop, /rs_repeatMin, /rs_repeatReset).
+- CHUTE: tecla propria, em todos os estilos de sabre, com as maos livres e
+  com arma de fogo. Vem sem tecla: Configuracoes > Teclas > RESOLVE > Chute
+  (sugestao: X), ou /bind x +rs_kick. Vai para o lado em que voce anda;
+  parado, para a frente.
+      acabou de levar o seu perfeito ... +15 de postura e cai
+      na abertura de um especial ....... +5 e cai
+      com 80 de postura ou mais ........ +5 e cai
+      com a postura ja quebrada ........ cai
+      nenhum desses .................... +5 e um empurrao leve
+      na guarda ou no swingblock ....... segura o chute, +5 (metade na pesada)
+  Se o chute encher a barra, a postura quebra como sempre, sem queda. Depois
+  do seu perfeito, e uma escolha: atacar tira 25% a mais de vida; chutar soma
+  postura. Chutar baixa a sua guarda. Sao 5 s entre chutes, mesmo errando
+  (/rs_kickWait). Quem cai por um chute pode sair rolando, para qualquer lado,
+  depois de 0,35 s (/rs_kickRoll). /rs_kick 0 = so o bastao chuta, como no JKA.
+- EM QUEM ESTA CAIDO: para a frente e ataque, perto dele, e o golpe proprio do
+  JKA. Nao custa postura nem deixa abertura (/rs_stabFree).
+- ARREMESSO DO BASTAO: o ataque alternativo arremessa tambem o bastao. As duas
+  laminas ficam acesas, mas so uma causa dano no voo, como num sabre comum
+  (/rs_throwOneBlade 0 = as duas).
 - A GUARDA SEGURA CHUTES E SOCOS pela frente, sem dano nem empurrao, mas
   custa +5 de postura (metade na guarda pesada). O swingblock tambem
   segura.
@@ -123,8 +152,8 @@ POSTURA
 -------
 - Comeca em 0 e vai ate 100. So quem DEFENDE enche a barra; atacar e de
   graca, e golpe no corpo tira vida sem mexer na postura.
-- Ela esvazia sozinha 2 s depois da ultima subida, 3 pontos por segundo
-  (mais rapido na guarda pesada, mais devagar correndo, atacando ou com
+- Ela esvazia sozinha 3 s depois da ultima subida, 2 pontos por segundo (mais
+  rapido na guarda, parado ou devagar, mais devagar correndo, atacando ou com
   pouca vida).
 - Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima e voce fica
   3 s aberto, sem bloquear, atacar nem usar a Forca. O primeiro golpe que
@@ -418,7 +447,7 @@ Segure o BLOQUEIO para mirar.
   para a sua mira; com 1 e 2, so o primeiro de cada guarda
   (/rs_gunPerfectAim 0 = nunca). Fora dessa janela, como no JKA.
 - Defender tiros custa Postura: 20% do dano deles (/rs_shotPosture), mais com
-  a guarda no vermelho, metade parado ou andando. Um segundo de tiros nunca
+  a guarda no vermelho, metade na guarda pesada. Um segundo de tiros nunca
   custa mais que um golpe de sabre.
 - Bots e NPCs com sabre tambem defendem tiros (/rs_botShots). O Aprendiz deixa
   a Postura quebrar; os outros param antes e desviam ate ela baixar.
