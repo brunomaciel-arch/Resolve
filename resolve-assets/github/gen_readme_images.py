@@ -199,7 +199,7 @@ def timing():
 	for xx in range(int(xa), int(xb), 14):
 		c.rectangle(xx, y - 52, 7, 3)
 		c.fill()
-	text((xa + xb) / 2, y - 62, "HEAVY GUARD: BLOCK UP TO 3 S", 15, (*CYAN, 0.85), align=1)
+	text((xa + xb) / 2, y - 62, "HEAVY GUARD: BLOCK UP TO 3 S, THEN 12.5% DAMAGE", 15, (*CYAN, 0.85), align=1)
 	# marcas
 	for ms, lab in ((0, "0"), (150, "150 ms"), (2000, "2 s"), (3000, "3 s")):
 		xx = X(ms)
