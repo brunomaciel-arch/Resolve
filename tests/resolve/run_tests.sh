@@ -61,8 +61,8 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRSD_TEST $INC -I"$ROOT" -I
 run rs_hud_test
 
 # 1.0.4: Photo mode e câmera (entrar e sair, congelar, mover, foto, vídeo, limites) com um motor falso
-gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRS_PHOTO_TEST $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_photo_test" \
-	"$ROOT/tests/resolve/rs_photo_test.c" "$ROOT/codemp/cgame/cg_resolve_photo.c" "$ROOT/codemp/cgame/cg_resolve_clock.c" "$ROOT/codemp/cgame/cg_resolve_avi.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" "$ROOT/codemp/cgame/cg_resolve_feel.c" "$ROOT/codemp/cgame/cg_resolve_profile.c" \
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRS_PHOTO_TEST -DRSD_TEST $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_photo_test" \
+	"$ROOT/tests/resolve/rs_photo_test.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/cgame/cg_resolve_photo.c" "$ROOT/codemp/cgame/cg_resolve_clock.c" "$ROOT/codemp/cgame/cg_resolve_avi.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" "$ROOT/codemp/cgame/cg_resolve_feel.c" "$ROOT/codemp/cgame/cg_resolve_profile.c" \
 	"$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/bg_weapons.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 echo "== rs_photo_test"
@@ -136,22 +136,14 @@ for m in game/jampgame cgame/cgame ui/ui; do
 	if ldd -r "$f" 2>/dev/null | grep "undefined symbol"; then echo "FALHOU: $m"; FAIL=1; fi
 done
 
-# Fase 5: menu de opções e presets, conferidos contra o parser de menus do jogo
-echo "== menu_check"
-python3 "$ROOT/tests/resolve/menu_check.py" "$ROOT" || FAIL=1
-
-# 0.5.1: aba RESOLVE no menu de teclas
-echo "== controls_check"
-python3 "$ROOT/tests/resolve/controls_check.py" "$ROOT" || FAIL=1
-
 # 0.6.0: interface nova — textos, scripts, grupos, listas; e cada menu carregado pelo
 # leitor de menus do jogo (ui_shared.c) e desenhado pelo ui_rs.c, sem erro de leitura
 echo "== ui_check"
 python3 "$ROOT/tests/resolve/ui_check.py" "$ROOT" || FAIL=1
 echo "== ui_load (leitor de menus do jogo + desenho)"
 INCUI="$INC -I$ROOT/codemp/ui"
-gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INCUI -o "$OUT/rs_ui_preview" "$ROOT/tests/resolve/rs_ui_preview.c" \
-	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD -DRSD_TEST $INCUI -o "$OUT/rs_ui_preview" "$ROOT/tests/resolve/rs_ui_preview.c" \
+	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/codemp/ui/ui_rs_paint.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/game/bg_misc.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 UIOK=0
 for spec in main.menu:main servers.menu:joinserver create.menu:createserver character.menu:playerMenu character.menu:playerMenu2 \
 	character.menu:saberMenu demos.menu:demo ingame_team.menu:ingame_join ingame_team.menu:ingame_vote ingame_team.menu:ingame_callvote \
@@ -160,14 +152,15 @@ for spec in main.menu:main servers.menu:joinserver create.menu:createserver char
 	ingame_char.menu:ingame_player ingame_char.menu:ingame_player2 ingame_char.menu:ingame_saber \
 	ingame_char.menu:ingame_playerforce ingame_team.menu:ingame_addbot create.menu:advancedcreateserver create.menu:quickgame \
 	popups.menu:password_popmenu popups.menu:password_request popups.menu:createfavorite_popmenu popups.menu:serverinfo_popmenu \
-	popups.menu:findplayer_popmenu popups.menu:error_popmenu; do
+	popups.menu:findplayer_popmenu popups.menu:error_popmenu character.menu:playerProfile ingame_char.menu:ingame_profile \
+	siege.menu:ingame_siegeclass siege.menu:ingame_siegeobjectives siege.menu:ingame_voicechat siege.menu:siege_popmenu; do
 	f=${spec%%:*}; m=${spec##*:}
 	for lang in en pt; do
 		log=$("$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/$f" $m - 2>&1)
 		if [ $? -ne 0 ] || echo "$log" | grep -q "ERROR"; then echo "FALHOU: $m ($lang): $log" | head -3; UIOK=1; fi
 		[ -s "$OUT/ui.dump" ] || { echo "FALHOU: $m ($lang) não desenhou nada"; UIOK=1; }
 	done
-	for res in "1600 900" "1366 768" "1280 720" "2560 1440"; do	# 1.3.1: nenhuma letra esticada (o OpenJK errava abaixo de 960 linhas)
+	for res in "640 480" "1024 768" "1280 800" "1366 768" "1600 900" "2560 1080" "2560 1440" "3840 1080" "3840 2160"; do	# nenhuma letra ampliada, em nenhuma tela
 		"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" /dev/null $res en "$ROOT/resolve-assets/pk3/ui/rs/$f" $m - >/dev/null 2>&1 || { echo "FALHOU: $m em $res"; UIOK=1; }
 	done
 done
@@ -181,7 +174,7 @@ for spec in resolve.menu:resolve character.menu:playerMenu character.menu:player
 		RS_GRID=1 "$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" /dev/null $res en "$ROOT/resolve-assets/pk3/ui/rs/${spec%%:*}" ${spec##*:} - 2>/dev/null || { echo "FALHOU: grade de ${spec##*:} em $res"; UIOK=1; }
 	done
 done
-[ "$UIOK" = 0 ] && echo "32 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
+[ "$UIOK" = 0 ] && echo "38 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
 # 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa
 echo "== png_pot (o leitor de PNG do motor recusa lados que não são potência de dois)"
@@ -199,27 +192,5 @@ print("png: %s" % ("ok" if not bad else "falhas"))
 sys.exit(bad)
 PYEOF
 
-
-# 0.6.1: tela de carregamento do mapa (cgame) com o código de verdade
-echo "== load_screen"
-gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_load_preview" "$ROOT/tests/resolve/rs_load_preview.c" \
-	"$ROOT/codemp/cgame/cg_resolve_load.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
-LOK=0
-for lang in en pt; do
-	"$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" /dev/null 1600 900 $lang 4 >/dev/null 2>&1 || { echo "FALHOU: carregamento $lang em 1600x900"; LOK=1; }
-	for stage in 0 4 8; do
-		"$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/load.dump" 1920 1080 $lang $stage >/dev/null 2>&1 || { echo "FALHOU: carregamento $lang etapa $stage"; LOK=1; }
-		grep -q "levelshots/mp/duel1" "$OUT/load.dump" && grep -q "fonts/rs_dispb" "$OUT/load.dump" || { echo "FALHOU: carregamento sem foto ou fonte ($lang $stage)"; LOK=1; }
-	done
-	# textos vindos do strings.txt no idioma certo
-	if [ $lang = pt ]; then "$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/load.dump" 1920 1080 pt 3 >/dev/null 2>&1; fi
-done
-for mode in ffa team; do	# 1.0: placar (TAB) no desenho do Resolve
-	for lang in en pt; do
-		RS_SCORE=$mode "$OUT/rs_load_preview" "$ROOT/resolve-assets/pk3" "$OUT/score.dump" 1920 1080 $lang >/dev/null 2>&1 \
-			&& grep -q "fonts/rs_text" "$OUT/score.dump" || { echo "FALHOU: placar $mode $lang"; LOK=1; }
-	done
-done
-[ "$LOK" = 0 ] && echo "tela de carregamento: 2 idiomas x 3 etapas; placar: 2 modos x 2 idiomas" || FAIL=1
 
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

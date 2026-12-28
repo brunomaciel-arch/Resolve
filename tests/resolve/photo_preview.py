@@ -102,7 +102,7 @@ for line in open(dump, encoding="latin-1"):
 		if name:
 			scenes.append((name, cur))
 		name, cur = line.split(None, 1)[1].strip(), []
-	elif line.startswith("Q "):
+	elif line.startswith(("Q ", "S ")):
 		cur.append(line.split())
 if name:
 	scenes.append((name, cur))

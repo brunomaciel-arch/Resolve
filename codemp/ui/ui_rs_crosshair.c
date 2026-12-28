@@ -91,8 +91,12 @@ void UI_RsBuildCrosshairs( void ) {
 	memset( rsCross, 0, sizeof( rsCross ) );
 	rsCross[0].image = trap->R_RegisterShaderNoMip( "gfx/rs/crosshair_none" );
 	rsCrossCount = 1;
+	Q_strncpyz( rsCross[1].path, "gfx/2d/crosshaira", sizeof( rsCross[1].path ) );	// a do Resolve vem primeiro
+	rsCross[1].stock = 1;
+	rsCross[1].image = rsCross[0].image;
+	rsCrossCount = 2;
 	RS_AddCrossFolder( "gfx/crosshairs", qfalse, qtrue );
-	for ( i = 0; i < NUM_CROSSHAIRS; i++ )
+	for ( i = 1; i < NUM_CROSSHAIRS; i++ )
 		RS_AddCross( va( "gfx/2d/crosshair%c", 'a' + i ), i + 1, qfalse );
 	RS_AddCrossFolder( "gfx/2d", qtrue, qfalse );
 	RS_AddCrossFolder( "gfx/rs/crosshair", qfalse, qfalse );
@@ -104,6 +108,11 @@ int UI_RsCrosshairCount( void ) {
 
 qhandle_t UI_RsCrosshairImage( int index ) {
 	return ( index >= 0 && index < rsCrossCount ) ? rsCross[index].image : 0;
+}
+
+// A mira do Resolve é desenhada pelo código, nítida em qualquer tamanho (no lugar da primeira do jogo)
+qboolean UI_RsCrosshairIsOwn( int index ) {
+	return ( index >= 0 && index < rsCrossCount && rsCross[index].stock == 1 ) ? qtrue : qfalse;
 }
 
 // Posição da mira em uso, -1 se ela não está na lista (pacote removido)

@@ -37,7 +37,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { exec "music music/t2_dpred/ImpBaseB_Action" ; }
 		onESC { play "sound/interface/esc.wav" ; close all ; open quitMenu ; }
@@ -45,9 +45,9 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
+			rsSub		"open"
 			decoration
 			visible			1
 		}
@@ -55,8 +55,9 @@
 		{
 			name		"wordmark"
 			type			0
-			rect			46 34 320 44
+			rect			96 66 420 104
 			rsStyle			22		// WORDMARK
+			rsUnit		"tag"
 			decoration
 			visible			1
 		}
@@ -64,10 +65,11 @@
 		{
 			name		"nav_servers"
 			type			1
-			rect			70 120 230 28
+			rect			84 268 420 62
 			rsStyle			1		// NAV
 			text		@RS_NAV_SERVERS
-			descText		@RS_NAV_SERVERS_D
+			textscale			4
+			rsSub		@RS_NAV_SERVERS_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open joinserver ; }
 		}
@@ -75,10 +77,11 @@
 		{
 			name		"nav_create"
 			type			1
-			rect			70 148 230 28
+			rect			84 330 420 62
 			rsStyle			1		// NAV
 			text		@RS_NAV_CREATE
-			descText		@RS_NAV_CREATE_D
+			textscale			4
+			rsSub		@RS_NAV_CREATE_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open createserver ; }
 		}
@@ -86,10 +89,11 @@
 		{
 			name		"nav_quick"
 			type			1
-			rect			70 176 230 28
+			rect			84 392 420 62
 			rsStyle			1		// NAV
 			text		@RS_NAV_QUICK
-			descText		@RS_NAV_QUICK_D
+			textscale			4
+			rsSub		@RS_NAV_QUICK_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open quickgame ; }
 		}
@@ -97,10 +101,11 @@
 		{
 			name		"nav_profile"
 			type			1
-			rect			70 204 230 28
+			rect			84 454 420 62
 			rsStyle			1		// NAV
 			text		@RS_NAV_PROFILE
-			descText		@RS_NAV_PROFILE_D
+			textscale			4
+			rsSub		@RS_NAV_PROFILE_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open playerMenu ; }
 		}
@@ -108,10 +113,11 @@
 		{
 			name		"nav_settings"
 			type			1
-			rect			70 232 230 28
+			rect			84 516 420 62
 			rsStyle			1		// NAV
 			text		@RS_NAV_SETTINGS
-			descText		@RS_NAV_SETTINGS_D
+			textscale			4
+			rsSub		@RS_NAV_SETTINGS_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open setup_menu ; }
 		}
@@ -119,10 +125,11 @@
 		{
 			name		"nav_resolve"
 			type			1
-			rect			70 260 230 28
+			rect			84 578 420 62
 			rsStyle			1		// NAV
-			text		@RS_NAV_RESOLVE
-			descText		@RS_NAV_RESOLVE_D
+			text		"Resolve"
+			textscale			4
+			rsSub		@RS_NAV_RESOLVE_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open resolve ; }
 		}
@@ -130,10 +137,11 @@
 		{
 			name		"nav_demos"
 			type			1
-			rect			70 288 230 28
+			rect			84 640 420 62
 			rsStyle			1		// NAV
-			text		@RS_NAV_DEMOS
-			descText		@RS_NAV_DEMOS_D
+			text		"Demos"
+			textscale			4
+			rsSub		@RS_NAV_DEMOS_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open demo ; }
 		}
@@ -141,120 +149,20 @@
 		{
 			name		"nav_quit"
 			type			1
-			rect			70 326 230 28
+			rect			84 722 420 56
 			rsStyle			1		// NAV
 			text		@RS_NAV_QUIT
+			textscale			3.4
 			rsColor			1 0.231 0.306 1
-			descText		@RS_NAV_QUIT_D
 			visible			1
 			action { play "sound/weapons/saber/saberoff" ; close all ; open quitMenu ; }
 		}
 		itemDef
 		{
-			name		"caption"
-			type			0
-			rect			70 366 280 36
-			rsStyle			19		// CAPTION
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"player"
-			type			1
-			rect			46 414 150 34
-			rsStyle			23		// PLAYERCARD
-			descText		@RS_NAV_CARD_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; close all ; open playerProfile ; }
-		}
-		itemDef
-		{
-			name		"pfl0"
-			type			0
-			rect			206 419 56 10
-			rsStyle			7		// TEXT
-			text		@RS_PF_KILLS
-			font			7
-			textscale			0.62
-			forecolor			0.949 0.965 0.98 0.5
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"pfm0"
-			type			0
-			rect			206 430 56 14
-			rsStyle			7		// TEXT
-			font			6
-			textscale			1.25
-			forecolor			0.247 0.878 1 1
-			cvar		"ui_rsPfMainKills"
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"pfl1"
-			type			0
-			rect			264 419 86 10
-			rsStyle			7		// TEXT
-			text		@RS_PF_DUELS
-			font			7
-			textscale			0.62
-			forecolor			0.949 0.965 0.98 0.5
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"pfm1"
-			type			0
-			rect			264 430 86 14
-			rsStyle			7		// TEXT
-			font			6
-			textscale			1.25
-			forecolor			0.247 0.878 1 1
-			cvar		"ui_rsPfMainDuels"
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"version"
-			type			0
-			rect			46 452 240 12
-			rsStyle			7		// TEXT
-			text		"*ui_rsVersion"
-			font			9
-			textscale			0.6
-			forecolor			0.949 0.965 0.98 0.35
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"lang_lbl"
-			type			0
-			rect			620 36 110 16
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_LANGUAGE
-			font			7
-			textscale			0.7
-			textalign			2
-			forecolor			0.949 0.965 0.98 0.5
-			decoration
-			visible			1
-		}
-		itemDef
-		{
 			name		"lang_en"
 			type			1
-			rect			738 34 32 18
+			rect			1634 72 98 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			1
 			text		"EN"
 			rsSel			"ui_rsLang=en"
 			visible			1
@@ -264,9 +172,8 @@
 		{
 			name		"lang_pt"
 			type			1
-			rect			774 34 32 18
+			rect			1726 72 98 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			1
 			text		"PT"
 			rsSel			"ui_rsLang=pt"
 			visible			1
@@ -274,11 +181,32 @@
 		}
 		itemDef
 		{
-			name		"st_sec"
+			name		"version"
 			type			0
-			rect			590 120 216 14
+			rect			1024 126 800 24
+			rsStyle			7		// TEXT
+			text		"*ui_rsVersion"
+			font			9
+			textscale			1.6
+			textalign			2
+			forecolor			0.949 0.965 0.98 0.7
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"st_bg"
+			type			0
+			rect			1354 602 470 338
+			rsStyle			8		// PANEL
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			1382 630 414 18
 			rsStyle			6		// SECTION
-			rsAnchor			1
 			text		@RS_MAIN_STATUS
 			decoration
 			visible			1
@@ -287,9 +215,8 @@
 		{
 			name		"st_0"
 			type			12
-			rect			590 140 216 20
+			rect			1382 656 414 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_ST_PRESET
 			cvar		"ui_rsPreset"
 			cvarFloatList	{ @RS_PRESET_TRAIN 1 @RS_PRESET_STD 2 @RS_PRESET_HARD 3 }
@@ -301,9 +228,8 @@
 		{
 			name		"st_1"
 			type			0
-			rect			590 161 216 20
+			rect			1382 700 414 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_ST_PERFECT
 			cvar		"rs_pbWindow"
 			rsUnit		"ms"
@@ -314,10 +240,9 @@
 		{
 			name		"st_2"
 			type			12
-			rect			590 182 216 20
+			rect			1382 744 414 44
 			rsStyle			21		// KV
-			rsAnchor			1
-			text		@RS_ST_BOTS
+			text		"Bots"
 			cvar		"rs_botSkill"
 			cvarFloatList	{ @RS_BOTS_ADDBOT 0 @RS_BOTS_1 1 @RS_BOTS_2 2 @RS_BOTS_3 3 @RS_BOTS_4 4 }
 			decoration
@@ -327,101 +252,11 @@
 		{
 			name		"st_3"
 			type			12
-			rect			590 203 216 20
+			rect			1382 788 414 44
 			rsStyle			21		// KV
-			rsAnchor			1
-			text		@RS_ST_HUD
+			text		"HUD"
 			cvar		"rs_hudStyle"
-			cvarFloatList	{ @RS_HUD_0 0 @RS_HUD_1 1 @RS_HUD_2 2 }
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"new_sec"
-			type			0
-			rect			590 246 216 14
-			rsStyle			6		// SECTION
-			rsAnchor			1
-			text		@RS_MAIN_NEW
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"news_0"
-			type			0
-			rect			590 270 5 5
-			rsStyle			10		// DIAMOND
-			rsAnchor			1
-			forecolor			0.247 0.878 1 1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"newst_0"
-			type			0
-			rect			600 264 206 26
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_NEWS_1
-			font			7
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.7
-			autowrapped
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"news_1"
-			type			0
-			rect			590 298 5 5
-			rsStyle			10		// DIAMOND
-			rsAnchor			1
-			forecolor			0.247 0.878 1 1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"newst_1"
-			type			0
-			rect			600 292 206 26
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_NEWS_2
-			font			7
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.7
-			autowrapped
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"news_2"
-			type			0
-			rect			590 326 5 5
-			rsStyle			10		// DIAMOND
-			rsAnchor			1
-			forecolor			0.247 0.878 1 1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"newst_2"
-			type			0
-			rect			600 320 206 26
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_NEWS_3
-			font			7
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.7
-			autowrapped
+			cvarFloatList	{ @RS_HUD_1 1 @RS_HUD_2 2 }
 			decoration
 			visible			1
 		}
@@ -429,21 +264,79 @@
 		{
 			name		"go"
 			type			1
-			rect			590 362 120 22
+			rect			1382 856 414 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
 			text		@RS_PLAY_NOW
-			descText		@RS_PLAY_NOW_D
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open createserver ; }
 		}
 		itemDef
 		{
+			name		"player"
+			type			1
+			rect			96 974 300 62
+			rsStyle			23		// PLAYERCARD
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; open playerProfile ; }
+		}
+		itemDef
+		{
+			name		"pfm0"
+			type			0
+			rect			430 974 160 34
+			rsStyle			7		// TEXT
+			font			6
+			textscale			3.2
+			forecolor			0.247 0.878 1 1
+			cvar		"ui_rsPfMainKills"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfl0"
+			type			0
+			rect			430 1008 160 26
+			rsStyle			7		// TEXT
+			text		@RS_PF_KILLS_L
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfm1"
+			type			0
+			rect			560 974 160 34
+			rsStyle			7		// TEXT
+			font			6
+			textscale			3.2
+			forecolor			0.247 0.878 1 1
+			cvar		"ui_rsPfMainDuels"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfl1"
+			type			0
+			rect			560 1008 160 26
+			rsStyle			7		// TEXT
+			text		@RS_PF_DUELS_L
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			decoration
+			visible			1
+		}
+		itemDef
+		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_MAIN
 			decoration
 			visible			1

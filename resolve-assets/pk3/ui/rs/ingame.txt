@@ -1,4 +1,4 @@
-// RESOLVE: gerado por resolve-assets/gen_ui.py. Menus dentro do jogo (ui_rsTheme 1).
+// RESOLVE: gerado por resolve-assets/gen_ui.py. Menus dentro do jogo.
 {
 	loadMenu { "ui/rs/ingame.menu" }
 	loadMenu { "ui/rs/ingame_team.menu" }
@@ -6,13 +6,5 @@
 	loadMenu { "ui/rs/ingame_settings.menu" }
 	loadMenu { "ui/rs/resolve.menu" }
 	loadMenu { "ui/rs/leave.menu" }
-	loadMenu { "ui/jamp/connect.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_about.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_siegeobjectives.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_orders.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_voicechat.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/siege_msg.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/siege_class.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/vid_warning.menu" }	// original do jogo, com o tema
-	loadMenu { "ui/jamp/ingame_objectives.menu" }	// original do jogo, com o tema
+	loadMenu { "ui/rs/siege.menu" }
 }

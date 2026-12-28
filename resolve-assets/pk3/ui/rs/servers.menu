@@ -9,7 +9,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		outOfBoundsClick
 		onOpen { uiScript UpdateFilter ; }
@@ -18,9 +18,8 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
 			decoration
 			visible			1
 		}
@@ -28,10 +27,10 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_SB_TITLE
-			rsSub		@RS_BACK
+			text		@RS_NAV_SERVERS
+			rsUnit		"servers"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript closeJoin ; open main ; }
 		}
@@ -39,9 +38,8 @@
 		{
 			name		"netsource"
 			type			8
-			rect			40 62 182 22
-			rsStyle			3		// ROW
-			text		@RS_SB_SOURCE
+			rect			96 160 170 48
+			rsStyle			34		// DROP
 			descText		@RS_SB_SOURCE_D
 			ownerdraw			220
 			visible			1
@@ -51,9 +49,8 @@
 		{
 			name		"netfilter"
 			type			8
-			rect			226 62 182 22
-			rsStyle			3		// ROW
-			text		@RS_SB_FILTER
+			rect			274 160 206 48
+			rsStyle			34		// DROP
 			descText		@RS_SB_FILTER_D
 			ownerdraw			222
 			visible			1
@@ -63,9 +60,8 @@
 		{
 			name		"gametypefilter"
 			type			8
-			rect			412 62 182 22
-			rsStyle			3		// ROW
-			text		@RS_SB_MODE
+			rect			488 160 230 48
+			rsStyle			34		// DROP
 			descText		@RS_SB_MODE_D
 			ownerdraw			253
 			visible			1
@@ -75,10 +71,11 @@
 		{
 			name		"viewEmpty"
 			type			11
-			rect			40 86 182 22
+			rect			726 162 176 44
 			rsStyle			3		// ROW
 			text		@RS_SB_EMPTY
 			cvar		"ui_browserShowEmpty"
+			rsUnit		"bare"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript RefreshFilter ; }
 		}
@@ -86,20 +83,11 @@
 		{
 			name		"viewFull"
 			type			11
-			rect			226 86 182 22
+			rect			902 162 176 44
 			rsStyle			3		// ROW
 			text		@RS_SB_FULL
 			cvar		"ui_browserShowFull"
-			visible			1
-			action { play "sound/interface/button1.wav" ; uiScript RefreshFilter ; }
-		}
-		itemDef
-		{
-			name		"refresh"
-			type			1
-			rect			412 86 87 22
-			rsStyle			5		// GHOST
-			text		@RS_SB_REFRESH
+			rsUnit		"bare"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript RefreshFilter ; }
 		}
@@ -107,7 +95,7 @@
 		{
 			name		"newlist"
 			type			1
-			rect			503 86 97 22
+			rect			1214 160 122 48
 			rsStyle			5		// GHOST
 			text		@RS_SB_NEWLIST
 			visible			1
@@ -115,11 +103,22 @@
 		}
 		itemDef
 		{
+			name		"refresh"
+			type			1
+			rect			1088 160 122 48
+			rsStyle			5		// GHOST
+			text		@RS_SB_REFRESH
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript RefreshFilter ; }
+		}
+		itemDef
+		{
 			name		"col_0"
 			type			1
-			rect			40 116 246 18
+			rect			114 246 440 28
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_SERVER
+			textalign			0
 			rsSel			"=0"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 0 ; }
@@ -128,9 +127,10 @@
 		{
 			name		"col_1"
 			type			1
-			rect			286 116 104 18
+			rect			570 246 320 28
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_MAP
+			textalign			0
 			rsSel			"=1"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 1 ; }
@@ -139,9 +139,10 @@
 		{
 			name		"col_2"
 			type			1
-			rect			390 116 72 18
+			rect			870 246 140 28
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_PLAYERS
+			textalign			2
 			rsSel			"=2"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 2 ; }
@@ -150,9 +151,10 @@
 		{
 			name		"col_3"
 			type			1
-			rect			462 116 64 18
+			rect			1048 246 200 28
 			rsStyle			27		// COLHEAD
 			text		@RS_SB_C_MODE
+			textalign			0
 			rsSel			"=3"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 3 ; }
@@ -161,9 +163,10 @@
 		{
 			name		"col_4"
 			type			1
-			rect			526 116 48 18
+			rect			1174 246 144 28
 			rsStyle			27		// COLHEAD
-			text		@RS_SB_C_PING
+			text		"Ping"
+			textalign			2
 			rsSel			"=4"
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerSort 4 ; }
@@ -172,52 +175,22 @@
 		{
 			name		"serverlist"
 			type			6
-			rect			40 136 560 250
+			rect			96 280 1240 598
 			rsStyle			26		// LIST
-			rsAnchor			2
 			rsSub		@RS_SB_EMPTYLIST
 			feeder			2
 			elementwidth			120
-			elementheight			20
+			elementheight			46
 			elementtype			0
-			columns			5 2 40 258  248 40 104  352 5 64  424 20 100  488 20 47
+			columns			5 0 440 64  456 320 64  796 -100 64  934 200 64  1100 -104 64
 			visible			1
 			doubleClick { uiScript checkpassword ; }
 		}
 		itemDef
 		{
-			name		"status"
-			type			0
-			rect			40 392 420 16
-			rsStyle			29		// STATUS
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"passwordText"
-			type			1
-			rect			40 414 92 22
-			rsStyle			5		// GHOST
-			text		@RS_SB_PASSWORD
-			visible			1
-			action { play "sound/interface/button1.wav" ; open password_popmenu ; }
-		}
-		itemDef
-		{
-			name		"createFavoriteText"
-			type			1
-			rect			136 414 92 22
-			rsStyle			5		// GHOST
-			text		@RS_SB_NEWFAV
-			visible			1
-			action { play "sound/interface/button1.wav" ; open createfavorite_popmenu ; }
-		}
-		itemDef
-		{
 			name		"addFavorite"
 			type			1
-			rect			232 414 92 22
+			rect			96 906 178 48
 			rsStyle			5		// GHOST
 			text		@RS_SB_ADDFAV
 			ownerdrawFlag			4096
@@ -228,7 +201,7 @@
 		{
 			name		"delfavorite"
 			type			1
-			rect			232 414 92 22
+			rect			96 906 178 48
 			rsStyle			5		// GHOST
 			text		@RS_SB_DELFAV
 			ownerdrawFlag			4
@@ -237,9 +210,19 @@
 		}
 		itemDef
 		{
+			name		"createFavoriteText"
+			type			1
+			rect			284 906 180 48
+			rsStyle			5		// GHOST
+			text		@RS_SB_NEWFAV
+			visible			1
+			action { play "sound/interface/button1.wav" ; open createfavorite_popmenu ; }
+		}
+		itemDef
+		{
 			name		"serverinfoText"
 			type			1
-			rect			328 414 92 22
+			rect			474 906 91 48
 			rsStyle			5		// GHOST
 			text		@RS_SB_INFO
 			visible			1
@@ -249,7 +232,7 @@
 		{
 			name		"findplayerText"
 			type			1
-			rect			424 414 92 22
+			rect			575 906 186 48
 			rsStyle			5		// GHOST
 			text		@RS_SB_FIND
 			visible			1
@@ -257,11 +240,42 @@
 		}
 		itemDef
 		{
+			name		"passwordText"
+			type			1
+			rect			771 906 146 48
+			rsStyle			5		// GHOST
+			text		@RS_SB_PASSWORD
+			visible			1
+			action { play "sound/interface/button1.wav" ; open password_popmenu ; }
+		}
+		itemDef
+		{
+			name		"mark"
+			type			0
+			rect			1168 923 14 14
+			rsStyle			10		// DIAMOND
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			1190 918 150 24
+			rsStyle			7		// TEXT
+			text		@RS_SB_USES
+			font			7
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.75
+			decoration
+			visible			1
+		}
+		itemDef
+		{
 			name		"card"
 			type			0
-			rect			614 62 200 324
+			rect			1394 160 430 700
 			rsStyle			28		// BROWSERINFO
-			rsAnchor			1
 			rsSub		@RS_SB_PICK
 			decoration
 			visible			1
@@ -270,9 +284,8 @@
 		{
 			name		"join_button"
 			type			1
-			rect			674 410 140 26
+			rect			1394 902 430 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
 			text		@RS_SB_JOIN
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript checkpassword ; }
@@ -281,9 +294,8 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_SERVERS
 			decoration
 			visible			1

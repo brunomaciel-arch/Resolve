@@ -683,22 +683,6 @@ void _UI_DrawRect( float x, float y, float width, float height, float size, cons
 	trap->R_SetColor( NULL );
 }
 
-// RESOLVE: fontes da interface nova (5..10) e tema nos menus originais; pode ajustar a escala
-static int MenuFontToHandleScaled(int iMenuFont, float *scale)
-{
-	int h = RS_UI_FontHandle(iMenuFont, scale);
-	if (h)
-		return h;
-	switch (iMenuFont)
-	{
-		case 1: return uiInfo.uiDC.Assets.qhSmallFont;
-		case 2: return uiInfo.uiDC.Assets.qhMediumFont;
-		case 3: return uiInfo.uiDC.Assets.qhBigFont;
-		case 4: return uiInfo.uiDC.Assets.qhSmall2Font;
-	}
-	return uiInfo.uiDC.Assets.qhMediumFont;
-}
-
 int MenuFontToHandle(int iMenuFont)
 {
 	switch (iMenuFont)
@@ -714,14 +698,14 @@ int MenuFontToHandle(int iMenuFont)
 
 int Text_Width(const char *text, float scale, int iMenuFont)
 {
-	int iFontIndex = MenuFontToHandleScaled(iMenuFont, &scale);
+	int iFontIndex = MenuFontToHandle(iMenuFont);
 
 	return trap->R_Font_StrLenPixels(text, iFontIndex, scale);
 }
 
 int Text_Height(const char *text, float scale, int iMenuFont)
 {
-	int iFontIndex = MenuFontToHandleScaled(iMenuFont, &scale);
+	int iFontIndex = MenuFontToHandle(iMenuFont);
 
 	return trap->R_Font_HeightPixels(iFontIndex, scale);
 }
@@ -730,7 +714,7 @@ void Text_Paint(float x, float y, float scale, vec4_t color, const char *text, f
 {
 	int iStyleOR = 0;
 
-	int iFontIndex = MenuFontToHandleScaled(iMenuFont, &scale);
+	int iFontIndex = MenuFontToHandle(iMenuFont);
 	//
 	// kludge.. convert JK2 menu styles to SOF2 printstring ctrl codes...
 	//
@@ -843,7 +827,7 @@ void UI_LoadNonIngame() {
 	if (menuSet == NULL || menuSet[0] == '\0') {
 		menuSet = "ui/jampmenus.txt";
 	}
-	menuSet = RS_UI_MenuSet(menuSet, qfalse);	// RESOLVE
+	menuSet = RS_UI_MenuSet(qfalse);	// RESOLVE
 	UI_LoadMenus(menuSet, qfalse);
 	uiInfo.inGameLoad = qfalse;
 }
@@ -1439,6 +1423,7 @@ qboolean Load_Menu(int handle) {
 void UI_RsLoadMenus( void );	// RESOLVE: ui_resolve.c
 void UI_RsPlayDemo( const char *name );	// RESOLVE 1.2.0
 void UI_RsDefaultKeys( void );	// RESOLVE: ui_resolve.c
+void UI_RsApplyPreset( void );
 void UI_RsProfileFrame( void );	// RESOLVE 1.3.1: ui_resolve.c
 void UI_RsProfileReset( void );
 void UI_RsProfileModel( void );
@@ -1520,7 +1505,7 @@ void UI_Load( void ) {
 	if (menuSet == NULL || menuSet[0] == '\0') {
 		menuSet = "ui/jampmenus.txt";
 	}
-	menuSet = (char *)RS_UI_MenuSet(menuSet, uiInfo.inGameLoad);	// RESOLVE
+	menuSet = (char *)RS_UI_MenuSet(uiInfo.inGameLoad);	// RESOLVE
 
 	String_Init();
 
@@ -6209,6 +6194,8 @@ static void UI_RunMenuScript(char **args)
 			trap->Cmd_ExecuteText( EXEC_APPEND, "ui_load\n" );
 		} else if (Q_stricmp(name, "rs_dismember") == 0) {	// RESOLVE 1.0.4: no próprio jogo, a opção do menu vale também para o servidor
 			trap->Cvar_Set( "rs_dismember", UI_Cvar_VariableString( "rs_dismemberView" ) );
+		} else if (Q_stricmp(name, "rs_applyPreset") == 0) {	// RESOLVE 1.3.3
+			UI_RsApplyPreset();
 		} else if (Q_stricmp(name, "rs_profileModel") == 0) {	// RESOLVE 1.3.1: aba Perfil
 			UI_RsProfileModel();
 		} else if (Q_stricmp(name, "rs_displayGet") == 0) {	// RESOLVE 1.3.1: Configurações, Tela
@@ -9927,11 +9914,11 @@ void UI_Init( qboolean inGameLoad ) {
 #if 1
 	if (inGameLoad)
 	{
-		UI_LoadMenus(RS_UI_MenuSet("ui/jampingame.txt", qtrue), qtrue);	// RESOLVE
+		UI_LoadMenus(RS_UI_MenuSet(qtrue), qtrue);	// RESOLVE
 	}
 	else if (!ui_bypassMainMenuLoad.integer)
 	{
-		UI_LoadMenus(RS_UI_MenuSet(menuSet, qfalse), qtrue);	// RESOLVE
+		UI_LoadMenus(RS_UI_MenuSet(qfalse), qtrue);	// RESOLVE
 	}
 #else //this was adding quite a giant amount of time to the load time
 	UI_LoadMenus(menuSet, qtrue);
@@ -10181,129 +10168,9 @@ void UI_MouseEvent( int dx, int dy )
 	}
 }
 
-static void UI_ReadableSize ( char *buf, int bufsize, int value )
-{
-	if (value > 1024*1024*1024 ) { // gigs
-		Com_sprintf( buf, bufsize, "%d", value / (1024*1024*1024) );
-		Com_sprintf( buf+strlen(buf), bufsize-strlen(buf), ".%02d GB",
-			(value % (1024*1024*1024))*100 / (1024*1024*1024) );
-	} else if (value > 1024*1024 ) { // megs
-		Com_sprintf( buf, bufsize, "%d", value / (1024*1024) );
-		Com_sprintf( buf+strlen(buf), bufsize-strlen(buf), ".%02d MB",
-			(value % (1024*1024))*100 / (1024*1024) );
-	} else if (value > 1024 ) { // kilos
-		Com_sprintf( buf, bufsize, "%d KB", value / 1024 );
-	} else { // bytes
-		Com_sprintf( buf, bufsize, "%d bytes", value );
-	}
-}
-
-// Assumes time is in msec
-static void UI_PrintTime ( char *buf, int bufsize, int time ) {
-	time /= 1000;  // change to seconds
-
-	if (time > 3600) { // in the hours range
-		Com_sprintf( buf, bufsize, "%d hr %2d min", time / 3600, (time % 3600) / 60 );
-	} else if (time > 60) { // mins
-		Com_sprintf( buf, bufsize, "%2d min %2d sec", time / 60, time % 60 );
-	} else { // secs
-		Com_sprintf( buf, bufsize, "%2d sec", time );
-	}
-}
-
 void Text_PaintCenter(float x, float y, float scale, vec4_t color, const char *text, float adjust, int iMenuFont) {
 	int len = Text_Width(text, scale, iMenuFont);
 	Text_Paint(x - len / 2, y, scale, color, text, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE, iMenuFont);
-}
-
-static void UI_DisplayDownloadInfo( const char *downloadName, float centerPoint, float yStart, float scale, int iMenuFont) {
-	char sDownLoading[256];
-	char sEstimatedTimeLeft[256];
-	char sTransferRate[256];
-	char sOf[20];
-	char sCopied[256];
-	char sSec[20];
-	//
-	int downloadSize, downloadCount, downloadTime;
-	char dlSizeBuf[64], totalSizeBuf[64], xferRateBuf[64], dlTimeBuf[64];
-	int xferRate;
-	int leftWidth;
-	const char *s;
-
-	vec4_t colorLtGreyAlpha = {0, 0, 0, .5};
-
-	UI_FillRect( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, colorLtGreyAlpha );
-
-	s = GetCRDelineatedString("MENUS","DOWNLOAD_STUFF", 0);	// "Downloading:"
-	Q_strncpyz(sDownLoading,s?s:"", sizeof(sDownLoading));
-	s = GetCRDelineatedString("MENUS","DOWNLOAD_STUFF", 1);	// "Estimated time left:"
-	Q_strncpyz(sEstimatedTimeLeft,s?s:"", sizeof(sEstimatedTimeLeft));
-	s = GetCRDelineatedString("MENUS","DOWNLOAD_STUFF", 2);	// "Transfer rate:"
-	Q_strncpyz(sTransferRate,s?s:"", sizeof(sTransferRate));
-	s = GetCRDelineatedString("MENUS","DOWNLOAD_STUFF", 3);	// "of"
-	Q_strncpyz(sOf,s?s:"", sizeof(sOf));
-	s = GetCRDelineatedString("MENUS","DOWNLOAD_STUFF", 4);	// "copied"
-	Q_strncpyz(sCopied,s?s:"", sizeof(sCopied));
-	s = GetCRDelineatedString("MENUS","DOWNLOAD_STUFF", 5);	// "sec."
-	Q_strncpyz(sSec,s?s:"", sizeof(sSec));
-
-	downloadSize = trap->Cvar_VariableValue( "cl_downloadSize" );
-	downloadCount = trap->Cvar_VariableValue( "cl_downloadCount" );
-	downloadTime = trap->Cvar_VariableValue( "cl_downloadTime" );
-
-	leftWidth = 320;
-
-	UI_SetColor(colorWhite);
-
-	Text_PaintCenter(centerPoint, yStart + 112, scale, colorWhite, sDownLoading, 0, iMenuFont);
-	Text_PaintCenter(centerPoint, yStart + 192, scale, colorWhite, sEstimatedTimeLeft, 0, iMenuFont);
-	Text_PaintCenter(centerPoint, yStart + 248, scale, colorWhite, sTransferRate, 0, iMenuFont);
-
-	if (downloadSize > 0) {
-		s = va( "%s (%d%%)", downloadName, (int)( (float)downloadCount * 100.0f / downloadSize ) );
-	} else {
-		s = downloadName;
-	}
-
-	Text_PaintCenter(centerPoint, yStart+136, scale, colorWhite, s, 0, iMenuFont);
-
-	UI_ReadableSize( dlSizeBuf,		sizeof dlSizeBuf,		downloadCount );
-	UI_ReadableSize( totalSizeBuf,	sizeof totalSizeBuf,	downloadSize );
-
-	if (downloadCount < 4096 || !downloadTime) {
-		Text_PaintCenter(leftWidth, yStart+216, scale, colorWhite, "estimating", 0, iMenuFont);
-		Text_PaintCenter(leftWidth, yStart+160, scale, colorWhite, va("(%s %s %s %s)", dlSizeBuf, sOf, totalSizeBuf, sCopied), 0, iMenuFont);
-	} else {
-		if ((uiInfo.uiDC.realTime - downloadTime) / 1000) {
-			xferRate = downloadCount / ((uiInfo.uiDC.realTime - downloadTime) / 1000);
-		} else {
-			xferRate = 0;
-		}
-		UI_ReadableSize( xferRateBuf, sizeof xferRateBuf, xferRate );
-
-		// Extrapolate estimated completion time
-		if (downloadSize && xferRate) {
-			int n = downloadSize / xferRate; // estimated time for entire d/l in secs
-
-			// We do it in K (/1024) because we'd overflow around 4MB
-			UI_PrintTime ( dlTimeBuf, sizeof dlTimeBuf,
-				(n - (((downloadCount/1024) * n) / (downloadSize/1024))) * 1000);
-
-			Text_PaintCenter(leftWidth, yStart+216, scale, colorWhite, dlTimeBuf, 0, iMenuFont);
-			Text_PaintCenter(leftWidth, yStart+160, scale, colorWhite, va("(%s %s %s %s)", dlSizeBuf, sOf, totalSizeBuf, sCopied), 0, iMenuFont);
-		} else {
-			Text_PaintCenter(leftWidth, yStart+216, scale, colorWhite, "estimating", 0, iMenuFont);
-			if (downloadSize) {
-				Text_PaintCenter(leftWidth, yStart+160, scale, colorWhite, va("(%s %s %s %s)", dlSizeBuf, sOf, totalSizeBuf, sCopied), 0, iMenuFont);
-			} else {
-				Text_PaintCenter(leftWidth, yStart+160, scale, colorWhite, va("(%s %s)", dlSizeBuf, sCopied), 0, iMenuFont);
-			}
-		}
-
-		if (xferRate) {
-			Text_PaintCenter(leftWidth, yStart+272, scale, colorWhite, va("%s/%s", xferRateBuf,sSec), 0, iMenuFont);
-		}
-	}
 }
 
 /*
@@ -10358,6 +10225,49 @@ qboolean UI_RsCurrentServer( char *info, int size, qhandle_t *preview ) {
 	trap->LAN_GetServerInfo( UI_SourceForLAN(), uiInfo.serverStatus.displayServers[i], info, size );
 	*preview = uiInfo.serverStatus.currentServerPreview;
 	return info[0] ? qtrue : qfalse;
+}
+
+// marcas de um servidor na lista: 1 usa o Resolve, 2 pede senha
+int UI_RsServerMarks( int row ) {
+	char info[MAX_STRING_CHARS];
+
+	if ( row < 0 || row >= uiInfo.serverStatus.numDisplayServers )
+		return 0;
+	trap->LAN_GetServerInfo( UI_SourceForLAN(), uiInfo.serverStatus.displayServers[row], info, sizeof( info ) );
+	return ( Q_stristr( Info_ValueForKey( info, "game" ), "resolve" ) ? 1 : 0 ) | ( atoi( Info_ValueForKey( info, "needpass" ) ) ? 2 : 0 );
+}
+
+/*
+Regras de um servidor com o Resolve: pergunta ao servidor (a mesma consulta da janela de
+informacoes) e guarda a resposta. qfalse enquanto nao chega, ou se ele nao usa o Resolve.
+*/
+qboolean UI_RsServerRules( const char *addr, char *perfect, int perfectSize, char *bots, int botsSize ) {
+	static char		cached[64];
+	static int		state, window, skill, asked;	// state: 0 perguntando, 1 tem Resolve, 2 nao tem
+	static char		text[MAX_SERVERSTATUS_TEXT];
+	char			*end;
+
+	if ( !addr[0] || UI_RsServerMarks( uiInfo.serverStatus.currentServer ) == 0 )
+		return qfalse;
+	if ( Q_stricmp( addr, cached ) ) {
+		Q_strncpyz( cached, addr, sizeof( cached ) );
+		state = 0;
+		asked = uiInfo.uiDC.realTime;
+	}
+	if ( !state ) {
+		if ( trap->LAN_ServerStatus( cached, text, sizeof( text ) ) ) {
+			end = strchr( text, '\n' );
+			if ( end )
+				*end = 0;
+			state = Info_ValueForKey( text, "rs_version" )[0] && sscanf( Info_ValueForKey( text, "rs_public" ), "%d/%d", &window, &skill ) == 2 ? 1 : 2;
+		} else if ( uiInfo.uiDC.realTime - asked > 4000 )
+			state = 2;
+	}
+	if ( state != 1 )
+		return qfalse;
+	Com_sprintf( perfect, perfectSize, "%d ms", window );
+	trap->SE_GetStringTextString( skill ? va( "RS_BOTS_%d", skill ) : "RS_BOTS_ADDBOT", bots, botsSize );
+	return qtrue;
 }
 
 qboolean UI_RsForceDisabledAll( int fdisable ) {
@@ -10519,107 +10429,15 @@ to prevent it from blinking away too rapidly on local or lan games.
 ========================
 */
 void UI_DrawConnectScreen( qboolean overlay ) {
-	const char *s;
+	// RESOLVE 1.3.3: conexao e download na tela do Resolve (ui_rs_paint.c)
 	uiClientState_t	cstate;
-	char			info[MAX_INFO_VALUE];
-	char text[256];
-	float centerPoint, yStart, scale;
+	char			downloadName[MAX_INFO_VALUE];
 
-	char sStringEdTemp[256];
-
-	menuDef_t *menu = Menus_FindByName("Connect");
-
-	// RESOLVE: tela de conexão nova (arte do Resolve, estado, dicas); baixando arquivos, o texto original vai por cima
-	if ( !overlay && RS_UI_ThemeOn() ) {
-		char downloadName[MAX_INFO_VALUE];
-		qboolean dl;
-		trap->GetClientState( &cstate );
-		trap->Cvar_VariableStringBuffer( "cl_downloadName", downloadName, sizeof( downloadName ) );
-		dl = ( cstate.connState == CA_CONNECTED && downloadName[0] ) ? qtrue : qfalse;
-		RS_UI_DrawConnect( &cstate, dl );
-		if ( dl )
-			UI_DisplayDownloadInfo( downloadName, 320, 130, 1.0f, FONT_MEDIUM );
+	if ( overlay )	// o cgame ja desenha o carregamento
 		return;
-	}
-
-	if ( !overlay && menu ) {
-		Menu_Paint(menu, qtrue);
-	}
-
-	if (!overlay) {
-		centerPoint = 320;
-		yStart = 130;
-		scale = 1.0f;	// -ste
-	} else {
-		centerPoint = 320;
-		yStart = 32;
-		scale = 1.0f;	// -ste
-		return;
-	}
-
-	// see what information we should display
 	trap->GetClientState( &cstate );
-
-
-	info[0] = '\0';
-	if( trap->GetConfigString( CS_SERVERINFO, info, sizeof(info) ) ) {
-		trap->SE_GetStringTextString("MENUS_LOADING_MAPNAME", sStringEdTemp, sizeof(sStringEdTemp));
-		Text_PaintCenter(centerPoint, yStart, scale, colorWhite, va( /*"Loading %s"*/sStringEdTemp, Info_ValueForKey( info, "mapname" )), 0, FONT_MEDIUM);
-	}
-
-	if (!Q_stricmp(cstate.servername,"localhost")) {
-		trap->SE_GetStringTextString("MENUS_STARTING_UP", sStringEdTemp, sizeof(sStringEdTemp));
-		Text_PaintCenter(centerPoint, yStart + 48, scale, colorWhite, sStringEdTemp, ITEM_TEXTSTYLE_SHADOWEDMORE, FONT_MEDIUM);
-	} else {
-		trap->SE_GetStringTextString("MENUS_CONNECTING_TO", sStringEdTemp, sizeof(sStringEdTemp));
-		Q_strncpyz(text, va(/*"Connecting to %s"*/sStringEdTemp, cstate.servername), sizeof(text));
-		Text_PaintCenter(centerPoint, yStart + 48, scale, colorWhite,text , ITEM_TEXTSTYLE_SHADOWEDMORE, FONT_MEDIUM);
-	}
-
-	// display global MOTD at bottom
-	Text_PaintCenter(centerPoint, 425, scale, colorWhite, Info_ValueForKey( cstate.updateInfoString, "motd" ), 0, FONT_MEDIUM);
-	// print any server info (server full, bad version, etc)
-	if ( cstate.connState < CA_CONNECTED ) {
-		Text_PaintCenter(centerPoint, yStart + 176, scale, colorWhite, cstate.messageString, 0, FONT_MEDIUM);
-	}
-
-	switch ( cstate.connState ) {
-	case CA_CONNECTING:
-		{
-			trap->SE_GetStringTextString("MENUS_AWAITING_CONNECTION", sStringEdTemp, sizeof(sStringEdTemp));
-			s = va(/*"Awaiting connection...%i"*/sStringEdTemp, cstate.connectPacketCount);
-		}
-		break;
-	case CA_CHALLENGING:
-		{
-			trap->SE_GetStringTextString("MENUS_AWAITING_CHALLENGE", sStringEdTemp, sizeof(sStringEdTemp));
-			s = va(/*"Awaiting challenge...%i"*/sStringEdTemp, cstate.connectPacketCount);
-		}
-		break;
-	case CA_CONNECTED: {
-		char downloadName[MAX_INFO_VALUE];
-
-			trap->Cvar_VariableStringBuffer( "cl_downloadName", downloadName, sizeof(downloadName) );
-			if (*downloadName) {
-				UI_DisplayDownloadInfo( downloadName, centerPoint, yStart, scale, FONT_MEDIUM );
-				return;
-			}
-		}
-		trap->SE_GetStringTextString("MENUS_AWAITING_GAMESTATE", sStringEdTemp, sizeof(sStringEdTemp));
-		s = /*"Awaiting gamestate..."*/sStringEdTemp;
-		break;
-	case CA_LOADING:
-		return;
-	case CA_PRIMED:
-		return;
-	default:
-		return;
-	}
-
-	if (Q_stricmp(cstate.servername,"localhost")) {
-		Text_PaintCenter(centerPoint, yStart + 80, scale, colorWhite, s, 0, FONT_MEDIUM);
-	}
-	// password required / connection rejected information goes here
+	trap->Cvar_VariableStringBuffer( "cl_downloadName", downloadName, sizeof( downloadName ) );
+	RS_UI_DrawConnect( &cstate, ( cstate.connState == CA_CONNECTED && downloadName[0] ) ? qtrue : qfalse );
 }
 
 /*

@@ -880,25 +880,7 @@ void Menu_PostParse(menuDef_t *menu) {
 		menu->window.rect.h = 480;
 	}
 #ifdef UI_BUILD
-	// RESOLVE: menus largos (854x480) e tema nas cores dos menus originais
-	if ( menu->rsWide ) {
-		RS_UI_MenuPostParse( menu );
-	} else if ( RS_UI_ThemeOn() ) {
-		int i;
-		// RESOLVE: tela antiga aberta por cima de uma nova fica com o mouse só para ela; sem isso
-		// o mouse passava por baixo e escolhia itens do menu lateral (WINDOW_POPUP, Display_MouseMove)
-		menu->window.flags |= WINDOW_POPUP;
-		RS_UI_ThemeColor( menu->focusColor, qtrue );
-		RS_UI_ThemeColor( menu->descColor, qtrue );
-		RS_UI_ThemeColor( menu->window.backColor, qfalse );
-		RS_UI_ThemeColor( menu->window.borderColor, qfalse );
-		for ( i = 0; i < menu->itemCount; i++ ) {
-			itemDef_t *it = menu->items[i];
-			RS_UI_ThemeColor( it->window.foreColor, it->window.style != WINDOW_STYLE_SHADER );
-			RS_UI_ThemeColor( it->window.backColor, qfalse );
-			RS_UI_ThemeColor( it->window.borderColor, qfalse );
-		}
-	}
+	RS_UI_MenuPostParse( menu );	// RESOLVE: menus desenhados para 1920x1080
 #endif
 	Menu_UpdatePosition( menu );
 }
@@ -1207,11 +1189,6 @@ qboolean Script_SetItemColor(itemDef_t *item, char **args)
 					{
 						(*out)[i] = color[i];
 					}
-#ifdef UI_BUILD
-					// RESOLVE: tema nas cores dos menus originais
-					if ( item2->parent && !((menuDef_t *)item2->parent)->rsWide )
-						RS_UI_ThemeColor( *out, out == &item2->window.foreColor );
-#endif
 				}
 			}
 		}
@@ -1543,12 +1520,6 @@ qboolean Script_Open(itemDef_t *item, char **args)
 	const char *name;
 	if (String_Parse(args, &name))
 	{
-#ifdef UI_BUILD
-		// RESOLVE: com o tema, o "Voltar" das telas antigas (Jogo rápido, Regras) leva ao
-		// menu principal novo, e não ao menu antigo do Jedi Academy (PLAY / PROFILE / SETUP)
-		if ( RS_UI_ThemeOn() && !Q_stricmp( name, "multiplayermenu" ) )
-			name = "main";
-#endif
 		Menus_OpenByName(name);
 	}
 	return qtrue;
@@ -3047,6 +3018,12 @@ void Item_SetMouseOver(itemDef_t *item, qboolean focus) {
 
 
 qboolean Item_OwnerDraw_HandleKey(itemDef_t *item, int key) {
+#ifdef UI_BUILD
+	if (item && ((key == A_MOUSE1 && RS_UI_OverPrevious(item)) || (item->rsStyle && key == A_CURSOR_LEFT)))	// RESOLVE 1.3.3
+		key = A_MOUSE2;
+	else if (item && item->rsStyle && (key == A_CURSOR_RIGHT || key == A_ENTER || key == A_KP_ENTER))
+		key = A_MOUSE1;
+#endif
   if (item && DC->ownerDrawHandleKey)
   {
 
@@ -3451,12 +3428,16 @@ const char *Item_Multi_Setting(itemDef_t *item) {
  			}
  		}
 	}
-	return "@MENUS_CUSTOM";
+	return "@RS_CUSTOM";	// RESOLVE
 }
 
 qboolean Item_Multi_HandleKey(itemDef_t *item, int key)
 {
 	multiDef_t *multiPtr = item->typeData.multi;
+#ifdef UI_BUILD
+	if (key == A_MOUSE1 && RS_UI_OverPrevious(item))	// RESOLVE 1.3.3: clique na seta da esquerda volta uma opção
+		key = A_MOUSE2;
+#endif
 	if (multiPtr)
 	{
 		if ((Item_RsKeyboard(item, key) || Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory)) && item->window.flags & WINDOW_HASFOCUS)
@@ -4076,7 +4057,7 @@ qboolean Item_HandleKey(itemDef_t *item, int key, qboolean down) {
 			if ( key == A_CURSOR_UP || key == A_CURSOR_DOWN )
 				return Item_ListBox_HandleKey( item, key, down, qtrue );
 #ifdef UI_BUILD
-			if ( item->rsStyle == RSS_IMAGELIST && ( key == A_CURSOR_LEFT || key == A_CURSOR_RIGHT ) )	// 1.2.1: na grade, os quatro lados
+			if ( item->rsStyle == RSS_IMAGELIST && ( key == A_CURSOR_LEFT || key == A_CURSOR_RIGHT || key == A_PAGE_UP || key == A_PAGE_DOWN ) )	// 1.2.1: na grade, os quatro lados
 				return Item_ListBox_HandleKey( item, key, down, qtrue );
 #endif
 		}
@@ -4361,6 +4342,11 @@ void Menu_HandleKey(menuDef_t *menu, int key, qboolean down) {
 		return;
 	}
 
+#ifdef UI_BUILD
+	if (RS_UI_MenuKey(menu, key))	// RESOLVE 1.3.3: Q e E trocam de aba
+		return;
+#endif
+
 	// default handling
 	switch ( key ) {
 
@@ -4574,11 +4560,6 @@ void Item_TextColor(itemDef_t *item, vec4_t *newColor) {
 
 	Fade(&item->window.flags, &item->window.foreColor[3], parent->fadeClamp, &item->window.nextTime, parent->fadeCycle, qtrue, parent->fadeAmount);
 
-#ifdef UI_BUILD
-	if ((item->window.flags & WINDOW_HASFOCUS) && RS_UI_ThemeOn()) {
-		memcpy(newColor, &parent->focusColor, sizeof(vec4_t));	// RESOLVE: foco firme, sem pulsar
-	} else
-#endif
 	if (item->window.flags & WINDOW_HASFOCUS) {
 		lowLight[0] = 0.8 * parent->focusColor[0];
 		lowLight[1] = 0.8 * parent->focusColor[1];
@@ -7975,7 +7956,7 @@ qboolean ItemParse_background( itemDef_t *item, int handle ) {
 		return qfalse;
 	}
 #ifdef UI_BUILD
-	item->window.background = DC->registerShaderNoMip(RS_UI_ThemeShader(token.string));	// RESOLVE: tema
+	item->window.background = DC->registerShaderNoMip(token.string);
 #else
 	item->window.background = DC->registerShaderNoMip(token.string);
 #endif
@@ -8486,6 +8467,9 @@ qboolean ItemParse_rsSel( itemDef_t *item, int handle ) {
 qboolean ItemParse_rsGroupSel( itemDef_t *item, int handle ) {
 	return PC_String_Parse( handle, &item->rsGroupSel );
 }
+qboolean ItemParse_rsFlow( itemDef_t *item, int handle ) {
+	return ( PC_Int_Parse( handle, &item->rsFlow ) && PC_Float_Parse( handle, &item->rsFlowPitch ) ) ? qtrue : qfalse;
+}
 qboolean ItemParse_rsUnit( itemDef_t *item, int handle ) {
 	return PC_String_Parse( handle, &item->rsUnit );
 }
@@ -8599,6 +8583,7 @@ keywordHash_t itemParseKeywords[] = {
 	{"rsSel",			ItemParse_rsSel,			NULL	},
 	{"rsGroupSel",		ItemParse_rsGroupSel,		NULL	},
 	{"rsUnit",			ItemParse_rsUnit,			NULL	},
+	{"rsFlow",			ItemParse_rsFlow,			NULL	},
 	{"rsColor",			ItemParse_rsColor,			NULL	},
 #endif
 
@@ -9296,7 +9281,7 @@ qboolean MenuParse_background( itemDef_t *item, int handle ) {
 		return qfalse;
 	}
 #ifdef UI_BUILD
-	menu->window.background = DC->registerShaderNoMip(RS_UI_ThemeShader(token.string));	// RESOLVE: tema
+	menu->window.background = DC->registerShaderNoMip(token.string);
 #else
 	menu->window.background = DC->registerShaderNoMip(token.string);
 #endif
@@ -9419,7 +9404,7 @@ qboolean MenuParse_appearanceIncrement( itemDef_t *item, int handle )
 }
 
 #ifdef UI_BUILD
-// RESOLVE: menu desenhado para 854x480 (ui_rs.c)
+// RESOLVE: menu desenhado para 1920x1080 (ui_rs.c)
 qboolean MenuParse_rsWide( itemDef_t *item, int handle ) {
 	menuDef_t *menu = (menuDef_t*)item;
 	return PC_Int_Parse( handle, &menu->rsWide );
@@ -9551,37 +9536,6 @@ void Menu_PaintAll() {
 		captureFunc(captureData);
 	}
 
-#ifdef UI_BUILD
-	// RESOLVE: uma tela antiga do jogo aberta por cima de uma tela nova (o menu lateral de
-	// dentro do jogo, Criar partida...) era desenhada sem nada entre as duas, e os textos se
-	// misturavam. Agora as telas novas vêm primeiro, depois um véu escuro, depois as antigas.
-	if ( RS_UI_ThemeOn() ) {
-		qboolean wide = qfalse, classic = qfalse;
-		for (i = 0; i < Menu_Count(); i++) {
-			if ( !( Menus[i].window.flags & WINDOW_VISIBLE ) )
-				continue;
-			if ( Menus[i].rsWide )
-				wide = qtrue;
-			else if ( Q_stricmp( Menus[i].window.name, "connect" ) )
-				classic = qtrue;
-		}
-		if ( wide && classic ) {
-			for (i = 0; i < Menu_Count(); i++) {
-				if ( Menus[i].rsWide )
-					Menu_Paint(&Menus[i], qfalse);
-			}
-			RS_UI_DrawScrim();
-			for (i = 0; i < Menu_Count(); i++) {
-				if ( !Menus[i].rsWide )
-					Menu_Paint(&Menus[i], qfalse);
-			}
-		} else {
-			for (i = 0; i < Menu_Count(); i++) {
-				Menu_Paint(&Menus[i], qfalse);
-			}
-		}
-	} else
-#endif
 	for (i = 0; i < Menu_Count(); i++) {
 		Menu_Paint(&Menus[i], qfalse);
 	}

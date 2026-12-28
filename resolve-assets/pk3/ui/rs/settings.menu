@@ -9,18 +9,17 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
+		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_video ; show set_hint ; show set_apply ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; close all ; open main ; }
 		itemDef
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
 			decoration
 			visible			1
 		}
@@ -28,98 +27,132 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_SETTINGS
-			rsSub		@RS_BACK_MAIN
+			text		@RS_NAV_SETTINGS
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open main ; }
 		}
 		itemDef
 		{
+			type			0
+			rect			118 190 278 16
+			rsStyle			7		// TEXT
+			text		@RS_CG_IMAGE
+			font			10
+			textscale			1.6
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
 			name		"cat_video"
 			type			1
-			rect			58 92 150 24
+			rect			96 214 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_VIDEO
 			rsGroupSel		"set_video"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_video ; show set_hint ; show set_apply ; }
 		}
 		itemDef
 		{
 			name		"cat_gfx"
 			type			1
-			rect			58 117 150 24
+			rect			96 256 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_GFX
 			rsGroupSel		"set_gfx"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_gfx ; show set_apply ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_gfx ; show set_hint ; show set_apply ; }
 		}
 		itemDef
 		{
 			name		"cat_sound"
 			type			1
-			rect			58 142 150 24
+			rect			96 298 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_SOUND
 			rsGroupSel		"set_sound"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_sound ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_sound ; show set_hint ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			118 366 278 16
+			rsStyle			7		// TEXT
+			text		@RS_CG_CONTROLS
+			font			10
+			textscale			1.6
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
 		}
 		itemDef
 		{
 			name		"cat_mouse"
 			type			1
-			rect			58 167 150 24
+			rect			96 390 300 42
 			rsStyle			14		// CAT
-			text		@RS_C_MOUSE
+			text		"Mouse"
 			rsGroupSel		"set_mouse"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_mouse ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_mouse ; show set_hint ; }
 		}
 		itemDef
 		{
 			name		"cat_keys"
 			type			1
-			rect			58 192 150 24
+			rect			96 432 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_KEYS
 			rsGroupSel		"set_keys"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_move ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			118 500 278 16
+			rsStyle			7		// TEXT
+			text		@RS_C_GAME
+			font			10
+			textscale			1.6
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
 		}
 		itemDef
 		{
 			name		"cat_game"
 			type			1
-			rect			58 217 150 24
+			rect			96 524 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_GAME
 			rsGroupSel		"set_game"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_game ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_game ; show set_hint ; }
 		}
 		itemDef
 		{
 			name		"cat_ui"
 			type			1
-			rect			58 242 150 24
+			rect			96 566 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_UI
 			rsGroupSel		"set_ui"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_ui ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_ui ; show set_hint ; }
 		}
 		itemDef
 		{
 			name		"cat_resolve"
 			type			1
-			rect			58 277 150 24
+			rect			96 608 300 42
 			rsStyle			14		// CAT
-			text		@RS_NAV_RESOLVE
-			descText		@RS_NAV_RESOLVE_D
+			text		"Resolve"
 			visible			1
 			action { play "sound/interface/button1.wav" ; close setup_menu ; open resolve ; }
 		}
@@ -127,7 +160,7 @@
 		{
 			group		"set_video"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_DISPLAY
 			decoration
@@ -137,7 +170,7 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_DISP
 			cvar		"ui_rsDisplay"
@@ -150,11 +183,11 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_MODE
 			cvar		"ui_rsRes"
-			cvarStrList		{ @RS_MODE_DESKTOP "desktop" @RS_RES_1280X720 "1280x720" @RS_RES_1366X768 "1366x768" @RS_RES_1600X900 "1600x900" @RS_RES_1920X1080 "1920x1080" @RS_RES_2560X1440 "2560x1440" @RS_RES_3840X2160 "3840x2160" @RS_RES_2560X1080 "2560x1080" @RS_RES_3440X1440 "3440x1440" @RS_RES_1280X800 "1280x800" @RS_RES_1680X1050 "1680x1050" @RS_RES_1920X1200 "1920x1200" @RS_RES_1024X768 "1024x768" @RS_RES_1280X1024 "1280x1024" @RS_RES_1600X1200 "1600x1200" @RS_MODE_CUSTOM "custom" }
+			cvarStrList		{ @RS_MODE_DESKTOP "desktop" "1280 x 720" "1280x720" "1366 x 768" "1366x768" "1600 x 900" "1600x900" "1920 x 1080" "1920x1080" "2560 x 1440" "2560x1440" "3840 x 2160" "3840x2160" "2560 x 1080" "2560x1080" "3440 x 1440" "3440x1440" "1280 x 800" "1280x800" "1680 x 1050" "1680x1050" "1920 x 1200" "1920x1200" "1024 x 768" "1024x768" "1280 x 1024" "1280x1024" "1600 x 1200" "1600x1200" @RS_MODE_CUSTOM "custom" }
 			descText		@RS_O_MODE_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; uiScript rs_displayRes ; }
@@ -162,12 +195,11 @@
 		itemDef
 		{
 			group		"set_video"
-			type			12
-			rect			236 154 372 20
+			type			11
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_VSYNC
 			cvar		"r_swapInterval"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_VSYNC_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -176,7 +208,7 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FPS
 			cvar		"com_maxfps"
@@ -189,7 +221,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 196 372 20
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FOV
 			cvarFloat		"cg_fov" 80 80 130
@@ -201,7 +233,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 217 372 20
+			rect			460 451 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_GAMMA
 			cvarFloat		"r_gamma" 1 0.5 3
@@ -213,7 +245,7 @@
 		{
 			group		"set_gfx"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_GFX
 			decoration
@@ -223,7 +255,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_PICMIP
 			cvar		"r_picmip"
@@ -236,7 +268,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FILTER
 			cvar		"r_textureMode"
@@ -249,7 +281,7 @@
 		{
 			group		"set_gfx"
 			type			10
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_ANISO
 			cvarFloat		"r_ext_texture_filter_anisotropic" 16 1 16
@@ -261,7 +293,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_AA
 			cvar		"r_ext_multisample"
@@ -274,7 +306,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 196 372 20
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_LOD
 			cvar		"r_lodbias"
@@ -286,12 +318,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 217 372 20
+			type			11
+			rect			460 451 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_DLIGHT
 			cvar		"r_dynamiclight"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_DLIGHT_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -299,12 +330,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 238 372 20
+			type			11
+			rect			460 498 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_GLOW
 			cvar		"r_dynamicGlow"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_GLOW_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -312,12 +342,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 259 372 20
+			type			11
+			rect			460 545 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FLARES
 			cvar		"r_flares"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_FLARES_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -325,12 +354,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 280 372 20
+			type			11
+			rect			460 592 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_MARKS
 			cvar		"cg_marks"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_MARKS_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -340,7 +368,7 @@
 			name		"apply"
 			group		"set_apply"
 			type			1
-			rect			236 312 150 22
+			rect			1554 896 270 58
 			rsStyle			4		// PRIMARY
 			text		@RS_APPLY
 			descText		@RS_APPLY_D
@@ -351,7 +379,7 @@
 		{
 			group		"set_sound"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_SOUND
 			decoration
@@ -361,7 +389,7 @@
 		{
 			group		"set_sound"
 			type			10
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_VOL
 			cvarFloat		"s_volume" 0.8 0 1
@@ -373,7 +401,7 @@
 		{
 			group		"set_sound"
 			type			10
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_MUSIC
 			cvarFloat		"s_musicvolume" 0.25 0 1
@@ -385,7 +413,7 @@
 		{
 			group		"set_sound"
 			type			10
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_VOICE
 			cvarFloat		"s_volumeVoice" 1 0 1
@@ -397,7 +425,7 @@
 		{
 			group		"set_sound"
 			type			12
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_KHZ
 			cvar		"s_khz"
@@ -410,7 +438,7 @@
 		{
 			group		"set_mouse"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_MOUSE
 			decoration
@@ -420,7 +448,7 @@
 		{
 			group		"set_mouse"
 			type			10
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_SENS
 			cvarFloat		"sensitivity" 5 1 30
@@ -432,7 +460,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_INVERT
 			cvar		"ui_mousePitch"
@@ -444,7 +472,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FREELOOK
 			cvar		"cl_freelook"
@@ -456,7 +484,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_SMOOTH
 			cvar		"m_filter"
@@ -468,7 +496,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 196 372 20
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_JOY
 			cvar		"in_joystick"
@@ -481,100 +509,78 @@
 			name		"tab_keys_move"
 			group		"set_keys"
 			type			1
-			rect			236 84 48 16
-			rsStyle			2		// TAB
+			rect			460 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_MOVE
 			rsGroupSel		"keys_move"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_move ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_action"
 			group		"set_keys"
 			type			1
-			rect			302.3 84 38.5 16
-			rsStyle			2		// TAB
+			rect			605.7 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_ACTION
 			rsGroupSel		"keys_action"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_action ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_action ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_weapons"
 			group		"set_keys"
 			type			1
-			rect			359 84 40.2 16
-			rsStyle			2		// TAB
+			rect			751.3 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_WEAPONS
 			rsGroupSel		"keys_weapons"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_weapons ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_weapons ; }
 		}
 		itemDef
 		{
-			name		"tab_keys_force1"
+			name		"tab_keys_force"
 			group		"set_keys"
 			type			1
-			rect			417.4 84 33.8 16
-			rsStyle			2		// TAB
-			text		@RS_KT_FORCE1
-			rsGroupSel		"keys_force1"
+			rect			897 186 151.7 44
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_FORCE
+			rsGroupSel		"keys_force"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force1 ; }
-		}
-		itemDef
-		{
-			name		"tab_keys_force2"
-			group		"set_keys"
-			type			1
-			rect			469.4 84 35 16
-			rsStyle			2		// TAB
-			text		@RS_KT_FORCE2
-			rsGroupSel		"keys_force2"
-			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force2 ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_force ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_other"
 			group		"set_keys"
 			type			1
-			rect			522.6 84 32.6 16
-			rsStyle			2		// TAB
+			rect			1042.7 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_OTHER
 			rsGroupSel		"keys_other"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_other ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_other ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_resolve"
 			group		"set_keys"
 			type			1
-			rect			573.5 84 36.5 16
-			rsStyle			2		// TAB
-			text		"RESOLVE"
+			rect			1188.3 186 151.7 44
+			rsStyle			17		// SEGMENT
+			text		"Resolve"
 			rsGroupSel		"keys_resolve"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_resolve ; }
-		}
-		itemDef
-		{
-			group		"set_keys"
-			type			0
-			rect			236 101 372 1
-			rsStyle			9		// LINE
-			forecolor			0.949 0.965 0.98 0.12
-			decoration
-			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_resolve ; }
 		}
 		itemDef
 		{
 			group		"keys_move"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_FWD
 			cvar		"+forward"
@@ -586,7 +592,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_BACK
 			cvar		"+back"
@@ -598,7 +604,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_LEFT
 			cvar		"+moveleft"
@@ -610,7 +616,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_RIGHT
 			cvar		"+moveright"
@@ -622,7 +628,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TURNL
 			cvar		"+left"
@@ -634,7 +640,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TURNR
 			cvar		"+right"
@@ -646,7 +652,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_WALK
 			cvar		"+speed"
@@ -658,7 +664,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_STRAFE
 			cvar		"+strafe"
@@ -670,7 +676,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_JUMP
 			cvar		"+moveup"
@@ -682,7 +688,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_CROUCH
 			cvar		"+movedown"
@@ -694,7 +700,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_ATTACK
 			cvar		"+attack"
@@ -706,7 +712,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_ALT
 			cvar		"+altattack"
@@ -718,7 +724,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_STYLE
 			cvar		"saberAttackCycle"
@@ -730,7 +736,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_USE
 			cvar		"+use"
@@ -742,7 +748,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_USEITEM
 			cvar		"+button2"
@@ -754,7 +760,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_INVN
 			cvar		"invnext"
@@ -766,7 +772,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_INVP
 			cvar		"invprev"
@@ -778,7 +784,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_LOOKU
 			cvar		"+lookup"
@@ -790,7 +796,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_LOOKD
 			cvar		"+lookdown"
@@ -802,7 +808,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_MLOOK
 			cvar		"+mlook"
@@ -814,7 +820,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 306 372 19
+			rect			460 830 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_CENTER
 			cvar		"centerview"
@@ -826,7 +832,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W1
 			cvar		"weapon 1"
@@ -838,7 +844,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 126 372 19
+			rect			460 305 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W2
 			cvar		"weapon 2"
@@ -850,7 +856,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 146 372 19
+			rect			460 360 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W3
 			cvar		"weapon 3"
@@ -862,7 +868,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 166 372 19
+			rect			460 415 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W4
 			cvar		"weapon 4"
@@ -874,7 +880,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 186 372 19
+			rect			460 470 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W5
 			cvar		"weapon 5"
@@ -886,7 +892,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 206 372 19
+			rect			460 525 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W6
 			cvar		"weapon 6"
@@ -898,7 +904,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 226 372 19
+			rect			460 580 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W7
 			cvar		"weapon 7"
@@ -910,7 +916,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 246 372 19
+			rect			460 635 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W8
 			cvar		"weapon 8"
@@ -922,7 +928,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 266 372 19
+			rect			460 690 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W13
 			cvar		"weapon 13"
@@ -934,7 +940,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 286 372 19
+			rect			460 745 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W9
 			cvar		"weapon 9"
@@ -946,7 +952,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 306 372 19
+			rect			460 800 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W10
 			cvar		"weapon 10"
@@ -958,7 +964,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 326 372 19
+			rect			460 855 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_WN
 			cvar		"weapnext"
@@ -970,7 +976,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 346 372 19
+			rect			460 910 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_WP
 			cvar		"weapprev"
@@ -980,9 +986,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_PUSH
 			cvar		"force_throw"
@@ -992,9 +998,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 126 372 19
+			rect			460 292 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_PULL
 			cvar		"force_pull"
@@ -1004,9 +1010,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 146 372 19
+			rect			460 334 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_SPEED
 			cvar		"force_speed"
@@ -1016,9 +1022,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 166 372 19
+			rect			460 376 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_SIGHT
 			cvar		"force_seeing"
@@ -1028,9 +1034,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 186 372 19
+			rect			460 418 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_USEF
 			cvar		"+useforce"
@@ -1040,9 +1046,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 206 372 19
+			rect			460 460 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_FN
 			cvar		"forcenext"
@@ -1052,9 +1058,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 226 372 19
+			rect			460 502 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_FP
 			cvar		"forceprev"
@@ -1064,9 +1070,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 106 372 19
+			rect			460 544 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_PROTECT
 			cvar		"force_protect"
@@ -1076,9 +1082,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 126 372 19
+			rect			460 586 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_ABSORB
 			cvar		"force_absorb"
@@ -1088,9 +1094,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 146 372 19
+			rect			460 628 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_HEAL
 			cvar		"force_heal"
@@ -1100,9 +1106,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 166 372 19
+			rect			460 670 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_TEAMHEAL
 			cvar		"force_healother"
@@ -1112,9 +1118,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 186 372 19
+			rect			460 712 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_MIND
 			cvar		"force_distract"
@@ -1124,9 +1130,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 206 372 19
+			rect			460 754 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_GRIP
 			cvar		"+force_grip"
@@ -1136,9 +1142,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 226 372 19
+			rect			460 796 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_DRAIN
 			cvar		"+force_drain"
@@ -1148,9 +1154,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 246 372 19
+			rect			460 838 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_LIGHT
 			cvar		"+force_lightning"
@@ -1160,9 +1166,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 266 372 19
+			rect			460 880 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_RAGE
 			cvar		"force_rage"
@@ -1172,9 +1178,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 286 372 19
+			rect			460 922 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_TEAMF
 			cvar		"force_forcepowerother"
@@ -1186,7 +1192,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_CHAT
 			cvar		"messagemode"
@@ -1198,7 +1204,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TCHAT
 			cvar		"messagemode2"
@@ -1210,7 +1216,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_VOICE
 			cvar		"voicechat"
@@ -1222,7 +1228,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_SCORES
 			cvar		"+scores"
@@ -1234,7 +1240,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_MAP
 			cvar		"automap_toggle"
@@ -1246,7 +1252,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_DUEL
 			cvar		"engage_duel"
@@ -1258,7 +1264,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_3RD
 			cvar		"cg_thirdperson !"
@@ -1270,7 +1276,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TAUNT
 			cvar		"taunt"
@@ -1282,7 +1288,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_BOW
 			cvar		"bow"
@@ -1294,7 +1300,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_MEDITATE
 			cvar		"meditate"
@@ -1306,7 +1312,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 306 372 19
+			rect			460 830 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_FLOURISH
 			cvar		"flourish"
@@ -1318,7 +1324,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 326 372 19
+			rect			460 888 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_GLOAT
 			cvar		"gloat"
@@ -1330,7 +1336,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_BLOCK
 			cvar		"+rs_block"
@@ -1342,7 +1348,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_ALT
 			cvar		"+altattack"
@@ -1354,7 +1360,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_W1
 			cvar		"weapon 1"
@@ -1366,7 +1372,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_STYLE
 			cvar		"saberAttackCycle"
@@ -1378,7 +1384,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_KICK
 			cvar		"+rs_kick"
@@ -1390,7 +1396,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_GRAPPLE
 			cvar		"+rs_grapple"
@@ -1402,7 +1408,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_DIM
 			cvar		"rs_dim"
@@ -1414,7 +1420,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_RSMENU
 			cvar		"rs_menu"
@@ -1426,7 +1432,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_PHOTO
 			cvar		"rs_photo"
@@ -1438,7 +1444,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_SHOT
 			cvar		"screenshot"
@@ -1451,10 +1457,9 @@
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 314 372 24
+			rect			460 850 301 48
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
-			rsSub		@RS_DEFAULT_KEYS_S
 			rsColor			1 0.69 0.125 1
 			descText		@RS_DEFAULT_KEYS_D
 			visible			0
@@ -1462,9 +1467,22 @@
 		}
 		itemDef
 		{
+			group		"keys_resolve"
+			type			0
+			rect			783 862 520 24
+			rsStyle			7		// TEXT
+			text		@RS_DEFAULT_KEYS_S
+			font			7
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.72
+			decoration
+			visible			0
+		}
+		itemDef
+		{
 			group		"set_game"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_GAME
 			decoration
@@ -1474,7 +1492,7 @@
 		{
 			group		"set_game"
 			type			11
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_RUN
 			cvar		"cl_run"
@@ -1486,7 +1504,7 @@
 		{
 			group		"set_game"
 			type			12
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_AUTOSW
 			cvar		"cg_autoswitch"
@@ -1499,7 +1517,7 @@
 		{
 			group		"set_game"
 			type			11
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_3RD
 			cvar		"cg_thirdPerson"
@@ -1511,7 +1529,7 @@
 		{
 			group		"set_game"
 			type			1
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_CROSS
 			rsSub		@RS_O_CROSS_S
@@ -1522,12 +1540,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 196 372 20
+			type			11
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_NAMES
 			cvar		"cg_drawCrosshairNames"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_NAMES_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1536,7 +1553,7 @@
 		{
 			group		"set_game"
 			type			12
-			rect			236 217 372 20
+			rect			460 451 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FOOT
 			cvar		"cg_footsteps"
@@ -1548,12 +1565,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 238 372 20
+			type			11
+			rect			460 498 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FORCEMODEL
 			cvar		"cg_forceModel"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_FORCEMODEL_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1561,12 +1577,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 259 372 20
+			type			11
+			rect			460 545 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_TEAMCHAT
 			cvar		"cg_teamChatsOnly"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_TEAMCHAT_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1574,12 +1589,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 280 372 20
+			type			11
+			rect			460 592 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_DL
 			cvar		"cl_allowDownload"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_DL_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1588,7 +1602,7 @@
 		{
 			group		"set_game"
 			type			4
-			rect			236 301 372 20
+			rect			460 639 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_NAME
 			cvar		"name"
@@ -1602,7 +1616,7 @@
 		{
 			group		"set_ui"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_UI
 			decoration
@@ -1612,11 +1626,11 @@
 		{
 			group		"set_ui"
 			type			12
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_LANG
 			cvar		"ui_rsLang"
-			cvarStrList		{ @RS_LANG_EN "en" @RS_LANG_PT "pt" }
+			cvarStrList		{ "English" "en" @RS_LANG_PT "pt" }
 			descText		@RS_O_LANG_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1624,38 +1638,11 @@
 		itemDef
 		{
 			group		"set_ui"
-			type			12
-			rect			236 133 372 20
-			rsStyle			3		// ROW
-			text		@RS_O_THEME
-			cvar		"ui_rsTheme"
-			cvarFloatList	{ "Resolve" 1 @RS_V_CLASSIC 0 }
-			descText		@RS_O_THEME_D
-			visible			0
-			action { play "sound/interface/button1.wav" ; uiScript rs_reloadMenus ; }
-		}
-		itemDef
-		{
-			group		"set_ui"
-			type			12
-			rect			236 154 372 20
-			rsStyle			3		// ROW
-			text		@RS_O_HUDSTYLE
-			cvar		"rs_hudStyle"
-			cvarFloatList	{ @RS_HUD_0 0 @RS_HUD_1 1 @RS_HUD_2 2 }
-			descText		@RS_O_HUDSTYLE_D
-			visible			0
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			group		"set_ui"
-			type			12
-			rect			236 175 372 20
+			type			11
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FPSSHOW
 			cvar		"cg_drawFPS"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_FPSSHOW_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1663,12 +1650,11 @@
 		itemDef
 		{
 			group		"set_ui"
-			type			12
-			rect			236 196 372 20
+			type			11
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_TIMER
 			cvar		"cg_drawTimer"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_TIMER_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1677,7 +1663,7 @@
 		{
 			group		"set_ui"
 			type			10
-			rect			236 217 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_BGCYCLE
 			cvarFloat		"ui_rsBgCycle" 24 8 60
@@ -1690,22 +1676,32 @@
 		{
 			name		"detail"
 			type			0
-			rect			630 92 184 240
+			rect			1394 190 430 400
 			rsStyle			18		// DETAIL
-			rsAnchor			1
 			decoration
 			visible			1
 		}
 		itemDef
 		{
 			name		"rs_hints"
+			group		"set_keys"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_SETTINGS
 			decoration
-			visible			1
+			visible			0
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			group		"set_hint"
+			type			0
+			rect			700 995 1124 35
+			rsStyle			13		// HINTS
+			text		@RS_HINTS_RESOLVE
+			decoration
+			visible			0
 		}
 	}
 	// Configuracoes
@@ -1717,18 +1713,17 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_move ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; close all ; open main ; }
 		itemDef
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
 			decoration
 			visible			1
 		}
@@ -1736,98 +1731,132 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_SETTINGS
-			rsSub		@RS_BACK_MAIN
+			text		@RS_NAV_SETTINGS
 			visible			1
 			action { play "sound/interface/button1.wav" ; close all ; open main ; }
 		}
 		itemDef
 		{
+			type			0
+			rect			118 190 278 16
+			rsStyle			7		// TEXT
+			text		@RS_CG_IMAGE
+			font			10
+			textscale			1.6
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
 			name		"cat_video"
 			type			1
-			rect			58 92 150 24
+			rect			96 214 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_VIDEO
 			rsGroupSel		"set_video"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_video ; show set_apply ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_video ; show set_hint ; show set_apply ; }
 		}
 		itemDef
 		{
 			name		"cat_gfx"
 			type			1
-			rect			58 117 150 24
+			rect			96 256 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_GFX
 			rsGroupSel		"set_gfx"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_gfx ; show set_apply ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_gfx ; show set_hint ; show set_apply ; }
 		}
 		itemDef
 		{
 			name		"cat_sound"
 			type			1
-			rect			58 142 150 24
+			rect			96 298 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_SOUND
 			rsGroupSel		"set_sound"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_sound ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_sound ; show set_hint ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			118 366 278 16
+			rsStyle			7		// TEXT
+			text		@RS_CG_CONTROLS
+			font			10
+			textscale			1.6
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
 		}
 		itemDef
 		{
 			name		"cat_mouse"
 			type			1
-			rect			58 167 150 24
+			rect			96 390 300 42
 			rsStyle			14		// CAT
-			text		@RS_C_MOUSE
+			text		"Mouse"
 			rsGroupSel		"set_mouse"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_mouse ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_mouse ; show set_hint ; }
 		}
 		itemDef
 		{
 			name		"cat_keys"
 			type			1
-			rect			58 192 150 24
+			rect			96 432 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_KEYS
 			rsGroupSel		"set_keys"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_move ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			118 500 278 16
+			rsStyle			7		// TEXT
+			text		@RS_C_GAME
+			font			10
+			textscale			1.6
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
 		}
 		itemDef
 		{
 			name		"cat_game"
 			type			1
-			rect			58 217 150 24
+			rect			96 524 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_GAME
 			rsGroupSel		"set_game"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_game ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_game ; show set_hint ; }
 		}
 		itemDef
 		{
 			name		"cat_ui"
 			type			1
-			rect			58 242 150 24
+			rect			96 566 300 42
 			rsStyle			14		// CAT
 			text		@RS_C_UI
 			rsGroupSel		"set_ui"
 			visible			1
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_ui ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_ui ; show set_hint ; }
 		}
 		itemDef
 		{
 			name		"cat_resolve"
 			type			1
-			rect			58 277 150 24
+			rect			96 608 300 42
 			rsStyle			14		// CAT
-			text		@RS_NAV_RESOLVE
-			descText		@RS_NAV_RESOLVE_D
+			text		"Resolve"
 			visible			1
 			action { play "sound/interface/button1.wav" ; close controlsMenu ; open resolve ; }
 		}
@@ -1835,7 +1864,7 @@
 		{
 			group		"set_video"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_DISPLAY
 			decoration
@@ -1845,7 +1874,7 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_DISP
 			cvar		"ui_rsDisplay"
@@ -1858,11 +1887,11 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_MODE
 			cvar		"ui_rsRes"
-			cvarStrList		{ @RS_MODE_DESKTOP "desktop" @RS_RES_1280X720 "1280x720" @RS_RES_1366X768 "1366x768" @RS_RES_1600X900 "1600x900" @RS_RES_1920X1080 "1920x1080" @RS_RES_2560X1440 "2560x1440" @RS_RES_3840X2160 "3840x2160" @RS_RES_2560X1080 "2560x1080" @RS_RES_3440X1440 "3440x1440" @RS_RES_1280X800 "1280x800" @RS_RES_1680X1050 "1680x1050" @RS_RES_1920X1200 "1920x1200" @RS_RES_1024X768 "1024x768" @RS_RES_1280X1024 "1280x1024" @RS_RES_1600X1200 "1600x1200" @RS_MODE_CUSTOM "custom" }
+			cvarStrList		{ @RS_MODE_DESKTOP "desktop" "1280 x 720" "1280x720" "1366 x 768" "1366x768" "1600 x 900" "1600x900" "1920 x 1080" "1920x1080" "2560 x 1440" "2560x1440" "3840 x 2160" "3840x2160" "2560 x 1080" "2560x1080" "3440 x 1440" "3440x1440" "1280 x 800" "1280x800" "1680 x 1050" "1680x1050" "1920 x 1200" "1920x1200" "1024 x 768" "1024x768" "1280 x 1024" "1280x1024" "1600 x 1200" "1600x1200" @RS_MODE_CUSTOM "custom" }
 			descText		@RS_O_MODE_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; uiScript rs_displayRes ; }
@@ -1870,12 +1899,11 @@
 		itemDef
 		{
 			group		"set_video"
-			type			12
-			rect			236 154 372 20
+			type			11
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_VSYNC
 			cvar		"r_swapInterval"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_VSYNC_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1884,7 +1912,7 @@
 		{
 			group		"set_video"
 			type			12
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FPS
 			cvar		"com_maxfps"
@@ -1897,7 +1925,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 196 372 20
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FOV
 			cvarFloat		"cg_fov" 80 80 130
@@ -1909,7 +1937,7 @@
 		{
 			group		"set_video"
 			type			10
-			rect			236 217 372 20
+			rect			460 451 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_GAMMA
 			cvarFloat		"r_gamma" 1 0.5 3
@@ -1921,7 +1949,7 @@
 		{
 			group		"set_gfx"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_GFX
 			decoration
@@ -1931,7 +1959,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_PICMIP
 			cvar		"r_picmip"
@@ -1944,7 +1972,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FILTER
 			cvar		"r_textureMode"
@@ -1957,7 +1985,7 @@
 		{
 			group		"set_gfx"
 			type			10
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_ANISO
 			cvarFloat		"r_ext_texture_filter_anisotropic" 16 1 16
@@ -1969,7 +1997,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_AA
 			cvar		"r_ext_multisample"
@@ -1982,7 +2010,7 @@
 		{
 			group		"set_gfx"
 			type			12
-			rect			236 196 372 20
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_LOD
 			cvar		"r_lodbias"
@@ -1994,12 +2022,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 217 372 20
+			type			11
+			rect			460 451 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_DLIGHT
 			cvar		"r_dynamiclight"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_DLIGHT_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -2007,12 +2034,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 238 372 20
+			type			11
+			rect			460 498 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_GLOW
 			cvar		"r_dynamicGlow"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_GLOW_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -2020,12 +2046,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 259 372 20
+			type			11
+			rect			460 545 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FLARES
 			cvar		"r_flares"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_FLARES_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -2033,12 +2058,11 @@
 		itemDef
 		{
 			group		"set_gfx"
-			type			12
-			rect			236 280 372 20
+			type			11
+			rect			460 592 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_MARKS
 			cvar		"cg_marks"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_MARKS_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -2048,7 +2072,7 @@
 			name		"apply"
 			group		"set_apply"
 			type			1
-			rect			236 312 150 22
+			rect			1554 896 270 58
 			rsStyle			4		// PRIMARY
 			text		@RS_APPLY
 			descText		@RS_APPLY_D
@@ -2059,7 +2083,7 @@
 		{
 			group		"set_sound"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_SOUND
 			decoration
@@ -2069,7 +2093,7 @@
 		{
 			group		"set_sound"
 			type			10
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_VOL
 			cvarFloat		"s_volume" 0.8 0 1
@@ -2081,7 +2105,7 @@
 		{
 			group		"set_sound"
 			type			10
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_MUSIC
 			cvarFloat		"s_musicvolume" 0.25 0 1
@@ -2093,7 +2117,7 @@
 		{
 			group		"set_sound"
 			type			10
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_VOICE
 			cvarFloat		"s_volumeVoice" 1 0 1
@@ -2105,7 +2129,7 @@
 		{
 			group		"set_sound"
 			type			12
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_KHZ
 			cvar		"s_khz"
@@ -2118,7 +2142,7 @@
 		{
 			group		"set_mouse"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_MOUSE
 			decoration
@@ -2128,7 +2152,7 @@
 		{
 			group		"set_mouse"
 			type			10
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_SENS
 			cvarFloat		"sensitivity" 5 1 30
@@ -2140,7 +2164,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_INVERT
 			cvar		"ui_mousePitch"
@@ -2152,7 +2176,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FREELOOK
 			cvar		"cl_freelook"
@@ -2164,7 +2188,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_SMOOTH
 			cvar		"m_filter"
@@ -2176,7 +2200,7 @@
 		{
 			group		"set_mouse"
 			type			11
-			rect			236 196 372 20
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_JOY
 			cvar		"in_joystick"
@@ -2189,100 +2213,78 @@
 			name		"tab_keys_move"
 			group		"set_keys"
 			type			1
-			rect			236 84 48 16
-			rsStyle			2		// TAB
+			rect			460 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_MOVE
 			rsGroupSel		"keys_move"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_move ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_move ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_action"
 			group		"set_keys"
 			type			1
-			rect			302.3 84 38.5 16
-			rsStyle			2		// TAB
+			rect			605.7 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_ACTION
 			rsGroupSel		"keys_action"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_action ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_action ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_weapons"
 			group		"set_keys"
 			type			1
-			rect			359 84 40.2 16
-			rsStyle			2		// TAB
+			rect			751.3 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_WEAPONS
 			rsGroupSel		"keys_weapons"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_weapons ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_weapons ; }
 		}
 		itemDef
 		{
-			name		"tab_keys_force1"
+			name		"tab_keys_force"
 			group		"set_keys"
 			type			1
-			rect			417.4 84 33.8 16
-			rsStyle			2		// TAB
-			text		@RS_KT_FORCE1
-			rsGroupSel		"keys_force1"
+			rect			897 186 151.7 44
+			rsStyle			17		// SEGMENT
+			text		@RS_CH_FORCE
+			rsGroupSel		"keys_force"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force1 ; }
-		}
-		itemDef
-		{
-			name		"tab_keys_force2"
-			group		"set_keys"
-			type			1
-			rect			469.4 84 35 16
-			rsStyle			2		// TAB
-			text		@RS_KT_FORCE2
-			rsGroupSel		"keys_force2"
-			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_force2 ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_force ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_other"
 			group		"set_keys"
 			type			1
-			rect			522.6 84 32.6 16
-			rsStyle			2		// TAB
+			rect			1042.7 186 151.7 44
+			rsStyle			17		// SEGMENT
 			text		@RS_KT_OTHER
 			rsGroupSel		"keys_other"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_other ; }
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_other ; }
 		}
 		itemDef
 		{
 			name		"tab_keys_resolve"
 			group		"set_keys"
 			type			1
-			rect			573.5 84 36.5 16
-			rsStyle			2		// TAB
-			text		"RESOLVE"
+			rect			1188.3 186 151.7 44
+			rsStyle			17		// SEGMENT
+			text		"Resolve"
 			rsGroupSel		"keys_resolve"
 			visible			0
-			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force1 ; hide keys_force2 ; hide keys_other ; hide keys_resolve ; hide set_apply ; show set_keys ; show keys_resolve ; }
-		}
-		itemDef
-		{
-			group		"set_keys"
-			type			0
-			rect			236 101 372 1
-			rsStyle			9		// LINE
-			forecolor			0.949 0.965 0.98 0.12
-			decoration
-			visible			0
+			action { play "sound/interface/button1.wav" ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_resolve ; }
 		}
 		itemDef
 		{
 			group		"keys_move"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_FWD
 			cvar		"+forward"
@@ -2294,7 +2296,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_BACK
 			cvar		"+back"
@@ -2306,7 +2308,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_LEFT
 			cvar		"+moveleft"
@@ -2318,7 +2320,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_RIGHT
 			cvar		"+moveright"
@@ -2330,7 +2332,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TURNL
 			cvar		"+left"
@@ -2342,7 +2344,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TURNR
 			cvar		"+right"
@@ -2354,7 +2356,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_WALK
 			cvar		"+speed"
@@ -2366,7 +2368,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_STRAFE
 			cvar		"+strafe"
@@ -2378,7 +2380,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_JUMP
 			cvar		"+moveup"
@@ -2390,7 +2392,7 @@
 		{
 			group		"keys_move"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_CROUCH
 			cvar		"+movedown"
@@ -2402,7 +2404,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_ATTACK
 			cvar		"+attack"
@@ -2414,7 +2416,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_ALT
 			cvar		"+altattack"
@@ -2426,7 +2428,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_STYLE
 			cvar		"saberAttackCycle"
@@ -2438,7 +2440,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_USE
 			cvar		"+use"
@@ -2450,7 +2452,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_USEITEM
 			cvar		"+button2"
@@ -2462,7 +2464,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_INVN
 			cvar		"invnext"
@@ -2474,7 +2476,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_INVP
 			cvar		"invprev"
@@ -2486,7 +2488,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_LOOKU
 			cvar		"+lookup"
@@ -2498,7 +2500,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_LOOKD
 			cvar		"+lookdown"
@@ -2510,7 +2512,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_MLOOK
 			cvar		"+mlook"
@@ -2522,7 +2524,7 @@
 		{
 			group		"keys_action"
 			type			13
-			rect			236 306 372 19
+			rect			460 830 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_CENTER
 			cvar		"centerview"
@@ -2534,7 +2536,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W1
 			cvar		"weapon 1"
@@ -2546,7 +2548,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 126 372 19
+			rect			460 305 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W2
 			cvar		"weapon 2"
@@ -2558,7 +2560,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 146 372 19
+			rect			460 360 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W3
 			cvar		"weapon 3"
@@ -2570,7 +2572,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 166 372 19
+			rect			460 415 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W4
 			cvar		"weapon 4"
@@ -2582,7 +2584,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 186 372 19
+			rect			460 470 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W5
 			cvar		"weapon 5"
@@ -2594,7 +2596,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 206 372 19
+			rect			460 525 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W6
 			cvar		"weapon 6"
@@ -2606,7 +2608,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 226 372 19
+			rect			460 580 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W7
 			cvar		"weapon 7"
@@ -2618,7 +2620,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 246 372 19
+			rect			460 635 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W8
 			cvar		"weapon 8"
@@ -2630,7 +2632,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 266 372 19
+			rect			460 690 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W13
 			cvar		"weapon 13"
@@ -2642,7 +2644,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 286 372 19
+			rect			460 745 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W9
 			cvar		"weapon 9"
@@ -2654,7 +2656,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 306 372 19
+			rect			460 800 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_W10
 			cvar		"weapon 10"
@@ -2666,7 +2668,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 326 372 19
+			rect			460 855 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_WN
 			cvar		"weapnext"
@@ -2678,7 +2680,7 @@
 		{
 			group		"keys_weapons"
 			type			13
-			rect			236 346 372 19
+			rect			460 910 880 55
 			rsStyle			3		// ROW
 			text		@RS_K_WP
 			cvar		"weapprev"
@@ -2688,9 +2690,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_PUSH
 			cvar		"force_throw"
@@ -2700,9 +2702,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 126 372 19
+			rect			460 292 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_PULL
 			cvar		"force_pull"
@@ -2712,9 +2714,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 146 372 19
+			rect			460 334 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_SPEED
 			cvar		"force_speed"
@@ -2724,9 +2726,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 166 372 19
+			rect			460 376 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_SIGHT
 			cvar		"force_seeing"
@@ -2736,9 +2738,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 186 372 19
+			rect			460 418 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_USEF
 			cvar		"+useforce"
@@ -2748,9 +2750,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 206 372 19
+			rect			460 460 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_FN
 			cvar		"forcenext"
@@ -2760,9 +2762,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force1"
+			group		"keys_force"
 			type			13
-			rect			236 226 372 19
+			rect			460 502 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_FP
 			cvar		"forceprev"
@@ -2772,9 +2774,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 106 372 19
+			rect			460 544 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_PROTECT
 			cvar		"force_protect"
@@ -2784,9 +2786,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 126 372 19
+			rect			460 586 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_ABSORB
 			cvar		"force_absorb"
@@ -2796,9 +2798,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 146 372 19
+			rect			460 628 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_HEAL
 			cvar		"force_heal"
@@ -2808,9 +2810,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 166 372 19
+			rect			460 670 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_TEAMHEAL
 			cvar		"force_healother"
@@ -2820,9 +2822,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 186 372 19
+			rect			460 712 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_MIND
 			cvar		"force_distract"
@@ -2832,9 +2834,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 206 372 19
+			rect			460 754 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_GRIP
 			cvar		"+force_grip"
@@ -2844,9 +2846,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 226 372 19
+			rect			460 796 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_DRAIN
 			cvar		"+force_drain"
@@ -2856,9 +2858,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 246 372 19
+			rect			460 838 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_LIGHT
 			cvar		"+force_lightning"
@@ -2868,9 +2870,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 266 372 19
+			rect			460 880 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_RAGE
 			cvar		"force_rage"
@@ -2880,9 +2882,9 @@
 		}
 		itemDef
 		{
-			group		"keys_force2"
+			group		"keys_force"
 			type			13
-			rect			236 286 372 19
+			rect			460 922 880 42
 			rsStyle			3		// ROW
 			text		@RS_K_TEAMF
 			cvar		"force_forcepowerother"
@@ -2894,7 +2896,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_CHAT
 			cvar		"messagemode"
@@ -2906,7 +2908,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TCHAT
 			cvar		"messagemode2"
@@ -2918,7 +2920,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_VOICE
 			cvar		"voicechat"
@@ -2930,7 +2932,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_SCORES
 			cvar		"+scores"
@@ -2942,7 +2944,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_MAP
 			cvar		"automap_toggle"
@@ -2954,7 +2956,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_DUEL
 			cvar		"engage_duel"
@@ -2966,7 +2968,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_3RD
 			cvar		"cg_thirdperson !"
@@ -2978,7 +2980,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_TAUNT
 			cvar		"taunt"
@@ -2990,7 +2992,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_BOW
 			cvar		"bow"
@@ -3002,7 +3004,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_MEDITATE
 			cvar		"meditate"
@@ -3014,7 +3016,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 306 372 19
+			rect			460 830 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_FLOURISH
 			cvar		"flourish"
@@ -3026,7 +3028,7 @@
 		{
 			group		"keys_other"
 			type			13
-			rect			236 326 372 19
+			rect			460 888 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_GLOAT
 			cvar		"gloat"
@@ -3038,7 +3040,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 106 372 19
+			rect			460 250 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_BLOCK
 			cvar		"+rs_block"
@@ -3050,7 +3052,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 126 372 19
+			rect			460 308 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_ALT
 			cvar		"+altattack"
@@ -3062,7 +3064,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 146 372 19
+			rect			460 366 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_W1
 			cvar		"weapon 1"
@@ -3074,7 +3076,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 166 372 19
+			rect			460 424 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_STYLE
 			cvar		"saberAttackCycle"
@@ -3086,7 +3088,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 186 372 19
+			rect			460 482 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_KICK
 			cvar		"+rs_kick"
@@ -3098,7 +3100,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 206 372 19
+			rect			460 540 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_GRAPPLE
 			cvar		"+rs_grapple"
@@ -3110,7 +3112,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 226 372 19
+			rect			460 598 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_DIM
 			cvar		"rs_dim"
@@ -3122,7 +3124,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 246 372 19
+			rect			460 656 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_RSMENU
 			cvar		"rs_menu"
@@ -3134,7 +3136,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 266 372 19
+			rect			460 714 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_PHOTO
 			cvar		"rs_photo"
@@ -3146,7 +3148,7 @@
 		{
 			group		"keys_resolve"
 			type			13
-			rect			236 286 372 19
+			rect			460 772 880 58
 			rsStyle			3		// ROW
 			text		@RS_K_SHOT
 			cvar		"screenshot"
@@ -3159,10 +3161,9 @@
 			name		"rs_defaultkeys"
 			group		"keys_resolve"
 			type			1
-			rect			236 314 372 24
+			rect			460 850 301 48
 			rsStyle			5		// GHOST
 			text		@RS_DEFAULT_KEYS
-			rsSub		@RS_DEFAULT_KEYS_S
 			rsColor			1 0.69 0.125 1
 			descText		@RS_DEFAULT_KEYS_D
 			visible			0
@@ -3170,9 +3171,22 @@
 		}
 		itemDef
 		{
+			group		"keys_resolve"
+			type			0
+			rect			783 862 520 24
+			rsStyle			7		// TEXT
+			text		@RS_DEFAULT_KEYS_S
+			font			7
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.72
+			decoration
+			visible			0
+		}
+		itemDef
+		{
 			group		"set_game"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_GAME
 			decoration
@@ -3182,7 +3196,7 @@
 		{
 			group		"set_game"
 			type			11
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_RUN
 			cvar		"cl_run"
@@ -3194,7 +3208,7 @@
 		{
 			group		"set_game"
 			type			12
-			rect			236 133 372 20
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_AUTOSW
 			cvar		"cg_autoswitch"
@@ -3207,7 +3221,7 @@
 		{
 			group		"set_game"
 			type			11
-			rect			236 154 372 20
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_3RD
 			cvar		"cg_thirdPerson"
@@ -3219,7 +3233,7 @@
 		{
 			group		"set_game"
 			type			1
-			rect			236 175 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_CROSS
 			rsSub		@RS_O_CROSS_S
@@ -3230,12 +3244,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 196 372 20
+			type			11
+			rect			460 404 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_NAMES
 			cvar		"cg_drawCrosshairNames"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_NAMES_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3244,7 +3257,7 @@
 		{
 			group		"set_game"
 			type			12
-			rect			236 217 372 20
+			rect			460 451 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FOOT
 			cvar		"cg_footsteps"
@@ -3256,12 +3269,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 238 372 20
+			type			11
+			rect			460 498 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FORCEMODEL
 			cvar		"cg_forceModel"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_FORCEMODEL_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3269,12 +3281,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 259 372 20
+			type			11
+			rect			460 545 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_TEAMCHAT
 			cvar		"cg_teamChatsOnly"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_TEAMCHAT_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3282,12 +3293,11 @@
 		itemDef
 		{
 			group		"set_game"
-			type			12
-			rect			236 280 372 20
+			type			11
+			rect			460 592 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_DL
 			cvar		"cl_allowDownload"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_DL_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3296,7 +3306,7 @@
 		{
 			group		"set_game"
 			type			4
-			rect			236 301 372 20
+			rect			460 639 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_NAME
 			cvar		"name"
@@ -3310,7 +3320,7 @@
 		{
 			group		"set_ui"
 			type			0
-			rect			236 94 372 14
+			rect			460 190 880 18
 			rsStyle			6		// SECTION
 			text		@RS_S_UI
 			decoration
@@ -3320,11 +3330,11 @@
 		{
 			group		"set_ui"
 			type			12
-			rect			236 112 372 20
+			rect			460 216 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_LANG
 			cvar		"ui_rsLang"
-			cvarStrList		{ @RS_LANG_EN "en" @RS_LANG_PT "pt" }
+			cvarStrList		{ "English" "en" @RS_LANG_PT "pt" }
 			descText		@RS_O_LANG_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3332,38 +3342,11 @@
 		itemDef
 		{
 			group		"set_ui"
-			type			12
-			rect			236 133 372 20
-			rsStyle			3		// ROW
-			text		@RS_O_THEME
-			cvar		"ui_rsTheme"
-			cvarFloatList	{ "Resolve" 1 @RS_V_CLASSIC 0 }
-			descText		@RS_O_THEME_D
-			visible			0
-			action { play "sound/interface/button1.wav" ; uiScript rs_reloadMenus ; }
-		}
-		itemDef
-		{
-			group		"set_ui"
-			type			12
-			rect			236 154 372 20
-			rsStyle			3		// ROW
-			text		@RS_O_HUDSTYLE
-			cvar		"rs_hudStyle"
-			cvarFloatList	{ @RS_HUD_0 0 @RS_HUD_1 1 @RS_HUD_2 2 }
-			descText		@RS_O_HUDSTYLE_D
-			visible			0
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			group		"set_ui"
-			type			12
-			rect			236 175 372 20
+			type			11
+			rect			460 263 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_FPSSHOW
 			cvar		"cg_drawFPS"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_FPSSHOW_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3371,12 +3354,11 @@
 		itemDef
 		{
 			group		"set_ui"
-			type			12
-			rect			236 196 372 20
+			type			11
+			rect			460 310 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_TIMER
 			cvar		"cg_drawTimer"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
 			descText		@RS_O_TIMER_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -3385,7 +3367,7 @@
 		{
 			group		"set_ui"
 			type			10
-			rect			236 217 372 20
+			rect			460 357 880 47
 			rsStyle			3		// ROW
 			text		@RS_O_BGCYCLE
 			cvarFloat		"ui_rsBgCycle" 24 8 60
@@ -3398,22 +3380,32 @@
 		{
 			name		"detail"
 			type			0
-			rect			630 92 184 240
+			rect			1394 190 430 400
 			rsStyle			18		// DETAIL
-			rsAnchor			1
 			decoration
 			visible			1
 		}
 		itemDef
 		{
 			name		"rs_hints"
+			group		"set_keys"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_SETTINGS
 			decoration
-			visible			1
+			visible			0
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			group		"set_hint"
+			type			0
+			rect			700 995 1124 35
+			rsStyle			13		// HINTS
+			text		@RS_HINTS_RESOLVE
+			decoration
+			visible			0
 		}
 	}
 }

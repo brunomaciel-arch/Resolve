@@ -9,7 +9,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { setcvartocvar password g_password ; uiScript loadArenas ; uiScript setBotButtons ; uiscript clampmaxplayers ; uiscript checkservername ; }
 		onESC { play "sound/interface/esc.wav" ; close createserver ; open main ; }
@@ -17,9 +17,8 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
 			decoration
 			visible			1
 		}
@@ -27,20 +26,19 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_CG_TITLE
-			rsSub		@RS_BACK
+			text		@RS_NAV_CREATE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close createserver ; open main ; }
 		}
 		itemDef
 		{
-			name		"sec_game"
 			type			0
-			rect			40 62 250 14
+			rect			96 190 500 18
 			rsStyle			6		// SECTION
 			text		@RS_CG_GAME
+			rsFlow			1 0
 			decoration
 			visible			1
 		}
@@ -48,154 +46,244 @@
 		{
 			name		"gametypefield"
 			type			8
-			rect			40 82 250 22
+			rect			96 216 500 47
 			rsStyle			3		// ROW
-			text		@RS_CG_MODE
-			descText		@RS_CG_MODE_D
+			text		@RS_SB_C_MODE
+			rsFlow			1 47
 			ownerdraw			245
 			visible			1
-			action { play "sound/interface/button1" ; uiScript setBotButtons ; }
+			action { play "sound/interface/button1.wav" ; uiScript setBotButtons ; }
 		}
 		itemDef
 		{
 			name		"expert"
 			type			4
-			rect			40 106 250 22
+			rect			96 263 500 47
 			rsStyle			3		// ROW
 			text		@RS_CG_NAME
 			cvar		"sv_hostname"
 			maxChars			32
+			rsFlow			1 47
 			visible			1
-			action { play "sound/interface/button1" ; uiscript checkservername ; }
-		}
-		itemDef
-		{
-			name		"expert"
-			type			9
-			rect			40 130 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_MINPLAYERS
-			cvar		"bot_minplayers"
-			maxChars			3
-			cvarTest		"ui_netGameType"
-			hideCvar		{ "4" }
-			visible			1
-			action { play "sound/interface/button1" ; }
-		}
-		itemDef
-		{
-			name		"expert"
-			type			11
-			rect			40 130 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_TEAMSWITCH
-			cvar		"g_siegeTeamSwitch"
-			cvarTest		"ui_netGameType"
-			showCvar		{ "4" }
-			visible			1
-			action { play "sound/interface/button1" ; }
-		}
-		itemDef
-		{
-			name		"expert"
-			type			9
-			rect			40 154 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_MAXPLAYERS
-			cvar		"sv_maxclients"
-			maxChars			3
-			visible			1
-			action { play "sound/interface/button1" ; }
-		}
-		itemDef
-		{
-			name		"expert"
-			type			11
-			rect			40 178 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_EVEN
-			cvar		"g_teamforcebalance"
-			cvarTest		"ui_netGameType"
-			showCvar		{ "3" ; "4" ; "5" }
-			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; uiscript checkservername ; }
 		}
 		itemDef
 		{
 			name		"normal"
-			type			9
-			rect			40 202 250 22
+			type			12
+			rect			96 310 500 47
 			rsStyle			3		// ROW
 			text		@RS_CG_TIME
 			cvar		"timelimit"
-			maxChars			4
+			cvarFloatList	{ @RS_NO_LIMIT 0 "5 min" 5 "10 min" 10 "15 min" 15 "20 min" 20 "30 min" 30 "45 min" 45 "60 min" 60 }
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			hideCvar		{ "1" ; "2" ; "4" }
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"normal"
-			type			9
-			rect			40 226 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_KILLS
-			cvar		"fraglimit"
-			maxChars			4
-			cvarTest		"ui_netGameType"
-			showCvar		{ "0" ; "3" }
-			visible			1
-			action { play "sound/interface/button1" ; }
-		}
-		itemDef
-		{
-			name		"normal"
-			type			9
-			rect			40 226 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_CAPS
-			cvar		"capturelimit"
-			maxChars			4
-			cvarTest		"ui_netGameType"
-			showCvar		{ "5" }
-			visible			1
-			action { play "sound/interface/button1" ; }
-		}
-		itemDef
-		{
-			name		"normal"
-			type			9
-			rect			40 250 250 22
+			type			12
+			rect			96 357 500 47
 			rsStyle			3		// ROW
 			text		@RS_CG_DUELS
 			cvar		"duel_fraglimit"
-			maxChars			4
+			cvarFloatList	{ @RS_NO_LIMIT 0 "1" 1 "3" 3 "5" 5 "10" 10 "15" 15 "20" 20 "30" 30 }
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
-			hideCvar		{ "0" ; "3" ; "4" ; "5" }
+			showCvar		{ "1" ; "2" }
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"normal"
+			type			12
+			rect			96 404 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_KILLS
+			cvar		"fraglimit"
+			cvarFloatList	{ @RS_NO_LIMIT 0 "5" 5 "10" 10 "15" 15 "20" 20 "25" 25 "30" 30 "50" 50 "100" 100 }
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "0" ; "3" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"normal"
+			type			12
+			rect			96 451 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_CAPS
+			cvar		"capturelimit"
+			cvarFloatList	{ @RS_NO_LIMIT 0 "1" 1 "3" 3 "5" 5 "10" 10 "15" 15 "20" 20 "30" 30 }
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "5" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"expert"
+			type			10
+			rect			96 498 500 47
+			rsStyle			3		// ROW
+			text		@RS_SB_C_PLAYERS
+			cvarFloat		"sv_maxclients" 8 2 32
+			rsFlow			1 47
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			96 569 500 18
+			rsStyle			6		// SECTION
+			text		"Bots"
+			rsFlow			1 0
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"expert"
+			type			10
+			rect			96 595 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_MINPLAYERS
+			cvarFloat		"bot_minplayers" 0 0 32
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			hideCvar		{ "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"expert"
+			type			11
+			rect			96 642 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_TEAMSWITCH
+			cvar		"g_siegeTeamSwitch"
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"difficultyfield"
 			type			8
-			rect			40 274 250 22
+			rect			96 689 500 47
 			rsStyle			3		// ROW
-			text		@RS_CG_SKILL
+			text		@RS_AB_SKILL
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			hideCvar		{ "4" }
 			ownerdraw			207
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
-			name		"sec_map"
 			type			0
-			rect			306 62 270 14
+			rect			96 760 500 18
 			rsStyle			6		// SECTION
-			text		@RS_CG_MAP
+			text		@RS_RC_RULES
+			rsFlow			1 0
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"expert"
+			type			12
+			rect			96 786 500 47
+			rsStyle			3		// ROW
+			text		@RS_ST_PRESET
+			cvar		"ui_rsPreset"
+			cvarFloatList	{ @RS_PRESET_TRAIN 1 @RS_PRESET_STD 2 @RS_PRESET_HARD 3 }
+			rsColor			1 0.69 0.125 1
+			rsFlow			1 47
+			descText		@RS_CG_PRESET_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript rs_applyPreset ; }
+		}
+		itemDef
+		{
+			name		"options"
+			type			11
+			rect			96 833 500 47
+			rsStyle			3		// ROW
+			text		@RS_AD_SABERONLY
+			cvar		"g_weaponDisable"
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			hideCvar		{ "1" ; "2" ; "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"options"
+			type			11
+			rect			96 880 500 47
+			rsStyle			3		// ROW
+			text		@RS_AD_SABERONLY
+			cvar		"g_duelWeaponDisable"
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "1" ; "2" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"expert"
+			type			11
+			rect			96 927 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_EVEN
+			cvar		"g_teamforcebalance"
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "3" ; "4" ; "5" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"advanced"
+			type			1
+			rect			96 996 149 48
+			rsStyle			5		// GHOST
+			text		@RS_CG_ADVANCED
+			rsFlow			1 0
+			visible			1
+			action { play "sound/interface/button1.wav" ; close createserver ; open advancedcreateserver ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			660 190 640 18
+			rsStyle			6		// SECTION
+			text		@RS_SB_C_MAP
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"mapcard"
+			type			0
+			rect			660 220 640 290
+			rsStyle			32		// MAPCARD
 			decoration
 			visible			1
 		}
@@ -203,33 +291,21 @@
 		{
 			name		"maplist"
 			type			6
-			rect			306 82 270 186
+			rect			660 524 640 329
 			rsStyle			26		// LIST
-			rsAnchor			2
 			feeder			4
 			elementwidth			120
-			elementheight			18
+			elementheight			47
 			elementtype			0
-			columns			1 2 196 172
+			columns			1 0 590 64
 			visible			1
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
-			name		"mapcard"
 			type			0
-			rect			306 276 270 134
-			rsStyle			32		// MAPCARD
-			rsAnchor			2
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"sec_slots"
-			type			0
-			rect			594 62 220 14
+			rect			1364 190 460 18
 			rsStyle			6		// SECTION
-			rsAnchor			1
 			text		@RS_CG_SLOTS
 			decoration
 			visible			1
@@ -238,22 +314,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 82 220 19
+			rect			1364 216 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"1"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			210
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 82 220 19
+			rect			1364 216 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"1"
 			ownerdraw			210
 			decoration
@@ -263,22 +336,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 102 220 19
+			rect			1364 257 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"2"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			215
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 102 220 19
+			rect			1364 257 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"2"
 			ownerdraw			215
 			decoration
@@ -288,22 +358,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 122 220 19
+			rect			1364 298 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"3"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			211
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 122 220 19
+			rect			1364 298 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"3"
 			ownerdraw			211
 			decoration
@@ -313,22 +380,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 142 220 19
+			rect			1364 339 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"4"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			216
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 142 220 19
+			rect			1364 339 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"4"
 			ownerdraw			216
 			decoration
@@ -338,22 +402,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 162 220 19
+			rect			1364 380 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"5"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			212
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 162 220 19
+			rect			1364 380 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"5"
 			ownerdraw			212
 			decoration
@@ -363,22 +424,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 182 220 19
+			rect			1364 421 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"6"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			217
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 182 220 19
+			rect			1364 421 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"6"
 			ownerdraw			217
 			decoration
@@ -388,22 +446,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 202 220 19
+			rect			1364 462 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"7"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			213
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 202 220 19
+			rect			1364 462 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"7"
 			ownerdraw			213
 			decoration
@@ -413,22 +468,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 222 220 19
+			rect			1364 503 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"8"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			218
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 222 220 19
+			rect			1364 503 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"8"
 			ownerdraw			218
 			decoration
@@ -438,22 +490,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 242 220 19
+			rect			1364 544 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"9"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			214
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 242 220 19
+			rect			1364 544 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"9"
 			ownerdraw			214
 			decoration
@@ -463,22 +512,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 262 220 19
+			rect			1364 585 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"10"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			219
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 262 220 19
+			rect			1364 585 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"10"
 			ownerdraw			219
 			decoration
@@ -488,22 +534,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 282 220 19
+			rect			1364 626 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"11"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			280
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 282 220 19
+			rect			1364 626 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"11"
 			ownerdraw			280
 			decoration
@@ -513,22 +556,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 302 220 19
+			rect			1364 667 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"12"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			283
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 302 220 19
+			rect			1364 667 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"12"
 			ownerdraw			283
 			decoration
@@ -538,22 +578,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 322 220 19
+			rect			1364 708 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"13"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			281
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 322 220 19
+			rect			1364 708 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"13"
 			ownerdraw			281
 			decoration
@@ -563,22 +600,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 342 220 19
+			rect			1364 749 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"14"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			284
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 342 220 19
+			rect			1364 749 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"14"
 			ownerdraw			284
 			decoration
@@ -588,22 +622,19 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 362 220 19
+			rect			1364 790 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"15"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			282
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 362 220 19
+			rect			1364 790 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"15"
 			ownerdraw			282
 			decoration
@@ -613,55 +644,40 @@
 		{
 			name		"humanbotfield"
 			type			8
-			rect			594 382 220 19
+			rect			1364 831 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"16"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			285
 			visible			1
-			action { play "sound/interface/button1" ; }
+			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			name		"humanbotnonfield"
 			type			8
-			rect			594 382 220 19
+			rect			1364 831 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"16"
 			ownerdraw			285
 			decoration
 			visible			1
-		}
-		itemDef
-		{
-			name		"advanced"
-			type			1
-			rect			40 414 140 22
-			rsStyle			5		// GHOST
-			text		@RS_CG_ADVANCED
-			visible			1
-			action { play "sound/interface/button1.wav" ; close createserver ; open advancedcreateserver ; }
 		}
 		itemDef
 		{
 			name		"accept"
 			type			1
-			rect			674 410 140 26
+			rect			1394 896 430 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
 			text		@RS_CG_START
 			visible			1
-			action { play "sound/interface/button1" ; uiScript setSiegeNoBots ; uiScript weaponDisable ; uiScript StartServer ; setcvartocvar password g_password ; close createserver ; }
+			action { play "sound/interface/button1.wav" ; uiScript setSiegeNoBots ; uiScript weaponDisable ; uiScript StartServer ; setcvartocvar password g_password ; close createserver ; }
 		}
 		itemDef
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CREATE
 			decoration
 			visible			1
@@ -676,7 +692,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { uiScript setui_dualforcepower ; }
 		onESC { play "sound/interface/esc.wav" ; close advancedcreateserver ; open createserver ; }
@@ -684,9 +700,8 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
 			decoration
 			visible			1
 		}
@@ -694,19 +709,20 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_AD_TITLE
-			rsSub		@RS_AD_BACK
+			text		@RS_CG_ADVANCED
+			descText		@RS_NAV_CREATE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close advancedcreateserver ; open createserver ; }
 		}
 		itemDef
 		{
 			type			0
-			rect			40 70 360 14
+			rect			96 190 820 18
 			rsStyle			6		// SECTION
 			text		@RS_AD_COMBAT
+			rsFlow			1 0
 			decoration
 			visible			1
 		}
@@ -714,10 +730,11 @@
 		{
 			name		"normal"
 			type			11
-			rect			40 88 360 20
+			rect			96 216 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_FF
 			cvar		"g_friendlyfire"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			showCvar		{ "2" ; "3" ; "4" ; "5" }
 			visible			1
@@ -727,10 +744,11 @@
 		{
 			name		"options"
 			type			11
-			rect			40 110 360 20
+			rect			96 263 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_SABERONLY
 			cvar		"g_weaponDisable"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			hideCvar		{ "1" ; "2" ; "4" }
 			visible			1
@@ -740,10 +758,11 @@
 		{
 			name		"options"
 			type			11
-			rect			40 110 360 20
+			rect			96 310 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_SABERONLY
 			cvar		"g_duelWeaponDisable"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			showCvar		{ "1" ; "2" }
 			visible			1
@@ -753,10 +772,11 @@
 		{
 			name		"options"
 			type			11
-			rect			40 132 360 20
+			rect			96 357 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_CHALLENGE
 			cvar		"g_privateDuel"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			showCvar		{ "0" ; "3" }
 			visible			1
@@ -766,9 +786,10 @@
 		{
 			name		"normal"
 			type			8
-			rect			40 154 360 20
+			rect			96 404 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_MASTERY
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			hideCvar		{ "4" }
 			ownerdraw			286
@@ -779,10 +800,11 @@
 		{
 			name		"options"
 			type			11
-			rect			40 176 360 20
+			rect			96 451 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_NOFORCE
 			cvar		"g_forcePowerDisable"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			hideCvar		{ "1" ; "2" ; "4" }
 			visible			1
@@ -792,11 +814,12 @@
 		{
 			name		"options"
 			type			12
-			rect			40 176 360 20
+			rect			96 498 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_POWERS
 			cvar		"g_forcePowerDisable"
-			cvarFloatList	{ @RS_AD_YES 0 @RS_AD_NO 1 @RS_AD_LIMITED 2 }
+			cvarFloatList	{ @RS_YES 0 @RS_NO 1 @RS_AD_LIMITED 2 }
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			showCvar		{ "1" ; "2" }
 			visible			1
@@ -806,19 +829,21 @@
 		{
 			name		"expert"
 			type			11
-			rect			40 198 360 20
+			rect			96 545 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_LOCKS
 			cvar		"g_saberLocking"
+			rsFlow			1 47
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
 			type			0
-			rect			40 224 360 14
+			rect			96 618 820 18
 			rsStyle			6		// SECTION
 			text		@RS_AD_RULES
+			rsFlow			1 0
 			decoration
 			visible			1
 		}
@@ -826,10 +851,11 @@
 		{
 			name		"expert"
 			type			11
-			rect			40 242 360 20
+			rect			96 644 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_AUTOJOIN
 			cvar		"g_teamautojoin"
+			rsFlow			1 47
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -837,10 +863,11 @@
 		{
 			name		"options"
 			type			11
-			rect			40 264 360 20
+			rect			96 691 820 47
 			rsStyle			3		// ROW
 			text		@RS_AD_SIDETEAMS
 			cvar		"g_forceBasedTeams"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			showCvar		{ "3" ; "5" }
 			visible			1
@@ -849,9 +876,8 @@
 		itemDef
 		{
 			type			0
-			rect			454 70 360 14
+			rect			1004 190 820 18
 			rsStyle			6		// SECTION
-			rsAnchor			1
 			text		@RS_AD_SERVER
 			decoration
 			visible			1
@@ -860,9 +886,8 @@
 		{
 			name		"auto_map_cycle"
 			type			11
-			rect			454 88 360 20
+			rect			1004 216 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_CYCLE
 			cvar		"g_autoMapCycle"
 			visible			1
@@ -872,9 +897,8 @@
 		{
 			name		"expert"
 			type			11
-			rect			454 110 360 20
+			rect			1004 263 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_VOTING
 			cvar		"g_allowvote"
 			visible			1
@@ -884,12 +908,11 @@
 		{
 			name		"normal"
 			type			12
-			rect			454 132 360 20
+			rect			1004 310 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_DEDICATED
 			cvar		"ui_dedicated"
-			cvarFloatList	{ @RS_AD_NO 0 @RS_AD_LAN 1 @RS_AD_INTERNET 2 }
+			cvarFloatList	{ @RS_NO 0 @RS_AD_LAN 1 @RS_AD_INTERNET 2 }
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -897,10 +920,9 @@
 		{
 			name		"expert"
 			type			4
-			rect			454 154 360 20
+			rect			1004 357 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
-			text		@RS_AD_PASSWORD
+			text		@RS_SB_PASSWORD
 			cvar		"g_password"
 			maxChars			24
 			visible			1
@@ -909,9 +931,8 @@
 		itemDef
 		{
 			type			0
-			rect			454 180 360 14
+			rect			1004 430 820 18
 			rsStyle			6		// SECTION
-			rsAnchor			1
 			text		@RS_AD_CONNECTION
 			decoration
 			visible			1
@@ -920,9 +941,8 @@
 		{
 			name		"normal"
 			type			11
-			rect			454 198 360 20
+			rect			1004 456 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_PURE
 			cvar		"sv_pure"
 			visible			1
@@ -932,9 +952,8 @@
 		{
 			name		"expert"
 			type			11
-			rect			454 220 360 20
+			rect			1004 503 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_DOWNLOAD
 			cvar		"sv_allowdownload"
 			visible			1
@@ -944,9 +963,8 @@
 		{
 			name		"expert"
 			type			9
-			rect			454 242 360 20
+			rect			1004 550 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_MINPING
 			cvar		"sv_minping"
 			maxChars			4
@@ -957,9 +975,8 @@
 		{
 			name		"expert"
 			type			9
-			rect			454 264 360 20
+			rect			1004 597 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_MAXPING
 			cvar		"sv_maxping"
 			maxChars			4
@@ -970,9 +987,8 @@
 		{
 			name		"expert"
 			type			9
-			rect			454 286 360 20
+			rect			1004 644 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_MAXRATE
 			cvar		"sv_maxrate"
 			maxChars			6
@@ -983,9 +999,8 @@
 		{
 			name		"expert"
 			type			9
-			rect			454 308 360 20
+			rect			1004 691 820 47
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		@RS_AD_RECONNECT
 			cvar		"sv_reconnectlimit"
 			maxChars			3
@@ -996,10 +1011,9 @@
 		{
 			name		"done"
 			type			1
-			rect			674 410 140 26
+			rect			1554 896 270 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
-			text		@RS_CH_DONE
+			text		@RS_DONE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close advancedcreateserver ; open createserver ; }
 		}
@@ -1007,15 +1021,14 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CREATE
 			decoration
 			visible			1
 		}
 	}
-	// Jogo rapido
+	// Jogo rapido: modo, mapa e bots numa tela so
 	menuDef
 	{
 		name			"quickgame"
@@ -1024,7 +1037,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { uiScript loadArenas ; uiScript checkforsiege ; }
 		onESC { play "sound/interface/esc.wav" ; close quickgame ; open main ; }
@@ -1032,9 +1045,8 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
 			decoration
 			visible			1
 		}
@@ -1042,20 +1054,19 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_QG_TITLE
-			rsSub		@RS_BACK
+			text		@RS_NAV_QUICK
 			visible			1
 			action { play "sound/interface/button1.wav" ; close quickgame ; open main ; }
 		}
 		itemDef
 		{
-			name		"sec_game"
 			type			0
-			rect			40 62 250 14
+			rect			96 190 500 18
 			rsStyle			6		// SECTION
 			text		@RS_CG_GAME
+			rsFlow			1 0
 			decoration
 			visible			1
 		}
@@ -1063,23 +1074,156 @@
 		{
 			name		"solo_gametypefield"
 			type			8
-			rect			40 80 250 22
+			rect			96 216 500 47
 			rsStyle			3		// ROW
-			text		@RS_CG_MODE
+			text		@RS_SB_C_MODE
+			rsFlow			1 47
 			ownerdraw			245
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript checkforsiege ; }
 		}
 		itemDef
 		{
+			name		"normal"
+			type			12
+			rect			96 263 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_TIME
+			cvar		"timelimit"
+			cvarFloatList	{ @RS_NO_LIMIT 0 "5 min" 5 "10 min" 10 "15 min" 15 "20 min" 20 "30 min" 30 "45 min" 45 "60 min" 60 }
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			hideCvar		{ "1" ; "2" ; "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"normal"
+			type			12
+			rect			96 310 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_DUELS
+			cvar		"duel_fraglimit"
+			cvarFloatList	{ @RS_NO_LIMIT 0 "1" 1 "3" 3 "5" 5 "10" 10 "15" 15 "20" 20 "30" 30 }
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "1" ; "2" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"normal"
+			type			12
+			rect			96 357 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_KILLS
+			cvar		"fraglimit"
+			cvarFloatList	{ @RS_NO_LIMIT 0 "5" 5 "10" 10 "15" 15 "20" 20 "25" 25 "30" 30 "50" 50 "100" 100 }
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "0" ; "3" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"normal"
+			type			12
+			rect			96 404 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_CAPS
+			cvar		"capturelimit"
+			cvarFloatList	{ @RS_NO_LIMIT 0 "1" 1 "3" 3 "5" 5 "10" 10 "15" 15 "20" 20 "30" 30 }
+			rsFlow			1 47
+			cvarTest		"ui_netGameType"
+			showCvar		{ "5" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"expert_button"
+			type			10
+			rect			96 451 500 47
+			rsStyle			3		// ROW
+			text		@RS_SB_C_PLAYERS
+			cvarFloat		"sv_maxclients" 8 2 32
+			rsFlow			1 47
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			96 522 500 18
+			rsStyle			6		// SECTION
+			text		"Bots"
+			rsFlow			1 0
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"expert_button"
+			type			10
+			rect			96 548 500 47
+			rsStyle			3		// ROW
+			text		@RS_CG_MINPLAYERS
+			cvarFloat		"bot_minplayers" 0 0 32
+			rsFlow			1 47
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"difficulty_button"
+			type			8
+			rect			96 595 500 47
+			rsStyle			3		// ROW
+			text		@RS_AB_SKILL
+			rsFlow			1 47
+			ownerdraw			207
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			96 666 500 18
+			rsStyle			6		// SECTION
+			text		@RS_RC_RULES
+			rsFlow			1 0
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"expert"
+			type			12
+			rect			96 692 500 47
+			rsStyle			3		// ROW
+			text		@RS_ST_PRESET
+			cvar		"ui_rsPreset"
+			cvarFloatList	{ @RS_PRESET_TRAIN 1 @RS_PRESET_STD 2 @RS_PRESET_HARD 3 }
+			rsColor			1 0.69 0.125 1
+			rsFlow			1 47
+			descText		@RS_CG_PRESET_D
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript rs_applyPreset ; }
+		}
+		itemDef
+		{
 			name		"options"
 			type			11
-			rect			40 104 250 22
+			rect			96 739 500 47
 			rsStyle			3		// ROW
 			text		@RS_AD_SABERONLY
 			cvar		"g_weaponDisable"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
-			hideCvar		{ "1" ; "2" }
+			hideCvar		{ "1" ; "2" ; "4" }
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -1087,10 +1231,11 @@
 		{
 			name		"options"
 			type			11
-			rect			40 104 250 22
+			rect			96 786 500 47
 			rsStyle			3		// ROW
 			text		@RS_AD_SABERONLY
 			cvar		"g_duelWeaponDisable"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			showCvar		{ "1" ; "2" }
 			visible			1
@@ -1100,10 +1245,11 @@
 		{
 			name		"options"
 			type			11
-			rect			40 128 250 22
+			rect			96 833 500 47
 			rsStyle			3		// ROW
 			text		@RS_AD_NOFORCE
 			cvar		"g_forcePowerDisable"
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			hideCvar		{ "4" }
 			visible			1
@@ -1113,9 +1259,10 @@
 		{
 			name		"normal"
 			type			8
-			rect			40 152 250 22
+			rect			96 880 500 47
 			rsStyle			3		// ROW
 			text		@RS_AD_MASTERY
+			rsFlow			1 47
 			cvarTest		"ui_netGameType"
 			hideCvar		{ "4" }
 			ownerdraw			286
@@ -1124,100 +1271,19 @@
 		}
 		itemDef
 		{
-			name		"normal"
-			type			9
-			rect			40 176 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_TIME
-			cvar		"timelimit"
-			maxChars			4
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"normal"
-			type			9
-			rect			40 200 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_KILLS
-			cvar		"fraglimit"
-			maxChars			4
-			cvarTest		"ui_netGameType"
-			showCvar		{ "0" ; "3" }
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"normal"
-			type			9
-			rect			40 200 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_CAPS
-			cvar		"capturelimit"
-			maxChars			4
-			cvarTest		"ui_netGameType"
-			showCvar		{ "5" }
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"normal"
-			type			9
-			rect			40 200 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_DUELS
-			cvar		"duel_fraglimit"
-			maxChars			4
-			cvarTest		"ui_netGameType"
-			hideCvar		{ "0" ; "3" ; "4" ; "5" }
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"expert_button"
-			type			9
-			rect			40 224 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_MINPLAYERS
-			cvar		"bot_minplayers"
-			maxChars			3
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"expert_button"
-			type			9
-			rect			40 248 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_MAXPLAYERS
-			cvar		"sv_maxclients"
-			maxChars			3
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"difficulty_button"
-			type			8
-			rect			40 272 250 22
-			rsStyle			3		// ROW
-			text		@RS_CG_SKILL
-			ownerdraw			207
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"sec_map"
 			type			0
-			rect			306 62 270 14
+			rect			660 190 640 18
 			rsStyle			6		// SECTION
-			text		@RS_CG_MAP
+			text		@RS_SB_C_MAP
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"mapcard"
+			type			0
+			rect			660 220 640 290
+			rsStyle			32		// MAPCARD
 			decoration
 			visible			1
 		}
@@ -1225,34 +1291,21 @@
 		{
 			name		"maplist"
 			type			6
-			rect			306 82 270 186
+			rect			660 524 640 329
 			rsStyle			26		// LIST
-			rsAnchor			2
 			feeder			4
 			elementwidth			120
-			elementheight			18
+			elementheight			47
 			elementtype			0
-			columns			1 2 196 172
+			columns			1 0 590 64
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
-			name		"mapcard"
 			type			0
-			rect			306 276 270 134
-			rsStyle			32		// MAPCARD
-			rsAnchor			2
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"sec_slots"
-			type			0
-			rect			594 62 220 14
+			rect			1364 190 460 18
 			rsStyle			6		// SECTION
-			rsAnchor			1
 			text		@RS_CG_SLOTS
 			decoration
 			visible			1
@@ -1261,11 +1314,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 82 220 19
+			rect			1364 216 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"1"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			210
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1274,11 +1325,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 102 220 19
+			rect			1364 257 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"2"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			215
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1287,11 +1336,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 122 220 19
+			rect			1364 298 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"3"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			211
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1300,11 +1347,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 142 220 19
+			rect			1364 339 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"4"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			216
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1313,11 +1358,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 162 220 19
+			rect			1364 380 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"5"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			212
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1326,11 +1369,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 182 220 19
+			rect			1364 421 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"6"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			217
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1339,11 +1380,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 202 220 19
+			rect			1364 462 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"7"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			213
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1352,11 +1391,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 222 220 19
+			rect			1364 503 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"8"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			218
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1365,11 +1402,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 242 220 19
+			rect			1364 544 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"9"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			214
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1378,11 +1413,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 262 220 19
+			rect			1364 585 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"10"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			219
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1391,11 +1424,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 282 220 19
+			rect			1364 626 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"11"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			280
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1404,11 +1435,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 302 220 19
+			rect			1364 667 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"12"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			283
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1417,11 +1446,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 322 220 19
+			rect			1364 708 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"13"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			281
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1430,11 +1457,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 342 220 19
+			rect			1364 749 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"14"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			284
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1443,11 +1468,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 362 220 19
+			rect			1364 790 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"15"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			282
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1456,11 +1479,9 @@
 		{
 			name		"botlist_slot"
 			type			8
-			rect			594 382 220 19
+			rect			1364 831 460 41
 			rsStyle			3		// ROW
-			rsAnchor			1
 			text		"16"
-			descText		@RS_CG_SLOT_D
 			ownerdraw			285
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -1469,10 +1490,9 @@
 		{
 			name		"accept"
 			type			1
-			rect			674 410 140 26
+			rect			1394 896 430 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
-			text		@RS_QG_START
+			text		@RS_PLAY_NOW
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript weaponDisable ; setcvar ui_singlePlayerActive "1" ; uiScript StartServer ; close quickgame ; }
 		}
@@ -1480,9 +1500,8 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CREATE
 			decoration
 			visible			1

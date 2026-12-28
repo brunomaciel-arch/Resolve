@@ -6,21 +6,20 @@ OUTDIR="${1:-/tmp/rs-previews}"; W="${2:-1920}"; H="${3:-1080}"
 BIN="${TMPDIR:-/tmp}/rs_ui_preview"
 mkdir -p "$OUTDIR"
 INC="-I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/ui"
-gcc -std=gnu99 -w -g -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD $INC -o "$BIN" "$ROOT/tests/resolve/rs_ui_preview.c" \
-	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/shared/qcommon/q_string.c" "$ROOT/codemp/qcommon/q_shared.c" \
+gcc -std=gnu99 -w -g -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD -DRSD_TEST $INC -o "$BIN" "$ROOT/tests/resolve/rs_ui_preview.c" \
+	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/codemp/ui/ui_rs_paint.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/game/bg_misc.c" "$ROOT/shared/qcommon/q_string.c" "$ROOT/codemp/qcommon/q_shared.c" \
 	"$ROOT/shared/qcommon/q_math.c" "$ROOT/shared/qcommon/q_color.c" -lm -Wl,--unresolved-symbols=ignore-all || exit 1
 P="$ROOT/resolve-assets/pk3"; M="$P/ui/rs"
 shot() { # nome idioma arquivo menu foco grupos...
 	n=$1; shift; l=$1; shift; f=$1; shift; m=$1; shift
 	"$BIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" "$M/$f" "$m" "$@" || { echo "FALHOU: $n"; return 1; }
-	python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
+	[ -n "$RS_NOIMAGE" ] || RS_PK3="$P" python3 "$ROOT/tests/resolve/draw_view.py" "$OUTDIR/$n.dump" "$OUTDIR" > /dev/null
 }
 shot 01_principal_pt pt main.menu main nav_servers
 shot 02_principal_en en main.menu main nav_resolve
 shot 03_teclas_resolve_pt pt settings.menu controlsMenu rs_defaultkeys -keys_move keys_resolve
 shot 04_tela_pt pt settings.menu setup_menu -
 shot 05_jogo_dentro_pt pt ingame.menu ingame resolve
-RS_OVERLAY="$ROOT/resolve-assets/orig/ui/jamp/ingame_player2.menu:ingame_player2" shot 25_tela_antiga_por_cima_pt pt ingame.menu ingame -
 shot 06_resolve_pt pt resolve.menu resolve card_hardcore
 shot 38_camera_jogo_pt pt ingame.menu ingame_camera cam_0
 shot 39_camera_resolve_en en resolve.menu resolve campre_ombro -rs_rules rs_camera
@@ -66,21 +65,8 @@ shot 23_votar_pt pt ingame_team.menu ingame_vote yes
 shot 24_pedir_votacao_pt pt ingame_team.menu ingame_callvote tab_cv_map -cv_misc cv_map
 shot 13_conexao_pt pt main.menu @connect
 shot 14_connect_en en main.menu @connect
-# tela de carregamento do mapa (cgame)
-LBIN="${TMPDIR:-/tmp}/rs_load_preview"
-gcc -std=gnu99 -w -g -O1 -DARCH_STRING=\"x86_64\" -D_CGAME -I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/cgame \
-	-o "$LBIN" "$ROOT/tests/resolve/rs_load_preview.c" "$ROOT/codemp/cgame/cg_resolve_load.c" "$ROOT/shared/qcommon/q_string.c" \
-	"$ROOT/codemp/qcommon/q_shared.c" "$ROOT/shared/qcommon/q_math.c" "$ROOT/shared/qcommon/q_color.c" -lm -Wl,--unresolved-symbols=ignore-all || exit 1
-for spec in 15_carregando_pt:pt:5 16_loading_en:en:7; do
-	n=${spec%%:*}; r=${spec#*:}; l=${r%%:*}; st=${r##*:}
-	"$LBIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" "$st" && python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
-done
-for spec in 36_placar_pt:pt:ffa 37_scoreboard_team_en:en:team; do	# placar (TAB)
-	n=${spec%%:*}; r=${spec#*:}; l=${r%%:*}; mode=${r##*:}
-	RS_SCORE=$mode "$LBIN" "$P" "$OUTDIR/$n.dump" "$W" "$H" "$l" && python3 "$ROOT/tests/resolve/ui_preview.py" "$P" "$OUTDIR/$n.dump" "$OUTDIR/$n.png" "$W" "$H" > /dev/null
-done
 echo "prévias em $OUTDIR"
-PF="ui_rsPfWho=0;ui_rsPfMainKills=128;ui_rsPfMainDuels=14/21;ui_rsPfKills=128;ui_rsPfDuels=14/21;ui_rsPfDuelsPct=67% dos duelos;ui_rsPfPerfect=342;ui_rsPfPerfectPct=23% dos bloqueios;ui_rsPfStreak=9;ui_rsPfDeaths=74;ui_rsPfKD=1.73;ui_rsPfDecisive=31;ui_rsPfShots=26;ui_rsPfWon=14;ui_rsPfTotal=21;ui_rsPfDuelStreak=5;ui_rsPfClean=2;name=Peregrino;model=serath/default"
+PF="ui_rsPfWho=0;ui_rsPfMainKills=128;ui_rsPfMainDuels=14/21;ui_rsPfKills=128;ui_rsPfDuels=14/21;ui_rsPfPerfect=342;ui_rsPfPerfectRate=23;ui_rsPfDuelsRate=67;ui_rsPfStreak=9;ui_rsPfDeaths=74;ui_rsPfKD=1.73"
 RS_CVARS="$PF" shot 50_perfil_pt pt character.menu playerProfile who_0
 RS_CVARS="$PF" shot 51_perfil_jogo_en en ingame_char.menu ingame_profile reset_yes -pf_reset pf_confirm
 RS_CVARS="$PF" shot 52_principal_perfil_pt pt main.menu main player

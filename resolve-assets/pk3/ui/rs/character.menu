@@ -9,18 +9,35 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
-		onOpen { uiScript update "ui_GetName" ; }
+		onOpen { uiScript update "ui_GetName" ; uiScript rs_profileModel ; }
 		onClose { uiScript update "ui_SetName" ; }
 		onESC { play "sound/interface/esc.wav" ; close playerMenu ; open main ; }
 		itemDef
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
+			rsSub		"model"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"character"
+			type			7
+			rect			1040 150 820 820
+			model_g2anim		"BOTH_STAND1"
+			asset_model		"models/players/kyle/model.glm"
+			model_angle		200
+			model_g2mins		-10 -15 -10
+			model_g2maxs		20 15 30
+			model_rotation		50
+			model_fovx		50
+			model_fovy		50
+			isCharacter		1
 			decoration
 			visible			1
 		}
@@ -28,10 +45,9 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_CH_TITLE
-			rsSub		@RS_BACK
+			text		@RS_NAV_PROFILE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerMenu ; open main ; }
 		}
@@ -39,8 +55,8 @@
 		{
 			name		"tab_playerMenu"
 			type			1
-			rect			40 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			96 152 131 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_MODEL
 			rsSel			"="
 			visible			1
@@ -50,8 +66,8 @@
 		{
 			name		"tab_playerMenu2"
 			type			1
-			rect			154 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			225 152 177 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_CUSTOM
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerMenu ; open playerMenu2 ; }
@@ -60,8 +76,8 @@
 		{
 			name		"tab_saberMenu"
 			type			1
-			rect			268 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			400 152 116 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_SABER
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerMenu ; open saberMenu ; }
@@ -70,22 +86,30 @@
 		{
 			name		"tab_playerProfile"
 			type			1
-			rect			382 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			514 152 122 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_PROFILE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerMenu ; open playerProfile ; }
 		}
 		itemDef
 		{
+			type			0
+			rect			96 236 760 18
+			rsStyle			6		// SECTION
+			text		@RS_CH_YOU
+			decoration
+			visible			1
+		}
+		itemDef
+		{
 			name		"namefield"
 			type			4
-			rect			40 94 300 22
+			rect			96 262 760 47
 			rsStyle			3		// ROW
-			text		@RS_CH_NAME
+			text		@RS_CG_NAME
 			cvar		"ui_Name"
 			maxChars			32
-			descText		@RS_CH_NAME_D
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -93,9 +117,8 @@
 		{
 			name		"setcolor"
 			type			8
-			rect			346 94 254 22
+			rect			96 309 760 47
 			rsStyle			3		// ROW
-			rsAnchor			2
 			text		@RS_CH_TEAMCOLOR
 			ownerdraw			287
 			visible			1
@@ -103,11 +126,9 @@
 		}
 		itemDef
 		{
-			name		"sec_heads"
 			type			0
-			rect			40 128 560 14
+			rect			96 384 760 18
 			rsStyle			6		// SECTION
-			rsAnchor			2
 			text		@RS_CH_MODELS
 			decoration
 			visible			1
@@ -116,94 +137,31 @@
 		{
 			name		"headlist"
 			type			6
-			rect			40 148 560 252
+			rect			92 414 768 540
 			rsStyle			30		// IMAGELIST
-			rsAnchor			2
 			feeder			12
-			elementwidth			62
-			elementheight			62
+			elementwidth			124
+			elementheight			135
 			elementtype			1
 			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"me"
-			type			0
-			rect			614 94 200 34
-			rsStyle			23		// PLAYERCARD
-			rsAnchor			1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"custom"
-			type			1
-			rect			614 140 200 44
-			rsStyle			33		// CHOICE
-			rsAnchor			1
-			text		@RS_CH_CUSTOM
-			rsSub		@RS_CH_CUSTOM_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; close playerMenu ; open playerMenu2 ; }
-		}
-		itemDef
-		{
-			name		"saber"
-			type			1
-			rect			614 190 200 44
-			rsStyle			33		// CHOICE
-			rsAnchor			1
-			text		@RS_CH_SABER
-			rsSub		@RS_CH_SABER_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; close playerMenu ; open saberMenu ; }
-		}
-		itemDef
-		{
-			name		"note_t"
-			type			0
-			rect			614 252 200 14
-			rsStyle			6		// SECTION
-			rsAnchor			1
-			text		@RS_CH_NOTE
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"note_b"
-			type			0
-			rect			614 274 200 80
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_CH_NOTE_D
-			font			7
-			textscale			0.7
-			forecolor			0.949 0.965 0.98 0.7
-			autowrapped
-			decoration
-			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript rs_profileModel ; }
 		}
 		itemDef
 		{
 			name		"next"
 			type			1
-			rect			674 410 140 26
+			rect			1554 896 270 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
-			text		@RS_CH_NEXT
+			text		@RS_DONE
 			visible			1
-			action { play "sound/interface/button1.wav" ; close all ; open saberMenu ; }
+			action { play "sound/interface/button1.wav" ; close playerMenu ; open main ; }
 		}
 		itemDef
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CHAR
 			decoration
 			visible			1
@@ -218,7 +176,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { uiScript "getcharcvars" ; uiScript "character" ; show heads ; hide torso ; hide lower ; }
 		onESC { play "sound/interface/esc.wav" ; close playerMenu2 ; open playerMenu ; }
@@ -226,9 +184,9 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
+			rsSub		"model"
 			decoration
 			visible			1
 		}
@@ -236,7 +194,7 @@
 		{
 			name		"character"
 			type			7
-			rect			140 84 1000 1000
+			rect			315 189 2250 2250
 			model_g2anim		"BOTH_WALK1"
 			asset_model		"ui_char_model"
 			model_angle		180
@@ -253,10 +211,9 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_CH_TITLE
-			rsSub		@RS_BACK
+			text		@RS_NAV_PROFILE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerMenu2 ; open playerMenu ; }
 		}
@@ -264,8 +221,8 @@
 		{
 			name		"tab_playerMenu"
 			type			1
-			rect			40 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			96 152 131 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_MODEL
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerMenu2 ; open playerMenu ; }
@@ -274,8 +231,8 @@
 		{
 			name		"tab_playerMenu2"
 			type			1
-			rect			154 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			225 152 177 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_CUSTOM
 			rsSel			"="
 			visible			1
@@ -285,8 +242,8 @@
 		{
 			name		"tab_saberMenu"
 			type			1
-			rect			268 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			400 152 116 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_SABER
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatecharmodel" ; close playerMenu2 ; open saberMenu ; }
@@ -295,17 +252,26 @@
 		{
 			name		"tab_playerProfile"
 			type			1
-			rect			382 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			514 152 122 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_PROFILE
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatecharmodel" ; close playerMenu2 ; open playerProfile ; }
 		}
 		itemDef
 		{
+			type			0
+			rect			96 236 760 18
+			rsStyle			6		// SECTION
+			text		@RS_CH_BASE
+			decoration
+			visible			1
+		}
+		itemDef
+		{
 			name		"speciesbut"
 			type			12
-			rect			40 94 340 22
+			rect			96 262 760 47
 			rsStyle			3		// ROW
 			text		@RS_CH_SPECIES
 			cvar		"ui_char_model"
@@ -316,9 +282,8 @@
 		}
 		itemDef
 		{
-			name		"sec_color"
 			type			0
-			rect			40 128 340 14
+			rect			96 336 760 18
 			rsStyle			6		// SECTION
 			text		@RS_CH_COLOR
 			decoration
@@ -329,11 +294,11 @@
 			name		"colorbox"
 			group		"tints"
 			type			6
-			rect			40 148 340 52
+			rect			92 366 768 110
 			rsStyle			30		// IMAGELIST
 			feeder			23
-			elementwidth			34
-			elementheight			34
+			elementwidth			85
+			elementheight			85
 			elementtype			1
 			horizontalscroll
 			visible			1
@@ -341,9 +306,8 @@
 		}
 		itemDef
 		{
-			name		"sec_parts"
 			type			0
-			rect			40 212 340 14
+			rect			96 502 760 18
 			rsStyle			6		// SECTION
 			text		@RS_CH_PARTS
 			decoration
@@ -351,9 +315,9 @@
 		}
 		itemDef
 		{
-			name		"headbut"
+			name		"part_headbut"
 			type			1
-			rect			40 232 110 20
+			rect			96 540 257.3 44
 			rsStyle			17		// SEGMENT
 			text		@RS_CH_HEAD
 			rsGroupSel		"heads"
@@ -362,9 +326,9 @@
 		}
 		itemDef
 		{
-			name		"torsobut"
+			name		"part_torsobut"
 			type			1
-			rect			155 232 110 20
+			rect			347.3 540 257.3 44
 			rsStyle			17		// SEGMENT
 			text		@RS_CH_TORSO
 			rsGroupSel		"torso"
@@ -373,9 +337,9 @@
 		}
 		itemDef
 		{
-			name		"legsbut"
+			name		"part_legsbut"
 			type			1
-			rect			270 232 110 20
+			rect			598.7 540 257.3 44
 			rsStyle			17		// SEGMENT
 			text		@RS_CH_LEGS
 			rsGroupSel		"lower"
@@ -387,12 +351,12 @@
 			name		"headlistbox"
 			group		"heads"
 			type			6
-			rect			40 260 340 96
+			rect			92 600 768 220
 			rsStyle			30		// IMAGELIST
 			forecolor			-1
 			feeder			20
-			elementwidth			76
-			elementheight			76
+			elementwidth			192
+			elementheight			192
 			elementtype			1
 			horizontalscroll
 			visible			1
@@ -403,12 +367,12 @@
 			name		"torsolistbox"
 			group		"torso"
 			type			6
-			rect			40 260 340 96
+			rect			92 600 768 220
 			rsStyle			30		// IMAGELIST
 			forecolor			-1
 			feeder			21
-			elementwidth			76
-			elementheight			76
+			elementwidth			192
+			elementheight			192
 			elementtype			1
 			horizontalscroll
 			visible			1
@@ -419,12 +383,12 @@
 			name		"lowerlistbox"
 			group		"lower"
 			type			6
-			rect			40 260 340 96
+			rect			92 600 768 220
 			rsStyle			30		// IMAGELIST
 			forecolor			-1
 			feeder			22
-			elementwidth			76
-			elementheight			76
+			elementwidth			192
+			elementheight			192
 			elementtype			1
 			horizontalscroll
 			visible			1
@@ -432,28 +396,26 @@
 		}
 		itemDef
 		{
-			name		"next"
+			name		"apply"
 			type			1
-			rect			674 410 140 26
+			rect			1554 896 270 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
-			text		@RS_CH_NEXT
+			text		@RS_APPLY
 			visible			1
-			action { play "sound/interface/button1.wav" ; close all ; uiScript "updatecharmodel" ; open saberMenu ; }
+			action { play "sound/interface/button1.wav" ; uiScript "updatecharmodel" ; close playerMenu2 ; open main ; }
 		}
 		itemDef
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CHAR
 			decoration
 			visible			1
 		}
 	}
-	// Sabre: tipo, cabo e cor da lamina
+	// Sabre: tipo, cabo, cristal, estilo e rastro
 	menuDef
 	{
 		name			"saberMenu"
@@ -462,7 +424,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { uiScript setsaberboxesandhilts ; uiScript "getsabercvars" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; uiScript getsaberhiltinfo ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu ; }
@@ -470,9 +432,9 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
+			rsSub		"model"
 			decoration
 			visible			1
 		}
@@ -480,7 +442,7 @@
 		{
 			name		"saber"
 			type			7
-			rect			330 -70 620 620
+			rect			760 -157 1395 1395
 			asset_model		"models/weapons2/saber_reborn/saber_w.glm"
 			isSaber			1
 			model_angle		180
@@ -496,7 +458,7 @@
 		{
 			name		"saber2"
 			type			7
-			rect			330 -40 620 620
+			rect			760 -90 1395 1395
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			asset_model		"models/weapons2/saber_reborn/saber_w.glm"
@@ -514,10 +476,9 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_CH_TITLE
-			rsSub		@RS_BACK
+			text		@RS_NAV_PROFILE
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu ; }
 		}
@@ -525,8 +486,8 @@
 		{
 			name		"tab_playerMenu"
 			type			1
-			rect			40 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			96 152 131 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_MODEL
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu ; }
@@ -535,8 +496,8 @@
 		{
 			name		"tab_playerMenu2"
 			type			1
-			rect			154 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			225 152 177 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_CUSTOM
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu2 ; }
@@ -545,8 +506,8 @@
 		{
 			name		"tab_saberMenu"
 			type			1
-			rect			268 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			400 152 116 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_SABER
 			rsSel			"="
 			visible			1
@@ -556,17 +517,16 @@
 		{
 			name		"tab_playerProfile"
 			type			1
-			rect			382 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			514 152 122 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_PROFILE
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerProfile ; }
 		}
 		itemDef
 		{
-			name		"sec_type"
 			type			0
-			rect			40 94 300 14
+			rect			96 236 760 18
 			rsStyle			6		// SECTION
 			text		@RS_SB2_TYPE
 			decoration
@@ -576,7 +536,7 @@
 		{
 			name		"typebut_single"
 			type			1
-			rect			40 114 96 22
+			rect			96 270 257.3 44
 			rsStyle			17		// SEGMENT
 			text		@RS_SB2_SINGLE
 			rsSel			"ui_saber_type=single"
@@ -587,7 +547,7 @@
 		{
 			name		"typebut_dual"
 			type			1
-			rect			140 114 96 22
+			rect			347.3 270 257.3 44
 			rsStyle			17		// SEGMENT
 			text		@RS_SB2_DUAL
 			rsSel			"ui_saber_type=dual"
@@ -598,7 +558,7 @@
 		{
 			name		"typebut_staff"
 			type			1
-			rect			240 114 96 22
+			rect			598.7 270 257.3 44
 			rsStyle			17		// SEGMENT
 			text		@RS_SB2_STAFF
 			rsSel			"ui_saber_type=staff"
@@ -607,9 +567,8 @@
 		}
 		itemDef
 		{
-			name		"sec_hilt"
 			type			0
-			rect			40 148 300 14
+			rect			96 338 760 18
 			rsStyle			6		// SECTION
 			text		@RS_SB2_HILT
 			decoration
@@ -619,13 +578,14 @@
 		{
 			name		"hiltbut"
 			type			6
-			rect			40 167 300 78
+			rect			96 364 760 210
 			rsStyle			26		// LIST
+			rsUnit		@RS_INUSE
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "staff" ; "dual" }
 			feeder			43
 			elementwidth			120
-			elementheight			18
+			elementheight			42
 			elementtype			0
 			visible			1
 			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberhilt" ; uiScript "saber_hilt" ; }
@@ -634,13 +594,14 @@
 		{
 			name		"hiltbut_staves"
 			type			6
-			rect			40 167 300 78
+			rect			96 364 760 210
 			rsStyle			26		// LIST
+			rsUnit		@RS_INUSE
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "dual" }
 			feeder			44
 			elementwidth			120
-			elementheight			18
+			elementheight			42
 			elementtype			0
 			visible			1
 			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberstaff" ; uiScript "saber_hilt" ; }
@@ -649,13 +610,14 @@
 		{
 			name		"hiltbut1"
 			type			6
-			rect			40 167 147 78
+			rect			96 364 372 210
 			rsStyle			26		// LIST
+			rsUnit		@RS_INUSE
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			feeder			43
 			elementwidth			120
-			elementheight			18
+			elementheight			42
 			elementtype			0
 			visible			1
 			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberhilt1" ; uiScript "saber_hilt" ; }
@@ -664,22 +626,22 @@
 		{
 			name		"hiltbut2"
 			type			6
-			rect			193 167 147 78
+			rect			484 364 372 210
 			rsStyle			26		// LIST
+			rsUnit		@RS_INUSE
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			feeder			43
 			elementwidth			120
-			elementheight			18
+			elementheight			42
 			elementtype			0
 			visible			1
 			action { play "sound/interface/choose_hilt.wav" ; uiScript "setscreensaberhilt2" ; uiScript "saber2_hilt" ; }
 		}
 		itemDef
 		{
-			name		"sec_color"
 			type			0
-			rect			40 250 300 14
+			rect			96 600 760 18
 			rsStyle			6		// SECTION
 			text		@RS_SB2_KYBER
 			decoration
@@ -689,7 +651,7 @@
 		{
 			name		"blueicon"
 			type			1
-			rect			40 268 38 30
+			rect			96 632 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=blue"
 			rsColor			0.25 0.55 1 1
@@ -700,7 +662,7 @@
 		{
 			name		"greenicon"
 			type			1
-			rect			83 268 38 30
+			rect			205.7 632 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=green"
 			rsColor			0.25 1 0.35 1
@@ -711,7 +673,7 @@
 		{
 			name		"orangeicon"
 			type			1
-			rect			126 268 38 30
+			rect			315.4 632 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=orange"
 			rsColor			1 0.55 0.1 1
@@ -722,7 +684,7 @@
 		{
 			name		"purpleicon"
 			type			1
-			rect			169 268 38 30
+			rect			425.1 632 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=purple"
 			rsColor			0.75 0.3 1 1
@@ -733,7 +695,7 @@
 		{
 			name		"yellowicon"
 			type			1
-			rect			212 268 38 30
+			rect			534.9 632 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=yellow"
 			rsColor			1 0.92 0.2 1
@@ -744,7 +706,7 @@
 		{
 			name		"redicon"
 			type			1
-			rect			255 268 38 30
+			rect			644.6 632 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=red"
 			rsColor			1 0.15 0.18 1
@@ -755,7 +717,7 @@
 		{
 			name		"rgbicon"
 			type			1
-			rect			298 268 38 30
+			rect			754.3 632 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber_color=rgb"
 			rsColor			1 1 1 1
@@ -766,10 +728,11 @@
 		{
 			name		"blueicon2"
 			type			1
-			rect			40 306 38 30
+			rect			96 716 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=blue"
 			rsColor			0.25 0.55 1 1
+			rsFlow			1 84
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			visible			1
@@ -779,10 +742,11 @@
 		{
 			name		"greenicon2"
 			type			1
-			rect			83 306 38 30
+			rect			205.7 716 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=green"
 			rsColor			0.25 1 0.35 1
+			rsFlow			1 0
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			visible			1
@@ -792,10 +756,11 @@
 		{
 			name		"orangeicon2"
 			type			1
-			rect			126 306 38 30
+			rect			315.4 716 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=orange"
 			rsColor			1 0.55 0.1 1
+			rsFlow			1 0
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			visible			1
@@ -805,10 +770,11 @@
 		{
 			name		"purpleicon2"
 			type			1
-			rect			169 306 38 30
+			rect			425.1 716 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=purple"
 			rsColor			0.75 0.3 1 1
+			rsFlow			1 0
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			visible			1
@@ -818,10 +784,11 @@
 		{
 			name		"yellowicon2"
 			type			1
-			rect			212 306 38 30
+			rect			534.9 716 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=yellow"
 			rsColor			1 0.92 0.2 1
+			rsFlow			1 0
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			visible			1
@@ -831,10 +798,11 @@
 		{
 			name		"redicon2"
 			type			1
-			rect			255 306 38 30
+			rect			644.6 716 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=red"
 			rsColor			1 0.15 0.18 1
+			rsFlow			1 0
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			visible			1
@@ -844,10 +812,11 @@
 		{
 			name		"rgbicon2"
 			type			1
-			rect			298 306 38 30
+			rect			754.3 716 101.7 76
 			rsStyle			31		// SWATCH
 			rsSel			"ui_saber2_color=rgb"
 			rsColor			1 1 1 1
+			rsFlow			1 0
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			visible			1
@@ -855,11 +824,11 @@
 		}
 		itemDef
 		{
-			name		"sec_style"
 			type			0
-			rect			40 311 300 14
+			rect			96 814 760 18
 			rsStyle			6		// SECTION
 			text		@RS_SB2_STYLES
+			rsFlow			1 144
 			cvarTest		"ui_rsStyleShow"
 			hideCvar		{ "0" }
 			decoration
@@ -869,10 +838,11 @@
 		{
 			name		"style_0"
 			type			1
-			rect			40 329 62 20
+			rect			96 846 165.5 44
 			rsStyle			17		// SEGMENT
 			text		@RS_ST_CLASSIC
 			rsSel			"rs_styleMain=0"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			hideCvar		{ "0" }
 			visible			1
@@ -882,10 +852,11 @@
 		{
 			name		"style_4"
 			type			1
-			rect			106 329 64 20
+			rect			255.5 846 165.5 44
 			rsStyle			17		// SEGMENT
 			text		"Desann + 1"
 			rsSel			"rs_styleMain=4"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			hideCvar		{ "0" }
 			visible			1
@@ -895,10 +866,11 @@
 		{
 			name		"style_5"
 			type			1
-			rect			174 329 64 20
+			rect			415.1 846 165.5 44
 			rsStyle			17		// SEGMENT
 			text		"Tavion + 1"
 			rsSel			"rs_styleMain=5"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			hideCvar		{ "0" }
 			visible			1
@@ -908,10 +880,11 @@
 		{
 			name		"style_6"
 			type			1
-			rect			242 329 98 20
+			rect			574.6 846 281.4 44
 			rsStyle			17		// SEGMENT
-			text		@RS_ST_PISTOL
+			text		"Saber & Blaster Pistol"
 			rsSel			"rs_styleMain=6"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			hideCvar		{ "0" }
 			visible			1
@@ -919,14 +892,14 @@
 		}
 		itemDef
 		{
-			name		"style_note"
 			type			0
-			rect			42 355 300 16
+			rect			98 896 760 34
 			rsStyle			7		// TEXT
 			text		@RS_ST_CLASSIC_D
 			font			7
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.5
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.75
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			showCvar		{ "1" }
 			decoration
@@ -936,10 +909,11 @@
 		{
 			name		"stylepair_1"
 			type			1
-			rect			40 353 96 20
+			rect			96 895 257.3 40
 			rsStyle			17		// SEGMENT
 			text		@RS_ST_FAST
 			rsSel			"rs_stylePair=1"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			showCvar		{ "2" }
 			visible			1
@@ -949,10 +923,11 @@
 		{
 			name		"stylepair_2"
 			type			1
-			rect			140 353 96 20
+			rect			347.3 895 257.3 40
 			rsStyle			17		// SEGMENT
 			text		@RS_ST_MEDIUM
 			rsSel			"rs_stylePair=2"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			showCvar		{ "2" }
 			visible			1
@@ -962,10 +937,11 @@
 		{
 			name		"stylepair_3"
 			type			1
-			rect			240 353 96 20
+			rect			598.7 895 257.3 40
 			rsStyle			17		// SEGMENT
 			text		@RS_ST_STRONG
 			rsSel			"rs_stylePair=3"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			showCvar		{ "2" }
 			visible			1
@@ -975,10 +951,11 @@
 		{
 			name		"stylepistol_4"
 			type			1
-			rect			40 353 148 20
+			rect			96 895 383 40
 			rsStyle			17		// SEGMENT
-			text		"Desann"
+			text		@RS_ST_PDESANN
 			rsSel			"rs_pistolStyle=4"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			showCvar		{ "3" }
 			visible			1
@@ -988,10 +965,11 @@
 		{
 			name		"stylepistol_5"
 			type			1
-			rect			192 353 148 20
+			rect			473 895 383 40
 			rsStyle			17		// SEGMENT
-			text		"Tavion"
+			text		@RS_ST_PTAVION
 			rsSel			"rs_pistolStyle=5"
+			rsFlow			1 0
 			cvarTest		"ui_rsStyleShow"
 			showCvar		{ "3" }
 			visible			1
@@ -999,9 +977,61 @@
 		}
 		itemDef
 		{
-			name		"sec_rgb"
 			type			0
-			rect			372 352 284 14
+			rect			96 958 760 18
+			rsStyle			6		// SECTION
+			text		@RS_FX_TRAIL
+			rsFlow			1 0
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"trail"
+			type			12
+			rect			96 984 760 42
+			rsStyle			3		// ROW
+			text		@RS_SB2_TRAIL_STYLE
+			cvar		"rs_trail"
+			cvarFloatList	{ "Resolve" 2 @RS_TRAIL_SHARP 3 @RS_TRAIL_JKA 1 @RS_TRAIL_OFF 0 }
+			rsFlow			1 42
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"trail_time"
+			type			10
+			rect			96 1026 760 42
+			rsStyle			3		// ROW
+			text		@RS_SB2_TRAIL_TIME
+			cvarFloat		"rs_trailTime" 18 8 60
+			rsUnit		"ms"
+			rsFlow			1 42
+			cvarTest		"rs_trail"
+			showCvar		{ "2" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"trail_time_sharp"
+			type			10
+			rect			96 1068 760 42
+			rsStyle			3		// ROW
+			text		@RS_SB2_TRAIL_TIME
+			cvarFloat		"rs_trailTimeSharp" 10 3 40
+			rsUnit		"ms"
+			rsFlow			1 42
+			cvarTest		"rs_trail"
+			showCvar		{ "3" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			940 740 580 18
 			rsStyle			6		// SECTION
 			text		@RS_SB2_RGB
 			cvarTest		"ui_rsRgbShow"
@@ -1013,9 +1043,9 @@
 		{
 			name		"rgb_r"
 			type			10
-			rect			372 370 284 19
+			rect			940 766 580 47
 			rsStyle			3		// ROW
-			text		@RS_SB2_RED
+			text		@RS_X_R
 			cvarFloat		"ui_rsR1" 0 0 255
 			rsColor			0.95 0.25 0.25 1
 			cvarTest		"ui_rsRgbShow"
@@ -1027,7 +1057,7 @@
 		{
 			name		"rgb_r_l"
 			type			10
-			rect			372 370 136 19
+			rect			940 766 280 47
 			rsStyle			3		// ROW
 			text		"R1"
 			cvarFloat		"ui_rsR1" 0 0 255
@@ -1041,7 +1071,7 @@
 		{
 			name		"rgb_r_r"
 			type			10
-			rect			520 370 136 19
+			rect			1240 766 280 47
 			rsStyle			3		// ROW
 			text		"R2"
 			cvarFloat		"ui_rsR2" 0 0 255
@@ -1055,9 +1085,9 @@
 		{
 			name		"rgb_g"
 			type			10
-			rect			372 390 284 19
+			rect			940 813 580 47
 			rsStyle			3		// ROW
-			text		@RS_SB2_GREEN
+			text		@RS_X_G
 			cvarFloat		"ui_rsG1" 0 0 255
 			rsColor			0.3 0.9 0.35 1
 			cvarTest		"ui_rsRgbShow"
@@ -1069,7 +1099,7 @@
 		{
 			name		"rgb_g_l"
 			type			10
-			rect			372 390 136 19
+			rect			940 813 280 47
 			rsStyle			3		// ROW
 			text		"G1"
 			cvarFloat		"ui_rsG1" 0 0 255
@@ -1083,7 +1113,7 @@
 		{
 			name		"rgb_g_r"
 			type			10
-			rect			520 390 136 19
+			rect			1240 813 280 47
 			rsStyle			3		// ROW
 			text		"G2"
 			cvarFloat		"ui_rsG2" 0 0 255
@@ -1097,9 +1127,9 @@
 		{
 			name		"rgb_b"
 			type			10
-			rect			372 410 284 19
+			rect			940 860 580 47
 			rsStyle			3		// ROW
-			text		@RS_SB2_BLUE
+			text		@RS_X_B
 			cvarFloat		"ui_rsB1" 0 0 255
 			rsColor			0.35 0.55 1 1
 			cvarTest		"ui_rsRgbShow"
@@ -1111,7 +1141,7 @@
 		{
 			name		"rgb_b_l"
 			type			10
-			rect			372 410 136 19
+			rect			940 860 280 47
 			rsStyle			3		// ROW
 			text		"B1"
 			cvarFloat		"ui_rsB1" 0 0 255
@@ -1125,7 +1155,7 @@
 		{
 			name		"rgb_b_r"
 			type			10
-			rect			520 410 136 19
+			rect			1240 860 280 47
 			rsStyle			3		// ROW
 			text		"B2"
 			cvarFloat		"ui_rsB2" 0 0 255
@@ -1137,62 +1167,11 @@
 		}
 		itemDef
 		{
-			name		"sec_trail"
-			type			0
-			rect			40 382 300 14
-			rsStyle			6		// SECTION
-			text		@RS_SB2_TRAIL
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"trail"
-			type			12
-			rect			40 399 300 20
-			rsStyle			3		// ROW
-			text		@RS_SB2_TRAIL_STYLE
-			cvar		"rs_trail"
-			cvarFloatList	{ @RS_TRAIL_RS 2 @RS_TRAIL_SHARP 3 @RS_TRAIL_JKA 1 @RS_TRAIL_OFF 0 }
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"trail_time"
-			type			10
-			rect			40 420 300 20
-			rsStyle			3		// ROW
-			text		@RS_SB2_TRAIL_TIME
-			cvarFloat		"rs_trailTime" 18 8 60
-			rsUnit		"ms"
-			cvarTest		"rs_trail"
-			showCvar		{ "2" }
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
-			name		"trail_time_sharp"
-			type			10
-			rect			40 420 300 20
-			rsStyle			3		// ROW
-			text		@RS_SB2_TRAIL_TIME
-			cvarFloat		"rs_trailTimeSharp" 10 3 40
-			rsUnit		"ms"
-			cvarTest		"rs_trail"
-			showCvar		{ "3" }
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
 			name		"apply"
 			type			1
-			rect			674 410 140 26
+			rect			1554 896 270 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
-			text		@RS_SB2_APPLY
+			text		@RS_APPLY
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open main ; }
 		}
@@ -1200,9 +1179,8 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CHAR
 			decoration
 			visible			1
@@ -1217,7 +1195,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { uiScript rs_profileModel ; hide pf_confirm ; show pf_reset ; }
 		onESC { play "sound/interface/esc.wav" ; close playerProfile ; open main ; }
@@ -1225,9 +1203,9 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
+			rsSub		"modelleft"
 			decoration
 			visible			1
 		}
@@ -1235,7 +1213,7 @@
 		{
 			name		"character"
 			type			7
-			rect			4 128 322 322
+			rect			20 190 800 800
 			model_g2anim		"BOTH_STAND1"
 			asset_model		"models/players/kyle/model.glm"
 			model_angle		200
@@ -1252,10 +1230,9 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_CH_TITLE
-			rsSub		@RS_BACK
+			text		@RS_NAV_PROFILE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerProfile ; open main ; }
 		}
@@ -1263,8 +1240,8 @@
 		{
 			name		"tab_playerMenu"
 			type			1
-			rect			40 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			96 152 131 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_MODEL
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerProfile ; open playerMenu ; }
@@ -1273,8 +1250,8 @@
 		{
 			name		"tab_playerMenu2"
 			type			1
-			rect			154 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			225 152 177 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_CUSTOM
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerProfile ; open playerMenu2 ; }
@@ -1283,8 +1260,8 @@
 		{
 			name		"tab_saberMenu"
 			type			1
-			rect			268 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			400 152 116 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_SABER
 			visible			1
 			action { play "sound/interface/button1.wav" ; close playerProfile ; open saberMenu ; }
@@ -1293,8 +1270,8 @@
 		{
 			name		"tab_playerProfile"
 			type			1
-			rect			382 62 110 22
-			rsStyle			17		// SEGMENT
+			rect			514 152 122 46
+			rsStyle			2		// TAB
 			text		@RS_CH_TAB_PROFILE
 			rsSel			"="
 			visible			1
@@ -1304,7 +1281,7 @@
 		{
 			name		"me"
 			type			0
-			rect			40 100 220 34
+			rect			96 958 420 74
 			rsStyle			23		// PLAYERCARD
 			decoration
 			visible			1
@@ -1313,9 +1290,8 @@
 		{
 			name		"who_0"
 			type			1
-			rect			622 62 62 22
+			rect			944 236 147.3 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			1
 			text		@RS_PF_ALL
 			rsSel			"ui_rsPfWho=0"
 			visible			1
@@ -1325,9 +1301,8 @@
 		{
 			name		"who_1"
 			type			1
-			rect			687 62 62 22
+			rect			1085.3 236 147.3 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			1
 			text		@RS_PF_PEOPLE
 			rsSel			"ui_rsPfWho=1"
 			visible			1
@@ -1337,9 +1312,8 @@
 		{
 			name		"who_2"
 			type			1
-			rect			752 62 62 22
+			rect			1226.7 236 147.3 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			1
 			text		"Bots"
 			rsSel			"ui_rsPfWho=2"
 			visible			1
@@ -1349,23 +1323,8 @@
 		{
 			name		"pfp0"
 			type			0
-			rect			320 100 119 62
+			rect			944 306 211 130
 			rsStyle			8		// PANEL
-			rsAnchor			1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"pfl0"
-			type			0
-			rect			330 107 105 10
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_PF_KILLS
-			font			8
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.55
 			decoration
 			visible			1
 		}
@@ -1373,11 +1332,10 @@
 		{
 			name		"pfv0"
 			type			0
-			rect			330 119 105 26
+			rect			964 326 181 56
 			rsStyle			7		// TEXT
-			rsAnchor			1
 			font			6
-			textscale			2.5
+			textscale			5.4
 			forecolor			0.949 0.965 0.98 1
 			cvar		"ui_rsPfKills"
 			decoration
@@ -1385,15 +1343,14 @@
 		}
 		itemDef
 		{
-			name		"pfs0"
+			name		"pfl0"
 			type			0
-			rect			330 148 105 9
+			rect			964 390 181 26
 			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_PF_KILLS_S
+			text		@RS_PF_KILLS_L
 			font			7
-			textscale			0.6
-			forecolor			0.247 0.878 1 0.8
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.84
 			decoration
 			visible			1
 		}
@@ -1401,23 +1358,8 @@
 		{
 			name		"pfp1"
 			type			0
-			rect			445 100 119 62
+			rect			1167 306 211 130
 			rsStyle			8		// PANEL
-			rsAnchor			1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"pfl1"
-			type			0
-			rect			455 107 105 10
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_PF_DUELS
-			font			8
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.55
 			decoration
 			visible			1
 		}
@@ -1425,11 +1367,10 @@
 		{
 			name		"pfv1"
 			type			0
-			rect			455 119 105 26
+			rect			1187 326 181 56
 			rsStyle			7		// TEXT
-			rsAnchor			1
 			font			6
-			textscale			2.5
+			textscale			5.4
 			forecolor			0.949 0.965 0.98 1
 			cvar		"ui_rsPfDuels"
 			decoration
@@ -1437,15 +1378,14 @@
 		}
 		itemDef
 		{
-			name		"pfs1"
+			name		"pfl1"
 			type			0
-			rect			455 148 105 9
+			rect			1187 390 181 26
 			rsStyle			7		// TEXT
-			rsAnchor			1
+			text		@RS_PF_DUELSW
 			font			7
-			textscale			0.6
-			forecolor			0.247 0.878 1 0.8
-			cvar		"ui_rsPfDuelsPct"
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.84
 			decoration
 			visible			1
 		}
@@ -1453,23 +1393,8 @@
 		{
 			name		"pfp2"
 			type			0
-			rect			570 100 119 62
+			rect			1390 306 211 130
 			rsStyle			8		// PANEL
-			rsAnchor			1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"pfl2"
-			type			0
-			rect			580 107 105 10
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_PF_PB
-			font			8
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.55
 			decoration
 			visible			1
 		}
@@ -1477,11 +1402,10 @@
 		{
 			name		"pfv2"
 			type			0
-			rect			580 119 105 26
+			rect			1410 326 181 56
 			rsStyle			7		// TEXT
-			rsAnchor			1
 			font			6
-			textscale			2.5
+			textscale			5.4
 			forecolor			0.949 0.965 0.98 1
 			cvar		"ui_rsPfPerfect"
 			decoration
@@ -1489,15 +1413,14 @@
 		}
 		itemDef
 		{
-			name		"pfs2"
+			name		"pfl2"
 			type			0
-			rect			580 148 105 9
+			rect			1410 390 181 26
 			rsStyle			7		// TEXT
-			rsAnchor			1
+			text		@RS_PF_PB
 			font			7
-			textscale			0.6
-			forecolor			0.247 0.878 1 0.8
-			cvar		"ui_rsPfPerfectPct"
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.84
 			decoration
 			visible			1
 		}
@@ -1505,23 +1428,8 @@
 		{
 			name		"pfp3"
 			type			0
-			rect			695 100 119 62
+			rect			1613 306 211 130
 			rsStyle			8		// PANEL
-			rsAnchor			1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"pfl3"
-			type			0
-			rect			705 107 105 10
-			rsStyle			7		// TEXT
-			rsAnchor			1
-			text		@RS_PF_STREAK
-			font			8
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.55
 			decoration
 			visible			1
 		}
@@ -1529,11 +1437,10 @@
 		{
 			name		"pfv3"
 			type			0
-			rect			705 119 105 26
+			rect			1633 326 181 56
 			rsStyle			7		// TEXT
-			rsAnchor			1
 			font			6
-			textscale			2.5
+			textscale			5.4
 			forecolor			0.949 0.965 0.98 1
 			cvar		"ui_rsPfStreak"
 			decoration
@@ -1541,26 +1448,23 @@
 		}
 		itemDef
 		{
-			name		"pfs3"
+			name		"pfl3"
 			type			0
-			rect			705 148 105 9
+			rect			1633 390 181 26
 			rsStyle			7		// TEXT
-			rsAnchor			1
 			text		@RS_PF_STREAK_S
 			font			7
-			textscale			0.6
-			forecolor			0.247 0.878 1 0.8
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.84
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"pfsec_a"
 			type			0
-			rect			320 182 240 14
+			rect			944 474 424 18
 			rsStyle			6		// SECTION
-			rsAnchor			1
-			text		@RS_PF_COMBAT
+			text		@RS_RG_COMBAT
 			decoration
 			visible			1
 		}
@@ -1568,9 +1472,8 @@
 		{
 			name		"pfkv_a0"
 			type			0
-			rect			320 202 240 20
+			rect			944 500 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_PF_DEATHS
 			cvar		"ui_rsPfDeaths"
 			decoration
@@ -1580,9 +1483,8 @@
 		{
 			name		"pfkv_a1"
 			type			0
-			rect			320 223 240 20
+			rect			944 544 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_PF_KD
 			cvar		"ui_rsPfKD"
 			decoration
@@ -1592,9 +1494,8 @@
 		{
 			name		"pfkv_a2"
 			type			0
-			rect			320 244 240 20
+			rect			944 588 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_PF_DEC
 			cvar		"ui_rsPfDecisive"
 			decoration
@@ -1604,9 +1505,8 @@
 		{
 			name		"pfkv_a3"
 			type			0
-			rect			320 265 240 20
+			rect			944 632 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_PF_SHOT
 			cvar		"ui_rsPfShots"
 			decoration
@@ -1614,12 +1514,21 @@
 		}
 		itemDef
 		{
-			name		"pfsec_b"
+			name		"pfkv_a4"
 			type			0
-			rect			574 182 240 14
+			rect			944 676 424 44
+			rsStyle			21		// KV
+			text		@RS_PF_PBR
+			cvar		"ui_rsPfPerfectRate"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			1400 474 424 18
 			rsStyle			6		// SECTION
-			rsAnchor			1
-			text		@RS_PF_DU
+			text		@RS_RC_DUEL
 			decoration
 			visible			1
 		}
@@ -1627,9 +1536,8 @@
 		{
 			name		"pfkv_b0"
 			type			0
-			rect			574 202 240 20
+			rect			1400 500 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_PF_DW
 			cvar		"ui_rsPfWon"
 			decoration
@@ -1639,9 +1547,8 @@
 		{
 			name		"pfkv_b1"
 			type			0
-			rect			574 223 240 20
+			rect			1400 544 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
 			text		@RS_PF_DT
 			cvar		"ui_rsPfTotal"
 			decoration
@@ -1651,11 +1558,10 @@
 		{
 			name		"pfkv_b2"
 			type			0
-			rect			574 244 240 20
+			rect			1400 588 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
-			text		@RS_PF_DS
-			cvar		"ui_rsPfDuelStreak"
+			text		@RS_PF_DPR
+			cvar		"ui_rsPfDuelsRate"
 			decoration
 			visible			1
 		}
@@ -1663,9 +1569,19 @@
 		{
 			name		"pfkv_b3"
 			type			0
-			rect			574 265 240 20
+			rect			1400 632 424 44
 			rsStyle			21		// KV
-			rsAnchor			1
+			text		@RS_PF_DS
+			cvar		"ui_rsPfDuelStreak"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pfkv_b4"
+			type			0
+			rect			1400 676 424 44
+			rsStyle			21		// KV
 			text		@RS_PF_DB
 			cvar		"ui_rsPfClean"
 			decoration
@@ -1675,13 +1591,12 @@
 		{
 			name		"note"
 			type			0
-			rect			320 300 494 14
+			rect			944 744 880 28
 			rsStyle			7		// TEXT
-			rsAnchor			1
 			text		@RS_PF_NOTE
 			font			7
-			textscale			0.68
-			forecolor			0.949 0.965 0.98 0.45
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.7
 			decoration
 			visible			1
 		}
@@ -1690,9 +1605,8 @@
 			name		"reset"
 			group		"pf_reset"
 			type			1
-			rect			674 410 140 26
+			rect			944 790 194 48
 			rsStyle			5		// GHOST
-			rsAnchor			1
 			text		@RS_PF_RESET
 			visible			1
 			action { play "sound/interface/button1.wav" ; hide pf_reset ; show pf_confirm ; }
@@ -1702,14 +1616,12 @@
 			name		"reset_q"
 			group		"pf_confirm"
 			type			0
-			rect			414 410 200 26
+			rect			944 790 330 48
 			rsStyle			7		// TEXT
-			rsAnchor			1
 			text		@RS_PF_RESET_Q
 			font			7
-			textscale			0.76
-			textalign			2
-			forecolor			0.949 0.965 0.98 0.8
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
 			decoration
 			visible			0
 		}
@@ -1718,9 +1630,8 @@
 			name		"reset_yes"
 			group		"pf_confirm"
 			type			1
-			rect			624 410 92 26
+			rect			1274 790 123 48
 			rsStyle			5		// GHOST
-			rsAnchor			1
 			text		@RS_PF_RESET_Y
 			rsColor			1 0.231 0.306 1
 			visible			0
@@ -1731,9 +1642,8 @@
 			name		"reset_no"
 			group		"pf_confirm"
 			type			1
-			rect			722 410 92 26
+			rect			1407 790 121 48
 			rsStyle			5		// GHOST
-			rsAnchor			1
 			text		@RS_PF_RESET_N
 			visible			0
 			action { play "sound/interface/button1.wav" ; hide pf_confirm ; show pf_reset ; }
@@ -1742,9 +1652,8 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CHAR
 			decoration
 			visible			1

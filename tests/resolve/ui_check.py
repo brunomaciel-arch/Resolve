@@ -5,7 +5,9 @@ RESOLVE - confere a interface nova (resolve-assets/pk3/ui/rs) sem abrir o jogo:
   - palavras-chave de item e de menu existem no leitor do jogo (inclusive as rs*);
   - open/close apontam para menus que existem (novos ou originais), show/hide para grupos ou itens do menu;
   - uiScript existe em ui_main.c; teclas existem na lista de controles; exec de .cfg aponta para o pk3;
-  - rsStyle válido (codemp/ui/ui_rs.h); itens dentro da tela de desenho 854x480;
+  - rsStyle válido (codemp/ui/ui_rs.h); itens dentro da tela de desenho 1920x1080;
+  - presets de regras: o padrão igual a rs_cvars.h; cvars dos menus registradas antes da primeira partida;
+  - nada do desenho antigo (ui/jamp) volta para o pacote; os menus que o jogo abre pelo nome existem;
   - as listas de menus (menus.txt, ingame.txt) apontam para arquivos que existem e têm "main" e "ingame".
 Uso: python3 ui_check.py <raiz do OpenJK>
 """
@@ -63,7 +65,7 @@ def open_scripts(folder):
 
 
 # desnecessários no desenho novo: aba da Força fica em outra tela; vídeo mexe direto nas cvars; realce do mouse é do componente
-not_needed = {("ingame_player2", "updateforcestatus"), ("setup_menu", "getvideosetup"), ("ingame_setup", "getvideosetup"), ("ingame_callvote", "clearmouseover")}
+not_needed = {("ingame_siegeclass", "setsiegeobjbuttons"), ("ingame_player2", "updateforcestatus"), ("setup_menu", "getvideosetup"), ("ingame_setup", "getvideosetup"), ("ingame_callvote", "clearmouseover")}
 old_open, new_open = open_scripts(orig), open_scripts(rsdir)
 for menu in sorted(set(old_open) & set(new_open)):
 	for s in sorted(old_open[menu] - new_open[menu]):
@@ -89,9 +91,6 @@ def menu_names(path):
 
 
 known_menus = {"all"}
-for f in os.listdir(orig):
-	if f.endswith(".menu"):
-		known_menus |= {n.lower() for n in menu_names(os.path.join(orig, f))}
 for f in os.listdir(rsdir):
 	if f.endswith(".menu"):
 		known_menus |= {n.lower() for n in menu_names(os.path.join(rsdir, f))}
@@ -223,7 +222,8 @@ for fname in sorted(os.listdir(rsdir)):
 					check(cmd in binds, f"{mname}/{iname}: tecla '{cmd}' fora da lista de controles")
 				if "rect" in props and props.get("type", ["0"])[0] != "7":	# modelos 3D usam retângulo maior que a tela de propósito
 					x, y, w, h = (float(v) for v in props["rect"][:4])
-					check(x >= 0 and y >= 0 and x + w <= 854.5 and y + h <= 480.5, f"{mname}/{iname}: fora da tela de desenho {x},{y},{w},{h}")
+					check(x >= 0 and y >= 0 and x + w <= 1920.5 and (y + h <= 1080.5 or "rsflow" in props),	# com rsFlow a linha sobe
+						 f"{mname}/{iname}: fora da tela de desenho {x},{y},{w},{h}")
 		else:
 			i += 1
 check(menus_seen >= 9, f"esperava ao menos 9 menus novos, achei {menus_seen}")
@@ -238,11 +238,53 @@ for lst, need in (("menus.txt", "main"), ("ingame.txt", "ingame")):
 			p = os.path.join(pk3, f)
 		else:
 			p = os.path.join(root, "resolve-assets", "orig", f)
+			check(False, f"{lst}: {f} é um menu original")
 		check(os.path.exists(p), f"{lst}: {f} não existe")
 		if os.path.exists(p):
 			names |= {n.lower() for n in menu_names(p)}
 	check(need in names, f"{lst}: falta o menu {need}")
 	check(len(files) == len(set(files)), f"{lst}: arquivo repetido")
+
+# menus que o jogo abre ou procura pelo nome
+for need in ("main", "ingame", "joinserver", "password_request", "error_popmenu", "playermenu", "ingame_player", "ingame_playerforce",
+			 "ingame_siegeclass", "ingame_siegeobjectives", "ingame_voicechat", "siege_popmenu"):
+	check(need in known_menus, f"falta o menu {need}, que o jogo procura")
+check(not os.path.isdir(os.path.join(pk3, "ui", "jamp")), "o pacote voltou a ter menus do desenho antigo (ui/jamp)")
+
+# toda tecla da lista de controles do jogo que o menu original mostrava continua no menu novo
+every = "".join(open(os.path.join(rsdir, f), encoding="latin-1").read() for f in ("settings.menu", "ingame_settings.menu"))
+shown = {b.lower() for b in re.findall(r'type\s+13\s.*?cvar\s+"([^"]+)"', every, re.S)}
+before = {b.lower() for b in re.findall(r'type\s+ITEM_TYPE_BIND.*?cvar\s+"([^"]+)"', open(os.path.join(orig, "controls.menu"), encoding="latin-1").read(), re.S)}
+check(not before - shown, f"teclas do menu original que sumiram: {sorted(before - shown)}")
+for c in ("+rs_block", "+rs_kick", "+altattack", "weapon 1", "rs_menu", "rs_photo"):
+	check(c in shown, f"falta a tecla {c}")
+
+# cvars: as do cgame original precisam ser registradas pela ui com o mesmo padrão (antes da primeira partida não existem)
+xc = open(os.path.join(root, "codemp", "cgame", "cg_xcvar.h"), encoding="latin-1").read()
+defs = {n.lower(): v for n, v in re.findall(r'XCVAR_DEF\(\s*(\w+),\s*"([^"]*)"', xc)}
+uix = open(os.path.join(root, "codemp", "ui", "ui_xcvar.h"), encoding="latin-1").read().lower()
+rs_c = open(os.path.join(root, "codemp", "ui", "ui_rs.c"), encoding="utf-8").read()
+mine = {n.lower(): v for n, v in re.findall(r'\{ "(cg_\w+)", "([^"]*)", CVAR', rs_c)}
+used = {c.lower() for f in os.listdir(rsdir) if f.endswith(".menu") for c in re.findall(r'\bcvar(?:Float)?\s+"(cg_\w+)"', open(os.path.join(rsdir, f), encoding="latin-1").read())}
+for c in sorted(used):
+	if c in defs and "xcvar_def( %s," % c not in uix:
+		check(mine.get(c) == defs[c], f"ui_rs.c: {c} deveria ser registrada com o padrão {defs[c]}")
+
+# presets: o padrão tem os valores de rs_cvars.h; os outros mudam a janela do perfeito
+defaults = dict(re.findall(r'RS_CVAR\(\s*([a-zA-Z0-9_]+),\s*"([^"]*)"', open(os.path.join(root, "codemp/game/rs_cvars.h"), encoding="utf-8").read()))
+known = set(defaults) | set(re.findall(r"RS_CVAR\(\s*([a-zA-Z0-9_]+)", open(os.path.join(root, "codemp/cgame/rs_cg_cvars.h"), encoding="utf-8").read()))
+presets = {k: dict(re.findall(r'^seta? (\S+) "([^"]*)"', open(os.path.join(pk3, f"resolve_{k}.cfg"), encoding="ascii").read(), re.M)) for k in ("padrao", "treino", "hardcore")}
+for key, vals in presets.items():
+	for name in vals:
+		check(name in known or name == "ui_rsPreset", f"preset {key}: cvar desconhecida {name}")
+for name, v in defaults.items():
+	if name in ("rs_version", "rs_debug", "rs_public"):	# as que o servidor calcula
+		continue
+	if name in ("rs_dismember", "rs_dismemberChance", "rs_deathPush"):	# gosto de quem joga: preset não mexe
+		check(all(name not in p for p in presets.values()), f"preset não deveria mudar {name}")
+		continue
+	check(presets["padrao"].get(name) == v, f"preset padrao: {name} deveria ser {v}")
+check(int(presets["treino"]["rs_pbWindow"]) > int(defaults["rs_pbWindow"]) > int(presets["hardcore"]["rs_pbWindow"]), "treino com janela maior e hardcore com janela menor que o padrao")
 
 for f in fails:
 	print("FALHOU:", f)

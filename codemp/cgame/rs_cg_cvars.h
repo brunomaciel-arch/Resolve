@@ -33,6 +33,7 @@ RS_CVAR( rs_crosshairB,			"255",	CVAR_ARCHIVE,	"Azul da sua cor de mira (0 a 255
 RS_CVAR( rs_crosshairAlpha,		"1",	CVAR_ARCHIVE,	"Opacidade da mira (0.05 a 1)" )
 RS_CVAR( rs_crosshairAttack,	"1",	CVAR_ARCHIVE,	"Mostra a mira durante o golpe de sabre (0 = esconde)" )
 RS_CVAR( rs_hudVehicle,		"1",	CVAR_ARCHIVE,	"Veículo na HUD: 1 = o modelo 3D do próprio jogo, ao vivo; 2 = desenho do Resolve (speeder e nave); 0 = só as barras" )
+RS_CVAR( rs_hudLead,		"1",	CVAR_ARCHIVE,	"Num veículo com arma: losango à frente do alvo em movimento, onde o tiro acerta (0 desliga)" )
 RS_CVAR( rs_hudTiming,		"0",	CVAR_ARCHIVE,	"Modo treino: mostra o tempo exato de cada bloqueio e o histórico dos últimos 10 (1 = ligado)" )
 RS_CVAR( rs_hudTimingHold,	"8",	CVAR_ARCHIVE,	"Modo treino: segundos que o histórico de bloqueios fica na tela depois do último (0 = sempre)" )
 RS_CVAR( rs_hudColorblind,	"0",	CVAR_ARCHIVE,	"Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado)" )

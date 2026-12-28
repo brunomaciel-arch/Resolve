@@ -180,14 +180,14 @@ void CG_DrawInformation( void ) {
 	RSD_PicST( l, 420.0f, r - l, RSD_Bottom() - 420.0f, 0, 1, 1, 0, rsdImg.gradV, rsdInk, 0.96f );
 
 	// marca
-	RSD_View( RSD_LEFT, RSD_LEFT, 1.0f, 0.0f, 0.0f );
+	RSD_View( RSD_LEFT, RSD_LEFT, RSD_PageScale(), 0.0f, 0.0f );
 	CG_RsEmblem( 137.0f, 107.0f, 36.0f, 1.0f );
 	RSD_Text( RSF_CAPS, 17.0f, 195.0f, 80.0f, RSD_LEFT, 0.16f, rsdWhite, 0.7f, 0, "STAR WARS  ·  JEDI ACADEMY" );
 	RSD_Text( RSF_BOLD, 62.0f, 194.0f, 138.0f, RSD_LEFT, 0.02f, rsdWhite, 1.0f, 0, "RESOLVE" );
 
 	// servidor, quando é de outra pessoa
 	trap->Cvar_VariableStringBuffer( "sv_running", buf, sizeof( buf ) );
-	RSD_View( RSD_RIGHT, RSD_LEFT, 1.0f, 0.0f, 0.0f );
+	RSD_View( RSD_RIGHT, RSD_LEFT, RSD_PageScale(), 0.0f, 0.0f );
 	if ( !atoi( buf ) ) {
 		RSD_Text( RSF_TEXTB, 24.0f, 1824.0f, 103.0f, RSD_RIGHT, 0.0f, rsdWhite, 1.0f, RSD_STRIP, RSD_Fit( RSF_TEXTB, 24.0f, 0.0f, RSD_STRIP, Info_ValueForKey( info, "sv_hostname" ), 760.0f ) );
 		for ( i = n = 0; i < MAX_CLIENTS; i++ )
@@ -199,7 +199,7 @@ void CG_DrawInformation( void ) {
 	}
 
 	// mapa
-	RSD_View( RSD_LEFT, RSD_RIGHT, 1.0f, 0.0f, 0.0f );
+	RSD_View( RSD_LEFT, RSD_RIGHT, RSD_PageScale(), 0.0f, 0.0f );
 	RSD_Text( RSF_CAPS, 19.0f, 96.0f, 771.0f, RSD_LEFT, 0.14f, rsdCyan, 1.0f, RSD_UPPER, va( "%s  ·  %s", LD_Str( "RS_LD_LOADING", "Loading" ), CG_RsGametypeName( gt ) ) );
 	s = CG_ConfigString( CS_MESSAGE );
 	if ( !s[0] ) {
@@ -233,13 +233,13 @@ void CG_DrawInformation( void ) {
 		LD_Fact( x, "Cheats", pt ? "Ligados" : "On", rsdAmber );
 
 	// dica
-	RSD_View( RSD_RIGHT, RSD_RIGHT, 1.0f, 0.0f, 0.0f );
+	RSD_View( RSD_RIGHT, RSD_RIGHT, RSD_PageScale(), 0.0f, 0.0f );
 	{
 		const float	phase = ( now % RS_LD_TIP_MS ) / (float)RS_LD_TIP_MS, fade = phase < 0.06f ? phase / 0.06f : phase > 0.94f ? ( 1.0f - phase ) / 0.06f : 1.0f;
 		const char	*tip = LD_Str( va( "RS_TIP_%d", ( now / RS_LD_TIP_MS ) % RS_LD_TIPS + 1 ), "" );
 		static char	lines[4][512];
 
-		n = CG_RsWrap( RSF_TEXT, 24.0f, tip, 530.0f, 4, lines );
+		n = RSD_Wrap( RSF_TEXT, 24.0f, tip, 530.0f, 4, lines );
 		if ( n ) {
 			const float top = 960.0f - 32.0f - n * 33.0f;
 
@@ -252,7 +252,7 @@ void CG_DrawInformation( void ) {
 
 	// andamento
 	frac = Com_Clamp( 0.0f, 1.0f, cg.loadLCARSStage / 8.6f );	// vai até a etapa 8, e ainda carrega os jogadores depois
-	RSD_View( RSD_LEFT, RSD_RIGHT, 1.0f, 0.0f, 0.0f );
+	RSD_View( RSD_LEFT, RSD_RIGHT, RSD_PageScale(), 0.0f, 0.0f );
 	r = RSD_RightEdge() - 96.0f;
 	RSD_Rect( 96.0f, 1010.0f, r - 96.0f, 4.0f, rsdWhite, 0.18f );
 	RSD_Para( 96.0f, 1008.0f, 8.0f + ( r - 104.0f ) * frac, 8.0f, 7.0f, rsdCyan, 1.0f );
@@ -444,7 +444,7 @@ static void CG_RsDrawScoreboard( float a ) {
 				if ( duel )
 					Q_strcat( names, sizeof( names ), va( "^7 (%d/%d)", cgs.clientinfo[cg.scores[i].client].wins, cgs.clientinfo[cg.scores[i].client].losses ) );
 			}
-		n = CG_RsWrap( RSF_TEXT, 20.0f, names, SB_RIGHT - SB_LEFT - 36.0f, 3, lines );
+		n = RSD_Wrap( RSF_TEXT, 20.0f, names, SB_RIGHT - SB_LEFT - 36.0f, 3, lines );
 		for ( i = 0; i < n; i++ )
 			RSD_Text( RSF_TEXT, 20.0f, SB_LEFT + 18.0f, y + 70.0f + i * 28.0f, RSD_LEFT, 0.0f, rsdWhite, 0.85f * a, RSD_COLORS, lines[i] );
 	}

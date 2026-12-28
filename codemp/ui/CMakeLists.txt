@@ -73,6 +73,7 @@ set(MPUIUIFiles
 	"${MPDir}/ui/ui_resolve.c"
 	"${MPDir}/ui/rs_draw.c" # RESOLVE 1.3.3: desenho da HUD e da interface
 	"${MPDir}/ui/ui_rs.c"
+	"${MPDir}/ui/ui_rs_paint.c" # RESOLVE 1.3.3: desenho dos menus
 	"${MPDir}/ui/ui_rs.h"
 	"${MPDir}/ui/ui_rs_models.c" # RESOLVE 1.1.1: lista de personagens
 	"${MPDir}/ui/ui_rs_crosshair.c" # RESOLVE 1.1.1: miras

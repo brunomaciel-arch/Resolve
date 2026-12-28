@@ -37,6 +37,8 @@ extern const vec4_t rsdInk, rsdCyan, rsdWhite, rsdAmber, rsdRed, rsdViolet, rsdO
 
 void RSD_Screen( int width, int height, qboolean reload );	// a cada quadro; reload = vídeo reiniciado
 void RSD_View( rsdAlign_t ax, rsdAlign_t ay, float scale, float dx, float dy );	// onde as medidas ficam presas
+void RSD_Page( void );									// tela inteira: 1920x1080 cabendo todo, no centro
+float RSD_PageScale( void );								// a escala dele, para usar no RSD_View
 void RSD_Zoom( float cx, float cy, float zoom );			// aumenta em torno de um ponto (depois do RSD_View; 1 = desliga)
 float RSD_K( void );										// pixels da tela por unidade, no RSD_View atual
 void RSD_ToScreen( float *x, float *y );					// medida -> pixel
@@ -71,6 +73,8 @@ void RSD_Plate( float cx, float cy, float rx, float ry, float alpha );
 void RSD_Text( rsdFont_t font, float size, float x, float y, rsdAlign_t align, float track, const vec4_t color, float alpha, int flags, const char *text );
 float RSD_TextWidth( rsdFont_t font, float size, float track, int flags, const char *text );
 float RSD_CapHeight( rsdFont_t font, float size );
+// quebra em linhas; devolve quantas
+int RSD_Wrap( rsdFont_t font, float size, const char *text, float width, int maxLines, char out[][512] );
 // corta com reticências para caber em width; devolve um buffer rotativo
 const char *RSD_Fit( rsdFont_t font, float size, float track, int flags, const char *text, float width );
 

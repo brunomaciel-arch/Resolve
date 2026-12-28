@@ -55,6 +55,11 @@ typedef enum {
 	RSS_SWATCH,		// 31 cor de lâmina escolhível (rsColor; rsSel = cvar e valor)
 	RSS_MAPCARD,	// 32 foto e nome do mapa escolhido na lista de mapas
 	RSS_CHOICE,		// 33 opção grande de painel (equipe, votação): faixa de cor + texto + seta
+	RSS_DROP,		// 34 filtro em botão: o valor e a seta para baixo
+	RSS_VOTE,		// 35 votação aberta, com os votos
+	RSS_FIELD,		// 36 campo de texto grande, sem rótulo
+	RSS_SIEGEGOALS,	// 37 Cerco: objetivos de uma equipe (rsUnit: hold = a escolhida, mine = a minha)
+	RSS_SIEGEMAP,	// 38 Cerco: mapa da missão, com os objetivos
 	RSS_COUNT
 } rsStyle_t;
 
@@ -96,12 +101,22 @@ qboolean RS_UI_BladeRGB( int n, vec3_t rgb );
 void RS_UI_LoadRGB( void );
 const char *RS_UI_ApplyRGB( int n, const char *color );
 const char *RS_UI_NearestColor( const vec3_t rgb );
-qboolean	RS_UI_ThemeOn( void );
-const char	*RS_UI_MenuSet( const char *def, qboolean ingame );
+const char	*RS_UI_MenuSet( qboolean ingame );
 
-int			RS_UI_FontHandle( int iMenuFont, float *scale );
 void		RS_UI_MenuPostParse( struct menuDef_s *menu );
 void		RS_UI_DrawScrim( void );
+// ui_rs_paint.c
+void		RS_UI_Page( void );				// medidas de 1920x1080 cabendo na tela
+void		RS_UI_FindShots( void );
+void		RS_UI_Emblem( float cx, float cy, float r, float a );
+void		RS_UI_Cross( float cx, float cy, float size, const vec4_t color, float a );
+qboolean	RS_UI_MenuKey( struct menuDef_s *menu, int key );	// Q e E trocam de aba
+qboolean	RS_UI_OverPrevious( const struct itemDef_s *item );	// cursor na seta "anterior" de uma opção
+int			UI_RsServerMarks( int row );	// 1 usa o Resolve, 2 pede senha
+qboolean	UI_RsServerRules( const char *addr, char *perfect, int perfectSize, char *bots, int botsSize );
+qboolean	UI_RsCrosshairIsOwn( int index );
+#define		RS_MAX_FLOW	7
+void		RS_UI_Flow( struct menuDef_s *menu );
 void		RS_UI_MenuActivated( struct menuDef_s *menu );
 qboolean	RS_UI_ItemPaint( struct itemDef_s *item );
 qboolean	RS_UI_SliderGeom( struct itemDef_s *item, float *x, float *w );
@@ -110,8 +125,6 @@ qboolean	RS_UI_GridMax( struct itemDef_s *item, int *max );
 qboolean	RS_UI_GridOver( struct itemDef_s *item, float x, float y, int *flags );
 qboolean	RS_UI_GridMouse( struct itemDef_s *item, float x, float y );
 qboolean	RS_UI_GridKey( struct itemDef_s *item, int key, int *lastClick, qboolean *used );
-void		RS_UI_ThemeColor( float *c, qboolean text );
-const char	*RS_UI_ThemeShader( const char *name );
 qboolean	RS_UI_DrawCursor( void );
 
 // acesso ao estado interno de ui_shared.c (teclas e edição)

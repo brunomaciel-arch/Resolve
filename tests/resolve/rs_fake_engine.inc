@@ -1,6 +1,5 @@
 /*
-RESOLVE — motor falso das prévias (ui e cgame): fontes como tr_font.cpp, retângulos gravados
-num arquivo, cvars e arquivos do pk3. Incluído por rs_ui_preview.c e rs_load_preview.c, que
+RESOLVE — motor falso das prévias: retângulos gravados num arquivo (tests/resolve/draw_view.py monta a imagem), cvars e arquivos do pk3. Incluído por rs_ui_preview.c e rs_photo_test.c, que
 declaram antes: pk3, dump, W, H e curColor.
 */
 #include <dirent.h>
@@ -18,125 +17,17 @@ static qhandle_t Sh( const char *name ) {
 	return shCount++;
 }
 
-// ---------------------------------------------------------------- fontes (como tr_font.cpp)
-typedef struct { short width, height, horizAdvance, horizOffset; int baseline; float s, t, s2, t2; } glyph_t;
-typedef struct { glyph_t g[256]; short point, height, asc, desc, korean; } fontdat_t;
-typedef struct font_s { char name[64]; fontdat_t d; qhandle_t sh; struct font_s *var[8]; int nvar; } font_t;
-static font_t fonts[256];
+// o desenho das letras é do próprio mod (ui/rs_draw.c); aqui só se confere se alguma saiu ampliada
 static int stretched;	// letras desenhadas maiores do que foram feitas (borradas): o mod não pode deixar
-static int fontCount = 1;
-
-static qboolean LoadFontdat( const char *name, fontdat_t *d ) {
-	char path[512];
-	FILE *f;
-	size_t n;
-	Com_sprintf( path, sizeof( path ), "%s/fonts/%s.fontdat", pk3, name );
-	f = fopen( path, "rb" );
-	if ( !f )
-		return qfalse;
-	n = fread( d, 1, sizeof( *d ), f );
-	fclose( f );
-	return n >= 7178;
-}
-
-static qhandle_t RegisterFont( const char *name ) {
-	font_t *f = &fonts[fontCount];
-	int i;
-	for ( i = 1; i < fontCount; i++ )	// como g_mapFontIndexes: o mesmo nome é a mesma fonte
-		if ( !strcmp( fonts[i].name, name ) )
-			return i;
-	if ( !LoadFontdat( name, &f->d ) )
-		return 0;	// fonte do jogo original: fora da prévia
-	Q_strncpyz( f->name, name, sizeof( f->name ) );
-	f->sh = Sh( va( "fonts/%s", name ) );
-	fontCount++;
-	for ( i = 0; i < 8; i++ ) {
-		font_t *v = &fonts[fontCount];
-		char vn[64];
-		Com_sprintf( vn, sizeof( vn ), "%s_sharp%d", name, i + 1 );
-		if ( !LoadFontdat( vn, &v->d ) )
-			break;
-		Q_strncpyz( v->name, vn, sizeof( v->name ) );
-		v->sh = Sh( va( "fonts/%s", vn ) );
-		f->var[f->nvar++] = v;
-		fontCount++;
-	}
-	return f - fonts;
-}
-
-static font_t *Variant( font_t *f, float *scale ) {
-	int req = f->d.point * *scale * 1.0f * ( (int)H / 480 ), i;	// divisão inteira, como no OpenJK (o defeito das telas de 900 linhas)
-	font_t *v = NULL;
-	if ( !f->nvar || req <= f->d.point )
-		return f;
-	for ( i = 0; i < f->nvar; i++ ) {
-		v = f->var[i];
-		if ( req <= v->d.point )
-			break;
-	}
-	*scale *= (float)f->d.point / v->d.point;
-	return v;
-}
-
-static float StrLen( const char *s, int h, float scale ) {
-	font_t *f = &fonts[h & 0xffffff];
-	float w = 0, mx = 0;
-	if ( !h || !f->name[0] )
-		return strlen( s ) * 8 * scale;
-	f = Variant( f, &scale );
-	for ( ; *s; s++ ) {
-		unsigned char c = *s;
-		if ( c == '^' && s[1] >= '0' && s[1] <= '9' ) { s++; continue; }
-		if ( c == '\n' ) { w = 0; continue; }
-		w += f->d.g[c].horizAdvance * scale;
-		if ( w > mx ) mx = w;
-	}
-	return mx;
-}
-static int StrLenI( const char *s, const int h, const float scale ) { return (int)ceilf( StrLen( s, h, scale ) ); }
-static float StrLenF( const char *s, const int h, const float scale ) { return StrLen( s, h, scale ); }
-static int HeightPixels( const int h, const float scale ) {
-	float sc = scale;
-	font_t *f = &fonts[h & 0xffffff];
-	if ( !f->name[0] ) return 18 * scale;
-	f = Variant( f, &sc );
-	return f->d.point * sc;
+void RSD_Trace( const char *text ) {}
+void RSD_Stretched( const char *font, float px ) {
+	if ( !stretched++ )
+		fprintf( stderr, "letra ampliada: %s em %.1f px\n", font, px );
 }
 
 static void Quad( float x, float y, float w, float h, float s0, float t0, float s1, float t1, qhandle_t sh, const float *c ) {
-	fprintf( dump, "Q %.4f %.4f %.4f %.4f %.5f %.5f %.5f %.5f %.4f %.4f %.4f %.4f %s\n", x, y, w, h, s0, t0, s1, t1,
+	fprintf( dump, "S %.4f %.4f %.4f %.4f %.5f %.5f %.5f %.5f %.4f %.4f %.4f %.4f %s\n", x, y, w, h, s0, t0, s1, t1,
 		c[0], c[1], c[2], c[3], shNames[sh] );
-}
-
-static void DrawString( int ox, int oy, const char *s, const float *rgba, const int iFont, int limit, const float scaleIn ) {
-	float scale = scaleIn, fx, foy;
-	font_t *f = &fonts[iFont & 0xffffff];
-	vec4_t col;
-	if ( !f->name[0] ) return;
-	f = Variant( f, &scale );
-	{	// existe um tamanho maior desta fonte e mesmo assim esta letra está sendo esticada?
-		const char *sharp = strstr( f->name, "_sharp" );
-		if ( scale * H / 480.0f > 1.04f && strcmp( sharp ? sharp : "", !strncmp( f->name, "rs_mono", 7 ) ? "_sharp7" : "_sharp8" ) && !stretched++ )
-			fprintf( stderr, "letra esticada %.2fx: \"%s\" em %s\n", scale * H / 480.0f, s, f->name );
-	}
-	{
-		int i;
-		for ( i = 0; i < 4; i++ )
-			col[i] = rgba ? rgba[i] : 1.0f;
-	}
-	fx = ox;
-	foy = oy + ( f->d.height - ( f->d.desc >> 1 ) ) * scale;
-	for ( ; *s; s++ ) {
-		unsigned char c = *s;
-		const glyph_t *g;
-		if ( c == '^' && s[1] >= '0' && s[1] <= '9' ) { s++; continue; }
-		if ( c == ' ' ) { fx += f->d.g[' '].horizAdvance * scale; continue; }
-		g = &f->d.g[c];
-		if ( !g->width ) g = &f->d.g['.'];
-		Quad( fx + g->horizOffset * scale, foy - g->baseline * scale, g->width * scale, g->height * scale,
-			g->s, g->t, g->s2, g->t2, f->sh, col );
-		fx += g->horizAdvance * scale;
-	}
 }
 
 // ---------------------------------------------------------------- motor falso
@@ -154,7 +45,7 @@ static qhandle_t RegShader( const char *n ) { return Sh( n ); }
 
 // cvars
 typedef struct { char name[64], value[256]; } cv_t;
-static cv_t cvars[256];
+static cv_t cvars[2048];
 static int cvCount;
 static cv_t *CvFind( const char *n, qboolean create ) {
 	int i;

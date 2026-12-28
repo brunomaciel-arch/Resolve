@@ -2,11 +2,8 @@
 RESOLVE — prévia dos menus novos fora do jogo.
 
 Carrega os .menu de verdade com o leitor de menus do jogo (ui_shared.c) e desenha com
-o código de verdade (ui_rs.c). O "motor" daqui é falso, mas faz o texto como o
-renderizador do OpenJK (codemp/rd-common/tr_font.cpp): lê os .fontdat, escolhe a
-variante _sharpN pela altura da tela e grava cada letra como um retângulo com as
-coordenadas da imagem. tests/resolve/ui_preview.py desenha esses retângulos com as
-imagens reais do pk3.
+o código de verdade (ui_rs_paint.c e rs_draw.c). O "motor" daqui é falso: grava cada
+imagem desenhada, e tests/resolve/draw_view.py monta a tela com as imagens do pk3.
 
 Uso: rs_ui_preview <pasta do pk3> <saída.dump> <largura> <altura> <idioma> <arquivo.menu> <menu> [item em foco] [mostrar grupo...]
 */
@@ -155,7 +152,7 @@ static int GetConfigString( int idx, char *b, int sz ) {
 		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\100\\rs_blockNormalMax\\1500\\rs_postureDecay\\3\\rs_breakTime\\1500", sz );
 	return 1;
 }
-static void PrintImpl( const char *fmt, ... ) { va_list a; va_start( a, fmt ); vfprintf( stderr, fmt, a ); va_end( a ); }
+static void PrintImpl( const char *fmt, ... ) { va_list a; if ( strstr( fmt, "neither name or group" ) ) return; va_start( a, fmt ); vfprintf( stderr, fmt, a ); va_end( a ); }
 static NORETURN void ErrorImpl( int level, const char *fmt, ... ) { va_list a; va_start( a, fmt ); vfprintf( stderr, fmt, a ); va_end( a ); exit( 3 ); }
 void (*Com_Printf)( const char *msg, ... ) = PrintImpl;
 NORETURN_PTR void (*Com_Error)( int level, const char *error, ... ) = ErrorImpl;
@@ -164,16 +161,6 @@ static NORETURN void Err( int lvl, const char *fmt, ... ) { va_list a; va_start(
 static void Noop( void ) {}
 static int Zero( void ) { return 0; }
 
-// texto dos menus originais: como Text_Paint do ui_main.c, com a troca de fontes do tema
-static int FontFor( int iMenuFont, float *scale ) { int h = RS_UI_FontHandle( iMenuFont, scale ); return h ? h : 0; }
-static void DrawText( float x, float y, float scale, vec4_t color, const char *text, float adjust, int limit, int style, int iMenuFont ) {
-	int h = FontFor( iMenuFont, &scale );
-	char buf[1024];
-	if ( text && text[0] == '@' ) { trap->SE_GetStringTextString( text + 1, buf, sizeof( buf ) ); text = buf; }
-	DrawString( x, y, text, color, h, limit, scale );
-}
-static int TextWidth( const char *text, float scale, int iMenuFont ) { int h = FontFor( iMenuFont, &scale ); return StrLenI( text, h, scale ); }
-static int TextHeight( const char *text, float scale, int iMenuFont ) { int h = FontFor( iMenuFont, &scale ); return HeightPixels( h, scale ); }
 static int One( void ) { return 1; }
 static const char *Empty( void ) { return ""; }
 
@@ -232,6 +219,7 @@ static qhandle_t FeederImage( float f, int i ) {
 	if ( f == 0x60 ) return i == 0 ? Sh( "gfx/rs/crosshair_none" ) : i < 10 ? Sh( va( "gfx/2d/crosshair%c", 'a' + i - 1 ) ) : Sh( va( "gfx/rs/crosshair/%s", cross[i - 10] ) );
 	return Sh( va( "fake/icon_%d", i % 5 ) );
 }
+qhandle_t UI_RsCrosshairImage( int i ) { return FeederImage( 0x60, i ); }
 const char *UI_RsOwnerDrawInfo( int od, int *num ) {
 	static const char *bots[] = { "Desann", "Tavion", "Kyle", "Luke", "Jan", "Rosh" };
 	*num = 0;
@@ -248,6 +236,11 @@ const char *UI_RsOwnerDrawInfo( int od, int *num ) {
 	}
 	return NULL;
 }
+int UI_RsServerMarks( int row ) { return ( row == 0 || row == 4 || row == 5 ? 1 : 0 ) | ( row == 5 ? 2 : 0 ); }
+qboolean UI_RsServerRules( const char *a, char *p, int ps, char *b, int bs ) { Q_strncpyz( p, "150 ms", ps ); Q_strncpyz( b, lang[0] == 'p' ? "Cavaleiro" : "Knight", bs ); return qtrue; }
+qboolean UI_RsCrosshairIsOwn( int i ) { return i == 1 && !getenv( "RS_GRID" ); }
+qhandle_t UI_RsCrosshairImage( int i );
+int UI_RsCrosshairIndex( void ) { return 1; }
 uiInfo_t uiInfo;	// o ui_shared.c lê a lista de espécies daqui: vazia
 int UI_RsFeederCurrent( int f ) { return gridN >= 0 ? -2 : f == 0x60 ? 5 : -2; }
 const char *UI_RsHeadLabel( int index ) { return getenv( "RS_NOICON" ) && index == atoi( getenv( "RS_NOICON" ) ) ? "darth_revan" : NULL; }	// personagem sem ícone
@@ -287,11 +280,16 @@ têm de ser alcançáveis, pelo mouse e pelo teclado.
 static float gridX, gridY;
 static int gridUnder, gridLit, gridSel, gridDrawn[512];
 static void GridPic( float x, float y, float w, float h, float s0, float t0, float s1, float t1, qhandle_t sh ) {
+	static float cx, cy, cw, ch;
 	int i;
-	if ( sscanf( shNames[sh], "cell_%d", &i ) != 1 ) return;
+	if ( sscanf( shNames[sh], "cell_%d", &i ) != 1 ) {	// o quadro da célula vem logo antes da imagem
+		cx = x; cy = y; cw = w; ch = h;
+		return;
+	}
 	gridDrawn[i] = 1;
+	x = cx; y = cy; w = cw; h = ch;
 	if ( gridX > x && gridX < x + w && gridY > y && gridY < y + h ) gridUnder = i;
-	else if ( gridX > x - 9 && gridX < x + w + 9 && gridY > y - 4 && gridY < y + h + 4 && gridUnder == -1 ) gridUnder = -2;	// na beirada da célula: basta acender e escolher o mesmo
+	else if ( gridX > x - 2.5f && gridX < x + w + 2.5f && gridY > y - 2.5f && gridY < y + h + 2.5f && gridUnder == -1 ) gridUnder = -2;	// na beirada da célula: basta acender e escolher o mesmo
 	if ( curColor[3] > 0.95f ) gridLit = gridLit == -1 ? i : -3;
 }
 static qboolean GridSelect( float f, int i, itemDef_t *it ) { gridSel = i; return qtrue; }
@@ -378,6 +376,13 @@ int main( int argc, char **argv ) {
 	dump = fopen( argv[2], "w" );
 	W = atoi( argv[3] ); H = atoi( argv[4] );
 	lang = argv[5];
+	{
+		const char *base = strrchr( argv[2], '/' );
+		char name[64];
+		Q_strncpyz( name, base ? base + 1 : argv[2], sizeof( name ) );
+		if ( strrchr( name, '.' ) ) *strrchr( name, '.' ) = 0;
+		fprintf( dump, "SCENE %s %d %d\nFRAME\n", name, W, H );
+	}
 	menuFile = argv[6];
 	menuName = argv[7];
 	if ( argc > 8 && strcmp( argv[8], "-" ) ) focus = argv[8];
@@ -391,11 +396,6 @@ int main( int argc, char **argv ) {
 	imp.Cvar_VariableValue = CvGetVal;
 	imp.Cvar_VariableStringBuffer = CvGetStr;
 	imp.Cvar_VariableValue = CvGetVal;
-	imp.R_RegisterFont = RegisterFont;
-	imp.R_Font_StrLenPixels = StrLenI;
-	imp.ext.R_Font_StrLenPixels = StrLenF;
-	imp.R_Font_HeightPixels = HeightPixels;
-	imp.R_Font_DrawString = DrawString;
 	imp.R_SetColor = SetColor;
 	imp.R_DrawStretchPic = StretchPic;
 	imp.R_RegisterShaderNoMip = RegShader;
@@ -441,9 +441,6 @@ int main( int argc, char **argv ) {
 	dc.feederCount = FeederCount;
 	dc.setOverstrikeMode = (void *)Noop;
 	dc.getOverstrikeMode = (void *)Zero;
-	dc.textWidth = TextWidth;
-	dc.textHeight = TextHeight;
-	dc.drawText = DrawText;
 	dc.stopCinematic = (void *)Noop;
 	dc.playCinematic = (void *)Zero;
 	dc.drawCinematic = (void *)Noop;
@@ -470,7 +467,6 @@ int main( int argc, char **argv ) {
 	String_Init();
 
 	// cvars da prévia
-	CvSet( "ui_rsTheme", "1" );
 	CvSet( "ui_rsLang", lang );
 	CvSet( "name", "^5Peregrino" );
 	CvSet( "model", "kyle/default" );

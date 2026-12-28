@@ -667,6 +667,12 @@ void CG_RsVotes( void ) {
 
 	SC_View( RSD_LEFT, RSD_LEFT );
 	if ( cgs.voteTime ) {
+		static int told;
+
+		if ( cg.time - told > 400 || cg.time < told ) {	// a janela de votação do menu conta o tempo por aqui
+			told = cg.time;
+			trap->Cvar_Set( "ui_rsServerTime", va( "%d", cg.time ) );
+		}
 		if ( cgs.voteModified ) {
 			cgs.voteModified = qfalse;
 			trap->S_StartLocalSound( cgs.media.talkSound, CHAN_LOCAL_SOUND );
@@ -999,53 +1005,6 @@ Textos: avisos no centro e chat
 ===========================================================================
 */
 
-/*
-Quebra um texto para caber em width, sem cortar palavra, e chama draw em cada
-linha. A cor (^1, ^2...) continua na linha de baixo. Devolve quantas linhas.
-*/
-int CG_RsWrap( int font, float size, const char *text, float width, int maxLines, char out[][512] ) {
-	char	line[512], color[3] = "";
-	int		n = 0;
-
-	while ( *text && n < maxLines ) {
-		int		len = 0, space = -1, start;
-		const char *s = text;
-
-		line[0] = 0;
-		if ( color[0] )
-			Q_strncpyz( line, color, sizeof( line ) );
-		len = start = (int)strlen( line );
-		while ( *s && *s != '\n' && len < (int)sizeof( line ) - 2 ) {
-			line[len++] = *s++;
-			line[len] = 0;
-			if ( s[-1] == ' ' )
-				space = (int)( s - text );
-			if ( RSD_TextWidth( font, size, 0.0f, RSD_COLORS, line ) > width && s - text > 1 ) {
-				if ( space > 0 )
-					s = text + space;
-				else
-					s--;
-				line[start + ( s - text )] = 0;
-				break;
-			}
-		}
-		Q_strncpyz( out[n], line, sizeof( out[n] ) );
-		for ( len = 0; line[len]; len++ )
-			if ( line[len] == '^' && line[len + 1] >= '0' && line[len + 1] <= '9' ) {
-				color[0] = '^';
-				color[1] = line[len + 1];
-				color[2] = 0;
-			}
-		n++;
-		if ( *s == '\n' )
-			s++;
-		if ( s == text )	// nunca parado
-			s++;
-		text = s;
-	}
-	return n;
-}
-
 void CG_RsCenterString( void ) {
 	static char	lines[8][512];
 	float		*fade, y, wide = 0.0f;
@@ -1058,7 +1017,7 @@ void CG_RsCenterString( void ) {
 		return;
 	SC_View( RSD_MID, RSD_MID );
 	RSD_View( RSD_MID, RSD_MID, 1.0f, 0.0f, 0.0f );
-	n = CG_RsWrap( RSF_TEXTB, 26.0f, cg.centerPrint, 900.0f, 8, lines );
+	n = RSD_Wrap( RSF_TEXTB, 26.0f, cg.centerPrint, 900.0f, 8, lines );
 	while ( n > 0 && !lines[n - 1][0] )
 		n--;
 	if ( !n )
@@ -1103,7 +1062,7 @@ void CG_RsChat( void ) {
 	y = cg.scoreBoardShowing ? 1050.0f : cg_chatBoxHeight.integer * 2.25f;
 	// de baixo para cima: a mais nova embaixo
 	for ( i = n - 1; i >= 0; i-- ) {
-		const int	left = show[i]->time - cg.time, count = CG_RsWrap( RSF_TEXTB, size, show[i]->string, 820.0f, SC_CHATLINES, lines );
+		const int	left = show[i]->time - cg.time, count = RSD_Wrap( RSF_TEXTB, size, show[i]->string, 820.0f, SC_CHATLINES, lines );
 		const float	alpha = left < 600 ? left / 600.0f : 1.0f;
 
 		for ( j = count - 1; j >= 0; j--, y -= pitch ) {

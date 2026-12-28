@@ -642,7 +642,7 @@ static void VH_LeadPoint( const centity_t *cent, float x, float y ) {
 	vec3_t					diff, lead;
 	float					lx, ly, eta;
 
-	if ( !cg_drawVehLeadIndicator.integer || !v || v->m_pVehicleInfo->weapon[0].ID <= VEH_WEAPON_BASE || v->m_pVehicleInfo->weapon[0].ID >= MAX_VEH_WEAPONS
+	if ( !rs_hudLead.integer || !cg_drawVehLeadIndicator.integer || !v || v->m_pVehicleInfo->weapon[0].ID <= VEH_WEAPON_BASE || v->m_pVehicleInfo->weapon[0].ID >= MAX_VEH_WEAPONS
 		|| VectorCompare( cent->currentState.pos.trDelta, vec3_origin ) )
 		return;
 	w = &g_vehWeaponInfo[v->m_pVehicleInfo->weapon[0].ID];

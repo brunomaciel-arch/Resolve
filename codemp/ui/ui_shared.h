@@ -336,6 +336,10 @@ typedef struct itemDef_s {
 	float		rsHover;					// 0..1, animação do foco
 	float		rsAnim;						// 0..1, animação do valor (chave liga/desliga)
 	int			rsIndex;					// ordem no menu (entrada em cascata)
+	float		rsArrowX;					// fim da seta "anterior", na tela virtual
+	int			rsFlow;						// coluna que se fecha quando uma linha dela some (0 = parado)
+	float		rsFlowPitch;				// altura que a linha ocupa nessa coluna
+	float		rsFlowShift;				// quanto já subiu
 } itemDef_t;
 
 typedef struct menuDef_s {

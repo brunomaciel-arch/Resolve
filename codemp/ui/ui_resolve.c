@@ -120,8 +120,6 @@ void UI_RsTela_f( void ) {
 	}
 
 	trap->Cvar_Set( "cg_fovAspectAdjust", "1" );
-	// as fontes da interface nova já vêm corrigidas; a correção do motor só vale para as do jogo
-	trap->Cvar_Set( "r_aspectCorrectFonts", RS_UI_ThemeOn() ? "0" : "1" );
 	trap->Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
 }
 
@@ -222,7 +220,7 @@ Menu de opções do Resolve
 ===========================================================================
 */
 
-#define RS_MENU_FILE	"ui/jamp/resolve.menu"
+#define RS_MENU_FILE	"ui/rs/resolve.menu"
 #define RS_MENU_NAME	"resolve"
 
 void UI_ParseMenu( const char *menuFile );
@@ -430,36 +428,39 @@ void UI_RsProfileFrame( void ) {
 	trap->Cvar_Set( "ui_rsPfDuels", va( "%d/%d", v[PF_DUELS_WON], v[PF_DUELS] ) );
 	Pf_Set( "ui_rsPfPerfect", v[PF_PERFECT] );
 	Pf_Set( "ui_rsPfStreak", run[1][who] );
-	if ( v[PF_DUELS] )
-		trap->Cvar_Set( "ui_rsPfDuelsPct", va( pt ? "%d%% dos duelos" : "%d%% of all duels", Pf_Percent( v[PF_DUELS_WON], v[PF_DUELS] ) ) );
-	else
-		trap->Cvar_Set( "ui_rsPfDuelsPct", pt ? "nenhum duelo ainda" : "no duels yet" );
-	if ( v[PF_BLOCKS] )
-		trap->Cvar_Set( "ui_rsPfPerfectPct", va( pt ? "%d%% dos bloqueios" : "%d%% of all blocks", Pf_Percent( v[PF_PERFECT], v[PF_BLOCKS] ) ) );
-	else
-		trap->Cvar_Set( "ui_rsPfPerfectPct", pt ? "nenhum bloqueio ainda" : "no blocks yet" );
-
 	Pf_Set( "ui_rsPfDeaths", v[PF_DEATHS] );
-	trap->Cvar_Set( "ui_rsPfKD", va( "%.2f", (float)v[PF_KILLS] / ( v[PF_DEATHS] > 0 ? v[PF_DEATHS] : 1 ) ) );
+	Com_sprintf( text, sizeof( text ), "%.2f", (float)v[PF_KILLS] / ( v[PF_DEATHS] > 0 ? v[PF_DEATHS] : 1 ) );
+	if ( pt && strchr( text, '.' ) )
+		*strchr( text, '.' ) = ',';
+	trap->Cvar_Set( "ui_rsPfKD", text );
 	Pf_Set( "ui_rsPfDecisive", v[PF_DECISIVE] );
 	Pf_Set( "ui_rsPfShots", v[PF_SHOTS] );
 	Pf_Set( "ui_rsPfWon", v[PF_DUELS_WON] );
 	Pf_Set( "ui_rsPfTotal", v[PF_DUELS] );
 	Pf_Set( "ui_rsPfDuelStreak", run[3][who] );
 	Pf_Set( "ui_rsPfClean", v[PF_DUELS_CLEAN] );
+	trap->Cvar_Set( "ui_rsPfPerfectRate", v[PF_BLOCKS] ? va( "%d%%", Pf_Percent( v[PF_PERFECT], v[PF_BLOCKS] ) ) : "-" );
+	trap->Cvar_Set( "ui_rsPfDuelsRate", v[PF_DUELS] ? va( "%d%%", Pf_Percent( v[PF_DUELS_WON], v[PF_DUELS] ) ) : "-" );
 
 	for ( i = 0; i < 2; i++ ) {
 		const char *menu = i ? "ingame_profile" : "playerProfile";
-		Pf_FitBig( menu, 0, "ui_rsPfKills", 2.5f );
-		Pf_FitBig( menu, 1, "ui_rsPfDuels", 2.5f );
-		Pf_FitBig( menu, 2, "ui_rsPfPerfect", 2.5f );
-		Pf_FitBig( menu, 3, "ui_rsPfStreak", 2.5f );
+		Pf_FitBig( menu, 0, "ui_rsPfKills", 5.4f );
+		Pf_FitBig( menu, 1, "ui_rsPfDuels", 5.4f );
+		Pf_FitBig( menu, 2, "ui_rsPfPerfect", 5.4f );
+		Pf_FitBig( menu, 3, "ui_rsPfStreak", 5.4f );
 	}
 }
 
 // dentro do jogo, o próprio jogo percebe que a cvar mudou e recomeça do zero
 void UI_RsProfileReset( void ) {
 	trap->Cvar_Set( "rs_profile", "" );
+}
+
+// preset escolhido em Criar partida e Jogo rápido (ui_rsPreset 1 a 3): as mesmas regras de F7
+void UI_RsApplyPreset( void ) {
+	static const char *const files[] = { "treino", "padrao", "hardcore" };
+
+	trap->Cmd_ExecuteText( EXEC_APPEND, va( "exec resolve_%s.cfg\n", files[Com_Clampi( 1, 3, (int)trap->Cvar_VariableValue( "ui_rsPreset" ) ) - 1] ) );
 }
 
 // o boneco da aba Perfil é o personagem que o jogador usa agora (cvar model: "pasta/skin" ou "pasta/cabeça|tronco|pernas")

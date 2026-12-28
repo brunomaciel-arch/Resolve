@@ -9,15 +9,17 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		outOfBoundsClick
 		onESC { play "sound/interface/esc.wav" ; close ingame_join ; }
 		itemDef
 		{
 			name		"pn_bg"
 			type			0
-			rect			330 104 240 196
+			rect			700 190 560 482
 			rsStyle			8		// PANEL
+			rsSub		"fit"
+			rsUnit		"0.95"
 			decoration
 			visible			1
 		}
@@ -25,9 +27,12 @@
 		{
 			name		"pn_t"
 			type			0
-			rect			344 116 212 14
-			rsStyle			6		// SECTION
-			text		@RS_TM_TITLE
+			rect			728 214 504 38
+			rsStyle			7		// TEXT
+			text		@RS_IG_JOIN
+			font			6
+			textscale			3.4
+			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
 		}
@@ -35,7 +40,7 @@
 		{
 			name		"team_0"
 			type			1
-			rect			344 140 212 34
+			rect			728 272 504 84
 			rsStyle			33		// CHOICE
 			text		@RS_TM_AUTO
 			rsSub		@RS_TM_AUTO_D
@@ -48,22 +53,11 @@
 		{
 			name		"team_1"
 			type			1
-			rect			344 178 212 34
+			rect			728 366 504 84
 			rsStyle			33		// CHOICE
-			text		@RS_TM_RED
-			rsColor			1 0.231 0.306 1
-			cvarTest		"ui_about_gametype"
-			showCvar		{ "6" ; "7" ; "8" ; "9" }
-			visible			1
-			action { play "sound/interface/button1.wav" ; exec "cmd team red" ; uiScript closeingame ; }
-		}
-		itemDef
-		{
-			name		"team_2"
-			type			1
-			rect			344 216 212 34
-			rsStyle			33		// CHOICE
-			text		@RS_TM_BLUE
+			text		@RS_SC_BLUE
+			rsSub		"*ui_tm2_cnt"
+			rsUnit		@RS_TM_COUNT
 			rsColor			0.3 0.55 1 1
 			cvarTest		"ui_about_gametype"
 			showCvar		{ "6" ; "7" ; "8" ; "9" }
@@ -72,13 +66,27 @@
 		}
 		itemDef
 		{
+			name		"team_2"
+			type			1
+			rect			728 460 504 84
+			rsStyle			33		// CHOICE
+			text		@RS_SC_RED
+			rsSub		"*ui_tm1_cnt"
+			rsUnit		@RS_TM_COUNT
+			rsColor			1 0.231 0.306 1
+			cvarTest		"ui_about_gametype"
+			showCvar		{ "6" ; "7" ; "8" ; "9" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team red" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
 			name		"team_3"
 			type			1
-			rect			344 254 212 34
+			rect			728 554 504 84
 			rsStyle			33		// CHOICE
 			text		@RS_TM_SPEC
 			rsSub		@RS_TM_SPEC_D
-			rsColor			0.6 0.65 0.7 1
 			cvarTest		"ui_about_gametype"
 			showCvar		{ "6" ; "7" ; "8" ; "9" }
 			visible			1
@@ -88,7 +96,7 @@
 		{
 			name		"team_4"
 			type			1
-			rect			344 140 212 34
+			rect			728 272 504 84
 			rsStyle			33		// CHOICE
 			text		@RS_TM_SINGLE
 			rsSub		@RS_TM_SINGLE_D
@@ -101,7 +109,7 @@
 		{
 			name		"team_5"
 			type			1
-			rect			344 178 212 34
+			rect			728 366 504 84
 			rsStyle			33		// CHOICE
 			text		@RS_TM_DOUBLE
 			rsSub		@RS_TM_DOUBLE_D
@@ -114,11 +122,10 @@
 		{
 			name		"team_6"
 			type			1
-			rect			344 216 212 34
+			rect			728 460 504 84
 			rsStyle			33		// CHOICE
 			text		@RS_TM_SPEC
 			rsSub		@RS_TM_SPEC_D
-			rsColor			0.6 0.65 0.7 1
 			cvarTest		"ui_about_gametype"
 			showCvar		{ "4" }
 			visible			1
@@ -128,7 +135,7 @@
 		{
 			name		"team_7"
 			type			1
-			rect			344 140 212 34
+			rect			728 272 504 84
 			rsStyle			33		// CHOICE
 			text		@RS_TM_JOIN
 			rsSub		@RS_TM_JOIN_D
@@ -141,18 +148,17 @@
 		{
 			name		"team_8"
 			type			1
-			rect			344 178 212 34
+			rect			728 366 504 84
 			rsStyle			33		// CHOICE
 			text		@RS_TM_SPEC
 			rsSub		@RS_TM_SPEC_D
-			rsColor			0.6 0.65 0.7 1
 			cvarTest		"ui_about_gametype"
 			hideCvar		{ "4" ; "6" ; "7" ; "8" ; "9" }
 			visible			1
 			action { play "sound/interface/button1.wav" ; exec "cmd team s" ; uiScript closeingame ; }
 		}
 	}
-	// Votar (dentro do jogo)
+	// Votacao aberta, e o pedido de uma nova (dentro do jogo)
 	menuDef
 	{
 		name			"ingame_vote"
@@ -161,25 +167,25 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		outOfBoundsClick
 		onESC { play "sound/interface/esc.wav" ; close ingame_vote ; }
 		itemDef
 		{
 			name		"pn_bg"
 			type			0
-			rect			330 104 240 120
+			rect			700 190 560 352
 			rsStyle			8		// PANEL
+			rsUnit		"0.95"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"pn_t"
+			name		"vote"
 			type			0
-			rect			344 116 212 14
-			rsStyle			6		// SECTION
-			text		@RS_VT_TITLE
+			rect			728 218 504 140
+			rsStyle			35		// VOTE
 			decoration
 			visible			1
 		}
@@ -187,10 +193,9 @@
 		{
 			name		"yes"
 			type			1
-			rect			344 140 212 34
-			rsStyle			33		// CHOICE
-			text		@RS_VT_YES
-			rsSub		@RS_VT_YES_D
+			rect			728 376 255 58
+			rsStyle			4		// PRIMARY
+			text		@RS_YES
 			visible			1
 			action { play "sound/interface/button1.wav" ; exec "vote yes" ; uiScript closeingame ; }
 		}
@@ -198,13 +203,21 @@
 		{
 			name		"no"
 			type			1
-			rect			344 178 212 34
-			rsStyle			33		// CHOICE
-			text		@RS_VT_NO
-			rsSub		@RS_VT_NO_D
-			rsColor			1 0.231 0.306 1
+			rect			977 376 255 58
+			rsStyle			5		// GHOST
+			text		@RS_NO
 			visible			1
 			action { play "sound/interface/button1.wav" ; exec "vote no" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"call"
+			type			1
+			rect			728 458 504 54
+			rsStyle			5		// GHOST
+			text		@RS_IG_CALLVOTE
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame_vote ; open ingame_callvote ; }
 		}
 	}
 	// Pedir votacao (dentro do jogo)
@@ -216,7 +229,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		outOfBoundsClick
 		onOpen { uiScript loadArenas ; uiScript resetmaplist ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_misc ; }
 		onESC { play "sound/interface/esc.wav" ; close ingame_callvote ; }
@@ -224,8 +237,9 @@
 		{
 			name		"pn_bg"
 			type			0
-			rect			330 104 476 300
+			rect			700 190 1124 640
 			rsStyle			8		// PANEL
+			rsUnit		"0.95"
 			decoration
 			visible			1
 		}
@@ -233,9 +247,12 @@
 		{
 			name		"pn_t"
 			type			0
-			rect			344 116 448 14
-			rsStyle			6		// SECTION
-			text		@RS_CV_TITLE
+			rect			728 214 1068 38
+			rsStyle			7		// TEXT
+			text		@RS_IG_CALLVOTE
+			font			6
+			textscale			3.4
+			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
 		}
@@ -243,7 +260,7 @@
 		{
 			name		"tab_cv_misc"
 			type			1
-			rect			344 138 86 20
+			rect			728 272 164.5 44
 			rsStyle			17		// SEGMENT
 			text		@RS_CV_GENERAL
 			rsGroupSel		"cv_misc"
@@ -254,9 +271,9 @@
 		{
 			name		"tab_cv_type"
 			type			1
-			rect			434 138 86 20
+			rect			886.5 272 164.5 44
 			rsStyle			17		// SEGMENT
-			text		@RS_CV_MODE
+			text		@RS_SB_C_MODE
 			rsGroupSel		"cv_type"
 			visible			1
 			action { play "sound/interface/button1.wav" ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_type ; }
@@ -265,9 +282,9 @@
 		{
 			name		"tab_cv_map"
 			type			1
-			rect			524 138 86 20
+			rect			1045 272 164.5 44
 			rsStyle			17		// SEGMENT
-			text		@RS_CV_MAP
+			text		@RS_SB_C_MAP
 			rsGroupSel		"cv_map"
 			visible			1
 			action { play "sound/interface/button1.wav" ; hide cv_misc ; hide cv_type ; hide cv_map ; hide cv_kick ; show cv_map ; }
@@ -276,7 +293,7 @@
 		{
 			name		"tab_cv_kick"
 			type			1
-			rect			614 138 86 20
+			rect			1203.5 272 164.5 44
 			rsStyle			17		// SEGMENT
 			text		@RS_CV_KICK
 			rsGroupSel		"cv_kick"
@@ -288,7 +305,7 @@
 			name		"cv_misc_0"
 			group		"cv_misc"
 			type			1
-			rect			344 168 448 34
+			rect			728 340 640 64
 			rsStyle			33		// CHOICE
 			text		@RS_CV_RESTART
 			visible			1
@@ -299,7 +316,7 @@
 			name		"cv_misc_1"
 			group		"cv_misc"
 			type			1
-			rect			344 206 448 34
+			rect			728 414 640 64
 			rsStyle			33		// CHOICE
 			text		@RS_CV_NEXT
 			visible			1
@@ -310,7 +327,7 @@
 			name		"cv_misc_2"
 			group		"cv_misc"
 			type			1
-			rect			344 244 448 34
+			rect			728 488 640 64
 			rsStyle			33		// CHOICE
 			text		@RS_CV_WARMUP
 			visible			1
@@ -321,7 +338,7 @@
 			name		"cv_type_row"
 			group		"cv_type"
 			type			8
-			rect			344 168 448 22
+			rect			728 340 640 47
 			rsStyle			3		// ROW
 			text		@RS_CV_NEWMODE
 			ownerdraw			245
@@ -330,27 +347,16 @@
 		}
 		itemDef
 		{
-			name		"cv_type_go"
-			group		"cv_type"
-			type			1
-			rect			652 366 140 24
-			rsStyle			4		// PRIMARY
-			text		@RS_CV_CALL
-			visible			1
-			action { play "sound/interface/button1.wav" ; uiScript voteGame ; uiScript closeingame ; }
-		}
-		itemDef
-		{
 			name		"cv_maplist"
 			group		"cv_map"
 			type			6
-			rect			344 168 250 186
+			rect			728 340 520 423
 			rsStyle			26		// LIST
 			feeder			4
 			elementwidth			120
-			elementheight			18
+			elementheight			47
 			elementtype			0
-			columns			1 2 190 172
+			columns			1 0 480 64
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -359,44 +365,55 @@
 			name		"cv_mapcard"
 			group		"cv_map"
 			type			0
-			rect			604 168 188 130
+			rect			1276 340 520 290
 			rsStyle			32		// MAPCARD
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"cv_map_go"
-			group		"cv_map"
-			type			1
-			rect			652 366 140 24
-			rsStyle			4		// PRIMARY
-			text		@RS_CV_CALL
-			visible			1
-			action { play "sound/interface/button1.wav" ; uiScript voteMap ; uiScript closeingame ; }
-		}
-		itemDef
-		{
 			name		"cv_kicklist"
 			group		"cv_kick"
 			type			6
-			rect			344 168 448 186
+			rect			728 340 640 423
 			rsStyle			26		// LIST
 			feeder			7
 			elementwidth			120
-			elementheight			18
+			elementheight			47
 			elementtype			0
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
 		itemDef
 		{
+			name		"cv_type_go"
+			group		"cv_type"
+			type			1
+			rect			1496 744 300 58
+			rsStyle			4		// PRIMARY
+			text		@RS_IG_CALLVOTE
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript voteGame ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"cv_map_go"
+			group		"cv_map"
+			type			1
+			rect			1496 744 300 58
+			rsStyle			4		// PRIMARY
+			text		@RS_IG_CALLVOTE
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript voteMap ; uiScript closeingame ; }
+		}
+		itemDef
+		{
 			name		"cv_kick_go"
 			group		"cv_kick"
 			type			1
-			rect			652 366 140 24
+			rect			1496 744 300 58
 			rsStyle			4		// PRIMARY
-			text		@RS_CV_CALL
+			text		@RS_IG_CALLVOTE
 			rsColor			1 0.231 0.306 1
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript voteKick ; uiScript closeingame ; }
@@ -411,15 +428,16 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		outOfBoundsClick
 		onESC { play "sound/interface/esc.wav" ; close ingame_addbot ; }
 		itemDef
 		{
 			name		"pn_bg"
 			type			0
-			rect			330 104 240 150
+			rect			700 190 560 336
 			rsStyle			8		// PANEL
+			rsUnit		"0.95"
 			decoration
 			visible			1
 		}
@@ -427,9 +445,12 @@
 		{
 			name		"pn_t"
 			type			0
-			rect			344 116 212 14
-			rsStyle			6		// SECTION
-			text		@RS_AB_TITLE
+			rect			728 214 504 38
+			rsStyle			7		// TEXT
+			text		@RS_IG_BOTS
+			font			6
+			textscale			3.4
+			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
 		}
@@ -437,10 +458,9 @@
 		{
 			name		"botname"
 			type			8
-			rect			344 138 212 22
+			rect			728 272 504 47
 			rsStyle			3		// ROW
-			text		@RS_AB_BOT
-			descText		@RS_AB_BOT_D
+			text		"Bot"
 			ownerdraw			239
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -449,9 +469,9 @@
 		{
 			name		"botteam"
 			type			8
-			rect			344 162 212 22
+			rect			728 319 504 47
 			rsStyle			3		// ROW
-			text		@RS_AB_TEAM
+			text		@RS_IG_JOIN
 			cvarTest		"g_gametype"
 			disableCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" }
 			ownerdraw			241
@@ -462,10 +482,9 @@
 		{
 			name		"botskill"
 			type			8
-			rect			344 186 212 22
+			rect			728 366 504 47
 			rsStyle			3		// ROW
 			text		@RS_AB_SKILL
-			descText		@RS_AB_SKILL_D
 			ownerdraw			240
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
@@ -474,9 +493,9 @@
 		{
 			name		"ok"
 			type			1
-			rect			344 218 212 24
+			rect			728 437 504 58
 			rsStyle			4		// PRIMARY
-			text		@RS_AB_ADD
+			text		@RS_FV_ADD
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript addBot ; uiScript closeingame ; }
 		}

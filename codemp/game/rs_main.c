@@ -225,6 +225,15 @@ void RS_UpdateParams( void ) {
 	#define RS_CVAR( name, defVal, flags, desc ) rsParams.name = name.integer;
 		#include "rs_cvars.h"
 	#undef RS_CVAR
+	{	// resumo para a lista de servidores: só muda quando a regra muda
+		static int window = -1, skill = -1;
+
+		if ( window != rsParams.rs_pbWindow || skill != rsParams.rs_botSkill ) {
+			window = rsParams.rs_pbWindow;
+			skill = rsParams.rs_botSkill;
+			trap->Cvar_Set( "rs_public", va( "%d/%d", window, skill ) );
+		}
+	}
 }
 
 // Todas as regras, com o padrão de cada uma, e os padrões salvos por versões antigas.

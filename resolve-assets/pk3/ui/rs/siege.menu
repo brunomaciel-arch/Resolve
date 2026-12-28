@@ -1,0 +1,973 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Cerco: equipe, classe e objetivos
+	menuDef
+	{
+		name			"ingame_siegeclass"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
+		outOfBoundsClick
+		onOpen { exec "siegeCompleteCvarUpdate" ; uiscript updatesiegeobjgraphics ; uiscript updatesiegeclasscnt 1 ; uiscript setteamclassicons ; }
+		onESC { play "sound/interface/esc.wav" ; close all ; uiScript closeingame ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 1920 1080
+			rsStyle			20		// SCRIM
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			96 62 900 56
+			rsStyle			25		// TITLE
+			text		@RS_GT_SIEGE
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			96 190 560 18
+			rsStyle			6		// SECTION
+			text		@RS_IG_JOIN
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"team1_button"
+			type			1
+			rect			96 222 275 84
+			rsStyle			33		// CHOICE
+			text		"*cg_siegeTeam1Name"
+			rsSub		"*ui_tm1_cnt"
+			rsSel			"ui_holdteam=1"
+			rsUnit		@RS_TM_COUNT
+			rsColor			1 0.231 0.306 1
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_holdteam 1 ; uiscript updatesiegeclasscnt 1 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"onteam1"
+			type			0
+			rect			96 0 1 1
+			rsStyle			7		// TEXT
+			text		""
+			textscale			1
+			decoration
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_holdteam 1 ; uiscript updatesiegeclasscnt 1 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"team2_button"
+			type			1
+			rect			381 222 275 84
+			rsStyle			33		// CHOICE
+			text		"*cg_siegeTeam2Name"
+			rsSub		"*ui_tm2_cnt"
+			rsSel			"ui_holdteam=2"
+			rsUnit		@RS_TM_COUNT
+			rsColor			0.3 0.55 1 1
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_holdteam 2 ; uiscript updatesiegeclasscnt 2 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"onteam2"
+			type			0
+			rect			96 0 1 1
+			rsStyle			7		// TEXT
+			text		""
+			textscale			1
+			decoration
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_holdteam 2 ; uiscript updatesiegeclasscnt 2 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"autoteam"
+			type			1
+			rect			96 318 275 48
+			rsStyle			5		// GHOST
+			text		@RS_TM_AUTO
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "cmd team free" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"spectator"
+			type			1
+			rect			381 318 275 48
+			rsStyle			5		// GHOST
+			text		@RS_TM_SPEC
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_holdteam 3 ; exec "cmd team s" ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			96 396 560 18
+			rsStyle			6		// SECTION
+			text		@RS_IG_CLASS
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"class1_button"
+			type			1
+			rect			96 428 275 60
+			rsStyle			33		// CHOICE
+			text		@RS_SG_ASSAULT
+			rsSel			"ui_siege_class=0"
+			cvarTest		"ui_infantry_cnt"
+			disableCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_siege_class 0 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"class2_button"
+			type			1
+			rect			381 428 275 60
+			rsStyle			33		// CHOICE
+			text		@RS_SG_HEAVY
+			rsSel			"ui_siege_class=5"
+			cvarTest		"ui_heavy_cnt"
+			disableCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_siege_class 5 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"class3_button"
+			type			1
+			rect			96 496 275 60
+			rsStyle			33		// CHOICE
+			text		@RS_SG_DEMO
+			rsSel			"ui_siege_class=4"
+			cvarTest		"ui_demo_cnt"
+			disableCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_siege_class 4 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"class4_button"
+			type			1
+			rect			381 496 275 60
+			rsStyle			33		// CHOICE
+			text		@RS_SG_SCOUT
+			rsSel			"ui_siege_class=1"
+			cvarTest		"ui_vanguard_cnt"
+			disableCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_siege_class 1 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"class5_button"
+			type			1
+			rect			96 564 275 60
+			rsStyle			33		// CHOICE
+			text		@RS_SG_TECH
+			rsSel			"ui_siege_class=2"
+			cvarTest		"ui_support_cnt"
+			disableCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_siege_class 2 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			name		"class6_button"
+			type			1
+			rect			381 564 275 60
+			rsStyle			33		// CHOICE
+			text		"Jedi"
+			rsSel			"ui_siege_class=3"
+			cvarTest		"ui_jedi_cnt"
+			disableCvar		{ "0" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; setcvar ui_siege_class 3 ; uiscript updatesiegecvars ; show feeders ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			96 652 560 18
+			rsStyle			6		// SECTION
+			text		@RS_SG_VARIANT
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"base_class_feed"
+			group		"feeders"
+			type			6
+			rect			92 682 568 150
+			rsStyle			30		// IMAGELIST
+			feeder			36
+			elementwidth			126
+			elementheight			126
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			720 190 560 18
+			rsStyle			6		// SECTION
+			text		@RS_SG_KIT
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			720 216 560 44
+			rsStyle			21		// KV
+			text		@RS_SG_HEALTH
+			cvar		"ui_class_health"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			720 260 560 44
+			rsStyle			21		// KV
+			text		@RS_SG_ARMOR
+			cvar		"ui_class_armor"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			720 304 560 44
+			rsStyle			21		// KV
+			text		@RS_SG_SPEED
+			cvar		"ui_class_speed"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			720 372 560 24
+			rsStyle			7		// TEXT
+			text		@RS_KT_WEAPONS
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"base_class_weapons_feed"
+			group		"feeders"
+			type			6
+			rect			716 400 568 92
+			rsStyle			30		// IMAGELIST
+			feeder			37
+			elementwidth			79
+			elementheight			79
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { uiscript updatesiegeweapondesc ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			720 500 560 24
+			rsStyle			7		// TEXT
+			text		@RS_SG_ITEMS
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"base_class_inventory_feed"
+			group		"feeders"
+			type			6
+			rect			716 528 568 92
+			rsStyle			30		// IMAGELIST
+			feeder			38
+			elementwidth			79
+			elementheight			79
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { uiscript updatesiegeinventorydesc ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			720 628 560 24
+			rsStyle			7		// TEXT
+			text		@RS_CH_FORCE
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"base_class_force_feed"
+			group		"feeders"
+			type			6
+			rect			716 656 568 92
+			rsStyle			30		// IMAGELIST
+			feeder			39
+			elementwidth			79
+			elementheight			79
+			elementtype			1
+			horizontalscroll
+			visible			1
+			action { uiscript updatesiegeforcedesc ; }
+		}
+		itemDef
+		{
+			name		"itemdescription"
+			type			0
+			rect			720 762 560 150
+			rsStyle			7		// TEXT
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			cvar		"ui_itemforceinvdesc"
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			1344 190 480 18
+			rsStyle			6		// SECTION
+			text		@RS_IG_OBJ
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"goals"
+			type			0
+			rect			1344 220 480 640
+			rsStyle			37		// SIEGEGOALS
+			rsUnit		"hold"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"okay"
+			type			1
+			rect			1394 896 430 58
+			rsStyle			4		// PRIMARY
+			text		@RS_SB_JOIN
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript setsiegeclassandteam ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			700 995 1124 35
+			rsStyle			13		// HINTS
+			text		@RS_HINTS_CREATE
+			decoration
+			visible			1
+		}
+	}
+	// Cerco: objetivos e mapa da missao
+	menuDef
+	{
+		name			"ingame_siegeobjectives"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
+		outOfBoundsClick
+		onOpen { exec "siegeCvarUpdate" ; exec "siegeCompleteCvarUpdate" ; }
+		onESC { play "sound/interface/esc.wav" ; close all ; uiScript closeingame ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 1920 1080
+			rsStyle			20		// SCRIM
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			96 62 900 56
+			rsStyle			25		// TITLE
+			text		@RS_IG_OBJ
+			visible			1
+			action { play "sound/interface/button1.wav" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			96 190 900 18
+			rsStyle			6		// SECTION
+			text		@RS_SG_YOURS
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"goals"
+			type			0
+			rect			96 226 900 720
+			rsStyle			37		// SIEGEGOALS
+			rsUnit		"mine"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			1130 190 694 18
+			rsStyle			6		// SECTION
+			text		@RS_SG_MAP
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"map"
+			type			0
+			rect			1130 226 694 740
+			rsStyle			38		// SIEGEMAP
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			700 995 1124 35
+			rsStyle			13		// HINTS
+			text		@RS_HINTS_BACKGAME
+			decoration
+			visible			1
+		}
+	}
+	// Cerco: mensagem da missao
+	menuDef
+	{
+		name			"siege_popmenu"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
+		popup
+		onESC { play "sound/interface/esc.wav" ; close siege_popmenu ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 1920 1080
+			rsStyle			20		// SCRIM
+			rsSub		"popup"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pn_bg"
+			type			0
+			rect			580 310 760 460
+			rsStyle			8		// PANEL
+			rsUnit		"0.97"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pn_t"
+			type			0
+			rect			608 334 704 38
+			rsStyle			7		// TEXT
+			text		@RS_GT_SIEGE
+			font			6
+			textscale			3.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"siegeinfo"
+			type			0
+			rect			608 394 704 230
+			rsStyle			7		// TEXT
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			cvar		"cg_siegeMessage"
+			autowrapped
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"exit"
+			type			1
+			rect			1092 684 220 58
+			rsStyle			4		// PRIMARY
+			text		"OK"
+			visible			1
+			action { play "sound/interface/button1.wav" ; close siege_popmenu ; }
+		}
+	}
+	// Comandos de voz da equipe
+	menuDef
+	{
+		name			"ingame_voicechat"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
+		outOfBoundsClick
+		onOpen { hide att_grp ; hide def_grp ; hide req_grp ; hide rep_grp ; hide spot_grp ; hide tac_grp ; show att_grp ; }
+		onESC { play "sound/interface/esc.wav" ; close all ; uiScript closeingame ; }
+		itemDef
+		{
+			name		"pn_bg"
+			type			0
+			rect			96 190 760 560
+			rsStyle			8		// PANEL
+			rsSub		"fit"
+			rsUnit		"0.95"
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"pn_t"
+			type			0
+			rect			124 214 704 38
+			rsStyle			7		// TEXT
+			text		@RS_IG_VOICE
+			font			6
+			textscale			3.4
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"tab_att"
+			type			1
+			rect			124 272 116.2 44
+			rsStyle			17		// SEGMENT
+			text		@RS_VC_ATT
+			rsGroupSel		"att_grp"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide def_grp ; hide req_grp ; hide rep_grp ; hide spot_grp ; hide tac_grp ; show att_grp ; }
+		}
+		itemDef
+		{
+			name		"tab_def"
+			type			1
+			rect			234.2 272 134.6 44
+			rsStyle			17		// SEGMENT
+			text		@RS_VC_DEF
+			rsGroupSel		"def_grp"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide att_grp ; hide req_grp ; hide rep_grp ; hide spot_grp ; hide tac_grp ; show def_grp ; }
+		}
+		itemDef
+		{
+			name		"tab_req"
+			type			1
+			rect			362.8 272 104 44
+			rsStyle			17		// SEGMENT
+			text		@RS_VC_REQ
+			rsGroupSel		"req_grp"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide att_grp ; hide def_grp ; hide rep_grp ; hide spot_grp ; hide tac_grp ; show req_grp ; }
+		}
+		itemDef
+		{
+			name		"tab_rep"
+			type			1
+			rect			460.8 272 152.9 44
+			rsStyle			17		// SEGMENT
+			text		@RS_VC_REP
+			rsGroupSel		"rep_grp"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide att_grp ; hide def_grp ; hide req_grp ; hide spot_grp ; hide tac_grp ; show rep_grp ; }
+		}
+		itemDef
+		{
+			name		"tab_spot"
+			type			1
+			rect			607.7 272 116.2 44
+			rsStyle			17		// SEGMENT
+			text		@RS_VC_SPOT
+			rsGroupSel		"spot_grp"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide att_grp ; hide def_grp ; hide req_grp ; hide rep_grp ; hide tac_grp ; show spot_grp ; }
+		}
+		itemDef
+		{
+			name		"tab_tac"
+			type			1
+			rect			717.9 272 110.1 44
+			rsStyle			17		// SEGMENT
+			text		@RS_VC_TAC
+			rsGroupSel		"tac_grp"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide att_grp ; hide def_grp ; hide req_grp ; hide rep_grp ; hide spot_grp ; show tac_grp ; }
+		}
+		itemDef
+		{
+			name		"att_01"
+			group		"att_grp"
+			type			1
+			rect			124 336 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_ATT1
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd att_primary" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"att_02"
+			group		"att_grp"
+			type			1
+			rect			124 400 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_ATT2
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd att_second" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"att_03"
+			group		"att_grp"
+			type			1
+			rect			124 464 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_ATT3
+			visible			1
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd att_attack" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"def_01"
+			group		"def_grp"
+			type			1
+			rect			124 336 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_DEF1
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd def_primary" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"def_02"
+			group		"def_grp"
+			type			1
+			rect			124 400 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_DEF2
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd def_second" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"def_03"
+			group		"def_grp"
+			type			1
+			rect			124 464 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_DEF3
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd def_position" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"def_04"
+			group		"def_grp"
+			type			1
+			rect			124 528 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_DEF4
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd def_guns" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"req_01"
+			group		"req_grp"
+			type			1
+			rect			124 336 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REQ1
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd req_assist" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"req_02"
+			group		"req_grp"
+			type			1
+			rect			124 400 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REQ2
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd req_medic" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"req_03"
+			group		"req_grp"
+			type			1
+			rect			124 464 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REQ3
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd req_sup" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"req_04"
+			group		"req_grp"
+			type			1
+			rect			124 528 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REQ4
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd req_tech" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"req_05"
+			group		"req_grp"
+			type			1
+			rect			124 592 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REQ5
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd req_hvy" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"req_06"
+			group		"req_grp"
+			type			1
+			rect			124 656 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REQ6
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd req_demo" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"rep_01"
+			group		"rep_grp"
+			type			1
+			rect			124 336 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_YES
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd reply_yes" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"rep_02"
+			group		"rep_grp"
+			type			1
+			rect			124 400 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_NO
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd reply_no" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"rep_03"
+			group		"rep_grp"
+			type			1
+			rect			124 464 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REP3
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd reply_coming" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"rep_04"
+			group		"rep_grp"
+			type			1
+			rect			124 528 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REP4
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd reply_go" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"rep_05"
+			group		"rep_grp"
+			type			1
+			rect			124 592 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_REP5
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd reply_stay" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"spot_01"
+			group		"spot_grp"
+			type			1
+			rect			124 336 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_SPOT1
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd spot_defenses" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"spot_02"
+			group		"spot_grp"
+			type			1
+			rect			124 400 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_SPOT2
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd spot_troops" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"spot_03"
+			group		"spot_grp"
+			type			1
+			rect			124 464 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_SPOT3
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd spot_sniper" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"spot_04"
+			group		"spot_grp"
+			type			1
+			rect			124 528 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_SPOT4
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd spot_emplaced" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"tac_01"
+			group		"tac_grp"
+			type			1
+			rect			124 336 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_TAC1
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd tac_cover" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"tac_02"
+			group		"tac_grp"
+			type			1
+			rect			124 400 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_TAC2
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd tac_hold" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"tac_03"
+			group		"tac_grp"
+			type			1
+			rect			124 464 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_TAC3
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd tac_follow" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"tac_04"
+			group		"tac_grp"
+			type			1
+			rect			124 528 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_TAC4
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd tac_fallback" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"tac_05"
+			group		"tac_grp"
+			type			1
+			rect			124 592 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_TAC5
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd tac_together" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"tac_06"
+			group		"tac_grp"
+			type			1
+			rect			124 656 704 56
+			rsStyle			33		// CHOICE
+			text		@RS_VC_TAC6
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "voice_cmd tac_split" ; close all ; uiScript closeingame ; }
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			700 995 1124 35
+			rsStyle			13		// HINTS
+			text		@RS_HINTS_VOICE
+			decoration
+			visible			1
+		}
+	}
+}

@@ -37,7 +37,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		outOfBoundsClick
 		onOpen { uiScript setBotButton ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript closeingame ; }
@@ -45,9 +45,9 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			20		// SCRIM
-			rsAnchor			2
+			rsSub		"open"
 			decoration
 			visible			1
 		}
@@ -55,7 +55,7 @@
 		{
 			name		"wordmark"
 			type			0
-			rect			46 34 320 44
+			rect			96 66 420 84
 			rsStyle			22		// WORDMARK
 			decoration
 			visible			1
@@ -64,11 +64,10 @@
 		{
 			name		"resume"
 			type			1
-			rect			70 104 230 25
+			rect			84 226 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_RESUME
-			textscale			0.47
-			descText		@RS_IG_RESUME_D
+			textscale			3.6
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript closeingame ; }
 		}
@@ -76,13 +75,13 @@
 		{
 			name		"join"
 			type			1
-			rect			70 129 230 25
+			rect			84 282 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_JOIN
-			textscale			0.47
-			descText		@RS_IG_JOIN_D
+			textscale			3.6
+			rsSub		@RS_IG_JOIN_S
 			cvarTest		"g_gametype"
-			showCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" ; "6" ; "8" }
+			showCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" ; "6" ; "8" ; "9" }
 			visible			1
 			action { play "sound/interface/button1.wav" ; open ingame_join ; }
 		}
@@ -90,27 +89,27 @@
 		{
 			name		"class"
 			type			1
-			rect			70 129 230 25
+			rect			84 282 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_CLASS
-			textscale			0.47
-			descText		@RS_IG_CLASS_D
+			textscale			3.6
+			rsSub		@RS_IG_CLASS_S
 			cvarTest		"g_gametype"
 			showCvar		{ "7" }
 			visible			1
-			action { play "sound/interface/button1.wav" ; open ingame_siegeclass ; }
+			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_siegeclass ; }
 		}
 		itemDef
 		{
 			name		"player"
 			type			1
-			rect			70 154 230 25
+			rect			84 338 420 56
 			rsStyle			1		// NAV
-			text		@RS_IG_PLAYER
-			textscale			0.47
-			descText		@RS_IG_PLAYER_D
+			text		@RS_NAV_PROFILE
+			textscale			3.6
+			rsSub		@RS_IG_PLAYER_S
 			cvarTest		"g_gametype"
-			showCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" ; "6" ; "8" }
+			showCvar		{ "0" ; "1" ; "2" ; "3" ; "4" ; "5" ; "6" ; "8" ; "9" }
 			visible			1
 			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_player ; }
 		}
@@ -118,37 +117,25 @@
 		{
 			name		"objectives"
 			type			1
-			rect			70 154 230 25
+			rect			84 338 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_OBJ
-			textscale			0.47
-			descText		@RS_IG_OBJ_D
+			textscale			3.6
+			rsSub		@RS_IG_OBJ_S
 			cvarTest		"g_gametype"
 			showCvar		{ "7" }
 			visible			1
-			action { play "sound/interface/button1.wav" ; open ingame_objectives ; }
-		}
-		itemDef
-		{
-			name		"controls"
-			type			1
-			rect			70 179 230 25
-			rsStyle			1		// NAV
-			text		@RS_IG_KEYS
-			textscale			0.47
-			descText		@RS_IG_KEYS_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_controls ; }
+			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_siegeobjectives ; }
 		}
 		itemDef
 		{
 			name		"setup"
 			type			1
-			rect			70 204 230 25
+			rect			84 394 420 56
 			rsStyle			1		// NAV
-			text		@RS_IG_SETTINGS
-			textscale			0.47
-			descText		@RS_NAV_SETTINGS_D
+			text		@RS_NAV_SETTINGS
+			textscale			3.6
+			rsSub		@RS_NAV_SETTINGS_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_setup ; }
 		}
@@ -156,11 +143,11 @@
 		{
 			name		"resolve"
 			type			1
-			rect			70 229 230 25
+			rect			84 450 420 56
 			rsStyle			1		// NAV
-			text		@RS_NAV_RESOLVE
-			textscale			0.47
-			descText		@RS_NAV_RESOLVE_D
+			text		"Resolve"
+			textscale			3.6
+			rsSub		@RS_IG_RESOLVE_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close ingame ; open resolve ; }
 		}
@@ -168,11 +155,11 @@
 		{
 			name		"camera"
 			type			1
-			rect			70 254 230 25
+			rect			84 506 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_CAMERA
-			textscale			0.47
-			descText		@RS_IG_CAMERA_D
+			textscale			3.6
+			rsSub		@RS_IG_CAMERA_S
 			visible			1
 			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_camera ; }
 		}
@@ -180,11 +167,11 @@
 		{
 			name		"vote"
 			type			1
-			rect			70 279 230 25
+			rect			84 562 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_VOTE
-			textscale			0.47
-			descText		@RS_IG_VOTE_D
+			textscale			3.6
+			rsSub		@RS_IG_VOTE_S
 			cvarTest		"ui_singleplayeractive"
 			disableCvar		{ "1" }
 			visible			1
@@ -192,27 +179,13 @@
 		}
 		itemDef
 		{
-			name		"callvote"
-			type			1
-			rect			70 304 230 25
-			rsStyle			1		// NAV
-			text		@RS_IG_CALLVOTE
-			textscale			0.47
-			descText		@RS_IG_CALLVOTE_D
-			cvarTest		"ui_singleplayeractive"
-			disableCvar		{ "1" }
-			visible			1
-			action { play "sound/interface/button1.wav" ; open ingame_callvote ; }
-		}
-		itemDef
-		{
 			name		"addbot"
 			type			1
-			rect			70 329 230 25
+			rect			84 618 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_BOTS
-			textscale			0.47
-			descText		@RS_IG_BOTS_D
+			textscale			3.6
+			rsSub		@RS_IG_BOTS_S
 			cvarTest		"sv_running"
 			disableCvar		{ "0" }
 			visible			1
@@ -222,45 +195,33 @@
 		{
 			name		"chat"
 			type			1
-			rect			70 354 230 25
+			rect			84 674 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_VOICE
-			textscale			0.47
-			descText		@RS_IG_VOICE_D
+			textscale			3.6
 			cvarTest		"g_gametype"
 			showCvar		{ "7" }
 			visible			1
-			action { play "sound/interface/button1.wav" ; open ingame_voicechat ; }
+			action { play "sound/interface/button1.wav" ; close ingame ; open ingame_voicechat ; }
 		}
 		itemDef
 		{
 			name		"leave"
 			type			1
-			rect			70 379 230 25
+			rect			84 752 420 52
 			rsStyle			1		// NAV
 			text		@RS_IG_LEAVE
-			textscale			0.47
+			textscale			3.2
 			rsColor			1 0.231 0.306 1
-			descText		@RS_IG_LEAVE_D
 			visible			1
 			action { play "sound/interface/button1.wav" ; open ingame_leave ; }
 		}
 		itemDef
 		{
-			name		"caption"
-			type			0
-			rect			70 412 280 36
-			rsStyle			19		// CAPTION
-			decoration
-			visible			1
-		}
-		itemDef
-		{
 			name		"server"
 			type			0
-			rect			590 104 216 200
+			rect			1374 190 450 400
 			rsStyle			24		// SERVERINFO
-			rsAnchor			1
 			decoration
 			visible			1
 		}
@@ -268,9 +229,8 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_INGAME
 			decoration
 			visible			1
@@ -285,40 +245,29 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		outOfBoundsClick
 		onESC { play "sound/interface/esc.wav" ; close ingame_camera ; open ingame ; }
 		itemDef
 		{
-			name		"cam_bg"
+			name		"pn_bg"
 			type			0
-			rect			16 52 378 379
+			rect			1244 96 580 730
 			rsStyle			8		// PANEL
-			rsAnchor			0
+			rsUnit		"0.93"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"cam_title"
+			name		"pn_t"
 			type			0
-			rect			30 62 350 22
+			rect			1272 120 524 38
 			rsStyle			7		// TEXT
-			rsAnchor			0
 			text		@RS_IG_CAMERA
 			font			6
-			textscale			1.4
+			textscale			3.4
 			forecolor			0.949 0.965 0.98 1
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			type			0
-			rect			30 94 350 14
-			rsStyle			6		// SECTION
-			rsAnchor			0
-			text		@RS_CAM_PRESETS
 			decoration
 			visible			1
 		}
@@ -326,9 +275,8 @@
 		{
 			name		"campre_padrao"
 			type			1
-			rect			30 112 83 20
+			rect			1272 178 135.5 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			0
 			text		@RS_CAM_P1
 			rsSel			"ui_rsCamPreset=1"
 			descText		@RS_CAM_P1_D
@@ -339,9 +287,8 @@
 		{
 			name		"campre_ombro"
 			type			1
-			rect			119 112 83 20
+			rect			1401.5 178 135.5 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			0
 			text		@RS_CAM_P2
 			rsSel			"ui_rsCamPreset=2"
 			descText		@RS_CAM_P2_D
@@ -352,9 +299,8 @@
 		{
 			name		"campre_cinematica"
 			type			1
-			rect			208 112 83 20
+			rect			1531 178 135.5 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			0
 			text		@RS_CAM_P3
 			rsSel			"ui_rsCamPreset=3"
 			descText		@RS_CAM_P3_D
@@ -365,9 +311,8 @@
 		{
 			name		"campre_duelo"
 			type			1
-			rect			297 112 83 20
+			rect			1660.5 178 135.5 44
 			rsStyle			17		// SEGMENT
-			rsAnchor			0
 			text		@RS_CAM_P4
 			rsSel			"ui_rsCamPreset=4"
 			descText		@RS_CAM_P4_D
@@ -376,35 +321,10 @@
 		}
 		itemDef
 		{
-			type			0
-			rect			30 142 350 14
-			rsStyle			6		// SECTION
-			rsAnchor			0
-			text		@RS_CAM_ADJUST
-			decoration
-			visible			1
-		}
-		itemDef
-		{
-			name		"cam_third"
-			type			12
-			rect			30 160 350 20
-			rsStyle			3		// ROW
-			rsAnchor			0
-			text		@RS_CAM_THIRD
-			cvar		"cg_thirdPerson"
-			cvarFloatList	{ @RS_OFF 0 @RS_ON 1 }
-			descText		@RS_CAM_THIRD_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; }
-		}
-		itemDef
-		{
 			name		"cam_0"
 			type			10
-			rect			30 181 288 20
+			rect			1272 244 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_RANGE
 			cvarFloat		"cg_thirdPersonRange" 80 40 300
 			descText		@RS_CAM_RANGE_D
@@ -413,23 +333,10 @@
 		}
 		itemDef
 		{
-			name		"camr_0"
-			type			1
-			rect			324 182 56 18
-			rsStyle			5		// GHOST
-			rsAnchor			0
-			text		@RS_CAM_RESET
-			descText		@RS_CAM_RANGE_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonRange 80 ; setcvar ui_rsCamPreset 0 ; }
-		}
-		itemDef
-		{
 			name		"cam_1"
 			type			10
-			rect			30 202 288 20
+			rect			1272 291 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_VERT
 			cvarFloat		"cg_thirdPersonVertOffset" 16 -40 80
 			descText		@RS_CAM_VERT_D
@@ -438,23 +345,10 @@
 		}
 		itemDef
 		{
-			name		"camr_1"
-			type			1
-			rect			324 203 56 18
-			rsStyle			5		// GHOST
-			rsAnchor			0
-			text		@RS_CAM_RESET
-			descText		@RS_CAM_VERT_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonVertOffset 16 ; setcvar ui_rsCamPreset 0 ; }
-		}
-		itemDef
-		{
 			name		"cam_2"
 			type			10
-			rect			30 223 288 20
+			rect			1272 338 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_SIDE
 			cvarFloat		"cg_thirdPersonHorzOffset" 0 -64 64
 			descText		@RS_CAM_SIDE_D
@@ -463,23 +357,10 @@
 		}
 		itemDef
 		{
-			name		"camr_2"
-			type			1
-			rect			324 224 56 18
-			rsStyle			5		// GHOST
-			rsAnchor			0
-			text		@RS_CAM_RESET
-			descText		@RS_CAM_SIDE_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonHorzOffset 0 ; setcvar ui_rsCamPreset 0 ; }
-		}
-		itemDef
-		{
 			name		"cam_3"
 			type			10
-			rect			30 244 288 20
+			rect			1272 385 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_ANGLE
 			cvarFloat		"cg_thirdPersonAngle" 0 -180 180
 			descText		@RS_CAM_ANGLE_D
@@ -488,23 +369,10 @@
 		}
 		itemDef
 		{
-			name		"camr_3"
-			type			1
-			rect			324 245 56 18
-			rsStyle			5		// GHOST
-			rsAnchor			0
-			text		@RS_CAM_RESET
-			descText		@RS_CAM_ANGLE_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonAngle 0 ; setcvar ui_rsCamPreset 0 ; }
-		}
-		itemDef
-		{
 			name		"cam_4"
 			type			10
-			rect			30 265 288 20
+			rect			1272 432 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_PITCH
 			cvarFloat		"cg_thirdPersonPitchOffset" 0 -45 45
 			descText		@RS_CAM_PITCH_D
@@ -513,23 +381,10 @@
 		}
 		itemDef
 		{
-			name		"camr_4"
-			type			1
-			rect			324 266 56 18
-			rsStyle			5		// GHOST
-			rsAnchor			0
-			text		@RS_CAM_RESET
-			descText		@RS_CAM_PITCH_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonPitchOffset 0 ; setcvar ui_rsCamPreset 0 ; }
-		}
-		itemDef
-		{
 			name		"cam_5"
 			type			10
-			rect			30 286 288 20
+			rect			1272 479 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_FOV
 			cvarFloat		"cg_fov" 80 60 120
 			descText		@RS_CAM_FOV_D
@@ -538,23 +393,10 @@
 		}
 		itemDef
 		{
-			name		"camr_5"
-			type			1
-			rect			324 287 56 18
-			rsStyle			5		// GHOST
-			rsAnchor			0
-			text		@RS_CAM_RESET
-			descText		@RS_CAM_FOV_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_fov 80 ; setcvar ui_rsCamPreset 0 ; }
-		}
-		itemDef
-		{
 			name		"cam_6"
 			type			10
-			rect			30 307 288 20
+			rect			1272 526 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_DAMP
 			cvarFloat		"cg_thirdPersonCameraDamp" 0.3 0 1
 			descText		@RS_CAM_DAMP_D
@@ -563,23 +405,10 @@
 		}
 		itemDef
 		{
-			name		"camr_6"
-			type			1
-			rect			324 308 56 18
-			rsStyle			5		// GHOST
-			rsAnchor			0
-			text		@RS_CAM_RESET
-			descText		@RS_CAM_DAMP_D
-			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonCameraDamp 0.3 ; setcvar ui_rsCamPreset 0 ; }
-		}
-		itemDef
-		{
 			name		"cam_7"
 			type			10
-			rect			30 328 288 20
+			rect			1272 573 524 47
 			rsStyle			3		// ROW
-			rsAnchor			0
 			text		@RS_CAM_TDAMP
 			cvarFloat		"cg_thirdPersonTargetDamp" 0.5 0 1
 			descText		@RS_CAM_TDAMP_D
@@ -588,25 +417,21 @@
 		}
 		itemDef
 		{
-			name		"camr_7"
+			name		"cam_reset"
 			type			1
-			rect			324 329 56 18
+			rect			1272 646 145 58
 			rsStyle			5		// GHOST
-			rsAnchor			0
 			text		@RS_CAM_RESET
-			descText		@RS_CAM_TDAMP_D
 			visible			1
-			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonTargetDamp 0.5 ; setcvar ui_rsCamPreset 0 ; }
+			action { play "sound/interface/button1.wav" ; setcvar cg_thirdPersonRange 80 ; setcvar cg_thirdPersonVertOffset 16 ; setcvar cg_thirdPersonHorzOffset 0 ; setcvar cg_thirdPersonAngle 0 ; setcvar cg_thirdPersonPitchOffset 0 ; setcvar cg_fov 80 ; setcvar cg_thirdPersonCameraDamp 0.3 ; setcvar cg_thirdPersonTargetDamp 0.5 ; setcvar ui_rsCamPreset 1 ; }
 		}
 		itemDef
 		{
 			name		"cam_photo"
 			type			1
-			rect			30 357 350 24
+			rect			1427 646 369 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			0
 			text		@RS_CAM_PHOTO
-			rsSub		@RS_CAM_PHOTO_S
 			descText		@RS_CAM_PHOTO_D
 			visible			1
 			action { play "sound/interface/button1.wav" ; close ingame_camera ; uiScript closeingame ; exec "rs_photo" ; }
@@ -615,9 +440,8 @@
 		{
 			name		"caption"
 			type			0
-			rect			30 387 350 36
+			rect			1272 724 524 78
 			rsStyle			19		// CAPTION
-			rsAnchor			0
 			decoration
 			visible			1
 		}
@@ -625,9 +449,8 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_CAMERA
 			decoration
 			visible			1

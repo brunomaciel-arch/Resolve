@@ -9,39 +9,39 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		popup
+		onOpen { setfocus passwordEntry ; }
 		onESC { play "sound/interface/esc.wav" ; close password_popmenu ; }
 		itemDef
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			20		// SCRIM
-			rsAnchor			2
+			rsSub		"popup"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"panel"
+			name		"pn_bg"
 			type			0
-			rect			277 174 300 132
+			rect			660 405 600 270
 			rsStyle			8		// PANEL
-			rsAnchor			0.5
+			rsUnit		"0.97"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"ptitle"
+			name		"pn_t"
 			type			0
-			rect			297 188 260 22
+			rect			688 429 544 38
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
 			text		@RS_PW_TITLE
 			font			6
-			textscale			1.4
+			textscale			3.4
 			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
@@ -50,10 +50,9 @@
 		{
 			name		"passwordEntry"
 			type			4
-			rect			297 220 260 22
-			rsStyle			3		// ROW
-			rsAnchor			0.5
-			text		@RS_PW_FIELD
+			rect			688 489 544 56
+			rsStyle			36		// FIELD
+			text		@RS_SB_PASSWORD
 			cvar		"password"
 			maxChars			24
 			visible			1
@@ -63,10 +62,9 @@
 		{
 			name		"doneText"
 			type			1
-			rect			453 260 104 22
+			rect			1012 589 220 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			0.5
-			text		@RS_CH_DONE
+			text		@RS_DONE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close password_popmenu ; }
 		}
@@ -80,39 +78,39 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		popup
+		onOpen { setfocus passwordEntry ; }
 		onESC { play "sound/interface/esc.wav" ; close password_request ; }
 		itemDef
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			20		// SCRIM
-			rsAnchor			2
+			rsSub		"popup"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"panel"
+			name		"pn_bg"
 			type			0
-			rect			277 174 300 132
+			rect			660 405 600 270
 			rsStyle			8		// PANEL
-			rsAnchor			0.5
+			rsUnit		"0.97"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"ptitle"
+			name		"pn_t"
 			type			0
-			rect			297 188 260 22
+			rect			688 429 544 38
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
 			text		@RS_PW_TITLE
 			font			6
-			textscale			1.4
+			textscale			3.4
 			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
@@ -121,10 +119,9 @@
 		{
 			name		"passwordEntry"
 			type			4
-			rect			297 220 260 22
-			rsStyle			3		// ROW
-			rsAnchor			0.5
-			text		@RS_PW_FIELD
+			rect			688 489 544 56
+			rsStyle			36		// FIELD
+			text		@RS_SB_PASSWORD
 			cvar		"password"
 			maxChars			24
 			visible			1
@@ -134,10 +131,9 @@
 		{
 			name		"doneText"
 			type			1
-			rect			453 260 104 22
+			rect			1012 589 220 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			0.5
-			text		@RS_PW_JOIN
+			text		@RS_SB_JOIN
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiscript JoinServer ; close password_request ; }
 		}
@@ -145,9 +141,8 @@
 		{
 			name		"cancel"
 			type			1
-			rect			341 260 104 22
+			rect			860 589 142 58
 			rsStyle			5		// GHOST
-			rsAnchor			0.5
 			text		@RS_PW_CANCEL
 			visible			1
 			action { play "sound/interface/button1.wav" ; close password_request ; }
@@ -162,7 +157,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		popup
 		onOpen { setfocus addressEntry ; }
 		onESC { play "sound/interface/esc.wav" ; close createfavorite_popmenu ; }
@@ -170,32 +165,31 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			20		// SCRIM
-			rsAnchor			2
+			rsSub		"popup"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"panel"
+			name		"pn_bg"
 			type			0
-			rect			267 162 320 156
+			rect			620 393 680 294
 			rsStyle			8		// PANEL
-			rsAnchor			0.5
+			rsUnit		"0.97"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"ptitle"
+			name		"pn_t"
 			type			0
-			rect			287 176 280 22
+			rect			648 417 624 38
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
-			text		@RS_FV_TITLE
+			text		@RS_SB_NEWFAV
 			font			6
-			textscale			1.4
+			textscale			3.4
 			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
@@ -204,9 +198,8 @@
 		{
 			name		"addressEntry"
 			type			4
-			rect			287 208 280 22
+			rect			648 473 624 47
 			rsStyle			3		// ROW
-			rsAnchor			0.5
 			text		@RS_FV_ADDRESS
 			cvar		"ui_favoriteAddress"
 			maxChars			48
@@ -217,10 +210,9 @@
 		{
 			name		"nameEntry"
 			type			4
-			rect			287 234 280 22
+			rect			648 520 624 47
 			rsStyle			3		// ROW
-			rsAnchor			0.5
-			text		@RS_FV_NAME
+			text		@RS_CG_NAME
 			cvar		"ui_favoriteName"
 			maxChars			32
 			visible			1
@@ -230,9 +222,8 @@
 		{
 			name		"doneText"
 			type			1
-			rect			463 270 104 22
+			rect			1052 601 220 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			0.5
 			text		@RS_FV_ADD
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript CreateFavorite ; close createfavorite_popmenu ; }
@@ -241,9 +232,8 @@
 		{
 			name		"cancel"
 			type			1
-			rect			351 270 104 22
+			rect			900 601 142 58
 			rsStyle			5		// GHOST
-			rsAnchor			0.5
 			text		@RS_PW_CANCEL
 			visible			1
 			action { play "sound/interface/button1.wav" ; close createfavorite_popmenu ; }
@@ -258,7 +248,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		popup
 		onOpen { uiScript ServerStatus ; }
 		onESC { play "sound/interface/esc.wav" ; close serverinfo_popmenu ; }
@@ -266,32 +256,31 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			20		// SCRIM
-			rsAnchor			2
+			rsSub		"popup"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"panel"
+			name		"pn_bg"
 			type			0
-			rect			217 75 420 330
+			rect			500 150 920 780
 			rsStyle			8		// PANEL
-			rsAnchor			0.5
+			rsUnit		"0.97"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"ptitle"
+			name		"pn_t"
 			type			0
-			rect			237 89 380 22
+			rect			528 174 864 38
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
 			text		@RS_SI_TITLE
 			font			6
-			textscale			1.4
+			textscale			3.4
 			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
@@ -300,14 +289,13 @@
 		{
 			name		"serverinfoList"
 			type			6
-			rect			237 121 380 236
+			rect			528 234 864 576
 			rsStyle			26		// LIST
-			rsAnchor			0.5
 			feeder			13
 			elementwidth			120
-			elementheight			16
+			elementheight			36
 			elementtype			0
-			columns			4 2 40 20  46 120 40  170 120 40  296 80 20
+			columns			4 0 60 20  70 250 40  330 240 40  580 220 20
 			notselectable
 			visible			1
 		}
@@ -315,10 +303,9 @@
 		{
 			name		"doneText"
 			type			1
-			rect			513 367 104 22
+			rect			1172 838 220 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			0.5
-			text		@RS_CH_DONE
+			text		@RS_DONE
 			visible			1
 			action { play "sound/interface/button1.wav" ; close serverinfo_popmenu ; }
 		}
@@ -326,10 +313,9 @@
 		{
 			name		"refresh"
 			type			1
-			rect			401 367 104 22
+			rect			1020 838 142 58
 			rsStyle			5		// GHOST
-			rsAnchor			0.5
-			text		@RS_SI_REFRESH
+			text		@RS_SB_REFRESH
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript ServerStatus ; }
 		}
@@ -343,7 +329,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		popup
 		onOpen { uiScript FindPlayer ; setfocus nameEntry ; }
 		onESC { play "sound/interface/esc.wav" ; close findplayer_popmenu ; }
@@ -351,32 +337,31 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			20		// SCRIM
-			rsAnchor			2
+			rsSub		"popup"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"panel"
+			name		"pn_bg"
 			type			0
-			rect			207 64 440 352
+			rect			480 122 960 836
 			rsStyle			8		// PANEL
-			rsAnchor			0.5
+			rsUnit		"0.97"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"ptitle"
+			name		"pn_t"
 			type			0
-			rect			227 78 400 22
+			rect			508 146 904 38
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
-			text		@RS_FP2_TITLE
+			text		@RS_SB_FIND
 			font			6
-			textscale			1.4
+			textscale			3.4
 			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
@@ -385,9 +370,8 @@
 		{
 			name		"nameEntry"
 			type			4
-			rect			227 110 400 22
+			rect			508 198 904 47
 			rsStyle			3		// ROW
-			rsAnchor			0.5
 			text		@RS_FP2_NAME
 			cvar		"ui_findplayer"
 			maxChars			32
@@ -398,14 +382,13 @@
 		{
 			name		"serverNameList"
 			type			6
-			rect			227 138 400 82
+			rect			508 262 904 200
 			rsStyle			26		// LIST
-			rsAnchor			0.5
 			feeder			14
 			elementwidth			120
-			elementheight			16
+			elementheight			40
 			elementtype			0
-			columns			1 2 390 60
+			columns			1 0 860 60
 			visible			1
 			action { play "sound/interface/button1.wav" ; }
 		}
@@ -413,12 +396,11 @@
 		{
 			name		"serversFoundMsg"
 			type			0
-			rect			227 224 400 16
+			rect			526 474 868 26
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
 			font			7
-			textscale			0.62
-			forecolor			0.949 0.965 0.98 0.6
+			textscale			1.8
+			forecolor			0.949 0.965 0.98 0.75
 			cvar		"ui_playerServersFound"
 			decoration
 			visible			1
@@ -427,14 +409,13 @@
 		{
 			name		"serverInfoList"
 			type			6
-			rect			227 244 400 118
+			rect			508 510 904 324
 			rsStyle			26		// LIST
-			rsAnchor			0.5
 			feeder			13
 			elementwidth			120
-			elementheight			16
+			elementheight			36
 			elementtype			0
-			columns			4 2 40 20  46 120 40  170 120 40  296 80 20
+			columns			4 0 60 20  70 250 40  330 240 40  580 220 20
 			notselectable
 			visible			1
 		}
@@ -442,37 +423,34 @@
 		{
 			name		"join"
 			type			1
-			rect			523 372 104 22
+			rect			1192 866 220 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			0.5
-			text		@RS_PW_JOIN
+			text		@RS_SB_JOIN
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript FoundPlayerJoinServer ; }
 		}
 		itemDef
 		{
-			name		"doneText"
-			type			1
-			rect			411 372 104 22
-			rsStyle			5		// GHOST
-			rsAnchor			0.5
-			text		@RS_CH_DONE
-			visible			1
-			action { play "sound/interface/button1.wav" ; close findplayer_popmenu ; }
-		}
-		itemDef
-		{
 			name		"search"
 			type			1
-			rect			299 372 104 22
+			rect			1043 866 139 58
 			rsStyle			5		// GHOST
-			rsAnchor			0.5
 			text		@RS_FP2_SEARCH
 			visible			1
 			action { play "sound/interface/button1.wav" ; uiScript FindPlayer ; }
 		}
+		itemDef
+		{
+			name		"doneText"
+			type			1
+			rect			910 866 123 58
+			rsStyle			5		// GHOST
+			text		@RS_CLOSE
+			visible			1
+			action { play "sound/interface/button1.wav" ; close findplayer_popmenu ; }
+		}
 	}
-	// Erro
+	// Erro (ao cair de um servidor, por exemplo)
 	menuDef
 	{
 		name			"error_popmenu"
@@ -481,7 +459,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		popup
 		onClose { uiScript clearError ; }
 		onESC { close error_popmenu ; open main ; }
@@ -489,32 +467,32 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			20		// SCRIM
-			rsAnchor			2
+			rsSub		"popup"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"panel"
+			name		"pn_bg"
 			type			0
-			rect			227 140 400 200
+			rect			600 360 720 360
 			rsStyle			8		// PANEL
-			rsAnchor			0.5
+			rsUnit		"0.97"
+			rsColor			1 0.231 0.306 1
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"ptitle"
+			name		"pn_t"
 			type			0
-			rect			247 154 360 22
+			rect			628 384 664 38
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
 			text		@RS_ER_TITLE
 			font			6
-			textscale			1.4
+			textscale			3.4
 			forecolor			0.949 0.965 0.98 1
 			decoration
 			visible			1
@@ -523,11 +501,10 @@
 		{
 			name		"errorinfo"
 			type			0
-			rect			247 190 360 90
+			rect			628 444 664 150
 			rsStyle			7		// TEXT
-			rsAnchor			0.5
 			font			7
-			textscale			0.7
+			textscale			2.0
 			forecolor			1 0.69 0.125 1
 			cvar		"com_errorMessage"
 			autowrapped
@@ -538,10 +515,9 @@
 		{
 			name		"exit"
 			type			1
-			rect			503 298 104 22
+			rect			1072 634 220 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			0.5
-			text		@RS_ER_OK
+			text		"OK"
 			visible			1
 			action { play "sound/interface/button1.wav" ; play "sound/misc/nomenu.wav" ; close error_popmenu ; open main ; }
 		}

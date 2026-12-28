@@ -29,6 +29,7 @@ Flags usadas:
 
 // --- Geral -------------------------------------------------------------------
 RS_CVAR( rs_version,				RS_VERSION,	CVAR_ROM|CVAR_SERVERINFO,	"Versão do Resolve carregada no servidor (somente leitura)" )
+RS_CVAR( rs_public,				"",			CVAR_ROM|CVAR_SERVERINFO,	"Janela do perfeito (ms) e nível dos bots, para a lista de servidores (somente leitura)" )
 RS_CVAR( rs_enable,				"1",		RS_RULE,	"Liga (1) ou desliga (0) o combate do Resolve. Com 0, o jogo volta ao bloqueio automático do JKA" )
 RS_CVAR( rs_debug,				"0",		CVAR_NONE,	"Console: 1 = resultado de cada golpe, anti-spam, postura quebrada, finta; 2 = também cada aperto do bloqueio e cada golpe, com a postura" )
 

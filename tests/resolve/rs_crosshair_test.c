@@ -45,13 +45,14 @@ int main( void ) {
 	fake.Cvar_Set = F_Set; fake.Cvar_VariableValue = F_Val; fake.Cvar_VariableStringBuffer = F_Buf;
 	UI_RsBuildCrosshairs();
 	CHECK( UI_RsCrosshairCount() == 1 + 2 + 9 + 1 + 2, "total %d", UI_RsCrosshairCount() );
-	CHECK( find( "gfx/crosshairs/ponto" ) == 1 || find( "gfx/crosshairs/ponto" ) == 2, "as do jogador primeiro" );
+	CHECK( find( "gfx/crosshairs/ponto" ) == 2 || find( "gfx/crosshairs/ponto" ) == 3, "as do jogador depois da do Resolve" );
+	CHECK( UI_RsCrosshairIsOwn( 1 ) && !UI_RsCrosshairIsOwn( 0 ) && !UI_RsCrosshairIsOwn( 2 ), "a segunda é a do Resolve" );
 	CHECK( find( "gfx/crosshairs/pacote/x" ) > 0, "pasta dentro da pasta" );
 	CHECK( find( "gfx/2d/crosshairj" ) > 0, "letra a mais de outro mod" );
 	CHECK( find( "gfx/2d/crosshair_vehicle" ) < 0, "mira de veículo fica de fora" );
 	CHECK( warned == 1, "imagem que não carrega avisa e não entra (%d)", warned );
 
-	CHECK( UI_RsCrosshairIndex() == find( "gfx/2d/crosshaira" ), "cg_drawCrosshair 1 = a primeira do jogo" );
+	CHECK( UI_RsCrosshairIndex() == 1 && find( "gfx/2d/crosshaira" ) < 0, "cg_drawCrosshair 1 = a do Resolve, no lugar da primeira do jogo" );
 	UI_RsCrosshairSelect( find( "gfx/2d/crosshairc" ) );
 	CHECK( !strcmp( draw, "3" ) && !choice[0], "as do jogo continuam em cg_drawCrosshair" );
 	UI_RsCrosshairSelect( find( "gfx/rs/crosshair/01_dot" ) );

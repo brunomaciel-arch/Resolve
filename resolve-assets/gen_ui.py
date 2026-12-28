@@ -5,8 +5,8 @@ RESOLVE: gera os menus da interface nova (ui/rs/*.menu), as listas de menus e os
 em inglês e português (ui/rs/strings.txt).
 
 Os menus só dizem onde fica cada coisa e o que ela faz; o desenho é do código
-(codemp/ui/ui_rs.c, palavra-chave rsStyle). Coordenadas em 854x480 (16:9): o jogo
-converte ao carregar, prendendo cada item à esquerda, ao centro, à direita ou esticando.
+(codemp/ui/ui_rs_paint.c, palavra-chave rsStyle). Medidas em 1920x1080: o jogo converte ao
+carregar, e a tela inteira cabe em qualquer proporção sem esticar.
 
 Uso: python3 resolve-assets/gen_ui.py
 """
@@ -22,13 +22,12 @@ T_OWNERDRAW = 8
 # componentes (codemp/ui/ui_rs.h)
 NAV, TAB, ROW, PRIMARY, GHOST, SECTION, TEXT, PANEL, LINE, DIAMOND, EMBLEM, BG, HINTS, CAT = range(1, 15)
 CARD, SEGMENT, DETAIL, CAPTION, SCRIM, KV, WORDMARK, PLAYERCARD, SERVERINFO, TITLE = range(16, 26)
-LIST, COLHEAD, BROWSERINFO, STATUS, IMAGELIST, SWATCH, MAPCARD, CHOICE = range(26, 34)
+LIST, COLHEAD, BROWSERINFO, STATUS, IMAGELIST, SWATCH, MAPCARD, CHOICE, DROP, VOTE, FIELD, SIEGEGOALS, SIEGEMAP = range(26, 39)
 STYLE_NAMES = {1: "NAV", 2: "TAB", 3: "ROW", 4: "PRIMARY", 5: "GHOST", 6: "SECTION", 7: "TEXT", 8: "PANEL", 9: "LINE",
 			   10: "DIAMOND", 11: "EMBLEM", 12: "BG", 13: "HINTS", 14: "CAT", 16: "CARD", 17: "SEGMENT", 18: "DETAIL",
 			   19: "CAPTION", 20: "SCRIM", 21: "KV", 22: "WORDMARK", 23: "PLAYERCARD", 24: "SERVERINFO", 25: "TITLE",
 			   26: "LIST", 27: "COLHEAD", 28: "BROWSERINFO", 29: "STATUS", 30: "IMAGELIST", 31: "SWATCH", 32: "MAPCARD",
-			   33: "CHOICE"}
-LEFT, CENTER, RIGHT, STRETCH = 0, 0.5, 1, 2
+			   33: "CHOICE", 34: "DROP", 35: "VOTE", 36: "FIELD", 37: "SIEGEGOALS", 38: "SIEGEMAP"}
 F_DISP, F_DISPB, F_TEXT, F_TEXTB, F_MONO, F_CAPS = 5, 6, 7, 8, 9, 10
 SND = 'play "sound/interface/button1.wav"'
 AMBER = "1 0.69 0.125 1"
@@ -47,24 +46,24 @@ def tr(key, en, pt):
 	return "@" + key
 
 
-# textos usados pelo código (ui_rs.c)
+# textos usados pelo código (ui_rs_paint.c)
 tr("ON", "On", "Ligado")
 tr("OFF", "Off", "Desligado")
 tr("KEYS", "Keys", "Teclas")
-tr("CONSOLE", "Console", "Console")
+tr("YES", "Yes", "Sim")
+tr("NO", "No", "Não")
 tr("BACK", "Back", "Voltar")
 tr("TAGLINE", "Timed saber combat", "Combate de sabre por tempo")
 tr("DETAIL_EMPTY", "Point at an option to see what it does.", "Aponte para uma opção para ver o que ela faz.")
-tr("SI_RULES", "Resolve rules on this server", "Regras do Resolve neste servidor")
-tr("SI_PERFECT", "Perfect block window", "Janela do bloqueio perfeito")
+tr("SI_RULES", "Rules of this server", "Regras deste servidor")
+tr("SI_PERFECT", "Perfect block", "Bloqueio perfeito")
 tr("SI_NORMAL", "Normal block up to", "Bloqueio normal até")
-tr("SI_DECAY", "Posture recovery", "Recuperação da postura")
-tr("SI_BREAK", "Posture break", "Postura quebrada")
+tr("SI_DECAY", "Posture recovery", "Recuperação da Postura")
+tr("SI_BREAK", "Broken guard", "Postura quebrada")
 tr("SI_OFF", "This server is not running Resolve.", "Este servidor não usa o Resolve.")
-# telas de carregamento (ui_rs.c: conexão; cg_resolve_load.c usa a mesma lista de dicas)
+# telas de carregamento (ui_rs_paint.c: conexão; cg_resolve_load.c usa a mesma lista de dicas)
 tr("LD_STARTING", "Starting", "Iniciando")
 tr("LD_CONNECTING", "Connecting", "Conectando")
-tr("LD_TO", "to %s", "a %s")
 tr("LD_LOCAL", "Local game", "Partida local")
 tr("LD_AWAIT_CONN", "Waiting for the server", "Esperando o servidor")
 tr("LD_AWAIT_CHAL", "Waiting for the challenge", "Esperando o desafio")
@@ -73,33 +72,13 @@ tr("LD_ATTEMPT", "attempt %i", "tentativa %i")
 tr("LD_TIP", "Tip", "Dica")
 tr("LD_ESC", "Cancel", "Cancelar")
 tr("LD_LOADING", "Loading", "Carregando")
-tr("LD_KILLS", "Kill limit", "Limite de abates")
-tr("LD_TIMELIMIT", "Time limit", "Tempo")
-tr("LD_MIN", "%i min", "%i min")
-tr("LD_CAPS", "Capture limit", "Limite de capturas")
-tr("LD_WINS", "Win limit", "Limite de vitórias")
-tr("LD_FORCE", "Force", "Força")
 tr("LD_SABERONLY", "Sabers only", "Só sabres")
 tr("LD_NOFORCE", "No Force powers", "Sem poderes da Força")
-tr("LD_CHEATS", "Cheats enabled", "Trapaças ligadas")
-tr("LD_PURE", "Pure server", "Servidor puro")
-tr("LD_TEAMFORCE", "Force-based teams", "Equipes por lado da Força")
-tr("LD_WAITSNAP", "Waiting for the first snapshot", "Esperando o primeiro quadro")
 for k, en, pt in (("FFA", "Free for all", "Todos contra todos"), ("HOLOCRON", "Holocron", "Holocron"), ("JEDIMASTER", "Jedi Master", "Mestre Jedi"),
 				  ("DUEL", "Duel", "Duelo"), ("POWERDUEL", "Power duel", "Duelo de poder"), ("SINGLE", "Single player", "Um jogador"),
 				  ("TEAM", "Team FFA", "Equipes"), ("SIEGE", "Siege", "Cerco"), ("CTF", "Capture the flag", "Capture a bandeira"),
 				  ("CTY", "Capture the Ysalamiri", "Capture o Ysalamiri")):
 	tr("GT_" + k, en, pt)
-for k, en, pt in (("FFA", "Defeat your enemies to score points.", "Derrote os adversários para marcar pontos."),
-				  ("HOLOCRON", "Collect Holocrons to gain their Force powers.", "Pegue Holocrons para ganhar os poderes da Força deles."),
-				  ("JEDIMASTER", "Take the Jedi Master's saber to become the Jedi Master.", "Pegue o sabre do Mestre Jedi para se tornar o Mestre."),
-				  ("DUEL", "One on one. The winner stays, the loser waits in line.", "Um contra um. Quem vence fica; quem perde volta para a fila."),
-				  ("POWERDUEL", "One strong duelist against two weaker ones.", "Um duelista forte contra dois mais fracos."),
-				  ("TEAM", "Score points for your team by defeating the other team.", "Marque pontos para a sua equipe derrotando a outra."),
-				  ("SIEGE", "Complete the objectives, or stop the other team from doing it.", "Cumpra os objetivos ou impeça a outra equipe."),
-				  ("CTF", "Bring the enemy flag to your base while yours is home.", "Leve a bandeira inimiga até a sua base com a sua em casa."),
-				  ("CTY", "Carry the Ysalamiri to your base. While holding it you have no Force.", "Leve o Ysalamiri até a sua base. Com ele você fica sem Força.")):
-	tr("RULES_" + k, en, pt)
 for i, (en, pt) in enumerate((("Uninitiated", "Não iniciado"), ("Initiate", "Iniciado"), ("Padawan", "Padawan"), ("Jedi", "Jedi"),
 							   ("Jedi Adept", "Jedi Adepto"), ("Jedi Guardian", "Jedi Guardião"), ("Jedi Knight", "Cavaleiro Jedi"),
 							   ("Jedi Master", "Mestre Jedi"))):
@@ -152,7 +131,7 @@ _fonts = {}
 
 
 def text_w(text, font, em, track=0.0):
-	"""largura do texto em unidades de altura (canvas 854x480), pela fonte real"""
+	"""largura do texto, pela fonte real"""
 	from PIL import ImageFont
 	path = os.path.join(HERE, "fonts", "src", font)
 	if path not in _fonts:
@@ -171,9 +150,9 @@ def label_w(ref, font, em, track=0.0, upper=False):
 
 
 # ------------------------------------------------------------------ itens
-ORDER = ["name", "group", "type", "rect", "rsStyle", "rsAnchor", "text", "font", "textscale", "textalign",
+ORDER = ["name", "group", "type", "rect", "rsStyle", "text", "font", "textscale", "textalign",
 		 "forecolor", "cvar", "cvarFloat", "cvarFloatList", "cvarStrList", "maxChars", "maxPaintChars",
-		 "rsSub", "rsSel", "rsGroupSel", "rsUnit", "rsColor", "descText", "autowrapped", "cvarTest", "showCvar", "hideCvar",
+		 "rsSub", "rsSel", "rsGroupSel", "rsUnit", "rsColor", "rsFlow", "descText", "autowrapped", "cvarTest", "showCvar", "hideCvar",
 		 "disableCvar", "enableCvar", "ownerdraw", "ownerdrawFlag", "feeder", "elementwidth", "elementheight", "elementtype",
 		 "columns", "raw", "border", "decoration", "visible", "action", "doubleClick", "mouseEnter", "mouseExit"]
 
@@ -189,6 +168,7 @@ class Menu:
 		self.onClose = []
 		self.onESC = []
 		self.asset = None
+		self.flow = 0
 
 	def add(self, **kw):
 		self.items.append(kw)
@@ -206,7 +186,7 @@ class Menu:
 		o.append("\tvisible\t\t\t0")
 		o.append("\tfocusColor\t\t1 1 1 1")
 		o.append("\tdisableColor\t0.5 0.5 0.5 1")
-		o.append("\trsWide\t\t\t1\t\t// RESOLVE: desenhado para 854x480 (ui_rs.c)")
+		o.append("\trsWide\t\t\t1\t\t// RESOLVE: desenhado para 1920x1080 (ui_rs.c)")
 		if self.full:
 			o.append('\tbackground\t\t"gfx/rs/ink"')
 		for p in self.props:
@@ -279,20 +259,6 @@ def emit_item(kw):
 	return "\n".join(o)
 
 
-# ------------------------------------------------------------------ peças comuns
-def background(m, live):
-	m.add(name="rs_bg", style=SCRIM if live else BG, r=(0, 0, 854, 480), rsAnchor=STRETCH, decoration=True)
-
-
-def hints(m, text):
-	m.add(name="rs_hints", style=HINTS, r=(300, 446, 514, 16), rsAnchor=RIGHT, text=text, decoration=True)
-
-
-def title(m, text, back, esc_cmds, sub=None):
-	m.add(name="rs_title", style=TITLE, type=T_BUTTON, r=(40, 22, 520, 24), text=text, rsSub=back, descText=sub,
-		  action=[SND] + esc_cmds)
-
-
 ASSETS = """\tassetGlobalDef
 \t{
 \t\tfont\t\t\t\t"ergoec" 18
@@ -337,102 +303,202 @@ def write_menu(fname, menus, assets=False):
 		f.write(text.replace("\n", "\r\n").encode("ascii"))
 
 
+# ------------------------------------------------------------------ medidas (1920x1080)
+L, R = 96, 1824				# margens
+CX, CW = 460, 880			# coluna do meio das telas com navegação
+DX, DW = 1394, 430			# painel de detalhe
+RH = 47						# altura de uma linha
+INK = "0.949 0.965 0.98 "
+CYAN = "0.247 0.878 1 1"
+BLUE = "0.3 0.55 1 1"
+GREY = "0.6 0.65 0.7 1"
+ESC = 'play "sound/interface/esc.wav"'
+YES_NO = [(tr("OFF", "Off", "Desligado"), 0), (tr("ON", "On", "Ligado"), 1)]
+
+
+# ------------------------------------------------------------------ peças comuns
+def background(m, live, kind=None):
+	"""kind: None tela de trabalho; open menu sobre o cenário; model / modelleft lado do personagem livre; popup só escurece"""
+	m.add(name="rs_bg", style=SCRIM if live else BG, r=(0, 0, 1920, 1080), rsSub=kind, decoration=True)
+
+
+def hints(m, text, **kw):
+	m.add(name="rs_hints", style=HINTS, r=(700, 995, 1124, 35), text=text, decoration=True, **kw)
+
+
+def title(m, text, esc_cmds, sub=None, unit=None):
+	m.add(name="rs_title", style=TITLE, type=T_BUTTON, r=(L, 62, 900, 56), text=text, descText=sub, rsUnit=unit, action=[SND] + esc_cmds)
+
+
+def section(m, x, y, w, text, **kw):
+	m.add(style=SECTION, r=(x, y, w, 18), text=text, decoration=True, **kw)
+
+
+def text(m, x, y, w, h, ref, size=20, font=F_TEXT, color=INK + "0.84", **kw):
+	kw.setdefault("decoration", True)
+	m.add(style=TEXT, r=(x, y, w, h), text=ref, font=font, textscale=size / 10, forecolor=color, **kw)
+
+
+def is_switch(lst):
+	return lst is not None and len(lst) == 2 and sorted(v for _, v in lst) == [0, 1] and {k for k, _ in lst} == {"@RS_ON", "@RS_OFF"}
+
+
+def rows(m, x, y, w, items, rh=RH, group=None, gap=26, prefix=None, flow=None):
+	"""
+	linhas de ajuste. Cada item: ("sec", texto), ("text", texto, altura), (tipo, rótulo, extras, descrição) ou um
+	dict com kind. Se alguma linha depende do modo de jogo ou de outra opção, a coluna se fecha quando ela some
+	(rsFlow, RS_UI_Flow); m.flow fica com o número da coluna. Devolve o y do fim, com tudo à mostra.
+	"""
+	kinds = {"yesno": T_YESNO, "multi": T_MULTI, "slider": T_SLIDER, "bind": T_BIND, "button": T_BUTTON, "edit": T_EDIT}
+	g = dict(group=group, visible=0) if group else {}
+
+	def cond(it):
+		it = it[2] if isinstance(it, tuple) and len(it) == 4 else it
+		return isinstance(it, dict) and ("showCvar" in it or "hideCvar" in it)
+	if flow is None and any(cond(it) for it in items):
+		m.flow = flow = m.flow + 1
+		assert flow <= 7, m.name
+
+	def fl(pitch):
+		return dict(rsFlow="%d %g" % (flow, pitch)) if flow else {}
+	first = True
+	for i, it in enumerate(items):
+		if isinstance(it, tuple) and it[0] == "sec" or isinstance(it, dict) and it.get("kind") == "sec":
+			label = it[1] if isinstance(it, tuple) else it["text"]
+			y += 0 if first else gap
+			section(m, x, y, w, label, **fl(0), **g)
+			y += 26
+			first = False
+			continue
+		first = False
+		if isinstance(it, tuple) and it[0] == "text":
+			text(m, x + 20, y + 10, w - 40, it[2], it[1], size=18, color=INK + "0.72", autowrapped=True, **fl(0), **g)
+			y += it[2] + 10
+			continue
+		if isinstance(it, tuple):
+			t, label, extra, desc = it
+			kw = dict(type=t, text=label, descText=desc, **extra)
+		else:
+			kw = dict(it)
+			kind = kw.pop("kind", None)
+			if kind:
+				kw["type"] = kinds[kind]
+		if kw["type"] == T_MULTI and is_switch(kw.get("cvarFloatList")):
+			kw["type"] = T_YESNO
+			del kw["cvarFloatList"]
+		style = kw.pop("style", ROW)
+		if style != KV:
+			kw.setdefault("action", [SND])
+		if prefix:
+			kw.setdefault("name", "%s_%d" % (prefix, i))
+		inset = 20 if style == KV else 0	# só leitura: alinhada com os rótulos das outras linhas
+		m.add(style=style, r=(x + inset, y, w - 2 * inset, rh), **fl(rh), **g, **kw)
+		y += rh
+	return y
+
+
+def kv(label, cvar, unit=None, **kw):
+	"""linha só de leitura, com o valor de uma cvar"""
+	return dict(type=T_TEXT, style=KV, text=label, cvar=cvar, rsUnit=unit, decoration=True, **kw)
+
+
+def segments(m, x, y, w, items, h=44, group=None, weights=None, prefix="seg", **common):
+	"""opções lado a lado; item: (chave, rótulo, extras)"""
+	weights = weights or [1] * len(items)
+	unit = (w + 6 * (len(items) - 1)) / sum(weights)
+	g = dict(group=group, visible=0) if group else {}
+	for (key, label, extra), k in zip(items, weights):
+		m.add(name="%s_%s" % (prefix, key), type=T_BUTTON, style=SEGMENT, r=(round(x, 1), y, round(unit * k, 1), h), text=label, **g, **common, **extra)
+		x += unit * k - 6
+
+
+def nav(m, groups, act, sel):
+	"""coluna da esquerda: [(título, [(chave, rótulo, ação extra ou None)])]"""
+	y = 190
+	for i, (head, items) in enumerate(groups):
+		if i:
+			y += 26
+		text(m, L + 22, y, 278, 16, head, size=16, font=F_CAPS, color=CYAN)
+		y += 24
+		for key, label, own in items:
+			kw = dict(rsGroupSel=sel(key), action=[SND] + act(key)) if own is None else dict(own)
+			m.add(name="cat_" + key, type=T_BUTTON, style=CAT, r=(L, y, 300, 42), text=label, **kw)
+			y += 42
+
+
+def detail(m, y=190, sub=None):
+	m.add(name="detail", style=DETAIL, r=(DX, y, DW, 400), rsSub=sub, decoration=True)
+
+
+def primary(m, name, label, act, x=1554, y=896, w=270, **kw):
+	m.add(name=name, type=T_BUTTON, style=PRIMARY, r=(x, y, w, 58), text=label, action=act, **kw)
+
+
+def ghost(m, name, label, act, x, y, w=None, h=48, **kw):
+	w = w or round(label_w(label, "inter-latin-600-normal.ttf", 19) + 56)
+	m.add(name=name, type=T_BUTTON, style=GHOST, r=(x, y, w, h), text=label, action=act, **kw)
+	return x + w + 10
+
+
+def panel(m, x, y, w, h, head=None, dark="0.93", color=None, fit=False, **kw):
+	"""janela: painel com a faixa em cima e o título; fit: a altura acompanha as opções que aparecem"""
+	m.add(name="pn_bg", style=PANEL, r=(x, y, w, h), rsSub="fit" if fit else None, rsUnit=dark, rsColor=color, decoration=True, **kw)
+	if head:
+		text(m, x + 28, y + 24, w - 56, 38, head, size=34, font=F_DISPB, color=INK + "1", name="pn_t", **kw)
+
+
 # ------------------------------------------------------------------ menu principal
 def main_menu():
 	m = Menu("main", True, "Menu principal")
 	m.onOpen = ['exec "music music/t2_dpred/ImpBaseB_Action"']
-	m.onESC = ['play "sound/interface/esc.wav"', "close all", "open quitMenu"]
-	background(m, False)
-	m.add(name="wordmark", style=WORDMARK, r=(46, 34, 320, 44), decoration=True)
-	nav = [
-		("servers", tr("NAV_SERVERS", "Servers", "Servidores"),
-		 tr("NAV_SERVERS_D", "Find a server on the internet or your network and join it.", "Encontre um servidor na internet ou na sua rede e entre."),
-		 ["close all", "open joinserver"]),
-		("create", tr("NAV_CREATE", "Create game", "Criar partida"),
-		 tr("NAV_CREATE_D", "Host your own game: map, mode, rules and bots.", "Crie a sua partida: mapa, modo, regras e bots."),
-		 ["close all", "open createserver"]),
-		("quick", tr("NAV_QUICK", "Quick game", "Jogo rápido"),
-		 tr("NAV_QUICK_D", "Pick a map and jump in against bots right away.", "Escolha um mapa e jogue contra bots na hora."),
-		 ["close all", "open quickgame"]),
-		("profile", tr("NAV_PROFILE", "Character", "Personagem"),
-		 tr("NAV_PROFILE_D", "Name, model, colors, saber and Force powers.", "Nome, modelo, cores, sabre e poderes da Força."),
-		 ["close all", "open playerMenu"]),
-		("settings", tr("NAV_SETTINGS", "Settings", "Configurações"),
-		 tr("NAV_SETTINGS_D", "Display, graphics, sound, mouse, keys and interface.", "Tela, gráficos, som, mouse, teclas e interface."),
-		 ["close all", "open setup_menu"]),
-		("resolve", tr("NAV_RESOLVE", "Resolve", "Resolve"),
-		 tr("NAV_RESOLVE_D", "Combat rules, HUD, bots and the Resolve keys.", "Regras do combate, HUD, bots e as teclas do Resolve."),
-		 ["close all", "open resolve"]),
-		("demos", tr("NAV_DEMOS", "Demos", "Demos"),
-		 tr("NAV_DEMOS_D", "Watch recorded games.", "Assista a partidas gravadas."),
-		 ["close all", "open demo"]),
-		("quit", tr("NAV_QUIT", "Quit", "Sair"),
-		 tr("NAV_QUIT_D", "Close Jedi Academy.", "Fechar o Jedi Academy."),
-		 ['play "sound/weapons/saber/saberoff"', "close all", "open quitMenu"]),
+	m.onESC = [ESC, "close all", "open quitMenu"]
+	background(m, False, "open")
+	m.add(name="wordmark", style=WORDMARK, r=(L, 66, 420, 104), rsUnit="tag", decoration=True)
+	items = [
+		("servers", tr("NAV_SERVERS", "Servers", "Servidores"), tr("NAV_SERVERS_S", "play with other people", "jogar com outras pessoas"), ["close all", "open joinserver"]),
+		("create", tr("NAV_CREATE", "Create game", "Criar partida"), tr("NAV_CREATE_S", "map, mode, rules and bots", "mapa, modo, regras e bots"), ["close all", "open createserver"]),
+		("quick", tr("NAV_QUICK", "Quick game", "Jogo rápido"), tr("NAV_QUICK_S", "a map and bots, right away", "um mapa e bots, na hora"), ["close all", "open quickgame"]),
+		("profile", tr("NAV_PROFILE", "Character", "Personagem"), tr("NAV_PROFILE_S", "model, saber and profile", "modelo, sabre e perfil"), ["close all", "open playerMenu"]),
+		("settings", tr("NAV_SETTINGS", "Settings", "Configurações"), tr("NAV_SETTINGS_S", "video, sound and keys", "vídeo, som e teclas"), ["close all", "open setup_menu"]),
+		("resolve", "Resolve", tr("NAV_RESOLVE_S", "rules, HUD and effects", "regras, HUD e efeitos"), ["close all", "open resolve"]),
+		("demos", "Demos", tr("NAV_DEMOS_S", "watch recorded games", "assistir a partidas gravadas"), ["close all", "open demo"]),
 	]
-	y = 120
-	for i, (nm, label, desc, act) in enumerate(nav):
-		kw = dict(name="nav_" + nm, type=T_BUTTON, style=NAV, r=(70, y, 230, 28), text=label, descText=desc,
-				  action=[SND] + act if nm != "quit" else act)
-		if nm == "quit":
-			kw["rsColor"] = RED
-		m.add(**kw)
-		y += 28 if i < len(nav) - 2 else 38
-	m.add(name="caption", style=CAPTION, r=(70, 366, 280, 36), decoration=True)
-	m.add(name="player", type=T_BUTTON, style=PLAYERCARD, r=(46, 414, 150, 34),
-		  descText=tr("NAV_CARD_D", "Your profile: kills, duels, perfect blocks and streaks.", "O seu perfil: kills, duelos, perfeitos e sequências."),
-		  action=[SND, "close all", "open playerProfile"])
-	for i, (x, w_, l, v) in enumerate([(206, 56, "@RS_PF_KILLS", "ui_rsPfMainKills"), (264, 86, "@RS_PF_DUELS", "ui_rsPfMainDuels")]):	# 1.3.1
-		m.add(name="pfl%d" % i, style=TEXT, r=(x, 419, w_, 10), text=l, font=F_TEXT, textscale=0.62, forecolor="0.949 0.965 0.98 0.5", decoration=True)
-		m.add(name="pfm%d" % i, style=TEXT, r=(x, 430, w_, 14), cvar=v, font=F_DISPB, textscale=1.25, forecolor="0.247 0.878 1 1", decoration=True)
-	m.add(name="version", style=TEXT, r=(46, 452, 240, 12), text="*ui_rsVersion", font=F_MONO, textscale=0.6,
-		  forecolor="0.949 0.965 0.98 0.35", decoration=True)
-	# idioma (canto de cima, à direita)
-	m.add(name="lang_lbl", style=TEXT, r=(620, 36, 110, 16), text=tr("LANGUAGE", "Language", "Idioma"), font=F_TEXT,
-		  textscale=0.7, textalign=2, forecolor="0.949 0.965 0.98 0.5", decoration=True)
-	m.add(name="lang_en", type=T_BUTTON, style=SEGMENT, r=(738, 34, 32, 18), rsAnchor=RIGHT, text="EN",
-		  rsSel=("ui_rsLang", "en"), action=[SND, "setcvar ui_rsLang en"])
-	m.add(name="lang_pt", type=T_BUTTON, style=SEGMENT, r=(774, 34, 32, 18), rsAnchor=RIGHT, text="PT",
-		  rsSel=("ui_rsLang", "pt"), action=[SND, "setcvar ui_rsLang pt"])
-	m.items[-3]["rsAnchor"] = RIGHT
-	# coluna da direita: estado do Resolve
-	x, w = 590, 216
-	m.add(name="st_sec", style=SECTION, r=(x, 120, w, 14), rsAnchor=RIGHT, text=tr("MAIN_STATUS", "Resolve rules", "Regras do Resolve"), decoration=True)
+	y = 268
+	for nm, label, sub, act in items:
+		m.add(name="nav_" + nm, type=T_BUTTON, style=NAV, r=(84, y, 420, 62), text=label, textscale=4, rsSub=sub, action=[SND] + act)
+		y += 62
+	m.add(name="nav_quit", type=T_BUTTON, style=NAV, r=(84, y + 20, 420, 56), text=tr("NAV_QUIT", "Quit", "Sair"), textscale=3.4, rsColor=RED,
+		  action=['play "sound/weapons/saber/saberoff"', "close all", "open quitMenu"])
+	# idioma e versão
+	segments(m, 1634, 72, 190, [("en", "EN", dict(rsSel=("ui_rsLang", "en"), action=[SND, "setcvar ui_rsLang en"])),
+								("pt", "PT", dict(rsSel=("ui_rsLang", "pt"), action=[SND, "setcvar ui_rsLang pt"]))], prefix="lang")
+	text(m, 1024, 126, 800, 24, "*ui_rsVersion", size=16, font=F_MONO, color=INK + "0.7", name="version", textalign=2)
+	# regras de agora
+	x, w, y = 1354, 470, 602
+	m.add(name="st_bg", style=PANEL, r=(x, y, w, 338), decoration=True)
+	section(m, x + 28, y + 28, w - 56, tr("MAIN_STATUS", "Current rules", "Regras atuais"))
 	preset = [(tr("PRESET_TRAIN", "Training", "Treino"), 1), (tr("PRESET_STD", "Standard", "Padrão"), 2), (tr("PRESET_HARD", "Hardcore", "Hardcore"), 3)]
-	bots = [(tr("BOTS_ADDBOT", "/addbot level", "nível do /addbot"), 0), (tr("BOTS_1", "Apprentice", "Aprendiz"), 1),
-			(tr("BOTS_2", "Knight", "Cavaleiro"), 2), (tr("BOTS_3", "Master", "Mestre"), 3),
-			(tr("BOTS_4", "Grand Master", "Grão-Mestre"), 4)]
-	hud = [(tr("HUD_0", "JKA + center bar", "JKA + barra central"), 0), (tr("HUD_1", "Full", "Completa"), 1),
-		   (tr("HUD_2", "Full + center bar", "Completa + barra central"), 2)]
-	rows = [
-		dict(text=tr("ST_PRESET", "Rules", "Regras"), type=T_MULTI, cvar="ui_rsPreset", cvarFloatList=preset, rsColor=AMBER),
-		dict(text=tr("ST_PERFECT", "Perfect block", "Bloqueio perfeito"), cvar="rs_pbWindow", rsUnit="ms"),
-		dict(text=tr("ST_BOTS", "Bots", "Bots"), type=T_MULTI, cvar="rs_botSkill", cvarFloatList=bots),
-		dict(text=tr("ST_HUD", "HUD", "HUD"), type=T_MULTI, cvar="rs_hudStyle", cvarFloatList=hud),
-	]
-	y = 140
-	for i, rw in enumerate(rows):
-		m.add(name="st_%d" % i, style=KV, r=(x, y, w, 20), rsAnchor=RIGHT, decoration=True, **rw)
-		y += 21
-	m.add(name="new_sec", style=SECTION, r=(x, 246, w, 14), rsAnchor=RIGHT, text=tr("MAIN_NEW", "How it works", "Como funciona"), decoration=True)
-	news = [tr("NEWS_1", "Hold block just before the hit: the shorter the guard, the better the block.",
-			   "Segure o bloqueio logo antes do golpe: quanto mais curta a guarda, melhor a defesa."),
-			tr("NEWS_2", "Defending fills your Posture. Full Posture breaks your guard.",
-			   "Defender enche a sua Postura. Postura cheia quebra a guarda."),
-			tr("NEWS_3", "Bots and NPCs block with timing, by difficulty. F7 opens the Resolve menu.",
-			   "Bots e NPCs bloqueiam no tempo, conforme o nível. F7 abre o menu do Resolve.")]
-	y = 266
-	for i, n in enumerate(news):
-		m.add(name="news_%d" % i, style=DIAMOND, r=(x, y + 4, 5, 5), rsAnchor=RIGHT, forecolor="0.247 0.878 1 1", decoration=True)
-		m.add(name="newst_%d" % i, style=TEXT, r=(x + 10, y - 2, w - 10, 26), rsAnchor=RIGHT, text=n, font=F_TEXT,
-			  textscale=0.68, forecolor="0.949 0.965 0.98 0.7", decoration=True, autowrapped=True)
-		y += 28
-	m.add(name="go", type=T_BUTTON, style=PRIMARY, r=(x, 362, 120, 22), rsAnchor=RIGHT,
-		  text=tr("PLAY_NOW", "Play", "Jogar"),
-		  descText=tr("PLAY_NOW_D", "Host a game with the current rules.", "Crie uma partida com as regras atuais."),
-		  action=[SND, "close all", "open createserver"])
+	bots = [(tr("BOTS_ADDBOT", "/addbot level", "nível do /addbot"), 0), (tr("BOTS_1", "Apprentice", "Aprendiz"), 1), (tr("BOTS_2", "Knight", "Cavaleiro"), 2),
+			(tr("BOTS_3", "Master", "Mestre"), 3), (tr("BOTS_4", "Grand Master", "Grão-Mestre"), 4)]
+	yy = y + 54
+	for i, rw in enumerate([
+			dict(text=tr("ST_PRESET", "Preset", "Preset"), type=T_MULTI, cvar="ui_rsPreset", cvarFloatList=preset, rsColor=AMBER),
+			dict(text=tr("ST_PERFECT", "Perfect block", "Bloqueio perfeito"), cvar="rs_pbWindow", rsUnit="ms"),
+			dict(text="Bots", type=T_MULTI, cvar="rs_botSkill", cvarFloatList=bots),
+			dict(text="HUD", type=T_MULTI, cvar="rs_hudStyle", cvarFloatList=HUD_STYLES)]):
+		m.add(name="st_%d" % i, style=KV, r=(x + 28, yy, w - 56, 44), decoration=True, **rw)
+		yy += 44
+	primary(m, "go", tr("PLAY_NOW", "Play", "Jogar"), [SND, "close all", "open createserver"], x + 28, yy + 24, w - 56)
+	# jogador
+	m.add(name="player", type=T_BUTTON, style=PLAYERCARD, r=(L, 974, 300, 62), action=[SND, "close all", "open playerProfile"])
+	for i, (px, label, cv) in enumerate(((430, tr("PF_KILLS_L", "kills", "kills"), "ui_rsPfMainKills"), (560, tr("PF_DUELS_L", "duels", "duelos"), "ui_rsPfMainDuels"))):
+		text(m, px, 974, 160, 34, None, size=32, font=F_DISPB, color=CYAN, name="pfm%d" % i, cvar=cv)
+		text(m, px, 1008, 160, 26, label, name="pfl%d" % i)
 	hints(m, tr("HINTS_MAIN", "UP DOWN:choose|Enter:open|F7:Resolve menu", "UP DOWN:escolher|Enter:abrir|F7:menu do Resolve"))
 	return m
+
+
+HUD_STYLES = [(tr("HUD_1", "Corners only", "Só nos cantos"), 1), (tr("HUD_2", "Full + center bar", "Completa + barra central"), 2)]
 
 
 # ------------------------------------------------------------------ menu dentro do jogo
@@ -440,74 +506,42 @@ def ingame_menu():
 	m = Menu("ingame", False, "Menu dentro do jogo (Esc)")
 	m.props.append("outOfBoundsClick")
 	m.onOpen = ["uiScript setBotButton"]
-	m.onESC = ['play "sound/interface/esc.wav"', "uiScript closeingame"]
-	background(m, True)
-	m.add(name="wordmark", style=WORDMARK, r=(46, 34, 320, 44), decoration=True)
-	nonsiege = ["0", "1", "2", "3", "4", "5", "6", "8"]
-	nav = [
-		dict(name="resume", text=tr("IG_RESUME", "Resume", "Voltar ao jogo"),
-			 descText=tr("IG_RESUME_D", "Close the menu and keep playing. Esc does the same.", "Fecha o menu e continua o jogo. O Esc faz o mesmo."),
-			 action=[SND, "uiScript closeingame"]),
-		dict(name="join", text=tr("IG_JOIN", "Team", "Equipe"),
-			 descText=tr("IG_JOIN_D", "Join the game, pick a team or spectate.", "Entre no jogo, escolha a equipe ou assista."),
-			 action=[SND, "open ingame_join"], cvarTest="g_gametype", showCvar=nonsiege, slot=1),
-		dict(name="class", text=tr("IG_CLASS", "Class", "Classe"),
-			 descText=tr("IG_CLASS_D", "Pick your Siege team and class.", "Escolha a equipe e a classe do Siege."),
-			 action=[SND, "open ingame_siegeclass"], cvarTest="g_gametype", showCvar=["7"], slot=1),
-		dict(name="player", text=tr("IG_PLAYER", "Character", "Personagem"),
-			 descText=tr("IG_PLAYER_D", "Name, model, saber and Force powers.", "Nome, modelo, sabre e poderes da Força."),
-			 action=[SND, "close ingame", "open ingame_player"], cvarTest="g_gametype", showCvar=nonsiege, slot=2),
-		dict(name="objectives", text=tr("IG_OBJ", "Objectives", "Objetivos"),
-			 descText=tr("IG_OBJ_D", "Siege objectives for your team.", "Objetivos do Siege da sua equipe."),
-			 action=[SND, "open ingame_objectives"], cvarTest="g_gametype", showCvar=["7"], slot=2),
-		dict(name="controls", text=tr("IG_KEYS", "Keys", "Teclas"),
-			 descText=tr("IG_KEYS_D", "Change any key, including the Resolve keys.", "Troque qualquer tecla, inclusive as do Resolve."),
-			 action=[SND, "close ingame", "open ingame_controls"]),
-		dict(name="setup", text=tr("IG_SETTINGS", "Settings", "Configurações"),
-			 descText=tr("NAV_SETTINGS_D", "Display, graphics, sound, mouse, keys and interface.", "Tela, gráficos, som, mouse, teclas e interface."),
-			 action=[SND, "close ingame", "open ingame_setup"]),
-		dict(name="resolve", text=tr("NAV_RESOLVE", "Resolve", "Resolve"),
-			 descText=tr("NAV_RESOLVE_D", "Combat rules, HUD, bots and the Resolve keys.", "Regras do combate, HUD, bots e as teclas do Resolve."),
-			 action=[SND, "close ingame", "open resolve"]),
-		dict(name="camera", text=tr("IG_CAMERA", "Camera", "Câmera"),
-			 descText=tr("IG_CAMERA_D", "Distance, height, shoulder and field of view, with the game in view. Photo mode for pictures and videos.",
-						 "Distância, altura, ombro e campo de visão, vendo o jogo. Photo mode para fotos e vídeos."),
-			 action=[SND, "close ingame", "open ingame_camera"]),
-		dict(name="vote", text=tr("IG_VOTE", "Vote", "Votar"),
-			 descText=tr("IG_VOTE_D", "Vote yes or no on the current vote.", "Vote sim ou não na votação aberta."),
-			 action=[SND, "open ingame_vote"], cvarTest="ui_singleplayeractive", disableCvar=["1"]),
-		dict(name="callvote", text=tr("IG_CALLVOTE", "Call a vote", "Pedir votação"),
-			 descText=tr("IG_CALLVOTE_D", "Ask the players to change map, mode or limits, or to kick someone.", "Peça aos jogadores para trocar mapa, modo ou limites, ou expulsar alguém."),
-			 action=[SND, "open ingame_callvote"], cvarTest="ui_singleplayeractive", disableCvar=["1"]),
-		dict(name="addbot", text=tr("IG_BOTS", "Add bot", "Adicionar bot"),
-			 descText=tr("IG_BOTS_D", "Only on your own server.", "Só no seu próprio servidor."),
-			 action=[SND, "open ingame_addbot"], cvarTest="sv_running", disableCvar=["0"]),
-		dict(name="chat", text=tr("IG_VOICE", "Voice commands", "Comandos de voz"),
-			 descText=tr("IG_VOICE_D", "Siege voice commands.", "Comandos de voz do Siege."),
-			 action=[SND, "open ingame_voicechat"], cvarTest="g_gametype", showCvar=["7"]),
-		dict(name="leave", text=tr("IG_LEAVE", "Leave game", "Sair da partida"),
-			 descText=tr("IG_LEAVE_D", "Go back to the main menu or quit the game.", "Volte ao menu principal ou feche o jogo."),
-			 action=[SND, "open ingame_leave"], rsColor=RED),
+	m.onESC = [ESC, "uiScript closeingame"]
+	background(m, True, "open")
+	m.add(name="wordmark", style=WORDMARK, r=(L, 66, 420, 84), decoration=True)
+	other = ["0", "1", "2", "3", "4", "5", "6", "8", "9"]
+	gt = dict(cvarTest="g_gametype")
+	items = [
+		dict(name="resume", text=tr("IG_RESUME", "Resume", "Voltar ao jogo"), action=[SND, "uiScript closeingame"]),
+		dict(name="join", text=tr("IG_JOIN", "Team", "Equipe"), rsSub=tr("IG_JOIN_S", "play or spectate", "jogar ou assistir"), action=[SND, "open ingame_join"], showCvar=other, slot=1, **gt),
+		dict(name="class", text=tr("IG_CLASS", "Class", "Classe"), rsSub=tr("IG_CLASS_S", "team and class", "equipe e classe"), action=[SND, "close ingame", "open ingame_siegeclass"], showCvar=["7"], slot=1, **gt),
+		dict(name="player", text=tr("NAV_PROFILE", "Character", "Personagem"), rsSub=tr("IG_PLAYER_S", "model, saber and Force", "modelo, sabre e Força"), action=[SND, "close ingame", "open ingame_player"], showCvar=other, slot=2, **gt),
+		dict(name="objectives", text=tr("IG_OBJ", "Objectives", "Objetivos"), rsSub=tr("IG_OBJ_S", "what your team has to do", "o que a sua equipe precisa fazer"),
+			 action=[SND, "close ingame", "open ingame_siegeobjectives"], showCvar=["7"], slot=2, **gt),
+		dict(name="setup", text=tr("NAV_SETTINGS", "Settings", "Configurações"), rsSub=tr("NAV_SETTINGS_S", "video, sound and keys", "vídeo, som e teclas"), action=[SND, "close ingame", "open ingame_setup"]),
+		dict(name="resolve", text="Resolve", rsSub=tr("IG_RESOLVE_S", "rules, HUD and keys", "regras, HUD e teclas"), action=[SND, "close ingame", "open resolve"]),
+		dict(name="camera", text=tr("IG_CAMERA", "Camera", "Câmera"), rsSub=tr("IG_CAMERA_S", "adjust it with the game in view", "ajuste vendo o jogo"), action=[SND, "close ingame", "open ingame_camera"]),
+		dict(name="vote", text=tr("IG_VOTE", "Vote", "Votação"), rsSub=tr("IG_VOTE_S", "answer or call one", "responder ou pedir uma"), action=[SND, "open ingame_vote"], cvarTest="ui_singleplayeractive", disableCvar=["1"]),
+		dict(name="addbot", text=tr("IG_BOTS", "Add bot", "Adicionar bot"), rsSub=tr("IG_BOTS_S", "in your own game", "na sua própria partida"), action=[SND, "open ingame_addbot"], cvarTest="sv_running", disableCvar=["0"]),
+		dict(name="chat", text=tr("IG_VOICE", "Voice commands", "Comandos de voz"), action=[SND, "close ingame", "open ingame_voicechat"], showCvar=["7"], **gt),
 	]
-	y = 104
-	slot_y = {}
-	for it in nav:
+	y, slots = 226, {}
+	for it in items:
 		s = it.pop("slot", None)
-		if s is not None and s in slot_y:
-			yy = slot_y[s]
+		if s in slots:
+			yy = slots[s]
 		else:
-			yy = y
-			y += 25
-			if s is not None:
-				slot_y[s] = yy
-		m.add(type=T_BUTTON, style=NAV, r=(70, yy, 230, 25), textscale=0.47, **it)
-	m.add(name="caption", style=CAPTION, r=(70, 412, 280, 36), decoration=True)
-	m.add(name="server", style=SERVERINFO, r=(590, 104, 216, 200), rsAnchor=RIGHT, decoration=True)
+			yy, y = y, y + 56
+			if s:
+				slots[s] = yy
+		m.add(type=T_BUTTON, style=NAV, r=(84, yy, 420, 56), textscale=3.6, **it)
+	m.add(name="leave", type=T_BUTTON, style=NAV, r=(84, y + 22, 420, 52), text=tr("IG_LEAVE", "Leave game", "Sair da partida"), textscale=3.2, rsColor=RED, action=[SND, "open ingame_leave"])
+	m.add(name="server", style=SERVERINFO, r=(1374, 190, 450, 400), decoration=True)
 	hints(m, tr("HINTS_INGAME", "UP DOWN:choose|Enter:open|Esc:resume", "UP DOWN:escolher|Enter:abrir|Esc:voltar ao jogo"))
 	return m
 
 
-# ------------------------------------------------------------------ câmera (1.0.4)
+# ------------------------------------------------------------------ câmera
 CAM_PRESETS = [("padrao", tr("CAM_P1", "Standard", "Padrão"), 1, tr("CAM_P1_D", "Jedi Academy's camera.", "A câmera do Jedi Academy.")),
 			   ("ombro", tr("CAM_P2", "Shoulder", "Ombro"), 2, tr("CAM_P2_D", "Close and to the side, over the shoulder.", "Perto e de lado, por cima do ombro.")),
 			   ("cinematica", tr("CAM_P3", "Cinematic", "Cinemática"), 3, tr("CAM_P3_D", "Farther and smoother.", "Mais longe e mais suave.")),
@@ -530,64 +564,45 @@ def cam_rows():
 		 tr("CAM_PITCH_D", "Looks a bit from above (positive) or from below (negative).", "Olha um pouco de cima (positivo) ou de baixo (negativo).")),
 		("cg_fov", tr("CAM_FOV", "Field of view", "Campo de visão"), 60, 120, 80,
 		 tr("CAM_FOV_D", "How much of the scene fits on screen.", "Quanto da cena cabe na tela.")),
-		("cg_thirdPersonCameraDamp", tr("CAM_DAMP", "Camera smoothing", "Suavidade da câmera"), 0, 1, 0.3,
+		("cg_thirdPersonCameraDamp", tr("CAM_DAMP", "Camera smoothing", "Câmera suave"), 0, 1, 0.3,
 		 tr("CAM_DAMP_D", "Lower = the camera follows you more softly. 100% = no smoothing.", "Menor = a câmera segue você mais macia. 100% = sem suavizar.")),
-		("cg_thirdPersonTargetDamp", tr("CAM_TDAMP", "Aim smoothing", "Suavidade da mira"), 0, 1, 0.5,
+		("cg_thirdPersonTargetDamp", tr("CAM_TDAMP", "Aim smoothing", "Mira suave"), 0, 1, 0.5,
 		 tr("CAM_TDAMP_D", "Lower = the point the camera looks at moves more softly.", "Menor = o ponto para onde a câmera olha anda mais macio.")),
 	]
 
-
-def camera_block(m, X, y, W, group=None, anchor=None):
+def camera_block(m, x, y, w, group=None, rh=RH, only=None, presets=True):
 	"""presets e linhas da câmera; devolve o y depois da última linha"""
-	g = dict(group=group, visible=0) if group else {}
-	a = dict(rsAnchor=anchor) if anchor is not None else {}
-	m.add(style=SECTION, r=(X, y, W, 14), decoration=True, text=tr("CAM_PRESETS", "Presets", "Presets"), **g, **a)
-	y += 18
-	sw = (W - 3 * 6) / 4
-	sx = X
-	for key, lab, val, desc in CAM_PRESETS:
-		m.add(name="campre_" + key, type=T_BUTTON, style=SEGMENT, r=(sx, y, sw, 20), text=lab, rsSel=("ui_rsCamPreset", str(val)),
-			  descText=desc, action=[SND, 'exec "exec resolve_cam_%s.cfg"' % key], **g, **a)
-		sx += sw + 6
-	y += 30
-	m.add(style=SECTION, r=(X, y, W, 14), decoration=True, text=tr("CAM_ADJUST", "Adjust", "Ajustes"), **g, **a)
-	y += 18
-	on_off = [(tr("OFF", "Off", "Desligado"), 0), (tr("ON", "On", "Ligado"), 1)]
-	m.add(name="cam_third", type=T_MULTI, style=ROW, r=(X, y, W, 20), text=tr("CAM_THIRD", "Third person", "Terceira pessoa"),
-		  cvar="cg_thirdPerson", cvarFloatList=on_off,
-		  descText=tr("CAM_THIRD_D", "Camera behind the character also with guns and Force (the saber is always in third person).",
-					  "Câmera atrás do personagem também com armas e Força (com o sabre ela é sempre em terceira pessoa)."),
-		  action=[SND], **g, **a)
-	y += 21
-	rw = W - 62
-	for i, (cv, lab, lo, hi, dv, desc) in enumerate(cam_rows()):
-		m.add(name="cam_%d" % i, type=T_SLIDER, style=ROW, r=(X, y, rw, 20), text=lab, cvarFloat=(cv, dv, lo, hi), descText=desc,
-			  action=[SND, "setcvar ui_rsCamPreset 0"], **g, **a)
-		m.add(name="camr_%d" % i, type=T_BUTTON, style=GHOST, r=(X + rw + 6, y + 1, 56, 18), text=tr("CAM_RESET", "Reset", "Restaurar"),
-			  descText=desc, action=[SND, "setcvar %s %g" % (cv, dv), "setcvar ui_rsCamPreset 0"], **g, **a)
-		y += 21
-	return y
+	if presets:
+		segments(m, x, y, w, [(key, lab, dict(rsSel=("ui_rsCamPreset", str(val)), descText=desc, action=[SND, 'exec "exec resolve_cam_%s.cfg"' % key])) for key, lab, val, desc in CAM_PRESETS],
+				 group=group, prefix="campre")
+		y += 66
+	items = []
+	if only is None:
+		items.append((T_YESNO, tr("CAM_THIRD", "Third person with every weapon", "Terceira pessoa com todas as armas"), dict(cvar="cg_thirdPerson"),
+					  tr("CAM_THIRD_D", "Camera behind the character also with guns and Force (the saber is always in third person).",
+						 "Câmera atrás do personagem também com armas e Força (com o sabre ela é sempre em terceira pessoa).")))
+	for cv, lab, lo, hi, dv, desc in cam_rows():
+		items.append((T_SLIDER, lab, dict(cvarFloat=(cv, dv, lo, hi), action=[SND, "setcvar ui_rsCamPreset 0"]), desc))
+	return rows(m, x, y, w, items, rh=rh, group=group, prefix="cam")
+
+
+CAM_RESET = [SND] + ["setcvar %s %g" % (cv, dv) for cv, _, _, _, dv, _ in cam_rows()] + ["setcvar ui_rsCamPreset 1"]
+PHOTO = tr("CAM_PHOTO", "Photo mode", "Photo mode")
+PHOTO_D = tr("CAM_PHOTO_D", "Free camera, filters, lights, clean photos and videos. In demos and against bots you pause, step and slow down time.",
+			 "Câmera livre, filtros, luzes, fotos limpas e vídeos. Em demos e contra bots você pausa, avança e desacelera o tempo.")
 
 
 def camera_menu():
-	"""painel de câmera dentro do jogo: fica à esquerda e deixa o jogo à vista para ver o ajuste na hora"""
+	"""painel de câmera dentro do jogo: fica à direita e deixa o jogo à vista"""
 	m = Menu("ingame_camera", False, "Câmera (dentro do jogo): painel lateral, o jogo continua visível")
 	m.props.append("outOfBoundsClick")
-	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_camera", "open ingame"]
-	X, W = 30, 350
-	bg = m.add(name="cam_bg", style=PANEL, r=(X - 14, 52, W + 28, 400), rsAnchor=LEFT, decoration=True)
-	m.add(name="cam_title", style=TEXT, r=(X, 62, W, 22), rsAnchor=LEFT, text=tr("IG_CAMERA", "Camera", "Câmera"),
-		  font=F_DISPB, textscale=1.4, forecolor="0.949 0.965 0.98 1", decoration=True)
-	y = camera_block(m, X, 94, W, anchor=LEFT)
-	y += 8
-	m.add(name="cam_photo", type=T_BUTTON, style=PRIMARY, r=(X, y, W, 24), rsAnchor=LEFT,
-		  text=tr("CAM_PHOTO", "Photo mode", "Photo mode"), rsSub=tr("CAM_PHOTO_S", "F8", "F8"),
-		  descText=tr("CAM_PHOTO_D", "Free camera, filters, lights, clean photos and videos. In demos and against bots you pause, step and slow down time.",
-					  "Câmera livre, filtros, luzes, fotos limpas e vídeos. Em demos e contra bots você pausa, avança e desacelera o tempo."),
-		  action=[SND, "close ingame_camera", "uiScript closeingame", 'exec "rs_photo"'])
-	y += 30
-	m.add(name="caption", style=CAPTION, r=(X, y, W, 36), rsAnchor=LEFT, decoration=True)
-	bg["r"] = (X - 14, 52, W + 28, y + 44 - 52)	# o painel termina logo depois da legenda
+	m.onESC = [ESC, "close ingame_camera", "open ingame"]
+	x, y, w = 1244, 96, 580
+	panel(m, x, y, w, 730, tr("IG_CAMERA", "Camera", "Câmera"))
+	end = camera_block(m, x + 28, y + 82, w - 56, only=1)
+	b = ghost(m, "cam_reset", tr("CAM_RESET", "Reset", "Restaurar"), CAM_RESET, x + 28, end + 26, h=58)
+	primary(m, "cam_photo", PHOTO, [SND, "close ingame_camera", "uiScript closeingame", 'exec "rs_photo"'], b, end + 26, x + w - 28 - b, descText=PHOTO_D)
+	m.add(name="caption", style=CAPTION, r=(x + 28, end + 104, w - 56, 78), decoration=True)
 	hints(m, tr("HINTS_CAMERA", "UP DOWN:choose|LEFT RIGHT:change|Esc:back", "UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar"))
 	return m
 
@@ -640,7 +655,7 @@ def bind_rows():
 			B("weapnext", "WN", "Next weapon", "Próxima arma", "Selects the next weapon.", "Escolhe a próxima arma."),
 			B("weapprev", "WP", "Previous weapon", "Arma anterior", "Selects the previous weapon.", "Escolhe a arma anterior."),
 		]),
-		("keys_force1", tr("KT_FORCE1", "Force 1", "Força 1"), [
+		("keys_force", tr("CH_FORCE", "Force", "Força"), [
 			B("force_throw", "PUSH", "Push", "Empurrar", "Force Push. In Resolve it only knocks down when posture is high.",
 			  "Empurrão da Força. No Resolve, só derruba com a postura alta."),
 			B("force_pull", "PULL", "Pull", "Puxar", "Force Pull. In Resolve it only knocks down when posture is high.",
@@ -650,8 +665,6 @@ def bind_rows():
 			B("+useforce", "USEF", "Use Force power", "Usar poder da Força", "Uses the selected Force power.", "Usa o poder da Força escolhido."),
 			B("forcenext", "FN", "Next power", "Próximo poder", "Selects the next Force power.", "Escolhe o próximo poder."),
 			B("forceprev", "FP", "Previous power", "Poder anterior", "Selects the previous Force power.", "Escolhe o poder anterior."),
-		]),
-		("keys_force2", tr("KT_FORCE2", "Force 2", "Força 2"), [
 			B("force_protect", "PROTECT", "Protect", "Proteção", "Force Protect.", "Proteção da Força."),
 			B("force_absorb", "ABSORB", "Absorb", "Absorção", "Force Absorb.", "Absorção da Força."),
 			B("force_heal", "HEAL", "Heal", "Cura", "Force Heal.", "Cura da Força."),
@@ -677,8 +690,8 @@ def bind_rows():
 			B("flourish", "FLOURISH", "Flourish", "Floreio", "Spins the saber.", "Gira o sabre."),
 			B("gloat", "GLOAT", "Gloat", "Comemorar", "Gloats.", "Comemora."),
 		]),
-		("keys_resolve", "RESOLVE", [
-			B("+rs_block", "BLOCK", "Block / aim (hold)", "Bloquear / mirar",
+		("keys_resolve", "Resolve", [
+			B("+rs_block", "BLOCK", "Block / aim", "Bloquear / mirar",
 			  "Saber: hold to defend; pressing close to the impact is a perfect block. Firearm: hold to aim; only then attack shoots.",
 			  "Sabre: segure para defender; apertar perto do impacto é o bloqueio perfeito. Arma de fogo: segure para mirar; só assim o ataque atira."),
 			B("+altattack", "ALT", "Alternate attack", "Ataque alternativo", "Saber: throws it, staff included (Saber & Blaster Pistol: hold to aim). Firearm aimed: special shot. Bare hands or gun lowered: kick.",
@@ -686,7 +699,7 @@ def bind_rows():
 			B("weapon 1", "W1", "Lightsaber", "Sabre de luz", "Draws the saber; with it drawn, turns it on and off. Held: puts it away, hands free. While a swing winds up: feint.",
 			  "Saca o sabre; com ele na mão, liga e desliga. Segurar: guarda, mãos livres. Na preparação do golpe: finta."),
 			B("saberAttackCycle", "STYLE", "Saber style", "Estilo de luta", "Cycles through your saber styles.", "Troca o estilo de luta do sabre."),
-			B("+rs_kick", "KICK", "Kick (suggested: X)", "Chute (sugestão: X)",
+			B("+rs_kick", "KICK", "Kick", "Chute",
 			  "In every style, to the side you are moving. Right after your perfect block it knocks down and adds Posture. Lowers your guard; 5 s between kicks, even if it misses.",
 			  "Em todos os estilos, para o lado em que você anda. Logo depois do seu perfeito, derruba e soma Postura. Baixa a sua guarda; 5 s entre chutes, mesmo errando."),
 			B("+rs_grapple", "GRAPPLE", "Grapple (hold)", "Gancho (segure)",
@@ -703,85 +716,30 @@ def bind_rows():
 		]),
 	]
 
+DEF_KEYS = dict(name="rs_defaultkeys", type=T_BUTTON, style=GHOST, rsColor=AMBER, text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"),
+				descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, kick on X if it is free, Resolve menu on F7, Photo mode on F8.",
+							"Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, chute no X se ele estiver livre, menu do Resolve no F7, Photo mode no F8."),
+				action=[SND, "uiScript rs_defaultKeys"])
 
-def settings_menu(name, ingame, start):
-	m = Menu(name, not ingame, "Configurações" + (" (no jogo)" if ingame else ""))
-	if ingame:
-		esc = ["close " + name, "open ingame"]
-		m.props.append("outOfBoundsClick")
-	else:
-		esc = ["close all", "open main"]
-	m.onClose = ["uiScript saveControls"]
-	m.onESC = ['play "sound/interface/esc.wav"'] + esc
-	background(m, ingame)
-	title(m, tr("SETTINGS", "Settings", "Configurações"),
-		  tr("BACK_GAME", "Back", "Voltar") if ingame else tr("BACK_MAIN", "Main menu", "Menu principal"), esc)
 
-	cats = [("video", tr("C_VIDEO", "Display", "Tela")), ("gfx", tr("C_GFX", "Graphics", "Gráficos")),
-			("sound", tr("C_SOUND", "Sound", "Som")), ("mouse", tr("C_MOUSE", "Mouse", "Mouse")),
-			("keys", tr("C_KEYS", "Keys", "Teclas")), ("game", tr("C_GAME", "Game", "Jogo")),
-			("ui", tr("C_UI", "Interface", "Interface"))]
-	groups = ["set_" + c for c, _ in cats]
-	tabs = bind_rows()
-	tab_groups = [g for g, _, _ in tabs]
+def key_rows(m, group, y, binds, limit, defaults=False):
+	"""linhas de tecla; encolhem até caber em limit"""
+	rh = min(58, int((limit - y) / len(binds)))
+	end = rows(m, CX, y, CW, [dict(kind="bind", cvar=c, text=l, descText=d) for c, l, d in binds], rh=rh, group=group)
+	if defaults:
+		w = round(label_w(DEF_KEYS["text"], "inter-latin-600-normal.ttf", 19) + 56)
+		m.add(group=group, visible=0, r=(CX, end + 20, w, 48), **DEF_KEYS)
+		text(m, CX + w + 22, end + 32, 520, 24, "Mouse 2 \xb7 Mouse 3 \xb7 G \xb7 X \xb7 F7 \xb7 F8" if False else tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8"),
+			 size=18, color=INK + "0.72", group=group, visible=0)
 
-	def show(cat, tab=None):
-		cmds = ["hide " + g for g in groups + tab_groups + ["set_apply"]]
-		cmds.append("show set_" + cat)
-		if cat == "keys":
-			cmds.append("show " + (tab or "keys_move"))
-		if cat in ("video", "gfx"):
-			cmds.append("show set_apply")
-		return cmds
 
-	y = 92
-	for c, label in cats:
-		m.add(name="cat_" + c, type=T_BUTTON, style=CAT, r=(58, y, 150, 24), text=label, rsGroupSel="set_" + c,
-			  action=[SND] + show(c))
-		y += 25
-	m.add(name="cat_resolve", type=T_BUTTON, style=CAT, r=(58, y + 10, 150, 24), text=tr("NAV_RESOLVE", "Resolve", "Resolve"),
-		  descText=tr("NAV_RESOLVE_D", "Combat rules, HUD, bots and the Resolve keys.", "Regras do combate, HUD, bots e as teclas do Resolve."),
-		  action=[SND, "close " + name, "open resolve"])
-
-	X, W, RH = 236, 372, 21
-
-	def rows(group, y0, items, rh=RH):
-		y = y0
-		for it in items:
-			it = dict(it)
-			kind = it.pop("kind")
-			base = dict(group=group, style=ROW, r=(X, y, W, rh - 1), visible=0)
-			if kind == "sec":
-				m.add(group=group, style=SECTION, r=(X, y + 2, W, 14), visible=0, decoration=True, text=it["text"])
-				y += 20
-				continue
-			if kind == "yesno":
-				base.update(type=T_YESNO)
-			elif kind == "multi":
-				base.update(type=T_MULTI)
-			elif kind == "slider":
-				base.update(type=T_SLIDER)
-			elif kind == "bind":
-				base.update(type=T_BIND)
-			elif kind == "button":
-				base.update(type=T_BUTTON)
-			elif kind == "edit":
-				base.update(type=T_EDIT)
-			base.update(it)
-			base.setdefault("action", [SND])
-			m.add(**base)
-			y += rh
-		return y
-
-	on_off = [(tr("ON", "On", "Ligado"), 1), (tr("OFF", "Off", "Desligado"), 0)]
-	on_off = [(on_off[1][0], 0), (on_off[0][0], 1)]
-	# --- tela
-	# as resoluções são as mesmas de rsResList (ui_resolve.c); r_mode só tem tamanhos antigos
+def video_rows():
+	on_off = YES_NO
 	modes = [(tr("MODE_DESKTOP", "Desktop resolution", "Resolução da área de trabalho"), "desktop")]
-	modes += [(tr("RES_" + r.upper(), r.replace("x", " x "), r.replace("x", " x ")), r) for r in ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160", "2560x1080", "3440x1440",
+	modes += [(r.replace("x", " x "), r) for r in ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160", "2560x1080", "3440x1440",
 			  "1280x800", "1680x1050", "1920x1200", "1024x768", "1280x1024", "1600x1200")]
 	modes += [(tr("MODE_CUSTOM", "Custom (r_customwidth)", "Personalizada (r_customwidth)"), "custom")]
-	rows("set_video", 92, [
+	return [
 		dict(kind="sec", text=tr("S_DISPLAY", "Display", "Tela")),
 		dict(kind="multi", text=tr("O_DISP", "Display mode", "Modo de tela"), cvar="ui_rsDisplay",
 			 cvarFloatList=[(tr("DISP_FULL", "Full screen", "Tela cheia"), 0), (tr("DISP_BORDER", "Borderless full screen", "Tela cheia sem borda"), 1), (tr("DISP_WIN", "Window", "Janela"), 2)],
@@ -799,9 +757,43 @@ def settings_menu(name, ingame, start):
 			 descText=tr("O_FOV_D", "How wide you see. 80 is the game default.", "O quanto você enxerga dos lados. 80 é o padrão do jogo.")),
 		dict(kind="slider", text=tr("O_GAMMA", "Brightness", "Brilho"), cvarFloat=("r_gamma", 1, 0.5, 3),
 			 descText=tr("O_GAMMA_D", "Overall brightness of the game.", "Brilho geral do jogo.")),
-	])
-	# --- gráficos
-	rows("set_gfx", 92, [
+	]
+
+
+def settings_menu(name, ingame, start):
+	on_off = YES_NO
+	m = Menu(name, not ingame, "Configurações" + (" (no jogo)" if ingame else ""))
+	if ingame:
+		esc = ["close " + name, "open ingame"]
+		m.props.append("outOfBoundsClick")
+	else:
+		esc = ["close all", "open main"]
+	m.onClose = ["uiScript saveControls"]
+	m.onESC = [ESC] + esc
+	background(m, ingame)
+	title(m, tr("NAV_SETTINGS", "Settings", "Configurações"), esc)
+
+	cats = ["video", "gfx", "sound", "mouse", "keys", "game", "ui"]
+	groups = ["set_" + c for c in cats]
+	tabs = bind_rows()
+	tab_groups = [g for g, _, _ in tabs]
+
+	def show(cat, tab=None):
+		cmds = ["hide " + g for g in groups + tab_groups + ["set_apply", "set_hint"]] + ["show set_" + cat, "show " + ("set_keys" if cat == "keys" else "set_hint")]
+		if cat == "keys":
+			cmds.append("show " + (tab or "keys_move"))
+		if cat in ("video", "gfx"):
+			cmds.append("show set_apply")
+		return cmds
+
+	nav(m, [(tr("CG_IMAGE", "Picture and sound", "Imagem e som"), [("video", tr("C_VIDEO", "Video", "Vídeo"), None), ("gfx", tr("C_GFX", "Graphics", "Gráficos"), None), ("sound", tr("C_SOUND", "Sound", "Som"), None)]),
+			(tr("CG_CONTROLS", "Controls", "Controles"), [("mouse", "Mouse", None), ("keys", tr("C_KEYS", "Keys", "Teclas"), None)]),
+			(tr("C_GAME", "Game", "Jogo"), [("game", tr("C_GAME", "Game", "Jogo"), None), ("ui", tr("C_UI", "Interface", "Interface"), None),
+											 ("resolve", "Resolve", dict(action=[SND, "close " + name, "open resolve"]))])],
+		show, lambda c: "set_" + c)
+
+	rows(m, CX, 190, CW, video_rows(), group="set_video")
+	rows(m, CX, 190, CW, [
 		dict(kind="sec", text=tr("S_GFX", "Graphics", "Gráficos")),
 		dict(kind="multi", text=tr("O_PICMIP", "Texture detail", "Detalhe das texturas"), cvar="r_picmip",
 			 cvarFloatList=[(tr("V_LOW", "Low", "Baixo"), 3), (tr("V_MED", "Medium", "Médio"), 2), (tr("V_HIGH", "High", "Alto"), 1), (tr("V_MAX", "Maximum", "Máximo"), 0)],
@@ -825,13 +817,11 @@ def settings_menu(name, ingame, start):
 			 descText=tr("O_FLARES_D", "Lens flares on bright lights.", "Reflexos nas luzes fortes.")),
 		dict(kind="multi", text=tr("O_MARKS", "Wall marks", "Marcas nas paredes"), cvar="cg_marks", cvarFloatList=on_off,
 			 descText=tr("O_MARKS_D", "Burns and scorch marks from sabers and shots.", "Marcas de sabre e de tiro nas paredes.")),
-	])
-	m.add(name="apply", group="set_apply", type=T_BUTTON, style=PRIMARY, r=(X, 312, 150, 22), visible=0,
-		  text=tr("APPLY", "Apply", "Aplicar"),
+	], group="set_gfx")
+	m.add(name="apply", group="set_apply", type=T_BUTTON, style=PRIMARY, r=(1554, 896, 270, 58), visible=0, text=tr("APPLY", "Apply", "Aplicar"),
 		  descText=tr("APPLY_D", "Restarts the video to use the new display and graphics settings.", "Reinicia o vídeo para usar os novos ajustes de tela e gráficos."),
 		  action=[SND, 'exec "vid_restart"'])
-	# --- som
-	rows("set_sound", 92, [
+	rows(m, CX, 190, CW, [
 		dict(kind="sec", text=tr("S_SOUND", "Sound", "Som")),
 		dict(kind="slider", text=tr("O_VOL", "Effects", "Efeitos"), cvarFloat=("s_volume", 0.8, 0, 1),
 			 descText=tr("O_VOL_D", "Sabers, Force and world sounds.", "Sabres, Força e sons do mundo.")),
@@ -843,9 +833,8 @@ def settings_menu(name, ingame, start):
 			 cvarFloatList=[(tr("V_LOW", "Low", "Baixo"), 11), (tr("V_HIGH", "High", "Alto"), 22), ("44 kHz", 44)],
 			 descText=tr("O_KHZ_D", "Higher sounds better. Applies on the next sound restart.", "Mais alto soa melhor. Vale no próximo reinício do som."),
 			 action=[SND, "uiScript update s_khz"]),
-	])
-	# --- mouse
-	rows("set_mouse", 92, [
+	], group="set_sound")
+	rows(m, CX, 190, CW, [
 		dict(kind="sec", text=tr("S_MOUSE", "Mouse", "Mouse")),
 		dict(kind="slider", text=tr("O_SENS", "Sensitivity", "Sensibilidade"), cvarFloat=("sensitivity", 5, 1, 30),
 			 descText=tr("O_SENS_D", "How fast the view follows the mouse.", "A velocidade com que a visão segue o mouse.")),
@@ -858,28 +847,11 @@ def settings_menu(name, ingame, start):
 			 descText=tr("O_SMOOTH_D", "Averages mouse movement. Usually best off.", "Faz média do movimento. Em geral é melhor desligado.")),
 		dict(kind="yesno", text=tr("O_JOY", "Joystick", "Joystick"), cvar="in_joystick",
 			 descText=tr("O_JOY_D", "Looks for a joystick or gamepad.", "Procura um joystick ou controle.")),
-	])
-	# --- teclas
-	# abas com a largura do texto mais longo (inglês ou português), espaço igual entre elas
-	widths = [label_w(label, "rajdhani-latin-600-normal.ttf", 7.6, 0.14, True) for g, label, binds in tabs]
-	gap = (W - sum(widths)) / (len(tabs) - 1)
-	tx = X
-	for (g, label, binds), w in zip(tabs, widths):
-		m.add(name="tab_" + g, type=T_BUTTON, group="set_keys", style=TAB, r=(round(tx, 1), 84, round(w + 2, 1), 16),
-			  visible=0, text=label, rsGroupSel=g, action=[SND] + show("keys", g))
-		tx += w + gap
-	m.add(group="set_keys", style=LINE, r=(X, 101, W, 1), visible=0, forecolor="0.949 0.965 0.98 0.12", decoration=True)
+	], group="set_mouse")
+	segments(m, CX, 186, CW, [(g, label, dict(rsGroupSel=g, action=[SND] + show("keys", g))) for g, label, _ in tabs], group="set_keys", prefix="tab")
 	for g, label, binds in tabs:
-		items = [dict(kind="bind", cvar=c, text=l, descText=d) for c, l, d in binds]
-		yend = rows(g, 106, items, rh=20)
-		if g == "keys_resolve":
-			m.add(name="rs_defaultkeys", group=g, type=T_BUTTON, style=GHOST, r=(X, yend + 8, W, 24), visible=0, rsColor=AMBER,
-				  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8"),
-				  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, kick on X if it is free, Resolve menu on F7, Photo mode on F8.",
-							  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, chute no X se ele estiver livre, menu do Resolve no F7, Photo mode no F8."),
-				  action=[SND, "uiScript rs_defaultKeys"])
-	# --- jogo
-	rows("set_game", 92, [
+		key_rows(m, g, 250, binds, 900 if g == "keys_resolve" else 975, defaults=g == "keys_resolve")
+	rows(m, CX, 190, CW, [
 		dict(kind="sec", text=tr("S_GAME", "Game", "Jogo")),
 		dict(kind="yesno", text=tr("O_RUN", "Always run", "Sempre correr"), cvar="cl_run",
 			 descText=tr("O_RUN_D", "Runs by default; the walk key walks.", "Corre por padrão; a tecla de andar anda.")),
@@ -903,116 +875,38 @@ def settings_menu(name, ingame, start):
 			 descText=tr("O_DL_D", "Downloads maps and models the server needs.", "Baixa mapas e modelos que o servidor pede.")),
 		dict(kind="edit", text=tr("O_NAME", "Player name", "Nome do jogador"), cvar="name", maxChars=35, maxPaintChars=24,
 			 descText=tr("O_NAME_D", "Your name in the game. ^ and a digit color it.", "O seu nome no jogo. ^ e um número colorem.")),
-	])
-	# --- interface
-	rows("set_ui", 92, [
+	], group="set_game")
+	rows(m, CX, 190, CW, [
 		dict(kind="sec", text=tr("S_UI", "Interface", "Interface")),
-		dict(kind="multi", text=tr("O_LANG", "Language", "Idioma"), cvar="ui_rsLang", cvarStrList=[(tr("LANG_EN", "English", "English"), "en"), (tr("LANG_PT", "Portugu\u00eas", "Portugu\u00eas"), "pt")],
+		dict(kind="multi", text=tr("O_LANG", "Language", "Idioma"), cvar="ui_rsLang", cvarStrList=[("English", "en"), (tr("LANG_PT", "Portugu\u00eas", "Portugu\u00eas"), "pt")],
 			 descText=tr("O_LANG_D", "Language of the Resolve menus. Changes right away.", "Idioma dos menus do Resolve. Muda na hora.")),
-		dict(kind="multi", text=tr("O_THEME", "Menu style", "Estilo dos menus"), cvar="ui_rsTheme",
-			 cvarFloatList=[("Resolve", 1), (tr("V_CLASSIC", "Classic", "Clássico"), 0)],
-			 descText=tr("O_THEME_D", "Classic brings back the original menus. Reloads the menus.", "Clássico volta aos menus originais. Recarrega os menus."),
-			 action=[SND, "uiScript rs_reloadMenus"]),
-		dict(kind="multi", text=tr("O_HUDSTYLE", "Resolve HUD", "HUD do Resolve"), cvar="rs_hudStyle",
-			 cvarFloatList=[(tr("HUD_0", "JKA + center bar", "JKA + barra central"), 0), (tr("HUD_1", "Full", "Completa"), 1), (tr("HUD_2", "Full + center bar", "Completa + barra central"), 2)],
-			 descText=tr("O_HUDSTYLE_D", "How the Resolve bars appear in game.", "Como as barras do Resolve aparecem no jogo.")),
 		dict(kind="multi", text=tr("O_FPSSHOW", "Show FPS", "Mostrar FPS"), cvar="cg_drawFPS", cvarFloatList=on_off,
 			 descText=tr("O_FPSSHOW_D", "Frames per second in the corner.", "Quadros por segundo no canto.")),
 		dict(kind="multi", text=tr("O_TIMER", "Show timer", "Mostrar tempo"), cvar="cg_drawTimer", cvarFloatList=on_off,
 			 descText=tr("O_TIMER_D", "Match time in the corner.", "Tempo da partida no canto.")),
 		dict(kind="slider", text=tr("O_BGCYCLE", "Background change", "Troca do fundo"), cvarFloat=("ui_rsBgCycle", 24, 8, 60), rsUnit="s",
 			 descText=tr("O_BGCYCLE_D", "Seconds between map pictures in the main menu.", "Segundos entre as fotos de mapa no menu principal.")),
-	])
-	m.add(name="detail", style=DETAIL, r=(630, 92, 184, 240), rsAnchor=RIGHT, decoration=True)
-	hints(m, tr("HINTS_SETTINGS", "UP DOWN:choose|Enter:change|Backspace:clear key|Esc:back",
-				"UP DOWN:escolher|Enter:mudar|Backspace:apagar tecla|Esc:voltar"))
-	m.onOpen = ["uiScript loadControls", "uiScript rs_displayGet"] + show(start, "keys_resolve" if start == "keys" and name.endswith("_rs") else None)
+	], group="set_ui")
+	detail(m)
+	hints(m, tr("HINTS_SETTINGS", "Q E:change tab|UP DOWN:choose|Enter:change|Backspace:clear key|Esc:back",
+				"Q E:trocar de aba|UP DOWN:escolher|Enter:mudar|Backspace:apagar tecla|Esc:voltar"), group="set_keys", visible=0)
+	hints(m, tr("HINTS_RESOLVE", "UP DOWN:choose|LEFT RIGHT:change|Esc:back", "UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar"), group="set_hint", visible=0)
+	m.onOpen = ["uiScript loadControls", "uiScript rs_displayGet"] + show(start, None)
 	return m
 
 
 # ------------------------------------------------------------------ menu do Resolve
-def resolve_menu():
-	m = Menu("resolve", True, "Menu do Resolve (F7 ou /rs_menu)")
-	esc = ["uiScript rs_close"]
-	m.onClose = ["uiScript saveControls"]
-	m.onESC = ['play "sound/interface/esc.wav"'] + esc
-	background(m, False)
-	title(m, "Resolve", tr("BACK", "Back", "Voltar"), esc,
-		  tr("RS_SUB", "combat options", "opções do combate"))
-	cats = [("rules", tr("RC_RULES", "Rules", "Regras")), ("combat", tr("RC_COMBAT", "Combat", "Combate")), ("hud", tr("RC_HUD", "HUD", "HUD")),
-			("crosshair", tr("RC_CROSS", "Crosshair", "Mira")),
-			("guns", tr("RC_GUNS", "Firearms", "Armas de fogo")),
-			("pistol", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
-			("feel", tr("RC_FEEL", "Guard and Posture", "Guarda e Postura")),
-			("duel", tr("RC_DUEL", "Duels", "Duelos")),
-			("arena", tr("RC_ARENA", "Arena", "Arena")),
-			("fx", tr("RC_FX", "Effects", "Efeitos")),
-			("camera", tr("IG_CAMERA", "Camera", "Câmera")),
-			("keys", tr("C_KEYS", "Keys", "Teclas")), ("screen", tr("C_VIDEO", "Display", "Tela"))]
-	groups = ["rs_" + c for c, _ in cats]
+def pct(*v):
+	return [(tr("CB_P%d" % n, "%d%%" % n, "%d%%" % n), n) for n in v]
 
-	def show(cat):
-		return ["hide " + g for g in groups] + ["show rs_" + cat]
 
-	y = 92
-	for c, label in cats:
-		m.add(name="cat_" + c, type=T_BUTTON, style=CAT, r=(58, y, 150, 24), text=label, rsGroupSel="rs_" + c, action=[SND] + show(c))
-		y += 25
-	X, W = 236, 372
-	# regras: cartões de preset
-	m.add(group="rs_rules", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True,
-		  text=tr("RS_PRESETS", "Rule presets", "Presets de regras"))
-	cards = [("treino", tr("PRESET_TRAIN", "Training", "Treino"), tr("PRESET_TRAIN_S", "perfect in 250 ms", "perfeito em 250 ms"), 1,
-			  tr("PRESET_TRAIN_D", "Bigger perfect window, posture recovers faster, Apprentice bots and the timing display on.",
-				 "Janela do perfeito maior, postura recupera mais rápido, bots Aprendiz e o modo treino ligado.")),
-			 ("padrao", tr("PRESET_STD", "Standard", "Padrão"), tr("PRESET_STD_S", "perfect in 150 ms", "perfeito em 150 ms"), 2,
-			  tr("PRESET_STD_D", "The rules as designed.", "As regras como foram pensadas.")),
-			 ("hardcore", tr("PRESET_HARD", "Hardcore", "Hardcore"), tr("PRESET_HARD_S", "perfect in 100 ms", "perfeito em 100 ms"), 3,
-			  tr("PRESET_HARD_D", "Smaller perfect window, slow posture recovery, stronger decisive blow and Master bots.",
-				 "Janela do perfeito menor, postura recupera devagar, golpe decisivo mais forte e bots Mestre."))]
-	cx = X
-	for key, label, sub, val, desc in cards:
-		m.add(name="card_" + key, group="rs_rules", type=T_BUTTON, style=CARD, r=(cx, 114, 120, 44), visible=0, text=label,
-			  rsSub=sub, rsSel=("ui_rsPreset", str(val)), descText=desc, action=[SND, 'exec "exec resolve_%s.cfg"' % key])
-		cx += 126
-	m.add(group="rs_rules", style=SECTION, r=(X, 172, W, 14), visible=0, decoration=True,
-		  text=tr("RS_BOTS", "Bot difficulty", "Dificuldade dos bots"))
-	segs = [(tr("BOTS_ADDBOT", "/addbot level", "nível do /addbot"), 0), (tr("BOTS_1", "Apprentice", "Aprendiz"), 1),
-			(tr("BOTS_2", "Knight", "Cavaleiro"), 2), (tr("BOTS_3", "Master", "Mestre"), 3),
-			(tr("BOTS_4", "Grand Master", "Grão-Mestre"), 4)]
-	sx = X
-	for lab, v in segs:
-		w = (W - 4 * 6) / 5
-		m.add(name="bots_%d" % v, group="rs_rules", type=T_BUTTON, style=SEGMENT, r=(sx, 192, w, 20), visible=0, text=lab,
-			  rsSel=("rs_botSkill", str(v)),
-			  descText=tr("BOTS_D", "How bots fight: block timing, spacing, feints. The /addbot level picks it per bot (5 = Grand Master).",
-						  "Como os bots lutam: tempo do bloqueio, distância, fintas. O nível do /addbot escolhe por bot (5 = Grão-Mestre)."),
-			  action=[SND, "setcvar rs_botSkill %d" % v])
-		sx += w + 6
-	m.add(group="rs_rules", style=SECTION, r=(X, 226, W, 14), visible=0, decoration=True,
-		  text=tr("RS_NOW", "Current values", "Valores atuais"))
-	kv = [(tr("ST_PERFECT", "Perfect block", "Bloqueio perfeito"), "rs_pbWindow", "ms"),
-		  (tr("SI_NORMAL", "Normal block up to", "Bloqueio normal até"), "rs_blockNormalMax", "ms"),
-		  (tr("SI_DECAY", "Posture recovery", "Recuperação da postura"), "rs_postureDecay", "/ s"),
-		  (tr("KV_DECISIVE", "Decisive blow", "Golpe decisivo"), "rs_breakDamageBonus", "%")]
-	y = 244
-	for i, (lab, cv, unit) in enumerate(kv):
-		m.add(name="kv_%d" % i, group="rs_rules", style=KV, r=(X, y, W, 20), visible=0, text=lab, cvar=cv, rsUnit=unit, decoration=True)
-		y += 21
-	m.add(group="rs_rules", style=TEXT, r=(X, y + 8, W, 24), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
-		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
-		  text=tr("RS_RULES_NOTE", "Rules apply to the whole server. In your own game they change right away; type /rs_info in the console for every value.",
-				  "As regras valem para o servidor inteiro. No seu jogo, mudam na hora; digite /rs_info no console para ver todos os valores."))
-	on_off = [(tr("OFF", "Off", "Desligado"), 0), (tr("ON", "On", "Ligado"), 1)]
-	# combate (1.3.2): regras do servidor, uma por cvar
-	yy = 92
+def secs(*v):
+	return [(tr("CB_S%d" % n, ("%g s" % (n / 1000)), ("%g s" % (n / 1000)).replace(".", ",")), n) for n in v]
 
-	def pct(*v):
-		return [(tr("CB_P%d" % n, "%d%%" % n, "%d%%" % n), n) for n in v]
 
-	def secs(*v):
-		return [(tr("CB_S%d" % n, ("%g s" % (n / 1000)), ("%g s" % (n / 1000)).replace(".", ",")), n) for n in v]
-	combat = [("sec", tr("CB_GUARD", "Guard", "Guarda")),
+def combat_rows():
+	on_off = YES_NO
+	return [("sec", tr("CB_GUARD", "Guard", "Guarda")),
 		  (T_MULTI, tr("CB_RESUME", "Pressing again at once", "Reapertar em seguida"), dict(cvar="rs_guardResume",
 			cvarFloatList=[(tr("CB_RES1", "Time goes on", "O tempo continua"), 1), (tr("CB_RES0", "Starts over", "Começa do zero"), 0)]),
 		   tr("CB_RESUME_D", "Letting go and pressing again within 0.4 s, after a guard that blocked nothing, does not renew the guard time.",
@@ -1066,57 +960,48 @@ def resolve_menu():
 		   tr("CB_DELAY_D", "Time without gaining Posture before it starts to fall.", "Tempo sem ganhar Postura até ela começar a cair.")),
 		  (T_MULTI, tr("CB_DECAY", "Falls per second", "Cai por segundo"), dict(cvar="rs_postureDecay", cvarFloatList=[(tr("CB_D%d" % n, str(n), str(n)), n) for n in range(1, 7)]),
 		   tr("CB_DECAY_D", "Faster in guard standing still or walking; slower running, swinging or wounded.", "Mais rápido na guarda, parado ou devagar; mais lento correndo, golpeando ou ferido."))]
-	for i, it in enumerate(combat):
-		if it[0] == "sec":
-			yy += 3 if i else 0
-			m.add(group="rs_combat", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
-			yy += 15
-			continue
-		t, lab, extra, desc = it
-		m.add(name="combat_%d" % i, group="rs_combat", type=t, style=ROW, r=(X, yy, W, 19), visible=0, text=lab, descText=desc, action=[SND], **extra)
-		yy += 19
-	# HUD
-	yy = 92
-	m.add(group="rs_hud", style=SECTION, r=(X, yy + 2, W, 14), visible=0, decoration=True, text=tr("RC_HUD", "HUD", "HUD"))
-	yy += 20
-	hud_rows = [
-		(T_MULTI, tr("O_HUDSTYLE", "Resolve HUD", "HUD do Resolve"), dict(cvar="rs_hudStyle",
-			cvarFloatList=[(tr("HUD_0", "JKA + center bar", "JKA + barra central"), 0), (tr("HUD_1", "Full", "Completa"), 1), (tr("HUD_2", "Full + center bar", "Completa + barra central"), 2)]),
-		 tr("O_HUDSTYLE_D", "How the Resolve bars appear in game.", "Como as barras do Resolve aparecem no jogo.")),
-		(T_MULTI, tr("H_RING", "Guard ring", "Anel de guarda"), dict(cvar="rs_hudRing", cvarFloatList=on_off),
-		 tr("H_RING_D", "Ring around the crosshair while you guard; fills up to the perfect window.", "Anel em volta da mira enquanto você guarda; enche até a janela do perfeito.")),
-		(T_MULTI, tr("H_POSTURE", "Posture bar", "Barra de postura"), dict(cvar="rs_hudPosture", cvarFloatList=on_off),
-		 tr("H_POSTURE_D", "Your posture bar.", "A sua barra de postura.")),
-		(T_MULTI, tr("H_ENEMY", "Others' posture", "Postura dos outros"), dict(cvar="rs_hudEnemy", cvarFloatList=on_off),
-		 tr("H_ENEMY_D", "Small posture bar above opponents.", "Barra pequena de postura sobre os adversários.")),
-		(T_MULTI, tr("H_TEXT", "Labels", "Etiquetas"), dict(cvar="rs_hudText", cvarFloatList=on_off),
+
+
+def hud_rows():
+	on_off = YES_NO
+	return [
+		("sec", tr("H_FOOT", "On foot", "A pé")),
+		(T_MULTI, tr("O_HUDSTYLE", "HUD style", "Estilo da HUD"), dict(cvar="rs_hudStyle", cvarFloatList=HUD_STYLES),
+		 tr("O_HUDSTYLE_D", "Health, armor and Force in the corner. Posture sits at the bottom center, or in the corner with the rest.",
+			"Vida, escudo e Força no canto. A Postura fica no centro, embaixo, ou no canto com o resto.")),
+		(T_YESNO, tr("H_RING", "Guard ring", "Anel de guarda"), dict(cvar="rs_hudRing"),
+		 tr("H_RING_D", "Ring around the crosshair while you guard: white while it is still a perfect block, then cyan, then red.", "Anel em volta da mira enquanto você guarda: branco enquanto ainda é perfeito, depois ciano, depois vermelho.")),
+		(T_YESNO, tr("H_ENEMY", "Others' Posture", "Postura dos outros"), dict(cvar="rs_hudEnemy"),
+		 tr("H_ENEMY_D", "Small Posture bar and the name above opponents.", "Barra pequena de Postura e o nome sobre os adversários.")),
+		(T_YESNO, tr("H_TEXT", "Result labels", "Etiquetas de resultado"), dict(cvar="rs_hudText"),
 		 tr("H_TEXT_D", "PERFECT, BLOCK +15, POOR +40 under the crosshair.", "PERFEITO, BLOQUEIO +15, RUIM +40 abaixo da mira.")),
-		(T_MULTI, tr("H_FLASH", "Perfect block flash", "Flash do perfeito"), dict(cvar="rs_hudFlash",
-			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("FLASH_1", "Screen edge", "Borda da tela"), 1), (tr("FLASH_2", "Crosshair", "Mira"), 2)]),
-		 tr("H_FLASH_D", "Flash on a perfect block, and in red when your posture breaks: around the screen, a ring opening from the crosshair, or none.",
-			"Clarão no bloqueio perfeito, e em vermelho quando a sua postura quebra: na borda da tela, um anel que abre a partir da mira, ou nenhum.")),
-		(T_MULTI, tr("H_TIMING", "Training display", "Modo treino"), dict(cvar="rs_hudTiming", cvarFloatList=on_off),
-		 tr("H_TIMING_D", "Shows the block timing and the last 10 blocks.", "Mostra o tempo de cada bloqueio e os últimos 10.")),
-		(T_MULTI, tr("H_CB", "Colorblind mode", "Modo daltônico"), dict(cvar="rs_hudColorblind", cvarFloatList=on_off),
+		(T_YESNO, tr("H_TIMING", "Last 10 guards (training)", "10 guardas (modo treino)"), dict(cvar="rs_hudTiming"),
+		 tr("H_TIMING_D", "The timing of each block, the last ten, perfect blocks in a row and your average.", "O tempo de cada bloqueio, os dez últimos, os perfeitos seguidos e a sua média.")),
+		(T_MULTI, tr("H_FLASH", "Perfect block flash", "Flash do perfeito"), dict(cvar="rs_hudFlash", cvarFloatList=FLASH), FLASH_D),
+		(T_YESNO, tr("H_CB", "Colorblind mode", "Modo daltônico"), dict(cvar="rs_hudColorblind"),
 		 tr("H_CB_D", "Patterns instead of colors.", "Padrões no lugar das cores.")),
-		(T_SLIDER, tr("H_SCALE", "Size", "Tamanho"), dict(cvarFloat=("rs_hudScale", 1, 0.5, 2)),
-		 tr("H_SCALE_D", "Size of every Resolve HUD element.", "Tamanho de todos os elementos da HUD do Resolve.")),
-		(T_SLIDER, tr("H_CHAT", "Chat size", "Tamanho do chat"), dict(cvarFloat=("rs_hudChatScale", 1, 0.5, 2)),
-		 tr("H_CHAT_D", "Size of the chat text (/rs_hudChatScale).", "Tamanho do texto do chat (/rs_hudChatScale).")),
+		("sec", tr("H_VEH", "Vehicles", "Veículos")),
+		(T_MULTI, tr("H_VEHHUD", "Vehicle HUD", "HUD de veículos"), dict(cvar="rs_hudVehicle",
+			cvarFloatList=[(tr("H_VEH1", "Game's 3D model", "Modelo 3D do jogo"), 1), (tr("H_VEH2", "Resolve drawing", "Desenho do Resolve"), 2), (tr("H_VEH0", "Bars only", "Só as barras"), 0)]),
+		 tr("H_VEHHUD_D", "Speeders, ships, AT-ST and mounts. The model shows where the damage is, side by side.", "Speeders, naves, AT-ST e montarias. O modelo mostra onde está o dano, lado por lado.")),
+		(T_YESNO, "Radar", dict(cvar="cg_drawRadar"), tr("H_RADAR_D", "Players and vehicles around you, and the missiles coming at you.", "Jogadores e veículos em volta, e os mísseis que vêm na sua direção.")),
+		(T_YESNO, tr("H_LEAD", "Lead point", "Ponto de antecipação do tiro"), dict(cvar="rs_hudLead"),
+		 tr("H_LEAD_D", "Diamond ahead of a moving target: shooting there hits.", "Losango à frente do alvo em movimento: atirar ali acerta.")),
+		("sec", tr("H_SIZE", "Size", "Tamanho")),
+		(T_SLIDER, "HUD", dict(cvarFloat=("rs_hudScale", 1, 0.5, 2)), tr("H_SCALE_D", "Size of the whole HUD.", "Tamanho da HUD inteira.")),
+		(T_SLIDER, "Chat", dict(cvarFloat=("rs_hudChatScale", 1, 0.5, 2)), tr("H_CHAT_D", "Size of the chat text (/rs_hudChatScale).", "Tamanho do texto do chat (/rs_hudChatScale).")),
 	]
-	for i, (t, lab, extra, desc) in enumerate(hud_rows):
-		m.add(name="hud_%d" % i, group="rs_hud", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
-			  action=[SND], **extra)
-		yy += 21
-	# mira (1.1.1)
-	m.add(group="rs_crosshair", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("RC_CROSS", "Crosshair", "Mira"))
-	m.add(name="crosslist", group="rs_crosshair", type=T_LISTBOX, style=IMAGELIST, r=(X, 112, W, 110), visible=0, feeder=0x60, elementwidth=36,
-		  elementheight=36, elementtype=1, text=tr("X_LIST", "Crosshair", "Mira"),
-		  descText=tr("X_LIST_D", "Click to choose; the first one hides it. Your own images: PNG or TGA in resolve/gfx/crosshairs. Crosshair mods (.pk3) also show up here.",
-					  "Clique para escolher; a primeira esconde a mira. Suas imagens: PNG ou TGA em resolve/gfx/crosshairs. Mods de mira (.pk3) também aparecem aqui."), action=[SND])
-	yy = 229
+
+
+FLASH = [(tr("OFF", "Off", "Desligado"), 0), (tr("FLASH_1", "Screen edge", "Borda da tela"), 1), (tr("FLASH_2", "Crosshair", "Mira"), 2)]
+FLASH_D = tr("H_FLASH_D", "Flash on a perfect block, and in red when your Posture breaks: around the screen, a ring opening from the crosshair, or none.",
+			 "Clarão no bloqueio perfeito, e em vermelho quando a sua Postura quebra: na borda da tela, um anel que abre a partir da mira, ou nenhum.")
+
+
+def cross_rows():
+	on_off = YES_NO
 	own = dict(cvarTest="rs_crosshairColor", hideCvar=["0"])
-	cross_rows = [
+	return [
 		(T_SLIDER, tr("X_SIZE", "Size", "Tamanho"), dict(cvarFloat=("cg_crosshairSize", 24, 6, 64)), tr("X_SIZE_D", "Size of the crosshair.", "Tamanho da mira.")),
 		(T_SLIDER, tr("X_ALPHA", "Opacity", "Opacidade"), dict(cvarFloat=("rs_crosshairAlpha", 1, 0.1, 1)), tr("X_ALPHA_D", "How solid the crosshair looks.", "O quanto a mira é opaca.")),
 		(T_MULTI, tr("X_DYN", "Follows the aim point", "Acompanha o ponto mirado"), dict(cvar="cg_dynamicCrosshair", cvarFloatList=on_off),
@@ -1124,7 +1009,7 @@ def resolve_menu():
 		(T_MULTI, tr("X_ATTACK", "During saber swings", "Durante o golpe"), dict(cvar="rs_crosshairAttack",
 			cvarFloatList=[(tr("X_HIDE", "Hidden", "Escondida"), 0), (tr("X_SHOW", "Shown", "À mostra"), 1)]),
 		 tr("X_ATTACK_D", "Hides the crosshair while you swing the saber.", "Esconde a mira enquanto você golpeia com o sabre.")),
-		(T_MULTI, tr("H_FLASH", "Perfect block flash", "Flash do perfeito"), hud_rows[5][2], hud_rows[5][3]),
+		(T_MULTI, tr("H_FLASH", "Perfect block flash", "Flash do perfeito"), dict(cvar="rs_hudFlash", cvarFloatList=FLASH), FLASH_D),
 		(T_MULTI, tr("X_COLOR", "Color", "Cor"), dict(cvar="rs_crosshairColor",
 			cvarFloatList=[(tr("X_C0", "By target", "Pelo alvo"), 0), (tr("X_C1", "Mine", "Minha"), 1), (tr("X_C2", "Mine + target", "Minha + alvo"), 2)]),
 		 tr("X_COLOR_D", "By target: white, red on enemies, green on allies. Mine: always your color. Mine + target: yours, and by target when someone is in sight.",
@@ -1133,13 +1018,11 @@ def resolve_menu():
 		(T_SLIDER, tr("X_G", "Green", "Verde"), dict(cvarFloat=("rs_crosshairG", 224, 0, 255), **own), tr("X_RGB_D", "Your crosshair color.", "A cor da sua mira.")),
 		(T_SLIDER, tr("X_B", "Blue", "Azul"), dict(cvarFloat=("rs_crosshairB", 255, 0, 255), **own), tr("X_RGB_D", "Your crosshair color.", "A cor da sua mira.")),
 	]
-	for i, (t, lab, extra, desc) in enumerate(cross_rows):
-		m.add(name="cross_%d" % i, group="rs_crosshair", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
-			  action=[SND], **extra)
-		yy += 21
-	# armas de fogo (1.2.0)
-	yy = 94
-	guns = [("sec", tr("G_AIM", "Aiming", "Na mira")),
+
+
+def gun_rows():
+	on_off = YES_NO
+	return [("sec", tr("G_AIM", "Aiming", "Na mira")),
 		  (T_MULTI, tr("G_ZOOM", "Zoom", "Zoom"), dict(cvar="rs_gunZoom",
 			cvarFloatList=[(tr("G_Z0", "None", "Sem zoom"), 1), (tr("G_Z1", "Light", "Leve"), 0.8), (tr("G_Z2", "Medium", "Médio"), 0.65), (tr("G_Z3", "Strong", "Forte"), 0.5)]),
 		   tr("G_ZOOM_D", "How much closer the view gets while you hold block with a gun. The mouse slows down along with it.",
@@ -1157,33 +1040,15 @@ def resolve_menu():
 			cvarTest="rs_holster", hideCvar=["0"]),
 		   tr("G_HOLS_D", "Without aiming or shooting for a while, the pistol goes to the leg and bigger guns to the back. Aiming brings it back at once.",
 			  "Sem mirar nem atirar por um tempo, a pistola vai para a perna e as armas maiores para as costas. Mirar traz de volta na hora.")),
-		  ("sec", tr("RC_HUD", "HUD", "HUD")),
-		  (T_MULTI, tr("G_SEL", "Weapon and Force strip", "Troca de armas e poderes"), dict(cvar="rs_hudSelect",
-			cvarFloatList=[(tr("G_SEL0", "JKA", "Do JKA"), 0), (tr("G_SEL1", "Resolve", "Do Resolve"), 1)]),
-		   tr("G_SEL_D", "The strip that appears when you change weapon, Force power or item.", "A tira que aparece ao trocar de arma, poder da Força ou item.")),
-		  ("sec", tr("G_RULES", "Server rules", "Regras do servidor"))]
-	for i, it in enumerate(guns):
-		if it[0] == "sec":
-			yy += 8 if i else 0
-			m.add(group="rs_guns", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
-			yy += 18
-			continue
-		t, lab, extra, desc = it
-		extra = dict(extra)
-		extra.setdefault("action", [SND])
-		m.add(name="guns_%d" % i, group="rs_guns", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, **extra)
-		yy += 21
-	for i, (lab, cv, unit) in enumerate([(tr("KV_GSPREAD", "Spread in the air or running (degrees)", "Dispersão no ar ou correndo (graus)"), "rs_gunRunSpread", ""),
-										 (tr("KV_GPERF", "Perfectly returned shot", "Tiro devolvido no perfeito"), "rs_gunPerfectMult", "%")]):
-		m.add(name="gkv_%d" % i, group="rs_guns", style=KV, r=(X, yy, W, 20), visible=0, text=lab, cvar=cv, rsUnit=unit, decoration=True)
-		yy += 21
-	m.add(group="rs_guns", style=TEXT, r=(X, yy + 6, W, 36), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
-		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
-		  text=tr("G_NOTE", "Hold block to aim (you walk): attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.",
-				  "Segure o bloqueio para mirar (você anda): ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute."))
-	# sabre e pistola (1.2.2)
-	yy = 94
-	pistol = [("sec", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
+		  ("sec", tr("G_RULES", "Server rules", "Regras do servidor"))] + [
+		kv(tr("KV_GSPREAD", "Spread in the air or running (degrees)", "Dispersão no ar ou correndo (graus)"), "rs_gunRunSpread"),
+		kv(tr("KV_GPERF", "Perfectly returned shot", "Tiro devolvido no perfeito"), "rs_gunPerfectMult", "%"),
+		("text", tr("G_NOTE", "Hold block to aim (you walk): attack shoots, alternate attack is the special shot. Without aiming: attack punches, alternate attack kicks.",
+				  "Segure o bloqueio para mirar (você anda): ataque atira, ataque alternativo é o tiro especial. Sem mirar: ataque é soco, alternativo é chute."), 60)]
+
+
+def pistol_rows():
+	return [("sec", tr("RC_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")),
 		  (T_MULTI, tr("P_STYLE", "Fighting styles", "Estilos de luta"), dict(cvar="rs_styleMain",
 			cvarFloatList=[("@RS_ST_CLASSIC", 0), ("Desann + 1", 4), ("Tavion + 1", 5), ("Saber & Blaster Pistol", 6)]),
 		   tr("P_STYLE_D", "Only Saber & Blaster Pistol carries the pistol; in the others, alternate attack throws the saber. With one saber. Also in Character > Saber.",
@@ -1199,26 +1064,17 @@ def resolve_menu():
 		  (T_MULTI, tr("P_CAM", "Camera", "Câmera"), dict(cvar="rs_pistolCam",
 			cvarFloatList=[(tr("P_CAM0", "Left shoulder", "Ombro esquerdo"), 0), (tr("P_CAM1", "Right shoulder", "Ombro direito"), 1)]),
 		   tr("P_CAM_D", "Which shoulder the camera goes to while you aim. The pistol is in the left hand. Needs the shoulder camera (Firearms).",
-			  "Para qual ombro a câmera vai enquanto você mira. A pistola fica na mão esquerda. Precisa da câmera no ombro (Armas de fogo)."))]
-	for i, it in enumerate(pistol):
-		if it[0] == "sec":
-			yy += 8 if i else 0
-			m.add(group="rs_pistol", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
-			yy += 18
-			continue
-		t, lab, extra, desc = it
-		m.add(name="pistol_%d" % i, group="rs_pistol", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
-		yy += 21
-	m.add(group="rs_pistol", style=TEXT, r=(X, yy + 6, W, 48), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
-		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
-		  text=tr("P_NOTE", "Hold alternate attack to draw the pistol and aim; attack shoots. Block drops the aim and raises the guard at once. Zoom and reticle are the ones in Firearms.",
-				  "Segure o ataque alternativo para puxar a pistola e mirar; o ataque atira. O bloqueio desfaz a mira e ergue a guarda na hora. O zoom e a mira da arma são os de Armas de fogo."))
-	# duelos, dimensões e mensagens automáticas (1.3.0)
-	yy = 94
+			  "Para qual ombro a câmera vai enquanto você mira. A pistola fica na mão esquerda. Precisa da câmera no ombro (Armas de fogo)."))] + [
+		("text", tr("P_NOTE", "Hold alternate attack to draw the pistol and aim; attack shoots. Block drops the aim and raises the guard at once. Zoom and reticle are the ones in Firearms.",
+				  "Segure o ataque alternativo para puxar a pistola e mirar; o ataque atira. O bloqueio desfaz a mira e ergue a guarda na hora. O zoom e a mira da arma são os de Armas de fogo."), 60)]
+
+
+def duel_rows():
+	on_off = YES_NO
 	msg = dict(maxChars=100, maxPaintChars=26)
 	msg_d = tr("D_MSG_D", "Sent by itself in the chat. Empty: nothing is sent. {name} becomes your opponent's name.",
 			   "Vai sozinha para o chat. Vazia: nada é enviado. {nome} vira o nome do adversário.")
-	duel = [("sec", tr("D_SEC", "Private duels", "Duelos privados")),
+	return [("sec", tr("D_SEC", "Private duels", "Duelos privados")),
 		  (T_MULTI, tr("D_VIEW", "Other players' duels", "Duelos dos outros"), dict(cvar="rs_duelView",
 			cvarFloatList=[(tr("D_V0", "Visible", "Visíveis"), 0), (tr("D_V1", "Translucent", "Translúcidos"), 1), (tr("D_V2", "Hidden", "Escondidos"), 2)]),
 		   tr("D_VIEW_D", "Duelists are in a dimension of their own: you walk through them and cannot get in the way. Hidden also silences them.",
@@ -1234,35 +1090,21 @@ def resolve_menu():
 		  (T_EDIT, tr("D_M3", "Losing a duel", "Ao perder um duelo"), dict(cvar="rs_msgDuelLose", **msg), msg_d),
 		  (T_MULTI, tr("D_TO", "Duel messages go to", "Mensagens de duelo vão para"), dict(cvar="rs_msgDuelTo",
 			cvarFloatList=[(tr("D_TO0", "Everyone", "Todos"), 0), (tr("D_TO1", "The opponent only", "Só o adversário"), 1)]),
-		   tr("D_TO_D", "Who reads the three duel messages.", "Quem lê as três mensagens de duelo."))]
-	for i, it in enumerate(duel):
-		if it[0] == "sec":
-			yy += 6 if i else 0
-			m.add(group="rs_duel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
-			yy += 18
-			continue
-		t, lab, extra, desc = it
-		m.add(name="duel_%d" % i, group="rs_duel", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
-		yy += 21
-	yy += 6
-	m.add(group="rs_duel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text="@RS_G_RULES")
-	yy += 18
-	m.add(group="rs_duel", style=TEXT, r=(X, yy, W, 26), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
-		  forecolor="0.949 0.965 0.98 0.7", autowrapped=True,
-		  text=tr("D_DIM2", "Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.",
-				  "Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia."))
-	yy += 26
-	for i, (lab, cv, unit) in enumerate([(tr("KV_DCALM", "Without fighting before a duel", "Sem lutar antes de duelar"), "rs_duelCalm", "ms"),
-										 (tr("KV_DDIST", "Distance that cancels the duel", "Distância que cancela o duelo"), "rs_duelDistance", "")]):
-		m.add(name="dkv_%d" % i, group="rs_duel", style=KV, r=(X, yy, W, 18), visible=0, text=lab, cvar=cv, rsUnit=unit, decoration=True)
-		yy += 18
-	# Arena (1.3.1)
-	yy = 94
-	m.add(group="rs_arena", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=tr("A_SEC", "Change dimension", "Trocar de dimensão"))
-	yy += 18
+		   tr("D_TO_D", "Who reads the three duel messages.", "Quem lê as três mensagens de duelo."))] + [
+		("sec", SERVER_RULES),
+		kv(tr("KV_DCALM", "Without fighting before a duel", "Sem lutar antes de duelar"), "rs_duelCalm", "ms"),
+		kv(tr("KV_DDIST", "Distance that cancels the duel", "Distância que cancela o duelo"), "rs_duelDistance")]
+
+
+SERVER_RULES = tr("G_RULES", "Server rules", "Regras do servidor")
+DUEL_NOTE = tr("D_DIM2", "Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.",
+			   "Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.")
+
+
+def arena_rows():
 	bots_d = tr("A_BOTS_D", "Takes you there if you are not in the Arena yet, and brings the nearest bots along. The others stay in the Main dimension.",
 				"Leva você para lá, se ainda não estiver na Arena, e os bots mais perto vão junto. Os outros ficam na Principal.")
-	for key, lab, cmd, desc in (
+	acts = (
 		("go", tr("A_GO", "Go to the Arena / back to the Main", "Ir para a Arena / voltar à Principal"), "rs_dim",
 		 tr("A_GO_D", "The same map in another dimension, only with those who came in. Bots stay where they are.",
 			"O mesmo mapa em outra dimensão, só com quem entrou nela. Os bots ficam onde estão.")),
@@ -1271,29 +1113,21 @@ def resolve_menu():
 		("ball", tr("A_BALL", "Arena with every bot", "Arena com todos os bots"), "rs_dim arena 32", bots_d),
 		("mall", tr("A_MALL", "Main with every bot", "Principal com todos os bots"), "rs_dim main 32",
 		 tr("A_MALL_D", "Takes you to the Main dimension, if you are not there yet, and brings back every bot left in the Arena.",
-			"Leva você à Principal, se ainda não estiver nela, e traz de volta todos os bots que ficaram na Arena."))):
-		m.add(name="arena_" + key, group="rs_arena", type=T_BUTTON, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
-			  action=[SND, "uiScript rs_close", 'exec "%s"' % cmd])
-		yy += 21
-	yy += 8
-	m.add(group="rs_arena", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=tr("D_DIM", "Dimensions", "Dimensões"))
-	yy += 18
-	for lab in (tr("D_DIM1", "Main: the map's open combat, with everyone.", "Principal: o combate livre do mapa, com todo mundo."),
-				tr("D_DIM3", "Arena: free combat too, but only with those who came in. The Main one can't see, hear or hit it. FFA and Team FFA.",
-				   "Arena: também é combate livre, mas só com quem entrou. A Principal não vê, não ouve e não acerta. FFA e Team FFA."),
-				tr("D_DIM4", "Duel: just the two who accepted. Started in the Arena, it ends in the Arena.",
-				   "Duelo: só os dois que aceitaram. Começado na Arena, termina na Arena.")):
-		m.add(group="rs_arena", style=TEXT, r=(X, yy, W, 26), visible=0, decoration=True, font=F_TEXT, textscale=0.72,
-			  forecolor="0.949 0.965 0.98 0.7", autowrapped=True, text=lab)
-		yy += 28 if "DIM3" in lab else 18
-	yy += 6
-	m.add(group="rs_arena", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text="@RS_G_RULES")
-	yy += 18
-	m.add(name="akv_0", group="rs_arena", style=KV, r=(X, yy, W, 20), visible=0, text=tr("KV_ACALM", "Without fighting a player before changing", "Sem lutar com alguém antes de trocar"),
-		  cvar="rs_arenaCalm", rsUnit="ms", decoration=True)
-	# peso da guarda, Postura crítica e perfeito (1.3.1)
-	yy = 94
-	feel = [("sec", tr("FE_GUARD", "Weight of the guard", "Peso da guarda")),
+			"Leva você à Principal, se ainda não estiver nela, e traz de volta todos os bots que ficaram na Arena.")))
+	return [("sec", tr("A_SEC", "Change dimension", "Trocar de dimensão"))] + [
+		dict(kind="button", name="arena_" + key, text=lab, descText=desc, action=[SND, "uiScript rs_close", 'exec "%s"' % cmd]) for key, lab, cmd, desc in acts] + [
+		("sec", tr("D_DIM", "Dimensions", "Dimensões")),
+		("text", tr("D_DIM1", "Main: the map's open combat, with everyone.", "Principal: o combate livre do mapa, com todo mundo."), 26),
+		("text", tr("D_DIM3", "Arena: free combat too, but only with those who came in. The Main one can't see, hear or hit it. FFA and Team FFA.",
+					"Arena: também é combate livre, mas só com quem entrou. A Principal não vê, não ouve e não acerta. FFA e Team FFA."), 52),
+		("text", DUEL_NOTE, 52),
+		("sec", SERVER_RULES),
+		kv(tr("KV_ACALM", "Without fighting a player before changing", "Sem lutar com alguém antes de trocar"), "rs_arenaCalm", "ms")]
+
+
+def feel_rows():
+	on_off = YES_NO
+	return [("sec", tr("FE_GUARD", "Weight of the guard", "Peso da guarda")),
 		  (T_MULTI, tr("FE_SHAKE", "Camera shake", "Tremor da câmera"), dict(cvar="rs_shake",
 			cvarFloatList=[(tr("OFF", "Off", "Desligado"), 0), (tr("FE_S1", "Light", "Leve"), 0.5), (tr("FE_S2", "Normal", "Normal"), 1), (tr("FE_S3", "Strong", "Forte"), 1.5)]),
 		   tr("FE_SHAKE_D", "Every block shakes the view a little, more as your Posture fills up, above all after 80. A perfect block and a broken guard shake it the most. Your aim does not move.",
@@ -1313,18 +1147,11 @@ def resolve_menu():
 			  "A lâmina de quem fez o perfeito fica branca por um instante. Não vale na lâmina Clássica (JKA).")),
 		  (T_MULTI, tr("FE_TONE", "Rising tone", "Tom que sobe"), dict(cvar="rs_perfectTone", cvarFloatList=on_off),
 		   tr("FE_TONE_D", "Each perfect block in a row sounds one note higher.", "Cada perfeito seguido soa uma nota mais alto."))]
-	for i, it in enumerate(feel):
-		if it[0] == "sec":
-			yy += 10 if i else 0
-			m.add(group="rs_feel", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
-			yy += 18
-			continue
-		t, lab, extra, desc = it
-		m.add(name="feel_%d" % i, group="rs_feel", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND], **extra)
-		yy += 21
-	# efeitos: lâmina, rastro e morte (1.0.4)
-	yy = 94
-	fx = [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),
+
+
+def fx_rows():
+	on_off = YES_NO
+	return [("sec", tr("FX_BLADE", "Saber blade", "Lâmina do sabre")),
 		  (T_MULTI, tr("FX_TRAIL", "Trail", "Rastro"), dict(cvar="rs_trail", cvarFloatList=trail_styles()),
 		   tr("FX_TRAIL_D", "Resolve: a wide, soft fan with a glowing edge. Precise: short and sharp, the blade itself stretched along the swing, like SFX Sabers. Classic: the original JKA blade and trail.",
 			  "Resolve: leque largo e suave, com a borda acesa. Preciso: curto e nítido, a própria lâmina esticada pelo golpe, como no SFX Sabers. Clássico: lâmina e rastro originais do JKA.")),
@@ -1365,43 +1192,92 @@ def resolve_menu():
 		  (T_MULTI, tr("FX_STAFFPOS", "Staff goes on", "Lugar do bastão"), dict(cvar="rs_holsterStaff",
 			cvarFloatList=[(tr("HOLS_BACK", "Back", "Costas"), 0), (tr("HOLS_BELT", "Belt", "Cintura"), 1)]),
 		   tr("FX_STAFFPOS_D", "Where the staff hilt rests while it is put away.", "Onde fica o cabo do bastão enquanto está guardado."))]
-	for i, it in enumerate(fx):
-		if it[0] == "sec":
-			yy += 10 if i else 0
-			m.add(group="rs_fx", style=SECTION, r=(X, yy, W, 14), visible=0, decoration=True, text=it[1])
-			yy += 18
-			continue
-		t, lab, extra, desc = it
-		extra = dict(extra)
-		extra.setdefault("action", [SND])
-		m.add(name="fx_%d" % i, group="rs_fx", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, **extra)
-		if lab == "@RS_FX_TIME":	# o rastro preciso tem a sua própria duração, na mesma linha
-			m.add(name="fx_time_sharp", group="rs_fx", type=t, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc, action=[SND],
-				  cvarFloat=("rs_trailTimeSharp", 10, 3, 40), rsUnit="ms", cvarTest="rs_trail", showCvar=["3"])
-		yy += 21
-	m.add(group="rs_fx", style=TEXT, r=(X, yy + 6, W, 24), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
-		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
-		  text=tr("FX_NOTE", "Blade color, including your own RGB color: Character > Saber.",
-				  "Cor da lâmina, inclusive a cor livre em RGB: Personagem > Sabre."))
-	# câmera (1.0.4)
-	yy = camera_block(m, X, 94, W, group="rs_camera")
-	m.add(group="rs_camera", style=TEXT, r=(X, yy + 6, W, 24), visible=0, decoration=True, font=F_TEXT, textscale=0.68,
-		  forecolor="0.949 0.965 0.98 0.5", autowrapped=True,
-		  text=tr("CAM_NOTE", "In game, Esc > Camera shows these settings with the game in view. Photo mode: F8 in game.",
-				  "No jogo, Esc > Câmera mostra estes ajustes com o jogo à vista. Photo mode: F8 dentro do jogo."))
-	# teclas
-	m.add(group="rs_keys", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("C_KEYS", "Keys", "Teclas"))
-	yy = 112
-	for c, l, d in bind_rows()[-1][2]:
-		m.add(group="rs_keys", type=T_BIND, style=ROW, r=(X, yy, W, 20), visible=0, cvar=c, text=l, descText=d, action=[SND])
-		yy += 21
-	m.add(name="rs_defaultkeys", group="rs_keys", type=T_BUTTON, style=GHOST, r=(X, yy + 8, W, 24), visible=0, rsColor=AMBER,
-		  text=tr("DEFAULT_KEYS", "Use recommended keys", "Usar teclas recomendadas"), rsSub=tr("DEFAULT_KEYS_S", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8", "Mouse 2 \u00b7 Mouse 3 \u00b7 G \u00b7 X \u00b7 F7 \u00b7 F8"),
-		  descText=tr("DEFAULT_KEYS_D", "Block on the right mouse button, alternate attack on the wheel button, grapple on G, kick on X if it is free, Resolve menu on F7, Photo mode on F8.",
-					  "Bloqueio no botão direito, ataque alternativo no botão da rodinha, gancho no G, chute no X se ele estiver livre, menu do Resolve no F7, Photo mode no F8."),
-		  action=[SND, "uiScript rs_defaultKeys"])
-	# tela
-	m.add(group="rs_screen", style=SECTION, r=(X, 94, W, 14), visible=0, decoration=True, text=tr("C_VIDEO", "Display", "Tela"))
+
+
+def resolve_menu():
+	m = Menu("resolve", True, "Menu do Resolve (F7 ou /rs_menu)")
+	esc = ["uiScript rs_close"]
+	m.onClose = ["uiScript saveControls"]
+	m.onESC = [ESC] + esc
+	background(m, False)
+	title(m, "Resolve", esc)
+	cats = [(tr("RG_COMBAT", "Combat", "Combate"), [("rules", tr("RC_RULES", "Rules", "Regras"), None), ("combat", tr("RC_COMBAT", "Combat", "Combate"), None),
+													("feel", tr("RC_FEEL", "Guard and Posture", "Guarda e Postura"), None), ("guns", tr("RC_GUNS", "Firearms", "Armas de fogo"), None),
+													("pistol", "Saber & Blaster Pistol", None)]),
+			(tr("RG_SCREEN", "Screen", "Tela"), [("hud", "HUD", None), ("crosshair", tr("RC_CROSS", "Crosshair", "Mira"), None), ("fx", tr("RC_FX", "Effects", "Efeitos"), None),
+												  ("camera", tr("IG_CAMERA", "Camera", "Câmera"), None)]),
+			(tr("CG_GAME", "Match", "Partida"), [("duel", tr("RC_DUEL", "Duels", "Duelos"), None), ("arena", tr("RC_ARENA", "Arena", "Arena"), None)]),
+			(tr("RG_SYSTEM", "System", "Sistema"), [("keys", tr("C_KEYS", "Keys", "Teclas"), None), ("screen", tr("C_VIDEO", "Video", "Vídeo"), None)])]
+	groups = ["rs_" + c for _, items in cats for c, _, _ in items]
+
+	def show(cat):
+		return ["hide " + g for g in groups] + ["show rs_" + cat]
+	nav(m, cats, show, lambda c: "rs_" + c)
+
+	# regras: presets, bots e os valores de agora
+	g = dict(group="rs_rules", visible=0)
+	section(m, CX, 190, CW, tr("RS_PRESETS", "Rule presets", "Presets de regras"), **g)
+	cards = [("treino", tr("PRESET_TRAIN", "Training", "Treino"), tr("PRESET_TRAIN_S", "perfect in 250 ms", "perfeito em 250 ms"), 1,
+			  tr("PRESET_TRAIN_D", "Bigger perfect window, Posture recovers faster, Apprentice bots and the training display on.",
+				 "Janela do perfeito maior, Postura recupera mais rápido, bots Aprendiz e o modo treino ligado.")),
+			 ("padrao", tr("PRESET_STD", "Standard", "Padrão"), tr("PRESET_STD_S", "perfect in 150 ms", "perfeito em 150 ms"), 2,
+			  tr("PRESET_STD_D", "The rules as designed.", "As regras como foram pensadas.")),
+			 ("hardcore", tr("PRESET_HARD", "Hardcore", "Hardcore"), tr("PRESET_HARD_S", "perfect in 100 ms", "perfeito em 100 ms"), 3,
+			  tr("PRESET_HARD_D", "Smaller perfect window, slow Posture recovery, stronger decisive blow and Master bots.",
+				 "Janela do perfeito menor, Postura recupera devagar, golpe decisivo mais forte e bots Mestre."))]
+	for i, (key, label, sub, val, desc) in enumerate(cards):
+		m.add(name="card_" + key, type=T_BUTTON, style=CARD, r=(CX + i * 297, 228, 286, 88), text=label, rsSub=sub, rsSel=("ui_rsPreset", str(val)), descText=desc,
+			  action=[SND, 'exec "exec resolve_%s.cfg"' % key], **g)
+	section(m, CX, 350, CW, tr("RS_BOTS", "Bot difficulty", "Dificuldade dos bots"), **g)
+	segments(m, CX, 388, CW, [(str(v), lab, dict(rsSel=("rs_botSkill", str(v)), action=[SND, "setcvar rs_botSkill %d" % v],
+							   descText=tr("BOTS_D", "How bots fight: block timing, spacing, feints. The /addbot level picks it per bot (5 = Grand Master).",
+										   "Como os bots lutam: tempo do bloqueio, distância, fintas. O nível do /addbot escolhe por bot (5 = Grão-Mestre).")))
+							  for lab, v in ((tr("BOTS_ADDBOT", "/addbot level", "nível do /addbot"), 0), ("@RS_BOTS_1", 1), ("@RS_BOTS_2", 2), ("@RS_BOTS_3", 3), ("@RS_BOTS_4", 4))],
+			 group="rs_rules", weights=[1.35, 1, 1, 1, 1.1], prefix="bots")
+	rows(m, CX, 470, CW, [("sec", tr("RS_NOW", "Current values", "Valores atuais")),
+						  kv(tr("ST_PERFECT", "Perfect block", "Bloqueio perfeito"), "rs_pbWindow", "ms"),
+						  kv(tr("SI_NORMAL", "Normal block up to", "Bloqueio normal até"), "rs_blockNormalMax", "ms"),
+						  kv(tr("SI_DECAY", "Posture recovery", "Recuperação da Postura"), "rs_postureDecay", tr("PERSEC", "per second", "por segundo")),
+						  kv(tr("SI_BREAK", "Broken guard", "Postura quebrada"), "rs_breakTime", "ms"),
+						  kv(tr("KV_DECISIVE", "Decisive blow", "Golpe decisivo"), "rs_breakDamageBonus", "%"),
+						  ("text", tr("RS_RULES_NOTE", "Rules apply to the whole server. In your own game they change right away; type /rs_info in the console for every value.",
+									  "As regras valem para o servidor inteiro. No seu jogo, mudam na hora; digite /rs_info no console para ver todos os valores."), 60)],
+		 rh=44, group="rs_rules")
+
+	combat = combat_rows()
+	cutat = [i for i, it in enumerate(combat) if it[0] == "sec"][-1]	# quebra e recuperação ficam com a Postura
+	rows(m, CX, 190, CW, combat[:cutat], group="rs_combat", prefix="combat")
+	rows(m, CX, 190, CW, combat[cutat:] + feel_rows(), group="rs_feel", prefix="feel")
+	rows(m, CX, 190, CW, gun_rows(), group="rs_guns", prefix="guns")
+	rows(m, CX, 190, CW, pistol_rows(), group="rs_pistol", prefix="pistol")
+	rows(m, CX, 190, CW, hud_rows(), group="rs_hud", prefix="hud")
+	# mira
+	section(m, CX, 190, CW, tr("RC_CROSS", "Crosshair", "Mira"), group="rs_crosshair", visible=0)
+	m.add(name="crosslist", group="rs_crosshair", type=T_LISTBOX, style=IMAGELIST, r=(CX - 4, 222, CW + 8, 198), visible=0, feeder=0x60, elementwidth=98.6, elementheight=99, elementtype=1,
+		  text=tr("RC_CROSS", "Crosshair", "Mira"), cvar="rs_crosshair",
+		  descText=tr("X_LIST_D", "The first hides it, the second is the Resolve crosshair. Your own images: PNG or TGA in resolve/gfx/crosshairs. Crosshair mods (.pk3) also show up here.",
+					  "A primeira esconde, a segunda é a do Resolve. Suas imagens: PNG ou TGA em resolve/gfx/crosshairs. Mods de mira (.pk3) também aparecem aqui."), action=[SND])
+	rows(m, CX, 440, CW, cross_rows(), group="rs_crosshair", prefix="cross")
+	# efeitos: o rastro preciso tem a sua própria duração, na mesma linha
+	fx = []
+	for it in fx_rows():
+		fx.append(it)
+		if it[0] != "sec" and it[1] == "@RS_FX_TIME":
+			fx.append((it[0], it[1], dict(cvarFloat=("rs_trailTimeSharp", 10, 3, 40), rsUnit="ms", cvarTest="rs_trail", showCvar=["3"]), it[3]))
+	fx.append(("text", tr("FX_NOTE", "Blade color, including your own RGB color: Character > Saber.", "Cor da lâmina, inclusive a cor livre em RGB: Personagem > Sabre."), 28))
+	rows(m, CX, 190, CW, fx, group="rs_fx", rh=46, gap=22, prefix="fx")
+	# câmera
+	section(m, CX, 190, CW, tr("IG_CAMERA", "Camera", "Câmera"), group="rs_camera", visible=0)
+	end = camera_block(m, CX, 228, CW, group="rs_camera")
+	b = ghost(m, "cam_reset", tr("CAM_RESET", "Reset", "Restaurar"), CAM_RESET, CX, end + 24, group="rs_camera", visible=0)
+	text(m, b + 24, end + 22, 640, 60, tr("CAM_NOTE", "In game, Esc > Camera shows these settings with the game in view. Photo mode: F8.",
+										  "No jogo, Esc > Câmera mostra estes ajustes com o jogo à vista. Photo mode: F8."), size=18, color=INK + "0.72", autowrapped=True, group="rs_camera", visible=0)
+	# partida
+	rows(m, CX, 190, CW, duel_rows(), group="rs_duel", prefix="duel")
+	rows(m, CX, 190, CW, arena_rows(), group="rs_arena", prefix="arenax")
+	# sistema
+	section(m, CX, 190, CW, tr("C_KEYS", "Keys", "Teclas"), group="rs_keys", visible=0)
+	key_rows(m, "rs_keys", 220, bind_rows()[-1][2], 880, defaults=True)
 	scr = [("desk", tr("T_DESK", "Desktop resolution, full screen", "Resolução da área de trabalho, tela cheia"), "rs_tela",
 			tr("T_DESK_D", "Uses your monitor's resolution, the sharpest option. Restarts the video.", "Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.")),
 		   ("win", tr("T_WIN", "Borderless window", "Janela sem borda"), "rs_tela janela",
@@ -1410,345 +1286,344 @@ def resolve_menu():
 			tr("T_SHARP_D", "Full textures, trilinear and anisotropic filter, 4x antialiasing. Restarts the video.", "Texturas no máximo, filtro trilinear e anisotrópico, antisserrilhado 4x. Reinicia o vídeo.")),
 		   ("info", tr("T_INFO", "Show screen info", "Ver informações da tela"), "rs_tela info",
 			tr("T_INFO_D", "Prints the real size the game draws at in the console.", "Mostra no console o tamanho real em que o jogo desenha."))]
-	yy = 112
-	for key, lab, cmd, desc in scr:
-		m.add(name="scr_" + key, group="rs_screen", type=T_BUTTON, style=ROW, r=(X, yy, W, 20), visible=0, text=lab, descText=desc,
-			  action=[SND, 'exec "%s"' % cmd])
-		yy += 21
-	m.add(name="detail", style=DETAIL, r=(630, 92, 184, 240), rsAnchor=RIGHT, decoration=True)
-	hints(m, tr("HINTS_RESOLVE", "UP DOWN:choose|Enter:change|Esc:back", "UP DOWN:escolher|Enter:mudar|Esc:voltar"))
-	m.onOpen = ["uiScript loadControls"] + show("rules")
+	rows(m, CX, 190, CW, video_rows() + [dict(kind="button", name="scr_" + k, text=l, descText=d, action=[SND, 'exec "%s"' % c]) for k, l, c, d in scr if k in ("sharp", "info")], group="rs_screen")
+	m.add(name="rs_apply", group="rs_screen", type=T_BUTTON, style=PRIMARY, r=(1554, 896, 270, 58), visible=0, text=tr("APPLY", "Apply", "Aplicar"), descText="@RS_APPLY_D", action=[SND, 'exec "vid_restart"'])
+	detail(m)
+	hints(m, tr("HINTS_RESOLVE", "UP DOWN:choose|LEFT RIGHT:change|Esc:back", "UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar"))
+	m.onOpen = ["uiScript loadControls", "uiScript rs_displayGet"] + show("rules")
 	return m
 
 
 # ------------------------------------------------------------------ diálogos
-def dialog(name, title_t, body_t, buttons, esc, live, comment):
+def dialog(name, head, body, buttons, esc, live, comment):
+	"""buttons: [(rótulo, estilo, comandos, cor)], o último é o principal"""
 	m = Menu(name, not live, comment)
 	if live:
 		m.props.append("outOfBoundsClick")
-	m.onESC = ['play "sound/interface/esc.wav"'] + esc
-	background(m, live)
-	m.add(name="panel", style=PANEL, r=(267, 170, 320, 140), rsAnchor=CENTER, decoration=True)
-	m.add(name="dtitle", style=TEXT, r=(287, 186, 280, 24), rsAnchor=CENTER, text=title_t, font=F_DISPB, textscale=1.6,
-		  forecolor="0.949 0.965 0.98 1", decoration=True)
-	m.add(name="dbody", style=TEXT, r=(287, 214, 280, 40), rsAnchor=CENTER, text=body_t, font=F_TEXT, textscale=0.75,
-		  forecolor="0.949 0.965 0.98 0.7", decoration=True, autowrapped=True)
-	bx = 287 + 280
+	m.onESC = [ESC] + esc
+	background(m, live, "popup")
+	x, y, w = 660, 416, 600
+	panel(m, x, y, w, 236, head, color=RED)
+	text(m, x + 28, y + 72, w - 56, 60, body, autowrapped=True, name="dbody")
+	bx = x + w - 28
 	for i, (lab, style, cmds, color) in enumerate(reversed(buttons)):
-		w = 100
-		bx -= w
-		kw = dict(name="btn_%d" % i, type=T_BUTTON, style=style, r=(bx, 272, w, 22), rsAnchor=CENTER, text=lab, action=[SND] + cmds)
-		if color:
-			kw["rsColor"] = color
-		m.add(**kw)
-		bx -= 8
+		bw = 220 if style == PRIMARY else round(label_w(lab, "inter-latin-600-normal.ttf", 19) + 60)
+		bx -= bw
+		m.add(name="btn_%d" % i, type=T_BUTTON, style=style, r=(bx, y + 150, bw, 58), text=lab, rsColor=color, action=[SND] + cmds)
+		bx -= 10
 	return m
 
 
-# ------------------------------------------------------------------ servidores (etapa 2)
+# ------------------------------------------------------------------ servidores
 def servers_menu():
-	m = Menu("joinserver", True, "Servidores: lista, filtros e o cartao do servidor escolhido")
+	m = Menu("joinserver", True, "Servidores: lista, filtros e o cartão do servidor escolhido")
 	m.props = ["outOfBoundsClick"]
 	m.onOpen = ["uiScript UpdateFilter"]
-	esc = ['play "sound/interface/esc.wav"', "uiScript closeJoin", "open main"]
+	esc = [ESC, "uiScript closeJoin", "open main"]
 	m.onESC = esc
 	background(m, False)
-	title(m, tr("SB_TITLE", "Servers", "Servidores"), "@RS_BACK", esc[1:])
-
-	# filtros: fonte, jogo (mod), modo; vazios e cheios
-	fl = [
-		dict(name="netsource", ownerdraw=220, text=tr("SB_SOURCE", "Source", "Fonte"),
-			 descText=tr("SB_SOURCE_D", "Internet, your local network or your favorites.", "Internet, sua rede local ou seus favoritos.")),
-		dict(name="netfilter", ownerdraw=222, text=tr("SB_FILTER", "Game", "Jogo"),
-			 descText=tr("SB_FILTER_D", "Show only servers running this game or mod.", "Mostra só servidores com este jogo ou mod.")),
-		dict(name="gametypefilter", ownerdraw=253, text=tr("SB_MODE", "Mode", "Modo"),
-			 descText=tr("SB_MODE_D", "Show only one game mode.", "Mostra só um modo de jogo.")),
-	]
-	x = 40
-	for f in fl:
-		m.add(type=T_OWNERDRAW, style=ROW, r=(x, 62, 182, 22), action=[SND], **f)
-		x += 186
-	m.add(name="viewEmpty", type=T_YESNO, style=ROW, r=(40, 86, 182, 22), cvar="ui_browserShowEmpty",
-		  text=tr("SB_EMPTY", "Show empty", "Mostrar vazios"), action=[SND, "uiScript RefreshFilter"])
-	m.add(name="viewFull", type=T_YESNO, style=ROW, r=(226, 86, 182, 22), cvar="ui_browserShowFull",
-		  text=tr("SB_FULL", "Show full", "Mostrar cheios"), action=[SND, "uiScript RefreshFilter"])
-	m.add(name="refresh", type=T_BUTTON, style=GHOST, r=(412, 86, 87, 22), text=tr("SB_REFRESH", "Refresh", "Atualizar"),
-		  action=[SND, "uiScript RefreshFilter"])
-	m.add(name="newlist", type=T_BUTTON, style=GHOST, r=(503, 86, 97, 22), text=tr("SB_NEWLIST", "New list", "Nova lista"),
-		  action=[SND, "uiScript RefreshServers"])
-
-	# cabeçalhos que ordenam e a lista (5 colunas: posição, largura, caracteres)
-	cols = [(2, 40, 258), (248, 40, 104), (352, 5, 64), (424, 20, 100), (488, 20, 47)]
-	heads = [tr("SB_C_SERVER", "Server", "Servidor"), tr("SB_C_MAP", "Map", "Mapa"), tr("SB_C_PLAYERS", "Players", "Jogadores"),
-			 tr("SB_C_MODE", "Mode", "Modo"), tr("SB_C_PING", "Ping", "Ping")]
-	for i, (c, h) in enumerate(zip(cols, heads)):
-		nxt = cols[i + 1][0] if i + 1 < len(cols) else 536
-		m.add(name="col_%d" % i, type=T_BUTTON, style=COLHEAD, r=(40 + 4 + c[0] - 6, 116, nxt - c[0], 18), text=h,
-			  rsSel=("", str(i)), action=[SND, "uiScript ServerSort %d" % i])
-	m.add(name="serverlist", type=T_LISTBOX, style=LIST, r=(40, 136, 560, 250), rsAnchor=STRETCH, feeder=2, elementwidth=120,
-		  elementheight=20, elementtype=0, columns="5 " + "  ".join("%d %d %d" % c for c in cols),
-		  rsSub=tr("SB_EMPTYLIST", "No servers here yet. Press Refresh or get a new list.", "Nenhum servidor ainda. Atualize ou pegue uma lista nova."),
+	title(m, tr("NAV_SERVERS", "Servers", "Servidores"), esc[1:], unit="servers")
+	# filtros
+	x = L
+	for nm, od, w, d in (("netsource", 220, 170, tr("SB_SOURCE_D", "Internet, your local network or your favorites.", "Internet, sua rede local ou seus favoritos.")),
+						 ("netfilter", 222, 206, tr("SB_FILTER_D", "Show only servers running this game or mod.", "Mostra só servidores com este jogo ou mod.")),
+						 ("gametypefilter", 253, 230, tr("SB_MODE_D", "Show only one game mode.", "Mostra só um modo de jogo."))):
+		m.add(name=nm, type=T_OWNERDRAW, ownerdraw=od, style=DROP, r=(x, 160, w, 48), descText=d, action=[SND])
+		x += w + 8
+	for nm, cv, lab in (("viewEmpty", "ui_browserShowEmpty", tr("SB_EMPTY", "Empty", "Vazios")), ("viewFull", "ui_browserShowFull", tr("SB_FULL", "Full", "Cheios"))):
+		m.add(name=nm, type=T_YESNO, style=ROW, r=(x, 162, 176, 44), cvar=cv, text=lab, rsUnit="bare", action=[SND, "uiScript RefreshFilter"])
+		x += 176
+	w = 122
+	ghost(m, "newlist", tr("SB_NEWLIST", "New list", "Nova lista"), [SND, "uiScript RefreshServers"], 1336 - w, 160, w)
+	ghost(m, "refresh", tr("SB_REFRESH", "Refresh", "Atualizar"), [SND, "uiScript RefreshFilter"], 1336 - 2 * w - 4, 160, w)
+	# cabeçalhos que ordenam e a lista; largura negativa: alinhado à direita
+	cols = [(0, 440), (456, 320), (796, -100), (934, 200), (1100, -104)]
+	heads = [tr("SB_C_SERVER", "Server", "Servidor"), tr("SB_C_MAP", "Map", "Mapa"), tr("SB_C_PLAYERS", "Players", "Jogadores"), tr("SB_C_MODE", "Mode", "Modo"), "Ping"]
+	for i, ((p, w), h) in enumerate(zip(cols, heads)):
+		pad = 40 if w < 0 else 0
+		m.add(name="col_%d" % i, type=T_BUTTON, style=COLHEAD, r=(L + 18 + p - pad, 246, abs(w) + pad, 28), text=h, textalign=2 if w < 0 else 0, rsSel=("", str(i)),
+			  action=[SND, "uiScript ServerSort %d" % i])
+	m.add(name="serverlist", type=T_LISTBOX, style=LIST, r=(L, 280, 1240, 46 * 13), feeder=2, elementwidth=120, elementheight=46, elementtype=0,
+		  columns="5 " + "  ".join("%d %d 64" % c for c in cols), rsSub=tr("SB_EMPTYLIST", "No servers here yet. Press Refresh or get a new list.", "Nenhum servidor ainda. Atualize ou pegue uma lista nova."),
 		  doubleClick=["uiScript checkpassword"])
-	m.add(name="status", style=STATUS, r=(40, 392, 420, 16), decoration=True)
-
-	# ações embaixo
-	acts = [
-		("passwordText", tr("SB_PASSWORD", "Password", "Senha"), ["open password_popmenu"], None),
-		("createFavoriteText", tr("SB_NEWFAV", "New favorite", "Novo favorito"), ["open createfavorite_popmenu"], None),
-		("addFavorite", tr("SB_ADDFAV", "Add favorite", "Favoritar"), ["uiScript addFavorite"], 0x1000),
-		("delfavorite", tr("SB_DELFAV", "Remove favorite", "Desfavoritar"), ["uiScript DeleteFavorite", "uiScript UpdateFilter"], 0x4),
-		("serverinfoText", tr("SB_INFO", "Server info", "Info do servidor"), ["open serverinfo_popmenu"], None),
-		("findplayerText", tr("SB_FIND", "Find player", "Achar jogador"), ["open findplayer_popmenu"], None),
-	]
-	x = 40
-	for i, (nm, label, act, flag) in enumerate(acts):
-		w = 92
-		kw = dict(name=nm, type=T_BUTTON, style=GHOST, r=(x, 414, w, 22), text=label, action=[SND] + act)
-		if flag:
-			kw["ownerdrawFlag"] = flag
-		m.add(**kw)
+	# ações
+	x = L
+	for nm, label, act, flag in (
+			("addFavorite", tr("SB_ADDFAV", "Add favorite", "Favoritar"), ["uiScript addFavorite"], 0x1000),
+			("delfavorite", tr("SB_DELFAV", "Remove favorite", "Desfavoritar"), ["uiScript DeleteFavorite", "uiScript UpdateFilter"], 0x4),
+			("createFavoriteText", tr("SB_NEWFAV", "New favorite", "Novo favorito"), ["open createfavorite_popmenu"], None),
+			("serverinfoText", tr("SB_INFO", "Info", "Info"), ["open serverinfo_popmenu"], None),
+			("findplayerText", tr("SB_FIND", "Find player", "Achar jogador"), ["open findplayer_popmenu"], None),
+			("passwordText", tr("SB_PASSWORD", "Password", "Senha"), ["open password_popmenu"], None)):
+		w = 178 if flag else None
+		nx = ghost(m, nm, label, [SND] + act, x, 906, w, ownerdrawFlag=flag)
 		if nm != "addFavorite":	# favoritar e desfavoritar ocupam o mesmo lugar
-			x += w + 4
-	# cartão do servidor e o botão de entrar
-	m.add(name="card", style=BROWSERINFO, r=(614, 62, 200, 324), rsAnchor=RIGHT,
-		  rsSub=tr("SB_PICK", "Pick a server to see the map, the players and its rules.", "Escolha um servidor para ver o mapa, os jogadores e as regras."),
-		  decoration=True)
-	m.add(name="join_button", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
-		  text=tr("SB_JOIN", "Join", "Entrar"), action=[SND, "uiScript checkpassword"])
+			x = nx
+	m.add(name="mark", style=DIAMOND, r=(1168, 923, 14, 14), forecolor=CYAN, decoration=True)
+	text(m, 1190, 918, 150, 24, tr("SB_USES", "uses Resolve", "usa o Resolve"), size=18, color=INK + "0.75")
+	m.add(name="card", style=BROWSERINFO, r=(DX, 160, DW, 700), decoration=True,
+		  rsSub=tr("SB_PICK", "Pick a server to see the map, the players and its rules.", "Escolha um servidor para ver o mapa, os jogadores e as regras."))
+	primary(m, "join_button", tr("SB_JOIN", "Join", "Entrar"), [SND, "uiScript checkpassword"], DX, 902, DW)
 	hints(m, tr("HINTS_SERVERS", "UP DOWN:choose|Enter:join|Esc:back", "UP DOWN:escolher|Enter:entrar|Esc:voltar"))
 	return m
-
-
-tr("SB_SRC_LAN", "Local network", "Rede local")
-tr("SB_SRC_NET", "Internet", "Internet")
-tr("SB_SRC_FAV", "Favorites", "Favoritos")
-tr("SB_ALL", "All", "Todos")
-tr("SB_PLAYERS", "Players", "Jogadores")
-tr("SB_PING", "Ping", "Ping")
-tr("SB_FORCELIM", "Force restricted", "Força limitada")
-tr("SB_REFRESHING", "Getting server info: %i servers", "Consultando servidores: %i")
-tr("SB_COUNT", "%i of %i servers", "%i de %i servidores")
-
-
-# ------------------------------------------------------------------ etapa 2: demos, equipe, votação, criar partida, personagem
-def side_note(m, x, y, w, title_ref, body_ref, anchor=RIGHT, h=120):
-	m.add(name="note_t", style=SECTION, r=(x, y, w, 14), rsAnchor=anchor, text=title_ref, decoration=True)
-	m.add(name="note_b", style=TEXT, r=(x, y + 22, w, h), rsAnchor=anchor, text=body_ref, font=F_TEXT, textscale=0.7,
-		  forecolor="0.949 0.965 0.98 0.7", decoration=True, autowrapped=True)
 
 
 def demos_menu():
 	m = Menu("demo", True, "Demos gravadas")
 	m.onOpen = ["uiScript LoadDemos", "setfocus demolist"]	# sem o LoadDemos a lista fica vazia
-	esc = ['play "sound/interface/esc.wav"', "close demo", "open main"]
+	esc = [ESC, "close demo", "open main"]
 	m.onESC = esc
 	background(m, False)
-	title(m, tr("DM_TITLE", "Demos", "Demos"), "@RS_BACK", esc[1:])
-	run = ['play "sound/interface/button1.wav"', "close demo", "uiScript RunDemo"]
-	m.add(name="demolist", type=T_LISTBOX, style=LIST, r=(40, 62, 540, 340), rsAnchor=STRETCH, feeder=10, elementwidth=120,
-		  elementheight=20, elementtype=0,
-		  rsSub=tr("DM_EMPTY", "No demos yet. Record one in a game with /record and stop with /stoprecord.",
-				   "Nenhuma demo ainda. Grave numa partida com /record e pare com /stoprecord."),
-		  doubleClick=run)
-	side_note(m, 614, 62, 200, tr("DM_HOW", "Recording", "Gravando"),
-			  tr("DM_HOW_D", "Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.",
-				 "Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui."), h=110)
-	m.add(name="begin", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
-		  text=tr("DM_PLAY", "Play demo", "Assistir"), action=run)
+	title(m, "Demos", esc[1:])
+	run = [SND, "close demo", "uiScript RunDemo"]
+	section(m, L, 190, 1244, tr("DM_LIST", "Recorded games", "Partidas gravadas"))
+	m.add(name="demolist", type=T_LISTBOX, style=LIST, r=(L, 216, 1244, 47 * 14), feeder=10, elementwidth=120, elementheight=47, elementtype=0,
+		  rsSub=tr("DM_EMPTY", "No demos yet. Record one in a game with /record and stop with /stoprecord.", "Nenhuma demo ainda. Grave numa partida com /record e pare com /stoprecord."), doubleClick=run)
+	panel(m, DX, 190, DW, 300, dark="0.72")
+	text(m, DX + 28, 214, DW - 56, 34, tr("DM_HOW", "Recording", "Gravando"), size=30, font=F_DISPB, color=INK + "1")
+	text(m, DX + 28, 262, DW - 56, 200, tr("DM_HOW_D", "Type /record name in the console during a game and /stoprecord to finish. Demos are saved in the demos folder of the mod and show up here.",
+				 "Digite /record nome no console durante a partida e /stoprecord para terminar. As demos ficam na pasta demos do mod e aparecem aqui."), autowrapped=True)
+	primary(m, "begin", tr("DM_PLAY", "Play demo", "Assistir"), run, DX, 902, DW)
 	hints(m, tr("HINTS_DEMOS", "UP DOWN:choose|Enter:play|Esc:back", "UP DOWN:escolher|Enter:assistir|Esc:voltar"))
 	return m
 
 
-def panel_frame(m, x, y, w, h, title_ref):
-	m.add(name="pn_bg", style=PANEL, r=(x, y, w, h), decoration=True)
-	m.add(name="pn_t", style=SECTION, r=(x + 14, y + 12, w - 28, 14), text=title_ref, decoration=True)
+# ------------------------------------------------------------------ janelas dentro do jogo (ao lado do menu)
+PX, PY, PW = 700, 190, 560
 
 
 def team_menu():
 	m = Menu("ingame_join", False, "Equipe (dentro do jogo)")
 	m.props.append("outOfBoundsClick")
-	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_join"]
-	x, y, w = 330, 104, 240
-	panel_frame(m, x, y, w, 196, tr("TM_TITLE", "Team", "Equipe"))
+	m.onESC = [ESC, "close ingame_join"]
+	panel(m, PX, PY, PW, 482, tr("IG_JOIN", "Team", "Equipe"), dark="0.95", fit=True)
 	teams = ["6", "7", "8", "9"]
-	opts = [
-		(tr("TM_AUTO", "Auto", "Automática"), tr("TM_AUTO_D", "Joins the team with fewer players.", "Entra na equipe com menos jogadores."),
-		 "cmd team free", None, dict(showCvar=teams)),
-		(tr("TM_RED", "Red team", "Equipe vermelha"), None, "cmd team red", RED, dict(showCvar=teams)),
-		(tr("TM_BLUE", "Blue team", "Equipe azul"), None, "cmd team blue", "0.3 0.55 1 1", dict(showCvar=teams)),
-		(tr("TM_SPEC", "Spectate", "Assistir"), tr("TM_SPEC_D", "Watch without playing.", "Acompanhe sem jogar."),
-		 "cmd team s", "0.6 0.65 0.7 1", dict(showCvar=teams)),
-		(tr("TM_SINGLE", "Single duelist", "Duelista sozinho"), tr("TM_SINGLE_D", "Fight alone against the pair.", "Lute sozinho contra a dupla."),
-		 "cmd duelteam single", None, dict(showCvar=["4"])),
-		(tr("TM_DOUBLE", "Pair", "Dupla"), tr("TM_DOUBLE_D", "Fight in the pair against the single duelist.", "Lute na dupla contra o duelista sozinho."),
-		 "cmd duelteam double", None, dict(showCvar=["4"])),
-		(tr("TM_SPEC", "Spectate", "Assistir"), tr("TM_SPEC_D", "Watch without playing.", "Acompanhe sem jogar."),
-		 "cmd team s", "0.6 0.65 0.7 1", dict(showCvar=["4"])),
-		(tr("TM_JOIN", "Join the game", "Entrar no jogo"), tr("TM_JOIN_D", "Enter the arena as a fighter.", "Entre na arena para lutar."),
-		 "cmd team free", None, dict(hideCvar=["4"] + teams)),
-		(tr("TM_SPEC", "Spectate", "Assistir"), tr("TM_SPEC_D", "Watch without playing.", "Acompanhe sem jogar."),
-		 "cmd team s", "0.6 0.65 0.7 1", dict(hideCvar=["4"] + teams)),
-	]
-	slot = {"6": 0, "4": 0, "x": 0}
-	for i, (label, sub, cmd, col, vis) in enumerate(opts):
-		key = "6" if "showCvar" in vis and vis["showCvar"] == teams else ("4" if "showCvar" in vis else "x")
-		yy = y + 36 + slot[key] * 38
-		slot[key] += 1
-		kw = dict(name="team_%d" % i, type=T_BUTTON, style=CHOICE, r=(x + 14, yy, w - 28, 34), text=label, rsSub=sub,
-				  cvarTest="ui_about_gametype", action=[SND, 'exec "%s"' % cmd, "uiScript closeingame"], **vis)
-		if col:
-			kw["rsColor"] = col
-		m.add(**kw)
+	players = tr("TM_COUNT", "players", "jogadores")
+	spec = (tr("TM_SPEC", "Spectate", "Assistir"), dict(rsSub=tr("TM_SPEC_D", "Watch without playing.", "Acompanhe sem jogar.")), "cmd team s")
+	sets = [
+		(dict(showCvar=teams), [
+			(tr("TM_AUTO", "Auto", "Automática"), dict(rsSub=tr("TM_AUTO_D", "Joins the team with fewer players.", "Entra na equipe com menos jogadores.")), "cmd team free"),
+			(tr("SC_BLUE", "Blue team", "Equipe azul"), dict(rsSub="*ui_tm2_cnt", rsUnit=players, rsColor=BLUE), "cmd team blue"),
+			(tr("SC_RED", "Red team", "Equipe vermelha"), dict(rsSub="*ui_tm1_cnt", rsUnit=players, rsColor=RED), "cmd team red"), spec]),
+		(dict(showCvar=["4"]), [
+			(tr("TM_SINGLE", "Single duelist", "Duelista sozinho"), dict(rsSub=tr("TM_SINGLE_D", "Fight alone against the pair.", "Lute sozinho contra a dupla.")), "cmd duelteam single"),
+			(tr("TM_DOUBLE", "Pair", "Dupla"), dict(rsSub=tr("TM_DOUBLE_D", "Fight in the pair against the single duelist.", "Lute na dupla contra o duelista sozinho.")), "cmd duelteam double"), spec]),
+		(dict(hideCvar=["4"] + teams), [
+			(tr("TM_JOIN", "Join the game", "Entrar no jogo"), dict(rsSub=tr("TM_JOIN_D", "Enter the arena as a fighter.", "Entre na arena para lutar.")), "cmd team free"), spec])]
+	n = 0
+	for vis, opts in sets:
+		for i, (label, extra, cmd) in enumerate(opts):
+			m.add(name="team_%d" % n, type=T_BUTTON, style=CHOICE, r=(PX + 28, PY + 82 + i * 94, PW - 56, 84), text=label, cvarTest="ui_about_gametype",
+				  action=[SND, 'exec "%s"' % cmd, "uiScript closeingame"], **vis, **extra)
+			n += 1
 	return m
 
 
 def vote_menu():
-	m = Menu("ingame_vote", False, "Votar (dentro do jogo)")
+	m = Menu("ingame_vote", False, "Votação aberta, e o pedido de uma nova (dentro do jogo)")
 	m.props.append("outOfBoundsClick")
-	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_vote"]
-	x, y, w = 330, 104, 240
-	panel_frame(m, x, y, w, 120, tr("VT_TITLE", "Vote", "Votação"))
-	m.add(name="yes", type=T_BUTTON, style=CHOICE, r=(x + 14, y + 36, w - 28, 34), text=tr("VT_YES", "Yes", "Sim"),
-		  rsSub=tr("VT_YES_D", "Agree with the vote on screen.", "Concordo com a votação na tela."),
-		  action=[SND, 'exec "vote yes"', "uiScript closeingame"])
-	m.add(name="no", type=T_BUTTON, style=CHOICE, r=(x + 14, y + 74, w - 28, 34), text=tr("VT_NO", "No", "Não"),
-		  rsSub=tr("VT_NO_D", "Disagree with the vote on screen.", "Discordo da votação na tela."), rsColor=RED,
-		  action=[SND, 'exec "vote no"', "uiScript closeingame"])
+	m.onESC = [ESC, "close ingame_vote"]
+	panel(m, PX, PY, PW, 352, dark="0.95")
+	m.add(name="vote", style=VOTE, r=(PX + 28, PY + 28, PW - 56, 140), decoration=True)
+	hw = (PW - 56 + 6) / 2
+	primary(m, "yes", tr("YES", "Yes", "Sim"), [SND, 'exec "vote yes"', "uiScript closeingame"], PX + 28, PY + 186, hw)
+	ghost(m, "no", tr("NO", "No", "Não"), [SND, 'exec "vote no"', "uiScript closeingame"], PX + 28 + hw - 6, PY + 186, hw, h=58)
+	ghost(m, "call", tr("IG_CALLVOTE", "Call a vote", "Pedir votação"), [SND, "close ingame_vote", "open ingame_callvote"], PX + 28, PY + 268, PW - 56, h=54)
 	return m
 
 
 def callvote_menu():
-	m = Menu("ingame_callvote", False, "Pedir votacao (dentro do jogo)")
+	m = Menu("ingame_callvote", False, "Pedir votação (dentro do jogo)")
 	m.props.append("outOfBoundsClick")
 	groups = ["cv_misc", "cv_type", "cv_map", "cv_kick"]
 	hide_all = ["hide %s" % g for g in groups]
 	m.onOpen = ["uiScript loadArenas", "uiScript resetmaplist"] + hide_all + ["show cv_misc"]
-	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_callvote"]
-	x, y, w, h = 330, 104, 476, 300
-	panel_frame(m, x, y, w, h, tr("CV_TITLE", "Call a vote", "Pedir votação"))
-	tabs = [("cv_misc", tr("CV_GENERAL", "General", "Geral")), ("cv_type", tr("CV_MODE", "Mode", "Modo")),
-			("cv_map", tr("CV_MAP", "Map", "Mapa")), ("cv_kick", tr("CV_KICK", "Kick", "Expulsar"))]
-	tx = x + 14
-	for g, label in tabs:
-		m.add(name="tab_" + g, type=T_BUTTON, style=SEGMENT, r=(tx, y + 34, 86, 20), text=label, rsGroupSel=g,
-			  action=[SND] + hide_all + ["show " + g])
-		tx += 90
-	cy = y + 64
-	misc = [(tr("CV_RESTART", "Restart the map", "Reiniciar o mapa"), "callvote map_restart"),
-			(tr("CV_NEXT", "Next map", "Próximo mapa"), "callvote nextmap"),
-			(tr("CV_WARMUP", "Warm-up round", "Rodada de aquecimento"), "callvote g_doWarmup 1")]
-	for i, (label, cmd) in enumerate(misc):
-		m.add(name="cv_misc_%d" % i, group="cv_misc", type=T_BUTTON, style=CHOICE, r=(x + 14, cy + i * 38, w - 28, 34), text=label,
-			  action=[SND, 'exec "cmd %s"' % cmd, "uiScript closeingame"])
-	m.add(name="cv_type_row", group="cv_type", type=T_OWNERDRAW, ownerdraw=245, style=ROW, r=(x + 14, cy, w - 28, 22),
-		  text=tr("CV_NEWMODE", "New mode", "Modo novo"), action=[SND])
-	m.add(name="cv_type_go", group="cv_type", type=T_BUTTON, style=PRIMARY, r=(x + w - 154, y + h - 38, 140, 24),
-		  text=tr("CV_CALL", "Call vote", "Pedir votação"), action=[SND, "uiScript voteGame", "uiScript closeingame"])
-	m.add(name="cv_maplist", group="cv_map", type=T_LISTBOX, style=LIST, r=(x + 14, cy, 250, 186), feeder=4, elementwidth=120,
-		  elementheight=18, elementtype=0, columns="1 2 190 172", action=[SND])
-	m.add(name="cv_mapcard", group="cv_map", style=MAPCARD, r=(x + 274, cy, w - 288, 130), decoration=True)
-	m.add(name="cv_map_go", group="cv_map", type=T_BUTTON, style=PRIMARY, r=(x + w - 154, y + h - 38, 140, 24),
-		  text=tr("CV_CALL", "Call vote", "Pedir votação"), action=[SND, "uiScript voteMap", "uiScript closeingame"])
-	m.add(name="cv_kicklist", group="cv_kick", type=T_LISTBOX, style=LIST, r=(x + 14, cy, w - 28, 186), feeder=7, elementwidth=120,
-		  elementheight=18, elementtype=0, action=[SND])
-	m.add(name="cv_kick_go", group="cv_kick", type=T_BUTTON, style=PRIMARY, r=(x + w - 154, y + h - 38, 140, 24),
-		  text=tr("CV_CALL", "Call vote", "Pedir votação"), rsColor=RED, action=[SND, "uiScript voteKick", "uiScript closeingame"])
+	m.onESC = [ESC, "close ingame_callvote"]
+	x, y, w, h = PX, PY, 1124, 640
+	panel(m, x, y, w, h, tr("IG_CALLVOTE", "Call a vote", "Pedir votação"), dark="0.95")
+	ix, iw = x + 28, w - 56
+	segments(m, ix, y + 82, 640, [(g, label, dict(rsGroupSel=g, action=[SND] + hide_all + ["show " + g])) for g, label in (
+		("cv_misc", tr("CV_GENERAL", "General", "Geral")), ("cv_type", tr("SB_C_MODE", "Mode", "Modo")), ("cv_map", tr("SB_C_MAP", "Map", "Mapa")), ("cv_kick", tr("CV_KICK", "Kick", "Expulsar")))], prefix="tab")
+	cy = y + 150
+	for i, (label, cmd) in enumerate(((tr("CV_RESTART", "Restart the map", "Reiniciar o mapa"), "callvote map_restart"), (tr("CV_NEXT", "Next map", "Próximo mapa"), "callvote nextmap"),
+									  (tr("CV_WARMUP", "Warm-up round", "Rodada de aquecimento"), "callvote g_doWarmup 1"))):
+		m.add(name="cv_misc_%d" % i, group="cv_misc", type=T_BUTTON, style=CHOICE, r=(ix, cy + i * 74, 640, 64), text=label, action=[SND, 'exec "cmd %s"' % cmd, "uiScript closeingame"])
+	m.add(name="cv_type_row", group="cv_type", type=T_OWNERDRAW, ownerdraw=245, style=ROW, r=(ix, cy, 640, RH), text=tr("CV_NEWMODE", "New mode", "Modo novo"), action=[SND])
+	m.add(name="cv_maplist", group="cv_map", type=T_LISTBOX, style=LIST, r=(ix, cy, 520, 47 * 9), feeder=4, elementwidth=120, elementheight=47, elementtype=0, columns="1 0 480 64", action=[SND])
+	m.add(name="cv_mapcard", group="cv_map", style=MAPCARD, r=(ix + 548, cy, iw - 548, 290), decoration=True)
+	m.add(name="cv_kicklist", group="cv_kick", type=T_LISTBOX, style=LIST, r=(ix, cy, 640, 47 * 9), feeder=7, elementwidth=120, elementheight=47, elementtype=0, action=[SND])
+	for g, script, color in (("cv_type", "voteGame", None), ("cv_map", "voteMap", None), ("cv_kick", "voteKick", RED)):
+		primary(m, g + "_go", tr("IG_CALLVOTE", "Call a vote", "Pedir votação"), [SND, "uiScript " + script, "uiScript closeingame"], x + w - 28 - 300, y + h - 86, 300, group=g, rsColor=color)
 	return m
+
+
+def addbot_menu():
+	m = Menu("ingame_addbot", False, "Adicionar bot (dentro do jogo)")
+	m.props.append("outOfBoundsClick")
+	m.onESC = [ESC, "close ingame_addbot"]
+	panel(m, PX, PY, PW, 336, tr("IG_BOTS", "Add bot", "Adicionar bot"), dark="0.95")
+	end = rows(m, PX + 28, PY + 82, PW - 56, [
+		dict(name="botname", type=T_OWNERDRAW, ownerdraw=239, text="Bot"),
+		dict(name="botteam", type=T_OWNERDRAW, ownerdraw=241, text=tr("IG_JOIN", "Team", "Equipe"), cvarTest="g_gametype", disableCvar=["0", "1", "2", "3", "4", "5"]),
+		dict(name="botskill", type=T_OWNERDRAW, ownerdraw=240, text=tr("AB_SKILL", "Level", "Nível"))])
+	primary(m, "ok", tr("FV_ADD", "Add", "Adicionar"), [SND, "uiScript addBot", "uiScript closeingame"], PX + 28, end + 24, PW - 56)
+	return m
+
+
+# ------------------------------------------------------------------ criar partida
+GT = "ui_netGameType"
+TIMES = [(tr("NO_LIMIT", "No limit", "Sem limite"), 0)] + [("%d min" % n, n) for n in (5, 10, 15, 20, 30, 45, 60)]
+KILLS = [("@RS_NO_LIMIT", 0)] + [(str(n), n) for n in (5, 10, 15, 20, 25, 30, 50, 100)]
+WINS = [("@RS_NO_LIMIT", 0)] + [(str(n), n) for n in (1, 3, 5, 10, 15, 20, 30)]
+PRESETS = [("@RS_PRESET_TRAIN", 1), ("@RS_PRESET_STD", 2), ("@RS_PRESET_HARD", 3)]
+SLOTS = [210, 215, 211, 216, 212, 217, 213, 218, 214, 219, 280, 283, 281, 284, 282, 285]
+
+
+def limit_rows():
+	return [
+		dict(name="normal", type=T_MULTI, cvar="timelimit", cvarFloatList=TIMES, text=tr("CG_TIME", "Time", "Tempo"), cvarTest=GT, hideCvar=["1", "2", "4"]),
+		dict(name="normal", type=T_MULTI, cvar="duel_fraglimit", cvarFloatList=WINS, text=tr("CG_DUELS", "Wins", "Vitórias"), cvarTest=GT, showCvar=["1", "2"]),
+		dict(name="normal", type=T_MULTI, cvar="fraglimit", cvarFloatList=KILLS, text=tr("CG_KILLS", "Points", "Pontos"), cvarTest=GT, showCvar=["0", "3"]),
+		dict(name="normal", type=T_MULTI, cvar="capturelimit", cvarFloatList=WINS, text=tr("CG_CAPS", "Captures", "Capturas"), cvarTest=GT, showCvar=["5"]),
+	]
+
+
+def saber_rows():
+	return [
+		dict(name="options", type=T_YESNO, cvar="g_weaponDisable", text=tr("AD_SABERONLY", "Sabers only", "Só sabres"), cvarTest=GT, hideCvar=["1", "2", "4"]),
+		dict(name="options", type=T_YESNO, cvar="g_duelWeaponDisable", text=tr("AD_SABERONLY", "Sabers only", "Só sabres"), cvarTest=GT, showCvar=["1", "2"])]
+
+
+PRESET_ROW = dict(name="expert", type=T_MULTI, cvar="ui_rsPreset", cvarFloatList=PRESETS, rsColor=AMBER, text=tr("ST_PRESET", "Preset", "Preset"),
+				  action=[SND, "uiScript rs_applyPreset"], descText=tr("CG_PRESET_D", "Resolve rules of this match. More in F7.", "Regras do Resolve nesta partida. Mais em F7."))
+
+
+def map_column(m, act=None):
+	x, w = 660, 640
+	section(m, x, 190, w, tr("SB_C_MAP", "Map", "Mapa"))
+	m.add(name="mapcard", style=MAPCARD, r=(x, 220, w, 290), decoration=True)
+	m.add(name="maplist", type=T_LISTBOX, style=LIST, r=(x, 524, w, RH * 7), feeder=4, elementwidth=120, elementheight=RH, elementtype=0, columns="1 0 590 64", action=act or [SND])
+
+
+def slot_column(m, live):
+	x, w = 1364, 460
+	section(m, x, 190, w, tr("CG_SLOTS", "Slots", "Vagas"))
+	for i, od in enumerate(SLOTS):
+		for nm, extra in ((("humanbotfield", dict(action=[SND])), ("humanbotnonfield", dict(decoration=True))) if live else (("botlist_slot", dict(action=[SND])),)):
+			m.add(name=nm, type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x, 216 + i * 41, w, 41), text=str(i + 1), **extra)
 
 
 def create_menu():
 	m = Menu("createserver", True, "Criar partida")
-	m.onOpen = ["setcvartocvar password g_password", "uiScript loadArenas", "uiScript setBotButtons",
-				"uiscript clampmaxplayers", "uiscript checkservername"]
-	esc = ['play "sound/interface/esc.wav"', "close createserver", "open main"]
+	m.onOpen = ["setcvartocvar password g_password", "uiScript loadArenas", "uiScript setBotButtons", "uiscript clampmaxplayers", "uiscript checkservername"]
+	esc = [ESC, "close createserver", "open main"]
 	m.onESC = esc
 	background(m, False)
-	title(m, tr("CG_TITLE", "Create game", "Criar partida"), "@RS_BACK", esc[1:])
-	snd = 'play "sound/interface/button1"'
-	# coluna 1: regras
-	x, w = 40, 250
-	m.add(name="sec_game", style=SECTION, r=(x, 62, w, 14), text=tr("CG_GAME", "Game", "Partida"), decoration=True)
-	rows = [
-		dict(name="gametypefield", type=T_OWNERDRAW, ownerdraw=245, text=tr("CG_MODE", "Mode", "Modo"),
-			 descText=tr("CG_MODE_D", "Game mode of the match.", "Modo de jogo da partida."), action=[snd, "uiScript setBotButtons"]),
-		dict(name="expert", type=T_EDIT, cvar="sv_hostname", maxChars=32, text=tr("CG_NAME", "Server name", "Nome do servidor"),
-			 action=[snd, "uiscript checkservername"]),
-		dict(name="expert", type=9, cvar="bot_minplayers", maxChars=3, text=tr("CG_MINPLAYERS", "Fill with bots up to", "Completar com bots até"),
-			 cvarTest="ui_netGameType", hideCvar=["4"], action=[snd]),
-		dict(name="expert", type=T_YESNO, cvar="g_siegeTeamSwitch", text=tr("CG_TEAMSWITCH", "Team switching", "Trocar de equipe"),
-			 cvarTest="ui_netGameType", showCvar=["4"], action=[snd]),
-		dict(name="expert", type=9, cvar="sv_maxclients", maxChars=3, text=tr("CG_MAXPLAYERS", "Maximum players", "Jogadores no máximo"),
-			 action=[snd]),
-		dict(name="expert", type=T_YESNO, cvar="g_teamforcebalance", text=tr("CG_EVEN", "Even teams", "Equipes equilibradas"),
-			 cvarTest="ui_netGameType", showCvar=["3", "4", "5"], action=[snd]),
-		dict(name="normal", type=9, cvar="timelimit", maxChars=4, text=tr("CG_TIME", "Time limit (min)", "Tempo (min)"),
-			 cvarTest="ui_netGameType", hideCvar=["1", "2", "4"], action=[snd]),
-		dict(name="normal", type=9, cvar="fraglimit", maxChars=4, text=tr("CG_KILLS", "Kill limit", "Limite de abates"),
-			 cvarTest="ui_netGameType", showCvar=["0", "3"], action=[snd]),
-		dict(name="normal", type=9, cvar="capturelimit", maxChars=4, text=tr("CG_CAPS", "Capture limit", "Limite de capturas"),
-			 cvarTest="ui_netGameType", showCvar=["5"], action=[snd]),
-		dict(name="normal", type=9, cvar="duel_fraglimit", maxChars=4, text=tr("CG_DUELS", "Duel wins", "Vitórias no duelo"),
-			 cvarTest="ui_netGameType", hideCvar=["0", "3", "4", "5"], action=[snd]),
-		dict(name="difficultyfield", type=T_OWNERDRAW, ownerdraw=207, text=tr("CG_SKILL", "Bot skill", "Nível dos bots"),
-			 cvarTest="ui_netGameType", hideCvar=["4"], action=[snd]),
-	]
-	# linhas que se excluem (siege x outros) dividem o mesmo lugar
-	y = 82
-	shared = {"g_siegeTeamSwitch": "bot_minplayers", "capturelimit": "fraglimit"}
-	pos = {}
-	for rw in rows:
-		cv = rw.get("cvar")
-		if cv in shared and shared[cv] in pos:
-			yy = pos[shared[cv]]
-		else:
-			yy = y
-			y += 24
-		if cv:
-			pos[cv] = yy
-		m.add(style=ROW, r=(x, yy, w, 22), **rw)
-	# coluna 2: mapa
-	x2, w2 = 306, 270
-	m.add(name="sec_map", style=SECTION, r=(x2, 62, w2, 14), text=tr("CG_MAP", "Map", "Mapa"), decoration=True)
-	m.add(name="maplist", type=T_LISTBOX, style=LIST, r=(x2, 82, w2, 186), rsAnchor=STRETCH, feeder=4, elementwidth=120,
-		  elementheight=18, elementtype=0, columns="1 2 196 172")
-	m.add(name="mapcard", style=MAPCARD, r=(x2, 276, w2, 134), rsAnchor=STRETCH, decoration=True)
-	# coluna 3: vagas (humano / bot / fechada); setBotButtons mostra a lista clicável ou a só de leitura
-	x3, w3 = 594, 220
-	m.add(name="sec_slots", style=SECTION, r=(x3, 62, w3, 14), rsAnchor=RIGHT, text=tr("CG_SLOTS", "Players", "Jogadores"), decoration=True)
-	ods = [210, 215, 211, 216, 212, 217, 213, 218, 214, 219, 280, 283, 281, 284, 282, 285]
-	for i, od in enumerate(ods):
-		yy = 82 + i * 20
-		lbl = "%d" % (i + 1)
-		m.add(name="humanbotfield", type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x3, yy, w3, 19), rsAnchor=RIGHT, text=lbl,
-			  descText=tr("CG_SLOT_D", "Click to switch between human, a bot or closed.", "Clique para trocar entre humano, um bot ou fechada."),
-			  action=[snd])
-		m.add(name="humanbotnonfield", type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x3, yy, w3, 19), rsAnchor=RIGHT, text=lbl,
-			  decoration=True)
-	# ações
-	m.add(name="advanced", type=T_BUTTON, style=GHOST, r=(40, 414, 140, 22), text=tr("CG_ADVANCED", "Advanced", "Avançado"),
-		  action=[SND, "close createserver", "open advancedcreateserver"])
-	m.add(name="accept", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CG_START", "Start", "Começar"),
-		  action=[snd, "uiScript setSiegeNoBots", "uiScript weaponDisable", "uiScript StartServer",
-				  "setcvartocvar password g_password", "close createserver"])
-	hints(m, tr("HINTS_CREATE", "Enter:change|Esc:back", "Enter:mudar|Esc:voltar"))
+	title(m, tr("NAV_CREATE", "Create game", "Criar partida"), esc[1:])
+	end = rows(m, L, 190, 500, [
+		("sec", tr("CG_GAME", "Match", "Partida")),
+		dict(name="gametypefield", type=T_OWNERDRAW, ownerdraw=245, text=tr("SB_C_MODE", "Mode", "Modo"), action=[SND, "uiScript setBotButtons"]),
+		dict(name="expert", type=T_EDIT, cvar="sv_hostname", maxChars=32, text=tr("CG_NAME", "Name", "Nome"), action=[SND, "uiscript checkservername"]),
+		*limit_rows(),
+		dict(name="expert", type=T_SLIDER, cvarFloat=("sv_maxclients", 8, 2, 32), text=tr("SB_C_PLAYERS", "Players", "Jogadores")),
+		("sec", "Bots"),
+		dict(name="expert", type=T_SLIDER, cvarFloat=("bot_minplayers", 0, 0, 32), text=tr("CG_MINPLAYERS", "Fill up to", "Completar até"), cvarTest=GT, hideCvar=["4"]),
+		dict(name="expert", type=T_YESNO, cvar="g_siegeTeamSwitch", text=tr("CG_TEAMSWITCH", "Team switching", "Trocar de equipe"), cvarTest=GT, showCvar=["4"]),
+		dict(name="difficultyfield", type=T_OWNERDRAW, ownerdraw=207, text=tr("AB_SKILL", "Level", "Nível"), cvarTest=GT, hideCvar=["4"]),
+		("sec", tr("RC_RULES", "Rules", "Regras")), PRESET_ROW, *saber_rows(),
+		dict(name="expert", type=T_YESNO, cvar="g_teamforcebalance", text=tr("CG_EVEN", "Even teams", "Equipes equilibradas"), cvarTest=GT, showCvar=["3", "4", "5"])], gap=24)
+	ghost(m, "advanced", tr("CG_ADVANCED", "Advanced", "Avançado"), [SND, "close createserver", "open advancedcreateserver"], L, end + 22, rsFlow="%d 0" % m.flow)
+	map_column(m)
+	slot_column(m, True)
+	primary(m, "accept", tr("CG_START", "Start", "Começar"), [SND, "uiScript setSiegeNoBots", "uiScript weaponDisable", "uiScript StartServer", "setcvartocvar password g_password", "close createserver"], DX, 896, DW)
+	hints(m, tr("HINTS_CREATE", "LEFT RIGHT:change|Esc:back", "LEFT RIGHT:mudar|Esc:voltar"))
 	return m
 
 
-# nomes das telas de personagem: menu principal ou dentro do jogo (lá os nomes são os do jogo,
-# para o motor e as telas antigas acharem: ingame_player, ingame_player2, ingame_saber)
+def advanced_menu():
+	m = Menu("advancedcreateserver", True, "Criar partida: avançado")
+	m.onOpen = ["uiScript setui_dualforcepower"]
+	esc = [ESC, "close advancedcreateserver", "open createserver"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("CG_ADVANCED", "Advanced", "Avançado"), esc[1:], sub=tr("NAV_CREATE", "Create game", "Criar partida"))
+	gt = GT
+	yes_no_lim = [(tr("YES", "Yes", "Sim"), 0), (tr("NO", "No", "Não"), 1), (tr("AD_LIMITED", "Limited", "Limitado"), 2)]
+	rows(m, L, 190, 820, [
+		dict(kind="sec", text=tr("AD_COMBAT", "Combat", "Combate")),
+		dict(name="normal", type=T_YESNO, cvar="g_friendlyfire", text=tr("AD_FF", "Friendly fire", "Fogo amigo"), cvarTest=gt, showCvar=["2", "3", "4", "5"]),
+		dict(name="options", type=T_YESNO, cvar="g_weaponDisable", text=tr("AD_SABERONLY", "Sabers only", "Só sabres"), cvarTest=gt, hideCvar=["1", "2", "4"]),
+		dict(name="options", type=T_YESNO, cvar="g_duelWeaponDisable", text=tr("AD_SABERONLY", "Sabers only", "Só sabres"), cvarTest=gt, showCvar=["1", "2"]),
+		dict(name="options", type=T_YESNO, cvar="g_privateDuel", text=tr("AD_CHALLENGE", "Allow saber challenge", "Permitir desafio de sabre"), cvarTest=gt, showCvar=["0", "3"]),
+		dict(name="normal", type=T_OWNERDRAW, ownerdraw=286, text=tr("AD_MASTERY", "Force mastery", "Domínio da Força"), cvarTest=gt, hideCvar=["4"]),
+		dict(name="options", type=T_YESNO, cvar="g_forcePowerDisable", text=tr("AD_NOFORCE", "No Force", "Sem a Força"), cvarTest=gt, hideCvar=["1", "2", "4"],
+			 action=["uiScript forcePowersDisable", 'play "sound/interface/button1.wav"']),
+		dict(name="options", type=T_MULTI, cvar="g_forcePowerDisable", text=tr("AD_POWERS", "Force powers", "Poderes da Força"), cvarFloatList=yes_no_lim,
+			 cvarTest=gt, showCvar=["1", "2"], action=["uiScript dualForcePowers", 'play "sound/interface/button1.wav"']),
+		dict(name="expert", type=T_YESNO, cvar="g_saberLocking", text=tr("AD_LOCKS", "Saber locks", "Travamento de sabres")),
+		dict(kind="sec", text=tr("AD_RULES", "Game rules", "Regras do jogo")),
+		dict(name="expert", type=T_YESNO, cvar="g_teamautojoin", text=tr("AD_AUTOJOIN", "Auto join a team", "Entrar numa equipe sozinho")),
+		dict(name="options", type=T_YESNO, cvar="g_forceBasedTeams", text=tr("AD_SIDETEAMS", "Light and dark teams", "Equipes da Luz e do Lado Sombrio"), cvarTest=gt, showCvar=["3", "5"]),
+	])
+	rows(m, 1004, 190, 820, [
+		dict(kind="sec", text=tr("AD_SERVER", "Server", "Servidor")),
+		dict(name="auto_map_cycle", type=T_YESNO, cvar="g_autoMapCycle", text=tr("AD_CYCLE", "Change map automatically", "Trocar de mapa sozinho")),
+		dict(name="expert", type=T_YESNO, cvar="g_allowvote", text=tr("AD_VOTING", "Allow votes", "Permitir votações")),
+		dict(name="normal", type=T_MULTI, cvar="ui_dedicated", text=tr("AD_DEDICATED", "Dedicated server", "Servidor dedicado"),
+			 cvarFloatList=[(tr("NO", "No", "Não"), 0), (tr("AD_LAN", "Local network", "Rede local"), 1), (tr("AD_INTERNET", "Internet", "Internet"), 2)]),
+		dict(name="expert", type=T_EDIT, cvar="g_password", maxChars=24, text=tr("SB_PASSWORD", "Password", "Senha")),
+		dict(kind="sec", text=tr("AD_CONNECTION", "Connection", "Conexão")),
+		dict(name="normal", type=T_YESNO, cvar="sv_pure", text=tr("AD_PURE", "Pure server", "Servidor puro")),
+		dict(name="expert", type=T_YESNO, cvar="sv_allowdownload", text=tr("AD_DOWNLOAD", "Allow downloads", "Permitir downloads")),
+		dict(name="expert", type=9, cvar="sv_minping", maxChars=4, text=tr("AD_MINPING", "Minimum ping", "Ping mínimo")),
+		dict(name="expert", type=9, cvar="sv_maxping", maxChars=4, text=tr("AD_MAXPING", "Maximum ping", "Ping máximo")),
+		dict(name="expert", type=9, cvar="sv_maxrate", maxChars=6, text=tr("AD_MAXRATE", "Maximum rate", "Taxa máxima")),
+		dict(name="expert", type=9, cvar="sv_reconnectlimit", maxChars=3, text=tr("AD_RECONNECT", "Reconnect limit (s)", "Espera para reconectar (s)")),
+	])
+	primary(m, "done", tr("DONE", "Done", "Pronto"), [SND] + esc[1:])
+	hints(m, tr("HINTS_CREATE", "LEFT RIGHT:change|Esc:back", "LEFT RIGHT:mudar|Esc:voltar"))
+	return m
+
+
+def quick_menu():
+	m = Menu("quickgame", True, "Jogo rápido: modo, mapa e bots numa tela só")
+	m.onOpen = ["uiScript loadArenas", "uiScript checkforsiege"]
+	esc = [ESC, "close quickgame", "open main"]
+	m.onESC = esc
+	background(m, False)
+	title(m, tr("NAV_QUICK", "Quick game", "Jogo rápido"), esc[1:])
+	rows(m, L, 190, 500, [
+		("sec", tr("CG_GAME", "Match", "Partida")),
+		dict(name="solo_gametypefield", type=T_OWNERDRAW, ownerdraw=245, text=tr("SB_C_MODE", "Mode", "Modo"), action=[SND, "uiScript checkforsiege"]),
+		*limit_rows(),
+		dict(name="expert_button", type=T_SLIDER, cvarFloat=("sv_maxclients", 8, 2, 32), text=tr("SB_C_PLAYERS", "Players", "Jogadores")),
+		("sec", "Bots"),
+		dict(name="expert_button", type=T_SLIDER, cvarFloat=("bot_minplayers", 0, 0, 32), text=tr("CG_MINPLAYERS", "Fill up to", "Completar até")),
+		dict(name="difficulty_button", type=T_OWNERDRAW, ownerdraw=207, text=tr("AB_SKILL", "Level", "Nível")),
+		("sec", tr("RC_RULES", "Rules", "Regras")), PRESET_ROW, *saber_rows(),
+		dict(name="options", type=T_YESNO, cvar="g_forcePowerDisable", text=tr("AD_NOFORCE", "No Force", "Sem a Força"), cvarTest=GT, hideCvar=["4"], action=["uiScript forcePowersDisable", SND]),
+		dict(name="normal", type=T_OWNERDRAW, ownerdraw=286, text=tr("AD_MASTERY", "Force mastery", "Domínio da Força"), cvarTest=GT, hideCvar=["4"])], gap=24)
+	map_column(m)
+	slot_column(m, False)
+	primary(m, "accept", tr("PLAY_NOW", "Play", "Jogar"), [SND, "uiScript weaponDisable", 'setcvar ui_singlePlayerActive "1"', "uiScript StartServer", "close quickgame"], DX, 896, DW)
+	hints(m, tr("HINTS_CREATE", "LEFT RIGHT:change|Esc:back", "LEFT RIGHT:mudar|Esc:voltar"))
+	return m
+
+
+# ------------------------------------------------------------------ personagem
+# nomes das telas: menu principal ou dentro do jogo (lá os nomes são os do jogo, para o motor achar)
 CHAR_MAIN = dict(model="playerMenu", custom="playerMenu2", saber="saberMenu", profile="playerProfile", force=None, home="main", ingame=False)
-CHAR_GAME = dict(model="ingame_player", custom="ingame_player2", saber="ingame_saber", profile="ingame_profile", force="ingame_playerforce",
-				 home="ingame", ingame=True)
+CHAR_GAME = dict(model="ingame_player", custom="ingame_player2", saber="ingame_saber", profile="ingame_profile", force="ingame_playerforce", home="ingame", ingame=True)
+HINTS_CHAR = tr("HINTS_CHAR", "Q E:change tab|Enter:choose|Esc:back", "Q E:trocar de aba|Enter:escolher|Esc:voltar")
 
 
-def char_tabs(m, current, N=CHAR_MAIN):
-	tabs = [(N["model"], tr("CH_TAB_MODEL", "Model", "Modelo")), (N["custom"], tr("CH_TAB_CUSTOM", "Custom", "Personalizar")),
-			(N["saber"], tr("CH_TAB_SABER", "Saber", "Sabre"))]
+def char_head(m, current, N, esc):
+	title(m, tr("NAV_PROFILE", "Character", "Personagem"), esc)
+	tabs = [(N["model"], tr("CH_TAB_MODEL", "Model", "Modelo")), (N["custom"], tr("CH_TAB_CUSTOM", "Custom", "Personalizar")), (N["saber"], tr("CH_TAB_SABER", "Saber", "Sabre"))]
 	if N["force"]:
-		tabs.append((N["force"], tr("CH_TAB_FORCE", "Force", "Força")))
-	tabs.append((N["profile"], tr("CH_TAB_PROFILE", "Profile", "Perfil")))	# 1.3.1
-	tw = 86 if N["force"] else 110
-	x = 40
+		tabs.append((N["force"], tr("CH_FORCE", "Force", "Força")))
+	tabs.append((N["profile"], tr("CH_TAB_PROFILE", "Profile", "Perfil")))
+	x = L
 	for name, label in tabs:
 		act = [SND]
 		if current == N["saber"]:
@@ -1757,283 +1632,491 @@ def char_tabs(m, current, N=CHAR_MAIN):
 			act.append('uiScript "updatecharmodel"')
 		if name == N["force"]:
 			act.append("uiScript updateForceStatus")
-		act += ["close " + current, "open " + name]
-		kw = dict(name="tab_" + name, type=T_BUTTON, style=SEGMENT, r=(x, 62, tw, 22), text=label, action=act)
+		w = round(label_w(label, "inter-latin-600-normal.ttf", 19) + 62)
+		kw = dict(name="tab_" + name, type=T_BUTTON, style=TAB, r=(x, 152, w, 46), text=label, action=act + ["close " + current, "open " + name])
 		if name == current:
 			kw["rsSel"] = ("", "")
 			kw["action"] = [SND]
 		m.add(**kw)
-		x += tw + 4
+		x += w - 2
 
 
-def char_model(m):
-	# o boneco 3D do personagem personalizado (cvar ui_char_model), grande à direita
-	m.add(name="character", type=7, r=(140, 84, 1000, 1000), decoration=True,
-		  raw=['model_g2anim\t\t"BOTH_WALK1"', 'asset_model\t\t"ui_char_model"', "model_angle\t\t180",
-			   "model_g2mins\t\t-10 -15 -10", "model_g2maxs\t\t20 15 30", "model_rotation\t\t50", "model_fovx\t\t50",
-			   "model_fovy\t\t50", "isCharacter\t\t1"])
-
-
-# ------------------------------------------------------------------ perfil (1.3.1)
-def profile_menu(N=CHAR_MAIN):
-	"""os números do jogador (cvar rs_profile, contados no cgame; ui_resolve.c prepara as cvars ui_rsPf*)"""
-	ing = N["ingame"]
-	m = Menu(N["profile"], not ing, "Perfil: os seus numeros" + (" (no jogo)" if ing else ""))
-	esc = ['play "sound/interface/esc.wav"', "close " + N["profile"], "open " + N["home"]]
-	m.onOpen = ["uiScript rs_profileModel", "hide pf_confirm", "show pf_reset"]
-	m.onESC = esc
-	background(m, ing)
-	m.add(name="character", type=7, r=(4, 128, 322, 322), decoration=True,
-		  raw=['model_g2anim\t\t"BOTH_STAND1"', 'asset_model\t\t"models/players/kyle/model.glm"', "model_angle\t\t200",
-			   "model_g2mins\t\t-10 -15 -10", "model_g2maxs\t\t20 15 30", "model_rotation\t\t50", "model_fovx\t\t50",
-			   "model_fovy\t\t50", "isCharacter\t\t1"])
-	title(m, tr("CH_TITLE", "Character", "Personagem"), tr("BACK_GAME", "Back", "Voltar") if ing else "@RS_BACK", esc[1:])
-	char_tabs(m, N["profile"], N)
-	m.add(name="me", style=PLAYERCARD, r=(40, 100, 220, 34), decoration=True)
-	for i, l in enumerate([tr("PF_ALL", "All", "Tudo"), tr("PF_PEOPLE", "Players", "Pessoas"), "Bots"]):
-		m.add(name="who_%d" % i, type=T_BUTTON, style=SEGMENT, r=(622 + i * 65, 62, 62, 22), rsAnchor=RIGHT, text=l,
-			  rsSel=("ui_rsPfWho", str(i)), action=[SND, "setcvar ui_rsPfWho %d" % i])
-	x0, w, g = 320, 119, 6
-	faint = "0.949 0.965 0.98 0.55"
-	big = [(tr("PF_KILLS", "Kills", "Kills"), "ui_rsPfKills", dict(text=tr("PF_KILLS_S", "opponents defeated", "adversários derrotados"))),
-		   (tr("PF_DUELS", "Duels won", "Duelos vencidos"), "ui_rsPfDuels", dict(cvar="ui_rsPfDuelsPct")),
-		   (tr("PF_PB", "Perfect blocks", "Perfeitos"), "ui_rsPfPerfect", dict(cvar="ui_rsPfPerfectPct")),
-		   (tr("PF_STREAK", "Best streak", "Melhor sequência"), "ui_rsPfStreak", dict(text=tr("PF_STREAK_S", "kills without dying", "kills sem morrer")))]
-	for i, (label, cv, sub) in enumerate(big):
-		x = x0 + i * (w + g)
-		m.add(name="pfp%d" % i, style=PANEL, r=(x, 100, w, 62), rsAnchor=RIGHT, decoration=True)
-		m.add(name="pfl%d" % i, style=TEXT, r=(x + 10, 107, w - 14, 10), rsAnchor=RIGHT, text=label, font=F_TEXTB, textscale=0.68, forecolor=faint, decoration=True)
-		m.add(name="pfv%d" % i, style=TEXT, r=(x + 10, 119, w - 14, 26), rsAnchor=RIGHT, cvar=cv, font=F_DISPB, textscale=2.5,
-			  forecolor="0.949 0.965 0.98 1", decoration=True)
-		m.add(name="pfs%d" % i, style=TEXT, r=(x + 10, 148, w - 14, 9), rsAnchor=RIGHT, font=F_TEXT, textscale=0.6, forecolor="0.247 0.878 1 0.8", decoration=True, **sub)
-	cw = 240
-	for key, x, sec, rows in (
-		("a", x0, tr("PF_COMBAT", "Combat", "Combate"), [
-			(tr("PF_DEATHS", "Deaths", "Mortes"), "ui_rsPfDeaths"), (tr("PF_KD", "Kills per death", "Kills por morte"), "ui_rsPfKD"),
-			(tr("PF_DEC", "Decisive blows", "Golpes decisivos"), "ui_rsPfDecisive"),
-			(tr("PF_SHOT", "Returned shots that hit", "Tiros devolvidos que acertaram"), "ui_rsPfShots")]),
-		("b", x0 + cw + 14, tr("PF_DU", "Duels", "Duelos"), [
-			(tr("PF_DW", "Won", "Vencidos"), "ui_rsPfWon"), (tr("PF_DT", "Total", "Total"), "ui_rsPfTotal"),
-			(tr("PF_DS", "Best win streak", "Melhor sequência de vitórias"), "ui_rsPfDuelStreak"),
-			(tr("PF_DB", "Won without losing health", "Vencidos sem perder vida"), "ui_rsPfClean")])):
-		m.add(name="pfsec_" + key, style=SECTION, r=(x, 182, cw, 14), rsAnchor=RIGHT, text=sec, decoration=True)
-		for i, (lab, cv) in enumerate(rows):
-			m.add(name="pfkv_%s%d" % (key, i), style=KV, r=(x, 202 + i * 21, cw, 20), rsAnchor=RIGHT, decoration=True, text=lab, cvar=cv)
-	m.add(name="note", style=TEXT, r=(x0, 300, 494, 14), rsAnchor=RIGHT, font=F_TEXT, textscale=0.68, forecolor="0.949 0.965 0.98 0.45", decoration=True,
-		  text=tr("PF_NOTE", "Saved on this computer. Only you can see it. Bots includes NPCs.", "Guardado neste computador. Só você vê. Bots inclui os NPCs."))
-	m.add(name="reset", group="pf_reset", type=T_BUTTON, style=GHOST, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("PF_RESET", "Reset numbers", "Zerar números"),
-		  action=[SND, "hide pf_reset", "show pf_confirm"])
-	m.add(name="reset_q", group="pf_confirm", style=TEXT, r=(414, 410, 200, 26), rsAnchor=RIGHT, visible=0, textalign=2, font=F_TEXT, textscale=0.76,
-		  forecolor="0.949 0.965 0.98 0.8", decoration=True, text=tr("PF_RESET_Q", "Erase all of them for good?", "Apagar todos de vez?"))
-	m.add(name="reset_yes", group="pf_confirm", type=T_BUTTON, style=GHOST, r=(624, 410, 92, 26), rsAnchor=RIGHT, visible=0, rsColor=RED, text=tr("PF_RESET_Y", "Erase", "Apagar"),
-		  action=[SND, "uiScript rs_profileReset", "hide pf_confirm", "show pf_reset"])
-	m.add(name="reset_no", group="pf_confirm", type=T_BUTTON, style=GHOST, r=(722, 410, 92, 26), rsAnchor=RIGHT, visible=0, text=tr("PF_RESET_N", "Keep", "Manter"),
-		  action=[SND, "hide pf_confirm", "show pf_reset"])
-	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
-	return m
-
-
-def char_done(m, N, update):
-	"""botão da direita embaixo nas abas Personalizar e Sabre dentro do jogo: volta para Modelo, onde fica o Aplicar"""
-	m.add(name="done", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_DONE", "Done", "Pronto"),
-		  descText=tr("CH_DONE_D", "Keep these choices and go back to Model to apply.", "Guarda estas escolhas e volta para Modelo para aplicar."),
-		  action=[SND, update, "close " + m.name, "open " + N["model"]])
+def body(m, r, script_kyle=True, anim="BOTH_STAND1", angle=200, model=None):
+	m.add(name="character", type=7, r=r, decoration=True,
+		  raw=['model_g2anim\t\t"%s"' % anim, 'asset_model\t\t"%s"' % (model or "models/players/kyle/model.glm"), "model_angle\t\t%d" % angle,
+			   "model_g2mins\t\t-10 -15 -10", "model_g2maxs\t\t20 15 30", "model_rotation\t\t50", "model_fovx\t\t50", "model_fovy\t\t50", "isCharacter\t\t1"])
 
 
 def player_menu(N=CHAR_MAIN):
 	ing = N["ingame"]
 	m = Menu(N["model"], not ing, "Personagem: nome, cor da equipe e modelo" + (" (no jogo)" if ing else ""))
-	m.onOpen = ['uiScript update "ui_GetName"'] + (["uiScript updateForceStatus"] if ing else [])
+	m.onOpen = ['uiScript update "ui_GetName"'] + (["uiScript updateForceStatus"] if ing else []) + ["uiScript rs_profileModel"]
 	m.onClose = ['uiScript update "ui_SetName"'] + (["uiScript updateForceStatus"] if ing else [])
-	esc = ['play "sound/interface/esc.wav"', "close " + N["model"], "open " + N["home"]]
+	esc = [ESC, "close " + N["model"], "open " + N["home"]]
 	m.onESC = esc
-	background(m, ing)
-	title(m, tr("CH_TITLE", "Character", "Personagem"), tr("BACK_GAME", "Back", "Voltar") if ing else "@RS_BACK", esc[1:])
-	char_tabs(m, N["model"], N)
-	m.add(name="namefield", type=T_EDIT, style=ROW, r=(40, 94, 300, 22), cvar="ui_Name", maxChars=32,
-		  text=tr("CH_NAME", "Name", "Nome"), descText=tr("CH_NAME_D", "Your name in the game. Colors with ^1 to ^7.", "Seu nome no jogo. Cores com ^1 a ^7."),
-		  action=[SND])
-	m.add(name="setcolor", type=T_OWNERDRAW, ownerdraw=287, style=ROW, r=(346, 94, 254, 22), rsAnchor=STRETCH,
-		  text=tr("CH_TEAMCOLOR", "Team colors", "Cores da equipe"), action=[SND])
-	m.add(name="sec_heads", style=SECTION, r=(40, 128, 560, 14), rsAnchor=STRETCH, text=tr("CH_MODELS", "Models", "Modelos"), decoration=True)
-	m.add(name="headlist", type=T_LISTBOX, style=IMAGELIST, r=(40, 148, 560, 252), rsAnchor=STRETCH, feeder=12, elementwidth=62,
-		  elementheight=62, elementtype=1, action=[SND])
-	m.add(name="me", style=PLAYERCARD, r=(614, 94, 200, 34), rsAnchor=RIGHT, decoration=True)
-	m.add(name="custom", type=T_BUTTON, style=CHOICE, r=(614, 140, 200, 44), rsAnchor=RIGHT,
-		  text=tr("CH_CUSTOM", "Custom character", "Personagem próprio"),
-		  rsSub=tr("CH_CUSTOM_D", "Species, colors, head, torso and legs.", "Espécie, cores, cabeça, tronco e pernas."),
-		  action=[SND, "close " + N["model"], "open " + N["custom"]])
-	m.add(name="saber", type=T_BUTTON, style=CHOICE, r=(614, 190, 200, 44), rsAnchor=RIGHT,
-		  text=tr("CH_SABER", "Lightsaber", "Sabre de luz"),
-		  rsSub=tr("CH_SABER_D", "Single, two sabers or staff; hilt and blade.", "Um, dois sabres ou bastão; cabo e lâmina."),
-		  action=[SND, "close " + N["model"], "open " + N["saber"]])
-	note_y = 252
-	if ing:
-		# Força: a tela de poderes do jogo (posto, lado e pontos), escondida nos modos em que ela não vale
-		m.add(name="configforcebutton", type=T_BUTTON, style=CHOICE, r=(614, 240, 200, 44), rsAnchor=RIGHT,
-			  text=tr("CH_FORCE", "The Force", "A Força"),
-			  rsSub=tr("CH_FORCE_D", "Rank, side and powers.", "Posto, lado e poderes."),
-			  cvarTest="ui_about_gametype", hideCvar=["1", "2"],
-			  action=[SND, "uiScript updateForceStatus", "close " + N["model"], "open " + N["force"]])
-		note_y = 302
-	side_note(m, 614, note_y, 200, tr("CH_NOTE", "Tip", "Dica"),
-			  tr("CH_NOTE_D", "Pick a model here, or build your own in Custom. Team colors show how it looks in team games.",
-				 "Escolha um modelo aqui ou monte o seu em Personalizar. Cores da equipe mostram como fica nos jogos em equipe."), h=80)
+	background(m, ing, "model")
+	body(m, (1040, 150, 820, 820))
+	char_head(m, N["model"], N, esc[1:])
+	rows(m, L, 236, 760, [
+		("sec", tr("CH_YOU", "You", "Você")),
+		dict(name="namefield", type=T_EDIT, cvar="ui_Name", maxChars=32, text=tr("CG_NAME", "Name", "Nome")),
+		dict(name="setcolor", type=T_OWNERDRAW, ownerdraw=287, text=tr("CH_TEAMCOLOR", "Team colors", "Cores da equipe"))])
+	section(m, L, 384, 760, tr("CH_MODELS", "Models", "Modelos"))
+	m.add(name="headlist", type=T_LISTBOX, style=IMAGELIST, r=(L - 4, 414, 768, 540), feeder=12, elementwidth=124, elementheight=135, elementtype=1, action=[SND, "uiScript rs_profileModel"])
 	if ing:
 		# mesmos nomes e grupos do original: o jogo mostra um ou outro (UI_UpdateForceStatus)
-		m.add(name="applycurrent", group="playerapply", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
-			  text=tr("CH_APPLY", "Apply", "Aplicar"),
-			  descText=tr("CH_APPLY_D", "Apply the changes and go back to the game.", "Aplica as mudanças e volta ao jogo."),
-			  action=[SND, 'uiScript setForce "none"', "uiScript closeingame"])
-		m.add(name="applyjoin", group="playerforcejoin", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
-			  text=tr("CH_JOIN", "Join game", "Entrar no jogo"),
-			  descText=tr("CH_JOIN_D", "Apply the changes and join the game.", "Aplica as mudanças e entra no jogo."),
-			  action=[SND, 'uiScript setForce "free"', "uiScript closeingame"])
+		primary(m, "applycurrent", tr("APPLY", "Apply", "Aplicar"), [SND, 'uiScript setForce "none"', "uiScript closeingame"], group="playerapply")
+		primary(m, "applyjoin", tr("CH_JOIN", "Join game", "Entrar no jogo"), [SND, 'uiScript setForce "free"', "uiScript closeingame"], group="playerforcejoin")
 	else:
-		m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
-			  action=[SND, "close all", "open saberMenu"])
-	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
+		primary(m, "next", tr("DONE", "Done", "Pronto"), [SND] + esc[1:])
+	hints(m, HINTS_CHAR)
 	return m
+
+
+def char_done(m, N, update):
+	if N["ingame"]:	# volta para Modelo, onde fica o Aplicar
+		primary(m, "done", tr("DONE", "Done", "Pronto"), [SND, update, "close " + m.name, "open " + N["model"]])
+	else:
+		primary(m, "apply", tr("APPLY", "Apply", "Aplicar"), [SND, update, "close " + m.name, "open main"])
 
 
 def player2_menu(N=CHAR_MAIN):
 	ing = N["ingame"]
-	m = Menu(N["custom"], not ing, "Personagem proprio: especie, cor e partes" + (" (no jogo)" if ing else ""))
+	m = Menu(N["custom"], not ing, "Personagem próprio: espécie, cor e partes" + (" (no jogo)" if ing else ""))
 	m.onOpen = ['uiScript "getcharcvars"', 'uiScript "character"', "show heads", "hide torso", "hide lower"]
 	if ing:
 		m.onClose = ["uiScript updateForceStatus"]
-	esc = ['play "sound/interface/esc.wav"', "close " + N["custom"], "open " + N["model"]]
+	esc = [ESC, "close " + N["custom"], "open " + N["model"]]
 	m.onESC = esc
-	background(m, ing)
-	char_model(m)
-	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
-	char_tabs(m, N["custom"], N)
-	x, w = 40, 340
-	m.add(name="speciesbut", type=T_MULTI, style=ROW, r=(x, 94, w, 22), text=tr("CH_SPECIES", "Species", "Espécie"),
-		  cvar="ui_char_model", feeder=19, raw=["cvarStrList\t\tfeeder"],
-		  action=[SND, 'uiScript "characterchanged"', 'uiScript "resetcharacterlistboxes"'])
-	m.add(name="sec_color", style=SECTION, r=(x, 128, w, 14), text=tr("CH_COLOR", "Color", "Cor"), decoration=True)
-	m.add(name="colorbox", group="tints", type=T_LISTBOX, style=IMAGELIST, r=(x, 148, w, 52), feeder=23, elementwidth=34,
-		  elementheight=34, elementtype=1, raw=["horizontalscroll"], action=['play "sound/interface/choose_color.wav"'])
-	m.add(name="sec_parts", style=SECTION, r=(x, 212, w, 14), text=tr("CH_PARTS", "Appearance", "Aparência"), decoration=True)
-	parts = [("headbut", "heads", tr("CH_HEAD", "Head", "Cabeça")), ("torsobut", "torso", tr("CH_TORSO", "Torso", "Tronco")),
-			 ("legsbut", "lower", tr("CH_LEGS", "Legs", "Pernas"))]
-	px = x
-	for nm, grp, label in parts:
-		others = [g for _, g, _ in parts if g != grp]
-		m.add(name=nm, type=T_BUTTON, style=SEGMENT, r=(px, 232, 110, 20), text=label, rsGroupSel=grp,
-			  action=[SND, "show " + grp] + ["hide " + o for o in others])
-		px += 115
-	lists = [("headlistbox", "heads", 20, 'play "sound/interface/choose_head.wav"'),
-			 ("torsolistbox", "torso", 21, 'play "sound/interface/choose_torso.wav"'),
-			 ("lowerlistbox", "lower", 22, 'play "sound/interface/choose_head.wav"')]
-	for nm, grp, fd, sndp in lists:
-		m.add(name=nm, group=grp, type=T_LISTBOX, style=IMAGELIST, r=(x, 260, w, 96), feeder=fd, elementwidth=76,
-			  elementheight=76, elementtype=1, forecolor="-1", raw=["horizontalscroll"], action=[sndp, 'uiScript "char_skin"'])
-	if ing:
-		char_done(m, N, 'uiScript "updatecharmodel"')
-	else:
-		m.add(name="next", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_NEXT", "Saber", "Sabre"),
-			  action=[SND, "close all", 'uiScript "updatecharmodel"', "open saberMenu"])
-	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
+	background(m, ing, "model")
+	body(m, (315, 189, 2250, 2250), anim="BOTH_WALK1", angle=180, model="ui_char_model")
+	char_head(m, N["custom"], N, esc[1:])
+	w = 760
+	rows(m, L, 236, w, [("sec", tr("CH_BASE", "Base", "Base")),
+		dict(name="speciesbut", type=T_MULTI, text=tr("CH_SPECIES", "Species", "Espécie"), cvar="ui_char_model", feeder=19, raw=["cvarStrList\t\tfeeder"],
+			 action=[SND, 'uiScript "characterchanged"', 'uiScript "resetcharacterlistboxes"'])])
+	section(m, L, 336, w, tr("CH_COLOR", "Color", "Cor"))
+	m.add(name="colorbox", group="tints", type=T_LISTBOX, style=IMAGELIST, r=(L - 4, 366, w + 8, 110), feeder=23, elementwidth=85, elementheight=85, elementtype=1, raw=["horizontalscroll"],
+		  action=['play "sound/interface/choose_color.wav"'])
+	section(m, L, 502, w, tr("CH_PARTS", "Appearance", "Aparência"))
+	parts = [("headbut", "heads", tr("CH_HEAD", "Head", "Cabeça")), ("torsobut", "torso", tr("CH_TORSO", "Torso", "Tronco")), ("legsbut", "lower", tr("CH_LEGS", "Legs", "Pernas"))]
+	segments(m, L, 540, w, [(nm, label, dict(rsGroupSel=grp, action=[SND, "show " + grp] + ["hide " + g for _, g, _ in parts if g != grp])) for nm, grp, label in parts], prefix="part")
+	for nm, grp, fd, snd in (("headlistbox", "heads", 20, "choose_head"), ("torsolistbox", "torso", 21, "choose_torso"), ("lowerlistbox", "lower", 22, "choose_head")):
+		m.add(name=nm, group=grp, type=T_LISTBOX, style=IMAGELIST, r=(L - 4, 600, w + 8, 220), feeder=fd, elementwidth=192, elementheight=192, elementtype=1, forecolor="-1", raw=["horizontalscroll"],
+			  action=['play "sound/interface/%s.wav"' % snd, 'uiScript "char_skin"'])
+	char_done(m, N, 'uiScript "updatecharmodel"')
+	hints(m, HINTS_CHAR)
 	return m
 
 
 def trail_styles():
-	return [(tr("TRAIL_RS", "Resolve", "Resolve"), 2), (tr("TRAIL_SHARP", "Precise", "Preciso"), 3), (tr("TRAIL_JKA", "Classic (JKA)", "Clássico (JKA)"), 1), (tr("TRAIL_OFF", "No trail", "Sem rastro"), 0)]
+	return [("Resolve", 2), (tr("TRAIL_SHARP", "Precise", "Preciso"), 3), (tr("TRAIL_JKA", "Classic (JKA)", "Clássico (JKA)"), 1), (tr("TRAIL_OFF", "No trail", "Sem rastro"), 0)]
 
 
 def saber_menu(N=CHAR_MAIN):
 	ing = N["ingame"]
-	m = Menu(N["saber"], not ing, "Sabre: tipo, cabo e cor da lamina" + (" (no jogo)" if ing else ""))
-	m.onOpen = ["uiScript setsaberboxesandhilts", 'uiScript "getsabercvars"', 'uiScript "saber_hilt"', 'uiScript "saber_color"',
-				'uiScript "saber2_hilt"', 'uiScript "saber2_color"', "uiScript getsaberhiltinfo"]
-	esc = ['play "sound/interface/esc.wav"', 'uiScript "updatesabercvars"', "close " + N["saber"], "open " + N["model"]]
+	m = Menu(N["saber"], not ing, "Sabre: tipo, cabo, cristal, estilo e rastro" + (" (no jogo)" if ing else ""))
+	m.onOpen = ["uiScript setsaberboxesandhilts", 'uiScript "getsabercvars"', 'uiScript "saber_hilt"', 'uiScript "saber_color"', 'uiScript "saber2_hilt"', 'uiScript "saber2_color"', "uiScript getsaberhiltinfo"]
+	esc = [ESC, 'uiScript "updatesabercvars"', "close " + N["saber"], "open " + N["model"]]
 	m.onESC = esc
-	background(m, ing)
+	background(m, ing, "model")
 	# lâminas em 3D à direita (o jogo monta o cabo e a cor pelas cvars ui_saber*)
-	m.add(name="saber", type=7, r=(330, -70, 620, 620), decoration=True,
-		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber\t\t\t1", "model_angle\t\t180",
-			   "model_rotation\t\t20", "model_g2mins\t\t0 0 0", "model_g2maxs\t\t20 20 20", "model_fovx\t\t75", "model_fovy\t\t75"])
-	m.add(name="saber2", type=7, r=(330, -40, 620, 620), decoration=True, cvarTest="ui_saber_type", hideCvar=["single", "staff"],
-		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber2\t\t1", "model_angle\t\t180",
-			   "model_rotation\t\t20", "model_g2mins\t\t0 0 0", "model_g2maxs\t\t20 20 20", "model_fovx\t\t75", "model_fovy\t\t75"])
-	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
-	char_tabs(m, N["saber"], N)
-	x, w = 40, 300
-	m.add(name="sec_type", style=SECTION, r=(x, 94, w, 14), text=tr("SB2_TYPE", "Type", "Tipo"), decoration=True)
+	common = ["model_angle\t\t180", "model_rotation\t\t20", "model_g2mins\t\t0 0 0", "model_g2maxs\t\t20 20 20", "model_fovx\t\t75", "model_fovy\t\t75"]
+	m.add(name="saber", type=7, r=(760, -157, 1395, 1395), decoration=True, raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber\t\t\t1"] + common)
+	m.add(name="saber2", type=7, r=(760, -90, 1395, 1395), decoration=True, cvarTest="ui_saber_type", hideCvar=["single", "staff"],
+		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber2\t\t1"] + common)
+	char_head(m, N["saber"], N, esc[1:])
+	x, w = L, 760
+	st = "ui_saber_type"
+	section(m, x, 236, w, tr("SB2_TYPE", "Type", "Tipo"))
 	refresh = ['uiScript "saber_type"', 'uiScript "saber_hilt"', 'uiScript "saber_color"', 'uiScript "saber2_hilt"', 'uiScript "saber2_color"']
-	types = [("typebut_single", "single", tr("SB2_SINGLE", "One saber", "Um sabre"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "none"']),
-			 ("typebut_dual", "dual", tr("SB2_DUAL", "Two sabers", "Dois sabres"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "single_1"']),
-			 ("typebut_staff", "staff", tr("SB2_STAFF", "Staff", "Bastão"), ['setcvar ui_saber "dual_1"', 'setcvar ui_saber2 "none"'])]
-	tx = x
-	for nm, val, label, extra in types:
-		m.add(name=nm, type=T_BUTTON, style=SEGMENT, r=(tx, 114, 96, 22), text=label, rsSel=("ui_saber_type", val),
-			  action=['play "sound/interface/choose_saber.wav"', 'setcvar ui_saber_type "%s"' % val] + refresh[:1] + extra + refresh[1:])
-		tx += 100
-	m.add(name="sec_hilt", style=SECTION, r=(x, 148, w, 14), text=tr("SB2_HILT", "Hilt", "Cabo"), decoration=True)
-	hl = dict(type=T_LISTBOX, style=LIST, elementwidth=120, elementheight=18, elementtype=0, cvarTest="ui_saber_type")
-	m.add(name="hiltbut", r=(x, 167, w, 78), feeder=0x2b, hideCvar=["staff", "dual"],
-		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut_staves", r=(x, 167, w, 78), feeder=0x2c, hideCvar=["single", "dual"],
-		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberstaff"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut1", r=(x, 167, w // 2 - 3, 78), feeder=0x2b, hideCvar=["single", "staff"],
-		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt1"', 'uiScript "saber_hilt"'], **hl)
-	m.add(name="hiltbut2", r=(x + w // 2 + 3, 167, w // 2 - 3, 78), feeder=0x2b, hideCvar=["single", "staff"],
-		  action=['play "sound/interface/choose_hilt.wav"', 'uiScript "setscreensaberhilt2"', 'uiScript "saber2_hilt"'], **hl)
-	m.add(name="sec_color", style=SECTION, r=(x, 250, w, 14), text=tr("SB2_KYBER", "Kyber crystal", "Cristal kyber"), decoration=True)
-	colors = [("blue", "0.25 0.55 1 1"), ("green", "0.25 1 0.35 1"), ("orange", "1 0.55 0.1 1"), ("purple", "0.75 0.3 1 1"),
-			  ("yellow", "1 0.92 0.2 1"), ("red", "1 0.15 0.18 1"), ("rgb", "1 1 1 1")]
+	segments(m, x, 270, w, [(val, label, dict(rsSel=(st, val), action=['play "sound/interface/choose_saber.wav"', 'setcvar ui_saber_type "%s"' % val] + refresh[:1] + extra + refresh[1:])) for val, label, extra in (
+		("single", tr("SB2_SINGLE", "One saber", "Um sabre"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "none"']),
+		("dual", tr("SB2_DUAL", "Two sabers", "Dois sabres"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "single_1"']),
+		("staff", tr("SB2_STAFF", "Staff", "Bastão"), ['setcvar ui_saber "dual_1"', 'setcvar ui_saber2 "none"']))], prefix="typebut")
+	section(m, x, 338, w, tr("SB2_HILT", "Hilt", "Cabo"))
+	hl = dict(type=T_LISTBOX, style=LIST, elementwidth=120, elementheight=42, elementtype=0, cvarTest=st, rsUnit=tr("INUSE", "in use", "em uso"))
+	hs = 'play "sound/interface/choose_hilt.wav"'
+	half = w / 2 - 8
+	for nm, hx, hw, fd, hide, scr, upd in (("hiltbut", x, w, 0x2b, ["staff", "dual"], "setscreensaberhilt", "saber_hilt"), ("hiltbut_staves", x, w, 0x2c, ["single", "dual"], "setscreensaberstaff", "saber_hilt"),
+										   ("hiltbut1", x, half, 0x2b, ["single", "staff"], "setscreensaberhilt1", "saber_hilt"), ("hiltbut2", x + w / 2 + 8, half, 0x2b, ["single", "staff"], "setscreensaberhilt2", "saber2_hilt")):
+		m.add(name=nm, r=(hx, 364, hw, 42 * 5), feeder=fd, hideCvar=hide, action=[hs, 'uiScript "%s"' % scr, 'uiScript "%s"' % upd], **hl)
+	section(m, x, 600, w, tr("SB2_KYBER", "Kyber crystal", "Cristal kyber"))
+	colors = [("blue", "0.25 0.55 1 1"), ("green", "0.25 1 0.35 1"), ("orange", "1 0.55 0.1 1"), ("purple", "0.75 0.3 1 1"), ("yellow", "1 0.92 0.2 1"), ("red", "1 0.15 0.18 1"), ("rgb", "1 1 1 1")]
+	cw = (w - 6 * 8) / 7
 	for row, (cv, suffix) in enumerate((("ui_saber_color", ""), ("ui_saber2_color", "2"))):
-		yy = 268 + row * 38
-		extra = dict(cvarTest="ui_saber_type", hideCvar=["single", "staff"]) if row else {}
+		extra = dict(cvarTest=st, hideCvar=["single", "staff"]) if row else {}	# a coluna se fecha sem a segunda fila
 		for i, (cn, rgb) in enumerate(colors):
-			m.add(name="%sicon%s" % (cn, suffix), type=T_BUTTON, style=SWATCH, r=(x + i * 43, yy, 38, 30), rsColor=rgb,
-				  rsSel=(cv, cn), action=['play "sound/interface/choose_blade.wav"', 'setcvar %s "%s"' % (cv, cn)], **extra)
-	# 1.1.0: conjunto de estilos de luta, só com um sabre (no lugar da segunda fila de cristais)
-	m.add(name="sec_style", style=SECTION, r=(x, 311, w, 14), decoration=True, text=tr("SB2_STYLES", "Fighting styles", "Estilos de luta"),
-		  cvarTest="ui_rsStyleShow", hideCvar=["0"])
-	for i, (val, lab) in enumerate((("0", tr("ST_CLASSIC", "Classic", "Clássico")), ("4", "Desann + 1"), ("5", "Tavion + 1"), ("6", tr("ST_PISTOL", "Saber & Blaster Pistol", "Saber & Blaster Pistol")))):
-		m.add(name="style_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + [0, 66, 134, 202][i], 329, [62, 64, 64, 98][i], 20), text=lab, rsSel=("rs_styleMain", val),
-			  cvarTest="ui_rsStyleShow", hideCvar=["0"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_styleMain "%s"' % val])
-	m.add(name="style_note", style=TEXT, r=(x + 2, 355, w, 16), decoration=True, font=F_TEXT, textscale=0.68, forecolor="0.949 0.965 0.98 0.5", cvarTest="ui_rsStyleShow", showCvar=["1"],
-		  text=tr("ST_CLASSIC_D", "The style key goes through Fast, Medium and Strong.", "A tecla de estilo passa por Rápido, Médio e Forte."))
-	for i, (val, lab) in enumerate((("1", tr("ST_FAST", "Fast", "Rápido")), ("2", tr("ST_MEDIUM", "Medium", "Médio")), ("3", tr("ST_STRONG", "Strong", "Forte")))):
-		m.add(name="stylepair_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + i * 100, 353, 96, 20), text=lab, rsSel=("rs_stylePair", val),
-			  cvarTest="ui_rsStyleShow", showCvar=["2"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_stylePair "%s"' % val])
-	# 1.2.2: Saber & Blaster Pistol usa os golpes de um dos dois; pose e câmera ficam em F7 > Saber & Blaster Pistol
-	for i, (val, lab) in enumerate((("4", "Desann"), ("5", "Tavion"))):
-		m.add(name="stylepistol_%s" % val, type=T_BUTTON, style=SEGMENT, r=(x + i * 152, 353, 148, 20), text=lab, rsSel=("rs_pistolStyle", val),
-			  cvarTest="ui_rsStyleShow", showCvar=["3"], action=['play "sound/interface/choose_saber.wav"', 'setcvar rs_pistolStyle "%s"' % val])
-	# cor livre: barras embaixo da prévia, na coluna do sabre que está com o cristal RGB
-	rx, rw, ry = 372, 284, 352
-	rgbs = [("R", "0.95 0.25 0.25 1", tr("SB2_RED", "Red", "Vermelho")), ("G", "0.3 0.9 0.35 1", tr("SB2_GREEN", "Green", "Verde")),
-			("B", "0.35 0.55 1 1", tr("SB2_BLUE", "Blue", "Azul"))]
-	m.add(name="sec_rgb", style=SECTION, r=(rx, ry, rw, 14), decoration=True, text=tr("SB2_RGB", "Your own color (RGB)", "Cor livre (RGB)"),
-		  cvarTest="ui_rsRgbShow", hideCvar=["0"])
-	half = (rw - 12) // 2
-	for i, (ch, col, lab) in enumerate(rgbs):
-		for suffix, n, sx, sw, when in (("", 1, rx, rw, ["s1"]), ("_l", 1, rx, half, ["d1", "d12"]), ("_r", 2, rx + half + 12, half, ["d2", "d12"])):
-			m.add(name="rgb_%s%s" % (ch.lower(), suffix), type=T_SLIDER, style=ROW, r=(sx, ry + 18 + i * 20, sw, 19), rsColor=col,
-				  text=lab if suffix == "" else "%s%d" % (ch, n), cvarFloat=("ui_rs%s%d" % (ch, n), 0, 0, 255),
-				  cvarTest="ui_rsRgbShow", showCvar=when, action=['play "sound/interface/button1.wav"'])
+			m.add(name="%sicon%s" % (cn, suffix), type=T_BUTTON, style=SWATCH, r=(round(x + i * (cw + 8), 1), 632 + row * 84, round(cw, 1), 76), rsColor=rgb, rsSel=(cv, cn), rsFlow="1 84" if row and not i else "1 0" if row else None,
+				  action=['play "sound/interface/choose_blade.wav"', 'setcvar %s "%s"' % (cv, cn)], **extra)
+	# estilos de luta: só com um sabre
+	m.flow = 1
+	show = dict(cvarTest="ui_rsStyleShow", rsFlow="1 0")
+	cs = 'play "sound/interface/choose_saber.wav"'
+	section(m, x, 814, w, tr("SB2_STYLES", "Fighting style", "Estilo de luta"), hideCvar=["0"], cvarTest="ui_rsStyleShow", rsFlow="1 144")
+	segments(m, x, 846, w, [(val, lab, dict(rsSel=("rs_styleMain", val), hideCvar=["0"], action=[cs, 'setcvar rs_styleMain "%s"' % val], **show)) for val, lab in (
+		("0", tr("ST_CLASSIC", "Classic", "Clássico")), ("4", "Desann + 1"), ("5", "Tavion + 1"), ("6", "Saber & Blaster Pistol"))], weights=[1, 1, 1, 1.7], prefix="style")
+	text(m, x + 2, 896, w, 34, tr("ST_CLASSIC_D", "The style key goes through Fast, Medium and Strong.", "A tecla de estilo passa por Rápido, Médio e Forte."), size=18, color=INK + "0.75", showCvar=["1"], **show)
+	segments(m, x, 895, w, [(val, lab, dict(rsSel=("rs_stylePair", val), showCvar=["2"], action=[cs, 'setcvar rs_stylePair "%s"' % val], **show)) for val, lab in (
+		("1", tr("ST_FAST", "Fast", "Rápido")), ("2", tr("ST_MEDIUM", "Medium", "Médio")), ("3", tr("ST_STRONG", "Strong", "Forte")))], h=40, prefix="stylepair")
+	segments(m, x, 895, w, [(val, lab, dict(rsSel=("rs_pistolStyle", val), showCvar=["3"], action=[cs, 'setcvar rs_pistolStyle "%s"' % val], **show)) for val, lab in (
+		("4", tr("ST_PDESANN", "Desann's swings", "Golpes de Desann")), ("5", tr("ST_PTAVION", "Tavion's swings", "Golpes de Tavion")))], h=40, prefix="stylepistol")
+	tr("ST_MEDIUM", "Medium", "Médio")
 	# rastro
-	m.add(name="sec_trail", style=SECTION, r=(x, 382, w, 14), text=tr("SB2_TRAIL", "Trail", "Rastro"), decoration=True)
-	m.add(name="trail", type=T_MULTI, style=ROW, r=(x, 399, w, 20), text=tr("SB2_TRAIL_STYLE", "Style", "Estilo"), cvar="rs_trail",
-		  cvarFloatList=trail_styles(), action=['play "sound/interface/button1.wav"'])
-	m.add(name="trail_time", type=T_SLIDER, style=ROW, r=(x, 420, w, 20), text=tr("SB2_TRAIL_TIME", "Length", "Duração"),
-		  cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms", cvarTest="rs_trail", showCvar=["2"], action=['play "sound/interface/button1.wav"'])
-	m.add(name="trail_time_sharp", type=T_SLIDER, style=ROW, r=(x, 420, w, 20), text="@RS_SB2_TRAIL_TIME",
-		  cvarFloat=("rs_trailTimeSharp", 10, 3, 40), rsUnit="ms", cvarTest="rs_trail", showCvar=["3"], action=['play "sound/interface/button1.wav"'])
-	if ing:
-		char_done(m, N, 'uiScript "updatesabercvars"')
-	else:
-		m.add(name="apply", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("SB2_APPLY", "Apply", "Aplicar"),
-			  action=[SND, 'uiScript "updatesabercvars"', "close saberMenu", "open main"])
-	hints(m, tr("HINTS_CHAR", "Enter:choose|Esc:back", "Enter:escolher|Esc:voltar"))
+	rows(m, x, 958, w, [("sec", tr("FX_TRAIL", "Trail", "Rastro")),
+		dict(name="trail", type=T_MULTI, text=tr("SB2_TRAIL_STYLE", "Style", "Estilo"), cvar="rs_trail", cvarFloatList=trail_styles()),
+		dict(name="trail_time", type=T_SLIDER, text=tr("SB2_TRAIL_TIME", "Length", "Duração"), cvarFloat=("rs_trailTime", 18, 8, 60), rsUnit="ms", cvarTest="rs_trail", showCvar=["2"]),
+		dict(name="trail_time_sharp", type=T_SLIDER, text="@RS_SB2_TRAIL_TIME", cvarFloat=("rs_trailTimeSharp", 10, 3, 40), rsUnit="ms", cvarTest="rs_trail", showCvar=["3"])], rh=42, flow=1)
+	# cor livre: barras embaixo da prévia, na coluna do sabre que está com o cristal colorido
+	rx, rw, ry = 940, 580, 740
+	section(m, rx, ry, rw, tr("SB2_RGB", "Your own color (RGB)", "Cor livre (RGB)"), cvarTest="ui_rsRgbShow", hideCvar=["0"])
+	hw = (rw - 20) // 2
+	for i, (ch, col, lab) in enumerate((("R", "0.95 0.25 0.25 1", tr("X_R", "Red", "Vermelho")), ("G", "0.3 0.9 0.35 1", tr("X_G", "Green", "Verde")), ("B", "0.35 0.55 1 1", tr("X_B", "Blue", "Azul")))):
+		for suffix, n, sx, sw, when in (("", 1, rx, rw, ["s1"]), ("_l", 1, rx, hw, ["d1", "d12"]), ("_r", 2, rx + hw + 20, hw, ["d2", "d12"])):
+			m.add(name="rgb_%s%s" % (ch.lower(), suffix), type=T_SLIDER, style=ROW, r=(sx, ry + 26 + i * RH, sw, RH), rsColor=col, text=lab if suffix == "" else "%s%d" % (ch, n),
+				  cvarFloat=("ui_rs%s%d" % (ch, n), 0, 0, 255), cvarTest="ui_rsRgbShow", showCvar=when, action=[SND])
+	char_done(m, N, 'uiScript "updatesabercvars"')
+	hints(m, HINTS_CHAR)
 	return m
 
 
+def profile_menu(N=CHAR_MAIN):
+	"""os números do jogador (cvar rs_profile, contados no cgame; ui_resolve.c prepara as cvars ui_rsPf*)"""
+	ing = N["ingame"]
+	m = Menu(N["profile"], not ing, "Perfil: os seus números" + (" (no jogo)" if ing else ""))
+	esc = [ESC, "close " + N["profile"], "open " + N["home"]]
+	m.onOpen = ["uiScript rs_profileModel", "hide pf_confirm", "show pf_reset"]
+	m.onESC = esc
+	background(m, ing, "modelleft")
+	body(m, (20, 190, 800, 800))
+	char_head(m, N["profile"], N, esc[1:])
+	m.add(name="me", style=PLAYERCARD, r=(L, 958, 420, 74), decoration=True)
+	x0, w = 944, 880
+	segments(m, x0, 236, 430, [(str(i), l, dict(rsSel=("ui_rsPfWho", str(i)), action=[SND, "setcvar ui_rsPfWho %d" % i])) for i, l in enumerate((tr("PF_ALL", "All", "Tudo"), tr("PF_PEOPLE", "People", "Pessoas"), "Bots"))], prefix="who")
+	big = [(tr("PF_KILLS_L", "kills", "kills"), "ui_rsPfKills"), (tr("PF_DUELSW", "duels won", "duelos vencidos"), "ui_rsPfDuels"),
+		   (tr("PF_PB", "perfect blocks", "perfeitos"), "ui_rsPfPerfect"), (tr("PF_STREAK_S", "kills without dying", "kills sem morrer"), "ui_rsPfStreak")]
+	cw = 211
+	for i, (label, cv) in enumerate(big):
+		x = x0 + i * 223
+		m.add(name="pfp%d" % i, style=PANEL, r=(x, 306, cw, 130), decoration=True)
+		text(m, x + 20, 326, cw - 30, 56, None, size=54, font=F_DISPB, color=INK + "1", name="pfv%d" % i, cvar=cv)
+		text(m, x + 20, 390, cw - 30, 26, label, size=18, name="pfl%d" % i)
+	hw = 424
+	for key, x, sec, items in (
+		("a", x0, tr("RG_COMBAT", "Combat", "Combate"), [
+			(tr("PF_DEATHS", "Deaths", "Mortes"), "ui_rsPfDeaths"), (tr("PF_KD", "Kills per death", "Kills por morte"), "ui_rsPfKD"), (tr("PF_DEC", "Decisive blows", "Golpes decisivos"), "ui_rsPfDecisive"),
+			(tr("PF_SHOT", "Returned shots", "Tiros devolvidos"), "ui_rsPfShots"), (tr("PF_PBR", "Perfect per block", "Perfeitos por bloqueio"), "ui_rsPfPerfectRate")]),
+		("b", x0 + w - hw, tr("RC_DUEL", "Duels", "Duelos"), [
+			(tr("PF_DW", "Won", "Vencidos"), "ui_rsPfWon"), (tr("PF_DT", "Total", "Total"), "ui_rsPfTotal"), (tr("PF_DPR", "Win rate", "Aproveitamento"), "ui_rsPfDuelsRate"),
+			(tr("PF_DS", "Best streak", "Melhor sequência"), "ui_rsPfDuelStreak"), (tr("PF_DB", "Without losing health", "Sem perder vida"), "ui_rsPfClean")])):
+		section(m, x, 474, hw, sec)
+		for i, (lab, cv) in enumerate(items):
+			m.add(name="pfkv_%s%d" % (key, i), style=KV, r=(x, 500 + i * 44, hw, 44), decoration=True, text=lab, cvar=cv)
+	text(m, x0, 744, w, 28, tr("PF_NOTE", "Saved on this computer. Only you can see it. Bots includes NPCs.", "Guardado neste computador. Só você vê. Bots inclui os NPCs."), size=18, color=INK + "0.7", name="note")
+	ghost(m, "reset", tr("PF_RESET", "Reset numbers", "Zerar números"), [SND, "hide pf_reset", "show pf_confirm"], x0, 790, group="pf_reset")
+	text(m, x0, 790, 330, 48, tr("PF_RESET_Q", "Erase all of them for good?", "Apagar todos de vez?"), group="pf_confirm", visible=0, name="reset_q")
+	b = ghost(m, "reset_yes", tr("PF_RESET_Y", "Erase", "Apagar"), [SND, "uiScript rs_profileReset", "hide pf_confirm", "show pf_reset"], x0 + 330, 790, group="pf_confirm", visible=0, rsColor=RED)
+	ghost(m, "reset_no", tr("PF_RESET_N", "Keep", "Manter"), [SND, "hide pf_confirm", "show pf_reset"], b, 790, group="pf_confirm", visible=0)
+	hints(m, HINTS_CHAR)
+	return m
+
+
+def force_menu():
+	"""Força (dentro do jogo): posto, lado, montagens salvas e o nível de cada poder; nomes e grupos do original"""
+	N = CHAR_GAME
+	m = Menu(N["force"], False, "Força (dentro do jogo)")
+	m.onOpen = ['uiScript setForce "none"']
+	m.onClose = ['uiScript setForce "none"']
+	esc = [ESC, "close " + N["force"], "open " + N["model"]]
+	m.onESC = esc
+	background(m, True)
+	char_head(m, N["force"], N, esc[1:])
+	x, w = L, 500
+	rows(m, x, 236, w, [
+		("sec", tr("FC_RANK_SEC", "Mastery", "Domínio")),
+		dict(name="rankdisplay", type=T_OWNERDRAW, ownerdraw=258, text=tr("FC_RANK", "Rank", "Posto"), decoration=True),
+		dict(name="setside", group="playersettingforcegroup", type=T_OWNERDRAW, ownerdraw=257, text=tr("FC_SIDE", "Side", "Lado"),
+			 descText=tr("FC_SIDE_D", "Light or dark side: each one opens its own powers.", "Lado da Luz ou Sombrio: cada um abre os seus poderes."))])
+	m.add(name="setpoints", type=T_OWNERDRAW, ownerdraw=288, style=TEXT, r=(x + 20, 372, 440, 76), font=F_DISPB, textscale=7.6, forecolor=AMBER, decoration=True, rsUnit=tr("FC_POINTS", "points left", "pontos livres"))
+	section(m, x, 474, w, tr("FC_TEMPLATES", "Saved setups", "Montagens salvas"))
+	m.add(name="fcflist", type=T_LISTBOX, style=LIST, r=(x, 500, w, RH * 5), feeder=0x10, elementwidth=155, elementheight=RH, elementtype=0, columns="1 0 460 250",
+		  text=tr("FC_TEMPLATES", "Saved setups", "Montagens salvas"), descText=tr("FC_TEMPLATES_D", "Load a saved setup of powers.", "Carrega uma montagem de poderes salva."), action=[SND])
+	rows(m, x, 752, w, [dict(name="namefield", type=T_EDIT, cvar="ui_SaveFCF", maxChars=24, text=tr("CG_NAME", "Name", "Nome"))])
+	ghost(m, "templatesave", tr("FC_SAVE", "Save setup", "Salvar montagem"), [SND, "uiScript saveTemplate"], x, 816, group="playerforcetemplatesave")
+	# poderes: clique sobe um nível, botão direito desce (UI_ForcePowerRank_HandleKey)
+	x2, w2 = 680, 620
+
+	def power(name, od, label, desc, yy, group, **kw):
+		m.add(name=name, group=group, type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x2, yy, w2, 43), text=label, descText=desc, action=[SND], **kw)
+	core = [("setfp_jump", 260, tr("FP_JUMP", "Jump", "Pulo"), tr("FP_JUMP_D", "Higher jumps at each level.", "Pulos mais altos a cada nível.")),
+			("setfp_push", 262, tr("FP_PUSH", "Push", "Empurrão"), tr("FP_PUSH_D", "Only knocks down those with 80 or more Posture. The others are pushed.", "Só derruba quem está com 80 ou mais de Postura. Nos outros, empurra.")),
+			("setfp_pull", 263, tr("FP_PULL", "Pull", "Puxão"), tr("FP_PULL_D", "Only knocks down those with 80 or more Posture. The others are pulled.", "Só derruba quem está com 80 ou mais de Postura. Nos outros, puxa.")),
+			("setfp_speed", 261, tr("FP_SPEED", "Speed", "Velocidade"), tr("FP_SPEED_D", "You move faster for a while.", "Você se move mais rápido por um tempo.")),
+			("setfp_see", 273, tr("FP_SEE", "Sense", "Percepção"), tr("FP_SEE_D", "Shows players through walls and helps against mind tricks.", "Mostra jogadores através das paredes e ajuda contra truques mentais."))]
+	light = [("setfp_absorb", 269, tr("FP_ABSORB", "Absorb", "Absorver"), tr("FP_ABSORB_D", "Force attacks used on you give you Force instead.", "Ataques da Força contra você viram Força para você.")),
+			 ("setfp_healself", 259, tr("FP_HEAL", "Heal", "Cura"), tr("FP_HEAL_D", "Turns Force into health.", "Troca Força por vida.")),
+			 ("setfp_protect", 268, tr("FP_PROTECT", "Protect", "Proteção"), tr("FP_PROTECT_D", "Physical damage is lower while it lasts.", "O dano físico diminui enquanto ela dura.")),
+			 ("setfp_mindtrick", 264, tr("FP_TRICK", "Mind trick", "Truque mental"), tr("FP_TRICK_D", "The targets stop seeing you.", "Os alvos deixam de ver você."))]
+	dark = [("setfp_grip", 265, tr("FP_GRIP", "Grip", "Estrangular"), tr("FP_GRIP_D", "Holds and chokes the target. It never turns sabers off in Resolve.", "Segura e sufoca o alvo. No Resolve, nunca desliga sabres.")),
+			("setfp_drain", 272, tr("FP_DRAIN", "Drain", "Drenar"), tr("FP_DRAIN_D", "Takes Force from the target and turns it into health.", "Tira Força do alvo e transforma em vida.")),
+			("setfp_lightning", 266, tr("FP_LIGHTNING", "Lightning", "Relâmpago"), tr("FP_LIGHTNING_D", "Damage while held. A raised guard can block it from the front.", "Dano enquanto segura. A guarda erguida pode defender de frente.")),
+			("setfp_rage", 267, tr("FP_RAGE", "Rage", "Fúria"), tr("FP_RAGE_D", "Faster and tougher, at the cost of your health.", "Mais rápido e resistente, ao custo da sua vida."))]
+	saber = [("setfp_saberattack", 274, tr("FP_SABERATK", "Saber offense", "Ataque de sabre"), tr("FP_SABERATK_D", "Opens the fighting styles.", "Abre os estilos de luta.")),
+			 ("setfp_saberdefend", 275, tr("FP_SABERDEF", "Saber defense", "Defesa de sabre"), tr("FP_SABERDEF_D", "Returns shots and, in Resolve, blocks Lightning.", "Devolve tiros e, no Resolve, defende o Relâmpago.")),
+			 ("setfp_saberthrow", 276, tr("FP_SABERTHROW", "Saber throw", "Arremesso de sabre"), tr("FP_SABERTHROW_D", "Throws the saber and brings it back.", "Arremessa o sabre e o traz de volta."))]
+	y = 236
+	section(m, x2, y, w2, tr("FC_CORE", "Core powers", "Poderes básicos"))
+	y += 26
+	for p in core:
+		power(*p, y, "playersettingforcegroup")
+		y += 43
+	# Luz e Lado Sombrio dividem o lugar: o jogo mostra um grupo ou o outro conforme o lado
+	y += 20
+	section(m, x2, y, w2, tr("FC_LIGHT", "Light side", "Lado da Luz"), group="lightpowers", name="sec_light")
+	section(m, x2, y, w2, tr("FC_DARK", "Dark side", "Lado Sombrio"), group="darkpowers", name="sec_dark", rsColor=RED)
+	y += 26
+	for a, b in zip(light, dark):
+		power(*a, y, "lightpowers")
+		power(*b, y, "darkpowers")
+		y += 43
+	hide = dict(cvarTest="ui_about_gametype", hideCvar=["0", "1", "2", "3", "4"])
+	power("setfp_teamheal", 270, tr("FP_TEAMHEAL", "Team heal", "Cura em equipe"), tr("FP_TEAMHEAL_D", "Heals nearby teammates.", "Cura os aliados por perto."), y, "lightpowers_team", rsFlow="1 43", **hide)
+	y += 43
+	power("setfp_powerother", 271, tr("FP_TEAMFORCE", "Team energize", "Energizar equipe"), tr("FP_TEAMFORCE_D", "Gives Force to nearby teammates.", "Dá Força aos aliados por perto."), y, "darkpowers_team", rsFlow="1 43", **hide)
+	y += 43 + 20
+	section(m, x2, y, w2, tr("FC_SABER", "Lightsaber", "Sabre de luz"), rsFlow="1 0")
+	y += 26
+	for p in saber:
+		power(*p, y, "playersettingforcegroup", rsFlow="1 0")
+		y += 43
+	detail(m, 236, tr("FC_NOTE_D", "Click a power to raise it, right click to lower it. Powers off on the server stay dim.", "Clique num poder para subir, botão direito para descer. Os desligados no servidor ficam apagados."))
+	primary(m, "applyjoin", tr("DONE", "Done", "Pronto"), [SND, 'uiScript setForce "same"', "close " + N["force"], "open " + N["model"]], group="playerforcejoin")
+	hints(m, tr("HINTS_FORCE", "Q E:change tab|Click:raise|Right:lower|Esc:back", "Q E:trocar de aba|Clique:subir|Direito:descer|Esc:voltar"))
+	return m
+
+
+# ------------------------------------------------------------------ janelas por cima da tela de servidores
+def popup_frame(m, w, h, head, color=None):
+	m.props.append("popup")
+	background(m, True, "popup")
+	x, y = 960 - w / 2, 540 - h / 2
+	panel(m, x, y, w, h, head, dark="0.97", color=color)
+	return x + 28, y + 84, w - 56
+
+
+def popup_buttons(m, x, y, w, buttons):
+	bx = x + w
+	for name, lab, style, cmds in reversed(buttons):
+		bw = 220 if style == PRIMARY else round(label_w(lab, "inter-latin-600-normal.ttf", 19) + 60)
+		bx -= bw
+		m.add(name=name, type=T_BUTTON, style=style, r=(bx, y, bw, 58), text=lab, action=[SND] + cmds)
+		bx -= 10
+
+
+CANCEL = tr("PW_CANCEL", "Cancel", "Cancelar")
+DONE = tr("DONE", "Done", "Pronto")
+STATUS_COLS = "4 0 60 20  70 250 40  330 240 40  580 220 20"
+
+
+def popup_menus():
+	out = []
+	# senha escolhida antes de entrar, e senha pedida pelo servidor
+	for name, join in (("password_popmenu", False), ("password_request", True)):
+		m = Menu(name, False, "Senha do servidor")
+		m.onESC = [ESC, "close " + name]
+		m.onOpen = ["setfocus passwordEntry"]
+		x, y, w = popup_frame(m, 600, 270, tr("PW_TITLE", "Server password", "Senha do servidor"))
+		m.add(name="passwordEntry", type=T_EDIT, style=FIELD, r=(x, y, w, 56), cvar="password", maxChars=24, text=tr("SB_PASSWORD", "Password", "Senha"), action=[SND])
+		popup_buttons(m, x, y + 100, w, [("cancel", CANCEL, GHOST, ["close " + name]), ("doneText", tr("SB_JOIN", "Join", "Entrar"), PRIMARY, ["uiscript JoinServer", "close " + name])] if join
+					  else [("doneText", DONE, PRIMARY, ["close " + name])])
+		out.append(m)
+	m = Menu("createfavorite_popmenu", False, "Novo favorito")
+	m.onOpen = ["setfocus addressEntry"]
+	m.onESC = [ESC, "close createfavorite_popmenu"]
+	x, y, w = popup_frame(m, 680, 294, tr("SB_NEWFAV", "New favorite", "Novo favorito"))
+	rows(m, x, y - 4, w, [dict(name="addressEntry", type=T_EDIT, cvar="ui_favoriteAddress", maxChars=48, text=tr("FV_ADDRESS", "Address (IP:port)", "Endereço (IP:porta)")),
+						  dict(name="nameEntry", type=T_EDIT, cvar="ui_favoriteName", maxChars=32, text=tr("CG_NAME", "Name", "Nome"))])
+	popup_buttons(m, x, y + 124, w, [("cancel", CANCEL, GHOST, ["close createfavorite_popmenu"]), ("doneText", tr("FV_ADD", "Add", "Adicionar"), PRIMARY, ["uiScript CreateFavorite", "close createfavorite_popmenu"])])
+	out.append(m)
+	m = Menu("serverinfo_popmenu", False, "Informações do servidor")
+	m.onOpen = ["uiScript ServerStatus"]
+	m.onESC = [ESC, "close serverinfo_popmenu"]
+	x, y, w = popup_frame(m, 920, 780, tr("SI_TITLE", "Server information", "Informações do servidor"))
+	m.add(name="serverinfoList", type=T_LISTBOX, style=LIST, r=(x, y, w, 36 * 16), feeder=0x0d, elementwidth=120, elementheight=36, elementtype=0, columns=STATUS_COLS, raw=["notselectable"])
+	popup_buttons(m, x, y + 604, w, [("refresh", tr("SB_REFRESH", "Refresh", "Atualizar"), GHOST, ["uiScript ServerStatus"]), ("doneText", DONE, PRIMARY, ["close serverinfo_popmenu"])])
+	out.append(m)
+	m = Menu("findplayer_popmenu", False, "Achar jogador")
+	m.onOpen = ["uiScript FindPlayer", "setfocus nameEntry"]
+	m.onESC = [ESC, "close findplayer_popmenu"]
+	x, y, w = popup_frame(m, 960, 836, tr("SB_FIND", "Find player", "Achar jogador"))
+	rows(m, x, y - 8, w, [dict(name="nameEntry", type=T_EDIT, cvar="ui_findplayer", maxChars=32, text=tr("FP2_NAME", "Player name", "Nome do jogador"), action=["uiScript FindPlayer"])])
+	m.add(name="serverNameList", type=T_LISTBOX, style=LIST, r=(x, y + 56, w, 40 * 5), feeder=0x0e, elementwidth=120, elementheight=40, elementtype=0, columns="1 0 860 60", action=[SND])
+	text(m, x + 18, y + 268, w - 36, 26, None, size=18, color=INK + "0.75", name="serversFoundMsg", cvar="ui_playerServersFound")
+	m.add(name="serverInfoList", type=T_LISTBOX, style=LIST, r=(x, y + 304, w, 36 * 9), feeder=0x0d, elementwidth=120, elementheight=36, elementtype=0, columns=STATUS_COLS, raw=["notselectable"])
+	popup_buttons(m, x, y + 660, w, [("doneText", tr("CLOSE", "Close", "Fechar"), GHOST, ["close findplayer_popmenu"]), ("search", tr("FP2_SEARCH", "Search", "Procurar"), GHOST, ["uiScript FindPlayer"]),
+									 ("join", tr("SB_JOIN", "Join", "Entrar"), PRIMARY, ["uiScript FoundPlayerJoinServer"])])
+	out.append(m)
+	m = Menu("error_popmenu", False, "Erro (ao cair de um servidor, por exemplo)")
+	m.onClose = ["uiScript clearError"]
+	m.onESC = ["close error_popmenu", "open main"]
+	x, y, w = popup_frame(m, 720, 360, tr("ER_TITLE", "Something went wrong", "Algo deu errado"), color=RED)
+	text(m, x, y, w, 150, None, color=AMBER, name="errorinfo", cvar="com_errorMessage", autowrapped=True)
+	popup_buttons(m, x, y + 190, w, [("exit", "OK", PRIMARY, ['play "sound/misc/nomenu.wav"', "close error_popmenu", "open main"])])
+	out.append(m)
+	return out
+
+
+def quit_menu():
+	return dialog("quitMenu", tr("Q_TITLE", "Quit Jedi Academy?", "Sair do Jedi Academy?"), tr("Q_BODY", "Your settings are already saved.", "Os seus ajustes já estão salvos."),
+				  [(tr("STAY", "Stay", "Ficar"), GHOST, ["close quitMenu", "open main"], None), (tr("NAV_QUIT", "Quit", "Sair"), PRIMARY, ['play "sound/weapons/saber/saberoff"', "uiScript Quit"], RED)],
+				  ["close quitMenu", "open main"], False, "Sair do jogo")
+
+
+def leave_menu():
+	return dialog("ingame_leave", tr("L_TITLE", "Leave the game?", "Sair da partida?"), tr("L_BODY", "Go back to the main menu or close Jedi Academy.", "Volte ao menu principal ou feche o Jedi Academy."),
+				  [(tr("STAY", "Stay", "Ficar"), GHOST, ["close ingame_leave"], None), (tr("L_QUIT", "Close the game", "Fechar o jogo"), GHOST, ["uiScript Quit"], None),
+				   (tr("L_MAIN", "Leave", "Sair"), PRIMARY, ["uiScript leave"], RED)],
+				  ["close ingame_leave"], True, "Sair da partida")
+
+# ------------------------------------------------------------------ Cerco (Siege)
+def siege_menus():
+	"""equipe e classe, objetivos, mensagem de fim e comandos de voz; nomes e scripts do original"""
+	out = []
+	TITLE_SIEGE = tr("GT_SIEGE", "Siege", "Cerco")
+	OBJ = tr("IG_OBJ", "Objectives", "Objetivos")
+	# --- equipe e classe
+	m = Menu("ingame_siegeclass", False, "Cerco: equipe, classe e objetivos")
+	m.props.append("outOfBoundsClick")
+	m.onOpen = ['exec "siegeCompleteCvarUpdate"', "uiscript updatesiegeobjgraphics", "uiscript updatesiegeclasscnt 1", "uiscript setteamclassicons"]
+	esc = [ESC, "close all", "uiScript closeingame"]
+	m.onESC = esc
+	background(m, True)
+	title(m, TITLE_SIEGE, esc[1:])
+	x, w = L, 560
+	section(m, x, 190, w, tr("IG_JOIN", "Team", "Equipe"))
+	players = tr("TM_COUNT", "players", "jogadores")
+	for i, t in enumerate((1, 2)):
+		act = [SND, "setcvar ui_holdteam %d" % t, "uiscript updatesiegeclasscnt %d" % t, "uiscript updatesiegecvars", "show feeders"]
+		r = (x + i * 285, 222, 275, 84)
+		m.add(name="team%d_button" % t, type=T_BUTTON, style=CHOICE, r=r, text="*cg_siegeTeam%dName" % t, rsSub="*ui_tm%d_cnt" % t, rsUnit=players, rsColor=RED if t == 1 else BLUE,
+			  rsSel=("ui_holdteam", str(t)), action=act)
+		# o jogo chama a acao deste item ao abrir, para mostrar a equipe em que voce ja esta (UI_FindCurrentSiegeTeamClass)
+		m.add(name="onteam%d" % t, style=TEXT, r=(x, 0, 1, 1), text="", textscale=1, decoration=True, action=act)
+	b = ghost(m, "autoteam", tr("TM_AUTO", "Auto", "Automática"), [SND, 'exec "cmd team free"', "uiScript closeingame"], x, 318, 275)
+	ghost(m, "spectator", tr("TM_SPEC", "Spectate", "Assistir"), [SND, "setcvar ui_holdteam 3", 'exec "cmd team s"', "uiScript closeingame"], b, 318, 275)
+	section(m, x, 396, w, tr("IG_CLASS", "Class", "Classe"))
+	classes = [(tr("SG_ASSAULT", "Assault", "Assalto"), 0, "ui_infantry_cnt"), (tr("SG_HEAVY", "Heavy weapons", "Armas pesadas"), 5, "ui_heavy_cnt"), (tr("SG_DEMO", "Demolitions", "Demolição"), 4, "ui_demo_cnt"),
+			   (tr("SG_SCOUT", "Scout", "Batedor"), 1, "ui_vanguard_cnt"), (tr("SG_TECH", "Tech", "Técnico"), 2, "ui_support_cnt"), ("Jedi", 3, "ui_jedi_cnt")]
+	for i, (lab, n, cnt) in enumerate(classes):
+		m.add(name="class%d_button" % (i + 1), type=T_BUTTON, style=CHOICE, r=(x + (i % 2) * 285, 428 + (i // 2) * 68, 275, 60), text=lab, rsSel=("ui_siege_class", str(n)), cvarTest=cnt, disableCvar=["0"],
+			  action=[SND, "setcvar ui_siege_class %d" % n, "uiscript updatesiegecvars", "show feeders"])
+	section(m, x, 652, w, tr("SG_VARIANT", "Variant", "Variação"))
+	m.add(name="base_class_feed", group="feeders", type=T_LISTBOX, style=IMAGELIST, r=(x - 4, 682, w + 8, 150), feeder=0x24, elementwidth=126, elementheight=126, elementtype=1, raw=["horizontalscroll"], action=[SND])
+	# a classe escolhida
+	x2, w2 = 720, 560
+	section(m, x2, 190, w2, tr("SG_KIT", "Equipment", "Equipamento"))
+	for i, (lab, cv) in enumerate(((tr("SG_HEALTH", "Health", "Vida"), "ui_class_health"), (tr("SG_ARMOR", "Armor", "Escudo"), "ui_class_armor"), (tr("SG_SPEED", "Speed", "Velocidade"), "ui_class_speed"))):
+		m.add(style=KV, r=(x2, 216 + i * 44, w2, 44), text=lab, cvar=cv, decoration=True)
+	for nm, lab, y, fd, scr in (("base_class_weapons_feed", tr("KT_WEAPONS", "Weapons", "Armas"), 372, 0x25, "updatesiegeweapondesc"), ("base_class_inventory_feed", tr("SG_ITEMS", "Items", "Itens"), 500, 0x26, "updatesiegeinventorydesc"),
+								("base_class_force_feed", tr("CH_FORCE", "Force", "Força"), 628, 0x27, "updatesiegeforcedesc")):
+		text(m, x2, y, w2, 24, lab)
+		m.add(name=nm, group="feeders", type=T_LISTBOX, style=IMAGELIST, r=(x2 - 4, y + 28, w2 + 8, 92), feeder=fd, elementwidth=79, elementheight=79, elementtype=1, raw=["horizontalscroll"],
+			  action=["uiscript " + scr])
+	text(m, x2, 762, w2, 150, None, name="itemdescription", cvar="ui_itemforceinvdesc", autowrapped=True)
+	# objetivos da equipe
+	x3, w3 = 1344, 480
+	section(m, x3, 190, w3, OBJ)
+	m.add(name="goals", style=SIEGEGOALS, r=(x3, 220, w3, 640), rsUnit="hold", decoration=True)
+	primary(m, "okay", tr("SB_JOIN", "Join", "Entrar"), [SND, "uiScript setsiegeclassandteam", "uiScript closeingame"], DX, 896, DW)
+	hints(m, tr("HINTS_CREATE", "LEFT RIGHT:change|Esc:back", "LEFT RIGHT:mudar|Esc:voltar"))
+	out.append(m)
+	# --- objetivos
+	m = Menu("ingame_siegeobjectives", False, "Cerco: objetivos e mapa da missão")
+	m.props.append("outOfBoundsClick")
+	m.onOpen = ['exec "siegeCvarUpdate"', 'exec "siegeCompleteCvarUpdate"']
+	esc = [ESC, "close all", "uiScript closeingame"]
+	m.onESC = esc
+	background(m, True)
+	title(m, OBJ, esc[1:])
+	section(m, L, 190, 900, tr("SG_YOURS", "Your team", "A sua equipe"))
+	m.add(name="goals", style=SIEGEGOALS, r=(L, 226, 900, 720), rsUnit="mine", decoration=True)
+	section(m, 1130, 190, 694, tr("SG_MAP", "Mission map", "Mapa da missão"))
+	m.add(name="map", style=SIEGEMAP, r=(1130, 226, 694, 740), decoration=True)
+	hints(m, tr("HINTS_BACKGAME", "Esc:back to the game", "Esc:voltar ao jogo"))
+	out.append(m)
+	# --- mensagem do fim da missão
+	m = Menu("siege_popmenu", False, "Cerco: mensagem da missão")
+	m.onESC = [ESC, "close siege_popmenu"]
+	x, y, w = popup_frame(m, 760, 460, TITLE_SIEGE)
+	text(m, x, y, w, 230, None, name="siegeinfo", cvar="cg_siegeMessage", autowrapped=True)
+	popup_buttons(m, x, y + 290, w, [("exit", "OK", PRIMARY, ["close siege_popmenu"])])
+	out.append(m)
+	# --- comandos de voz
+	m = Menu("ingame_voicechat", False, "Comandos de voz da equipe")
+	m.props.append("outOfBoundsClick")
+	groups = [("att", tr("VC_ATT", "Attack", "Atacar"), [("att_primary", tr("VC_ATT1", "Attack the primary objective", "Ataquem o objetivo principal")), ("att_second", tr("VC_ATT2", "Attack the secondary objective", "Ataquem o objetivo secundário")),
+														  ("att_attack", tr("VC_ATT3", "Attack this position", "Ataquem esta posição"))]),
+			  ("def", tr("VC_DEF", "Defend", "Defender"), [("def_primary", tr("VC_DEF1", "Defend the primary objective", "Defendam o objetivo principal")), ("def_second", tr("VC_DEF2", "Defend the secondary objective", "Defendam o objetivo secundário")),
+														   ("def_position", tr("VC_DEF3", "Defend this position", "Defendam esta posição")), ("def_guns", tr("VC_DEF4", "Defend the guns", "Defendam os canhões"))]),
+			  ("req", tr("VC_REQ", "Ask", "Pedir"), [("req_assist", tr("VC_REQ1", "Need help", "Preciso de ajuda")), ("req_medic", tr("VC_REQ2", "Need a medic", "Preciso de um médico")), ("req_sup", tr("VC_REQ3", "Need supplies", "Preciso de suprimentos")),
+													 ("req_tech", tr("VC_REQ4", "Need a tech", "Preciso de um técnico")), ("req_hvy", tr("VC_REQ5", "Need heavy weapons", "Preciso de armas pesadas")), ("req_demo", tr("VC_REQ6", "Need demolitions", "Preciso de demolição"))]),
+			  ("rep", tr("VC_REP", "Answer", "Responder"), [("reply_yes", tr("YES", "Yes", "Sim")), ("reply_no", tr("NO", "No", "Não")), ("reply_coming", tr("VC_REP3", "On my way", "Estou indo")), ("reply_go", tr("VC_REP4", "Go", "Vá")),
+															("reply_stay", tr("VC_REP5", "Stay there", "Fique aí"))]),
+			  ("spot", tr("VC_SPOT", "Spotted", "Avistei"), [("spot_defenses", tr("VC_SPOT1", "Defenses ahead", "Defesas à frente")), ("spot_troops", tr("VC_SPOT2", "Troops", "Tropas")), ("spot_sniper", tr("VC_SPOT3", "Sniper", "Atirador")),
+															  ("spot_emplaced", tr("VC_SPOT4", "Gun emplacement", "Canhão fixo"))]),
+			  ("tac", tr("VC_TAC", "Tactics", "Tática"), [("tac_cover", tr("VC_TAC1", "Cover me", "Me dê cobertura")), ("tac_hold", tr("VC_TAC2", "Hold the position", "Segurem a posição")), ("tac_follow", tr("VC_TAC3", "Follow me", "Sigam-me")),
+														   ("tac_fallback", tr("VC_TAC4", "Fall back", "Recuem")), ("tac_together", tr("VC_TAC5", "Stick together", "Fiquem juntos")), ("tac_split", tr("VC_TAC6", "Split up", "Separem-se"))])]
+	names = [g + "_grp" for g, _, _ in groups]
+	m.onOpen = ["hide " + n for n in names] + ["show att_grp"]
+	m.onESC = [ESC, "close all", "uiScript closeingame"]
+	x, y, w = L, 190, 760
+	panel(m, x, y, w, 560, tr("IG_VOICE", "Voice commands", "Comandos de voz"), dark="0.95", fit=True)
+	segments(m, x + 28, y + 82, w - 56, [(g, lab, dict(rsGroupSel=g + "_grp", action=[SND] + ["hide " + n for n in names if n != g + "_grp"] + ["show %s_grp" % g])) for g, lab, _ in groups], prefix="tab", weights=[0.95, 1.1, 0.85, 1.25, 0.95, 0.9])
+	for g, _, cmds in groups:
+		for i, (cmd, lab) in enumerate(cmds):
+			m.add(name="%s_%02d" % (g, i + 1), group=g + "_grp", visible=1 if g == "att" else 0, type=T_BUTTON, style=CHOICE, r=(x + 28, y + 146 + i * 64, w - 56, 56), text=lab,
+				  action=[SND, 'exec "voice_cmd %s"' % cmd, "close all", "uiScript closeingame"])
+	hints(m, tr("HINTS_VOICE", "Q E:change tab|Enter:say|Esc:back", "Q E:trocar de aba|Enter:falar|Esc:voltar"))
+	out.append(m)
+	return out
+
+# ------------------------------------------------------------------ textos usados pelo código (ui_rs_paint.c e cg_resolve_load.c)
+tr("SB_ALLGAMES", "All games", "Todos os jogos")
+tr("SB_ALLMODES", "All modes", "Todos os modos")
+tr("SB_ALLWEAPONS", "All", "Todas")
+tr("SB_LOCKED", "password", "senha")
+tr("CUSTOM", "Custom", "Personalizado")
+tr("SB_OF", "%i of %i", "%i de %i")
+tr("SB_OF_S", "%s of %s", "%s de %s")
+tr("SB_SRC_LAN", "Local network", "Rede local")
+tr("SB_SRC_NET", "Internet", "Internet")
+tr("SB_SRC_FAV", "Favorites", "Favoritos")
+tr("SB_FORCELIM", "Restricted", "Limitada")
+tr("SB_REFRESHING", "asking %i servers", "consultando %i servidores")
+tr("SB_COUNT", "%i of %i with these filters", "%i de %i com estes filtros")
+tr("SB_PLAYERS", "Players", "Jogadores")
+tr("SB_MODE", "Mode", "Modo")
+tr("G_WEAPONS", "Weapons", "Armas")
+tr("FV_ADDR", "Address", "Endereço")
+tr("UNBOUND", "empty", "vazia")
+tr("PRESS", "press...", "aperte...")
+tr("PV_BLOCK", "Block", "Bloqueio")
+tr("FC_COST", "Cost in points", "Custo em pontos")
+tr("FC_LEVEL", "Level %i", "Nível %i")
+tr("FC_LIGHT", "Light side", "Lado da Luz")
+tr("FC_DARK", "Dark side", "Lado Sombrio")
+tr("FC_JEDI", "Jedi", "Jedi")
+tr("FC_NONJEDI", "Non-Jedi", "Não Jedi")
+tr("VT_TITLE", "Vote", "Votação")
+tr("VT_NONE", "No vote right now", "Nenhuma votação agora")
+tr("VT_NYES", "%i yes", "%i sim")
+tr("VT_NNO", "%i no", "%i não")
+tr("SI_PLAYERS", "%i of %i players", "%i de %i jogadores")
+tr("SI_PERSEC", "%s per second", "%s por segundo")
+tr("SG_DONE", "done", "cumprido")
+tr("SG_NONE", "Choose a team to see its objectives.", "Escolha uma equipe para ver os objetivos.")
+tr("LD_DOWNLOADING", "Downloading from the server", "Baixando do servidor")
+tr("LD_LEFT", "%i s left", "faltam %i s")
 tr("SKILL_1", "Initiate", "Iniciado")
 tr("SKILL_2", "Padawan", "Padawan")
 tr("SKILL_3", "Jedi", "Jedi")
@@ -2043,377 +2126,46 @@ tr("TC_RED", "Red", "Vermelha")
 tr("TC_BLUE", "Blue", "Azul")
 tr("TC_DEFAULT", "Default", "Padrão")
 tr("CG_CLOSED", "Closed", "Fechada")
+tr("CG_OPEN", "Open", "Aberta")
 tr("CG_HUMAN", "Human", "Humano")
-
-
-# ------------------------------------------------------------------ 1.0: telas que faltavam
-def addbot_menu():
-	"""Adicionar bot (dentro do jogo): painel ao lado do menu lateral, mesmos ownerdraws do original"""
-	m = Menu("ingame_addbot", False, "Adicionar bot (dentro do jogo)")
-	m.props.append("outOfBoundsClick")
-	m.onESC = ['play "sound/interface/esc.wav"', "close ingame_addbot"]
-	x, y, w = 330, 104, 240
-	panel_frame(m, x, y, w, 150, tr("AB_TITLE", "Add bot", "Adicionar bot"))
-	snd = 'play "sound/interface/button1.wav"'
-	m.add(name="botname", type=T_OWNERDRAW, ownerdraw=239, style=ROW, r=(x + 14, y + 34, w - 28, 22), text=tr("AB_BOT", "Bot", "Bot"),
-		  descText=tr("AB_BOT_D", "Click to pick the next bot; right click goes back.", "Clique para o próximo bot; botão direito volta."), action=[snd])
-	m.add(name="botteam", type=T_OWNERDRAW, ownerdraw=241, style=ROW, r=(x + 14, y + 58, w - 28, 22), text=tr("AB_TEAM", "Team", "Equipe"),
-		  cvarTest="g_gametype", disableCvar=["0", "1", "2", "3", "4", "5"], action=[snd])
-	m.add(name="botskill", type=T_OWNERDRAW, ownerdraw=240, style=ROW, r=(x + 14, y + 82, w - 28, 22), text=tr("AB_SKILL", "Skill", "Nível"),
-		  descText=tr("AB_SKILL_D", "The Resolve bots block with the timing of this level.", "Os bots do Resolve bloqueiam no tempo deste nível."), action=[snd])
-	m.add(name="ok", type=T_BUTTON, style=PRIMARY, r=(x + 14, y + 114, w - 28, 24), text=tr("AB_ADD", "Add bot", "Adicionar bot"),
-		  action=[snd, "uiScript addBot", "uiScript closeingame"])
-	return m
-
-
-def rows_at(m, x, y, w, items, rh=22, anchor=None):
-	"""linhas de opção; itens com 'same' dividem a linha do anterior (as condições se excluem)"""
-	for it in items:
-		it = dict(it)
-		if it.pop("same", False):
-			y -= rh
-		if it.get("kind") == "sec":
-			m.add(style=SECTION, r=(x, y + 4, w, 14), text=it["text"], decoration=True, **({"rsAnchor": anchor} if anchor is not None else {}))
-			y += rh
-			continue
-		it.pop("kind", None)
-		it.setdefault("action", ['play "sound/interface/button1.wav"'])
-		if anchor is not None:
-			it.setdefault("rsAnchor", anchor)
-		m.add(style=ROW, r=(x, y, w, rh - 2), **it)
-		y += rh
-	return y
-
-
-def advanced_menu():
-	m = Menu("advancedcreateserver", True, "Criar partida: avançado")
-	m.onOpen = ["uiScript setui_dualforcepower"]
-	esc = ['play "sound/interface/esc.wav"', "close advancedcreateserver", "open createserver"]
-	m.onESC = esc
-	background(m, False)
-	title(m, tr("AD_TITLE", "Advanced", "Avançado"), tr("AD_BACK", "Create game", "Criar partida"), esc[1:])
-	yes_no_lim = [(tr("AD_YES", "Yes", "Sim"), 0), (tr("AD_NO", "No", "Não"), 1), (tr("AD_LIMITED", "Limited", "Limitado"), 2)]
-	gt = "ui_netGameType"
-	col1 = [
-		dict(kind="sec", text=tr("AD_COMBAT", "Combat", "Combate")),
-		dict(name="normal", type=T_YESNO, cvar="g_friendlyfire", text=tr("AD_FF", "Friendly fire", "Fogo amigo"), cvarTest=gt, showCvar=["2", "3", "4", "5"]),
-		dict(name="options", type=T_YESNO, cvar="g_weaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, hideCvar=["1", "2", "4"]),
-		dict(name="options", type=T_YESNO, cvar="g_duelWeaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, showCvar=["1", "2"], same=True),
-		dict(name="options", type=T_YESNO, cvar="g_privateDuel", text=tr("AD_CHALLENGE", "Allow saber challenge", "Permitir desafio de sabre"), cvarTest=gt, showCvar=["0", "3"]),
-		dict(name="normal", type=T_OWNERDRAW, ownerdraw=286, text=tr("AD_MASTERY", "Force mastery", "Domínio da Força"), cvarTest=gt, hideCvar=["4"]),
-		dict(name="options", type=T_YESNO, cvar="g_forcePowerDisable", text=tr("AD_NOFORCE", "Disable the Force", "Desligar a Força"), cvarTest=gt, hideCvar=["1", "2", "4"],
-			 action=["uiScript forcePowersDisable", 'play "sound/interface/button1.wav"']),
-		dict(name="options", type=T_MULTI, cvar="g_forcePowerDisable", text=tr("AD_POWERS", "Force powers", "Poderes da Força"), cvarFloatList=yes_no_lim,
-			 cvarTest=gt, showCvar=["1", "2"], same=True, action=["uiScript dualForcePowers", 'play "sound/interface/button1.wav"']),
-		dict(name="expert", type=T_YESNO, cvar="g_saberLocking", text=tr("AD_LOCKS", "Saber locks", "Travamento de sabres")),
-		dict(kind="sec", text=tr("AD_RULES", "Game rules", "Regras do jogo")),
-		dict(name="expert", type=T_YESNO, cvar="g_teamautojoin", text=tr("AD_AUTOJOIN", "Auto join a team", "Entrar numa equipe sozinho")),
-		dict(name="options", type=T_YESNO, cvar="g_forceBasedTeams", text=tr("AD_SIDETEAMS", "Light and dark teams", "Equipes da Luz e do Lado Sombrio"), cvarTest=gt, showCvar=["3", "5"]),
-	]
-	col2 = [
-		dict(kind="sec", text=tr("AD_SERVER", "Server", "Servidor")),
-		dict(name="auto_map_cycle", type=T_YESNO, cvar="g_autoMapCycle", text=tr("AD_CYCLE", "Change map automatically", "Trocar de mapa sozinho")),
-		dict(name="expert", type=T_YESNO, cvar="g_allowvote", text=tr("AD_VOTING", "Allow votes", "Permitir votações")),
-		dict(name="normal", type=T_MULTI, cvar="ui_dedicated", text=tr("AD_DEDICATED", "Dedicated server", "Servidor dedicado"),
-			 cvarFloatList=[(tr("AD_NO", "No", "Não"), 0), (tr("AD_LAN", "Local network", "Rede local"), 1), (tr("AD_INTERNET", "Internet", "Internet"), 2)]),
-		dict(name="expert", type=T_EDIT, cvar="g_password", maxChars=24, text=tr("AD_PASSWORD", "Password", "Senha")),
-		dict(kind="sec", text=tr("AD_CONNECTION", "Connection", "Conexão")),
-		dict(name="normal", type=T_YESNO, cvar="sv_pure", text=tr("AD_PURE", "Pure server", "Servidor puro")),
-		dict(name="expert", type=T_YESNO, cvar="sv_allowdownload", text=tr("AD_DOWNLOAD", "Allow downloads", "Permitir downloads")),
-		dict(name="expert", type=9, cvar="sv_minping", maxChars=4, text=tr("AD_MINPING", "Minimum ping", "Ping mínimo")),
-		dict(name="expert", type=9, cvar="sv_maxping", maxChars=4, text=tr("AD_MAXPING", "Maximum ping", "Ping máximo")),
-		dict(name="expert", type=9, cvar="sv_maxrate", maxChars=6, text=tr("AD_MAXRATE", "Maximum rate", "Taxa máxima")),
-		dict(name="expert", type=9, cvar="sv_reconnectlimit", maxChars=3, text=tr("AD_RECONNECT", "Reconnect limit (s)", "Espera para reconectar (s)")),
-	]
-	rows_at(m, 40, 66, 360, col1)
-	rows_at(m, 454, 66, 360, col2, anchor=RIGHT)
-	m.add(name="done", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("CH_DONE", "Done", "Pronto"),
-		  action=[SND] + esc[1:])
-	hints(m, tr("HINTS_CREATE", "Enter:change|Esc:back", "Enter:mudar|Esc:voltar"))
-	return m
-
-
-def quick_menu():
-	"""Jogo rápido: modo, mapa e bots numa tela só (no lugar de quickgame, quickgame2 e quickbots)"""
-	m = Menu("quickgame", True, "Jogo rapido")
-	m.onOpen = ["uiScript loadArenas", "uiScript checkforsiege"]
-	esc = ['play "sound/interface/esc.wav"', "close quickgame", "open main"]
-	m.onESC = esc
-	background(m, False)
-	title(m, tr("QG_TITLE", "Quick game", "Jogo rápido"), "@RS_BACK", esc[1:])
-	snd = 'play "sound/interface/button1.wav"'
-	gt = "ui_netGameType"
-	x, w = 40, 250
-	m.add(name="sec_game", style=SECTION, r=(x, 62, w, 14), text=tr("CG_GAME", "Game", "Partida"), decoration=True)
-	rows_at(m, x, 80, w, [
-		dict(name="solo_gametypefield", type=T_OWNERDRAW, ownerdraw=245, text=tr("CG_MODE", "Mode", "Modo"), action=[snd, "uiScript checkforsiege"]),
-		dict(name="options", type=T_YESNO, cvar="g_weaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, hideCvar=["1", "2"]),
-		dict(name="options", type=T_YESNO, cvar="g_duelWeaponDisable", text=tr("AD_SABERONLY", "Lightsabers only", "Só sabres de luz"), cvarTest=gt, showCvar=["1", "2"], same=True),
-		dict(name="options", type=T_YESNO, cvar="g_forcePowerDisable", text=tr("AD_NOFORCE", "Disable the Force", "Desligar a Força"), cvarTest=gt, hideCvar=["4"],
-			 action=["uiScript forcePowersDisable", snd]),
-		dict(name="normal", type=T_OWNERDRAW, ownerdraw=286, text=tr("AD_MASTERY", "Force mastery", "Domínio da Força"), cvarTest=gt, hideCvar=["4"]),
-		dict(name="normal", type=9, cvar="timelimit", maxChars=4, text=tr("CG_TIME", "Time limit (min)", "Tempo (min)")),
-		dict(name="normal", type=9, cvar="fraglimit", maxChars=4, text=tr("CG_KILLS", "Kill limit", "Limite de abates"), cvarTest=gt, showCvar=["0", "3"]),
-		dict(name="normal", type=9, cvar="capturelimit", maxChars=4, text=tr("CG_CAPS", "Capture limit", "Limite de capturas"), cvarTest=gt, showCvar=["5"], same=True),
-		dict(name="normal", type=9, cvar="duel_fraglimit", maxChars=4, text=tr("CG_DUELS", "Duel wins", "Vitórias no duelo"), cvarTest=gt, hideCvar=["0", "3", "4", "5"], same=True),
-		dict(name="expert_button", type=9, cvar="bot_minplayers", maxChars=3, text=tr("CG_MINPLAYERS", "Fill with bots up to", "Completar com bots até")),
-		dict(name="expert_button", type=9, cvar="sv_maxclients", maxChars=3, text=tr("CG_MAXPLAYERS", "Maximum players", "Jogadores no máximo")),
-		dict(name="difficulty_button", type=T_OWNERDRAW, ownerdraw=207, text=tr("CG_SKILL", "Bot skill", "Nível dos bots")),
-	], rh=24)
-	x2, w2 = 306, 270
-	m.add(name="sec_map", style=SECTION, r=(x2, 62, w2, 14), text=tr("CG_MAP", "Map", "Mapa"), decoration=True)
-	m.add(name="maplist", type=T_LISTBOX, style=LIST, r=(x2, 82, w2, 186), rsAnchor=STRETCH, feeder=4, elementwidth=120,
-		  elementheight=18, elementtype=0, columns="1 2 196 172", action=[snd])
-	m.add(name="mapcard", style=MAPCARD, r=(x2, 276, w2, 134), rsAnchor=STRETCH, decoration=True)
-	x3, w3 = 594, 220
-	m.add(name="sec_slots", style=SECTION, r=(x3, 62, w3, 14), rsAnchor=RIGHT, text=tr("CG_SLOTS", "Players", "Jogadores"), decoration=True)
-	ods = [210, 215, 211, 216, 212, 217, 213, 218, 214, 219, 280, 283, 281, 284, 282, 285]
-	for i, od in enumerate(ods):
-		m.add(name="botlist_slot", type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x3, 82 + i * 20, w3, 19), rsAnchor=RIGHT, text="%d" % (i + 1),
-			  descText=tr("CG_SLOT_D", "Click to switch between human, a bot or closed.", "Clique para trocar entre humano, um bot ou fechada."),
-			  action=[snd])
-	m.add(name="accept", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT, text=tr("QG_START", "Play", "Jogar"),
-		  action=[snd, "uiScript weaponDisable", 'setcvar ui_singlePlayerActive "1"', "uiScript StartServer", "close quickgame"])
-	hints(m, tr("HINTS_CREATE", "Enter:change|Esc:back", "Enter:mudar|Esc:voltar"))
-	return m
-
-
-def force_menu():
-	"""Força (dentro do jogo): posto, lado, modelos salvos e o posto de cada poder; nomes e grupos do original"""
-	N = CHAR_GAME
-	m = Menu(N["force"], False, "Força (dentro do jogo)")
-	m.onOpen = ['uiScript setForce "none"']
-	m.onClose = ['uiScript setForce "none"']
-	esc = ['play "sound/interface/esc.wav"', "close " + N["force"], "open " + N["model"]]
-	m.onESC = esc
-	background(m, True)
-	title(m, tr("CH_TITLE", "Character", "Personagem"), "@RS_BACK", esc[1:])
-	char_tabs(m, N["force"], N)
-	snd = 'play "sound/interface/button1.wav"'
-	x, w = 40, 250
-	y = rows_at(m, x, 90, w, [
-		dict(kind="sec", text=tr("FC_RANK_SEC", "Mastery", "Domínio")),
-		dict(name="rankdisplay", type=T_OWNERDRAW, ownerdraw=258, text=tr("FC_RANK", "Rank", "Posto"), decoration=True),
-		dict(name="setpoints", type=T_OWNERDRAW, ownerdraw=288, text=tr("FC_POINTS", "Points left", "Pontos livres"), decoration=True),
-		dict(name="setside", group="playersettingforcegroup", type=T_OWNERDRAW, ownerdraw=257, text=tr("FC_SIDE", "Side", "Lado"),
-			 descText=tr("FC_SIDE_D", "Light or dark side: each one opens its own powers.", "Lado da Luz ou Sombrio: cada um abre os seus poderes."), action=[snd]),
-		dict(kind="sec", text=tr("FC_TEMPLATES", "Saved setups", "Montagens salvas")),
-	])
-	m.add(name="fcflist", type=T_LISTBOX, style=LIST, r=(x, y, w, 110), feeder=0x10, elementwidth=155, elementheight=18, elementtype=0,
-		  columns="1 2 240 250", descText=tr("FC_TEMPLATES_D", "Load a saved setup of powers.", "Carrega uma montagem de poderes salva."), action=[snd])
-	y += 116
-	m.add(name="namefield", type=T_EDIT, style=ROW, r=(x, y, w, 20), cvar="ui_SaveFCF", maxChars=24, text=tr("FC_FILE", "Name", "Nome"), action=[snd])
-	m.add(name="templatesave", group="playerforcetemplatesave", type=T_BUTTON, style=GHOST, r=(x, y + 26, 120, 22),
-		  text=tr("FC_SAVE", "Save setup", "Salvar montagem"), action=[snd, "uiScript saveTemplate"])
-	# poderes: clique sobe um posto, botão direito desce (UI_ForcePowerRank_HandleKey)
-	x2, w2 = 320, 300
-	core = [("setfp_jump", 260, tr("FP_JUMP", "Jump", "Pulo")), ("setfp_push", 262, tr("FP_PUSH", "Push", "Empurrão")),
-			("setfp_pull", 263, tr("FP_PULL", "Pull", "Puxão")), ("setfp_speed", 261, tr("FP_SPEED", "Speed", "Velocidade")),
-			("setfp_see", 273, tr("FP_SEE", "Sense", "Percepção"))]
-	light = [("setfp_absorb", 269, tr("FP_ABSORB", "Absorb", "Absorver")), ("setfp_healself", 259, tr("FP_HEAL", "Heal", "Cura")),
-			 ("setfp_protect", 268, tr("FP_PROTECT", "Protect", "Proteção")), ("setfp_mindtrick", 264, tr("FP_TRICK", "Mind trick", "Truque mental"))]
-	dark = [("setfp_grip", 265, tr("FP_GRIP", "Grip", "Estrangular")), ("setfp_drain", 272, tr("FP_DRAIN", "Drain", "Drenar")),
-			("setfp_lightning", 266, tr("FP_LIGHTNING", "Lightning", "Relâmpago")), ("setfp_rage", 267, tr("FP_RAGE", "Rage", "Fúria"))]
-	saber = [("setfp_saberattack", 274, tr("FP_SABERATK", "Saber offense", "Ataque de sabre")),
-			 ("setfp_saberdefend", 275, tr("FP_SABERDEF", "Saber defense", "Defesa de sabre")),
-			 ("setfp_saberthrow", 276, tr("FP_SABERTHROW", "Saber throw", "Arremesso de sabre"))]
-	rh = 20
-
-	def power(name, od, label, yy, group, **kw):
-		m.add(name=name, group=group, type=T_OWNERDRAW, ownerdraw=od, style=ROW, r=(x2, yy, w2, rh - 2), text=label, action=[snd], **kw)
-
-	y = 90
-	m.add(style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_CORE", "Core powers", "Poderes básicos"), decoration=True)
-	y += rh
-	for nm, od, lb in core:
-		power(nm, od, lb, y, "playersettingforcegroup")
-		y += rh
-	# Luz e Lado Sombrio dividem o lugar: o jogo mostra um grupo ou o outro conforme o lado
-	m.add(name="sec_light", group="lightpowers", style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_LIGHT", "Light side", "Lado da Luz"), decoration=True)
-	m.add(name="sec_dark", group="darkpowers", style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_DARK", "Dark side", "Lado Sombrio"),
-		  decoration=True, rsColor=RED)
-	y += rh
-	for i, ((ln, lo, ll), (dn, do, dl)) in enumerate(zip(light, dark)):
-		power(ln, lo, ll, y, "lightpowers")
-		power(dn, do, dl, y, "darkpowers")
-		y += rh
-	power("setfp_teamheal", 270, tr("FP_TEAMHEAL", "Team heal", "Cura em equipe"), y, "lightpowers_team",
-		  cvarTest="ui_about_gametype", hideCvar=["0", "1", "2", "3", "4"])
-	power("setfp_powerother", 271, tr("FP_TEAMFORCE", "Team energize", "Energizar equipe"), y, "darkpowers_team",
-		  cvarTest="ui_about_gametype", hideCvar=["0", "1", "2", "3", "4"])
-	y += rh
-	m.add(style=SECTION, r=(x2, y + 4, w2, 14), text=tr("FC_SABER", "Lightsaber", "Sabre de luz"), decoration=True)
-	y += rh
-	for nm, od, lb in saber:
-		power(nm, od, lb, y, "playersettingforcegroup")
-		y += rh
-	side_note(m, 640, 90, 174, tr("CH_NOTE", "Tip", "Dica"),
-			  tr("FC_NOTE_D", "Click a power to raise it, right click to lower it. Powers of the other side and those off on the server stay dim.",
-				 "Clique num poder para subir, botão direito para descer. Os do outro lado e os desligados no servidor ficam apagados."), h=110)
-	m.add(name="applyjoin", group="playerforcejoin", type=T_BUTTON, style=PRIMARY, r=(674, 410, 140, 26), rsAnchor=RIGHT,
-		  text=tr("CH_DONE", "Done", "Pronto"),
-		  descText=tr("FC_DONE_D", "Keep these powers and go back to Model to apply.", "Guarda estes poderes e volta para Modelo para aplicar."),
-		  action=[snd, 'uiScript setForce "same"', "close " + N["force"], "open " + N["model"]])
-	hints(m, tr("HINTS_FORCE", "Click:raise|Right click:lower|Esc:back", "Clique:subir|Botão direito:descer|Esc:voltar"))
-	return m
-
-
-def popup_frame(m, w, h, title_t):
-	"""janela por cima da tela de servidores: véu, painel no centro e título"""
-	m.props.append("popup")
-	background(m, True)
-	x, y = 427 - w / 2, 240 - h / 2
-	m.add(name="panel", style=PANEL, r=(x, y, w, h), rsAnchor=CENTER, decoration=True)
-	m.add(name="ptitle", style=TEXT, r=(x + 20, y + 14, w - 40, 22), rsAnchor=CENTER, text=title_t, font=F_DISPB, textscale=1.4,
-		  forecolor="0.949 0.965 0.98 1", decoration=True)
-	return x + 20, y + 46, w - 40
-
-
-def popup_buttons(m, x, y, w, buttons):
-	bx = x + w
-	for i, (name, lab, style, cmds) in enumerate(reversed(buttons)):
-		bw = 104
-		bx -= bw
-		m.add(name=name, type=T_BUTTON, style=style, r=(bx, y, bw, 22), rsAnchor=CENTER, text=lab, action=[SND] + cmds)
-		bx -= 8
-
-
-def popup_menus():
-	out = []
-	# senha (escolhida antes de entrar) e senha pedida pelo servidor
-	for name, join in (("password_popmenu", False), ("password_request", True)):
-		m = Menu(name, False, "Senha do servidor")
-		m.onESC = ['play "sound/interface/esc.wav"', "close " + name]
-		x, y, w = popup_frame(m, 300, 132, tr("PW_TITLE", "Server password", "Senha do servidor"))
-		m.add(name="passwordEntry", type=T_EDIT, style=ROW, r=(x, y, w, 22), rsAnchor=CENTER, cvar="password", maxChars=24,
-			  text=tr("PW_FIELD", "Password", "Senha"), action=[SND])
-		if join:
-			popup_buttons(m, x, y + 40, w, [("cancel", tr("PW_CANCEL", "Cancel", "Cancelar"), GHOST, ["close " + name]),
-											 ("doneText", tr("PW_JOIN", "Join", "Entrar"), PRIMARY, ["uiscript JoinServer", "close " + name])])
-		else:
-			popup_buttons(m, x, y + 40, w, [("doneText", tr("CH_DONE", "Done", "Pronto"), PRIMARY, ["close " + name])])
-		out.append(m)
-	# favorito novo
-	m = Menu("createfavorite_popmenu", False, "Novo favorito")
-	m.onOpen = ["setfocus addressEntry"]
-	m.onESC = ['play "sound/interface/esc.wav"', "close createfavorite_popmenu"]
-	x, y, w = popup_frame(m, 320, 156, tr("FV_TITLE", "New favorite", "Novo favorito"))
-	m.add(name="addressEntry", type=T_EDIT, style=ROW, r=(x, y, w, 22), rsAnchor=CENTER, cvar="ui_favoriteAddress", maxChars=48,
-		  text=tr("FV_ADDRESS", "Address (IP:port)", "Endereço (IP:porta)"), action=[SND])
-	m.add(name="nameEntry", type=T_EDIT, style=ROW, r=(x, y + 26, w, 22), rsAnchor=CENTER, cvar="ui_favoriteName", maxChars=32,
-		  text=tr("FV_NAME", "Name", "Nome"), action=[SND])
-	popup_buttons(m, x, y + 62, w, [("cancel", tr("PW_CANCEL", "Cancel", "Cancelar"), GHOST, ["close createfavorite_popmenu"]),
-									 ("doneText", tr("FV_ADD", "Add", "Adicionar"), PRIMARY, ["uiScript CreateFavorite", "close createfavorite_popmenu"])])
-	out.append(m)
-	# informações do servidor
-	m = Menu("serverinfo_popmenu", False, "Informacoes do servidor")
-	m.onOpen = ["uiScript ServerStatus"]
-	m.onESC = ['play "sound/interface/esc.wav"', "close serverinfo_popmenu"]
-	x, y, w = popup_frame(m, 420, 330, tr("SI_TITLE", "Server information", "Informações do servidor"))
-	m.add(name="serverinfoList", type=T_LISTBOX, style=LIST, r=(x, y, w, 236), rsAnchor=CENTER, feeder=0x0d, elementwidth=120,
-		  elementheight=16, elementtype=0, columns="4 2 40 20  46 120 40  170 120 40  296 80 20", raw=["notselectable"])
-	popup_buttons(m, x, y + 246, w, [("refresh", tr("SI_REFRESH", "Refresh", "Atualizar"), GHOST, ["uiScript ServerStatus"]),
-									  ("doneText", tr("CH_DONE", "Done", "Pronto"), PRIMARY, ["close serverinfo_popmenu"])])
-	out.append(m)
-	# achar jogador
-	m = Menu("findplayer_popmenu", False, "Achar jogador")
-	m.onOpen = ["uiScript FindPlayer", "setfocus nameEntry"]
-	m.onESC = ['play "sound/interface/esc.wav"', "close findplayer_popmenu"]
-	x, y, w = popup_frame(m, 440, 352, tr("FP2_TITLE", "Find player", "Achar jogador"))
-	m.add(name="nameEntry", type=T_EDIT, style=ROW, r=(x, y, w, 22), rsAnchor=CENTER, cvar="ui_findplayer", maxChars=32,
-		  text=tr("FP2_NAME", "Player name", "Nome do jogador"), action=["uiScript FindPlayer"])
-	m.add(name="serverNameList", type=T_LISTBOX, style=LIST, r=(x, y + 28, w, 82), rsAnchor=CENTER, feeder=0x0e, elementwidth=120,
-		  elementheight=16, elementtype=0, columns="1 2 390 60", action=[SND])
-	m.add(name="serversFoundMsg", style=TEXT, r=(x, y + 114, w, 16), rsAnchor=CENTER, cvar="ui_playerServersFound", font=F_TEXT,
-		  textscale=0.62, forecolor="0.949 0.965 0.98 0.6", decoration=True)
-	m.add(name="serverInfoList", type=T_LISTBOX, style=LIST, r=(x, y + 134, w, 118), rsAnchor=CENTER, feeder=0x0d, elementwidth=120,
-		  elementheight=16, elementtype=0, columns="4 2 40 20  46 120 40  170 120 40  296 80 20", raw=["notselectable"])
-	popup_buttons(m, x, y + 262, w, [("search", tr("FP2_SEARCH", "Search", "Procurar"), GHOST, ["uiScript FindPlayer"]),
-									  ("doneText", tr("CH_DONE", "Done", "Pronto"), GHOST, ["close findplayer_popmenu"]),
-									  ("join", tr("PW_JOIN", "Join", "Entrar"), PRIMARY, ["uiScript FoundPlayerJoinServer"])])
-	out.append(m)
-	# erro (ao cair de um servidor, por exemplo)
-	m = Menu("error_popmenu", False, "Erro")
-	m.onClose = ["uiScript clearError"]
-	m.onESC = ["close error_popmenu", "open main"]
-	x, y, w = popup_frame(m, 400, 200, tr("ER_TITLE", "Something went wrong", "Algo deu errado"))
-	m.add(name="errorinfo", type=T_TEXT, style=TEXT, r=(x, y + 4, w, 90), rsAnchor=CENTER, cvar="com_errorMessage", font=F_TEXT, textscale=0.7,
-		  forecolor="1 0.69 0.125 1", decoration=True, autowrapped=True)
-	popup_buttons(m, x, y + 112, w, [("exit", tr("ER_OK", "OK", "OK"), PRIMARY, ['play "sound/misc/nomenu.wav"', "close error_popmenu", "open main"])])
-	out.append(m)
-	return out
-
-# placar (TAB) do cgame: cg_resolve_load.c lê as chaves RS_SC_*
-tr("SC_NAME", "PLAYER", "JOGADOR")
-tr("SC_SCORE", "SCORE", "PONTOS")
+tr("CG_BOT", "Bot", "Bot")
+# placar (TAB)
+tr("SC_NAME", "Player", "Jogador")
+tr("SC_SCORE", "Points", "Pontos")
 tr("SC_WL", "W / L", "V / D")
-tr("SC_PING", "PING", "PING")
-tr("SC_TIME", "MIN", "MIN")
-tr("SC_READY", "Ready", "Pronto")
-tr("SC_BOT", "BOT", "BOT")
-tr("SC_PLAYERS", "Players", "Jogadores")
+tr("SC_READY", "ready", "pronto")
 tr("SC_SPECTATORS", "Spectators", "Espectadores")
 tr("SC_RED", "Red team", "Equipe vermelha")
 tr("SC_BLUE", "Blue team", "Equipe azul")
 tr("SC_REDLEADS", "Red team leads", "A equipe vermelha lidera")
 tr("SC_BLUELEADS", "Blue team leads", "A equipe azul lidera")
 tr("SC_TIED", "Tied at %i", "Empate em %i")
-tr("SC_PLACE", "#%i of %i  \u00b7  %i points", "#%i de %i  \u00b7  %i pontos")	# a fonte de títulos não tem o º
 tr("SC_DUELWIN", "%s^7 wins the duel", "%s^7 venceu o duelo")
-tr("SC_VERSUS", "vs", "contra")
 tr("SC_KILLEDBY", "Defeated by", "Derrotado por")
 tr("SC_SIEGE1", "Team 1 wins", "A equipe 1 venceu")
 tr("SC_SIEGE2", "Team 2 wins", "A equipe 2 venceu")
 
-
-def quit_menu():
-	return dialog("quitMenu", tr("Q_TITLE", "Quit Jedi Academy?", "Sair do Jedi Academy?"),
-				  tr("Q_BODY", "Your settings are already saved.", "Os seus ajustes já estão salvos."),
-				  [(tr("NO", "No", "Não"), GHOST, ["close quitMenu", "open main"], None),
-				   (tr("NAV_QUIT", "Quit", "Sair"), PRIMARY, ['play "sound/weapons/saber/saberoff"', "uiScript Quit"], RED)],
-				  ["close quitMenu", "open main"], False, "Sair do jogo")
-
-
-def leave_menu():
-	return dialog("ingame_leave", tr("L_TITLE", "Leave the game?", "Sair da partida?"),
-				  tr("L_BODY", "Go back to the main menu or close Jedi Academy.", "Volte ao menu principal ou feche o Jedi Academy."),
-				  [(tr("L_MAIN", "Main menu", "Menu principal"), GHOST, ["uiScript leave"], None),
-				   (tr("NAV_QUIT", "Quit", "Sair"), PRIMARY, ["uiScript Quit"], RED)],
-				  ["close ingame_leave", "open ingame"], True, "Sair da partida")
-
-
 # ------------------------------------------------------------------ listas e textos
-MAIN_CLASSIC = ["connect", "rules", "rules_games", "rules_force", "rules_weapons", "rules_items", "rules_moves",
-				"vid_warning", "videodriver"]
-INGAME_CLASSIC = ["connect", "ingame_about", "ingame_siegeobjectives",
-				  "ingame_orders", "ingame_voicechat", "siege_msg", "siege_class", "vid_warning", "ingame_objectives"]
+MAIN_FILES = ["main", "servers", "popups", "create", "character", "demos", "settings", "resolve", "quit"]
+GAME_FILES = ["ingame", "ingame_team", "ingame_char", "ingame_settings", "resolve", "leave", "siege"]
 
 
 def write_lists():
-	def lst(fname, ours, classic, comment):
-		o = ["// RESOLVE: gerado por resolve-assets/gen_ui.py. " + comment, "{"]
-		for f in ours:
-			o.append('\tloadMenu { "ui/rs/%s.menu" }' % f)
-		for f in classic:
-			o.append('\tloadMenu { "ui/jamp/%s.menu" }\t// original do jogo, com o tema' % f)
-		o.append("}")
+	for fname, files, comment in (("menus.txt", MAIN_FILES, "Menus do menu principal."), ("ingame.txt", GAME_FILES, "Menus dentro do jogo.")):
+		o = ["// RESOLVE: gerado por resolve-assets/gen_ui.py. " + comment, "{"] + ['\tloadMenu { "ui/rs/%s.menu" }' % f for f in files] + ["}"]
 		with open(os.path.join(OUT, fname), "wb") as fh:
 			fh.write(("\n".join(o) + "\n").replace("\n", "\r\n").encode("ascii"))
-	lst("menus.txt", ["main", "servers", "popups", "create", "character", "demos", "settings", "resolve", "quit"], MAIN_CLASSIC, "Menus do menu principal (ui_rsTheme 1).")
-	lst("ingame.txt", ["ingame", "ingame_team", "ingame_char", "ingame_settings", "resolve", "leave"], INGAME_CLASSIC, "Menus dentro do jogo (ui_rsTheme 1).")
 
 
 def write_strings():
 	o = ["# RESOLVE: gerado por resolve-assets/gen_ui.py. CHAVE<tab>inglês<tab>português (Latin-1)."]
 	for k in sorted(S):
 		en, pt = S[k]
-		for t in (en, pt):
-			if "\t" in t or "\n" in t:
-				raise SystemExit("tabulação ou quebra em " + k)
+		if any("\t" in t or "\n" in t for t in (en, pt)):
+			raise SystemExit("tabulação ou quebra em " + k)
 		o.append("%s\t%s\t%s" % (k, en, pt))
-	data = ("\n".join(o) + "\n").replace("\n", "\r\n").encode("latin-1")
 	with open(os.path.join(OUT, "strings.txt"), "wb") as f:
-		f.write(data)
+		f.write(("\n".join(o) + "\n").replace("\n", "\r\n").encode("latin-1"))
 
 
 def main():
@@ -2431,6 +2183,7 @@ def main():
 	write_menu("ingame_team.menu", [team_menu(), vote_menu(), callvote_menu(), addbot_menu()])
 	write_menu("quit.menu", [quit_menu()])
 	write_menu("leave.menu", [leave_menu()])
+	write_menu("siege.menu", siege_menus())
 	write_lists()
 	write_strings()
 	print("menus e %d textos gerados em %s" % (len(S), OUT))

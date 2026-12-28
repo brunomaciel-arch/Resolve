@@ -9,7 +9,7 @@
 		visible			0
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
-		rsWide			1		// RESOLVE: desenhado para 854x480 (ui_rs.c)
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
 		background		"gfx/rs/ink"
 		onOpen { uiScript LoadDemos ; setfocus demolist ; }
 		onESC { play "sound/interface/esc.wav" ; close demo ; open main ; }
@@ -17,9 +17,8 @@
 		{
 			name		"rs_bg"
 			type			0
-			rect			0 0 854 480
+			rect			0 0 1920 1080
 			rsStyle			12		// BG
-			rsAnchor			2
 			decoration
 			visible			1
 		}
@@ -27,50 +26,66 @@
 		{
 			name		"rs_title"
 			type			1
-			rect			40 22 520 24
+			rect			96 62 900 56
 			rsStyle			25		// TITLE
-			text		@RS_DM_TITLE
-			rsSub		@RS_BACK
+			text		"Demos"
 			visible			1
 			action { play "sound/interface/button1.wav" ; close demo ; open main ; }
 		}
 		itemDef
 		{
+			type			0
+			rect			96 190 1244 18
+			rsStyle			6		// SECTION
+			text		@RS_DM_LIST
+			decoration
+			visible			1
+		}
+		itemDef
+		{
 			name		"demolist"
 			type			6
-			rect			40 62 540 340
+			rect			96 216 1244 658
 			rsStyle			26		// LIST
-			rsAnchor			2
 			rsSub		@RS_DM_EMPTY
 			feeder			10
 			elementwidth			120
-			elementheight			20
+			elementheight			47
 			elementtype			0
 			visible			1
 			doubleClick { play "sound/interface/button1.wav" ; close demo ; uiScript RunDemo ; }
 		}
 		itemDef
 		{
-			name		"note_t"
+			name		"pn_bg"
 			type			0
-			rect			614 62 200 14
-			rsStyle			6		// SECTION
-			rsAnchor			1
-			text		@RS_DM_HOW
+			rect			1394 190 430 300
+			rsStyle			8		// PANEL
+			rsUnit		"0.72"
 			decoration
 			visible			1
 		}
 		itemDef
 		{
-			name		"note_b"
 			type			0
-			rect			614 84 200 110
+			rect			1422 214 374 34
 			rsStyle			7		// TEXT
-			rsAnchor			1
+			text		@RS_DM_HOW
+			font			6
+			textscale			3.0
+			forecolor			0.949 0.965 0.98 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			type			0
+			rect			1422 262 374 200
+			rsStyle			7		// TEXT
 			text		@RS_DM_HOW_D
 			font			7
-			textscale			0.7
-			forecolor			0.949 0.965 0.98 0.7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
 			autowrapped
 			decoration
 			visible			1
@@ -79,9 +94,8 @@
 		{
 			name		"begin"
 			type			1
-			rect			674 410 140 26
+			rect			1394 902 430 58
 			rsStyle			4		// PRIMARY
-			rsAnchor			1
 			text		@RS_DM_PLAY
 			visible			1
 			action { play "sound/interface/button1.wav" ; close demo ; uiScript RunDemo ; }
@@ -90,9 +104,8 @@
 		{
 			name		"rs_hints"
 			type			0
-			rect			300 446 514 16
+			rect			700 995 1124 35
 			rsStyle			13		// HINTS
-			rsAnchor			1
 			text		@RS_HINTS_DEMOS
 			decoration
 			visible			1

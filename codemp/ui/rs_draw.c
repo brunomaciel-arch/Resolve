@@ -49,6 +49,23 @@ void RSD_View( rsdAlign_t ax, rsdAlign_t ay, float scale, float dx, float dy ) {
 	rsdOy = ( ay == RSD_LEFT ? 0.0f : ay == RSD_MID ? rsdH * 0.5f : rsdH ) + dy * rsdBaseK - refY * rsdKs;
 }
 
+/*
+Telas inteiras (menus, carregamento): o desenho de 1920x1080 sempre cabe todo na tela, no
+centro e na maior escala possível. Em 4:3 sobra em cima e embaixo; em 21:9, dos lados.
+*/
+void RSD_Page( void ) {
+	rsdKs = rsdW / 1920.0f < rsdH / 1080.0f ? rsdW / 1920.0f : rsdH / 1080.0f;
+	rsdOx = floorf( ( rsdW - 1920.0f * rsdKs ) * 0.5f );
+	rsdOy = floorf( ( rsdH - 1080.0f * rsdKs ) * 0.5f );
+}
+
+// a mesma escala, para o RSD_View de telas presas nos cantos
+float RSD_PageScale( void ) {
+	const float k = rsdW / 1920.0f < rsdH / 1080.0f ? rsdW / 1920.0f : rsdH / 1080.0f;
+
+	return k / rsdBaseK;
+}
+
 void RSD_Zoom( float cx, float cy, float zoom ) {
 	const float px = cx * rsdKs + rsdOx, py = cy * rsdKs + rsdOy;
 
@@ -456,7 +473,9 @@ Letras
 */
 
 #ifdef RSD_TEST
-void RSD_Trace( const char *text );	// os testes leem o que foi escrito (tests/resolve/rs_draw_fake.inc)
+void RSD_Trace( const char *text );
+void RSD_Stretched( const char *font, float px );	// letra ampliada: o mod não pode deixar
+	// os testes leem o que foi escrito (tests/resolve/rs_draw_fake.inc)
 #endif
 
 #define RSD_FONTS	5
@@ -483,12 +502,7 @@ static rsdGlyphs_t *RSD_GlyphLoad( int font, int size ) {
 	if ( g->tried )
 		return g->image ? g : NULL;
 	g->tried = qtrue;
-	if ( size == 0 )
-		Com_sprintf( name, sizeof( name ), "fonts/%s_a100", fi->name );
-	else if ( size == fi->num - 1 )
-		Com_sprintf( name, sizeof( name ), "fonts/%s_a100_big", fi->name );
-	else
-		Com_sprintf( name, sizeof( name ), "fonts/%s_a100_sharp%d", fi->name, size );
+	Com_sprintf( name, sizeof( name ), "fonts/rs/%s_%d", fi->name, fi->px[size] );
 	len = trap->FS_Open( va( "%s.fontdat", name ), &f, FS_READ );
 	if ( !f )
 		return NULL;
@@ -534,6 +548,10 @@ static rsdGlyphs_t *RSD_GlyphPick( int font, float px, float *scale ) {
 		g = RSD_GlyphLoad( font, i );
 		if ( g ) {
 			*scale = px / fi->px[i];
+#ifdef RSD_TEST
+			if ( *scale > 1.06f )
+				RSD_Stretched( fi->name, px );
+#endif
 			return g;
 		}
 	}
@@ -604,6 +622,50 @@ const char *RSD_Fit( rsdFont_t font, float size, float track, int flags, const c
 			return out;
 	}
 	return "";
+}
+
+// quebra o texto em linhas de até width; a cor ^1 continua na linha seguinte
+int RSD_Wrap( rsdFont_t font, float size, const char *text, float width, int maxLines, char out[][512] ) {
+	char	line[512], color[3] = "";
+	int		n = 0;
+
+	while ( *text && n < maxLines ) {
+		int		len = 0, space = -1, start;
+		const char *s = text;
+
+		line[0] = 0;
+		if ( color[0] )
+			Q_strncpyz( line, color, sizeof( line ) );
+		len = start = (int)strlen( line );
+		while ( *s && *s != '\n' && len < (int)sizeof( line ) - 2 ) {
+			line[len++] = *s++;
+			line[len] = 0;
+			if ( s[-1] == ' ' )
+				space = (int)( s - text );
+			if ( RSD_TextWidth( font, size, 0.0f, RSD_COLORS, line ) > width && s - text > 1 ) {
+				if ( space > 0 )
+					s = text + space;
+				else
+					s--;
+				line[start + ( s - text )] = 0;
+				break;
+			}
+		}
+		Q_strncpyz( out[n], line, sizeof( out[n] ) );
+		for ( len = 0; line[len]; len++ )
+			if ( line[len] == '^' && line[len + 1] >= '0' && line[len + 1] <= '9' ) {
+				color[0] = '^';
+				color[1] = line[len + 1];
+				color[2] = 0;
+			}
+		n++;
+		if ( *s == '\n' )
+			s++;
+		if ( s == text )	// nunca parado
+			s++;
+		text = s;
+	}
+	return n;
 }
 
 static void RSD_TextRun( int font, rsdGlyphs_t *g, float scale, float px, float x, float y, float track, const vec4_t color, float alpha, int flags, const char *text ) {

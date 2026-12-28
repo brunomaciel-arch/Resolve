@@ -339,10 +339,6 @@ int main( int argc, char **argv ) {
 	imp.R_SetColor = SetColor;
 	imp.R_DrawStretchPic = StretchPic;
 	imp.R_AddLightToScene = AddLight;
-	imp.R_RegisterFont = RegisterFont;
-	imp.R_Font_StrLenPixels = StrLenI;
-	imp.R_Font_DrawString = DrawString;
-	imp.R_Font_HeightPixels = HeightPixels;
 	trap = &imp;
 	cgs.media.whiteShader = Sh( "white" );
 	defaults();
