@@ -24,6 +24,7 @@ void CG_RsAccountUI_f( void );
 void CG_RsAdminCommand( void );
 void CG_RsAdminReset( void );
 void CG_RsAdminFrame( void );
+void CG_RsForward_f( void );
 void CG_RsDrawNotice( void );
 void CG_RsParseParams( void );
 void CG_RsAway( void );

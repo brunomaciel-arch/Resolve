@@ -106,6 +106,7 @@ qboolean	RS_AdminMaySay( gentity_t *ent, const char *text );
 qboolean	RS_AdminMayDuel( gentity_t *ent, gentity_t *other );
 qboolean	RS_AdminMayPlay( gentity_t *ent );
 qboolean	RS_AdminExitLevel( void );
+void		Cmd_RsQueue_f( gentity_t *ent );
 int			RS_AdminRulesAccess( int n );		// 0 = não vê as regras; 1 = vê; 2 = edita
 void		RS_AdminRulesHidden( int n );
 qboolean	RS_AdminDim( gentity_t *ent, int dim );	// rs_dim.c; qfalse: não há Arena agora

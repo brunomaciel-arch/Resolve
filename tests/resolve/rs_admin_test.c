@@ -193,6 +193,14 @@ int main( int argc, char **argv ) {
 	level.time += 6000; CHECK( RS_AdminMaySay( &g_entities[3], "b" ), "passou a espera" );
 	for ( i = 0; i < 12; i++ ) CHECK( RS_AdminMaySay( &g_entities[0], "aviso" ), "dono fala à vontade" );
 
+	/* fila do cgame: confirma sempre, roda uma vez só */
+	quiet(); args( "rsq 77 rs_admin mute 3 10m x" ); Cmd_RsQueue_f( &g_entities[1] );
+	CHECK( strstr( out[1], "rsa ok 77" ) && !RS_AdminMaySay( &g_entities[3], "oi" ) && !strcmp( rsMem[3].reason[RS_PUN_MUTE], "x" ), "pela fila: %s", out[1] );
+	adm( 1, "unmute 3" ); quiet(); args( "rsq 77 rs_admin mute 3 10m x" ); Cmd_RsQueue_f( &g_entities[1] );
+	CHECK( strstr( out[1], "rsa ok 77" ) && !rsMem[3].until[RS_PUN_MUTE], "repetido: confirma e não roda" );
+	quiet(); args( "rsq 78 say oi" ); Cmd_RsQueue_f( &g_entities[1] ); CHECK( !strstr( out[0], "oi" ) && !rsArg0, "a fila é só para os comandos de administração" );
+	quiet(); args( "rsq 79 rs_admin kick Bruno" ); Cmd_RsQueue_f( &g_entities[3] ); CHECK( strstr( out[3], "nolevel" ) != NULL, "pela fila, os mesmos níveis" );
+
 	/* bloquear alguém só para si */
 	quiet(); args( "rs_ignore 3" ); Cmd_RsIgnore_f( &g_entities[0] );
 	CHECK( !RS_AdminHears( &g_entities[0], &g_entities[3] ) && RS_AdminHears( &g_entities[1], &g_entities[3] ), "bloqueado só para um" );

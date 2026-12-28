@@ -25,6 +25,9 @@ Licença: GPLv2, a mesma do OpenJK.
 #define RS_LOGIN_FILE	"rs_logins.txt"
 #define RS_NOTICE_MS	9000
 #define RS_LIST_MAX		16384
+#define RS_QUEUE		12		// comandos esperando a vez
+#define RS_QUEUE_LEN	700
+#define RS_QUEUE_TRIES	8
 
 static struct {
 	// conversa do login
@@ -38,6 +41,10 @@ static struct {
 	int			lastLang;
 	// lista chegando em pedaços
 	char		list[RS_LIST_MAX], rules[RS_LIST_MAX];
+	// comandos a caminho do servidor
+	char		queue[RS_QUEUE][RS_QUEUE_LEN];
+	int			queued, seq, tries, sentAt;
+	qboolean	hasQueue;		// o servidor entende "rsq"
 } ra;
 
 static qboolean RaPT( void ) {
@@ -74,6 +81,87 @@ static void RaCvar( const char *name, const char *value ) {
 
 static void RaForget( char *s ) {
 	memset( s, 0, strlen( s ) );
+}
+
+/*
+===========================================================================
+Fila de comandos. Com sv_floodProtect 1 (o padrão dos servidores), o motor joga fora, sem
+avisar, todo comando que chega menos de 1 s depois de outro, e o login são dois seguidos.
+Então cada um vai numerado ("rsq <número> <comando>"), o servidor confirma ("rsa ok <número>"),
+e o que não foi confirmado vai de novo. Repetido não roda duas vezes: rs_admin.c, Cmd_RsQueue_f.
+===========================================================================
+*/
+
+static int RaGap( void ) {
+	int v;
+
+	if ( cgs.localServer )
+		return 0;
+	v = atoi( Info_ValueForKey( CG_ConfigString( CS_SERVERINFO ), "sv_floodProtect" ) );
+	return v <= 0 ? 0 : ( v == 1 ? 1000 : v ) + 60;
+}
+
+static void RaPop( void ) {
+	int i;
+
+	for ( i = 1; i < ra.queued; i++ )
+		Q_strncpyz( ra.queue[i - 1], ra.queue[i], sizeof( ra.queue[0] ) );
+	if ( ra.queued > 0 )
+		memset( ra.queue[--ra.queued], 0, sizeof( ra.queue[0] ) );
+	ra.tries = 0;
+	ra.seq++;
+}
+
+static void RaPump( void ) {
+	const int now = trap->Milliseconds();
+
+	if ( !ra.queued || !cg.snap )
+		return;
+	if ( ra.sentAt && now >= ra.sentAt && now - ra.sentAt < ( ra.tries ? Q_max( RaGap(), 1060 ) : RaGap() ) )
+		return;		// esperando a resposta, ou a vez
+	if ( ra.tries >= RS_QUEUE_TRIES ) {
+		while ( ra.queued )
+			RaPop();
+		RaPrint( RA_L( "O servidor não respondeu. Tente de novo.", "The server did not answer. Try again." ) );
+		return;
+	}
+	ra.tries++;
+	ra.sentAt = now;
+	trap->SendClientCommand( va( "rsq %d %s", ra.seq, ra.queue[0] ) );
+}
+
+static void RaSend( const char *cmd ) {
+	if ( !ra.hasQueue ) {	// servidor até a 1.3.3
+		trap->SendClientCommand( cmd );
+		return;
+	}
+	if ( ra.queued > ( ra.tries ? 1 : 0 ) && !strncmp( cmd, "rs_admin \"watch\"", 16 ) && !strncmp( ra.queue[ra.queued - 1], "rs_admin \"watch\"", 16 ) )
+		ra.queued--;		// abriu e fechou o menu antes da vez: só o último interessa
+	if ( ra.queued == RS_QUEUE ) {
+		RaPrint( RA_L( "Comandos demais de uma vez.", "Too many commands at once." ) );
+		return;
+	}
+	Q_strncpyz( ra.queue[ra.queued++], cmd, sizeof( ra.queue[0] ) );
+	RaPump();
+}
+
+// rs_admin, rs_report e rs_ignore, do console ou do menu: vão pela fila, com cada palavra entre aspas
+void CG_RsForward_f( void ) {
+	char	line[RS_QUEUE_LEN], arg[256], *p;
+	int		i;
+
+	if ( cg.demoPlayback )
+		return;
+	Q_strncpyz( line, CG_Argv( 0 ), sizeof( line ) );
+	Q_strlwr( line );
+	for ( i = 1; i < trap->Cmd_Argc(); i++ ) {
+		Q_strncpyz( arg, CG_Argv( i ), sizeof( arg ) );
+		for ( p = arg; *p; p++ )
+			if ( *p == '"' )
+				*p = '\'';
+		Q_strcat( line, sizeof( line ) - 1, va( " \"%s\"", arg ) );
+	}
+	RaSend( line );
 }
 
 /*
@@ -181,7 +269,7 @@ static void RaLogin( const char *name, const char *pass ) {
 	Q_strncpyz( ra.name, name, sizeof( ra.name ) );
 	Q_strncpyz( ra.pass, pass, sizeof( ra.pass ) );
 	ra.useKey = qfalse;
-	trap->SendClientCommand( va( "rs_auth hello \"%s\"", ra.name ) );
+	RaSend( va( "rs_auth hello \"%s\"", ra.name ) );
 }
 
 static void RaCode( const char *code, const char *name, const char *pass ) {
@@ -200,7 +288,7 @@ static void RaCode( const char *code, const char *name, const char *pass ) {
 		return;
 	}
 	Q_strncpyz( ra.pass, pass, sizeof( ra.pass ) );
-	trap->SendClientCommand( va( "rs_auth code \"%s\" \"%s\"", code, name ) );
+	RaSend( va( "rs_auth code \"%s\" \"%s\"", code, name ) );
 }
 
 static void RaPasswd( const char *pass ) {
@@ -215,14 +303,14 @@ static void RaPasswd( const char *pass ) {
 		return;
 	}
 	Q_strncpyz( ra.pass, pass, sizeof( ra.pass ) );
-	trap->SendClientCommand( "rs_auth passwd" );
+	RaSend( "rs_auth passwd" );
 }
 
 static void RaLogout( void ) {
 	if ( !RaRemote() )
 		return;
 	RaRemember( NULL, NULL, NULL );
-	trap->SendClientCommand( "rs_auth out" );
+	RaSend( "rs_auth out" );
 }
 
 void CG_RsLogin_f( void ) {
@@ -304,6 +392,13 @@ void CG_RsAdminCommand( void ) {
 	char what[16];
 
 	Q_strncpyz( what, CG_Argv( 1 ), sizeof( what ) );
+	if ( !strcmp( what, "ok" ) ) {
+		if ( ra.queued && ra.tries && atoi( CG_Argv( 2 ) ) == ra.seq ) {
+			RaPop();
+			RaPump();
+		}
+		return;
+	}
 	if ( !strcmp( what, "m" ) || !strcmp( what, "b" ) ) {
 		RaText( what[0] == 'b' ? qtrue : qfalse );
 		return;
@@ -338,7 +433,7 @@ void CG_RsAdminCommand( void ) {
 			ra.triedSaved = qtrue;
 			if ( RaRecall() ) {
 				ra.useKey = qtrue;
-				trap->SendClientCommand( va( "rs_auth hello \"%s\"", ra.name ) );
+				RaSend( va( "rs_auth hello \"%s\"", ra.name ) );
 			}
 		}
 		return;
@@ -370,7 +465,7 @@ void CG_RsAdminCommand( void ) {
 		}
 		RS_KeyStored( key, stored );
 		if ( RS_KeyMask( key, stored, nonce, proof ) )
-			trap->SendClientCommand( va( "rs_auth proof %s", proof ) );
+			RaSend( va( "rs_auth proof %s", proof ) );
 		RaForget( key );
 		return;
 	}
@@ -391,7 +486,7 @@ void CG_RsAdminCommand( void ) {
 		RaRememberNow( key );
 		RS_KeyStored( key, stored );
 		RaForget( key );
-		trap->SendClientCommand( va( "rs_auth set %s", stored ) );
+		RaSend( va( "rs_auth set %s", stored ) );
 		return;
 	}
 	if ( !strcmp( what, "invite" ) ) {
@@ -455,7 +550,9 @@ void CG_RsAdminReset( void ) {
 	RaCvar( "ui_rsReports", "0" );
 	RaCvar( "ui_rsOwned", "1" );
 	// até a 1.3.3 (e no JKA comum) o servidor não controla quem vê as regras: -1
-	RaCvar( "ui_rsRulesAccess", RS_ParamsUnpack( &p, CG_ConfigString( CS_RS_RULES ) ) ? "0" : "-1" );
+	ra.hasQueue = RS_ParamsUnpack( &p, CG_ConfigString( CS_RS_RULES ) );
+	RaCvar( "ui_rsRulesAccess", ra.hasQueue ? "0" : "-1" );
+	ra.seq = 1 + ( trap->Milliseconds() & 0xfffff );
 	trap->Cvar_Register( &c, "ui_rsRemember", "1", CVAR_ARCHIVE );
 	trap->Cvar_Register( &c, "ui_rsAccName", "", CVAR_ARCHIVE );
 	trap->Cvar_Register( &c, "ui_rsAccPassword", "", CVAR_INTERNAL );
@@ -470,6 +567,7 @@ void CG_RsAdminFrame( void ) {
 		ra.lastLang = pt;
 		trap->Cvar_Set( "rs_clang", pt == 2 ? "pt" : "en" );
 	}
+	RaPump();
 }
 
 void CG_RsDrawNotice( void ) {

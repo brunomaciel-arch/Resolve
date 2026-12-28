@@ -3423,6 +3423,7 @@ command_t commands[] = {
 	{ "addbot",				Cmd_AddBot_f,				0 },
 	{ "rs_admin",			Cmd_RsAdmin_f,				0 },	// RESOLVE 1.3.4
 	{ "rs_auth",			Cmd_RsAuth_f,				0 },
+	{ "rsq",				Cmd_RsQueue_f,				0 },
 	{ "rs_ignore",			Cmd_RsIgnore_f,				0 },
 	{ "rs_report",			Cmd_RsReport_f,				0 },
 	{ "rs_dim",				Cmd_RsDim_f,				CMD_NOINTERMISSION },	// RESOLVE 1.3.1: Principal <-> Arena

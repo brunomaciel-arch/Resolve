@@ -34,6 +34,12 @@ Licença: GPLv2, a mesma do OpenJK.
 
 char *ConcatArgs( int start );	// g_cmds.c
 
+// quando o comando vem pela fila do cgame ("rsq <número> <comando> ..."), as palavras dele começam na 3ª
+static int rsArg0;
+#define AdmArgc()				( trap->Argc() - rsArg0 )
+#define AdmArgv( n, buf, size )	trap->Argv( rsArg0 + ( n ), buf, size )
+#define AdmConcat( n )			ConcatArgs( rsArg0 + ( n ) )
+
 #define RS_MAX_ACC			64
 #define RS_MAX_CODES		32
 #define RS_MAX_PUN			512
@@ -100,6 +106,7 @@ typedef struct rsMember_s {
 	qboolean	dropped;		// expulso ou banido agora
 	int			rulesSent;		// soma do que já foi mandado das regras (0 = nada)
 	int			listsWanted;	// bits das listas abertas no menu dele
+	int			lastSeq;		// último comando da fila dele que rodou
 } rsMember_t;
 
 static rsAccount_t	rsAcc[RS_MAX_ACC];
@@ -803,9 +810,9 @@ void Cmd_RsAuth_f( gentity_t *ent ) {
 
 	if ( RS_AdmIsBot( ent ) )
 		return;
-	trap->Argv( 1, what, sizeof( what ) );
-	trap->Argv( 2, a, sizeof( a ) );
-	trap->Argv( 3, b, sizeof( b ) );
+	AdmArgv( 1, what, sizeof( what ) );
+	AdmArgv( 2, a, sizeof( a ) );
+	AdmArgv( 3, b, sizeof( b ) );
 
 	if ( !strcmp( what, "out" ) ) {
 		if ( m->account[0] ) {
@@ -1744,15 +1751,15 @@ static void RS_AdmHelp( int n ) {
 
 static void RS_AdmDo( int by ) {
 	char		what[32], a[MAX_TOKEN_CHARS], b[MAX_TOKEN_CHARS], rest1[256], rest2[256], rest3[256];
-	const int	argc = trap->Argc(), lv = RS_AdmLevelOf( by );
+	const int	argc = AdmArgc(), lv = RS_AdmLevelOf( by );
 	int			i, n, k;
 
-	trap->Argv( 1, what, sizeof( what ) );
-	trap->Argv( 2, a, sizeof( a ) );
-	trap->Argv( 3, b, sizeof( b ) );
-	Q_strncpyz( rest1, argc > 2 ? ConcatArgs( 2 ) : "", sizeof( rest1 ) );
-	Q_strncpyz( rest2, argc > 3 ? ConcatArgs( 3 ) : "", sizeof( rest2 ) );
-	Q_strncpyz( rest3, argc > 4 ? ConcatArgs( 4 ) : "", sizeof( rest3 ) );
+	AdmArgv( 1, what, sizeof( what ) );
+	AdmArgv( 2, a, sizeof( a ) );
+	AdmArgv( 3, b, sizeof( b ) );
+	Q_strncpyz( rest1, argc > 2 ? AdmConcat( 2 ) : "", sizeof( rest1 ) );
+	Q_strncpyz( rest2, argc > 3 ? AdmConcat( 3 ) : "", sizeof( rest2 ) );
+	Q_strncpyz( rest3, argc > 4 ? AdmConcat( 4 ) : "", sizeof( rest3 ) );
 	RS_AdmClean( rest1 );
 	RS_AdmClean( rest2 );
 	RS_AdmClean( rest3 );
@@ -2206,7 +2213,7 @@ void Cmd_RsReport_f( gentity_t *ent ) {
 		RS_Tell( me, "repoff", NULL, NULL, NULL );
 		return;
 	}
-	if ( trap->Argc() < 3 ) {
+	if ( AdmArgc() < 3 ) {
 		RS_Tell( me, "repuse", NULL, NULL, NULL );
 		return;
 	}
@@ -2215,11 +2222,11 @@ void Cmd_RsReport_f( gentity_t *ent ) {
 		RS_Tell( me, "repwait", va( "%d", left ), NULL, NULL );
 		return;
 	}
-	trap->Argv( 1, who, sizeof( who ) );
+	AdmArgv( 1, who, sizeof( who ) );
 	n = RS_AdmPick( me, who );
 	if ( n < 0 || n == me )
 		return;
-	Q_strncpyz( why, ConcatArgs( 2 ), sizeof( why ) );
+	Q_strncpyz( why, AdmConcat( 2 ), sizeof( why ) );
 	RS_AdmClean( why );
 	rsMem[me].lastReport = RS_Now();
 	memset( &r, 0, sizeof( r ) );
@@ -2248,7 +2255,7 @@ void Cmd_RsIgnore_f( gentity_t *ent ) {
 	char		who[MAX_TOKEN_CHARS];
 	int			n;
 
-	trap->Argv( 1, who, sizeof( who ) );
+	AdmArgv( 1, who, sizeof( who ) );
 	n = RS_AdmPick( me, who );
 	if ( n < 0 )
 		return;
@@ -2267,6 +2274,32 @@ void Cmd_RsIgnore_f( gentity_t *ent ) {
 Ganchos no jogo
 ===========================================================================
 */
+
+// rsq <número> <comando> ...: confirma, e roda uma vez só. Por que existe: cg_resolve_admin.c, "Fila de comandos"
+void Cmd_RsQueue_f( gentity_t *ent ) {
+	static const struct { const char *name; void (*func)( gentity_t *ent ); } cmd[] = {
+		{ "rs_admin", Cmd_RsAdmin_f }, { "rs_auth", Cmd_RsAuth_f }, { "rs_report", Cmd_RsReport_f }, { "rs_ignore", Cmd_RsIgnore_f } };
+	const int	n = ent - g_entities;
+	char		what[32];
+	int			i, seq;
+
+	trap->Argv( 1, what, sizeof( what ) );
+	seq = atoi( what );
+	if ( RS_AdmIsBot( ent ) || seq <= 0 )
+		return;
+	trap->SendServerCommand( n, va( "rsa ok %d", seq ) );
+	if ( rsMem[n].lastSeq == seq )
+		return;		// a confirmação demorou e ele mandou de novo
+	rsMem[n].lastSeq = seq;
+	trap->Argv( 2, what, sizeof( what ) );
+	for ( i = 0; i < (int)ARRAY_LEN( cmd ); i++ )
+		if ( !strcmp( what, cmd[i].name ) ) {
+			rsArg0 = 2;
+			cmd[i].func( ent );
+			rsArg0 = 0;
+			return;
+		}
+}
 
 // "to" ouve o que "from" diz? (chat e desafio de duelo)
 qboolean RS_AdminHears( const gentity_t *to, const gentity_t *from ) {

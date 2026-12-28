@@ -308,6 +308,9 @@ static consoleCommand_t	commands[] = {
 	{ "rs_logout",					CG_RsLogout_f },
 	{ "rs_code",					CG_RsCode_f },
 	{ "rs_passwd",					CG_RsPasswd_f },
+	{ "rs_admin",					CG_RsForward_f },		// vão pela fila (cg_resolve_admin.c)
+	{ "rs_ignore",					CG_RsForward_f },
+	{ "rs_report",					CG_RsForward_f },
 	{ "rs_account_ui",				CG_RsAccountUI_f },		// os botões do menu
 	{ "rs_msg",						CG_RsMsg_f },			// RESOLVE 1.3.0: mensagens automáticas
 	{ "rs_photo",					CG_RsPhoto_f },			// RESOLVE 1.0.4: Photo mode
