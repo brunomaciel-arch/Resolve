@@ -31,8 +31,8 @@ RS_ADM( "invited",		"%2^7 convidou você para ser %l1 deste servidor. Crie sua c
 RS_ADM( "invsent",		"Convite de %l1 enviado a %2^7.",									"Sent %2^7 an invite to be %l1." )
 RS_ADM( "code",			"Código de %l1: %2  (vale uma vez, por %d3)",						"Code for %l1: %2  (works once, for %d3)" )
 RS_ADM( "resetcode",	"Código para %1 criar outra senha: %2  (vale uma vez, por %d3)",		"Code for %1 to set a new password: %2  (works once, for %d3)" )
-RS_ADM( "ownercode",	"Este servidor ainda não tem dono. Entre no jogo, abra F7, Servidor, Conta, e use o código: %1",
-																							"This server has no owner yet. Join the game, open F7, Server, Account, and use the code: %1" )
+RS_ADM( "ownercode",	"Este servidor ainda não tem dono. No jogo: Esc, Servidor, Minha conta (ou /rs_code %1 conta senha). Código: %1",
+																							"This server has no owner yet. In the game: Esc, Server, My account (or /rs_code %1 account password). Code: %1" )
 RS_ADM( "acclevel",		"%1 agora é %l2.",													"%1 is now %l2." )
 RS_ADM( "accgone",		"A conta %1 foi removida.",											"The account %1 was removed." )
 RS_ADM( "revoked",		"Convites e códigos cancelados: %1.",								"Invites and codes canceled: %1." )
@@ -87,6 +87,9 @@ RS_ADM( "votesoff",		"Votações desligadas.",												"Votes are off." )
 RS_ADM( "infoon",		"As regras deste servidor estão à mostra: F7 ou /rs_info.",			"The rules of this server are now visible: F7 or /rs_info." )
 RS_ADM( "infooff",		"As regras deste servidor não estão mais à mostra.",					"The rules of this server are no longer visible." )
 RS_ADM( "preset",		"%2^7 aplicou o preset de regras %1.",								"%2^7 applied the rule preset %1." )
+RS_ADM( "toarena",		"%2^7 levou %1^7 para a Arena.",										"%2^7 moved %1^7 to the Arena." )
+RS_ADM( "tomain",		"%2^7 levou %1^7 para a Principal.",									"%2^7 moved %1^7 to Main." )
+RS_ADM( "noarena",		"Não há Arena agora: ela existe no FFA e no Team FFA, com rs_arena 1.",	"There is no Arena right now: it exists in FFA and Team FFA, with rs_arena 1." )
 RS_ADM( "idle",			"%1^7 foi para espectador: %d2 sem jogar.",							"%1^7 moved to spectator: %d2 without playing." )
 RS_ADM( "next",			"Próximo mapa: %1",													"Next map: %1" )
 

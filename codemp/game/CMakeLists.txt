@@ -262,6 +262,10 @@ set_target_properties(${MPGame} PROPERTIES COMPILE_DEFINITIONS "${MPGameDefines}
 
 # Hide symbols not explicitly marked public.
 set_property(TARGET ${MPGame} APPEND PROPERTY COMPILE_OPTIONS ${OPENJK_VISIBILITY_FLAGS})
+# RESOLVE 1.3.4: os módulos abrem também em Linux com glibc mais antigo
+if(UNIX AND NOT APPLE)
+	set_property(TARGET ${MPGame} APPEND PROPERTY COMPILE_OPTIONS -include "${MPDir}/game/rs_glibc.h")
+endif()
 
 set_target_properties(${MPGame} PROPERTIES INCLUDE_DIRECTORIES "${MPGameIncludeDirectories}")
 set_target_properties(${MPGame} PROPERTIES PROJECT_LABEL "MP Game Library")

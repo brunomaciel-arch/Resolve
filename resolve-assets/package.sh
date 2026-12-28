@@ -17,6 +17,14 @@ cp "$ROOT/build-win/jampgamex86_64.dll" "$ROOT/build-win/cgamex86_64.dll" "$ROOT
 cp "$ROOT/build-linux/codemp/game/jampgamex86_64.so" "$ROOT/build-linux/codemp/cgame/cgamex86_64.so" "$ROOT/build-linux/codemp/ui/uix86_64.so" "$MOD/"
 x86_64-w64-mingw32-strip "$MOD"/*.dll
 strip "$MOD"/*.so
+# os módulos do Linux têm de abrir em sistemas de 2020 para cá (codemp/game/rs_glibc.h)
+for f in "$MOD"/*.so; do
+	NEED=$(objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -1)
+	if [ "$(printf '%s\n2.31\n' "$NEED" | sort -V | tail -1)" != 2.31 ]; then
+		echo "$(basename "$f") exige glibc $NEED (o limite é 2.31)" >&2
+		exit 1
+	fi
+done
 
 # pk3 (zip renomeado; zz_ faz carregar por último)
 ( cd "$ROOT/resolve-assets/pk3" && zip -q -X -r "$MOD/zz_resolve.pk3" . )
@@ -35,6 +43,14 @@ cp "$MOD/README.txt" "$PKG/README.txt"
 # lançador do Windows (vai para GameData, ao lado do openjk.x86_64.exe)
 sh "$ROOT/resolve-assets/launcher/build.sh" > /dev/null
 cp "$ROOT/build-win/Resolve.exe" "$PKG/Resolve.exe"
+
+# kit do servidor dedicado: o que o Windows lê vai com CRLF; os scripts do Linux, com LF
+mkdir -p "$PKG/server/data/resolve"
+cp "$ROOT"/resolve-assets/server/*.sh "$PKG/server/"
+chmod 755 "$PKG"/server/*.sh
+( cd "$ROOT/resolve-assets/server" && for f in *.bat *.txt data/server.conf data/resolve/*; do
+	sed 's/$/\r/' "$f" > "$PKG/server/$f"
+done )
 
 # código-fonte das mudanças (GPLv2): patch sobre o OpenJK original.
 # A base é o commit do OpenJK de onde o Resolve partiu (resolve-assets/OPENJK_BASE);

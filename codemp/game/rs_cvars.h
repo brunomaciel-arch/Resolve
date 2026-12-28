@@ -201,6 +201,7 @@ RS_CVAR( rs_idleSpec,				"0",		RS_HOST,	"Minutos sem mexer em nada até ir para 
 RS_CVAR( rs_banIpHours,			"24",		RS_HOST,	"Banimentos valem também pelo endereço de IP por estas horas; depois, só pelo identificador do jogo, porque provedores dão o mesmo IP a várias pessoas (0 = enquanto durar o banimento)" )
 RS_CVAR( rs_rotation,				"1",		RS_HOST,	"Troca de mapa pela lista de rs_rotation.txt, conforme o número de jogadores (0 = a do JKA, por nextmap)" )
 RS_CVAR( rs_reports,				"1",		RS_HOST,	"Jogadores podem denunciar com /rs_report; vai para quem administra e para o registro (0 = desligado)" )
+RS_CVAR( rs_restartHour,		"-1",		CVAR_NODEFAULT,	"Hora do dia (0 a 23) em que o servidor dedicado fecha, quando não há ninguém, para o script do kit reabrir; só faz sentido com ele, que a define (-1 = nunca)" )
 RS_CVAR( rs_lang,					"pt",		CVAR_ARCHIVE|CVAR_NODEFAULT,	"Idioma dos avisos de administração na janela do servidor: pt ou en" )
 
 #undef RS_RULE

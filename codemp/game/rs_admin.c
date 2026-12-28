@@ -1513,6 +1513,14 @@ static qboolean RS_AdmNextMap( char *map, int size, int *gt ) {
 	if ( pick < 0 )
 		return qfalse;
 	trap->Cvar_Set( "rs_rotationAt", va( "%d", pick ) );
+	// linha sem modo: o modo do servidor, e não o que a linha de antes pôs (um mapa de FFA ficaria em CTF)
+	trap->Cvar_Register( &pos, "rs_rotationMode", "-1", CVAR_ROM | CVAR_INTERNAL );
+	if ( bestGt >= 0 && pos.integer < 0 )
+		trap->Cvar_Set( "rs_rotationMode", va( "%d", level.gametype ) );
+	else if ( bestGt < 0 && pos.integer >= 0 ) {
+		bestGt = pos.integer;
+		trap->Cvar_Set( "rs_rotationMode", "-1" );
+	}
 	Q_strncpyz( map, best, size );
 	*gt = bestGt;
 	return qtrue;
@@ -1890,8 +1898,18 @@ static void RS_AdmDo( int by ) {
 		n = RS_AdmTarget( by, a );
 		if ( n < 0 )
 			return;
+		i = !Q_stricmpn( b, "ar", 2 ) || !strcmp( b, "1" );
+		if ( !RS_AdmPlaying( n ) ) {
+			RS_Tell( by, "notplaying", RS_AdmName( n ), NULL, NULL );
+			return;
+		}
 		RS_AdmEndDuel( n );
-		RS_AdminDim( &g_entities[n], !Q_stricmpn( b, "ar", 2 ) || !strcmp( b, "1" ) ? 1 : 0 );
+		if ( !RS_AdminDim( &g_entities[n], i ) ) {
+			RS_Tell( by, "noarena", NULL, NULL, NULL );
+			return;
+		}
+		RS_AdmLog( "%s: dim %s %s", RS_AdmName( by ), RS_AdmName( n ), i ? "arena" : "main" );
+		RS_AdmAll( i ? "toarena" : "tomain", RS_AdmName( n ), RS_AdmName( by ), NULL, NULL );
 		return;
 	case A_SLAP: {
 		gentity_t *t;
@@ -2167,7 +2185,8 @@ void Cmd_RsAdmin_f( gentity_t *ent ) {
 }
 
 void Svcmd_RsAdmin_f( void ) {
-	RS_AdmDo( -1 );
+	// na própria partida o motor entrega aqui o que o jogador digita: é ele que pede, e é a ele que se responde
+	RS_AdmDo( RS_AdmIsHost( 0 ) && RS_AdmHere( 0 ) ? 0 : -1 );
 }
 
 /*
@@ -2440,7 +2459,7 @@ void RS_AdminThink( gentity_t *ent, usercmd_t *ucmd ) {
 // a cada quadro do servidor; o trabalho é uma vez por segundo
 void RS_AdminFrame( void ) {
 	static int	next;
-	int			i;
+	int			i, people = 0;
 
 	if ( next > level.time + 2000 )
 		next = 0;	// mapa novo
@@ -2464,6 +2483,7 @@ void RS_AdminFrame( void ) {
 		}
 		if ( RS_AdmIsBot( ent ) )
 			continue;
+		people++;
 		RS_AdmSendRules( i );
 		// sem o mod
 		if ( rsParams.rs_enable && rsParams.rs_needMod && !RS_AdmIsHost( i ) && level.time - m->joinedAt > RS_MOD_GRACE && !RS_AdmHasMod( i ) ) {
@@ -2491,6 +2511,20 @@ void RS_AdminFrame( void ) {
 			SetTeam( ent, "spectator" );
 			m->activeAt = level.time;
 			RS_AdmAll( "idle", name, va( "%d", rsParams.rs_idleSpec * 60 ), NULL, NULL );
+		}
+	}
+	// reinício diário: só vazio, e só de quem está aberto há mais de uma hora (senão fecharia de novo ao voltar)
+	if ( dedicated.integer && !people && rsParams.rs_restartHour >= 0 && trap->Milliseconds() > 3600 * 1000 ) {
+		qtime_t	now;
+
+		for ( i = 0; i < level.maxclients; i++ )
+			if ( level.clients[i].pers.connected == CON_CONNECTING && !RS_AdmIsBot( &g_entities[i] ) )
+				return;
+		trap->RealTime( &now );
+		if ( now.tm_hour == rsParams.rs_restartHour ) {
+			RS_AdmLog( "reinicio diario" );
+			rsParams.rs_restartHour = -1;
+			trap->SendConsoleCommand( EXEC_APPEND, "quit\n" );
 		}
 	}
 }

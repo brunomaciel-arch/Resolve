@@ -1,0 +1,95 @@
+RESOLVE - servidor dedicado
+===========================
+(English: README_SERVER.txt)
+
+O que ha aqui: um servidor que fica aberto o dia todo, se reabre sozinho se
+cair, se renova uma vez por dia quando esta vazio, guarda copias das contas e
+ajustes e se atualiza com um comando.
+
+
+1. NUM VPS (24 horas, recomendado)
+----------------------------------
+Precisa de: um VPS com Ubuntu 24.04 (ou 22.04, ou Debian 12), processador
+x86_64, 1 GB de memoria e 5 GB livres. Escolha uma cidade perto dos jogadores:
+o ping conta muito num mod de tempo.
+
+a) Entre no VPS pelo terminal do seu PC (o cmd do Windows serve):
+     ssh root@IP_DO_VPS
+b) Cole, trocando a versao se houver uma mais nova:
+     apt-get update && apt-get install -y curl unzip
+     curl -LO https://github.com/brunomaciel-arch/resolve/releases/download/v1.3.4/RESOLVE-1.3.4.zip
+     unzip RESOLVE-1.3.4.zip
+     cd RESOLVE-1.3.4/server
+     sh install_server.sh
+c) Ele pede os quatro arquivos do SEU jogo (assets0 a assets3.pk3) e mostra o
+   comando para enviar. Envie e rode  sh install_server.sh  de novo.
+d) No fim aparecem o endereco e o codigo de dono (veja a parte 3).
+
+Alguns provedores tem um firewall no site deles: libere a porta 29070, UDP.
+
+
+2. NO SEU PC, COM WINDOWS
+-------------------------
+a) Na pasta GameData, com o OpenJK (openjkded.x86_64.exe vem no zip dele) e a
+   pasta resolve, copie tudo o que ha nesta pasta "server".
+b) Abra start_server.bat. O codigo de dono aparece na janela.
+c) Para quem esta na mesma rede ja funciona. Para a internet, abra no roteador
+   a porta 29070, UDP, para este PC.
+Fechar a janela fecha o servidor. A parte 4 vale igual: tudo fica em data\.
+
+No Linux do seu PC e parecido: sh start_server.sh.
+
+
+3. A SUA CONTA DE DONO, E A DOS OUTROS
+--------------------------------------
+Na primeira vez, o servidor mostra um codigo que vale uma vez so (tambem em
+data/resolve/rs_owner_code.txt). No jogo, abra o console e digite:
+
+     /connect IP_DO_SERVIDOR:29070
+     /rs_code CODIGO conta senha
+
+Pronto: voce e o dono. O jogo lembra e entra sozinho das outras vezes. Pelo
+menu: Esc > Servidor. Para os outros, convide pelo menu (Servidor > Jogadores
+ou Contas) ou por comando:
+
+     /rs_admin invite jogador mod        quem esta no servidor (mod, admin, owner)
+     /rs_admin code admin                um codigo para mandar a quem nao esta
+     /rs_admin accounts                  todas as contas
+     /rs_admin level conta mod           muda o nivel
+     /rs_admin remove conta              tira o acesso
+     /rs_admin                           a lista de todos os comandos
+
+  mod     avisa, silencia, congela, expulsa, proibe duelos
+  admin   tambem bane, troca mapa e modo, poe bots
+  owner   tambem edita as regras do combate e cuida das contas
+
+Perdeu a senha de dono e nao ha outro dono? Digite na janela do servidor:
+rs_admin reset conta  (no VPS: echo 'rs_admin reset conta' > data/console).
+
+
+4. OS ARQUIVOS (pasta data)
+---------------------------
+  server.conf                     porta, vagas, primeiro mapa, hora de renovar
+  resolve/server.cfg              nome, senha, tempo de partida
+  resolve/rs_rotation.txt         rotacao de mapas, por numero de pessoas
+  resolve/rs_accounts.txt         contas (sem senhas: so um resumo que nao volta)
+  resolve/rs_penalties.txt        banidos, silenciados, sem duelo
+  resolve/rs_reports.txt          denuncias dos jogadores
+  resolve/rs_admin.log            tudo o que quem administra fez
+  backup/                         uma copia por dia, as 14 ultimas
+
+Mexeu em server.conf ou server.cfg: reabra o servidor. A rotacao vale na hora.
+As regras do Resolve ficam melhor pelo jogo: F7, com a conta de dono.
+
+
+5. DIA A DIA NO VPS
+-------------------
+  journalctl -fu resolve-server              a janela do servidor
+  systemctl restart resolve-server           reabrir (stop fecha, start abre)
+  cd /home/jka/server
+  sh update_server.sh                        atualizar o Resolve
+  sh update_server.sh openjk                 atualizar o OpenJK
+  echo 'status' > data/console               um comando na janela
+
+Quem joga precisa da MESMA versao do Resolve que o servidor: avise antes de
+atualizar. Os mapas a mais (.pk3) vao em base/, e os jogadores precisam deles.

@@ -346,9 +346,12 @@ static int RS_ArenaTakeBots( gentity_t *ent, int dim, int n ) {
 }
 
 // 1.3.4: quem administra muda alguém de dimensão, sem as esperas de /rs_dim
-void RS_AdminDim( gentity_t *ent, int dim ) {
-	if ( RS_ArenaMode() && ent->client->pers.rsDim != dim )
+qboolean RS_AdminDim( gentity_t *ent, int dim ) {
+	if ( !RS_ArenaMode() )
+		return qfalse;
+	if ( ent->client->pers.rsDim != dim )
 		RS_ArenaMove( ent, dim, 0 );
+	return qtrue;
 }
 
 /*

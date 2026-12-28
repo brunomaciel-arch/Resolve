@@ -1,0 +1,19 @@
+// Rotacao de mapas / Map rotation
+//
+// Uma linha por mapa:   mapa   pessoas   modo      (pessoas e modo sao opcionais)
+// One line per map:     map    people    mode      (people and mode are optional)
+//
+//   mp/ffa3 0-8         so com ate 8 pessoas / only with up to 8 people
+//   mp/ffa5 6+          a partir de 6 / from 6 on
+//   mp/ctf1 6+ ctf      troca o modo tambem / changes the mode too
+//
+// Modos / Modes: ffa duel powerduel team siege ctf
+// Vale a mudanca na hora, sem reabrir. /rs_admin next pula para o proximo.
+// Changes count at once, no restart. /rs_admin next skips to the next one.
+// Mapa que o servidor nao tem e ignorado. / Maps the server does not have are skipped.
+
+mp/ffa3
+mp/ffa2
+mp/ffa5
+mp/ffa1
+mp/ffa4
