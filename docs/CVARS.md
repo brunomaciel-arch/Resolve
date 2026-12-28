@@ -45,12 +45,12 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 |---|---|---|
 | `rs_blockNormalMax` | `2000` | Tempo de guarda máximo, em ms, para o bloqueio normal. Acima disso o bloqueio é ruim |
 | `rs_blockNormalPosture` | `15` | Postura que o defensor ganha num bloqueio normal |
-| `rs_blockPoorDamage` | `25` | Porcentagem do dano que passa num bloqueio ruim (0 a 100) |
+| `rs_blockPoorDamage` | `25` | Porcentagem do dano que passa num bloqueio ruim (0 a 100, aceita décimos) |
 | `rs_blockPoorPosture` | `40` | Postura que o defensor ganha num bloqueio ruim |
 | `rs_guardEnterPosture` | `0` | Postura que o jogador ganha toda vez que aperta a tecla de bloqueio (0 = de graça) |
 | `rs_heavyGuardPosture` | `50` | Guarda pesada (andando com a tecla de andar): porcentagem da postura dos bloqueios que ainda é cobrada |
 | `rs_heavyNormalMax` | `3000` | Guarda pesada: tempo de guarda máximo, em ms, para o bloqueio ainda ser normal (em vez de ruim) |
-| `rs_heavyPoorDamage` | `25` | Guarda pesada: porcentagem do dano que passa num bloqueio ruim |
+| `rs_heavyPoorDamage` | `12.5` | Guarda pesada: porcentagem do dano que passa num bloqueio ruim (aceita décimos) |
 | `rs_heavyStill` | `0` | Guarda pesada também parado (1), ou só andando com a tecla de andar (0). Parado, a Postura continua caindo mais rápido |
 | `rs_repeatDrop` | `20` | Golpes seguidos na mesma direção: % a menos de Postura no defensor a cada repetição (20 = 15, 12, 9, 6). 0 = desligado |
 | `rs_repeatMin` | `40` | Golpes seguidos na mesma direção: o mínimo, em % da Postura normal |

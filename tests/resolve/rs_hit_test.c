@@ -370,6 +370,11 @@ int main( void ) {
 		atk->client->ps.stats[STAT_RS_SWING] = 200;
 		for ( i = 0; i < 10; i++ ) { hit( 3, qfalse, &dmg ); total += dmg; }
 		CHECK( total == 7 && def->client->ps.stats[STAT_RS_POSTURE] == 40, "ruim: 7 de 30, +40 uma vez (%d, %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
+		scene( 3500, 0 );
+		atk->client->ps.stats[STAT_RS_SWING] = 200;
+		def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
+		for ( i = total = 0; i < 80; i++ ) { hit( 1, qfalse, &dmg ); total += dmg; }
+		CHECK( total == 10 && def->client->ps.stats[STAT_RS_POSTURE] == 20, "ruim na guarda pesada: 10 de 80 (12,5%%), +20 (%d, %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
 	}
 
 	/* sabre arremessado: mesma regra, e o lado é o do sabre */
@@ -709,7 +714,7 @@ int main( void ) {
 	scene( 3500, 50 );
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == RS_BLOCK_POOR && dmg == 15 && def->client->ps.stats[STAT_RS_POSTURE] == 70, "pesada: ruim passa 25%% e enche 20 (dano %d, postura %d)", dmg, def->client->ps.stats[STAT_RS_POSTURE] );
+	CHECK( r == RS_BLOCK_POOR && dmg == 7 && def->client->ps.stats[STAT_RS_POSTURE] == 70, "pesada: ruim passa 12,5%% e enche 20 (dano %d, postura %d)", dmg, def->client->ps.stats[STAT_RS_POSTURE] );
 	scene( 100, 50 );
 	def->client->ps.stats[STAT_RS_FLAGS] |= RS_FLAG_HEAVY;
 	CHECK( hit( 60, qfalse, NULL ) == RS_BLOCK_PERFECT && atk->client->ps.stats[STAT_RS_POSTURE] == 20, "pesada não muda a janela do perfeito nem o +20 do atacante" );

@@ -22,7 +22,7 @@ HUD e interface refinadas, com a prévia aprovada pelo Bruno em 28/12 como alvo,
 
 ### Regras (testes do Bruno em 28/12)
 
-- **Bloqueio ruim deixa passar 25% do dano** (era 50%; `rs_blockPoorDamage`). A guarda pesada já deixava 25% e ficou igual nesse ponto.
+- **Bloqueio ruim deixa passar 25% do dano** (era 50%; `rs_blockPoorDamage`). Na guarda pesada, 12,5% (era 25%; `rs_heavyPoorDamage`). As duas cvars aceitam décimos e vão em décimos em `rsParams` (`RS_ParamValue`).
 
 ### Contato das lâminas
 

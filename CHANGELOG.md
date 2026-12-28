@@ -31,7 +31,7 @@ The whole HUD and interface redrawn. What remains of the original is what the en
   drawn for 1920x1080 and scaled to any screen from 640x480 to 4K, 4:3 to 32:9. Letters are never stretched or enlarged.
 - **F7** has four groups (Combat, Screen, Match, System) and shows what each HUD option changes. In a match, the game stays in
   view behind the menus. Esc goes one step back. Q and E change tabs.
-- **Poor block**: 25% of the damage gets through, instead of half (`rs_blockPoorDamage`).
+- **Poor block**: 25% of the damage gets through, instead of half, and 12.5% on a heavy guard, instead of 25% (`rs_blockPoorDamage`, `rs_heavyPoorDamage`).
 - `rs_hudStyle` 0 (the original HUD) and `rs_hudSelect` are gone.
 
 ### Fixed

@@ -14,10 +14,12 @@ Licença: GPLv2, a mesma do OpenJK.
 
 #include "rs_public.h"
 
+#define RS_PASS_ALL		1000	// o dano inteiro
+
 // O que acontece com cada lado depois de um golpe resolvido.
 typedef struct rsBlockOutcome_s {
 	rsBlockResult_t		result;
-	int					damagePercent;		// quanto do dano passa (0 a 100)
+	int					damagePass;			// quanto do dano passa, em décimos de por cento (0 a 1000)
 	int					defenderPosture;	// postura que o defensor ganha
 	int					attackerPosture;	// postura que o atacante ganha
 	int					attackerStaggerMs;	// atraso extra para o atacante atacar de novo

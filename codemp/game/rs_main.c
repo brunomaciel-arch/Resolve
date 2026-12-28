@@ -222,7 +222,7 @@ void RS_ClientSpawn( gentity_t *ent ) {
 
 // Copia as cvars para rsParams. Chamado na inicialização e a cada quadro.
 void RS_UpdateParams( void ) {
-	#define RS_CVAR( name, defVal, flags, desc ) rsParams.name = name.integer;
+	#define RS_CVAR( name, defVal, flags, desc ) rsParams.name = RS_ParamValue( #name, name.string );
 		#include "rs_cvars.h"
 	#undef RS_CVAR
 }
@@ -793,7 +793,7 @@ static struct rsContact *RS_NewContact( gentity_t *attacker, int target, qboolea
 	memset( c, 0, sizeof( *c ) );
 	c->used = qtrue;
 	c->target = target;
-	c->pass = 100;
+	c->pass = RS_PASS_ALL;
 	c->until = level.time + RS_HIT_DEBOUNCE;
 	if ( !thrown && attacker->client->ps.stats[STAT_RS_SWING] > 0 ) {
 		c->swing = RS_SwingStart( &attacker->client->ps );
@@ -803,18 +803,18 @@ static struct rsContact *RS_NewContact( gentity_t *attacker, int target, qboolea
 	return c;
 }
 
-// dano deste pedaço do golpe, com o que passa e o que ganhou a mais. Os centésimos
+// dano deste pedaço do golpe, com o que passa e o que ganhou a mais. Os milésimos
 // ficam para o pedaço seguinte, senão pedaços de 1 de dano perderiam o bônus.
 static int RS_ContactDamage( struct rsContact *c, int dmg ) {
-	int total;
+	long long total;
 
 	if ( dmg <= 0 )
 		return 0;
-	if ( c->pass == 100 && !c->bonus )
+	if ( c->pass == RS_PASS_ALL && !c->bonus )
 		return dmg;
-	total = dmg * c->pass * ( 100 + c->bonus ) / 100 + c->frac;
-	c->frac = total % 100;
-	return total / 100;
+	total = (long long)dmg * c->pass * ( 100 + c->bonus ) / 100 + c->frac;
+	c->frac = (int)( total % RS_PASS_ALL );
+	return (int)( total / RS_PASS_ALL );
 }
 
 static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point, int *dmg, qboolean unblockable, gentity_t *thrown );
@@ -944,9 +944,9 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 		contact->bonus = bonus;
 	}
 	contact->result = result;
-	contact->pass = o.damagePercent;
+	contact->pass = o.damagePass;
 
-	if ( !o.damagePercent )
+	if ( !o.damagePass )
 		*dmg = 0;
 
 	// golpe decisivo: o primeiro golpe que acerta quem está com a postura quebrada
@@ -1070,8 +1070,8 @@ static int RS_ResolveHit( gentity_t *attacker, gentity_t *defender, vec3_t point
 			Q_strncpyz( guardText, "sem guarda", sizeof( guardText ) );
 
 		RS_DebugPrint( attacker, defender,
-			"^3RESOLVE^7 %s%s | %s | dano %d%% | %s ^7postura %d -> %d | %s ^7postura %d -> %d%s",
-			RS_ResultName( result ), note, guardText, o.damagePercent,
+			"^3RESOLVE^7 %s%s | %s | dano %g%% | %s ^7postura %d -> %d | %s ^7postura %d -> %d%s",
+			RS_ResultName( result ), note, guardText, o.damagePass / 10.0f,
 			RS_Name( defender ), defBefore, dps->stats[STAT_RS_POSTURE],
 			RS_Name( attacker ), atkBefore, aps->stats[STAT_RS_POSTURE],
 			extraText );

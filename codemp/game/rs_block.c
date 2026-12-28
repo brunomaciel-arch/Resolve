@@ -42,11 +42,11 @@ rsBlockOutcome_t RS_BlockOutcome( rsBlockResult_t result, const rsParams_t *p ) 
 
 	memset( &o, 0, sizeof( o ) );
 	o.result = result;
-	o.damagePercent = 100;
+	o.damagePass = RS_PASS_ALL;
 
 	switch ( result ) {
 	case RS_BLOCK_PERFECT:
-		o.damagePercent = 0;
+		o.damagePass = 0;
 		o.defenderPosture = RS_NonNegative( p->rs_pbSelf );
 		o.attackerPosture = RS_NonNegative( p->rs_pbAttacker );
 		o.attackerStaggerMs = RS_NonNegative( p->rs_pbStagger );
@@ -55,14 +55,14 @@ rsBlockOutcome_t RS_BlockOutcome( rsBlockResult_t result, const rsParams_t *p ) 
 		break;
 
 	case RS_BLOCK_NORMAL:
-		o.damagePercent = 0;
+		o.damagePass = 0;
 		o.defenderPosture = RS_NonNegative( p->rs_blockNormalPosture );
 		o.attackerBounce = qtrue;
 		o.defenderParry = qtrue;
 		break;
 
 	case RS_BLOCK_POOR:
-		o.damagePercent = RS_ClampPercent( p->rs_blockPoorDamage );
+		o.damagePass = RS_NonNegative( p->rs_blockPoorDamage < RS_PASS_ALL ? p->rs_blockPoorDamage : RS_PASS_ALL );
 		o.defenderPosture = RS_NonNegative( p->rs_blockPoorPosture );
 		o.defenderParry = qtrue;
 		break;

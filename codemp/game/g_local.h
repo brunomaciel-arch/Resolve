@@ -834,7 +834,7 @@ struct gclient_s {
 			int			result;		// rsBlockResult_t do primeiro contato
 			int			until;		// level.time até quando esse contato segura o resto do golpe, mesmo sem a guarda
 			int			bonus;		// % de dano a mais que este golpe ganhou (contra-ataque, decisivo)
-			int			pass;		// % do dano que passa (bloqueio ruim)
+			int			pass;		// quanto do dano passa, em décimos de % (bloqueio ruim)
 			int			frac;		// centésimos de dano ainda não cobrados
 		} contact[4];
 		int		contactNext;

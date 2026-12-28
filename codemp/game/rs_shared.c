@@ -38,9 +38,15 @@ Parâmetros
 ===========================================================================
 */
 
+int RS_ParamValue( const char *name, const char *string ) {
+	if ( !strcmp( name, "rs_blockPoorDamage" ) || !strcmp( name, "rs_heavyPoorDamage" ) )
+		return (int)floor( atof( string ) * 10.0 + 0.5 );	// 1.3.3: em décimos, para caber 12,5
+	return atoi( string );
+}
+
 // Valores padrão de rs_cvars.h.
 void RS_ParamsDefault( rsParams_t *p ) {
-	#define RS_CVAR( name, defVal, flags, desc ) p->name = atoi( defVal );
+	#define RS_CVAR( name, defVal, flags, desc ) p->name = RS_ParamValue( #name, defVal );
 		#include "rs_cvars.h"
 	#undef RS_CVAR
 }
@@ -60,7 +66,7 @@ void RS_ParamsFromInfo( rsParams_t *p, const char *systemInfo ) {
 		if ( (flags) & CVAR_SYSTEMINFO ) { \
 			v = Info_ValueForKey( systemInfo, #name ); \
 			if ( v[0] ) \
-				p->name = atoi( v ); \
+				p->name = RS_ParamValue( #name, v ); \
 		}
 		#include "rs_cvars.h"
 	#undef RS_CVAR

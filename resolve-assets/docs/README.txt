@@ -108,7 +108,7 @@ HOW BLOCKING WORKS
 - DISARM: a perfect against someone above 80 posture knocks their saber
   away for 3 s.
 - HEAVY GUARD: guarding while walking with the walk key, blocks fill half the
-  posture and "block" lasts up to 3 s.
+  posture, "block" lasts up to 3 s and "poor" lets only 12.5% through.
 - RUNNING IN GUARD: running with the guard up slows you to a walk, but it is a
   normal guard. Only the walk key gives the heavy guard (/rs_heavyStill 1 =
   standing still too, as before 1.3.2).

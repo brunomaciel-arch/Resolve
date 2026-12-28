@@ -96,19 +96,19 @@ static void test_outcome( void ) {
 
 	/* modelo Sekiro: só quem defende enche a barra; no perfeito, quem atacou */
 	o = RS_BlockOutcome( RS_BLOCK_PERFECT, &p );
-	CHECK( o.damagePercent == 0 && o.defenderPosture == 3 && o.attackerPosture == 20 && o.attackerStaggerMs == 400 && o.attackerBounce && o.defenderParry,
-		"perfeito: dano %d, def %+d, atk %+d, atraso %d", o.damagePercent, o.defenderPosture, o.attackerPosture, o.attackerStaggerMs );
+	CHECK( o.damagePass == 0 && o.defenderPosture == 3 && o.attackerPosture == 20 && o.attackerStaggerMs == 400 && o.attackerBounce && o.defenderParry,
+		"perfeito: dano %d, def %+d, atk %+d, atraso %d", o.damagePass, o.defenderPosture, o.attackerPosture, o.attackerStaggerMs );
 
 	o = RS_BlockOutcome( RS_BLOCK_NORMAL, &p );
-	CHECK( o.damagePercent == 0 && o.defenderPosture == 15 && o.attackerPosture == 0 && o.attackerStaggerMs == 0 && o.attackerBounce,
-		"normal: dano %d, def %+d, atk %+d", o.damagePercent, o.defenderPosture, o.attackerPosture );
+	CHECK( o.damagePass == 0 && o.defenderPosture == 15 && o.attackerPosture == 0 && o.attackerStaggerMs == 0 && o.attackerBounce,
+		"normal: dano %d, def %+d, atk %+d", o.damagePass, o.defenderPosture, o.attackerPosture );
 
 	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
-	CHECK( o.damagePercent == 25 && o.defenderPosture == 40 && o.attackerPosture == 0 && !o.attackerBounce && o.defenderParry,
-		"ruim: dano %d, def %+d, atk %+d", o.damagePercent, o.defenderPosture, o.attackerPosture );
+	CHECK( o.damagePass == 250 && o.defenderPosture == 40 && o.attackerPosture == 0 && !o.attackerBounce && o.defenderParry,
+		"ruim: dano %d, def %+d, atk %+d", o.damagePass, o.defenderPosture, o.attackerPosture );
 
 	o = RS_BlockOutcome( RS_BLOCK_NONE, &p );
-	CHECK( o.damagePercent == 100 && o.defenderPosture == 0 && o.attackerPosture == 0 && !o.attackerBounce && !o.defenderParry,
+	CHECK( o.damagePass == 1000 && o.defenderPosture == 0 && o.attackerPosture == 0 && !o.attackerBounce && !o.defenderParry,
 		"golpe no corpo: dano normal e nenhuma barra se mexe" );
 
 	/* guarda pesada: metade da postura */
@@ -116,17 +116,21 @@ static void test_outcome( void ) {
 	o = RS_BlockOutcome( RS_BLOCK_NORMAL, &p );
 	CHECK( o.defenderPosture == 7, "pesada normal: 15 * 50%% = 7 (veio %d)", o.defenderPosture );
 	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
-	CHECK( o.defenderPosture == 20 && o.damagePercent == 25, "pesada ruim: +20 e 25%% de dano (veio %d, %d)", o.defenderPosture, o.damagePercent );
+	CHECK( o.defenderPosture == 20 && o.damagePass == 125, "pesada ruim: +20 e 12,5%% de dano (veio %d, %d)", o.defenderPosture, o.damagePass );
 	o = RS_BlockOutcome( RS_BLOCK_PERFECT, &p );
 	CHECK( o.attackerPosture == 20, "pesada não muda o que o atacante ganha no perfeito" );
 
+	/* os décimos: do texto da cvar e do que o servidor manda ao cliente */
+	CHECK( RS_ParamValue( "rs_heavyPoorDamage", "12.5" ) == 125 && RS_ParamValue( "rs_heavyPoorDamage", "12" ) == 120 && RS_ParamValue( "rs_pbWindow", "150" ) == 150, "décimos só no dano do ruim" );
+	RS_ParamsFromInfo( &p, "\\rs_enable\\1\\rs_heavyPoorDamage\\7.5" );
+	CHECK( p.rs_blockPoorDamage == 250, "comum: 25%%" );
 	RS_ParamsDefault( &p );
-	p.rs_blockPoorDamage = 250;
+	p.rs_blockPoorDamage = RS_ParamValue( "rs_blockPoorDamage", "250" );
 	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
-	CHECK( o.damagePercent == 100, "porcentagem acima de 100 deveria ser limitada" );
-	p.rs_blockPoorDamage = -10;
+	CHECK( o.damagePass == 1000, "porcentagem acima de 100 deveria ser limitada" );
+	p.rs_blockPoorDamage = RS_ParamValue( "rs_blockPoorDamage", "-10" );
 	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
-	CHECK( o.damagePercent == 0, "porcentagem negativa deveria virar 0" );
+	CHECK( o.damagePass == 0, "porcentagem negativa deveria virar 0" );
 	p.rs_pbStagger = -50;
 	o = RS_BlockOutcome( RS_BLOCK_PERFECT, &p );
 	CHECK( o.attackerStaggerMs == 0, "atraso negativo deveria virar 0" );

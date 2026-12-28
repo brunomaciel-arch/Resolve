@@ -115,8 +115,8 @@ principal mostra as fotos dos mapas, e os menus de Personagem, o seu personagem 
   seu sabre zumbe instável, uma batida grave acelera e a barra treme. Depois de um perfeito, a lâmina fica branca, um anel se
   fecha enquanto o seu contra-ataque causa dano a mais, e cada um seguido soa uma nota mais alto. Tudo opcional em
   **F7 › Guarda e Postura**.
-- **Guarda pesada.** Andando com a tecla de andar na guarda, os bloqueios custam metade e o
-  normal vai até 3 s. Correndo com a guarda erguida o personagem passa a
+- **Guarda pesada.** Andando com a tecla de andar na guarda, os bloqueios custam metade, o
+  normal vai até 3 s e o ruim deixa passar só 12,5% do dano. Correndo com a guarda erguida o personagem passa a
   andar, mas sem a guarda pesada.
 - **Swingblock** (como no *Movie Battles II*). Segure o bloqueio durante o seu golpe e a guarda sobe
   assim que ele acaba. Nesse tempo, chutes e socos pela frente não entram. No ar não vale.

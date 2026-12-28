@@ -33,7 +33,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [*][b]A full bar breaks your guard:[/b] you are open for 1.5 s, with no blocking, attacking or Force, and the next hit is a [b]decisive blow[/b] with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away. Your bar stays full, starts to drain 1 s later at 15 points per second, and freezes for 3 s whenever you are attacked or your own swing is blocked. With a full bar any gain breaks you again, except your own perfect block.
 [*][b]Blades meet:[/b] on a block, the two sabers really touch, with sparks and sound where they cross, a short pause and a recoil of the whole body. All optional.
 [*][b]You feel the guard:[/b] the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
-[*][b]Heavy guard:[/b] guarding while you walk with the walk key halves the posture cost and stretches the normal block to 3 s. Running with the guard up slows you to a walk.
+[*][b]Heavy guard:[/b] guarding while you walk with the walk key halves the posture cost, stretches the normal block to 3 s and lets only 12.5% through on a poor block. Running with the guard up slows you to a walk.
 [/list]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_combat.jpg[/img][/center]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_guard.jpg[/img][/center]

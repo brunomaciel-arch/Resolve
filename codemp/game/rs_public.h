@@ -151,6 +151,7 @@ da configstring de sistema que o servidor envia. Assim o código bg_*
 ===========================================================================
 */
 
+// Tudo inteiro, na unidade da cvar. Só rs_blockPoorDamage e rs_heavyPoorDamage ficam em décimos (125 = 12,5%).
 typedef struct rsParams_s {
 	#define RS_CVAR( name, defVal, flags, desc ) int name;
 		#include "rs_cvars.h"
@@ -203,6 +204,7 @@ typedef enum rsEventKind_e {
 // RESOLVE: utilidades compartilhadas (rs_shared.c)
 void		RS_ToAscii( char *s );
 qboolean	RS_ValidRGB( const char *hex );	// RESOLVE 1.0.4: exatamente RRGGBB
+int			RS_ParamValue( const char *name, const char *string );	// o valor de uma cvar como vai em rsParams_t
 void		RS_ParamsDefault( rsParams_t *p );
 void		RS_ParamsFromInfo( rsParams_t *p, const char *systemInfo );
 const char	*RS_ResultName( rsBlockResult_t result );
