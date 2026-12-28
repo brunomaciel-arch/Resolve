@@ -26,7 +26,7 @@ static int failures, checks;
 
 #include "ui/rs_draw.h"
 #include "tests/resolve/rs_draw_fake.inc"
-void CG_RsVehicleReset( void ) {}
+__attribute__( ( weak ) ) void CG_RsVehicleReset( void ) {}	// gen_readme_images.py compila junto com o arquivo dos veículos
 static int sounds;
 static sfxHandle_t F_Reg( const char *n, ... ) { (void)n; return 7; }
 static void F_Start( const vec3_t o, int e, int c, sfxHandle_t s ) { (void)o;(void)e;(void)c; if ( s ) sounds++; }
@@ -116,7 +116,7 @@ int sortedTeamPlayers[TEAM_MAXOVERLAY], numSortedTeamPlayers;
 int cg_genericTimerBar, cg_genericTimerDur; vec4_t cg_genericTimerColor; float zoomFov = 20; vmCvar_t cg_scoreboardBots, cl_paused, cg_chatBox, cg_chatBoxHeight, cg_centerTime, cg_drawTimer, cg_drawFPS, cg_drawSnapshot, cg_drawEnemyInfo, cg_drawScores, cg_drawTeamOverlay, cg_lagometer, cg_drawRadar, cg_drawVehLeadIndicator, cg_noPredict, g_synchronousClients; int cg_vehicleAmmoWarning, cg_vehicleAmmoWarningTime; float cg_radarRange = 2500;
 void CG_RsLagSample( int back, int *frame, int *snapv, int *flags ) { *frame = (int)( 180 * sinf( back * 0.31f ) ); *snapv = back == 20 ? -1 : 60 + ( back * 37 ) % 70; *flags = 0; }
 const char *CG_GetLocationString( const char *l ) { return l; }
-const char *CG_ConfigString( int i ) { return i == CS_LOCATIONS + 1 ? "Sala do trono" : i == CS_SERVERINFO ? "\\mapname\\mp/ffa3\\sv_hostname\\^5Yavin ^7Saber Club\\sv_maxclients\\16\\timelimit\\15\\fraglimit\\20\\g_maxForceRank\\7" : i == CS_MESSAGE ? "Yavin Temple" : i == CS_MOTD ? "Regras: sem ataque pelas costas" : i >= CS_PLAYERS && i < CS_PLAYERS + 9 ? "n" : ""; }
+const char *CG_ConfigString( int i ) { return i == CS_LOCATIONS + 1 ? "Sala do trono" : i == CS_SERVERINFO ? "\\mapname\\mp/ffa3\\sv_hostname\\^5Yavin ^7Saber Club\\sv_maxclients\\16\\timelimit\\15\\fraglimit\\20\\g_maxForceRank\\7" : i == CS_MESSAGE ? "Yavin Temple" : i == CS_MOTD ? ( getenv( "RS_HUD_LANG" ) && getenv( "RS_HUD_LANG" )[0] == 'e' ? "House rule: bow before you duel" : "Regras: sem ataque pelas costas" ) : i >= CS_PLAYERS && i < CS_PLAYERS + 9 ? "n" : ""; }
 int CG_RsCmdBackup( int c ) { return 60; }
 float *CG_FadeColor( int start, int total ) { static vec4_t c = { 1, 1, 1, 1 }; return cg.time - start < total ? c : NULL; }
 static int F_CmdNumber( void ) { return 100; }

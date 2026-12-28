@@ -7,10 +7,30 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 ## [1.3.3] - Unreleased
 
+The whole HUD and interface redrawn. What remains of the original is what the engine itself draws, such as the console.
+
 ### Added
+- **Vehicle HUD** for speeders, ships, walkers and mounts: the game's own 3D model, live, with the damage on each side; speed,
+  turbo, hull, shield, weapons, round radar, target lock, lead point and missile warning (**F7 › HUD › Vehicles**,
+  `rs_hudVehicle`, `rs_hudLead`).
+- **Duel challenge window**, with the key that accepts it and the time left.
+- Server browser: a mark on the servers that run Resolve, and their rules in the server card.
+- Siege menus (team and class, objectives, voice commands) in the new design.
 - **`resolve.cfg`**: keys, video, sound and mod options in one file inside the `resolve` folder, the same for OpenJK and
   EternalJK, for whoever starts with `Resolve.exe` on Windows. The latest change wins, passwords are left out, and the settings
   each engine had before are kept in `openjk_antes.cfg` or `eternaljk_antes.cfg`.
+
+### Changed
+- **HUD**: larger and clearer health, armor, Force and Posture, each with its number; the guard ring shows the perfect, normal
+  and poor windows; the last 10 guards show the perfect ones in a row and your average; the kick wait has its own mark.
+- **Menus**, scoreboard, loading and connection screens, chat, weapon, item and Force selection, scopes: all in the same design,
+  drawn for 1920x1080 and scaled to any screen from 640x480 to 4K, 4:3 to 32:9. Letters are never stretched or enlarged.
+- **F7** has four groups (Combat, Screen, Match, System) and shows what each HUD option changes. In a match, the game stays in
+  view behind the menus. Esc goes one step back. Q and E change tabs.
+- `rs_hudStyle` 0 (the original HUD) and `rs_hudSelect` are gone.
+
+### Fixed
+- In the main menu, before the first match, some options showed the wrong value (crosshair size, radar, field of view).
 
 ## [1.3.2] - 2026-12-27
 

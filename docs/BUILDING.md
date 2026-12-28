@@ -64,8 +64,6 @@ Several files in the repository are produced by scripts. Edit the script, run it
 | Output | Script |
 |---|---|
 | `resolve-assets/pk3/ui/rs/*.menu`, `strings.txt` | `resolve-assets/gen_ui.py` |
-| `resolve-assets/pk3/ui/jamp/resolve.menu` | `resolve-assets/gen_menu.py` |
-| `resolve-assets/pk3/ui/jamp/*controls.menu` | `resolve-assets/gen_controls.py` |
 | `resolve-assets/pk3/resolve_*.cfg` (presets) | `resolve-assets/gen_presets.py` |
 | `resolve-assets/pk3/fonts/` | `resolve-assets/gen_fonts.py` |
 | Menu art, charset, startup screen | `resolve-assets/gen_ui_art.py`, `resolve-assets/art/*.py` |

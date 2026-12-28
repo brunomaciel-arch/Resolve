@@ -147,9 +147,12 @@ static qboolean PCLine( int h, char *f, int *l ) { strcpy( f, "menu" ); *l = 0; 
 static int Ms( void ) { return 100000; }
 static int GetConfigString( int idx, char *b, int sz ) {
 	if ( idx == CS_SERVERINFO )
-		Q_strncpyz( b, "\\sv_hostname\\^5Yavin ^7Saber Club\\mapname\\mp/ffa3\\g_gametype\\3", sz );
-	else
-		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\100\\rs_blockNormalMax\\1500\\rs_postureDecay\\3\\rs_breakTime\\1500", sz );
+		Q_strncpyz( b, "\\sv_hostname\\^5Yavin ^7Saber Club\\mapname\\mp/ffa3\\g_gametype\\3\\sv_maxclients\\16", sz );
+	else if ( idx != CS_SYSTEMINFO ) {	// jogadores: 9; nenhuma votação
+		Q_strncpyz( b, idx >= CS_PLAYERS && idx < CS_PLAYERS + 9 ? "n" : "", sz );
+		return b[0] ? 1 : 0;
+	} else
+		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\150\\rs_blockNormalMax\\2000\\rs_postureDecay\\3\\rs_breakTime\\1500", sz );
 	return 1;
 }
 static void PrintImpl( const char *fmt, ... ) { va_list a; if ( strstr( fmt, "neither name or group" ) ) return; va_start( a, fmt ); vfprintf( stderr, fmt, a ); va_end( a ); }
@@ -161,6 +164,7 @@ static NORETURN void Err( int lvl, const char *fmt, ... ) { va_list a; va_start(
 static void Noop( void ) {}
 static int Zero( void ) { return 0; }
 
+static qboolean NotFavorite( int flags ) { return ( flags & 0x4 ) ? qfalse : qtrue; }	// a lista da internet: Favoritar aparece, Desfavoritar não
 static int One( void ) { return 1; }
 static const char *Empty( void ) { return ""; }
 
@@ -446,7 +450,7 @@ int main( int argc, char **argv ) {
 	dc.drawCinematic = (void *)Noop;
 	dc.runCinematicFrame = (void *)Noop;
 	dc.ownerDrawItem = (void *)Noop;
-	dc.ownerDrawVisible = (void *)One;
+	dc.ownerDrawVisible = NotFavorite;
 	dc.getValue = (void *)Zero;
 	dc.feederItemText = FeederText;
 	dc.feederItemImage = FeederImage;

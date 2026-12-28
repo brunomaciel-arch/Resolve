@@ -5,13 +5,13 @@ Gera em docs/images/:
   banner.png            faixa com a marca, para o topo do README
   social-preview-logo.png 1280x640, versão só com a marca (a principal, social-preview.png, vem do make_trailer.py)
   timing.png            diagrama da janela do bloqueio
-  hud.png               elementos da HUD (desenhados pelo teste da HUD, com as fontes do mod)
+  hud.jpg               a HUD num bloqueio perfeito, sobre uma foto do jogo
   menu_*.jpg            menus desenhados pelo código de verdade dos menus (fora do jogo)
   trail.jpg             os dois rastros do sabre, desenhados pelo código do jogo (rs_trail_test)
 
 Os menus e a HUD são desenhados fora do jogo pelos mesmos programas dos
 testes (tests/resolve). O fundo dos menus, no jogo, é a foto do mapa; aqui
-entra um fundo escuro neutro.
+entra uma foto do Photo mode que já está em docs/images.
 
 Uso (na raiz do OpenJK, com build-linux configurado):
     python3 resolve-assets/github/gen_readme_images.py
@@ -62,30 +62,7 @@ def brand():
 
 
 # --------------------------------------------------------------------------
-# fundo neutro para os menus (no jogo é a foto do mapa)
-# --------------------------------------------------------------------------
-def menu_background(path):
-	W, H = 1920, 1080
-	yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-	d = np.sqrt(((xx - W * 0.62) / (W * 0.7)) ** 2 + ((yy - H * 0.35) / (H * 0.8)) ** 2)
-	img = np.zeros((H, W, 3), np.float32) + np.array([0.09, 0.12, 0.16], np.float32)
-	img += (np.clip(1 - d, 0, 1) ** 1.6)[..., None] * np.array([0.10, 0.16, 0.22], np.float32)
-	rng = np.random.default_rng(11)
-	img += rng.normal(0, 0.008, (H, W, 1)).astype(np.float32)
-	s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
-	c = cairo.Context(s)
-	for _ in range(260):
-		x, y = rng.uniform(0, W), rng.uniform(0, H)
-		c.set_source_rgba(0.8, 0.9, 1.0, rng.uniform(0.15, 0.6))
-		c.arc(x, y, rng.uniform(0.6, 1.6), 0, 6.2832)
-		c.fill()
-	stars, _ = SL.to_rgb(s)
-	img += SL.blur(stars, 2) * 0.8 + stars * 0.6
-	Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGB").save(path)
-
-
-# --------------------------------------------------------------------------
-# menus: mesmo caminho do tests/resolve/ui_previews.sh, com fundo neutro
+# menus: mesmo caminho do tests/resolve/ui_previews.sh; no lugar das fotos dos mapas, uma foto do Photo mode
 # --------------------------------------------------------------------------
 MENUS = [
 	("menu_guns", "en", "resolve.menu", "resolve", ["guns_1", "-rs_rules", "rs_guns"], "rs_gunRunSpread=3;rs_gunPerfectMult=150"),
@@ -97,6 +74,9 @@ MENUS = [
 	("menu_saber", "en", "character.menu", "saberMenu", ["trail", "-saber", "-saber2"],
 	 "ui_saber_color=purple;rs_trail=3;rs_trailTimeSharp=10;rs_styleMain=6;rs_pistolStyle=5;ui_rsStyleShow=3"),
 	("menu_pistol", "en", "resolve.menu", "resolve", ["pistol_4", "-rs_rules", "rs_pistol"], "rs_styleMain=6;rs_pistolStyle=5;rs_pistolPose=1;rs_pistolCam=0"),
+	("menu_profile", "en", "ingame_char.menu", "ingame_profile", ["who_0"], "ui_rsPfWho=0;ui_rsPfKills=128;ui_rsPfDuels=34/52;ui_rsPfPerfect=342;ui_rsPfStreak=9;ui_rsPfDeaths=74;ui_rsPfKD=1.73;"
+	 "ui_rsPfDecisive=31;ui_rsPfShots=26;ui_rsPfWon=34;ui_rsPfTotal=52;ui_rsPfDuelStreak=5;ui_rsPfClean=2;ui_rsPfPerfectRate=23%;ui_rsPfDuelsRate=65%"),
+	("menu_ingame", "en", "ingame.menu", "ingame", ["resolve"]),
 	("menu_saber_rgb", "en", "character.menu", "saberMenu", ["greenicon", "-saber", "-saber2"],
 	 "ui_saber_type=dual;ui_saber_color=rgb;ui_saber2_color=rgb;ui_rsRgbShow=d12;ui_rsR2=255;ui_rsG2=110;ui_rsB2=180"),
 	("menu_duels", "en", "resolve.menu", "resolve", ["duel_1", "-rs_rules", "rs_duel"], "rs_duelGlow=1;rs_duelCalm=5000;rs_duelDistance=1024"),
@@ -106,157 +86,69 @@ MENUS = [
 	("menu_keys", "en", "settings.menu", "controlsMenu", ["rs_defaultkeys", "-keys_move", "keys_resolve"]),
 ]
 
+# dentro do jogo a partida fica à vista: entra uma foto inteira atrás
+BEHIND = {"menu_ingame": "photo_guard.jpg", "menu_profile": "photo_holdout.jpg"}
 
-def menus(tmp, bg):
+
+def view(dump, out, extra, bg=None):
+	run([sys.executable, os.path.join(ROOT, "tests/resolve/draw_view.py"), dump, out] + ([bg] if bg else []), {"RS_PK3": os.path.join(ROOT, "resolve-assets", "pk3"), "RS_EXTRA": extra})
+
+
+def photo(name, w, h, y=0.5):
+	"""foto do repositório cortada na proporção pedida"""
+	im = Image.open(os.path.join(OUT, name)).convert("RGB")
+	iw, ih = im.size
+	im = im.crop((0, 0, round(iw * 0.93), round(ih * 0.93)))	# sem a marca do canto
+	iw, ih = im.size
+	cw, ch = min(iw, ih * w / h), min(ih, iw * h / w)
+	x0, y0 = (iw - cw) / 2, (ih - ch) * y
+	return im.crop((round(x0), round(y0), round(x0 + cw), round(y0 + ch))).resize((w, h), Image.LANCZOS)
+
+
+def sources(*names):
+	return [os.path.join(ROOT, n) for n in names] + [os.path.join(ROOT, n) for n in ("codemp/ui/rs_draw.c", "codemp/game/bg_misc.c", "codemp/game/rs_text.c",
+		"shared/qcommon/q_string.c", "codemp/qcommon/q_shared.c", "shared/qcommon/q_math.c", "shared/qcommon/q_color.c")]
+
+
+def menus(tmp):
 	P = os.path.join(ROOT, "resolve-assets", "pk3")
 	M = os.path.join(P, "ui", "rs")
+	extra = os.path.join(tmp, "extra")
+	os.makedirs(os.path.join(extra, "levelshots", "mp"))
+	photo("photo_window.jpg", 512, 512).save(os.path.join(extra, "levelshots", "mp", "ffa3.jpg"), quality=92)
+	for m in ("ffa1", "ffa2", "ffa4", "ffa5"):	# o fundo começa numa foto qualquer
+		photo("photo_window.jpg", 512, 512).save(os.path.join(extra, "levelshots", "mp", m + ".jpg"), quality=92)
 	inc = ["-I" + os.path.join(ROOT, d) for d in ("codemp", "shared", "build-linux/shared", "codemp/ui")]
 	ub = os.path.join(tmp, "rs_ui_preview")
-	run(["gcc", "-std=gnu99", "-w", "-O1", '-DARCH_STRING="x86_64"', '-DRS_BUILD=""', "-DUI_BUILD"] + inc + ["-o", ub,
-		os.path.join(ROOT, "tests/resolve/rs_ui_preview.c"), os.path.join(ROOT, "codemp/ui/ui_shared.c"),
-		os.path.join(ROOT, "codemp/ui/ui_rs.c"), os.path.join(ROOT, "shared/qcommon/q_string.c"),
-		os.path.join(ROOT, "codemp/qcommon/q_shared.c"), os.path.join(ROOT, "shared/qcommon/q_math.c"),
-		os.path.join(ROOT, "shared/qcommon/q_color.c"), "-lm", "-Wl,--unresolved-symbols=ignore-all"])
-	pv = os.path.join(ROOT, "tests/resolve/ui_preview.py")
+	run(["gcc", "-std=gnu99", "-w", "-O1", '-DARCH_STRING="x86_64"', '-DRS_BUILD=""', "-DUI_BUILD", "-DRSD_TEST"] + inc + ["-o", ub]
+		+ sources("tests/resolve/rs_ui_preview.c", "codemp/ui/ui_shared.c", "codemp/ui/ui_rs.c", "codemp/ui/ui_rs_paint.c") + ["-lm", "-Wl,--unresolved-symbols=ignore-all"])
 	for name, lang, f, menu, rest, *cv in MENUS:
 		dump = os.path.join(tmp, name + ".dump")
-		png = os.path.join(tmp, name + ".png")
 		run([ub, P, dump, "1920", "1080", lang, os.path.join(M, f), menu] + rest, {"RS_CVARS": cv[0]} if cv else {})
-		run([sys.executable, pv, P, dump, png, "1920", "1080", bg])
-		Image.open(png).convert("RGB").save(os.path.join(OUT, name + ".jpg"), quality=90, subsampling=0)
-
-	# carregamento do mapa e placar (cgame)
-	cinc = ["-I" + os.path.join(ROOT, d) for d in ("codemp", "shared", "build-linux/shared", "codemp/cgame")]
-	lb = os.path.join(tmp, "rs_load_preview")
-	run(["gcc", "-std=gnu99", "-w", "-O1", '-DARCH_STRING="x86_64"', "-D_CGAME"] + cinc + ["-o", lb,
-		os.path.join(ROOT, "tests/resolve/rs_load_preview.c"), os.path.join(ROOT, "codemp/cgame/cg_resolve_load.c"),
-		os.path.join(ROOT, "shared/qcommon/q_string.c"), os.path.join(ROOT, "codemp/qcommon/q_shared.c"),
-		os.path.join(ROOT, "shared/qcommon/q_math.c"), os.path.join(ROOT, "shared/qcommon/q_color.c"),
-		"-lm", "-Wl,--unresolved-symbols=ignore-all"])
-	for name, env, extra in (("menu_loading", {}, ["7"]), ("menu_scoreboard", {"RS_SCORE": "team"}, [])):
-		dump = os.path.join(tmp, name + ".dump")
-		png = os.path.join(tmp, name + ".png")
-		run([lb, P, dump, "1920", "1080", "en"] + extra, env)
-		run([sys.executable, pv, P, dump, png, "1920", "1080", bg])
-		Image.open(png).convert("RGB").save(os.path.join(OUT, name + ".jpg"), quality=90, subsampling=0)
+		bg = os.path.join(tmp, "bg.png")
+		if name in BEHIND:
+			photo(BEHIND[name], 1920, 1080).save(bg)
+		view(dump, tmp, extra, bg if name in BEHIND else None)
+		Image.open(os.path.join(tmp, name + ".png")).convert("RGB").save(os.path.join(OUT, name + ".jpg"), quality=90, subsampling=0)
+	return extra
 
 
 # --------------------------------------------------------------------------
-# HUD: o que o teste da HUD desenhou, com as fontes do mod
+# HUD, placar e carregamento: o que o teste da HUD desenhou, sobre fotos do jogo
 # --------------------------------------------------------------------------
-def hud_scenes(path):
-	scenes, cur = [], None
-	for line in open(path, encoding="utf-8", errors="replace"):
-		line = line.rstrip("\n")
-		if line.startswith("SCENE"):
-			cur = {"title": line[6:], "frame": [], "w": 1920, "h": 1080}
-			scenes.append(cur)
-		elif line.startswith("FRAME"):
-			cur["frame"] = []
-		elif line.startswith("SCREEN"):
-			_, w, h = line.split()
-			cur["w"], cur["h"] = int(w), int(h)
-		elif line[:2] in ("R ", "T ") and cur is not None:
-			cur["frame"].append(line)
-	return scenes
-
-
-def font_kind(text):
-	digits = True
-	for ch in text:
-		if "a" <= ch <= "z":
-			return 2
-		if "A" <= ch <= "Z":
-			digits = False
-	return 1 if digits else 0
-
-
-def draw_hud(scene, w, h):
-	"""Desenha a cena. Os textos do meio da tela (etiqueta e detalhe) são
-	centralizados de novo, porque o teste mede com a largura da fonte falsa."""
-	s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
-	c = cairo.Context(s)
-	sx, sy = w / 640.0, h / 480.0
-	for line in scene["frame"]:
-		p = line.split(" ", 9)
-		if p[0] == "R":
-			x, y, ww, hh, r, g, b, a = map(float, p[1:9])
-			c.set_source_rgba(r, g, b, a)
-			c.set_antialias(cairo.ANTIALIAS_NONE)
-			c.rectangle(x * sx, y * sy, ww * sx, hh * sy)
-			c.fill()
-			c.set_antialias(cairo.ANTIALIAS_DEFAULT)
-		else:
-			x, y, sc, r, g, b, a = map(float, p[1:8])
-			text = p[9] if len(p) > 9 else ""
-			k = font_kind(text)
-			face, em, track = (("Rajdhani", 22.2, 0.08), ("JetBrains Mono", 16.5, 0.0), ("Inter", 16.0, 0.0))[k]
-			size = em * sc * sy
-			c.select_font_face(face, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if k == 0 else cairo.FONT_WEIGHT_NORMAL)
-			c.set_font_size(size)
-			widths = [c.text_extents(ch).x_advance + track * size for ch in text]
-			tw = sum(widths)
-			px = x * sx
-			if 600 < px < 1320 and 560 < y * sy < 700:
-				px = w / 2 - tw / 2
-			base = y * sy + 13.3 * sc * sy
-			for dx, dy, col in ((1.5, 1.5, (0, 0, 0, a * 0.7)), (0, 0, (r, g, b, a))):
-				c.set_source_rgba(*col)
-				cx = px + dx
-				for ch, wd in zip(text, widths):
-					c.move_to(cx, base + dy)
-					c.show_text(ch)
-					cx += wd
-	return s
-
-
-def hud(tmp):
-	dump = os.path.join(tmp, "hud.dump")
-	run([os.path.join(tempfile.gettempdir(), "resolve-tests", "rs_hud_test")], {"RS_HUD_DUMP": dump, "RS_HUD_LANG": "en"})
-	sc = hud_scenes(dump)
-	W, H = 1600, 520
-	out = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
-	c = cairo.Context(out)
-	g = cairo.LinearGradient(0, 0, 0, H)
-	g.add_color_stop_rgb(0, 0.075, 0.095, 0.125)
-	g.add_color_stop_rgb(1, 0.04, 0.05, 0.07)
-	c.set_source(g)
-	c.rectangle(0, 0, W, H)
-	c.fill()
-	cache = {}
-
-	def panel(idx, crop, dst, scale, caption):
-		if idx not in cache:
-			cache[idx] = draw_hud(sc[idx], sc[idx]["w"], sc[idx]["h"])
-		x0, y0, cw, ch = crop
-		c.save()
-		c.translate(dst[0], dst[1])
-		c.rectangle(0, 0, cw * scale, ch * scale)
-		c.clip()
-		c.scale(scale, scale)
-		c.set_source_surface(cache[idx], -x0, -y0)
-		c.paint()
-		c.restore()
-		yy = dst[1] + ch * scale + 18
-		c.set_source_rgba(1, 1, 1, 0.09)
-		c.rectangle(dst[0], yy, cw * scale, 1)
-		c.fill()
-		c.select_font_face("Rajdhani", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-		c.set_font_size(17)
-		c.set_source_rgba(*CYAN, 0.9)
-		x = dst[0]
-		for ch_ in caption.upper():
-			c.move_to(x, yy + 26)
-			c.show_text(ch_)
-			x += c.text_extents(ch_).x_advance + 1.6
-
-	# cenas do teste: 0 HUD completa, 1 barra central, 2 postura quebrada, 4 estilo 2 com perfeito
-	panel(4, (760, 470, 400, 210), (60, 36), 1.0, "Perfect block: counter ring, quick attack armed")
-	panel(0, (760, 470, 400, 210), (600, 36), 1.0, "Block result and guard time")
-	panel(2, (720, 590, 480, 90), (1140, 96), 0.85, "Posture broken")
-	panel(0, (30, 955, 600, 100), (60, 352), 1.0, "Posture, health and Force (full HUD)")
-	panel(1, (690, 960, 540, 60), (760, 372), 1.25, "Center posture bar")
-	out.write_to_png(os.path.join(OUT, "hud.png"))
+def hud(tmp, extra):
+	inc = ["-I" + os.path.join(ROOT, d) for d in ("codemp", "shared", "build-linux/shared", ".", "codemp/cgame")]
+	cg = ["codemp/cgame/cg_resolve%s.c" % n for n in ("_hud", "_feel", "_profile", "_crosshair", "_screen", "_vehicle", "_duel", "_load")]
+	hb, dump, out = os.path.join(tmp, "rs_hud_test"), os.path.join(tmp, "hud.dump"), os.path.join(tmp, "hud")
+	run(["gcc", "-std=gnu99", "-w", "-O1", '-DARCH_STRING="x86_64"', "-D_CGAME", "-DRSD_TEST"] + inc + ["-o", hb]
+		+ sources("tests/resolve/rs_hud_test.c", *cg, "codemp/game/rs_shared.c", "codemp/game/bg_weapons.c") + ["-lm", "-Wl,--unresolved-symbols=ignore-all"])
+	run([hb], {"RS_HUD_DUMP": dump, "RS_HUD_LANG": "en", "RS_PK3": os.path.join(ROOT, "resolve-assets", "pk3")})
+	bg = os.path.join(tmp, "bg.png")
+	for scene, name, pic in (("02_perfeito", "hud.jpg", "photo_block.jpg"), ("41_placar_equipes", "menu_scoreboard.jpg", "photo_duel_white.jpg"), ("42_carregando", "menu_loading.jpg", None)):
+		if pic:
+			photo(pic, 1920, 1080).save(bg)
+		view(dump, out, extra, bg if pic else None)
+		Image.open(os.path.join(out, scene + ".png")).convert("RGB").save(os.path.join(OUT, name), quality=90, subsampling=0)
 
 
 # --------------------------------------------------------------------------
@@ -354,10 +246,7 @@ def main():
 	with tempfile.TemporaryDirectory() as tmp:
 		brand()
 		timing()
-		bg = os.path.join(tmp, "bg.png")
-		menu_background(bg)
-		menus(tmp, bg)
-		hud(tmp)
+		hud(tmp, menus(tmp))
 		trail(tmp)
 	for f in sorted(os.listdir(OUT)):
 		print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, "KB")

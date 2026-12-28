@@ -178,7 +178,7 @@ Distance, height, shoulder, angle, tilt, field of view and smoothing, changed wi
 [size=6][b]New interface[/b][/size]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_main.jpg[/img][/center]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_ingame.jpg[/img][/center]
-[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hud.png[/img][/center]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/hud.jpg[/img][/center]
 [list]
 [*][b]HUD:[/b] guard ring around the crosshair (white while the perfect window lasts), Posture bar, result labels, posture over your opponents' heads, one sound per result and segmented ammo. The original HUD is one option away.
 [*][b]Training mode[/b] shows the exact timing of every block, and there is a [b]colorblind mode[/b].

@@ -75,16 +75,15 @@ O Resolve é um mod sobre o [OpenJK](https://github.com/JACoders/OpenJK). Ele s�
     <td><img src="docs/images/menu_profile.jpg" alt="Aba Perfil com o personagem e os números"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Menu dentro do jogo (captura)</sub></td>
-    <td align="center"><sub>Personagem: perfil (captura)</sub></td>
+    <td align="center"><sub>Menu dentro do jogo</sub></td>
+    <td align="center"><sub>Personagem: perfil</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/images/hud.png" alt="Elementos da HUD" width="100%"></p>
+<p align="center"><img src="docs/images/hud.jpg" alt="A HUD num bloqueio perfeito" width="100%"></p>
 
-<sub>As duas últimas são capturas. Os outros menus e a HUD foram desenhados fora do jogo pelo próprio código de desenho do mod (os mesmos programas
-dos testes). No jogo, o fundo dos menus é a arte do mapa e aparecem os modelos 3D do personagem e do
-sabre. As imagens estão em inglês; tudo existe também em português.</sub>
+<sub>Desenhadas fora do jogo pelo próprio código do mod (os mesmos programas dos testes), sobre fotos tiradas no jogo. No jogo, o menu
+principal mostra as fotos dos mapas, e os menus de Personagem, o seu personagem e o seu sabre em 3D.</sub>
 
 ## Como se joga
 
@@ -435,7 +434,8 @@ Configura e compila os módulos para Linux e Windows (MinGW), roda os testes e g
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Regras do combate, postura, bots (servidor e movimento compartilhado) |
 | `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento, placar, Photo mode, lâmina e rastro do sabre, ragdoll, coldre, armas de fogo |
-| `codemp/ui/ui_rs.c`, `ui_resolve.c` | Sistema de desenho dos menus, idiomas e comandos |
+| `codemp/ui/rs_draw.c` | Desenho comum da HUD e dos menus |
+| `codemp/ui/ui_rs_paint.c`, `ui_rs.c`, `ui_resolve.c` | Menus, idiomas e comandos |
 | `resolve-assets/` | Geradores de menus, fontes e arte, conteúdo do `pk3`, documentos, lançador e pacote |
 | `tests/resolve/` | Testes e geradores de prévias que rodam fora do jogo |
 | `docs/` | Referência das cvars, guia de compilação, imagens e documentos originais do OpenJK |

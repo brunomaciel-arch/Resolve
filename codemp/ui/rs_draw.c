@@ -349,6 +349,14 @@ void RSD_DiaLine( float cx, float cy, float rx, float ry, float t, const vec4_t 
 	RSD_Line( cx + rx, cy, cx, cy + ry, t, color, alpha );
 	RSD_Line( cx, cy + ry, cx - rx, cy, t, color, alpha );
 	RSD_Line( cx - rx, cy, cx, cy - ry, t, color, alpha );
+	if ( t * rsdKs > 2.2f && rx > 0.0f && ry > 0.0f ) {	// a reta termina cortada: linha grossa ganha as pontas
+		const float half = sqrtf( rx * rx + ry * ry ) * t * 0.5f, ex = half / ry, ey = half / rx;
+
+		RSD_Dia( cx, cy - ry, ex, ey, color, alpha );
+		RSD_Dia( cx, cy + ry, ex, ey, color, alpha );
+		RSD_Dia( cx - rx, cy, ex, ey, color, alpha );
+		RSD_Dia( cx + rx, cy, ex, ey, color, alpha );
+	}
 }
 
 void RSD_Disc( float cx, float cy, float r, const vec4_t color, float alpha ) {

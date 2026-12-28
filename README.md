@@ -75,16 +75,15 @@ Resolve is a game mod on top of [OpenJK](https://github.com/JACoders/OpenJK). It
     <td><img src="docs/images/menu_profile.jpg" alt="Profile tab with the character and the numbers"></td>
   </tr>
   <tr>
-    <td align="center"><sub>In-game menu (screenshot)</sub></td>
-    <td align="center"><sub>Character: profile (screenshot)</sub></td>
+    <td align="center"><sub>In-game menu</sub></td>
+    <td align="center"><sub>Character: profile</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/images/hud.png" alt="HUD elements" width="100%"></p>
+<p align="center"><img src="docs/images/hud.jpg" alt="The HUD in a perfect block" width="100%"></p>
 
-<sub>The last two are screenshots. The other menus and the HUD were rendered outside the game by the mod's own drawing code (the same programs the
-tests use). In game, the menu background is the map's artwork and the 3D character and saber
-models are shown.</sub>
+<sub>Drawn outside the game by the mod's own code (the same programs the tests use), over photos taken in game. In game, the main menu
+shows the map's artwork, and the Character menus show your 3D character and saber.</sub>
 
 ## How it plays
 
@@ -437,7 +436,8 @@ requirements.
 |---|---|
 | `codemp/game/rs_*`, `bg_resolve.c` | Combat rules, posture, bots (server and shared movement code) |
 | `codemp/cgame/cg_resolve_*` | HUD, loading screen, scoreboard, Photo mode, saber blade and trail, ragdoll, holster, firearms |
-| `codemp/ui/ui_rs.c`, `ui_resolve.c` | Menu design system, languages and commands |
+| `codemp/ui/rs_draw.c` | Drawing library shared by HUD and menus |
+| `codemp/ui/ui_rs_paint.c`, `ui_rs.c`, `ui_resolve.c` | Menus, languages and commands |
 | `resolve-assets/` | Menu, font and art generators, `pk3` contents, docs, launcher and packaging |
 | `tests/resolve/` | Test suites and preview renderers that run outside the game |
 | `docs/` | Cvar reference, build guide, images and OpenJK's original docs |

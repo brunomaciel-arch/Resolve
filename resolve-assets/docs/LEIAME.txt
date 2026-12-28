@@ -233,7 +233,8 @@ A HUD
 - PLACAR (TAB) no mesmo desenho: sua colocacao ou o placar das equipes,
   quem te derrotou, sua linha em destaque, bots e espectadores.
 Opcoes (no menu do Resolve, F7, ou no console):
-  /rs_hudStyle 1|2|0     HUD do Resolve / + Postura no centro / HUD do JKA
+  /rs_hudStyle 1|2       Postura no canto, com a vida / no centro, embaixo
+  /rs_hudVehicle 1|2|0   Veiculo na HUD: modelo 3D / desenho / so as barras
   /rs_hudTiming 1        modo treino: tempo exato de cada bloqueio e os
                          ultimos 10 (somem /rs_hudTimingHold s depois)
   /rs_hudColorblind 1    padroes no lugar das cores
@@ -256,8 +257,8 @@ MENUS
     exec resolve_hardcore.cfg   perfeito em 100 ms, postura recupera
                                 devagar, golpe decisivo +75%, bots Mestre
   As regras valem para o servidor (no seu proprio jogo, mudam na hora).
-- Menus originais do jogo: Configuracoes > Interface > Estilo dos menus
-  > Classico (ou /ui_rsTheme 0 e /ui_load).
+- Teclado: setas escolhem e mudam, Enter abre, Esc volta um passo, Q e E
+  trocam de aba. Na seta da esquerda, o clique volta uma opcao.
 
 
 CAMERA E PHOTO MODE (1.0.4)
@@ -575,8 +576,8 @@ LICENCAS E CREDITOS
 - Fontes da interface: Rajdhani (Indian Type Foundry), Inter (The Inter
   Project Authors) e JetBrains Mono (JetBrains), na licenca SIL Open Font
   License 1.1 (fonts/licencas dentro do zz_resolve.pk3).
-- Os menus de teclas partem dos menus originais do jogo publicados pela
-  Raven (GPLv2), com a aba RESOLVE acrescentada.
+- Os menus usam os nomes e os comandos dos menus originais do jogo,
+  publicados pela Raven (GPLv2); o desenho e do Resolve.
 - O coldre partiu da ideia do EternalJK do Jedi of Freedom (lumaya e
   JoFKypdurron, GPLv2), e tambem os duelos isolados e o gancho.
 - Star Wars e Jedi Academy sao marcas dos seus donos. O Resolve e um mod

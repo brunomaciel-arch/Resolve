@@ -231,7 +231,8 @@ THE HUD
 - SCOREBOARD (TAB) in the same style: your place or the team scores, who
   defeated you, your row highlighted, bots and spectators.
 Options (in the Resolve menu, F7, or the console):
-  /rs_hudStyle 1|2|0     Resolve HUD / + Posture in the center / JKA HUD
+  /rs_hudStyle 1|2       Posture in the corner, with health / bottom center
+  /rs_hudVehicle 1|2|0   Vehicle on the HUD: 3D model / drawing / bars only
   /rs_hudTiming 1        training mode: exact timing of every block and
                          the last 10 (they fade /rs_hudTimingHold s later)
   /rs_hudColorblind 1    patterns instead of colors
@@ -253,8 +254,8 @@ MENUS
     exec resolve_hardcore.cfg   perfect at 100 ms, slow posture recovery,
                                 decisive blow +75%, Master bots
   Rules belong to the server (in your own game they change at once).
-- The game's original menus: Settings > Interface > Menu style >
-  Classic (or /ui_rsTheme 0 and /ui_load).
+- Keyboard: arrows choose and change, Enter opens, Esc goes one step
+  back, Q and E change tabs. Clicking the left arrow goes back an option.
 
 
 CAMERA AND PHOTO MODE (1.0.4)
@@ -571,8 +572,8 @@ LICENSES AND CREDITS
 - Interface fonts: Rajdhani (Indian Type Foundry), Inter (The Inter
   Project Authors) and JetBrains Mono (JetBrains), under the SIL Open Font
   License 1.1 (fonts/licencas inside zz_resolve.pk3).
-- The key menus start from the game's original menus released by Raven
-  (GPLv2), with the RESOLVE tab added.
+- The menus use the names and commands of the game's original menus,
+  released by Raven (GPLv2); the drawing is Resolve's.
 - The holster started from the idea in Jedi of Freedom's EternalJK (lumaya
   and JoFKypdurron, GPLv2), and so did the isolated duels and the grapple.
 - Star Wars and Jedi Academy are trademarks of their owners. Resolve is a

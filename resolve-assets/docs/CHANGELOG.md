@@ -1,7 +1,23 @@
 # RESOLVE — histórico de versões
 
 ## 1.3.3 — em teste
-HUD e interface refinadas (a fazer) e `resolve.cfg`.
+HUD e interface refinadas, com a prévia aprovada pelo Bruno em 28/12 como alvo, e `resolve.cfg`.
+
+- **Desenho próprio** (`codemp/ui/rs_draw.c/.h`, no cgame e no ui): medidas de 1920x1080, bordas lisas (texturas de `gen_hud_art.py`), linhas retas presas ao pixel, letra por letra com o avanço exato. Cada tamanho de letra é uma imagem (`gen_fonts.py`, 12 a 180 px); a menor que serve é a usada, e o texto nunca é ampliado nem esticado. Acabaram as versões de fonte por proporção de tela e a escolha do motor (`rs_fontpick.h`).
+- **HUD a pé** (`cg_resolve_hud.c`, `cg_resolve_screen.c`): anel com as três faixas, Postura com a zona crítica e o fio da espera, números de vida, escudo e Força, 10 guardas por forma (cheia, metade, riscada) com sequência e média, sombra atrás do que fica sobre clarão, espera do chute, cristal do estilo, recargas, mochila, binóculo, luneta, placares curtos, avisos, chat e nomes.
+- **Veículos** (`cg_resolve_vehicle.c`): o modelo do próprio jogo desenhado ao vivo (`rs_hudVehicle`), dano por lado, turbo, casco, escudo, armas, radar redondo, trava em 8 gomos, ponto de antecipação (`rs_hudLead`) e míssil com direção e distância. No motor, com veículos de teste: speeder, nave, andador e montaria. Os modelos de verdade, só no jogo do Bruno.
+- **Placar, carregamento, conexão e download** (`cg_resolve_load.c`, `ui_rs_paint.c`) no mesmo desenho. O placar original, o do Siege e o do Power Duel não existem mais no código.
+- **Menus** (`gen_ui.py`, `ui_rs_paint.c`): 38, todos refeitos para 1920x1080; a página inteira cabe em qualquer proporção. Nenhum menu original é carregado; Siege e comandos de voz refeitos. F7 em quatro grupos, com a prévia da HUD no painel da direita.
+- Linhas que dependem do modo de jogo ou de outra opção não deixam buraco: a coluna se fecha (`rsFlow`, `RS_UI_Flow`).
+- Dentro do jogo, a partida continua à vista atrás do menu e a HUD some enquanto ele está aberto. Esc volta um passo (o JKA fechava tudo). Q e E trocam de aba, clique na seta da esquerda volta uma opção.
+- Fundo do menu principal: a foto do mapa tem 512 pontos de lado e, em 4K, mostrava os pontos; agora é desfocada em 16 amostras em espiral.
+- Servidores: losango em quem roda o Resolve e as regras dele no cartão (`rs_public`, feita pelo servidor; servidores antigos só mostram o resto).
+- Janela de desafio de duelo (`rsd challenge`).
+- Antes da primeira partida, o menu mostrava 0 ou Não em opções do cgame original (tamanho da mira, radar, campo de visão): o ui agora as registra com o mesmo padrão.
+- Saíram: `rs_hudStyle` 0, `rs_hudSelect`, a interface clássica, 17 imagens e os geradores dos menus antigos.
+- Testes: os 38 menus nos 2 idiomas e em 9 telas, de 640x480 a 3840x2160, acusando letra ampliada; grade de imagens com o mouse; HUD, placar e carregamento desenhados fora do jogo (`draw_view.py`).
+
+### `resolve.cfg`
 
 - **`resolve.cfg`** (`launcher/resolve_cfg.h`, `resolve_launcher.c`): o motor lê e grava só o arquivo dele, antes de qualquer módulo existir, então quem junta é o Resolve.exe. Ao abrir, `resolve.cfg` por cima do arquivo do motor; ao fechar (ele espera), o do motor volta para o `resolve.cfg`. Vale o de data mais nova: serve para jogo aberto direto, PC desligado no meio e arquivo editado à mão.
 - Fica em `GameData\resolve`. O EternalJK já guarda o dele ali (`fs_portable` 1); o OpenJK, em `Documentos\My Games\OpenJK\resolve`.

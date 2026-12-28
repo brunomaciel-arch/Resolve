@@ -159,7 +159,7 @@ Distance, height, shoulder, angle, tilt, field of view and smoothing, changed wi
 # New interface
 ! menu_main.jpg
 ! menu_ingame.jpg
-! hud.png
+! hud.jpg
 - **HUD:** guard ring around the crosshair (white while the perfect window lasts), Posture bar, result labels, posture over your opponents' heads, one sound per result and segmented ammo. The original HUD is one option away.
 - **Training mode** shows the exact timing of every block, and there is a **colorblind mode**.
 - **Menus:** main menu, servers, create game, quick game, character (3D preview, saber and Force powers), team, votes, settings, keys, demos and pop-ups, all redrawn. Sharp text at any resolution, and nothing stretches on widescreen.

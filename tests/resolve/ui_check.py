@@ -249,6 +249,8 @@ for lst, need in (("menus.txt", "main"), ("ingame.txt", "ingame")):
 for need in ("main", "ingame", "joinserver", "password_request", "error_popmenu", "playermenu", "ingame_player", "ingame_playerforce",
 			 "ingame_siegeclass", "ingame_siegeobjectives", "ingame_voicechat", "siege_popmenu"):
 	check(need in known_menus, f"falta o menu {need}, que o jogo procura")
+for f in ("Inter", "JetBrainsMono", "Rajdhani"):
+	check(os.path.isfile(os.path.join(pk3, "fonts", "licencas", f"OFL-{f}.txt")), f"falta a licença da fonte {f}")
 check(not os.path.isdir(os.path.join(pk3, "ui", "jamp")), "o pacote voltou a ter menus do desenho antigo (ui/jamp)")
 
 # toda tecla da lista de controles do jogo que o menu original mostrava continua no menu novo

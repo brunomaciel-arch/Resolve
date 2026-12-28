@@ -123,7 +123,7 @@ def fontdat(glyphs, asc, desc):
 
 def main():
 	folder = os.path.join(PK3, "fonts")
-	shutil.rmtree(folder, ignore_errors=True)
+	shutil.rmtree(os.path.join(folder, "rs"), ignore_errors=True)	# a pasta licencas (OFL) fica
 	os.makedirs(os.path.join(folder, "rs"))
 	os.makedirs(os.path.join(PK3, "shaders"), exist_ok=True)
 	shader = ["// RESOLVE: gerado por resolve-assets/gen_fonts.py. Uma imagem por tamanho (so ASCII: o leitor de shaders do jogo).", ""]

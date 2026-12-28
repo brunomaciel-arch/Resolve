@@ -4,6 +4,7 @@ RESOLVE — monta a tela a partir do que os testes mandaram desenhar
 (tests/resolve/rs_draw_fake.inc), com as imagens do pk3, como a placa de vídeo faria.
 
 Uso: draw_view.py <arquivo do dump> <pasta de saída> [fundo.jpg]
+RS_EXTRA=<pasta>: imagens que no jogo vêm do pacote base (fotos dos mapas, por exemplo).
 O dump tem linhas "SCENE <nome> <largura> <altura> [fundo]" e, depois de "FRAME", os desenhos.
 """
 import math
@@ -41,8 +42,8 @@ def image(name):
 		else:
 			path, add = SH.get(name, (name, False))
 			im = None
-			for ext in ("", ".png", ".jpg"):
-				im = cv2.imread(os.path.join(PK3, path + ext), cv2.IMREAD_UNCHANGED)
+			for full in (os.path.join(base, path + ext) for base in (PK3, os.environ.get("RS_EXTRA")) if base for ext in ("", ".png", ".jpg")):
+				im = cv2.imread(full, cv2.IMREAD_UNCHANGED) if os.path.isfile(full) else None
 				if im is not None:
 					break
 			if im is None:
@@ -130,7 +131,7 @@ def main():
 		elif cur and cur["items"] is not None and p[0] in "SR":
 			cur["items"].append(p)
 	for s in scenes:
-		im = scene(s["items"] or [], s["w"], s["h"], s["bg"])
+		im = scene(s["items"] or [], s["w"], s["h"], sys.argv[3] if len(sys.argv) > 3 else s["bg"])
 		name = os.path.join(out, s["name"] + ".png")
 		cv2.imwrite(name, im)
 		rec.append("%s (%d desenhos)" % (name, len(s["items"] or [])))
