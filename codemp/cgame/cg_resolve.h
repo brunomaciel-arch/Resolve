@@ -15,6 +15,16 @@ void CG_RsKickUp_f( void );
 qboolean CG_RsGrapple( centity_t *cent );
 void CG_RsBlockUp_f( void );
 void CG_RsInfo_f( void );
+// 1.3.4: administração do servidor (cg_resolve_admin.c)
+void CG_RsLogin_f( void );
+void CG_RsLogout_f( void );
+void CG_RsCode_f( void );
+void CG_RsPasswd_f( void );
+void CG_RsAccountUI_f( void );
+void CG_RsAdminCommand( void );
+void CG_RsAdminReset( void );
+void CG_RsAdminFrame( void );
+void CG_RsDrawNotice( void );
 void CG_RsParseParams( void );
 void CG_RsAway( void );
 qboolean CG_RsTryFeint( void );

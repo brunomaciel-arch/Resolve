@@ -149,7 +149,8 @@ static int GetConfigString( int idx, char *b, int sz ) {
 	if ( idx == CS_SERVERINFO )
 		Q_strncpyz( b, "\\sv_hostname\\^5Yavin ^7Saber Club\\mapname\\mp/ffa3\\g_gametype\\3\\sv_maxclients\\16", sz );
 	else if ( idx != CS_SYSTEMINFO ) {	// jogadores: 9; nenhuma votação
-		Q_strncpyz( b, idx >= CS_PLAYERS && idx < CS_PLAYERS + 9 ? "n" : "", sz );
+		static const char *who[] = { "^5Peregrino", "^1Sith^7Lord", "Kael", "Desann", "Tavion", "Mestre Yan", "xX_Lamer_Xx", "Old Ben", "Rosh" };
+		Q_strncpyz( b, idx >= CS_PLAYERS && idx < CS_PLAYERS + 9 ? va( "n\\%s\\t\\0", who[idx - CS_PLAYERS] ) : "", sz );
 		return b[0] ? 1 : 0;
 	} else
 		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\150\\rs_blockNormalMax\\2000\\rs_postureDecay\\5\\rs_breakTime\\1500", sz );
@@ -201,6 +202,7 @@ static int FeederCount( float f ) {
 	case 20: case 21: case 22: return 7;
 	case 23: return 9;
 	case 0x60: return 26;	// miras
+	case 0x61: case 0x62: case 0x63: case 0x64: return UI_RsServerCount( (int)f );	// 1.3.4
 	case 0x2b: case 0x2c: return ARRAY_LEN( fakeHilts );
 	default: return 0;
 	}
@@ -214,6 +216,7 @@ static const char *FeederText( float f, int i, int col, qhandle_t *h1, qhandle_t
 	case 7: return ( i >= 0 && i < 6 ) ? players[i] : "";
 	case 10: return ( i >= 0 && i < (int)ARRAY_LEN( fakeDemos ) ) ? fakeDemos[i] : "";
 	case 0x2b: case 0x2c: return ( i >= 0 && i < (int)ARRAY_LEN( fakeHilts ) ) ? fakeHilts[i] : "";
+	case 0x61: case 0x62: case 0x63: case 0x64: return UI_RsServerText( (int)f, i, col );
 	default: return "";
 	}
 }
@@ -246,7 +249,9 @@ qboolean UI_RsCrosshairIsOwn( int i ) { return i == 1 && !getenv( "RS_GRID" ); }
 qhandle_t UI_RsCrosshairImage( int i );
 int UI_RsCrosshairIndex( void ) { return 1; }
 uiInfo_t uiInfo;	// o ui_shared.c lê a lista de espécies daqui: vazia
-int UI_RsFeederCurrent( int f ) { return gridN >= 0 ? -2 : f == 0x60 ? 5 : -2; }
+int UI_RsFeederCurrent( int f ) { return gridN >= 0 ? -2 : f == 0x60 ? 5 : f >= 0x61 && f <= 0x64 ? UI_RsServerCurrent( f ) : -2; }
+const char *UI_RsVoteMap( void ) { return "mp/duel1"; }
+int UI_RsVoteGametype( void ) { return 3; }
 const char *UI_RsHeadLabel( int index ) { return getenv( "RS_NOICON" ) && index == atoi( getenv( "RS_NOICON" ) ) ? "darth_revan" : NULL; }	// personagem sem ícone
 qboolean UI_RsCurrentMap( char *name, int size, qhandle_t *shot ) {
 	Q_strncpyz( name, "Bespin Courtyard", size );
@@ -368,6 +373,7 @@ static int GridTest( menuDef_t *menu, itemDef_t *it ) {
 	if ( bad ) { printf( "FALHOU: %s em %dx%d: %d erros em %d pontos\n", it->window.name, W, H, bad, points ); return 1; }
 	return 0;
 }
+static void ClientState( uiClientState_t *cs ) { memset( cs, 0, sizeof( *cs ) ); cs->connState = getenv( "RS_REMOTE" ) ? CA_ACTIVE : CA_DISCONNECTED; }	// no servidor de outra pessoa
 int main( int argc, char **argv ) {
 	const char *overlayName = NULL;
 	const char *menuFile, *menuName, *focus = NULL;
@@ -415,6 +421,7 @@ int main( int argc, char **argv ) {
 	imp.PC_SourceFileAndLine = PCLine;
 	imp.GetConfigString = GetConfigString;
 	imp.R_RemapShader = (void *)Noop;
+	imp.GetClientState = ClientState;
 	{	// o resto do motor (modelos 3D, som, cinemáticas...) responde zero
 		void **fp = (void **)&imp;
 		size_t k;
@@ -429,9 +436,9 @@ int main( int argc, char **argv ) {
 	dc.drawHandlePic = DrawHandlePic;
 	dc.drawStretchPic = StretchPic;
 	dc.fillRect = FillRect;
-	dc.getCVarString = CvGetStr;
-	dc.getCVarValue = CvGetVal;
-	dc.setCVar = CvSet;
+	dc.getCVarString = RS_UI_GetCvarString;
+	dc.getCVarValue = RS_UI_GetCvarValue;
+	dc.setCVar = RS_UI_SetCvar;
 	dc.keynumToStringBuf = KeyName;
 	dc.getBindingBuf = GetBinding;
 	dc.Print = Print;
@@ -486,7 +493,7 @@ int main( int argc, char **argv ) {
 	CvSet( "ui_rsR1", "0" ); CvSet( "ui_rsG1", "255" ); CvSet( "ui_rsB1", "200" ); CvSet( "ui_rsR2", "255" ); CvSet( "ui_rsG2", "60" ); CvSet( "ui_rsB2", "200" );
 	CvSet( "r_ext_texture_filter_anisotropic", "16" ); CvSet( "r_textureMode", "GL_LINEAR_MIPMAP_LINEAR" );
 	{	// RS_CVARS="nome=valor;nome=valor": outros valores para uma prévia
-		static char ov[1024];
+		static char ov[8192];
 		char *t, *eq;
 		Q_strncpyz( ov, getenv( "RS_CVARS" ) ? getenv( "RS_CVARS" ) : "", sizeof( ov ) );
 		for ( t = strtok( ov, ";" ); t; t = strtok( NULL, ";" ) )

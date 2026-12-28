@@ -71,14 +71,16 @@ void CG_RsBlockUp_f( void ) {
 ===========================================================================
 Parâmetros de combate vindos do servidor
 
-O servidor manda as regras na configstring de sistema. O cliente usa os
+O servidor manda as regras em CS_RS_RULES (até a 1.3.3, na configstring de
+sistema: ainda vale para servidores e demos dessa época). O cliente usa os
 mesmos números na previsão de movimento (bg_resolve.c), senão o jogador
 veria a guarda e o golpe "tremendo" na tela.
 ===========================================================================
 */
 
 void CG_RsParseParams( void ) {
-	RS_ParamsFromInfo( &rsParams, CG_ConfigString( CS_SYSTEMINFO ) );
+	if ( !RS_ParamsUnpack( &rsParams, CG_ConfigString( CS_RS_RULES ) ) )
+		RS_ParamsFromInfo( &rsParams, CG_ConfigString( CS_SYSTEMINFO ) );
 }
 
 // 1.3.2, em CG_Init: no servidor de outra pessoa o motor já gravou as regras dela por cima das nossas.

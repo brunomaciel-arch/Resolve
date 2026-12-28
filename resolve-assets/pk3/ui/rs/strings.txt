@@ -422,6 +422,7 @@ RS_HINTS_CREATE	LEFT RIGHT:change|Esc:back	LEFT RIGHT:mudar|Esc:voltar
 RS_HINTS_DEMOS	UP DOWN:choose|Enter:play|Esc:back	UP DOWN:escolher|Enter:assistir|Esc:voltar
 RS_HINTS_FORCE	Q E:change tab|Click:raise|Right:lower|Esc:back	Q E:trocar de aba|Clique:subir|Direito:descer|Esc:voltar
 RS_HINTS_INGAME	UP DOWN:choose|Enter:open|Esc:resume	UP DOWN:escolher|Enter:abrir|Esc:voltar ao jogo
+RS_HINTS_INGAME_SV	UP DOWN:choose|Enter:select|Esc:back	UP DOWN:escolher|Enter:selecionar|Esc:voltar
 RS_HINTS_MAIN	UP DOWN:choose|Enter:open|F7:Resolve menu	UP DOWN:escolher|Enter:abrir|F7:menu do Resolve
 RS_HINTS_RESOLVE	UP DOWN:choose|LEFT RIGHT:change|Esc:back	UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar
 RS_HINTS_SERVERS	UP DOWN:choose|Enter:join|Esc:back	UP DOWN:escolher|Enter:entrar|Esc:voltar
@@ -471,6 +472,7 @@ RS_IG_OBJ_S	what your team has to do	o que a sua equipe precisa fazer
 RS_IG_PLAYER_S	model, saber and Force	modelo, sabre e Força
 RS_IG_RESOLVE_S	rules, HUD and keys	regras, HUD e teclas
 RS_IG_RESUME	Resume	Voltar ao jogo
+RS_IG_SERVER_S	account, players and management	conta, jogadores e administração
 RS_IG_VOICE	Voice commands	Comandos de voz
 RS_IG_VOTE	Vote	Votação
 RS_IG_VOTE_S	answer or call one	responder ou pedir uma
@@ -888,6 +890,7 @@ RS_SG_VARIANT	Variant	Variação
 RS_SG_YOURS	Your team	A sua equipe
 RS_SI_BREAK	Broken guard	Postura quebrada
 RS_SI_DECAY	Posture recovery	Recuperação da Postura
+RS_SI_HIDDEN	The owner keeps the rules of this server hidden.	O dono não mostra as regras deste servidor.
 RS_SI_NORMAL	Normal block up to	Bloqueio normal até
 RS_SI_OFF	This server is not running Resolve.	Este servidor não usa o Resolve.
 RS_SI_PERFECT	Perfect block	Bloqueio perfeito
@@ -910,6 +913,163 @@ RS_ST_PERFECT	Perfect block	Bloqueio perfeito
 RS_ST_PRESET	Preset	Preset
 RS_ST_PTAVION	Tavion's swings	Golpes de Tavion
 RS_ST_STRONG	Strong	Forte
+RS_SV_1D	1 day	1 dia
+RS_SV_30D	30 days	30 dias
+RS_SV_7D	7 days	7 dias
+RS_SV_AADM	Level: admin	Nível: admin
+RS_SV_ACC	My account	Minha conta
+RS_SV_ACCOUNT	Account	Conta
+RS_SV_ACCS	Accounts	Contas
+RS_SV_ACCS_H	Everyone with an account here	Todos que têm conta aqui
+RS_SV_ADDB	Add	Colocar
+RS_SV_AGO	%s ago	Há %s
+RS_SV_ALV_D	The level changes right away, even in the middle of a game.	O nível muda na hora, mesmo no meio da partida.
+RS_SV_AMOD	Level: moderator	Nível: moderador
+RS_SV_AOWN	Level: owner	Nível: dono
+RS_SV_AREMOVE	Revoke access	Revogar o acesso
+RS_SV_AREMOVE_D	Removes the account. Whoever is using it becomes a regular player at once. The last owner cannot be removed.	Remove a conta. Quem estiver nela vira jogador comum na hora. O último dono não pode ser removido.
+RS_SV_ARESET	Code for a new password	Código para senha nova
+RS_SV_ARESET_D	For someone who forgot the password. Send them the code: it works once, for 7 days.	Para quem esqueceu a senha. Mande o código à pessoa: vale uma vez, por 7 dias.
+RS_SV_BLOCKED	blocked for you	bloqueado para você
+RS_SV_BOTN	How many	Quantos
+RS_SV_B_ARENA	To the Arena	Para a Arena
+RS_SV_B_ARENA_D	Moves the player to the Arena dimension.	Leva o jogador para a dimensão Arena.
+RS_SV_B_BAN	Ban	Banir
+RS_SV_B_BAN_D	Cannot join the server for the time above.	Não entra no servidor pelo tempo escolhido.
+RS_SV_B_BRING	Bring	Trazer
+RS_SV_B_BRING_D	Brings this player next to you.	Traz esse jogador para o seu lado.
+RS_SV_B_DUEL	No duels	Proibir duelos
+RS_SV_B_DUEL_D	Can neither challenge nor accept duels for the time above, even after leaving and coming back. Again to allow.	Não desafia nem aceita duelos pelo tempo escolhido, mesmo que saia e volte. De novo libera.
+RS_SV_B_END	End duel	Encerrar duelo
+RS_SV_B_END_D	Ends the duel this player is in, with no winner.	Termina o duelo em que esse jogador está, sem vencedor.
+RS_SV_B_FRZ	Freeze	Congelar
+RS_SV_B_FRZ_D	Stuck in place, neither dealing nor taking damage. Again to release.	Parado no lugar, sem causar nem levar dano. De novo solta.
+RS_SV_B_GOTO	Go to	Ir até
+RS_SV_B_GOTO_D	Takes you next to this player.	Leva você para o lado desse jogador.
+RS_SV_B_IADM	Make admin	Tornar admin
+RS_SV_B_IGN	Block for me	Bloquear para mim
+RS_SV_B_IGN_D	No chat and no duel challenges from this player, only for you. Again to undo.	Sem chat e sem desafios de duelo desse jogador, só para você. De novo desfaz.
+RS_SV_B_IMOD	Make moderator	Tornar moderador
+RS_SV_B_INV_D	Sends an invite. The player creates an account and a password, which nobody else sees. If they already have an account, only the level changes.	Manda um convite. O jogador cria a conta e a própria senha, que ninguém mais vê. Se já tem conta, só muda o nível.
+RS_SV_B_IOWN	Make owner	Tornar dono
+RS_SV_B_IOWN_D	Another owner can do everything you can, including removing you. Invite only people you fully trust.	Outro dono pode tudo o que você pode, inclusive remover você. Convide só quem é de total confiança.
+RS_SV_B_KICK	Kick	Expulsar
+RS_SV_B_KICK_D	Removes from the server. The player can come back.	Tira do servidor. O jogador pode voltar.
+RS_SV_B_MAIN	To the Main	Para a Principal
+RS_SV_B_MAIN_D	Moves the player to the Main dimension.	Leva o jogador para a dimensão Principal.
+RS_SV_B_MUTE	Mute	Silenciar
+RS_SV_B_MUTE_D	No chat for the time above. Pressing it on someone muted gives the chat back.	Sem chat pelo tempo escolhido. Em quem já está silenciado, devolve o chat.
+RS_SV_B_REP	Report	Denunciar
+RS_SV_B_REP_D	Sends the reason above to whoever manages the server.	Manda o motivo escrito acima a quem administra o servidor.
+RS_SV_B_SLAP	Slap	Tapa
+RS_SV_B_SLAP_D	Knocks down, with no damage.	Derruba, sem dano.
+RS_SV_B_SPEC	To spectator	Para espectador
+RS_SV_B_SPEC_D	Takes the player out of the game, still on the server.	Tira o jogador do jogo, sem sair do servidor.
+RS_SV_B_WARN	Warn	Avisar
+RS_SV_B_WARN_D	Shows the message above, large, on this player's screen only.	Mostra a mensagem escrita acima, grande, só na tela desse jogador.
+RS_SV_CADM	Code for admin	Código de admin
+RS_SV_CHANGE	Change password	Trocar a senha
+RS_SV_CHOSEN	The chosen account	A conta escolhida
+RS_SV_CMOD	Code for moderator	Código de moderador
+RS_SV_CODE	Code	Código
+RS_SV_CODE_D	The code that the owner sent you, or the one shown in the server window when it has no owner yet. Fill in account and password above with the ones you want.	O código que o dono mandou, ou o que a janela do servidor mostra quando ele ainda não tem dono. Escreva acima a conta e a senha que você quer usar.
+RS_SV_COWN	Code for owner	Código de dono
+RS_SV_CREATE	Create account	Criar conta
+RS_SV_EVER	No end	Sem prazo
+RS_SV_FOR	For how long, and why	Por quanto tempo, e por quê
+RS_SV_FOR0	To report someone, say why	Para denunciar, diga por quê
+RS_SV_GEN_D	Creates a code to send by message. Whoever uses it creates an account of this level. It works once, for 7 days.	Cria um código para mandar por mensagem. Quem o usar cria uma conta deste nível. Vale uma vez, por 7 dias.
+RS_SV_GOMAP	Change map	Trocar mapa
+RS_SV_GOMAP_D	Loads the chosen map in the chosen mode, right away and for everyone.	Carrega o mapa escolhido no modo escolhido, na hora e para todos.
+RS_SV_HAVECODE	I have a code	Tenho um código
+RS_SV_HIDDEN	Hidden	Oculto
+RS_SV_HOST_N	This is your own game: you are the owner, with no account needed. Accounts you create here also work when you host again.	Esta partida é sua: você já é o dono, sem precisar de conta. As contas criadas aqui valem também quando você hospedar de novo.
+RS_SV_INFO_D	Whether players can see the rules of this server, in F7, in /rs_info and in the server list. Only the owner changes them.	Se os jogadores podem ver as regras deste servidor, no F7, no /rs_info e na lista de servidores. Só o dono as muda.
+RS_SV_INV_H	Invite someone who is not here	Convidar quem não está aqui
+RS_SV_IOFF	Hide	Esconder
+RS_SV_ION	Show to players	Mostrar a todos
+RS_SV_KICKB	Remove all bots	Tirar todos os bots
+RS_SV_L0	Player	Jogador
+RS_SV_L1	Moderator	Moderador
+RS_SV_L2	Admin	Admin
+RS_SV_L3	Owner	Dono
+RS_SV_LEVEL	Level	Nível
+RS_SV_LIFT	Lift penalty	Retirar punição
+RS_SV_LIFT_D	The chosen one, right away, even if the player is not here. Only admins lift bans.	A escolhida, na hora, mesmo que o jogador não esteja aqui. Banimento, só admin retira.
+RS_SV_MATCH	Match	Partida
+RS_SV_NAME_D	The name of your account on this server: 2 to 20 letters, digits, - or _. It is not your player name.	O nome da sua conta neste servidor: 2 a 20 letras, números, - ou _. Não é o seu nome de jogador.
+RS_SV_NEWPASS	New password	Senha nova
+RS_SV_NEXT	Next in the rotation	Próximo da rotação
+RS_SV_NEXT_D	The next map in rs_rotation.txt that fits the number of players.	O próximo mapa de rs_rotation.txt que serve para o número de jogadores.
+RS_SV_NOMOD	no mod	sem o mod
+RS_SV_NOW	Just now	Agora há pouco
+RS_SV_NOW_H	Now	Agora
+RS_SV_ONLINE	Online now	Online agora
+RS_SV_ONLYOWNER	On this server, only the owner changes this rule.	Neste servidor, só o dono muda esta regra.
+RS_SV_PASS	Password	Senha
+RS_SV_PASS_D	6 or more characters. It never leaves this computer: the server only receives a proof that you know it.	6 letras ou mais. Ela não sai deste computador: o servidor só recebe uma prova de que você a conhece.
+RS_SV_PEN	Penalties	Punições
+RS_SV_PEN_0	Nobody under a penalty.	Ninguém com punição.
+RS_SV_PEN_H	Active penalties	Punições ativas
+RS_SV_PLAYERS	Players	Jogadores
+RS_SV_P_BAN	banned	banido
+RS_SV_P_DUEL	no duels	sem duelos
+RS_SV_P_FREEZE	frozen	congelado
+RS_SV_P_MUTE	muted	sem chat
+RS_SV_REASON	Reason or message	Motivo ou mensagem
+RS_SV_REASON_D	Goes with the penalty, and everyone reads it. It is also the text of Warn and Report.	Vai junto com a punição, e todos leem. É também o texto de Avisar e de Denunciar.
+RS_SV_REMEMBER	Remember on this computer	Lembrar neste computador
+RS_SV_REMEMBER_D	You are signed in by yourself the next time you join this server. Turn it off on a shared computer.	Você entra sozinho na próxima vez que vier a este servidor. Desligue num computador que outros usam.
+RS_SV_REP	Reports	Denúncias
+RS_SV_REP_0	No reports.	Nenhuma denúncia.
+RS_SV_REP_H	Latest reports	Últimas denúncias
+RS_SV_REP_T	Full text	Texto completo
+RS_SV_RESTART	Restart the map	Reiniciar o mapa
+RS_SV_REVOKE	Cancel unused codes	Cancelar códigos não usados
+RS_SV_REVOKE_D	Every invite and code that nobody has used yet stops working.	Todo convite e código que ninguém usou ainda deixa de valer.
+RS_SV_RULES_H	Rules in sight	Regras à mostra
+RS_SV_SAY_D	Shows up large on everyone's screen.	Aparece grande na tela de todos.
+RS_SV_SAY_H	Notice for everyone	Aviso para todos
+RS_SV_SEND	Send	Enviar
+RS_SV_SET	Server settings	Ajustes do servidor
+RS_SV_SET_C	Order	Ordem
+RS_SV_SET_H	Who joins and who sees	Quem entra e quem vê
+RS_SV_SIGNIN	Sign in	Entrar
+RS_SV_SIGNOUT	Sign out	Sair da conta
+RS_SV_SIGNOUT_D	Also forgets the account on this computer.	Também esquece a conta neste computador.
+RS_SV_S_IDLE	Away players to spectator	Ausentes para espectador
+RS_SV_S_IDLE_D	Time without touching anything.	Tempo sem mexer em nada.
+RS_SV_S_INFO	Players see the rules	Jogadores veem as regras
+RS_SV_S_IP	Bans also by IP address for	Banir também pelo IP por
+RS_SV_S_IPALL	The whole ban	Todo o banimento
+RS_SV_S_IP_D	After that, only the game's own identifier counts: internet providers give the same address to many people, and a neighbor could be kept out.	Depois, vale só o identificador do jogo: os provedores dão o mesmo endereço a muita gente, e um vizinho poderia ficar de fora.
+RS_SV_S_M0	Plays anyway	Joga assim mesmo
+RS_SV_S_M1	Only watches	Só assiste
+RS_SV_S_M2	Is kicked	É expulso
+RS_SV_S_MOD	Without Resolve, or another version	Sem o Resolve, ou outra versão
+RS_SV_S_MOD_D	Without the mod, guards and Posture do not show up for the player, and movement stutters.	Sem o mod, a guarda e a Postura não aparecem para a pessoa, e o movimento dela treme.
+RS_SV_S_REP	Player reports	Denúncias de jogadores
+RS_SV_S_REP_D	/rs_report, or the Report button in the player list.	/rs_report, ou o botão Denunciar na lista de jogadores.
+RS_SV_S_ROT	Map rotation	Rotação de mapas
+RS_SV_S_ROT_D	At the end of a match, follows rs_rotation.txt, in the mod folder of a dedicated server, by number of players.	No fim da partida, segue rs_rotation.txt, na pasta do mod de um servidor dedicado, conforme o número de jogadores.
+RS_SV_S_SP10	10 messages in 8 s	10 mensagens em 8 s
+RS_SV_S_SP3	3 messages in 8 s	3 mensagens em 8 s
+RS_SV_S_SP4	4 messages in 8 s	4 mensagens em 8 s
+RS_SV_S_SP5	5 messages in 8 s	5 mensagens em 8 s
+RS_SV_S_SP7	7 messages in 8 s	7 mensagens em 8 s
+RS_SV_S_SPAM	Chat antispam	Antispam do chat
+RS_SV_S_SPAM_D	Whoever goes over it waits 10 s, then twice as long each time. Repeating the same line counts more. Moderators are exempt.	Quem passa disso espera 10 s, e o dobro a cada vez. Repetir a mesma frase pesa mais. Moderadores ficam de fora.
+RS_SV_S_WEL	Welcome message	Boas-vindas
+RS_SV_S_WEL_D	Shows up large for whoever joins. Empty: nothing.	Aparece grande para quem entra. Vazia: nada.
+RS_SV_TEXT	Text	Texto
+RS_SV_TITLE	Server	Servidor
+RS_SV_TORULES	Combat rules	Regras de combate
+RS_SV_TORULES_D	The same pages as in your own game. Here they change this server.	As mesmas páginas da sua própria partida. Aqui elas mudam este servidor.
+RS_SV_VETO	Cancel the open vote	Cancelar a votação
+RS_SV_VOFF	Turn votes off	Desligar votações
+RS_SV_VON	Allow votes	Liberar votações
+RS_SV_WAIT	Waiting for the server.	Esperando o servidor.
+RS_SV_YOU	You on this server	Você neste servidor
 RS_S_DISPLAY	Display	Tela
 RS_S_GAME	Game	Jogo
 RS_S_GFX	Graphics	Gráficos

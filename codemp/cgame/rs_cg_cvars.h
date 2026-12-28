@@ -96,6 +96,10 @@ RS_CVAR( rs_dismemberView,	"2",	CVAR_ARCHIVE,	"Desmembramento que você vê: 0 =
 RS_CVAR( rs_rgb1,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do sabre 1, em RRGGBB (exemplo: 00FFC8); vazio = cor normal" )
 RS_CVAR( rs_rgb2,				"",		CVAR_ARCHIVE|CVAR_USERINFO,	"Cor livre da lâmina do sabre 2, em RRGGBB; vazio = cor normal" )
 
+// RESOLVE 1.3.4: o servidor sabe quem tem o mod, em que versão, e em que idioma responder
+RS_CVAR( rs_client,			RS_VERSION,	CVAR_ROM|CVAR_USERINFO,	"Versão do Resolve deste jogador, para o servidor (somente leitura)" )
+RS_CVAR( rs_clang,			"en",	CVAR_ROM|CVAR_USERINFO,	"Idioma do menu, para o servidor responder nele (somente leitura)" )
+
 // RESOLVE 1.1.0: conjunto de estilos de luta, com um sabre (vai para o servidor no userinfo)
 RS_CVAR( rs_styleMain,		"0",	CVAR_ARCHIVE|CVAR_USERINFO,	"Estilos de luta com um sabre: 0 = Rápido, Médio e Forte; 4 = Desann e mais um; 5 = Tavion e mais um; 6 = Saber & Blaster Pistol (alternativo seguro mira, ataque atira)" )
 RS_CVAR( rs_stylePair,		"2",	CVAR_ARCHIVE|CVAR_USERINFO,	"O estilo que acompanha Desann ou Tavion: 1 = Rápido, 2 = Médio, 3 = Forte" )

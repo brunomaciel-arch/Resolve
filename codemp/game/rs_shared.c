@@ -52,9 +52,58 @@ void RS_ParamsDefault( rsParams_t *p ) {
 }
 
 /*
-Lê os parâmetros da configstring de sistema (CS_SYSTEMINFO) que o servidor
-envia. Só as cvars marcadas com CVAR_SYSTEMINFO viajam; as outras ficam
-no padrão. Se o servidor não roda o RESOLVE, o combate fica desligado
+1.3.4: as regras que viajam (RS_WIRE), na ordem de rs_cvars.h: "versão posição:valor ...",
+só o que está diferente do padrão. Sem nome, para que ninguém as leia digitando
+"systeminfo" ou o nome da cvar. O cliente precisa dos números para prever o movimento:
+quem altera o próprio jogo ainda consegue lê-los.
+*/
+void RS_ParamsPack( const rsParams_t *p, char *out, int size ) {
+	rsParams_t	def;
+	int			at = 0;
+
+	RS_ParamsDefault( &def );
+	Q_strncpyz( out, RS_VERSION, size );
+	#define RS_CVAR( name, defVal, flags, desc ) \
+		if ( ( flags ) & RS_WIRE ) { \
+			if ( p->name != def.name ) \
+				Q_strcat( out, size, va( " %d:%d", at, p->name ) ); \
+			at++; \
+		}
+		#include "rs_cvars.h"
+	#undef RS_CVAR
+}
+
+// qfalse: não é do Resolve, ou é de outra versão (a ordem das regras pode ser outra)
+qboolean RS_ParamsUnpack( rsParams_t *p, const char *text ) {
+	int			value[256], known[256], at = 0;
+	const char	*s;
+
+	RS_ParamsDefault( p );
+	if ( !text || strncmp( text, RS_VERSION, strlen( RS_VERSION ) ) || ( text[strlen( RS_VERSION )] && text[strlen( RS_VERSION )] != ' ' ) )
+		return qfalse;
+	memset( known, 0, sizeof( known ) );
+	for ( s = strchr( text, ' ' ); s; s = strchr( s + 1, ' ' ) ) {
+		int i, v;
+
+		if ( sscanf( s, " %d:%d", &i, &v ) == 2 && i >= 0 && i < (int)ARRAY_LEN( value ) ) {
+			known[i] = 1;
+			value[i] = v;
+		}
+	}
+	#define RS_CVAR( name, defVal, flags, desc ) \
+		if ( ( flags ) & RS_WIRE ) { \
+			if ( at < (int)ARRAY_LEN( value ) && known[at] ) \
+				p->name = value[at]; \
+			at++; \
+		}
+		#include "rs_cvars.h"
+	#undef RS_CVAR
+	return qtrue;
+}
+
+/*
+Servidores e demos até a 1.3.3: as regras iam na configstring de sistema (CS_SYSTEMINFO),
+com o nome da cvar. Se o servidor não roda o RESOLVE, o combate fica desligado
 no cliente, para a previsão bater com o JKA original.
 */
 void RS_ParamsFromInfo( rsParams_t *p, const char *systemInfo ) {
@@ -63,7 +112,7 @@ void RS_ParamsFromInfo( rsParams_t *p, const char *systemInfo ) {
 	RS_ParamsDefault( p );
 
 	#define RS_CVAR( name, defVal, flags, desc ) \
-		if ( (flags) & CVAR_SYSTEMINFO ) { \
+		if ( ( flags ) & CVAR_ARCHIVE ) { \
 			v = Info_ValueForKey( systemInfo, #name ); \
 			if ( v[0] ) \
 				p->name = RS_ParamValue( #name, v ); \

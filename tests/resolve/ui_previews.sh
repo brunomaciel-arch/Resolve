@@ -7,7 +7,7 @@ BIN="${TMPDIR:-/tmp}/rs_ui_preview"
 mkdir -p "$OUTDIR"
 INC="-I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared -I$ROOT/codemp/ui"
 gcc -std=gnu99 -w -g -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD -DRSD_TEST $INC -o "$BIN" "$ROOT/tests/resolve/rs_ui_preview.c" \
-	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/codemp/ui/ui_rs_paint.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/game/bg_misc.c" "$ROOT/shared/qcommon/q_string.c" "$ROOT/codemp/qcommon/q_shared.c" \
+	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/codemp/ui/ui_rs_paint.c" "$ROOT/codemp/ui/ui_rs_server.c" "$ROOT/codemp/game/rs_admin_text.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/game/bg_misc.c" "$ROOT/shared/qcommon/q_string.c" "$ROOT/codemp/qcommon/q_shared.c" \
 	"$ROOT/shared/qcommon/q_math.c" "$ROOT/shared/qcommon/q_color.c" -lm -Wl,--unresolved-symbols=ignore-all || exit 1
 P="$ROOT/resolve-assets/pk3"; M="$P/ui/rs"
 shot() { # nome idioma arquivo menu foco grupos...

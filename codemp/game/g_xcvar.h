@@ -182,7 +182,7 @@ XCVAR_DEF( sv_maxclients,				"8",			NULL,						CVAR_SERVERINFO|CVAR_LATCH|CVAR_A
 XCVAR_DEF( timelimit,					"0",			NULL,						CVAR_SERVERINFO|CVAR_ARCHIVE|CVAR_NORESTART,	qtrue )
 
 // RESOLVE: cvars do mod. A lista completa, com descrições, fica em rs_cvars.h
-#define RS_CVAR( name, defVal, flags, desc ) XCVAR_DEF( name, defVal, NULL, flags, qfalse )
+#define RS_CVAR( name, defVal, flags, desc ) XCVAR_DEF( name, defVal, NULL, RS_FLAGS( flags ), qfalse )
 	#include "rs_cvars.h"
 #undef RS_CVAR
 

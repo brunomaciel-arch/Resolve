@@ -2346,6 +2346,7 @@ static void CG_Draw2D( void ) {
 	}
 
 	// always draw chat
+	CG_RsDrawNotice();	// RESOLVE 1.3.4: avisos do servidor
 	CG_RsChat();	// RESOLVE 1.3.3
 }
 

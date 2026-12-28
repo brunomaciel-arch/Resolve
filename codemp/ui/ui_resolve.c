@@ -278,6 +278,7 @@ static qboolean rsMenuFromGame;	// aberto direto do jogo (F7): ao fechar, volta 
 
 void UI_RsMenu_f( void ) {
 	menuDef_t *menu;
+	char arg[32];
 	const qboolean direct = Menu_GetFocused() ? qfalse : qtrue;
 
 	if ( !Menus_FindByName( RS_MENU_NAME ) )
@@ -288,6 +289,14 @@ void UI_RsMenu_f( void ) {
 	}
 	rsMenuFromGame = direct;
 	Menus_CloseAll();
+	arg[0] = 0;
+	if ( trap->Cmd_Argc() > 1 )
+		trap->Cmd_Argv( 1, arg, sizeof( arg ) );
+	if ( !Q_stricmp( arg, "server" ) && Menus_FindByName( "rsserver" ) ) {	// 1.3.4: /rs_menu server
+		Menus_ActivateByName( "rsserver" );
+		trap->Key_SetCatcher( KEYCATCH_UI );
+		return;
+	}
 	menu = Menus_ActivateByName( RS_MENU_NAME );
 	if ( !menu )
 		return;

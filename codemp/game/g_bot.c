@@ -499,6 +499,38 @@ void G_AddRandomBot( int team ) {
 }
 
 /*
+RESOLVE 1.3.4: n bots da lista do jogo, sem repetir enquanto der, para quem administra
+o servidor. skill 0 = o nível do servidor (g_npcspskill).
+*/
+void G_RsAddBots( int n, int skill ) {
+	int used[MAX_BOTS] = { 0 }, i, j, pick, left;
+
+	for ( i = 0; i < level.bots.num; i++ )
+		for ( j = 0; j < level.maxclients; j++ )
+			if ( level.clients[j].pers.connected == CON_CONNECTED && ( g_entities[j].r.svFlags & SVF_BOT )
+				&& !Q_stricmp( Info_ValueForKey( level.bots.infos[i], "name" ), level.clients[j].pers.netname ) )
+				used[i] = 1;
+	while ( n-- > 0 && level.bots.num > 0 ) {
+		char name[36];
+
+		for ( i = left = 0; i < level.bots.num; i++ )
+			left += !used[i];
+		if ( !left ) {
+			memset( used, 0, sizeof( used ) );
+			left = level.bots.num;
+		}
+		pick = Q_irand( 0, left - 1 );
+		for ( i = 0; i < level.bots.num; i++ )
+			if ( !used[i] && pick-- == 0 )
+				break;
+		used[i] = 1;
+		Q_strncpyz( name, Info_ValueForKey( level.bots.infos[i], "name" ), sizeof( name ) );
+		Q_CleanStr( name );
+		trap->SendConsoleCommand( EXEC_APPEND, va( "addbot \"%s\" %d\n", name, skill ? skill : Com_Clampi( 1, 5, trap->Cvar_VariableIntegerValue( "g_npcspskill" ) ) ) );
+	}
+}
+
+/*
 ===============
 G_RemoveRandomBot
 ===============

@@ -2638,6 +2638,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		cg.renderingThirdPerson = 0;
 	}
 
+	CG_RsAdminFrame();	// RESOLVE 1.3.4
 	CG_RsDuelFrame();	// RESOLVE 1.3.0: mensagens automáticas na fila
 	CG_RsProfileFrame();	// RESOLVE 1.3.1: números do perfil
 	CG_RsGunFrame();	// RESOLVE 1.2.0: mira das armas de fogo

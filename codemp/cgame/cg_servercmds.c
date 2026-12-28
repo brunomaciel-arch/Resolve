@@ -739,7 +739,7 @@ static void CG_ConfigStringModified( void ) {
 		CG_StartMusic( qtrue );
 	} else if ( num == CS_SERVERINFO ) {
 		CG_ParseServerinfo();
-	} else if ( num == CS_SYSTEMINFO ) {
+	} else if ( num == CS_SYSTEMINFO || num == CS_RS_RULES ) {
 		CG_RsParseParams();	// RESOLVE: regras de combate do servidor
 	} else if ( num == CS_WARMUP ) {
 		CG_ParseWarmup();
@@ -1620,6 +1620,7 @@ static serverCommand_t	commands[] = {
 	{ "print",				CG_Print_f },
 	{ "rcg",				CG_RestoreClientGhoul_f },
 	{ "remapShader",		CG_RemapShader_f },
+	{ "rsa",				CG_RsAdminCommand },	// RESOLVE 1.3.4: administração
 	{ "rsd",				CG_RsDuelCommand },	// RESOLVE 1.3.0: duelos e dimensões
 	{ "sb",					CG_SiegeBriefingDisplay_f },
 	{ "scl",				CG_SiegeClassSelect_f },

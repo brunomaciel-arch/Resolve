@@ -149,7 +149,7 @@ python3 "$ROOT/tests/resolve/ui_check.py" "$ROOT" || FAIL=1
 echo "== ui_load (leitor de menus do jogo + desenho)"
 INCUI="$INC -I$ROOT/codemp/ui"
 gcc -std=gnu99 -w -O1 -DARCH_STRING=\"x86_64\" -DUI_BUILD -DRSD_TEST $INCUI -o "$OUT/rs_ui_preview" "$ROOT/tests/resolve/rs_ui_preview.c" \
-	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/codemp/ui/ui_rs_paint.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/game/bg_misc.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+	"$ROOT/codemp/ui/ui_shared.c" "$ROOT/codemp/ui/ui_rs.c" "$ROOT/codemp/ui/ui_rs_paint.c" "$ROOT/codemp/ui/ui_rs_server.c" "$ROOT/codemp/game/rs_admin_text.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/game/bg_misc.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 UIOK=0
 for spec in main.menu:main servers.menu:joinserver create.menu:createserver character.menu:playerMenu character.menu:playerMenu2 \
 	character.menu:saberMenu demos.menu:demo ingame_team.menu:ingame_join ingame_team.menu:ingame_vote ingame_team.menu:ingame_callvote \
@@ -159,7 +159,7 @@ for spec in main.menu:main servers.menu:joinserver create.menu:createserver char
 	ingame_char.menu:ingame_playerforce ingame_team.menu:ingame_addbot create.menu:advancedcreateserver create.menu:quickgame \
 	popups.menu:password_popmenu popups.menu:password_request popups.menu:createfavorite_popmenu popups.menu:serverinfo_popmenu \
 	popups.menu:findplayer_popmenu popups.menu:error_popmenu character.menu:playerProfile ingame_char.menu:ingame_profile \
-	siege.menu:ingame_siegeclass siege.menu:ingame_siegeobjectives siege.menu:ingame_voicechat siege.menu:siege_popmenu; do
+	siege.menu:ingame_siegeclass siege.menu:ingame_siegeobjectives siege.menu:ingame_voicechat siege.menu:siege_popmenu server.menu:rsserver; do
 	f=${spec%%:*}; m=${spec##*:}
 	for lang in en pt; do
 		log=$("$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/$f" $m - 2>&1)
@@ -180,7 +180,7 @@ for spec in resolve.menu:resolve character.menu:playerMenu character.menu:player
 		RS_GRID=1 "$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" /dev/null $res en "$ROOT/resolve-assets/pk3/ui/rs/${spec%%:*}" ${spec##*:} - 2>/dev/null || { echo "FALHOU: grade de ${spec##*:} em $res"; UIOK=1; }
 	done
 done
-[ "$UIOK" = 0 ] && echo "38 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
+[ "$UIOK" = 0 ] && echo "39 menus x 2 idiomas e a tela de conexão carregados e desenhados sem erro" || FAIL=1
 
 # 0.6.2: marca de abertura gravada com o nome que o shader do jogo usa
 echo "== png_pot (o leitor de PNG do motor recusa lados que não são potência de dois)"

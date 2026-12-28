@@ -2573,6 +2573,11 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 
 	if ( firstTime )
 		Q_strncpyz( client->sess.IP, tmpIP, sizeof( client->sess.IP ) );
+	value = (char *)RS_AdminConnect( clientNum, firstTime, isBot, guid, client->sess.IP );	// RESOLVE 1.3.4: banido?
+	if ( value ) {
+		client->pers.connected = CON_DISCONNECTED;
+		return value;
+	}
 	if ( firstTime )
 		RS_ClientFirstConnect( clientNum );	// RESOLVE 1.3.0
 
@@ -2757,6 +2762,7 @@ void ClientBegin( int clientNum, qboolean allowTeamReset ) {
 	}
 	G_LogPrintf( "ClientBegin: %i\n", clientNum );
 	RS_ClientBegin( ent );	// RESOLVE 1.3.0
+	RS_AdminBegin( ent );	// RESOLVE 1.3.4
 
 	// count current clients and rank for scoreboard
 	CalculateRanks();
@@ -3929,6 +3935,7 @@ void ClientDisconnect( int clientNum ) {
 	if ( !ent->client || ent->client->pers.connected == CON_DISCONNECTED ) {
 		return;
 	}
+	RS_AdminDisconnect( ent );	// RESOLVE 1.3.4
 
 	i = 0;
 

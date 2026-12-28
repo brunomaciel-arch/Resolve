@@ -4450,6 +4450,8 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec3_
 
 	if (!targ)
 		return;
+	if ( RS_AdminFrozen( targ ) )
+		return;	// RESOLVE 1.3.4: congelado por quem administra: não apanha
 
 	if (targ && targ->damageRedirect)
 	{

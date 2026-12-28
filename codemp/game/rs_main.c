@@ -48,10 +48,11 @@ typedef struct rsCvarInfo_s {
 	const char	*name;
 	const char	*defVal;
 	const char	*desc;
+	int			flags;
 } rsCvarInfo_t;
 
 static const rsCvarInfo_t rsCvars[] = {
-	#define RS_CVAR( name, defVal, flags, desc ) { & name, #name, defVal, desc },
+	#define RS_CVAR( name, defVal, flags, desc ) { & name, #name, defVal, desc, (int)RS_FLAGS( flags ) },
 		#include "rs_cvars.h"
 	#undef RS_CVAR
 };
@@ -121,6 +122,18 @@ static const rsCvarInfo_t *RS_FindCvar( const char *name ) {
 	return NULL;
 }
 
+// 1.3.4: a regra número i, para quem administra (rs_admin.c)
+qboolean RS_RuleAt( int i, const char **name, const char **def, const char **value, int *flags ) {
+	if ( i < 0 || i >= (int)rsNumCvars )
+		return qfalse;
+	*name = rsCvars[i].name;
+	*def = rsCvars[i].defVal;
+	*value = rsCvars[i].cv->string;
+	if ( flags )
+		*flags = rsCvars[i].flags;
+	return qtrue;
+}
+
 /*
 ===========================================================================
 /rs_info              versão e valores atuais de todas as cvars
@@ -181,6 +194,11 @@ void Cmd_RsInfo_f( gentity_t *ent ) {
 	if ( trap->Argc() > 1 )
 		trap->Argv( 1, arg, sizeof( arg ) );
 
+	// 1.3.4: as regras são do servidor. Só as vê quem o dono, ou um admin, deixar
+	if ( !RS_AdminRulesAccess( ent - g_entities ) ) {
+		RS_AdminRulesHidden( ent - g_entities );
+		return;
+	}
 	RS_PrintInfo( ent - g_entities, arg );
 }
 
@@ -227,15 +245,27 @@ void RS_UpdateParams( void ) {
 	#undef RS_CVAR
 }
 
-// resumo para a lista de servidores (cartão do servidor no menu): só muda quando a regra muda
+/*
+O que sai do servidor sobre as regras. O resumo para a lista de servidores (cartão do servidor no
+menu) só com a permissão do dono ou de um admin (rs_infoPublic); os números para a previsão dos
+clientes, sempre, mas sem nome. Só quando algo muda.
+*/
 void RS_UpdatePublic( void ) {
-	static int window = -1, skill = -1;
+	static char	list[MAX_STRING_CHARS], brief[32] = "?";
+	char		now[MAX_STRING_CHARS];
 
-	if ( window == rsParams.rs_pbWindow && skill == rsParams.rs_botSkill )
-		return;
-	window = rsParams.rs_pbWindow;
-	skill = rsParams.rs_botSkill;
-	trap->Cvar_Set( "rs_public", va( "%d/%d", window, skill ) );
+	RS_ParamsPack( &rsParams, now, sizeof( now ) );
+	if ( strcmp( now, list ) ) {
+		Q_strncpyz( list, now, sizeof( list ) );
+		trap->SetConfigstring( CS_RS_RULES, list );
+	}
+	now[0] = 0;
+	if ( rsParams.rs_infoPublic )
+		Com_sprintf( now, sizeof( now ), "%d/%d", rsParams.rs_pbWindow, rsParams.rs_botSkill );
+	if ( strcmp( now, brief ) ) {
+		Q_strncpyz( brief, now, sizeof( brief ) );
+		trap->Cvar_Set( "rs_public", brief );
+	}
 }
 
 // Todas as regras, com o padrão de cada uma, e os padrões salvos por versões antigas.
@@ -337,7 +367,7 @@ void RS_Init( void ) {
 
 	// 1.3.2: regras salvas diferentes do padrão. Sem isto, um valor antigo passa despercebido.
 	#define RS_CVAR( name, defVal, flags, desc ) \
-		if ( ( flags ) == ( RS_RULE ) && strcmp( name.string, defVal ) ) { \
+		if ( ( ( flags ) == ( RS_RULE ) || ( flags ) == ( RS_SRV ) ) && strcmp( name.string, defVal ) ) { \
 			count++; Q_strcat( list, sizeof( list ), va( "%s%s %s", list[0] ? ", " : "", #name, name.string ) ); }
 		#include "rs_cvars.h"
 	#undef RS_CVAR

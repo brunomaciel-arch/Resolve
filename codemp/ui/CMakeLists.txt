@@ -39,6 +39,7 @@ set(MPUIGameFiles
 	"${MPDir}/game/bg_vehicleLoad.c"
 	"${MPDir}/game/bg_weapons.c"
 	"${MPDir}/game/rs_text.c" # RESOLVE 1.1.0
+	"${MPDir}/game/rs_admin_text.c" # RESOLVE 1.3.4
 	"${MPDir}/game/anims.h"
 	"${MPDir}/game/bg_local.h"
 	"${MPDir}/game/bg_public.h"
@@ -76,6 +77,7 @@ set(MPUIUIFiles
 	"${MPDir}/ui/ui_rs_paint.c" # RESOLVE 1.3.3: desenho dos menus
 	"${MPDir}/ui/ui_rs.h"
 	"${MPDir}/ui/ui_rs_models.c" # RESOLVE 1.1.1: lista de personagens
+	"${MPDir}/ui/ui_rs_server.c" # RESOLVE 1.3.4: menu do servidor e regras de um servidor dos outros
 	"${MPDir}/ui/ui_rs_crosshair.c" # RESOLVE 1.1.1: miras
 	"${MPDir}/ui/ui_rs_engine.c" # RESOLVE 1.1.0: OpenJK e EternalJK
 	"${MPDir}/ui/rs_fonts.h" # RESOLVE

@@ -2024,6 +2024,7 @@ void ClientThink_real( gentity_t *ent ) {
 	// RESOLVE: bots e NPCs apertam o bloqueio sozinhos, com erro de propósito
 	if ( ( ent->r.svFlags & SVF_BOT ) || ent->s.eType == ET_NPC )
 		RS_AIUserCmd( ent, ucmd );
+	RS_AdminThink( ent, ucmd );	// RESOLVE 1.3.4: congelado, ausente
 	RS_DuelBotWaits( ent, ucmd );	// RESOLVE 1.3.3
 	RS_PistolThink( ent );	// RESOLVE 1.2.2: leva a pistola?
 
@@ -2135,6 +2136,8 @@ void ClientThink_real( gentity_t *ent ) {
 		client->ps.pm_type = PM_NOCLIP;
 	} else if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
 		client->ps.pm_type = PM_DEAD;
+	} else if ( RS_AdminFrozen( ent ) ) {
+		client->ps.pm_type = PM_FREEZE;	// RESOLVE 1.3.4
 	} else {
 		if (client->ps.forceGripChangeMovetype)
 		{

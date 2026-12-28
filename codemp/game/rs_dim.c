@@ -345,6 +345,12 @@ static int RS_ArenaTakeBots( gentity_t *ent, int dim, int n ) {
 	return took;
 }
 
+// 1.3.4: quem administra muda alguém de dimensão, sem as esperas de /rs_dim
+void RS_AdminDim( gentity_t *ent, int dim ) {
+	if ( RS_ArenaMode() && ent->client->pers.rsDim != dim )
+		RS_ArenaMove( ent, dim, 0 );
+}
+
 /*
 A cada quadro, e a configstring. Os bots ficam onde estão: só trocam quando alguém
 os leva. Segui-los sozinhos (rs_arenaBots 2) faz a Arena parecer igual à Principal

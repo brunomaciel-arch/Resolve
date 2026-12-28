@@ -165,9 +165,21 @@
 		}
 		itemDef
 		{
-			name		"vote"
+			name		"svmenu"
 			type			1
 			rect			84 562 420 56
+			rsStyle			1		// NAV
+			text		@RS_SV_TITLE
+			textscale			3.6
+			rsSub		@RS_IG_SERVER_S
+			visible			1
+			action { play "sound/interface/button1.wav" ; close ingame ; open rsserver ; }
+		}
+		itemDef
+		{
+			name		"vote"
+			type			1
+			rect			84 618 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_VOTE
 			textscale			3.6
@@ -181,7 +193,7 @@
 		{
 			name		"addbot"
 			type			1
-			rect			84 618 420 56
+			rect			84 674 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_BOTS
 			textscale			3.6
@@ -195,7 +207,7 @@
 		{
 			name		"chat"
 			type			1
-			rect			84 674 420 56
+			rect			84 730 420 56
 			rsStyle			1		// NAV
 			text		@RS_IG_VOICE
 			textscale			3.6
@@ -208,7 +220,7 @@
 		{
 			name		"leave"
 			type			1
-			rect			84 752 420 52
+			rect			84 808 420 52
 			rsStyle			1		// NAV
 			text		@RS_IG_LEAVE
 			textscale			3.2

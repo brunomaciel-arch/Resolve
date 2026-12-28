@@ -6224,6 +6224,16 @@ static void UI_RunMenuScript(char **args)
 			trap->Cmd_ExecuteText( EXEC_APPEND, "ui_load\n" );
 		} else if (Q_stricmp(name, "rs_dismember") == 0) {	// RESOLVE 1.0.4: no próprio jogo, a opção do menu vale também para o servidor
 			trap->Cvar_Set( "rs_dismember", UI_Cvar_VariableString( "rs_dismemberView" ) );
+		} else if (Q_stricmp(name, "rs_sv") == 0) {	// RESOLVE 1.3.4: menu do servidor
+			const char *act = NULL;
+			if (String_Parse(args, &act))
+				UI_RsServerAct( act );
+		} else if (Q_stricmp(name, "rs_preset") == 0) {	// RESOLVE 1.3.4: cartão de preset; vale também no servidor de que se é dono
+			int preset;
+			if (Int_Parse(args, &preset) && !RS_UI_RemotePreset( preset )) {
+				trap->Cvar_Set( "ui_rsPreset", va( "%d", preset ) );
+				UI_RsApplyPreset();
+			}
 		} else if (Q_stricmp(name, "rs_applyPreset") == 0) {	// RESOLVE 1.3.3
 			UI_RsApplyPreset();
 		} else if (Q_stricmp(name, "rs_profileModel") == 0) {	// RESOLVE 1.3.1: aba Perfil
@@ -7989,6 +7999,11 @@ static int UI_FeederCount(float feederID)
 		case FEEDER_Q3HEADS:
 			return UI_HeadCountByColor();
 
+		case FEEDER_RS_PLAYERS:	// RESOLVE 1.3.4
+		case FEEDER_RS_PENALTIES:
+		case FEEDER_RS_ACCOUNTS:
+		case FEEDER_RS_REPORTS:
+			return UI_RsServerCount( (int)feederID );
 		case FEEDER_RS_CROSSHAIRS:	// RESOLVE 1.1.1
 			return UI_RsCrosshairCount();
 
@@ -8223,6 +8238,8 @@ int UI_RsFeederCurrent( int feeder )
 		return UI_RsHeadIndex( uiSkinColor, qfalse );
 	if ( feeder == FEEDER_RS_CROSSHAIRS )
 		return UI_RsCrosshairIndex();
+	if ( feeder >= FEEDER_RS_PLAYERS && feeder <= FEEDER_RS_REPORTS )	// RESOLVE 1.3.4
+		return UI_RsServerCurrent( feeder );
 	return -2;
 }
 
@@ -8256,6 +8273,8 @@ static const char *UI_FeederItemText(float feederID, int index, int column,
 	static int lastTime = 0;
 	*handle1 = *handle2 = *handle3 = -1;
 
+	if (feederID >= FEEDER_RS_PLAYERS && feederID <= FEEDER_RS_REPORTS)	// RESOLVE 1.3.4
+		return UI_RsServerText( (int)feederID, index, column );
 	if (feederID == FEEDER_SABER_SINGLE_INFO)
 	{
 		//char *saberProperName=0;
@@ -8851,7 +8870,11 @@ qboolean UI_FeederSelection(float feederFloat, int index, itemDef_t *item)
 	static char info[MAX_STRING_CHARS];
 	const int feederID = feederFloat;
 
-	if (feederID == FEEDER_RS_CROSSHAIRS)
+	if (feederID >= FEEDER_RS_PLAYERS && feederID <= FEEDER_RS_REPORTS)
+	{ // RESOLVE 1.3.4
+		UI_RsServerSelect( feederID, index );
+	}
+	else if (feederID == FEEDER_RS_CROSSHAIRS)
 	{ // RESOLVE 1.1.1
 		UI_RsCrosshairSelect( index );
 	}
@@ -9882,9 +9905,9 @@ void UI_Init( qboolean inGameLoad ) {
 	uiInfo.uiDC.runScript						= &UI_RunMenuScript;
 	uiInfo.uiDC.deferScript						= &UI_DeferMenuScript;
 	uiInfo.uiDC.getTeamColor					= &UI_GetTeamColor;
-	uiInfo.uiDC.setCVar							= trap->Cvar_Set;
-	uiInfo.uiDC.getCVarString					= trap->Cvar_VariableStringBuffer;
-	uiInfo.uiDC.getCVarValue					= trap->Cvar_VariableValue;
+	uiInfo.uiDC.setCVar							= RS_UI_SetCvar;	// RESOLVE 1.3.4: regras de um servidor dos outros
+	uiInfo.uiDC.getCVarString					= RS_UI_GetCvarString;
+	uiInfo.uiDC.getCVarValue					= RS_UI_GetCvarValue;
 	uiInfo.uiDC.drawTextWithCursor				= &Text_PaintWithCursor;
 	uiInfo.uiDC.setOverstrikeMode				= trap->Key_SetOverstrikeMode;
 	uiInfo.uiDC.getOverstrikeMode				= trap->Key_GetOverstrikeMode;
@@ -10292,6 +10315,15 @@ qboolean UI_RsServerRules( const char *addr, char *perfect, int perfectSize, cha
 	Com_sprintf( perfect, perfectSize, "%d ms", window );
 	trap->SE_GetStringTextString( skill ? va( "RS_BOTS_%d", skill ) : "RS_BOTS_ADDBOT", bots, botsSize );
 	return qtrue;
+}
+
+// RESOLVE 1.3.4: o que está escolhido nas listas de mapa e de modo do pedido de votação
+const char *UI_RsVoteMap( void ) {
+	return ( ui_currentNetMap.integer >= 0 && ui_currentNetMap.integer < uiInfo.mapCount && uiInfo.mapList[ui_currentNetMap.integer].mapLoadName ) ? uiInfo.mapList[ui_currentNetMap.integer].mapLoadName : "";
+}
+
+int UI_RsVoteGametype( void ) {
+	return ( ui_netGametype.integer >= 0 && ui_netGametype.integer < uiInfo.numGameTypes ) ? uiInfo.gameTypes[ui_netGametype.integer].gtEnum : 0;
 }
 
 qboolean UI_RsForceDisabledAll( int fdisable ) {

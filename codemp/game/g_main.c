@@ -265,6 +265,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	G_CacheGametype();
 
 	G_InitWorldSession();
+	RS_AdminInit();	// RESOLVE 1.3.4: contas, punições e o código do primeiro dono
 
 	// initialize all entities for this game
 	memset( g_entities, 0, MAX_GENTITIES * sizeof(g_entities[0]) );
@@ -1464,6 +1465,7 @@ void ExitLevel (void) {
 	}
 	else
 	{
+		if ( !RS_AdminExitLevel() )	// RESOLVE 1.3.4: rotação de mapas
 		trap->SendConsoleCommand( EXEC_APPEND, "vstr nextmap\n" );
 	}
 	level.changemap = NULL;
@@ -3075,6 +3077,7 @@ void G_RunFrame( int levelTime ) {
 #endif
 	//
 	RS_DimFrame();	// RESOLVE 1.3.0
+	RS_AdminFrame();	// RESOLVE 1.3.4
 
 	// go through all allocated objects
 	//

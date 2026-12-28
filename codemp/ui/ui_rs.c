@@ -226,7 +226,7 @@ void RS_UI_Init( void ) {
 		// 1.3.2: as regras também. O que é igual ao padrão não fica salvo, então aqui elas podem não existir ainda
 		for ( i = 0; rsRules[i].name; i++ )
 			if ( rsRules[i].flags & CVAR_ARCHIVE )
-				trap->Cvar_Register( &c, rsRules[i].name, rsRules[i].def, rsRules[i].flags );
+				trap->Cvar_Register( &c, rsRules[i].name, rsRules[i].def, RS_FLAGS( rsRules[i].flags ) );
 		RS_RegisterMine();
 		trap->Cvar_Register( &c, "ui_rsSaved", "0", CVAR_ARCHIVE );
 		RS_DropOldDefaults( rsOptions, c.integer < 133 ? rsOldOptions : NULL );
@@ -275,6 +275,7 @@ void RS_UI_Init( void ) {
 	}
 
 	RS_UI_FindShots();
+	RS_UI_ServerInit();	// 1.3.4
 }
 
 /*
@@ -390,6 +391,7 @@ void RS_UI_Frame( void ) {
 		next = now + 1000;
 		RS_WatchRules();
 	}
+	RS_UI_ServerFrame();	// 1.3.4
 	RS_UI_RgbSync();
 	trap->Cvar_Update( &ui_rsLang );
 	trap->Cvar_Update( &ui_rsBgCycle );

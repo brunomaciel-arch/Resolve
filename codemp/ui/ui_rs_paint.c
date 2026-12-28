@@ -156,6 +156,9 @@ static qboolean P_Selected( const itemDef_t *item ) {
 	if ( item->rsSelCvar ) {
 		const char	*v = P_Cvar( item->rsSelCvar[0] ? item->rsSelCvar : NULL ), *want = item->rsSelValue ? item->rsSelValue : "";
 
+		if ( !Q_stricmp( item->rsSelCvar, "ui_rsPreset" ) && RS_UI_RuleState( "rs_pbWindow" ) )
+			return qfalse;	// é o preset da nossa partida, não o do servidor
+
 		if ( !Q_stricmp( v, want ) )
 			return qtrue;
 		return ( v[0] && want[0] && atof( v ) == atof( want ) && ( isdigit( (unsigned char)v[0] ) || v[0] == '-' ) ) ? qtrue : qfalse;
@@ -170,8 +173,17 @@ static qboolean P_Selected( const itemDef_t *item ) {
 	return qfalse;
 }
 
+// linha, cartão ou opção ligada a uma regra: 0 não é, ou é a própria partida; 1 oculta; 2 só ver; 3 editar
+static int P_RuleState( const itemDef_t *item ) {
+	const char *cvar = item->cvar ? item->cvar : item->rsSelCvar;
+
+	return cvar ? RS_UI_RuleState( !Q_stricmp( cvar, "ui_rsPreset" ) ? "rs_pbWindow" : cvar ) : 0;
+}
+
 static qboolean P_Disabled( itemDef_t *item ) {
-	if ( item->disabled )
+	const int rule = P_RuleState( item );
+
+	if ( item->disabled || rule == 1 || rule == 2 )	// 1.3.4: regra de um servidor dos outros
 		return qtrue;
 	return ( item->enableCvar && *item->enableCvar && item->cvarTest && *item->cvarTest
 		&& ( item->cvarFlags & ( CVAR_ENABLE | CVAR_DISABLE ) ) && !Item_EnableShowViaCvar( item, CVAR_ENABLE ) ) ? qtrue : qfalse;
@@ -563,6 +575,8 @@ static void P_Tab( itemDef_t *item, float a, float h ) {
 	const qboolean	sel = P_Selected( item );
 	const float		size = b.h >= 45.0f ? 19.0f : 18.0f;
 
+	if ( P_RuleState( item ) == 1 )
+		a *= 0.35f;
 	RSD_Para( b.x, b.y, b.w, b.h, 12.0f, sel ? P_Accent( item ) : rsdWhite, sel ? a : ( 0.07f + 0.09f * h ) * a );
 	P_FitText( RSF_TEXTB, size, b.x + b.w * 0.5f, b.y + b.h * 0.5f + size * 0.36f, RSD_MID, b.w - 34.0f, sel ? pDark : rsdWhite, a * ( sel ? 1.0f : 0.84f + 0.16f * h ), 0, P_Label( item ) );
 }
@@ -857,7 +871,7 @@ static void P_Row( itemDef_t *item, float a, float h ) {
 	int				num;
 
 	if ( disabled ) {
-		a *= 0.35f;
+		a *= ( item->cvar && RS_UI_RuleState( item->cvar ) == 2 ) ? 0.75f : 0.35f;	// só para ver: dá para ler
 		h = 0.0f;
 	}
 	RSD_Rect( b.x, b.y + b.h - 1.0f, b.w, 1.0f, rsdWhite, 0.07f * ( 1.0f - h ) * a );
@@ -882,6 +896,10 @@ static void P_Row( itemDef_t *item, float a, float h ) {
 		lw = b.w - 40.0f - 290.0f;
 	P_FitText( RSF_TEXT, 20.0f, b.x + 20.0f, cy + 7.2f, RSD_LEFT, lw, rsdWhite, a * ( 0.84f + 0.16f * h ), 0, label );
 
+	if ( item->cvar && RS_UI_RuleState( item->cvar ) == 1 ) {
+		RSD_Text( RSF_TEXT, 19.0f, right, cy + 7.0f, RSD_RIGHT, 0.0f, rsdWhite, a, 0, P_Str( "RS_SV_HIDDEN" ) );
+		return;
+	}
 	switch ( item->type ) {
 	case ITEM_TYPE_BIND:		P_Bind( item, right, cy, a, h ); break;
 	case ITEM_TYPE_YESNO:		P_YesNo( item, right, cy, a, h ); break;
@@ -936,7 +954,9 @@ static void P_KV( const itemDef_t *item, float a ) {
 	const char	*v = "-";
 	char		val[256], *p;
 
-	if ( item->type == ITEM_TYPE_MULTI && item->typeData.multi && item->cvar ) {
+	if ( item->cvar && RS_UI_RuleState( item->cvar ) == 1 )
+		v = P_Str( "RS_SV_HIDDEN" );
+	else if ( item->type == ITEM_TYPE_MULTI && item->typeData.multi && item->cvar ) {
 		if ( P_Cvar( item->cvar )[0] )
 			v = P_Tr( Item_Multi_Setting( (itemDef_t *)item ) );
 	} else if ( item->cvar && P_Cvar( item->cvar )[0] ) {
@@ -1104,6 +1124,7 @@ static void P_Detail( itemDef_t *item, float a ) {
 	itemDef_t	*f = P_Focus( (menuDef_t *)item->parent );
 	const float	x = b.x + 28.0f, w = b.w - 56.0f;
 	const char	*title, *body;
+	char		rule[700];
 	qboolean	preview, code, keys, force;
 	int			tl, bl, k1, k2, i;
 	float		h, y;
@@ -1117,10 +1138,14 @@ static void P_Detail( itemDef_t *item, float a ) {
 	}
 	title = P_Label( f );
 	body = f->descText ? P_Tr( f->descText ) : "";
+	if ( P_RuleState( f ) == 1 || P_RuleState( f ) == 2 ) {
+		Com_sprintf( rule, sizeof( rule ), "%s%s%s", body, body[0] ? " " : "", P_Str( "RS_SV_ONLYOWNER" ) );
+		body = rule;
+	}
 	preview = ( f->cvar && ( !Q_stricmpn( f->cvar, "rs_hud", 6 ) || Q_stristr( f->cvar, "crosshair" ) ) && Q_stricmp( f->cvar, "rs_hudVehicle" )
 		&& Q_stricmp( f->cvar, "rs_hudChatScale" ) && Q_stricmp( f->cvar, "rs_hudDuel" ) ) ? qtrue : qfalse;
 	keys = ( f->type == ITEM_TYPE_BIND && f->cvar ) ? qtrue : qfalse;
-	code = ( f->cvar && !keys && f->type != ITEM_TYPE_BUTTON && Q_stricmpn( f->cvar, "ui_", 3 ) && f->type != ITEM_TYPE_EDITFIELD ) ? qtrue : qfalse;
+	code = ( f->cvar && RS_UI_RuleState( f->cvar ) != 1 && !keys && f->type != ITEM_TYPE_BUTTON && Q_stricmpn( f->cvar, "ui_", 3 ) && f->type != ITEM_TYPE_EDITFIELD ) ? qtrue : qfalse;
 	force = ( f->type == ITEM_TYPE_OWNERDRAW && f->window.ownerDraw >= UI_FORCE_RANK_HEAL && f->window.ownerDraw <= UI_FORCE_RANK_SABERTHROW ) ? qtrue : qfalse;
 	tl = P_Lines( RSF_BOLD, 30.0f, w, 2, title );
 	bl = body[0] ? P_Lines( RSF_TEXT, 20.0f, w, 14, body ) : 0;
@@ -1216,8 +1241,10 @@ static void P_ServerInfo( const itemDef_t *item, float a ) {
 	const float	x = b.x + 28.0f, w = b.w - 56.0f;
 	static char	info[MAX_INFO_STRING], sys[BIG_INFO_STRING];
 	char		one[MAX_INFO_STRING], name[96], map[MAX_QPATH];	// cópias: Info_ValueForKey repete os mesmos dois espaços
+	static const char *const shown[] = { "rs_pbWindow", "rs_blockNormalMax", "rs_postureDecay", "rs_breakTime" };
+	char		rules[64], val[4][32];
 	const char	*slash;
-	qboolean	on;
+	qboolean	on, hidden;
 	int			i, n = 0;
 	float		y;
 
@@ -1225,12 +1252,21 @@ static void P_ServerInfo( const itemDef_t *item, float a ) {
 	trap->GetConfigString( CS_SYSTEMINFO, sys, sizeof( sys ) );
 	for ( i = 0; i < MAX_CLIENTS; i++ )
 		n += trap->GetConfigString( CS_PLAYERS + i, one, sizeof( one ) ) && one[0];
-	on = atoi( Info_ValueForKey( sys, "rs_enable" ) ) ? qtrue : qfalse;
+	rules[0] = 0;
+	trap->GetConfigString( CS_RS_RULES, rules, sizeof( rules ) );	// 1.3.4: servidor que controla quem vê as regras dele
+	on = ( rules[0] || atoi( Info_ValueForKey( sys, "rs_enable" ) ) ) ? qtrue : qfalse;
+	hidden = ( rules[0] && RS_UI_RuleState( "rs_pbWindow" ) == 1 ) ? qtrue : qfalse;
+	for ( i = 0; i < 4; i++ ) {
+		if ( rules[0] )
+			RS_UI_GetCvarString( shown[i], val[i], sizeof( val[i] ) );
+		else
+			Q_strncpyz( val[i], Info_ValueForKey( sys, shown[i] ), sizeof( val[i] ) );
+	}
 	Q_strncpyz( name, Info_ValueForKey( info, "sv_hostname" ), sizeof( name ) );
 	Q_strncpyz( map, Info_ValueForKey( info, "mapname" ), sizeof( map ) );
 	slash = strrchr( map, '/' );
 
-	P_Panel( b.x, b.y, b.w, on ? 156.0f + 4 * 44.0f + 22.0f : 220.0f, rsdCyan, 0.72f, a );
+	P_Panel( b.x, b.y, b.w, on && !hidden ? 156.0f + 4 * 44.0f + 22.0f : 220.0f, rsdCyan, 0.72f, a );
 	P_FitText( RSF_BOLD, 30.0f, x, b.y + 52.0f, RSD_LEFT, w, rsdWhite, a, RSD_STRIP, name[0] ? name : "Jedi Academy" );
 	Com_sprintf( one, sizeof( one ), "%s  ·  %s", P_Gametype( atoi( Info_ValueForKey( info, "g_gametype" ) ) ), va( P_Str( "RS_SI_PLAYERS" ), n, atoi( Info_ValueForKey( info, "sv_maxclients" ) ) ) );
 	if ( RSD_TextWidth( RSF_TEXT, 20.0f, 0.0f, 0, va( "%s  ·  %s", slash ? slash + 1 : map, one ) ) <= w )	// o mapa entra quando cabe
@@ -1242,10 +1278,14 @@ static void P_ServerInfo( const itemDef_t *item, float a ) {
 		P_Wrap( RSF_TEXT, 19.0f, x, y + 26.0f, w, 27.0f, rsdAmber, a, 2, P_Str( "RS_SI_OFF" ) );
 		return;
 	}
-	P_KeyValue( x, y, w, 44.0f, P_Str( "RS_SI_PERFECT" ), P_Seconds( Info_ValueForKey( sys, "rs_pbWindow" ) ), rsdWhite, qfalse, a );
-	P_KeyValue( x, y + 44.0f, w, 44.0f, P_Str( "RS_SI_NORMAL" ), P_Seconds( Info_ValueForKey( sys, "rs_blockNormalMax" ) ), rsdWhite, qfalse, a );
-	P_KeyValue( x, y + 88.0f, w, 44.0f, P_Str( "RS_SI_DECAY" ), va( P_Str( "RS_SI_PERSEC" ), Info_ValueForKey( sys, "rs_postureDecay" ) ), rsdWhite, qfalse, a );
-	P_KeyValue( x, y + 132.0f, w, 44.0f, P_Str( "RS_SI_BREAK" ), P_Seconds( Info_ValueForKey( sys, "rs_breakTime" ) ), rsdWhite, qfalse, a );
+	if ( hidden ) {
+		P_Wrap( RSF_TEXT, 19.0f, x, y + 26.0f, w, 27.0f, rsdWhite, 0.8f * a, 2, P_Str( "RS_SI_HIDDEN" ) );
+		return;
+	}
+	P_KeyValue( x, y, w, 44.0f, P_Str( "RS_SI_PERFECT" ), P_Seconds( val[0] ), rsdWhite, qfalse, a );
+	P_KeyValue( x, y + 44.0f, w, 44.0f, P_Str( "RS_SI_NORMAL" ), P_Seconds( val[1] ), rsdWhite, qfalse, a );
+	P_KeyValue( x, y + 88.0f, w, 44.0f, P_Str( "RS_SI_DECAY" ), va( P_Str( "RS_SI_PERSEC" ), val[2] ), rsdWhite, qfalse, a );
+	P_KeyValue( x, y + 132.0f, w, 44.0f, P_Str( "RS_SI_BREAK" ), P_Seconds( val[3] ), rsdWhite, qfalse, a );
 }
 
 // a votação aberta, com os votos; ou o aviso de que não há nenhuma
@@ -1537,6 +1577,8 @@ static void P_List( itemDef_t *item, float a, float h ) {
 	lp->startPos = g.first;
 	lp->endPos = Q_min( g.count, g.first + g.rows );
 	lp->drawPadding = 0;
+	if ( UI_RsFeederCurrent( (int)item->special ) >= 0 && item->special >= FEEDER_RS_PLAYERS && item->special <= FEEDER_RS_REPORTS )
+		item->cursorPos = UI_RsFeederCurrent( (int)item->special );	// 1.3.4: a lista muda enquanto se olha para ela
 	if ( item->cursorPos >= g.count && item->cursorPos > 0 ) {
 		item->cursorPos = g.count ? g.count - 1 : 0;
 		DC->feederSelection( item->special, item->cursorPos, NULL );

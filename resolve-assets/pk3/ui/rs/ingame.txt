@@ -5,6 +5,7 @@
 	loadMenu { "ui/rs/ingame_char.menu" }
 	loadMenu { "ui/rs/ingame_settings.menu" }
 	loadMenu { "ui/rs/resolve.menu" }
+	loadMenu { "ui/rs/server.menu" }
 	loadMenu { "ui/rs/leave.menu" }
 	loadMenu { "ui/rs/siege.menu" }
 }

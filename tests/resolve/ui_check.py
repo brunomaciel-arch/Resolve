@@ -274,6 +274,7 @@ for c in sorted(used):
 
 # presets: o padrão tem os valores de rs_cvars.h; os outros mudam a janela do perfeito
 defaults = dict(re.findall(r'RS_CVAR\(\s*([a-zA-Z0-9_]+),\s*"([^"]*)"', open(os.path.join(root, "codemp/game/rs_cvars.h"), encoding="utf-8").read()))
+host = set(re.findall(r'RS_CVAR\(\s*([a-zA-Z0-9_]+),\s*"[^"]*",\s*RS_HOST', open(os.path.join(root, "codemp/game/rs_cvars.h"), encoding="utf-8").read())) | {"rs_lang"}	# 1.3.4
 known = set(defaults) | set(re.findall(r"RS_CVAR\(\s*([a-zA-Z0-9_]+)", open(os.path.join(root, "codemp/cgame/rs_cg_cvars.h"), encoding="utf-8").read()))
 presets = {k: dict(re.findall(r'^seta? (\S+) "([^"]*)"', open(os.path.join(pk3, f"resolve_{k}.cfg"), encoding="ascii").read(), re.M)) for k in ("padrao", "treino", "hardcore")}
 for key, vals in presets.items():
@@ -282,7 +283,7 @@ for key, vals in presets.items():
 for name, v in defaults.items():
 	if name in ("rs_version", "rs_debug", "rs_public"):	# as que o servidor calcula
 		continue
-	if name in ("rs_dismember", "rs_dismemberChance", "rs_deathPush"):	# gosto de quem joga: preset não mexe
+	if name in ("rs_dismember", "rs_dismemberChance", "rs_deathPush") or name in host:	# gosto de quem joga, e como o servidor funciona: preset não mexe
 		check(all(name not in p for p in presets.values()), f"preset não deveria mudar {name}")
 		continue
 	check(presets["padrao"].get(name) == v, f"preset padrao: {name} deveria ser {v}")

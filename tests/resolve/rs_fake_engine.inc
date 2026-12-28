@@ -44,7 +44,7 @@ static void FillRect( float x, float y, float w, float h, const float *c ) { Set
 static qhandle_t RegShader( const char *n ) { return Sh( n ); }
 
 // cvars
-typedef struct { char name[64], value[256]; } cv_t;
+typedef struct { char name[64], value[4096]; } cv_t;
 static cv_t cvars[2048];
 static int cvCount;
 static cv_t *CvFind( const char *n, qboolean create ) {
@@ -54,7 +54,7 @@ static cv_t *CvFind( const char *n, qboolean create ) {
 	Q_strncpyz( cvars[cvCount].name, n, 64 );
 	return &cvars[cvCount++];
 }
-static void CvSet( const char *n, const char *v ) { Q_strncpyz( CvFind( n, qtrue )->value, v, 256 ); }
+static void CvSet( const char *n, const char *v ) { Q_strncpyz( CvFind( n, qtrue )->value, v, 4096 ); }
 static void CvGetStr( const char *n, char *b, int sz ) { cv_t *c = CvFind( n, qfalse ); Q_strncpyz( b, c ? c->value : "", sz ); }
 static float CvGetVal( const char *n ) { cv_t *c = CvFind( n, qfalse ); return c ? atof( c->value ) : 0; }
 static void CvRegister( vmCvar_t *vc, const char *n, const char *def, uint32_t flags ) {

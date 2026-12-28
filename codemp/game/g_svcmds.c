@@ -482,6 +482,7 @@ svcmd_t svcmds[] = {
 	{ "addbot",						Svcmd_AddBot_f,						qfalse },
 	{ "addip",						Svcmd_AddIP_f,						qfalse },
 	{ "botlist",					Svcmd_BotList_f,					qfalse },
+	{ "rs_admin",					Svcmd_RsAdmin_f,					qfalse },	// RESOLVE 1.3.4
 	{ "rs_info",					Svcmd_RsInfo_f,					qfalse },	// RESOLVE: versão e valores do mod
 	{ "entitylist",					Svcmd_EntityList_f,					qfalse },
 	{ "forceteam",					Svcmd_ForceTeam_f,					qfalse },

@@ -80,6 +80,21 @@ int			UI_RsHeadIndex( int team, qboolean sameModel );
 qboolean	UI_RsHeadNoIcon( int actual );
 const char	*UI_RsHeadLabel( int index );
 int			UI_RsFeederCurrent( int feeder );
+// RESOLVE 1.3.4: menu do servidor e regras de um servidor dos outros (ui_rs_server.c)
+void		RS_UI_ServerInit( void );
+void		RS_UI_ServerFrame( void );
+int			RS_UI_RuleState( const char *name );	// 0 cvar comum, 1 regra oculta, 2 só ver, 3 editar
+void		RS_UI_GetCvarString( const char *name, char *out, int size );
+float		RS_UI_GetCvarValue( const char *name );
+void		RS_UI_SetCvar( const char *name, const char *value );
+qboolean	RS_UI_RemotePreset( int preset );
+int			UI_RsServerCount( int feeder );
+int			UI_RsServerCurrent( int feeder );
+const char	*UI_RsServerText( int feeder, int row, int col );
+void		UI_RsServerSelect( int feeder, int row );
+void		UI_RsServerAct( const char *act );
+const char	*UI_RsVoteMap( void );		// ui_main.c: o mapa e o modo escolhidos nas listas do menu
+int			UI_RsVoteGametype( void );
 // RESOLVE 1.1.1: miras (ui_rs_crosshair.c)
 void		UI_RsBuildCrosshairs( void );
 int			UI_RsCrosshairCount( void );

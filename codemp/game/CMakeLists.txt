@@ -52,6 +52,8 @@ set(MPGameGameFiles
 	"${MPDir}/game/rs_main.c"
 	"${MPDir}/game/rs_bot.c" # RESOLVE
 	"${MPDir}/game/rs_grapple.c" # RESOLVE 1.3.0: gancho (servidor)
+	"${MPDir}/game/rs_admin.c" # RESOLVE 1.3.4: contas, punições e comandos de quem administra
+	"${MPDir}/game/rs_admin_text.c" # RESOLVE 1.3.4
 	"${MPDir}/game/rs_dim.c" # RESOLVE 1.3.0: dimensões e duelos isolados
 	"${MPDir}/game/rs_styles.c" # RESOLVE 1.1.0: estilos de luta
 	"${MPDir}/game/rs_shared.c" # RESOLVE

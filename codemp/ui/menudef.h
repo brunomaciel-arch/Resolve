@@ -134,6 +134,10 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 
 // Xbox specific, hope no one minds
+#define FEEDER_RS_PLAYERS					0x61			// RESOLVE 1.3.4: menu do servidor (ui_rs_server.c)
+#define FEEDER_RS_PENALTIES					0x62
+#define FEEDER_RS_ACCOUNTS					0x63
+#define FEEDER_RS_REPORTS					0x64
 #define FEEDER_RS_CROSSHAIRS				0x60			// RESOLVE 1.1.1: miras (ui_rs_crosshair.c)
 #define FEEDER_XBL_ACCOUNTS					0xA0			// list of available XBL accounts
 #define FEEDER_XBL_PLAYERS					0xA1			// players (current and recent)

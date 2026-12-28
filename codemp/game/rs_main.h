@@ -93,5 +93,30 @@ void		RS_PistolThink( gentity_t *ent );
 qboolean	RS_BotStyle( gentity_t *ent, int want );
 void		Cmd_RsStyle_f( gentity_t *ent );
 
+// RESOLVE 1.3.4: administração (rs_admin.c)
+void		RS_AdminInit( void );
+void		RS_AdminFrame( void );
+const char	*RS_AdminConnect( int n, qboolean firstTime, qboolean isBot, const char *guid, const char *ip );
+void		RS_AdminBegin( gentity_t *ent );
+void		RS_AdminDisconnect( gentity_t *ent );
+void		RS_AdminThink( gentity_t *ent, usercmd_t *ucmd );
+qboolean	RS_AdminFrozen( const gentity_t *ent );
+qboolean	RS_AdminHears( const gentity_t *to, const gentity_t *from );
+qboolean	RS_AdminMaySay( gentity_t *ent, const char *text );
+qboolean	RS_AdminMayDuel( gentity_t *ent, gentity_t *other );
+qboolean	RS_AdminMayPlay( gentity_t *ent );
+qboolean	RS_AdminExitLevel( void );
+int			RS_AdminRulesAccess( int n );		// 0 = não vê as regras; 1 = vê; 2 = edita
+void		RS_AdminRulesHidden( int n );
+void		RS_AdminDim( gentity_t *ent, int dim );	// rs_dim.c
+qboolean	RS_RuleAt( int i, const char **name, const char **def, const char **value, int *flags );	// rs_main.c
+int			RS_VoteAll( void );					// g_cmds.c: todas as votações que este modo aceita
+void		G_RsAddBots( int n, int skill );	// g_bot.c
+void		Cmd_RsAdmin_f( gentity_t *ent );
+void		Cmd_RsAuth_f( gentity_t *ent );
+void		Cmd_RsReport_f( gentity_t *ent );
+void		Cmd_RsIgnore_f( gentity_t *ent );
+void		Svcmd_RsAdmin_f( void );
+
 void	Cmd_RsInfo_f( gentity_t *ent );
 void	Svcmd_RsInfo_f( void );

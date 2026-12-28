@@ -47,6 +47,7 @@ set(MPCGameGameFiles
 	"${MPDir}/game/bg_resolve.c" # RESOLVE
 	"${MPDir}/game/rs_shared.c" # RESOLVE
 	"${MPDir}/game/rs_text.c" # RESOLVE
+	"${MPDir}/game/rs_admin_text.c" # RESOLVE 1.3.4
 	"${MPDir}/game/FighterNPC.c"
 	"${MPDir}/game/SpeederNPC.c"
 	"${MPDir}/game/WalkerNPC.c"
@@ -80,6 +81,7 @@ set(MPCGameCgameFiles
 	"${MPDir}/cgame/cg_resolve_contact.c" # RESOLVE: contato das lâminas
 	"${MPDir}/cgame/cg_resolve_pistol.c" # RESOLVE 1.2.2: sabre e pistola
 	"${MPDir}/cgame/cg_resolve_grapple.c" # RESOLVE 1.3.0: gancho (corda)
+	"${MPDir}/cgame/cg_resolve_admin.c" # RESOLVE 1.3.4: conta, avisos e listas do servidor
 	"${MPDir}/cgame/cg_resolve_duel.c" # RESOLVE 1.3.0: dimensões, avisos e mensagens automáticas
 	"${MPDir}/cgame/cg_resolve_holster.c" # RESOLVE 1.1.0: coldre
 	"${MPDir}/cgame/cg_resolve_death.c" # RESOLVE 1.0.4: ragdoll e corte quente

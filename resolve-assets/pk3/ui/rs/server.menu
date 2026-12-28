@@ -1,0 +1,1489 @@
+// RESOLVE: gerado por resolve-assets/gen_ui.py - nao editar a mao.
+{
+	// Servidor: conta, jogadores, punicoes, denuncias, partida, contas e ajustes (1.3.4)
+	menuDef
+	{
+		name			"rsserver"
+		fullScreen		0
+		rect			0 0 640 480
+		visible			0
+		focusColor		1 1 1 1
+		disableColor	0.5 0.5 0.5 1
+		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
+		onOpen { uiScript loadArenas ; uiScript resetmaplist ; uiScript rs_sv open ; }
+		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
+		itemDef
+		{
+			name		"rs_bg"
+			type			0
+			rect			0 0 1920 1080
+			rsStyle			20		// SCRIM
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_title"
+			type			1
+			rect			96 62 900 56
+			rsStyle			25		// TITLE
+			text		@RS_SV_TITLE
+			visible			1
+			action { play "sound/interface/button1.wav" ; uiScript rs_close ; }
+		}
+		itemDef
+		{
+			type			0
+			rect			118 190 278 16
+			rsStyle			7		// TEXT
+			text		@RS_SV_TITLE
+			font			10
+			textscale			1.6
+			forecolor			0.247 0.878 1 1
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"cat_acc"
+			type			1
+			rect			96 214 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_ACC
+			rsGroupSel		"sv_acc"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide sv_acc ; hide sv_players ; hide sv_pen ; hide sv_rep ; hide sv_match ; hide sv_accs ; hide sv_set ; show sv_acc ; }
+		}
+		itemDef
+		{
+			name		"cat_players"
+			type			1
+			rect			96 256 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_PLAYERS
+			rsGroupSel		"sv_players"
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide sv_acc ; hide sv_players ; hide sv_pen ; hide sv_rep ; hide sv_match ; hide sv_accs ; hide sv_set ; show sv_players ; }
+		}
+		itemDef
+		{
+			name		"cat_pen"
+			type			1
+			rect			96 298 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_PEN
+			rsGroupSel		"sv_pen"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide sv_acc ; hide sv_players ; hide sv_pen ; hide sv_rep ; hide sv_match ; hide sv_accs ; hide sv_set ; show sv_pen ; }
+		}
+		itemDef
+		{
+			name		"cat_rep"
+			type			1
+			rect			96 340 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_REP
+			rsGroupSel		"sv_rep"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide sv_acc ; hide sv_players ; hide sv_pen ; hide sv_rep ; hide sv_match ; hide sv_accs ; hide sv_set ; show sv_rep ; }
+		}
+		itemDef
+		{
+			name		"cat_match"
+			type			1
+			rect			96 382 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_MATCH
+			rsGroupSel		"sv_match"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide sv_acc ; hide sv_players ; hide sv_pen ; hide sv_rep ; hide sv_match ; hide sv_accs ; hide sv_set ; show sv_match ; }
+		}
+		itemDef
+		{
+			name		"cat_accs"
+			type			1
+			rect			96 424 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_ACCS
+			rsGroupSel		"sv_accs"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide sv_acc ; hide sv_players ; hide sv_pen ; hide sv_rep ; hide sv_match ; hide sv_accs ; hide sv_set ; show sv_accs ; }
+		}
+		itemDef
+		{
+			name		"cat_set"
+			type			1
+			rect			96 466 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_SET
+			rsGroupSel		"sv_set"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; hide sv_acc ; hide sv_players ; hide sv_pen ; hide sv_rep ; hide sv_match ; hide sv_accs ; hide sv_set ; show sv_set ; }
+		}
+		itemDef
+		{
+			group		"sv_acc"
+			type			0
+			rect			460 190 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_YOU
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_acc"
+			type			12
+			rect			480 216 840 47
+			rsStyle			21		// KV
+			text		@RS_SV_LEVEL
+			cvar		"ui_rsLevel"
+			cvarFloatList	{ @RS_SV_L0 0 @RS_SV_L1 1 @RS_SV_L2 2 @RS_SV_L3 3 @RS_SV_L3 4 }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_acc"
+			type			0
+			rect			480 263 840 47
+			rsStyle			21		// KV
+			text		@RS_SV_ACCOUNT
+			cvar		"ui_rsAccount"
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "1" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_acc"
+			type			0
+			rect			480 277 840 60
+			rsStyle			7		// TEXT
+			text		@RS_SV_HOST_N
+			font			7
+			textscale			1.9
+			forecolor			0.949 0.965 0.98 0.8
+			autowrapped
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "2" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_acc"
+			type			0
+			rect			460 337 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_SIGNIN
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"acc_name"
+			group		"sv_acc"
+			type			4
+			rect			460 363 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_ACCOUNT
+			cvar		"ui_rsAccName"
+			maxChars			20
+			maxPaintChars			26
+			descText		@RS_SV_NAME_D
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"acc_pass"
+			group		"sv_acc"
+			type			4
+			rect			460 410 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_PASS
+			cvar		"ui_rsAccPassword"
+			maxChars			40
+			maxPaintChars			26
+			descText		@RS_SV_PASS_D
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"acc_rem"
+			group		"sv_acc"
+			type			11
+			rect			460 457 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_REMEMBER
+			cvar		"ui_rsRemember"
+			descText		@RS_SV_REMEMBER_D
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"acc_login"
+			group		"sv_acc"
+			type			1
+			rect			1070 520 270 58
+			rsStyle			4		// PRIMARY
+			text		@RS_SV_SIGNIN
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv login ; }
+		}
+		itemDef
+		{
+			group		"sv_acc"
+			type			0
+			rect			460 612 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_HAVECODE
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"acc_code"
+			group		"sv_acc"
+			type			4
+			rect			460 638 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_CODE
+			cvar		"ui_rsAccCode"
+			maxChars			12
+			maxPaintChars			16
+			descText		@RS_SV_CODE_D
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"acc_create"
+			group		"sv_acc"
+			type			1
+			rect			1070 701 270 58
+			rsStyle			4		// PRIMARY
+			text		@RS_SV_CREATE
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "0" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv code ; }
+		}
+		itemDef
+		{
+			group		"sv_acc"
+			type			0
+			rect			460 337 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_CHANGE
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "1" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"acc_new"
+			group		"sv_acc"
+			type			4
+			rect			460 363 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_NEWPASS
+			cvar		"ui_rsAccPassword"
+			maxChars			40
+			maxPaintChars			26
+			descText		@RS_SV_PASS_D
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "1" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"acc_passwd"
+			group		"sv_acc"
+			type			1
+			rect			460 426 222 48
+			rsStyle			5		// GHOST
+			text		@RS_SV_CHANGE
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "1" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv passwd ; }
+		}
+		itemDef
+		{
+			name		"acc_logout"
+			group		"sv_acc"
+			type			1
+			rect			460 496 176 48
+			rsStyle			5		// GHOST
+			text		@RS_SV_SIGNOUT
+			rsColor			1 0.231 0.306 1
+			descText		@RS_SV_SIGNOUT_D
+			cvarTest		"ui_rsLogged"
+			showCvar		{ "1" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv logout ; }
+		}
+		itemDef
+		{
+			group		"sv_players"
+			type			0
+			rect			460 190 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_PLAYERS
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_plist"
+			group		"sv_players"
+			type			6
+			rect			460 214 880 320
+			rsStyle			26		// LIST
+			rsSub		@RS_SV_WAIT
+			feeder			97
+			elementwidth			120
+			elementheight			40
+			elementtype			0
+			columns			4 0 40 64  54 330 64  400 130 64  546 300 64
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"sv_players"
+			type			0
+			rect			460 550 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_FOR
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_players"
+			type			0
+			rect			460 590 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_FOR0
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "0" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"time_5m"
+			group		"sv_players"
+			type			1
+			rect			460 574 130.9 38
+			rsStyle			17		// SEGMENT
+			text		"5 min"
+			rsSel			"ui_rsTime=5m"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsTime "5m" ; }
+		}
+		itemDef
+		{
+			name		"time_10m"
+			group		"sv_players"
+			type			1
+			rect			584.9 574 130.9 38
+			rsStyle			17		// SEGMENT
+			text		"10 min"
+			rsSel			"ui_rsTime=10m"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsTime "10m" ; }
+		}
+		itemDef
+		{
+			name		"time_1h"
+			group		"sv_players"
+			type			1
+			rect			709.7 574 130.9 38
+			rsStyle			17		// SEGMENT
+			text		"1 h"
+			rsSel			"ui_rsTime=1h"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsTime "1h" ; }
+		}
+		itemDef
+		{
+			name		"time_1d"
+			group		"sv_players"
+			type			1
+			rect			834.6 574 130.9 38
+			rsStyle			17		// SEGMENT
+			text		@RS_SV_1D
+			rsSel			"ui_rsTime=1d"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsTime "1d" ; }
+		}
+		itemDef
+		{
+			name		"time_7d"
+			group		"sv_players"
+			type			1
+			rect			959.4 574 130.9 38
+			rsStyle			17		// SEGMENT
+			text		@RS_SV_7D
+			rsSel			"ui_rsTime=7d"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsTime "7d" ; }
+		}
+		itemDef
+		{
+			name		"time_30d"
+			group		"sv_players"
+			type			1
+			rect			1084.3 574 130.9 38
+			rsStyle			17		// SEGMENT
+			text		@RS_SV_30D
+			rsSel			"ui_rsTime=30d"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsTime "30d" ; }
+		}
+		itemDef
+		{
+			name		"time_0"
+			group		"sv_players"
+			type			1
+			rect			1209.1 574 130.9 38
+			rsStyle			17		// SEGMENT
+			text		@RS_SV_EVER
+			rsSel			"ui_rsTime=0"
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; setcvar ui_rsTime "0" ; }
+		}
+		itemDef
+		{
+			name		"sv_reason"
+			group		"sv_players"
+			type			4
+			rect			460 616 880 44
+			rsStyle			3		// ROW
+			text		@RS_SV_REASON
+			cvar		"ui_rsReason"
+			maxChars			90
+			maxPaintChars			40
+			descText		@RS_SV_REASON_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_players_ignore"
+			group		"sv_players"
+			type			1
+			rect			460 671 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_IGN
+			descText		@RS_SV_B_IGN_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv ignore ; }
+		}
+		itemDef
+		{
+			name		"sv_players_report"
+			group		"sv_players"
+			type			1
+			rect			682 671 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_REP
+			descText		@RS_SV_B_REP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv report ; }
+		}
+		itemDef
+		{
+			name		"sv_players_warn"
+			group		"sv_players"
+			type			1
+			rect			904 671 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_WARN
+			descText		@RS_SV_B_WARN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv warn ; }
+		}
+		itemDef
+		{
+			name		"sv_players_spec"
+			group		"sv_players"
+			type			1
+			rect			1126 671 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_SPEC
+			descText		@RS_SV_B_SPEC_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv spec ; }
+		}
+		itemDef
+		{
+			name		"sv_players_mute"
+			group		"sv_players"
+			type			1
+			rect			460 717 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_MUTE
+			descText		@RS_SV_B_MUTE_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv mute ; }
+		}
+		itemDef
+		{
+			name		"sv_players_freeze"
+			group		"sv_players"
+			type			1
+			rect			682 717 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_FRZ
+			descText		@RS_SV_B_FRZ_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv freeze ; }
+		}
+		itemDef
+		{
+			name		"sv_players_noduel"
+			group		"sv_players"
+			type			1
+			rect			904 717 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_DUEL
+			descText		@RS_SV_B_DUEL_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv noduel ; }
+		}
+		itemDef
+		{
+			name		"sv_players_endduel"
+			group		"sv_players"
+			type			1
+			rect			1126 717 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_END
+			descText		@RS_SV_B_END_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv endduel ; }
+		}
+		itemDef
+		{
+			name		"sv_players_slap"
+			group		"sv_players"
+			type			1
+			rect			460 763 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_SLAP
+			descText		@RS_SV_B_SLAP_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv slap ; }
+		}
+		itemDef
+		{
+			name		"sv_players_arena"
+			group		"sv_players"
+			type			1
+			rect			682 763 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_ARENA
+			descText		@RS_SV_B_ARENA_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv arena ; }
+		}
+		itemDef
+		{
+			name		"sv_players_main"
+			group		"sv_players"
+			type			1
+			rect			904 763 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_MAIN
+			descText		@RS_SV_B_MAIN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv main ; }
+		}
+		itemDef
+		{
+			name		"sv_players_kick"
+			group		"sv_players"
+			type			1
+			rect			1126 763 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_KICK
+			rsColor			1 0.231 0.306 1
+			descText		@RS_SV_B_KICK_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv kick ; }
+		}
+		itemDef
+		{
+			name		"sv_players_goto"
+			group		"sv_players"
+			type			1
+			rect			460 809 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_GOTO
+			descText		@RS_SV_B_GOTO_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv goto ; }
+		}
+		itemDef
+		{
+			name		"sv_players_bring"
+			group		"sv_players"
+			type			1
+			rect			682 809 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_BRING
+			descText		@RS_SV_B_BRING_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv bring ; }
+		}
+		itemDef
+		{
+			name		"sv_players_ban"
+			group		"sv_players"
+			type			1
+			rect			904 809 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_BAN
+			rsColor			1 0.231 0.306 1
+			descText		@RS_SV_B_BAN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv ban ; }
+		}
+		itemDef
+		{
+			name		"sv_players_imod"
+			group		"sv_players"
+			type			1
+			rect			460 855 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_IMOD
+			rsColor			1 0.69 0.125 1
+			descText		@RS_SV_B_INV_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv mod ; }
+		}
+		itemDef
+		{
+			name		"sv_players_iadmin"
+			group		"sv_players"
+			type			1
+			rect			682 855 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_IADM
+			rsColor			1 0.69 0.125 1
+			descText		@RS_SV_B_INV_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv admin ; }
+		}
+		itemDef
+		{
+			name		"sv_players_iowner"
+			group		"sv_players"
+			type			1
+			rect			904 855 214 40
+			rsStyle			5		// GHOST
+			text		@RS_SV_B_IOWN
+			rsColor			1 0.69 0.125 1
+			descText		@RS_SV_B_IOWN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv owner ; }
+		}
+		itemDef
+		{
+			group		"sv_pen"
+			type			0
+			rect			460 190 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_PEN_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_blist"
+			group		"sv_pen"
+			type			6
+			rect			460 214 880 528
+			rsStyle			26		// LIST
+			rsSub		@RS_SV_PEN_0
+			feeder			98
+			elementwidth			120
+			elementheight			44
+			elementtype			0
+			columns			5 0 200 64  210 140 64  360 130 64  500 120 64  630 220 64
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_pen_lift"
+			group		"sv_pen"
+			type			1
+			rect			460 762 288 48
+			rsStyle			5		// GHOST
+			text		@RS_SV_LIFT
+			descText		@RS_SV_LIFT_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "1" ; "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv pardon ; }
+		}
+		itemDef
+		{
+			group		"sv_rep"
+			type			0
+			rect			460 190 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_REP_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_dlist"
+			group		"sv_rep"
+			type			6
+			rect			460 214 880 484
+			rsStyle			26		// LIST
+			rsSub		@RS_SV_REP_0
+			feeder			100
+			elementwidth			120
+			elementheight			44
+			elementtype			0
+			columns			4 0 170 64  180 170 64  360 170 64  540 310 64
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"sv_rep"
+			type			0
+			rect			460 718 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_REP_T
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_rep"
+			type			0
+			rect			480 746 840 90
+			rsStyle			7		// TEXT
+			font			7
+			textscale			2.0
+			forecolor			0.949 0.965 0.98 0.84
+			cvar		"ui_rsRepText"
+			autowrapped
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_match"
+			type			0
+			rect			460 190 400 18
+			rsStyle			6		// SECTION
+			text		@RS_SB_C_MAP
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_maplist"
+			group		"sv_match"
+			type			6
+			rect			460 214 400 484
+			rsStyle			26		// LIST
+			feeder			4
+			elementwidth			120
+			elementheight			44
+			elementtype			0
+			columns			1 0 360 64
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_mode"
+			group		"sv_match"
+			type			8
+			rect			460 708 400 47
+			rsStyle			3		// ROW
+			text		@RS_SB_C_MODE
+			ownerdraw			245
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_gomap"
+			group		"sv_match"
+			type			1
+			rect			460 769 400 58
+			rsStyle			4		// PRIMARY
+			text		@RS_SV_GOMAP
+			descText		@RS_SV_GOMAP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv map ; }
+		}
+		itemDef
+		{
+			group		"sv_match"
+			type			0
+			rect			884 190 456 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_NOW_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_match_restart"
+			group		"sv_match"
+			type			1
+			rect			884 216 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_RESTART
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin restart" ; }
+		}
+		itemDef
+		{
+			name		"sv_match_next"
+			group		"sv_match"
+			type			1
+			rect			1116 216 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_NEXT
+			descText		@RS_SV_NEXT_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin next" ; }
+		}
+		itemDef
+		{
+			name		"sv_match_voteson"
+			group		"sv_match"
+			type			1
+			rect			884 264 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_VON
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin votes on" ; }
+		}
+		itemDef
+		{
+			name		"sv_match_votesoff"
+			group		"sv_match"
+			type			1
+			rect			1116 264 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_VOFF
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin votes off" ; }
+		}
+		itemDef
+		{
+			name		"sv_match_veto"
+			group		"sv_match"
+			type			1
+			rect			884 312 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_VETO
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin votes cancel" ; }
+		}
+		itemDef
+		{
+			group		"sv_match"
+			type			0
+			rect			884 374 456 18
+			rsStyle			6		// SECTION
+			text		"Bots"
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_botn"
+			group		"sv_match"
+			type			12
+			rect			884 398 456 47
+			rsStyle			3		// ROW
+			text		@RS_SV_BOTN
+			cvar		"ui_rsBotCount"
+			cvarFloatList	{ "1" 1 "2" 2 "3" 3 "4" 4 "6" 6 "8" 8 }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_botl"
+			group		"sv_match"
+			type			12
+			rect			884 445 456 47
+			rsStyle			3		// ROW
+			text		@RS_AB_SKILL
+			cvar		"ui_rsBotLevel"
+			cvarFloatList	{ "1" 1 "2" 2 "3" 3 "4" 4 "5" 5 }
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_match_addb"
+			group		"sv_match"
+			type			1
+			rect			884 504 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_ADDB
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv bots ; }
+		}
+		itemDef
+		{
+			name		"sv_match_kickb"
+			group		"sv_match"
+			type			1
+			rect			1116 504 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_KICKB
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin kickbots" ; }
+		}
+		itemDef
+		{
+			group		"sv_match"
+			type			0
+			rect			884 566 456 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_RULES_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_match_infoon"
+			group		"sv_match"
+			type			1
+			rect			884 592 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_ION
+			descText		@RS_SV_INFO_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin info on" ; }
+		}
+		itemDef
+		{
+			name		"sv_match_infooff"
+			group		"sv_match"
+			type			1
+			rect			1116 592 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_IOFF
+			descText		@RS_SV_INFO_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin info off" ; }
+		}
+		itemDef
+		{
+			group		"sv_match"
+			type			0
+			rect			884 654 456 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_SAY_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_saytext"
+			group		"sv_match"
+			type			4
+			rect			884 678 456 47
+			rsStyle			3		// ROW
+			text		@RS_SV_TEXT
+			cvar		"ui_rsSay"
+			maxChars			140
+			maxPaintChars			30
+			descText		@RS_SV_SAY_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_match_say"
+			group		"sv_match"
+			type			1
+			rect			884 737 224 42
+			rsStyle			5		// GHOST
+			text		@RS_SV_SEND
+			descText		@RS_SV_SAY_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv say ; }
+		}
+		itemDef
+		{
+			group		"sv_accs"
+			type			0
+			rect			460 190 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_ACCS_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_clist"
+			group		"sv_accs"
+			type			6
+			rect			460 214 880 308
+			rsStyle			26		// LIST
+			feeder			99
+			elementwidth			120
+			elementheight			44
+			elementtype			0
+			columns			3 0 300 64  320 200 64  540 300 64
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"sv_accs"
+			type			0
+			rect			460 540 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_CHOSEN
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_accs_amod"
+			group		"sv_accs"
+			type			1
+			rect			460 566 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_AMOD
+			descText		@RS_SV_ALV_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv accmod ; }
+		}
+		itemDef
+		{
+			name		"sv_accs_aadm"
+			group		"sv_accs"
+			type			1
+			rect			756 566 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_AADM
+			descText		@RS_SV_ALV_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv accadmin ; }
+		}
+		itemDef
+		{
+			name		"sv_accs_aown"
+			group		"sv_accs"
+			type			1
+			rect			1052 566 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_AOWN
+			rsColor			1 0.69 0.125 1
+			descText		@RS_SV_B_IOWN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv accowner ; }
+		}
+		itemDef
+		{
+			name		"sv_accs_areset"
+			group		"sv_accs"
+			type			1
+			rect			460 618 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_ARESET
+			descText		@RS_SV_ARESET_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv accreset ; }
+		}
+		itemDef
+		{
+			name		"sv_accs_aremove"
+			group		"sv_accs"
+			type			1
+			rect			756 618 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_AREMOVE
+			rsColor			1 0.231 0.306 1
+			descText		@RS_SV_AREMOVE_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; uiScript rs_sv accremove ; }
+		}
+		itemDef
+		{
+			group		"sv_accs"
+			type			0
+			rect			460 688 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_INV_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"sv_accs_cmod"
+			group		"sv_accs"
+			type			1
+			rect			460 714 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_CMOD
+			descText		@RS_SV_GEN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin code mod" ; }
+		}
+		itemDef
+		{
+			name		"sv_accs_cadm"
+			group		"sv_accs"
+			type			1
+			rect			756 714 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_CADM
+			descText		@RS_SV_GEN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin code admin" ; }
+		}
+		itemDef
+		{
+			name		"sv_accs_cown"
+			group		"sv_accs"
+			type			1
+			rect			1052 714 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_COWN
+			rsColor			1 0.69 0.125 1
+			descText		@RS_SV_B_IOWN_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin code owner" ; }
+		}
+		itemDef
+		{
+			name		"sv_accs_revoke"
+			group		"sv_accs"
+			type			1
+			rect			460 766 288 46
+			rsStyle			5		// GHOST
+			text		@RS_SV_REVOKE
+			descText		@RS_SV_REVOKE_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin revoke" ; setcvar ui_rsNewCode "" ; }
+		}
+		itemDef
+		{
+			group		"sv_accs"
+			type			0
+			rect			760 768 580 46
+			rsStyle			7		// TEXT
+			font			9
+			textscale			3.4
+			textalign			1
+			forecolor			0.247 0.878 1 1
+			cvar		"ui_rsNewCode"
+			cvarTest		"ui_rsNewCode"
+			hideCvar		{ "" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			group		"sv_set"
+			type			0
+			rect			460 190 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_SET_H
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"svset_1"
+			group		"sv_set"
+			type			11
+			rect			460 216 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_INFO
+			cvar		"rs_infoPublic"
+			descText		@RS_SV_INFO_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"svset_2"
+			group		"sv_set"
+			type			12
+			rect			460 263 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_MOD
+			cvar		"rs_needMod"
+			cvarFloatList	{ @RS_SV_S_M0 0 @RS_SV_S_M1 1 @RS_SV_S_M2 2 }
+			descText		@RS_SV_S_MOD_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"svset_3"
+			group		"sv_set"
+			type			4
+			rect			460 310 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_WEL
+			cvar		"rs_welcome"
+			maxChars			140
+			maxPaintChars			40
+			descText		@RS_SV_S_WEL_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"svset_4"
+			group		"sv_set"
+			type			12
+			rect			460 357 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_IDLE
+			cvar		"rs_idleSpec"
+			cvarFloatList	{ @RS_OFF 0 "2 min" 2 "3 min" 3 "5 min" 5 "10 min" 10 "15 min" 15 }
+			descText		@RS_SV_S_IDLE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"sv_set"
+			type			0
+			rect			460 430 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_SET_C
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"svset_6"
+			group		"sv_set"
+			type			12
+			rect			460 456 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_SPAM
+			cvar		"rs_chatSpam"
+			cvarFloatList	{ @RS_OFF 0 @RS_SV_S_SP3 3 @RS_SV_S_SP4 4 @RS_SV_S_SP5 5 @RS_SV_S_SP7 7 @RS_SV_S_SP10 10 }
+			descText		@RS_SV_S_SPAM_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"svset_7"
+			group		"sv_set"
+			type			11
+			rect			460 503 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_REP
+			cvar		"rs_reports"
+			descText		@RS_SV_S_REP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"svset_8"
+			group		"sv_set"
+			type			12
+			rect			460 550 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_IP
+			cvar		"rs_banIpHours"
+			cvarFloatList	{ "1 h" 1 "6 h" 6 "24 h" 24 @RS_SV_7D 168 @RS_SV_S_IPALL 0 }
+			descText		@RS_SV_S_IP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			group		"sv_set"
+			type			0
+			rect			460 623 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SB_C_MAP
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"svset_10"
+			group		"sv_set"
+			type			11
+			rect			460 649 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_ROT
+			cvar		"rs_rotation"
+			descText		@RS_SV_S_ROT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"sv_rules"
+			group		"sv_set"
+			type			1
+			rect			460 720 233 48
+			rsStyle			5		// GHOST
+			text		@RS_SV_TORULES
+			descText		@RS_SV_TORULES_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; close rsserver ; open resolve ; }
+		}
+		itemDef
+		{
+			name		"detail"
+			type			0
+			rect			1394 190 430 400
+			rsStyle			18		// DETAIL
+			decoration
+			visible			1
+		}
+		itemDef
+		{
+			name		"rs_hints"
+			type			0
+			rect			700 995 1124 35
+			rsStyle			13		// HINTS
+			text		@RS_HINTS_INGAME_SV
+			decoration
+			visible			1
+		}
+	}
+}

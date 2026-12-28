@@ -14,7 +14,7 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.3.3"
+#define RS_VERSION		"1.3.4"
 
 // RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
 #define RS_ENGINE_CVAR		"rs_engine"
@@ -146,7 +146,7 @@ Parâmetros de combate
 
 Uma struct com um campo int para cada cvar de rs_cvars.h, com o mesmo
 nome. O servidor preenche a partir das cvars; o cliente preenche a partir
-da configstring de sistema que o servidor envia. Assim o código bg_*
+da configstring que o servidor envia (CS_RS_RULES). Assim o código bg_*
 (previsão de movimento) usa os mesmos números nos dois lados.
 ===========================================================================
 */
@@ -159,6 +159,10 @@ typedef struct rsParams_s {
 } rsParams_t;
 
 extern rsParams_t rsParams;
+
+// 1.3.4: regra que vai para os clientes (rs_cvars.h). É só nosso: sai com RS_FLAGS antes de chegar ao motor.
+#define RS_WIRE				0x20000000u
+#define RS_FLAGS( flags )	( ( flags ) & ~RS_WIRE )
 
 // RESOLVE: resultado de um golpe contra quem está (ou não) na guarda
 typedef enum rsBlockResult_e {
@@ -201,12 +205,36 @@ typedef enum rsEventKind_e {
 #define RS_EVF_FELL			0x0020	// 1.3.2: o chute derrubou
 #define RS_EVF_SHOT			0x0008	// 1.2.0: tiro defendido (1.3.0: qualquer resultado, custa Postura)
 
+/*
+RESOLVE 1.3.4: quem administra o servidor. Cada nível pode o que os de baixo podem.
+RS_LV_HOST: quem abriu a partida no próprio PC, e o console do servidor. Ninguém age sobre ele.
+*/
+typedef enum rsLevel_e {
+	RS_LV_NONE,
+	RS_LV_MOD,
+	RS_LV_ADMIN,
+	RS_LV_OWNER,
+	RS_LV_HOST
+} rsLevel_t;
+
+// situação de um jogador, na lista mandada a quem administra
+#define RS_ST_MUTE			0x01
+#define RS_ST_FREEZE		0x02
+#define RS_ST_NODUEL		0x04
+#define RS_ST_NOMOD			0x08	// sem o Resolve, ou com outra versão
+
+const char	*RS_AdmDuration( int sec, qboolean pt );	// rs_admin_text.c
+const char	*RS_AdmLevel( int level, qboolean pt );
+qboolean	RS_AdmFormat( const char *code, qboolean pt, int argc, const char *const *argv, char *out, int size );
+
 // RESOLVE: utilidades compartilhadas (rs_shared.c)
 void		RS_ToAscii( char *s );
 qboolean	RS_ValidRGB( const char *hex );	// RESOLVE 1.0.4: exatamente RRGGBB
 int			RS_ParamValue( const char *name, const char *string );	// o valor de uma cvar como vai em rsParams_t
 void		RS_ParamsDefault( rsParams_t *p );
-void		RS_ParamsFromInfo( rsParams_t *p, const char *systemInfo );
+void		RS_ParamsFromInfo( rsParams_t *p, const char *systemInfo );	// servidores e demos até a 1.3.3
+void		RS_ParamsPack( const rsParams_t *p, char *out, int size );	// 1.3.4: configstring CS_RS_RULES
+qboolean	RS_ParamsUnpack( rsParams_t *p, const char *text );
 const char	*RS_ResultName( rsBlockResult_t result );
 
 // RESOLVE: estado do jogador (rs_shared.c). Funcionam no servidor e na previsão.

@@ -2578,6 +2578,7 @@ Ghoul2 Insert End
 	CG_RsAway();		// RESOLVE 1.3.2: regras de outro servidor nao ficam salvas
 	CG_RsResetHUD();	// RESOLVE: HUD limpa a cada mapa
 	CG_RsDuelReset();	// RESOLVE 1.3.0
+	CG_RsAdminReset();	// RESOLVE 1.3.4
 	CG_RsRegisterMedia();	// RESOLVE: sons dos resultados
 	CG_RsFeelRegister();	// RESOLVE 1.3.1
 	CG_RsContactRegister();	// RESOLVE: contato das lâminas

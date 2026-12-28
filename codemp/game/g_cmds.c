@@ -652,6 +652,8 @@ void SetTeam( gentity_t *ent, char *s ) {
 	// see what change is requested
 	//
 	client = ent->client;
+	if ( Q_stricmpn( s, "s", 1 ) && Q_stricmpn( s, "follow", 6 ) && !RS_AdminMayPlay( ent ) )
+		return;	// RESOLVE 1.3.4: sem o Resolve, só assiste
 
 	clientNum = client - level.clients;
 	specClient = 0;
@@ -1537,6 +1539,8 @@ static void G_SayTo( gentity_t *ent, gentity_t *other, int mode, int color, cons
 	if ( mode == SAY_TEAM  && !OnSameTeam(ent, other) ) {
 		return;
 	}
+	if ( ent != other && !RS_AdminHears( other, ent ) )
+		return;	// RESOLVE 1.3.4: bloqueou quem fala, só para si
 	/*
 	// no chatting to players in tournaments
 	if ( (level.gametype == GT_DUEL || level.gametype == GT_POWERDUEL)
@@ -1656,6 +1660,8 @@ static void Cmd_Say_f( gentity_t *ent ) {
 		return;
 
 	p = ConcatArgs( 1 );
+	if ( !RS_AdminMaySay( ent, p ) )
+		return;	// RESOLVE 1.3.4: silenciado, ou rápido demais
 
 	if ( strlen( p ) >= MAX_SAY_TEXT ) {
 		p[MAX_SAY_TEXT-1] = '\0';
@@ -1677,6 +1683,8 @@ static void Cmd_SayTeam_f( gentity_t *ent ) {
 		return;
 
 	p = ConcatArgs( 1 );
+	if ( !RS_AdminMaySay( ent, p ) )
+		return;	// RESOLVE 1.3.4
 
 	if ( strlen( p ) >= MAX_SAY_TEXT ) {
 		p[MAX_SAY_TEXT-1] = '\0';
@@ -1714,6 +1722,8 @@ static void Cmd_Tell_f( gentity_t *ent ) {
 	}
 
 	p = ConcatArgs( 2 );
+	if ( !RS_AdminMaySay( ent, p ) )
+		return;	// RESOLVE 1.3.4
 
 	if ( strlen( p ) >= MAX_SAY_TEXT ) {
 		p[MAX_SAY_TEXT-1] = '\0';
@@ -1746,6 +1756,8 @@ static void Cmd_VoiceCommand_f(gentity_t *ent)
 	{
 		return;
 	}
+	if ( !RS_AdminMaySay( ent, NULL ) )
+		return;	// RESOLVE 1.3.4
 
 	if (ent->client->sess.sessionTeam == TEAM_SPECTATOR ||
 		ent->client->tempSpectate >= level.time)
@@ -2107,6 +2119,10 @@ static voteString_t validVoteStrings[] = {
 	{	"timelimit",			"time",				G_VoteTimelimit,		1,		GTB_ALL &~GTB_SIEGE,					qtrue,			"<num>" },
 };
 static const int validVoteStringsSize = ARRAY_LEN( validVoteStrings );
+
+int RS_VoteAll( void ) {	// RESOLVE 1.3.4
+	return ( 1 << validVoteStringsSize ) - 1;
+}
 
 void Svcmd_ToggleAllowVote_f( void ) {
 	if ( trap->Argc() == 1 ) {
@@ -3084,6 +3100,8 @@ void Cmd_EngageDuel_f(gentity_t *ent)
 		}
 
 		// RESOLVE 1.3.0: só desafia ou aceita depois de um tempo sem lutar
+		if ( !RS_AdminMayDuel( ent, challenged ) )
+			return;	// RESOLVE 1.3.4: proibido de duelar, ou bloqueado por quem seria desafiado
 		if ( !RS_DuelMayEngage( ent, challenged ) )
 			return;
 
@@ -3403,6 +3421,10 @@ int cmdcmp( const void *a, const void *b ) {
 
 command_t commands[] = {
 	{ "addbot",				Cmd_AddBot_f,				0 },
+	{ "rs_admin",			Cmd_RsAdmin_f,				0 },	// RESOLVE 1.3.4
+	{ "rs_auth",			Cmd_RsAuth_f,				0 },
+	{ "rs_ignore",			Cmd_RsIgnore_f,				0 },
+	{ "rs_report",			Cmd_RsReport_f,				0 },
 	{ "rs_dim",				Cmd_RsDim_f,				CMD_NOINTERMISSION },	// RESOLVE 1.3.1: Principal <-> Arena
 	{ "rs_info",			Cmd_RsInfo_f,				0 },	// RESOLVE: versão e valores do mod
 	{ "rs_style",			Cmd_RsStyle_f,				CMD_NOINTERMISSION|CMD_ALIVE },	// RESOLVE 1.1.0: vai direto a um estilo

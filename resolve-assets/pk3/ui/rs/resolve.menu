@@ -225,6 +225,18 @@
 		}
 		itemDef
 		{
+			name		"cat_server"
+			type			1
+			rect			96 910 300 42
+			rsStyle			14		// CAT
+			text		@RS_SV_TITLE
+			cvarTest		"ui_rsConn"
+			showCvar		{ "1" }
+			visible			1
+			action { play "sound/interface/button1.wav" ; close resolve ; open rsserver ; }
+		}
+		itemDef
+		{
 			group		"rs_rules"
 			type			0
 			rect			460 190 880 18
@@ -245,7 +257,7 @@
 			rsSel			"ui_rsPreset=1"
 			descText		@RS_PRESET_TRAIN_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; exec "exec resolve_treino.cfg" ; }
+			action { play "sound/interface/button1.wav" ; uiScript rs_preset 1 ; }
 		}
 		itemDef
 		{
@@ -259,7 +271,7 @@
 			rsSel			"ui_rsPreset=2"
 			descText		@RS_PRESET_STD_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; exec "exec resolve_padrao.cfg" ; }
+			action { play "sound/interface/button1.wav" ; uiScript rs_preset 2 ; }
 		}
 		itemDef
 		{
@@ -273,7 +285,7 @@
 			rsSel			"ui_rsPreset=3"
 			descText		@RS_PRESET_HARD_D
 			visible			0
-			action { play "sound/interface/button1.wav" ; exec "exec resolve_hardcore.cfg" ; }
+			action { play "sound/interface/button1.wav" ; uiScript rs_preset 3 ; }
 		}
 		itemDef
 		{

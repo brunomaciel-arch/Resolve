@@ -149,6 +149,8 @@ static void RS_RestoreRules( const rsSavedCvar_t *list ) {
 			}
 		}
 		trap->Cvar_VariableStringBuffer( list->name, now, sizeof( now ) );
+		if ( strpbrk( now, " ;\"" ) )
+			continue;	// 1.3.4: texto (rs_welcome) não é regra: não foi guardado e nunca vem de outro servidor
 		if ( strcmp( now, value ) )
 			trap->Cvar_Set( list->name, value );
 	}

@@ -58,6 +58,19 @@ tr("SI_PERFECT", "Perfect block", "Bloqueio perfeito")
 tr("SI_NORMAL", "Normal block up to", "Bloqueio normal até")
 tr("SI_DECAY", "Posture recovery", "Recuperação da Postura")
 tr("SI_BREAK", "Broken guard", "Postura quebrada")
+tr("HINTS_INGAME_SV", "UP DOWN:choose|Enter:select|Esc:back", "UP DOWN:escolher|Enter:selecionar|Esc:voltar")
+tr("SV_ONLYOWNER", "On this server, only the owner changes this rule.", "Neste servidor, só o dono muda esta regra.")
+tr("SV_HIDDEN", "Hidden", "Oculto")
+tr("SI_HIDDEN", "The owner keeps the rules of this server hidden.", "O dono não mostra as regras deste servidor.")
+tr("SV_NOW", "Just now", "Agora há pouco")
+tr("SV_AGO", "%s ago", "Há %s")
+tr("SV_ONLINE", "Online now", "Online agora")
+tr("SV_BLOCKED", "blocked for you", "bloqueado para você")
+tr("SV_NOMOD", "no mod", "sem o mod")
+tr("SV_P_BAN", "banned", "banido")
+tr("SV_P_MUTE", "muted", "sem chat")
+tr("SV_P_FREEZE", "frozen", "congelado")
+tr("SV_P_DUEL", "no duels", "sem duelos")
 tr("SI_OFF", "This server is not running Resolve.", "Este servidor não usa o Resolve.")
 # telas de carregamento (ui_rs_paint.c: conexão; cg_resolve_load.c usa a mesma lista de dicas)
 tr("LD_STARTING", "Starting", "Iniciando")
@@ -517,6 +530,7 @@ def ingame_menu():
 		dict(name="setup", text=tr("NAV_SETTINGS", "Settings", "Configurações"), rsSub=tr("NAV_SETTINGS_S", "video, sound and keys", "vídeo, som e teclas"), action=[SND, "close ingame", "open ingame_setup"]),
 		dict(name="resolve", text="Resolve", rsSub=tr("IG_RESOLVE_S", "rules, HUD and keys", "regras, HUD e teclas"), action=[SND, "close ingame", "open resolve"]),
 		dict(name="camera", text=tr("IG_CAMERA", "Camera", "Câmera"), rsSub=tr("IG_CAMERA_S", "adjust it with the game in view", "ajuste vendo o jogo"), action=[SND, "close ingame", "open ingame_camera"]),
+		dict(name="svmenu", text=tr("SV_TITLE", "Server", "Servidor"), rsSub=tr("IG_SERVER_S", "account, players and management", "conta, jogadores e administração"), action=[SND, "close ingame", "open rsserver"]),
 		dict(name="vote", text=tr("IG_VOTE", "Vote", "Votação"), rsSub=tr("IG_VOTE_S", "answer or call one", "responder ou pedir uma"), action=[SND, "open ingame_vote"], cvarTest="ui_singleplayeractive", disableCvar=["1"]),
 		dict(name="addbot", text=tr("IG_BOTS", "Add bot", "Adicionar bot"), rsSub=tr("IG_BOTS_S", "in your own game", "na sua própria partida"), action=[SND, "open ingame_addbot"], cvarTest="sv_running", disableCvar=["0"]),
 		dict(name="chat", text=tr("IG_VOICE", "Voice commands", "Comandos de voz"), action=[SND, "close ingame", "open ingame_voicechat"], showCvar=["7"], **gt),
@@ -1214,8 +1228,9 @@ def resolve_menu():
 			(tr("RG_SCREEN", "Screen", "Tela"), [("hud", "HUD", None), ("crosshair", tr("RC_CROSS", "Crosshair", "Mira"), None), ("fx", tr("RC_FX", "Effects", "Efeitos"), None),
 												  ("camera", tr("IG_CAMERA", "Camera", "Câmera"), None)]),
 			(tr("CG_GAME", "Match", "Partida"), [("duel", tr("RC_DUEL", "Duels", "Duelos"), None), ("arena", tr("RC_ARENA", "Arena", "Arena"), None)]),
-			(tr("RG_SYSTEM", "System", "Sistema"), [("keys", tr("C_KEYS", "Keys", "Teclas"), None), ("screen", tr("C_VIDEO", "Video", "Vídeo"), None)])]
-	groups = ["rs_" + c for _, items in cats for c, _, _ in items]
+			(tr("RG_SYSTEM", "System", "Sistema"), [("keys", tr("C_KEYS", "Keys", "Teclas"), None), ("screen", tr("C_VIDEO", "Video", "Vídeo"), None),
+														("server", tr("SV_TITLE", "Server", "Servidor"), dict(action=[SND, "close resolve", "open rsserver"], cvarTest="ui_rsConn", showCvar=["1"]))])]
+	groups = ["rs_" + c for _, items in cats for c, _, own in items if own is None]
 
 	def show(cat):
 		return ["hide " + g for g in groups] + ["show rs_" + cat]
@@ -1234,7 +1249,7 @@ def resolve_menu():
 				 "Janela do perfeito menor, Postura recupera devagar, golpe decisivo mais forte e bots Mestre."))]
 	for i, (key, label, sub, val, desc) in enumerate(cards):
 		m.add(name="card_" + key, type=T_BUTTON, style=CARD, r=(CX + i * 297, 228, 286, 88), text=label, rsSub=sub, rsSel=("ui_rsPreset", str(val)), descText=desc,
-			  action=[SND, 'exec "exec resolve_%s.cfg"' % key], **g)
+			  action=[SND, "uiScript rs_preset %d" % val], **g)
 	section(m, CX, 350, CW, tr("RS_BOTS", "Bot difficulty", "Dificuldade dos bots"), **g)
 	segments(m, CX, 388, CW, [(str(v), lab, dict(rsSel=("rs_botSkill", str(v)), action=[SND, "setcvar rs_botSkill %d" % v],
 							   descText=tr("BOTS_D", "How bots fight: block timing, spacing, feints. The /addbot level picks it per bot (5 = Grand Master).",
@@ -1314,6 +1329,197 @@ def dialog(name, head, body, buttons, esc, live, comment):
 		bx -= bw
 		m.add(name="btn_%d" % i, type=T_BUTTON, style=style, r=(bx, y + 150, bw, 58), text=lab, rsColor=color, action=[SND] + cmds)
 		bx -= 10
+	return m
+
+
+# ------------------------------------------------------------------ servidor (1.3.4): conta, jogadores, punições, partida, contas
+def server_menu():
+	m = Menu("rsserver", False, "Servidor: conta, jogadores, punicoes, denuncias, partida, contas e ajustes (1.3.4)")
+	esc = ["uiScript rs_close"]
+	m.onOpen = ["uiScript loadArenas", "uiScript resetmaplist", "uiScript rs_sv open"]	# quem administra começa pelos jogadores
+	m.onESC = [ESC] + esc
+	background(m, True)
+	title(m, tr("SV_TITLE", "Server", "Servidor"), esc)
+	pages = [("acc", tr("SV_ACC", "My account", "Minha conta"), None), ("players", tr("SV_PLAYERS", "Players", "Jogadores"), None),
+			 ("pen", tr("SV_PEN", "Penalties", "Punições"), 1), ("rep", tr("SV_REP", "Reports", "Denúncias"), 1), ("match", tr("SV_MATCH", "Match", "Partida"), 2),
+			 ("accs", tr("SV_ACCS", "Accounts", "Contas"), 3), ("set", tr("SV_SET", "Server settings", "Ajustes do servidor"), 3)]
+	groups = ["sv_" + p for p, _, _ in pages]
+
+	def lvl(n):	# só para quem tem este nível ou mais
+		return dict(cvarTest="ui_rsLevel", showCvar=[str(i) for i in range(n, 5)]) if n else {}
+	nav(m, [(tr("SV_TITLE", "Server", "Servidor"), [(p, lab, dict(rsGroupSel="sv_" + p, action=[SND] + ["hide " + g for g in groups] + ["show sv_" + p], **lvl(n))) for p, lab, n in pages])], None, None)
+
+	def sv(act):
+		return [SND, "uiScript rs_sv %s" % act]
+
+	def buttons(group, x, y, w, per, items, h=42):
+		"""grade de botões: (nome, rótulo, ação, descrição, nível, cor)"""
+		bw = (w + 8) / per
+		for i, (nm, lab, act, desc, n, color) in enumerate(items):
+			m.add(name="%s_%s" % (group, nm), group=group, visible=0, type=T_BUTTON, style=GHOST, r=(round(x + (i % per) * bw, 1), y + i // per * (h + 6), round(bw - 8, 1), h),
+				  text=lab, descText=desc, action=sv(act) if isinstance(act, str) else [SND] + act, rsColor=color, **lvl(n))
+		return y + ((len(items) + per - 1) // per) * (h + 6)
+
+	# ---- minha conta
+	g = dict(group="sv_acc", visible=0)
+	out, on, host = (dict(cvarTest="ui_rsLogged", showCvar=[v]) for v in "012")
+	levels = [(tr("SV_L0", "Player", "Jogador"), 0), (tr("SV_L1", "Moderator", "Moderador"), 1), (tr("SV_L2", "Admin", "Admin"), 2), (tr("SV_L3", "Owner", "Dono"), 3), ("@RS_SV_L3", 4)]
+	end = rows(m, CX, 190, CW, [("sec", tr("SV_YOU", "You on this server", "Você neste servidor")),
+								dict(type=T_MULTI, style=KV, text=tr("SV_LEVEL", "Level", "Nível"), cvar="ui_rsLevel", cvarFloatList=levels, decoration=True)], group="sv_acc")
+	y = end
+	m.add(style=KV, r=(CX + 20, y, CW - 40, RH), text=tr("SV_ACCOUNT", "Account", "Conta"), cvar="ui_rsAccount", decoration=True, **on, **g)
+	text(m, CX + 20, y + 14, CW - 40, 60, tr("SV_HOST_N", "This is your own game: you are the owner, with no account needed. Accounts you create here also work when you host again.",
+											  "Esta partida é sua: você já é o dono, sem precisar de conta. As contas criadas aqui valem também quando você hospedar de novo."), size=19, color=INK + "0.8", autowrapped=True, **host, **g)
+	y += 74
+	section(m, CX, y, CW, tr("SV_SIGNIN", "Sign in", "Entrar"), **out, **g)
+	name_d = tr("SV_NAME_D", "The name of your account on this server: 2 to 20 letters, digits, - or _. It is not your player name.",
+				"O nome da sua conta neste servidor: 2 a 20 letras, números, - ou _. Não é o seu nome de jogador.")
+	pass_d = tr("SV_PASS_D", "6 or more characters. It never leaves this computer: the server only receives a proof that you know it.",
+				"6 letras ou mais. Ela não sai deste computador: o servidor só recebe uma prova de que você a conhece.")
+	field = dict(type=T_EDIT, style=ROW, action=[SND])
+	fy = y + 26
+	m.add(name="acc_name", r=(CX, fy, CW, RH), text=tr("SV_ACCOUNT", "Account", "Conta"), cvar="ui_rsAccName", maxChars=20, maxPaintChars=26, descText=name_d, **field, **out, **g)
+	m.add(name="acc_pass", r=(CX, fy + RH, CW, RH), text=tr("SV_PASS", "Password", "Senha"), cvar="ui_rsAccPassword", maxChars=40, maxPaintChars=26, descText=pass_d, **field, **out, **g)
+	m.add(name="acc_rem", type=T_YESNO, style=ROW, r=(CX, fy + 2 * RH, CW, RH), text=tr("SV_REMEMBER", "Remember on this computer", "Lembrar neste computador"), cvar="ui_rsRemember",
+		  descText=tr("SV_REMEMBER_D", "You are signed in by yourself the next time you join this server. Turn it off on a shared computer.", "Você entra sozinho na próxima vez que vier a este servidor. Desligue num computador que outros usam."), action=[SND], **out, **g)
+	primary(m, "acc_login", tr("SV_SIGNIN", "Sign in", "Entrar"), sv("login"), CX + CW - 270, fy + 3 * RH + 16, **out, **g)
+	y = fy + 3 * RH + 16 + 58 + 34
+	section(m, CX, y, CW, tr("SV_HAVECODE", "I have a code", "Tenho um código"), **out, **g)
+	m.add(name="acc_code", r=(CX, y + 26, CW, RH), text=tr("SV_CODE", "Code", "Código"), cvar="ui_rsAccCode", maxChars=12, maxPaintChars=16,
+		  descText=tr("SV_CODE_D", "The code that the owner sent you, or the one shown in the server window when it has no owner yet. Fill in account and password above with the ones you want.",
+					  "O código que o dono mandou, ou o que a janela do servidor mostra quando ele ainda não tem dono. Escreva acima a conta e a senha que você quer usar."), **field, **out, **g)
+	primary(m, "acc_create", tr("SV_CREATE", "Create account", "Criar conta"), sv("code"), CX + CW - 270, y + 26 + RH + 16, **out, **g)
+	y = end + 74
+	section(m, CX, y, CW, tr("SV_CHANGE", "Change password", "Trocar a senha"), **on, **g)
+	m.add(name="acc_new", r=(CX, y + 26, CW, RH), text=tr("SV_NEWPASS", "New password", "Senha nova"), cvar="ui_rsAccPassword", maxChars=40, maxPaintChars=26, descText=pass_d, **field, **on, **g)
+	ghost(m, "acc_passwd", tr("SV_CHANGE", "Change password", "Trocar a senha"), sv("passwd"), CX, y + 26 + RH + 16, **on, **g)
+	ghost(m, "acc_logout", tr("SV_SIGNOUT", "Sign out", "Sair da conta"), sv("logout"), CX, y + 26 + RH + 16 + 70, rsColor=RED,
+		  descText=tr("SV_SIGNOUT_D", "Also forgets the account on this computer.", "Também esquece a conta neste computador."), **on, **g)
+
+	# ---- jogadores
+	g = dict(group="sv_players", visible=0)
+	section(m, CX, 190, CW, tr("SV_PLAYERS", "Players", "Jogadores"), **g)
+	m.add(name="sv_plist", type=T_LISTBOX, style=LIST, r=(CX, 214, CW, 40 * 8), feeder=0x61, elementwidth=120, elementheight=40, elementtype=0, columns="4 0 40 64  54 330 64  400 130 64  546 300 64",
+		  rsSub=tr("SV_WAIT", "Waiting for the server.", "Esperando o servidor."), action=[SND], **g)
+	y = 214 + 320 + 16
+	section(m, CX, y, CW, tr("SV_FOR", "For how long, and why", "Por quanto tempo, e por quê"), **lvl(1), **g)
+	section(m, CX, y + 40, CW, tr("SV_FOR0", "To report someone, say why", "Para denunciar, diga por quê"), cvarTest="ui_rsLevel", showCvar=["0"], **g)
+	times = [("5m", "5 min"), ("10m", "10 min"), ("1h", "1 h"), ("1d", tr("SV_1D", "1 day", "1 dia")), ("7d", tr("SV_7D", "7 days", "7 dias")), ("30d", tr("SV_30D", "30 days", "30 dias")), ("0", tr("SV_EVER", "No end", "Sem prazo"))]
+	segments(m, CX, y + 24, CW, [(k, lab, dict(rsSel=("ui_rsTime", k), action=[SND, 'setcvar ui_rsTime "%s"' % k])) for k, lab in times], h=38, group="sv_players", prefix="time", **lvl(1))
+	m.add(name="sv_reason", r=(CX, y + 66, CW, RH - 3), text=tr("SV_REASON", "Reason or message", "Motivo ou mensagem"), cvar="ui_rsReason", maxChars=90, maxPaintChars=40,
+		  descText=tr("SV_REASON_D", "Goes with the penalty, and everyone reads it. It is also the text of Warn and Report.", "Vai junto com a punição, e todos leem. É também o texto de Avisar e de Denunciar."), **field, **g)
+	y += 66 + RH + 8
+	me = [("ignore", tr("SV_B_IGN", "Block for me", "Bloquear para mim"), "ignore", tr("SV_B_IGN_D", "No chat and no duel challenges from this player, only for you. Again to undo.", "Sem chat e sem desafios de duelo desse jogador, só para você. De novo desfaz."), 0, None),
+		  ("report", tr("SV_B_REP", "Report", "Denunciar"), "report", tr("SV_B_REP_D", "Sends the reason above to whoever manages the server.", "Manda o motivo escrito acima a quem administra o servidor."), 0, None)]
+	mod = [("warn", tr("SV_B_WARN", "Warn", "Avisar"), "warn", tr("SV_B_WARN_D", "Shows the message above, large, on this player's screen only.", "Mostra a mensagem escrita acima, grande, só na tela desse jogador."), 1, None),
+		   ("spec", tr("SV_B_SPEC", "To spectator", "Para espectador"), "spec", tr("SV_B_SPEC_D", "Takes the player out of the game, still on the server.", "Tira o jogador do jogo, sem sair do servidor."), 1, None),
+		   ("mute", tr("SV_B_MUTE", "Mute", "Silenciar"), "mute", tr("SV_B_MUTE_D", "No chat for the time above. Pressing it on someone muted gives the chat back.", "Sem chat pelo tempo escolhido. Em quem já está silenciado, devolve o chat."), 1, None),
+		   ("freeze", tr("SV_B_FRZ", "Freeze", "Congelar"), "freeze", tr("SV_B_FRZ_D", "Stuck in place, neither dealing nor taking damage. Again to release.", "Parado no lugar, sem causar nem levar dano. De novo solta."), 1, None),
+		   ("noduel", tr("SV_B_DUEL", "No duels", "Proibir duelos"), "noduel", tr("SV_B_DUEL_D", "Can neither challenge nor accept duels for the time above, even after leaving and coming back. Again to allow.", "Não desafia nem aceita duelos pelo tempo escolhido, mesmo que saia e volte. De novo libera."), 1, None),
+		   ("endduel", tr("SV_B_END", "End duel", "Encerrar duelo"), "endduel", tr("SV_B_END_D", "Ends the duel this player is in, with no winner.", "Termina o duelo em que esse jogador está, sem vencedor."), 1, None),
+		   ("slap", tr("SV_B_SLAP", "Slap", "Tapa"), "slap", tr("SV_B_SLAP_D", "Knocks down, with no damage.", "Derruba, sem dano."), 1, None),
+		   ("arena", tr("SV_B_ARENA", "To the Arena", "Para a Arena"), "arena", tr("SV_B_ARENA_D", "Moves the player to the Arena dimension.", "Leva o jogador para a dimensão Arena."), 1, None),
+		   ("main", tr("SV_B_MAIN", "To the Main", "Para a Principal"), "main", tr("SV_B_MAIN_D", "Moves the player to the Main dimension.", "Leva o jogador para a dimensão Principal."), 1, None),
+		   ("kick", tr("SV_B_KICK", "Kick", "Expulsar"), "kick", tr("SV_B_KICK_D", "Removes from the server. The player can come back.", "Tira do servidor. O jogador pode voltar."), 1, RED),
+		   ("goto", tr("SV_B_GOTO", "Go to", "Ir até"), "goto", tr("SV_B_GOTO_D", "Takes you next to this player.", "Leva você para o lado desse jogador."), 2, None),
+		   ("bring", tr("SV_B_BRING", "Bring", "Trazer"), "bring", tr("SV_B_BRING_D", "Brings this player next to you.", "Traz esse jogador para o seu lado."), 2, None),
+		   ("ban", tr("SV_B_BAN", "Ban", "Banir"), "ban", tr("SV_B_BAN_D", "Cannot join the server for the time above.", "Não entra no servidor pelo tempo escolhido."), 2, RED),
+		   ("imod", tr("SV_B_IMOD", "Make moderator", "Tornar moderador"), "mod", tr("SV_B_INV_D", "Sends an invite. The player creates an account and a password, which nobody else sees. If they already have an account, only the level changes.",
+																				   "Manda um convite. O jogador cria a conta e a própria senha, que ninguém mais vê. Se já tem conta, só muda o nível."), 3, AMBER),
+		   ("iadmin", tr("SV_B_IADM", "Make admin", "Tornar admin"), "admin", "@RS_SV_B_INV_D", 3, AMBER),
+		   ("iowner", tr("SV_B_IOWN", "Make owner", "Tornar dono"), "owner", tr("SV_B_IOWN_D", "Another owner can do everything you can, including removing you. Invite only people you fully trust.",
+																				"Outro dono pode tudo o que você pode, inclusive remover você. Convide só quem é de total confiança."), 3, AMBER)]
+	y = buttons("sv_players", CX, y, CW, 4, me + mod[:-3], h=40)
+	buttons("sv_players", CX, y, CW, 4, mod[-3:], h=40)	# numa fila só delas
+
+	# ---- punições
+	g = dict(group="sv_pen", visible=0)
+	section(m, CX, 190, CW, tr("SV_PEN_H", "Active penalties", "Punições ativas"), **g)
+	m.add(name="sv_blist", type=T_LISTBOX, style=LIST, r=(CX, 214, CW, 44 * 12), feeder=0x62, elementwidth=120, elementheight=44, elementtype=0,
+		  columns="5 0 200 64  210 140 64  360 130 64  500 120 64  630 220 64", rsSub=tr("SV_PEN_0", "Nobody under a penalty.", "Ninguém com punição."), action=[SND], **g)
+	buttons("sv_pen", CX, 214 + 44 * 12 + 20, CW, 3, [("lift", tr("SV_LIFT", "Lift penalty", "Retirar punição"), "pardon", tr("SV_LIFT_D", "The chosen one, right away, even if the player is not here. Only admins lift bans.", "A escolhida, na hora, mesmo que o jogador não esteja aqui. Banimento, só admin retira."), 1, None)], h=48)
+
+	# ---- denúncias
+	g = dict(group="sv_rep", visible=0)
+	section(m, CX, 190, CW, tr("SV_REP_H", "Latest reports", "Últimas denúncias"), **g)
+	m.add(name="sv_dlist", type=T_LISTBOX, style=LIST, r=(CX, 214, CW, 44 * 11), feeder=0x64, elementwidth=120, elementheight=44, elementtype=0,
+		  columns="4 0 170 64  180 170 64  360 170 64  540 310 64", rsSub=tr("SV_REP_0", "No reports.", "Nenhuma denúncia."), action=[SND], **g)
+	section(m, CX, 214 + 44 * 11 + 20, CW, tr("SV_REP_T", "Full text", "Texto completo"), **g)
+	text(m, CX + 20, 214 + 44 * 11 + 48, CW - 40, 90, None, cvar="ui_rsRepText", autowrapped=True, **g)
+
+	# ---- partida
+	g = dict(group="sv_match", visible=0)
+	lw, rx, rw = 400, CX + 424, CW - 424
+	section(m, CX, 190, lw, tr("SB_C_MAP", "Map", "Mapa"), **g)
+	m.add(name="sv_maplist", type=T_LISTBOX, style=LIST, r=(CX, 214, lw, 44 * 11), feeder=4, elementwidth=120, elementheight=44, elementtype=0, columns="1 0 360 64", action=[SND], **g)
+	m.add(name="sv_mode", type=T_OWNERDRAW, ownerdraw=245, style=ROW, r=(CX, 214 + 44 * 11 + 10, lw, RH), text=tr("SB_C_MODE", "Mode", "Modo"), action=[SND], **g)
+	primary(m, "sv_gomap", tr("SV_GOMAP", "Change map", "Trocar mapa"), sv("map"), CX, 214 + 44 * 11 + 10 + RH + 14, lw,
+			descText=tr("SV_GOMAP_D", "Loads the chosen map in the chosen mode, right away and for everyone.", "Carrega o mapa escolhido no modo escolhido, na hora e para todos."), **g)
+	section(m, rx, 190, rw, tr("SV_NOW_H", "Now", "Agora"), **g)
+	yy = buttons("sv_match", rx, 216, rw, 2, [
+		("restart", tr("SV_RESTART", "Restart the map", "Reiniciar o mapa"), ['exec "rs_admin restart"'], None, 2, None),
+		("next", tr("SV_NEXT", "Next in the rotation", "Próximo da rotação"), ['exec "rs_admin next"'], tr("SV_NEXT_D", "The next map in rs_rotation.txt that fits the number of players.", "O próximo mapa de rs_rotation.txt que serve para o número de jogadores."), 2, None),
+		("voteson", tr("SV_VON", "Allow votes", "Liberar votações"), ['exec "rs_admin votes on"'], None, 2, None),
+		("votesoff", tr("SV_VOFF", "Turn votes off", "Desligar votações"), ['exec "rs_admin votes off"'], None, 2, None),
+		("veto", tr("SV_VETO", "Cancel the open vote", "Cancelar a votação"), ['exec "rs_admin votes cancel"'], None, 2, None)])
+	section(m, rx, yy + 14, rw, "Bots", **g)
+	m.add(name="sv_botn", type=T_MULTI, style=ROW, r=(rx, yy + 38, rw, RH), text=tr("SV_BOTN", "How many", "Quantos"), cvar="ui_rsBotCount", cvarFloatList=[(str(n), n) for n in (1, 2, 3, 4, 6, 8)], action=[SND], **g)
+	m.add(name="sv_botl", type=T_MULTI, style=ROW, r=(rx, yy + 38 + RH, rw, RH), text=tr("AB_SKILL", "Level", "Nível"), cvar="ui_rsBotLevel", cvarFloatList=[(str(n), n) for n in (1, 2, 3, 4, 5)], action=[SND], **g)
+	yy = buttons("sv_match", rx, yy + 38 + 2 * RH + 12, rw, 2, [("addb", tr("SV_ADDB", "Add", "Colocar"), "bots", None, 2, None), ("kickb", tr("SV_KICKB", "Remove all bots", "Tirar todos os bots"), ['exec "rs_admin kickbots"'], None, 2, None)])
+	section(m, rx, yy + 14, rw, tr("SV_RULES_H", "Rules in sight", "Regras à mostra"), **g)
+	info_d = tr("SV_INFO_D", "Whether players can see the rules of this server, in F7, in /rs_info and in the server list. Only the owner changes them.",
+				"Se os jogadores podem ver as regras deste servidor, no F7, no /rs_info e na lista de servidores. Só o dono as muda.")
+	yy = buttons("sv_match", rx, yy + 40, rw, 2, [("infoon", tr("SV_ION", "Show to players", "Mostrar a todos"), ['exec "rs_admin info on"'], info_d, 2, None), ("infooff", tr("SV_IOFF", "Hide", "Esconder"), ['exec "rs_admin info off"'], info_d, 2, None)])
+	section(m, rx, yy + 14, rw, tr("SV_SAY_H", "Notice for everyone", "Aviso para todos"), **g)
+	m.add(name="sv_saytext", r=(rx, yy + 38, rw, RH), text=tr("SV_TEXT", "Text", "Texto"), cvar="ui_rsSay", maxChars=140, maxPaintChars=30, descText=tr("SV_SAY_D", "Shows up large on everyone's screen.", "Aparece grande na tela de todos."), **field, **g)
+	buttons("sv_match", rx, yy + 38 + RH + 12, rw, 2, [("say", tr("SV_SEND", "Send", "Enviar"), "say", "@RS_SV_SAY_D", 2, None)])
+
+	# ---- contas (dono)
+	g = dict(group="sv_accs", visible=0)
+	section(m, CX, 190, CW, tr("SV_ACCS_H", "Everyone with an account here", "Todos que têm conta aqui"), **g)
+	m.add(name="sv_clist", type=T_LISTBOX, style=LIST, r=(CX, 214, CW, 44 * 7), feeder=0x63, elementwidth=120, elementheight=44, elementtype=0, columns="3 0 300 64  320 200 64  540 300 64", action=[SND], **g)
+	y = 214 + 44 * 7 + 18
+	section(m, CX, y, CW, tr("SV_CHOSEN", "The chosen account", "A conta escolhida"), **g)
+	acc_d = tr("SV_ALV_D", "The level changes right away, even in the middle of a game.", "O nível muda na hora, mesmo no meio da partida.")
+	y = buttons("sv_accs", CX, y + 26, CW, 3, [
+		("amod", tr("SV_AMOD", "Level: moderator", "Nível: moderador"), "accmod", acc_d, 3, None), ("aadm", tr("SV_AADM", "Level: admin", "Nível: admin"), "accadmin", acc_d, 3, None),
+		("aown", tr("SV_AOWN", "Level: owner", "Nível: dono"), "accowner", "@RS_SV_B_IOWN_D", 3, AMBER),
+		("areset", tr("SV_ARESET", "Code for a new password", "Código para senha nova"), "accreset", tr("SV_ARESET_D", "For someone who forgot the password. Send them the code: it works once, for 7 days.", "Para quem esqueceu a senha. Mande o código à pessoa: vale uma vez, por 7 dias."), 3, None),
+		("aremove", tr("SV_AREMOVE", "Revoke access", "Revogar o acesso"), "accremove", tr("SV_AREMOVE_D", "Removes the account. Whoever is using it becomes a regular player at once. The last owner cannot be removed.",
+			"Remove a conta. Quem estiver nela vira jogador comum na hora. O último dono não pode ser removido."), 3, RED)], h=46)
+	section(m, CX, y + 18, CW, tr("SV_INV_H", "Invite someone who is not here", "Convidar quem não está aqui"), **g)
+	code_d = tr("SV_GEN_D", "Creates a code to send by message. Whoever uses it creates an account of this level. It works once, for 7 days.", "Cria um código para mandar por mensagem. Quem o usar cria uma conta deste nível. Vale uma vez, por 7 dias.")
+	y = buttons("sv_accs", CX, y + 44, CW, 3, [
+		("cmod", tr("SV_CMOD", "Code for moderator", "Código de moderador"), ['exec "rs_admin code mod"'], code_d, 3, None), ("cadm", tr("SV_CADM", "Code for admin", "Código de admin"), ['exec "rs_admin code admin"'], code_d, 3, None),
+		("cown", tr("SV_COWN", "Code for owner", "Código de dono"), ['exec "rs_admin code owner"'], "@RS_SV_B_IOWN_D", 3, AMBER),
+		("revoke", tr("SV_REVOKE", "Cancel unused codes", "Cancelar códigos não usados"), ['exec "rs_admin revoke"', 'setcvar ui_rsNewCode ""'], tr("SV_REVOKE_D", "Every invite and code that nobody has used yet stops working.", "Todo convite e código que ninguém usou ainda deixa de valer."), 3, None)], h=46)
+	text(m, CX + 300, y - 50, CW - 300, 46, None, cvar="ui_rsNewCode", size=34, font=F_MONO, color=CYAN, textalign=1, cvarTest="ui_rsNewCode", hideCvar=[""], **g)
+
+	# ---- ajustes (dono)
+	on_off = YES_NO
+	sets = [("sec", tr("SV_SET_H", "Who joins and who sees", "Quem entra e quem vê")),
+			(T_MULTI, tr("SV_S_INFO", "Players see the rules", "Jogadores veem as regras"), dict(cvar="rs_infoPublic", cvarFloatList=on_off), info_d),
+			(T_MULTI, tr("SV_S_MOD", "Without Resolve, or another version", "Sem o Resolve, ou outra versão"), dict(cvar="rs_needMod",
+				cvarFloatList=[(tr("SV_S_M0", "Plays anyway", "Joga assim mesmo"), 0), (tr("SV_S_M1", "Only watches", "Só assiste"), 1), (tr("SV_S_M2", "Is kicked", "É expulso"), 2)]),
+			 tr("SV_S_MOD_D", "Without the mod, guards and Posture do not show up for the player, and movement stutters.", "Sem o mod, a guarda e a Postura não aparecem para a pessoa, e o movimento dela treme.")),
+			(T_EDIT, tr("SV_S_WEL", "Welcome message", "Boas-vindas"), dict(cvar="rs_welcome", maxChars=140, maxPaintChars=40), tr("SV_S_WEL_D", "Shows up large for whoever joins. Empty: nothing.", "Aparece grande para quem entra. Vazia: nada.")),
+			(T_MULTI, tr("SV_S_IDLE", "Away players to spectator", "Ausentes para espectador"), dict(cvar="rs_idleSpec", cvarFloatList=[("@RS_OFF", 0)] + [("%d min" % n, n) for n in (2, 3, 5, 10, 15)]),
+			 tr("SV_S_IDLE_D", "Time without touching anything.", "Tempo sem mexer em nada.")),
+			("sec", tr("SV_SET_C", "Order", "Ordem")),
+			(T_MULTI, tr("SV_S_SPAM", "Chat antispam", "Antispam do chat"), dict(cvar="rs_chatSpam", cvarFloatList=[("@RS_OFF", 0)] + [(tr("SV_S_SP%d" % n, "%d messages in 8 s" % n, "%d mensagens em 8 s" % n), n) for n in (3, 4, 5, 7, 10)]),
+			 tr("SV_S_SPAM_D", "Whoever goes over it waits 10 s, then twice as long each time. Repeating the same line counts more. Moderators are exempt.", "Quem passa disso espera 10 s, e o dobro a cada vez. Repetir a mesma frase pesa mais. Moderadores ficam de fora.")),
+			(T_MULTI, tr("SV_S_REP", "Player reports", "Denúncias de jogadores"), dict(cvar="rs_reports", cvarFloatList=on_off), tr("SV_S_REP_D", "/rs_report, or the Report button in the player list.", "/rs_report, ou o botão Denunciar na lista de jogadores.")),
+			(T_MULTI, tr("SV_S_IP", "Bans also by IP address for", "Banir também pelo IP por"), dict(cvar="rs_banIpHours", cvarFloatList=[("1 h", 1), ("6 h", 6), ("24 h", 24), ("@RS_SV_7D", 168), (tr("SV_S_IPALL", "The whole ban", "Todo o banimento"), 0)]),
+			 tr("SV_S_IP_D", "After that, only the game's own identifier counts: internet providers give the same address to many people, and a neighbor could be kept out.",
+				"Depois, vale só o identificador do jogo: os provedores dão o mesmo endereço a muita gente, e um vizinho poderia ficar de fora.")),
+			("sec", tr("SB_C_MAP", "Map", "Mapa")),
+			(T_MULTI, tr("SV_S_ROT", "Map rotation", "Rotação de mapas"), dict(cvar="rs_rotation", cvarFloatList=on_off), tr("SV_S_ROT_D", "At the end of a match, follows rs_rotation.txt, in the mod folder of a dedicated server, by number of players.", "No fim da partida, segue rs_rotation.txt, na pasta do mod de um servidor dedicado, conforme o número de jogadores."))]
+	end = rows(m, CX, 190, CW, sets, group="sv_set", prefix="svset")
+	ghost(m, "sv_rules", tr("SV_TORULES", "Combat rules", "Regras de combate"), [SND, "close rsserver", "open resolve"], CX, end + 24, group="sv_set", visible=0,
+		  descText=tr("SV_TORULES_D", "The same pages as in your own game. Here they change this server.", "As mesmas páginas da sua própria partida. Aqui elas mudam este servidor."))
+
+	detail(m)
+	hints(m, "@RS_HINTS_INGAME_SV")
 	return m
 
 
@@ -2150,7 +2356,7 @@ tr("SC_SIEGE2", "Team 2 wins", "A equipe 2 venceu")
 
 # ------------------------------------------------------------------ listas e textos
 MAIN_FILES = ["main", "servers", "popups", "create", "character", "demos", "settings", "resolve", "quit"]
-GAME_FILES = ["ingame", "ingame_team", "ingame_char", "ingame_settings", "resolve", "leave", "siege"]
+GAME_FILES = ["ingame", "ingame_team", "ingame_char", "ingame_settings", "resolve", "server", "leave", "siege"]
 
 
 def write_lists():
@@ -2178,6 +2384,7 @@ def main():
 	write_menu("ingame_settings.menu", [settings_menu("ingame_setup", True, "video"), settings_menu("ingame_controls", True, "keys")])
 	write_menu("resolve.menu", [resolve_menu()])
 	write_menu("servers.menu", [servers_menu()])
+	write_menu("server.menu", [server_menu()])
 	write_menu("create.menu", [create_menu(), advanced_menu(), quick_menu()])
 	write_menu("popups.menu", popup_menus())
 	write_menu("character.menu", [player_menu(), player2_menu(), saber_menu(), profile_menu()])
