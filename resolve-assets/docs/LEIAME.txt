@@ -173,6 +173,10 @@ POSTURA
   contra-ataque tira mais, e cada um seguido soa uma nota mais alto.
   Tudo opcional em F7 > Guarda e Postura (/rs_shake 0 = sem tremor).
 - Empurrao e Puxao da Forca so derrubam quem esta com postura 80+.
+- DEFESA DE SABRE 3 SEGURA O RELAMPAGO: de frente, com a guarda erguida ou no
+  swingblock, ele nao causa dano. Gasta 10 pontos de Forca por segundo; sem
+  Forca, ele passa (/rs_lightningBlock 3, 0 = nunca; /rs_lightningForce 10,
+  0 = de graca).
 - Nenhum poder da Forca desliga o sabre de ninguem.
 
 
@@ -194,7 +198,8 @@ golpe que passou no vazio, guarda segurada tempo demais ou postura alta.
 Do Mestre para cima, se voce erguer a guarda a tempo de um perfeito, o bot
 finta e espera; no meio do proprio golpe, finta para conseguir defender.
 Saem da frente de golpes especiais imbloqueaveis e nao arremessam o sabre
-de perto. Com a postura alta, recuam. De vez em quando (menos nos niveis
+de perto. Com a postura alta, recuam contornando as paredes, e lutam quando
+nao ha saida. Contra o Relampago, erguem a guarda ou saem da frente. De vez em quando (menos nos niveis
 altos) o bot segura a guarda cedo de proposito: e a hora de pegar o
 bloqueio ruim dele. O nivel segue o do /addbot (1-2 Aprendiz, 3 Cavaleiro,
 4 Mestre, 5 Grao-Mestre); para fixar, /rs_botSkill 1 a 4 (0 volta a seguir

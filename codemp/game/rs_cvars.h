@@ -71,6 +71,8 @@ RS_CVAR( rs_pistolRule,			"1",		RS_RULE,	"Estilo Saber & Blaster Pistol: golpes 
 RS_CVAR( rs_pistolRate,			"130",		RS_RULE,	"Saber & Blaster Pistol: cadência da pistola, em % da pistola comum (130 = um tiro a cada 615 ms em vez de 800)" )
 RS_CVAR( rs_pistolSpeed,			"130",		RS_RULE,	"Saber & Blaster Pistol: velocidade do tiro, em % da pistola comum (130 = 2080 unidades por segundo em vez de 1600)" )
 RS_CVAR( rs_gunRunSpread,		"3",		RS_RULE,	"Dispersão a mais, em graus, ao atirar no ar ou ainda correndo (parado ou andando não muda; 0 = nenhuma)" )
+RS_CVAR( rs_lightningBlock,		"3",		RS_RULE,	"Defesa de sabre que segura o Relâmpago da Força na guarda erguida ou no swingblock, de frente, sem dano nenhum (0 = nunca, como no JKA)" )
+RS_CVAR( rs_lightningForce,		"10",		RS_RULE,	"Pontos de Força por segundo que defender o Relâmpago gasta. Sem Força, ele passa (0 = de graça)" )
 RS_CVAR( rs_shotPosture,			"20",		RS_RULE,	"Defender tiros: Postura cobrada, em % do dano do tiro (ruim, perfeito e pesada mudam como nos golpes). Em 1 s, nunca mais que um golpe (0 = de graça)" )
 RS_CVAR( rs_gunPerfectMult,		"150",		RS_RULE,	"Dano, em %, do tiro devolvido pelo sabre com a guarda na janela do perfeito (100 = igual ao tiro comum)" )
 RS_CVAR( rs_gunPerfectAim,		"1",		RS_RULE,	"Tiro devolvido no perfeito vai para a mira de quem defendeu: todos com Defesa de sabre 3, um por guarda com 1 ou 2 (0 = rumo do JKA)" )

@@ -1182,6 +1182,12 @@ qboolean RS_KickRollReady( gentity_t *ent ) {
 		&& ( cmd->forwardmove || cmd->rightmove ) ) ? qtrue : qfalse;
 }
 
+// bloqueio seguro durante o próprio golpe, no chão
+static qboolean RS_SwingBlocking( const playerState_t *ps ) {
+	return ( rsParams.rs_swingBlock && !RS_OffBalance( ps ) && ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK )
+		&& ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
+}
+
 /*
 RS_GuardStopsMelee (1.0.3)
 
@@ -1209,8 +1215,7 @@ qboolean RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target ) {
 		return qfalse;
 
 	guard = RS_IsGuarding( ps );
-	swingBlock = ( rsParams.rs_swingBlock && !RS_OffBalance( ps ) && ( ps->stats[STAT_RS_FLAGS2] & RS_FLAG2_SWINGBLOCK )
-		&& ps->groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
+	swingBlock = RS_SwingBlocking( ps );
 	if ( !guard && !swingBlock )
 		return qfalse;
 	if ( !RS_InBlockArc( target, attacker ) )
@@ -1233,6 +1238,72 @@ qboolean RS_GuardStopsMelee( gentity_t *attacker, gentity_t *target ) {
 		RS_NoteAttacked( attacker );	// 1.3.2: chute ou soco defendido
 	if ( gain > 0 && RS_AddPosture( ps, gain ) )
 		RS_ApplyBreak( target, attacker );
+	return qtrue;
+}
+
+/*
+RS_GuardStopsLightning, 1.3.2 (pedido do Bruno, como no MB2)
+
+Com Defesa de sabre rs_lightningBlock (3), a guarda erguida ou o swingblock, de
+frente, segura o Relâmpago da Força inteiro: nem dano nem choque. Não é questão
+de tempo: basta estar defendendo. Gasta rs_lightningForce pontos de Força por
+segundo, que também não voltam enquanto isso; sem Força, o raio passa. Não mexe
+na Postura. msec = quanto tempo de raio este toque vale; absorbed = Absorver
+ligado, que já cuida da Força do jeito do JKA.
+*/
+qboolean RS_CanBlockLightning( gentity_t *attacker, gentity_t *target ) {
+	playerState_t *ps;
+
+	if ( !rsParams.rs_enable || rsParams.rs_lightningBlock <= 0 )
+		return qfalse;
+	if ( !attacker || !attacker->client || !target || !target->client || target == attacker )
+		return qfalse;
+	ps = &target->client->ps;
+	return ( ps->stats[STAT_HEALTH] > 0 && !RS_PostureBroken( ps ) && ps->fd.forcePowerLevel[FP_SABER_DEFENSE] >= rsParams.rs_lightningBlock
+		&& ( rsParams.rs_lightningForce <= 0 || ps->fd.forcePower > 0 ) ) ? qtrue : qfalse;
+}
+
+qboolean RS_GuardStopsLightning( gentity_t *attacker, gentity_t *target, int msec, qboolean absorbed ) {
+	playerState_t	*ps;
+
+	if ( !RS_CanBlockLightning( attacker, target ) )
+		return qfalse;
+	ps = &target->client->ps;
+	if ( ( !RS_IsGuarding( ps ) && !RS_SwingBlocking( ps ) ) || !RS_InBlockArc( target, attacker ) )
+		return qfalse;
+
+	if ( rsParams.rs_lightningForce > 0 && !absorbed ) {
+		target->client->rs.lightningMilli += rsParams.rs_lightningForce * msec;
+		ps->fd.forcePower -= target->client->rs.lightningMilli / 1000;
+		target->client->rs.lightningMilli %= 1000;
+		if ( ps->fd.forcePower < 0 )
+			ps->fd.forcePower = 0;
+		if ( ps->fd.forcePowerRegenDebounceTime < level.time + 300 )
+			ps->fd.forcePowerRegenDebounceTime = level.time + 300;
+	}
+	RS_NoteAttacked( target );
+
+	// faísca em algum ponto da lâmina, e o som do choque no sabre
+	if ( level.time >= target->client->rs.lightningNext || level.time < target->client->rs.lightningNext - 1000 ) {
+		const bladeInfo_t	*blade = &target->client->saber[0].blade[0];
+		vec3_t				org, dir;
+		gentity_t			*te;
+
+		if ( blade->lengthMax > 0.0f && Distance( blade->muzzlePoint, ps->origin ) < 96.0f )
+			VectorMA( blade->muzzlePoint, blade->lengthMax * flrand( 0.25f, 0.85f ), blade->muzzleDir, org );
+		else
+			VectorCopy( ps->origin, org );
+		VectorSubtract( attacker->client->ps.origin, org, dir );
+		VectorNormalize( dir );
+		te = G_TempEntity( org, EV_SABER_BLOCK );	// eventParm 0: a faísca do tiro aparado
+		VectorCopy( org, te->s.origin );
+		VectorCopy( dir, te->s.angles );
+		te->s.eventParm = 0;
+		if ( !Q_irand( 0, 1 ) )
+			G_Sound( target, CHAN_AUTO, G_SoundIndex( va( "sound/weapons/force/lightninghit%i", Q_irand( 1, 3 ) ) ) );
+		target->client->rs.lightningNext = level.time + 100;
+		RS_DebugPrint( target, attacker, "^3RESOLVE^7 RELAMPAGO | %s ^7defendeu o de %s ^7| Forca %d", RS_Name( target ), RS_Name( attacker ), ps->fd.forcePower );
+	}
 	return qtrue;
 }
 

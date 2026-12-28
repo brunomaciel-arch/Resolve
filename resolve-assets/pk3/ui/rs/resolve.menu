@@ -436,9 +436,23 @@
 		}
 		itemDef
 		{
+			name		"combat_4"
+			group		"rs_combat"
+			type			12
+			rect			236 164 372 19
+			rsStyle			3		// ROW
+			text		@RS_CB_LIGHT
+			cvar		"rs_lightningBlock"
+			cvarFloatList	{ @RS_CB_LG0 0 @RS_CB_LG1 1 @RS_CB_LG2 2 @RS_CB_LG3 3 }
+			descText		@RS_CB_LIGHT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			group		"rs_combat"
 			type			0
-			rect			236 167 372 14
+			rect			236 186 372 14
 			rsStyle			6		// SECTION
 			text		@RS_CB_SWING
 			decoration
@@ -446,10 +460,10 @@
 		}
 		itemDef
 		{
-			name		"combat_5"
+			name		"combat_6"
 			group		"rs_combat"
 			type			12
-			rect			236 182 372 19
+			rect			236 201 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_REPEAT
 			cvar		"rs_repeatDrop"
@@ -460,10 +474,10 @@
 		}
 		itemDef
 		{
-			name		"combat_6"
+			name		"combat_7"
 			group		"rs_combat"
 			type			12
-			rect			236 201 372 19
+			rect			236 220 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_FEINT
 			cvar		"rs_feintLimit"
@@ -474,10 +488,10 @@
 		}
 		itemDef
 		{
-			name		"combat_7"
+			name		"combat_8"
 			group		"rs_combat"
 			type			12
-			rect			236 220 372 19
+			rect			236 239 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_COST
 			cvar		"rs_feintPosture"
@@ -490,7 +504,7 @@
 		{
 			group		"rs_combat"
 			type			0
-			rect			236 242 372 14
+			rect			236 261 372 14
 			rsStyle			6		// SECTION
 			text		@RS_CB_KICK
 			decoration
@@ -498,10 +512,10 @@
 		}
 		itemDef
 		{
-			name		"combat_9"
+			name		"combat_10"
 			group		"rs_combat"
 			type			12
-			rect			236 257 372 19
+			rect			236 276 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KICKKEY
 			cvar		"rs_kick"
@@ -512,10 +526,10 @@
 		}
 		itemDef
 		{
-			name		"combat_10"
+			name		"combat_11"
 			group		"rs_combat"
 			type			12
-			rect			236 276 372 19
+			rect			236 295 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KWAIT
 			cvar		"rs_kickWait"
@@ -526,10 +540,10 @@
 		}
 		itemDef
 		{
-			name		"combat_11"
+			name		"combat_12"
 			group		"rs_combat"
 			type			12
-			rect			236 295 372 19
+			rect			236 314 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KPERF
 			cvar		"rs_kickPerfect"
@@ -540,10 +554,10 @@
 		}
 		itemDef
 		{
-			name		"combat_12"
+			name		"combat_13"
 			group		"rs_combat"
 			type			12
-			rect			236 314 372 19
+			rect			236 333 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_KROLL
 			cvar		"rs_kickRoll"
@@ -556,7 +570,7 @@
 		{
 			group		"rs_combat"
 			type			0
-			rect			236 336 372 14
+			rect			236 355 372 14
 			rsStyle			6		// SECTION
 			text		@RS_CB_POST
 			decoration
@@ -564,10 +578,10 @@
 		}
 		itemDef
 		{
-			name		"combat_14"
+			name		"combat_15"
 			group		"rs_combat"
 			type			12
-			rect			236 351 372 19
+			rect			236 370 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_BRKT
 			cvar		"rs_breakTime"
@@ -578,10 +592,10 @@
 		}
 		itemDef
 		{
-			name		"combat_15"
+			name		"combat_16"
 			group		"rs_combat"
 			type			12
-			rect			236 370 372 19
+			rect			236 389 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_BRKP
 			cvar		"rs_breakPosture"
@@ -592,10 +606,10 @@
 		}
 		itemDef
 		{
-			name		"combat_16"
+			name		"combat_17"
 			group		"rs_combat"
 			type			12
-			rect			236 389 372 19
+			rect			236 408 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_DELAY
 			cvar		"rs_postureDelay"
@@ -606,10 +620,10 @@
 		}
 		itemDef
 		{
-			name		"combat_17"
+			name		"combat_18"
 			group		"rs_combat"
 			type			12
-			rect			236 408 372 19
+			rect			236 427 372 19
 			rsStyle			3		// ROW
 			text		@RS_CB_DECAY
 			cvar		"rs_postureDecay"
@@ -1703,9 +1717,23 @@
 		}
 		itemDef
 		{
+			name		"fx_5"
+			group		"rs_fx"
+			type			12
+			rect			236 196 372 20
+			rsStyle			3		// ROW
+			text		@RS_FX_LIGHTS
+			cvar		"rs_saberLights"
+			cvarFloatList	{ @RS_FX_L4 4 @RS_FX_L8 8 @RS_FX_L16 16 @RS_FX_L0 0 }
+			descText		@RS_FX_LIGHTS_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			group		"rs_fx"
 			type			0
-			rect			236 206 372 14
+			rect			236 227 372 14
 			rsStyle			6		// SECTION
 			text		@RS_FX_DEATH
 			decoration
@@ -1713,10 +1741,10 @@
 		}
 		itemDef
 		{
-			name		"fx_6"
+			name		"fx_7"
 			group		"rs_fx"
 			type			12
-			rect			236 224 372 20
+			rect			236 245 372 20
 			rsStyle			3		// ROW
 			text		@RS_FX_DISM
 			cvar		"rs_dismemberView"
@@ -1727,10 +1755,10 @@
 		}
 		itemDef
 		{
-			name		"fx_7"
+			name		"fx_8"
 			group		"rs_fx"
 			type			12
-			rect			236 245 372 20
+			rect			236 266 372 20
 			rsStyle			3		// ROW
 			text		@RS_FX_RAG
 			cvar		"rs_ragdoll"
@@ -1741,10 +1769,10 @@
 		}
 		itemDef
 		{
-			name		"fx_8"
+			name		"fx_9"
 			group		"rs_fx"
 			type			10
-			rect			236 266 372 20
+			rect			236 287 372 20
 			rsStyle			3		// ROW
 			text		@RS_FX_PUSH
 			cvarFloat		"rs_ragdollPush" 1 0 2.5
@@ -1756,7 +1784,7 @@
 		{
 			group		"rs_fx"
 			type			0
-			rect			236 297 372 14
+			rect			236 318 372 14
 			rsStyle			6		// SECTION
 			text		@RS_FX_HOLSTER
 			decoration
@@ -1764,10 +1792,10 @@
 		}
 		itemDef
 		{
-			name		"fx_10"
+			name		"fx_11"
 			group		"rs_fx"
 			type			12
-			rect			236 315 372 20
+			rect			236 336 372 20
 			rsStyle			3		// ROW
 			text		@RS_FX_HOLS
 			cvar		"rs_holster"
@@ -1778,10 +1806,10 @@
 		}
 		itemDef
 		{
-			name		"fx_11"
+			name		"fx_12"
 			group		"rs_fx"
 			type			12
-			rect			236 336 372 20
+			rect			236 357 372 20
 			rsStyle			3		// ROW
 			text		@RS_FX_HAUTO
 			cvar		"rs_holsterAuto"
@@ -1794,10 +1822,10 @@
 		}
 		itemDef
 		{
-			name		"fx_12"
+			name		"fx_13"
 			group		"rs_fx"
 			type			12
-			rect			236 357 372 20
+			rect			236 378 372 20
 			rsStyle			3		// ROW
 			text		@RS_FX_HHOLD
 			cvar		"rs_holsterHold"
@@ -1808,10 +1836,10 @@
 		}
 		itemDef
 		{
-			name		"fx_13"
+			name		"fx_14"
 			group		"rs_fx"
 			type			12
-			rect			236 378 372 20
+			rect			236 399 372 20
 			rsStyle			3		// ROW
 			text		@RS_FX_STAFFPOS
 			cvar		"rs_holsterStaff"
@@ -1824,7 +1852,7 @@
 		{
 			group		"rs_fx"
 			type			0
-			rect			236 405 372 24
+			rect			236 426 372 24
 			rsStyle			7		// TEXT
 			text		@RS_FX_NOTE
 			font			7

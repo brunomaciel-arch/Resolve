@@ -614,6 +614,43 @@ static void RsSweep( rsBladeHist_t *h, centity_t *cent, const vec3_t org, const 
 }
 
 /*
+Luz dos sabres, 1.3.2: cada lâmina acesa ilumina o cenário, e é o que mais pesa com muitos
+sabres na tela (o motor redesenha as paredes para cada luz e aceita 32 no máximo). Ficam as
+rs_saberLights mais próximas da câmera; as da beira do limite saem aos poucos, sem piscar.
+Devolve quanto acender (0 a 1). A conta usa as distâncias do quadro anterior.
+*/
+#define RS_LIGHTS_MAX	128
+
+float CG_RsSaberLight( const vec3_t mid ) {
+	static float	dist[RS_LIGHTS_MAX], cut = -1.0f;
+	static int		count, frame = -1;
+	float			d = Distance( mid, cg.refdef.vieworg );
+	int				max = rs_saberLights.integer, i, k;
+
+	if ( cg.clientFrame != frame ) {
+		cut = -1.0f;
+		if ( max > 0 && count > max ) {		// a distância da de número "max"
+			for ( i = 0; i <= max; i++ )
+				for ( k = i + 1; k < count; k++ )
+					if ( dist[k] < dist[i] ) {
+						float t = dist[i];
+						dist[i] = dist[k];
+						dist[k] = t;
+					}
+			cut = dist[max];
+		}
+		count = 0;
+		frame = cg.clientFrame;
+	}
+	if ( count < RS_LIGHTS_MAX )
+		dist[count++] = d;
+	if ( cut < 0.0f )
+		return 1.0f;
+	return Com_Clamp( 0.0f, 1.0f, ( cut - d ) / ( cut * 0.15f + 1.0f ) );
+}
+
+
+/*
 Desenha a lâmina (núcleo + halo) e, com rs_trail 2 ou 3, o rastro do golpe.
 rgb: cor do halo e da luz, de 0 a 1.
 */
@@ -621,6 +658,7 @@ void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, 
 	refEntity_t	re;
 	vec3_t		mid, rgb;
 	const float	white = CG_RsBladeWhite( cent->currentState.number );	// 1.3.1: acabou de fazer um perfeito
+	float	lit;
 	float		mult, dist, px, rGlow, rCore, flick, bright = 1.0f;
 	int			i, seed = cent->currentState.number * 7 + saberNum * 3 + bladeNum;
 
@@ -653,8 +691,8 @@ void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, 
 		rGlow *= Com_Clamp( 0.7f, 1.0f, 1.6f - a * a );
 	}
 
-	if ( doLight )
-		trap->R_AddLightToScene( mid, len * 1.4f + 1.5f + 1.5f * flick, 0.15f + 0.85f * rgb[0], 0.15f + 0.85f * rgb[1], 0.15f + 0.85f * rgb[2] );
+	if ( doLight && ( lit = CG_RsSaberLight( mid ) ) > 0.0f )
+		trap->R_AddLightToScene( mid, ( len * 1.4f + 1.5f + 1.5f * flick ) * lit, 0.15f + 0.85f * rgb[0], 0.15f + 0.85f * rgb[1], 0.15f + 0.85f * rgb[2] );
 
 	memset( &re, 0, sizeof( re ) );
 	re.renderfx = rfx;

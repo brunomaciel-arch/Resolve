@@ -17,7 +17,15 @@ Combat with a higher skill ceiling. Every rule has its own cvar and a place in t
 - **Rolling away from a kick** after 0.4 s, in any direction, diagonals included (`rs_kickRoll`). Other falls keep 0.7 s.
 - **The staff can be thrown** with the alternate attack. Both blades stay lit, but only one deals damage in flight
   (`rs_throwOneBlade`).
+- **Saber Defense 3 blocks Force Lightning**: facing it, with the guard up or in a swingblock, no damage at all. It spends 10
+  Force points per second, and hurts when they run out (`rs_lightningBlock`, `rs_lightningForce`).
 - **Combat** tab in the F7 menu.
+
+### Fixed
+- **Camera spinning** in the Shoulder and Cinematic presets, at high FPS. The shoulder offset was added again every frame.
+- **Bots stuck against walls** when backing off with high Posture. They now go along the wall, or fight when cornered.
+- **Lower FPS with many bots.** Bodies that have settled are no longer calculated, collision tests skip whoever is out of the
+  way, and only the 8 nearest sabers light the scene (`rs_saberLights`, **F7 › Effects**). In a test with 20 bots: 11% more FPS.
 
 ### Changed
 - **Pressing block again within 0.4 s** after a guard that blocked nothing no longer renews it: its time goes on, with no

@@ -239,10 +239,16 @@ static void CG_ClipMoveToEntities ( const vec3_t start, const vec3_t mins, const
 	vec3_t		origin, angles;
 	centity_t	*cent;
 	centity_t	*ignored = NULL;
+	vec3_t		sweepMins, sweepMaxs;	// RESOLVE 1.3.2: a caixa que o traco inteiro percorre
 
 	if (skipNumber != -1 && skipNumber != ENTITYNUM_NONE)
 	{
 		ignored = &cg_entities[skipNumber];
+	}
+
+	for ( i = 0 ; i < 3 ; i++ ) {	// RESOLVE
+		sweepMins[i] = Q_min( start[i], end[i] ) + ( mins ? mins[i] : 0.0f ) - 2.0f;
+		sweepMaxs[i] = Q_max( start[i], end[i] ) + ( maxs ? maxs[i] : 0.0f ) + 2.0f;
 	}
 
 	for ( i = 0 ; i < cg_numSolidEntities ; i++ ) {
@@ -285,6 +291,13 @@ static void CG_ClipMoveToEntities ( const vec3_t start, const vec3_t mins, const
 											cent->currentState.number, MASK_PLAYERSOLID, NULL);
 				cent->m_pVehicle->m_vOrientation = old;
 			}
+
+			// RESOLVE 1.3.2: longe do caminho, o resultado seria "nao bateu": nem pergunta ao motor.
+			// Com 20 personagens eram milhares de testes por quadro (queda de FPS, relato do Dixxxie)
+			if ( cent->lerpOrigin[0] + bmins[0] > sweepMaxs[0] || cent->lerpOrigin[0] + bmaxs[0] < sweepMins[0]
+				|| cent->lerpOrigin[1] + bmins[1] > sweepMaxs[1] || cent->lerpOrigin[1] + bmaxs[1] < sweepMins[1]
+				|| cent->lerpOrigin[2] + bmins[2] > sweepMaxs[2] || cent->lerpOrigin[2] + bmaxs[2] < sweepMins[2] )
+				continue;
 
 			cmodel = trap->CM_TempModel( bmins, bmaxs, 0 );
 			VectorCopy( vec3_origin, angles );

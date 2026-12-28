@@ -170,6 +170,10 @@ POSTURE
   deals extra damage, and each one in a row sounds a note higher.
   Everything is optional in F7 > Guard and Posture (/rs_shake 0 = no shake).
 - Force Push and Pull only knock down someone at 80+ posture.
+- SABER DEFENSE 3 BLOCKS LIGHTNING: face it with the guard up, or in a
+  swingblock, and it deals no damage. It spends 10 Force points per second;
+  with no Force left, it hurts (/rs_lightningBlock 3, 0 = never;
+  /rs_lightningForce 10, 0 = free).
 - No Force power turns anyone's saber off.
 
 
@@ -192,7 +196,8 @@ swing that whiffed, a guard held too long or high posture. From Master up,
 if you raise your guard in time for a perfect, the bot feints and waits;
 in the middle of its own swing, it feints so it can defend. They step out
 of the way of unblockable specials and do not throw the saber up close.
-With high posture they back off. Now and then (less at high skill) a bot
+With high posture they back off along the walls, and fight when cornered.
+Lightning: they raise the guard, or step aside. Now and then (less at high skill) a bot
 raises its guard early on purpose: that is the time to catch its poor
 block. Skill follows /addbot (1-2 Apprentice, 3 Knight, 4 Master, 5 Grand
 Master); to force one, /rs_botSkill 1 to 4 (0 goes back to /addbot).

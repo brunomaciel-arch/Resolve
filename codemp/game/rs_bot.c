@@ -102,6 +102,8 @@ qboolean PM_InKnockDown( playerState_t *ps );
 #define RS_AI_STRIKE			76		// distância em que o golpe do bot alcança
 #define RS_AI_KICK_RANGE		66		// 1.3.2: distância em que o chute alcança, com o passo (rs_kickStep)
 #define RS_AI_KICK_IMPACT		250		// ms do começo do chute até o pé chegar
+#define RS_AI_BACK_MS			200		// 1.3.2: de quanto em quanto tempo escolhe por onde recuar
+#define RS_AI_BACK_RANGE		144.0f	//   e até onde olha
 #define RS_AI_RETREAT_MS		6000	// 1.3.2: quanto recua de uma vez com a Postura alta
 #define RS_AI_TOO_CLOSE		48		// mais perto que isso: dá um passo para trás
 #define RS_AI_EVADE_RANGE		220		// especial imbloqueável vindo de até esta distância: sai da frente
@@ -192,6 +194,12 @@ typedef struct rsAIState_s {
 	int			shotArrive;			// quando chega (ou chegou) o último tiro visto
 	int			shotGap;			// ms entre os dois últimos: o ritmo de quem atira
 	qboolean	shotHold;			// a guarda de agora é contra tiros
+	int			backAt;				// 1.3.2: quando escolheu por onde recuar
+	float		backAngle;			//   ângulo a partir de "direto para trás" (positivo = para a esquerda do adversário)
+	qboolean	backStuck;			//   encurralado: nenhuma direção tem espaço
+	int			boltSince;			// 1.3.2: desde quando apanha do Relâmpago
+	int			boltLast;			//   e a última vez que o viu
+	qboolean	boltBlock;			//   decidiu defender este
 	qboolean	shotRest;			// Postura alta demais: não defende tiros até baixar
 	int			dodgeUntil;			// saindo da linha do tiro
 	int			dodgeDir;
@@ -467,6 +475,68 @@ static qboolean RS_AIGroundAt( gentity_t *ent, const vec3_t moveDir ) {
 	return ( tr.fraction < 1.0f ) ? qtrue : qfalse;
 }
 
+// Quanto dá para andar nessa direção antes de uma parede (ou de outra pessoa), até "range"
+static float RS_AIFreeDist( gentity_t *ent, const vec3_t dir, float range ) {
+	trace_t	tr;
+	vec3_t	mins, maxs, end;
+
+	if ( !trap || !trap->Trace )
+		return range;
+	VectorSet( mins, -15.0f, -15.0f, DEFAULT_MINS_2 + STEPSIZE );	// degrau não é parede
+	VectorSet( maxs, 15.0f, 15.0f, DEFAULT_MAXS_2 );
+	VectorMA( ent->client->ps.origin, range, dir, end );
+	trap->Trace( &tr, ent->client->ps.origin, mins, maxs, end, ent->s.number, MASK_PLAYERSOLID, qfalse, 0, 0 );
+	if ( tr.startsolid || tr.allsolid )
+		return range;	// colado em alguém: não dá para saber, segue como antes
+	return range * tr.fraction;
+}
+
+/*
+1.3.2 (relato do Dixxxie): com a Postura alta o bot só andava para trás, até ficar preso na
+parede, de costas para nada e sem atacar. Agora ele olha o espaço para trás, nas diagonais e
+dos lados, e recua contornando. Encurralado, devolve qfalse: melhor lutar.
+Escolhe a cada RS_AI_BACK_MS, preferindo manter o lado, para não tremer.
+*/
+static qboolean RS_AIBackOff( gentity_t *ent, rsAIState_t *st, const vec3_t dir, float *approach, float *strafe ) {
+	static const float	angles[] = { 0.0f, 45.0f, -45.0f, 90.0f, -90.0f };
+	static const float	weight[] = { 1.0f, 0.85f, 0.85f, 0.6f, 0.6f };
+	float				a;
+	int					i;
+
+	if ( level.time - st->backAt >= RS_AI_BACK_MS || level.time < st->backAt ) {
+		float	best = 0.0f, bestAngle = 0.0f, bestFree = 0.0f;
+
+		for ( i = 0; i < (int)ARRAY_LEN( angles ); i++ ) {
+			vec3_t	d;
+			float	r = DEG2RAD( angles[i] ), free, score;
+
+			VectorSet( d, -dir[0] * cosf( r ) - dir[1] * sinf( r ), -dir[1] * cosf( r ) + dir[0] * sinf( r ), 0.0f );
+			free = RS_AIGroundAt( ent, d ) ? RS_AIFreeDist( ent, d, RS_AI_BACK_RANGE ) : 0.0f;
+			score = free * weight[i];
+			if ( angles[i] * st->backAngle > 0.0f )
+				score *= 1.25f;
+			if ( score > best ) {
+				best = score;
+				bestAngle = angles[i];
+				bestFree = free;
+			}
+			if ( !i && free >= RS_AI_BACK_RANGE * 0.98f )
+				break;		// atrás está livre: nem precisa olhar o resto
+		}
+		st->backAt = level.time;
+		st->backAngle = bestAngle;
+		st->backStuck = ( bestFree < 40.0f ) ? qtrue : qfalse;
+	}
+	if ( st->backStuck )
+		return qfalse;
+	a = DEG2RAD( st->backAngle );
+	if ( st->backAngle != 0.0f ) {
+		*approach = -cosf( a );
+		*strafe = sinf( a );
+	}
+	return qtrue;
+}
+
 /*
 Troca o movimento do comando: approach > 0 vai na direção do adversário,
 < 0 se afasta; strafe > 0 circula para a esquerda dele. Os números do
@@ -479,9 +549,20 @@ static void RS_AIMove( gentity_t *ent, usercmd_t *ucmd, const vec3_t dir, float 
 	VectorSet( perp, -dir[1], dir[0], 0.0f );
 
 	if ( approach < 0.0f ) {
-		VectorScale( dir, -1.0f, back );
-		if ( !RS_AIGroundAt( ent, back ) )
+		rsAIState_t *st = &rsAI[ent->s.number];
+
+		if ( RS_AIBackOff( ent, st, dir, &approach, &strafe ) ) {
+			VectorScale( dir, -1.0f, back );
+			if ( st->backAngle == 0.0f && !RS_AIGroundAt( ent, back ) )
+				approach = 0.0f;
+		}
+		else {
 			approach = 0.0f;
+			if ( st->retreatUntil > level.time ) {	// encurralado: larga o recuo e volta à luta
+				st->retreatUntil = 0;
+				st->retreatSince = level.time - RS_AI_RETREAT_MS;
+			}
+		}
 	}
 	if ( strafe != 0.0f ) {
 		VectorScale( perp, strafe > 0.0f ? 1.0f : -1.0f, side );
@@ -883,6 +964,75 @@ static int RS_AIShotCost( const playerState_t *ps, int damage, int redAt ) {
 	return (int)( cost + 1.0f );
 }
 
+// Alguém me acertando (ou quase) com o Relâmpago da Força. Nível 3 é um cone de 300; os outros, uma linha.
+static gentity_t *RS_AIFindLightning( gentity_t *ent ) {
+	const playerState_t	*ps = &ent->client->ps;
+	int					i;
+
+	for ( i = 0; i < level.num_entities; i++ ) {
+		gentity_t	*e = &g_entities[i];
+		qboolean	wide;
+		vec3_t		dir, fwd;
+		float		dist;
+
+		if ( e == ent || !e->inuse || !e->client || e->health <= 0 || !( e->client->ps.fd.forcePowersActive & ( 1 << FP_LIGHTNING ) ) )
+			continue;
+		if ( ( OnSameTeam( ent, e ) && !g_friendlyFire.integer ) || !RS_SameDim( ent, e ) )
+			continue;
+		wide = ( e->client->ps.fd.forcePowerLevel[FP_LIGHTNING] > FORCE_LEVEL_2 ) ? qtrue : qfalse;
+		VectorSubtract( ps->origin, e->client->ps.origin, dir );
+		dist = VectorNormalize( dir );
+		if ( dist > ( wide ? 340.0f : 2048.0f ) )
+			continue;
+		AngleVectors( e->client->ps.viewangles, fwd, NULL, NULL );
+		if ( DotProduct( dir, fwd ) < ( wide ? 0.45f : 0.97f ) )
+			continue;
+		return e;
+	}
+	return NULL;
+}
+
+/*
+Relâmpago (1.3.2): quem pode segurar ergue a guarda, depois do tempo de reação do nível
+e com a mesma chance de um tiro, e fica nela enquanto o raio durar. Quem não pode
+(Defesa baixa, sem Força) sai de lado. Devolve qtrue se cuidou da guarda.
+*/
+static qboolean RS_AILightning( gentity_t *ent, rsAIState_t *st, int skill ) {
+	const rsAIProfile_t	*pr = &rsAIProfile[skill];
+	const playerState_t	*ps = &ent->client->ps;
+	gentity_t			*e = RS_AIFindLightning( ent );
+	int					now = level.time;
+
+	if ( !e )
+		return qfalse;
+	if ( now - st->boltLast > 600 || now < st->boltLast ) {	// começou agora
+		st->boltSince = now;
+		st->boltBlock = ( Q_irand( 1, 100 ) <= pr->shotBlock ) ? qtrue : qfalse;
+	}
+	st->boltLast = now;
+	if ( now - st->boltSince < pr->reactMs )
+		return qfalse;
+	// ao alcance do sabre, golpear quem está com a mão ocupada resolve melhor
+	if ( skill >= 2 && !st->holding && Distance( e->client->ps.origin, ps->origin ) <= RS_AI_STRIKE )
+		return qfalse;
+	if ( !st->boltBlock || !RS_CanBlockLightning( e, ent ) ) {
+		if ( skill >= 2 && now >= st->dodgeUntil && Q_irand( 1, 100 ) <= pr->shotDodge ) {
+			st->dodgeUntil = now + 400;
+			st->dodgeDir = Q_irand( 0, 1 ) ? 1 : -1;
+		}
+		return qfalse;
+	}
+	if ( !st->holding && !st->pressAt ) {
+		st->shotHold = qtrue;
+		st->pressAt = now;
+		if ( rs_debug.integer >= 2 )
+			RS_DebugPrint( ent, e, "^3RESOLVE^7 bot %s ^7(nivel %d) ergue a guarda contra o relampago", RS_Name( ent ), skill );
+	}
+	if ( st->releaseAt < now + 250 )
+		st->releaseAt = now + 250;
+	return qtrue;
+}
+
 /*
 Decide o que fazer com os tiros. Usa a mesma guarda dos golpes (holding,
 pressAt, releaseAt): aqui só se marca quando apertar e quando soltar.
@@ -916,6 +1066,8 @@ static void RS_AIShots( gentity_t *ent, rsAIState_t *st, int skill, qboolean swo
 		st->shotHold = qfalse;
 		return;
 	}
+	if ( RS_AILightning( ent, st, skill ) )
+		return;
 
 	shot = RS_AIFindShot( ent, &eta, &side );
 	if ( shot ) {
@@ -1320,9 +1472,17 @@ void RS_AIUserCmd( gentity_t *ent, usercmd_t *ucmd ) {
 		st->phase = RS_DUEL_SPACE;
 		st->nextAttack = 0;
 		if ( st->retreatUntil > now && !RS_PostureBroken( ps ) ) {
-			if ( ucmd->forwardmove > -100 )
+			if ( ps->groundEntityNum != ENTITYNUM_NONE && !ps->m_iVehicleNum ) {	// 1.3.2: contorna a parede
+				vec3_t	ang, look;
+
+				VectorSet( ang, 0.0f, ps->viewangles[YAW], 0.0f );
+				AngleVectors( ang, look, NULL, NULL );
+				RS_AIMove( ent, ucmd, look, -1.0f, 0.0f, qfalse );
+			}
+			else if ( ucmd->forwardmove > -100 )
 				ucmd->forwardmove = -100;
-			ucmd->buttons &= ~BUTTON_ATTACK;
+			if ( st->retreatUntil > now )	// encurralado, RS_AIMove desiste do recuo
+				ucmd->buttons &= ~BUTTON_ATTACK;
 		}
 		// tiros (1.3.0): sai da linha, ou anda devagar na guarda (pesada: custa metade)
 		if ( ent->s.number < MAX_CLIENTS && !RS_PostureBroken( ps ) && ps->groundEntityNum != ENTITYNUM_NONE && !ps->m_iVehicleNum ) {

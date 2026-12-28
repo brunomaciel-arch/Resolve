@@ -1727,6 +1727,9 @@ void ForceLightningDamage( gentity_t *self, gentity_t *traceEnt, vec3_t dir, vec
 					}
 				}
 
+				if ( RS_GuardStopsLightning( self, traceEnt, 50, ( modPowerLevel != -1 ) ? qtrue : qfalse ) )	// RESOLVE 1.3.2: 50 = FORCE_DEBOUNCE_TIME
+					return;
+
 				if ( self->client->ps.weapon == WP_MELEE
 					&& self->client->ps.fd.forcePowerLevel[FP_LIGHTNING] > FORCE_LEVEL_2 )
 				{//2-handed lightning

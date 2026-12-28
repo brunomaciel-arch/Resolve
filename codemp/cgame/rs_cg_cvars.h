@@ -79,6 +79,7 @@ RS_CVAR( rs_trailTime,		"18",	CVAR_ARCHIVE,	"Duração do rastro do Resolve, em 
 RS_CVAR( rs_trailTimeSharp,	"10",	CVAR_ARCHIVE,	"Duração do rastro preciso (rs_trail 3), em ms (3 a 40; igual em qualquer taxa de quadros)" )
 RS_CVAR( rs_bladeGlow,		"1.0",	CVAR_ARCHIVE,	"Tamanho do brilho em volta da lâmina do Resolve (0.2 a 3.0)" )
 RS_CVAR( rs_bladeCore,		"1.0",	CVAR_ARCHIVE,	"Grossura do núcleo branco da lâmina do Resolve (0.3 a 3.0)" )
+RS_CVAR( rs_saberLights,		"8",	CVAR_ARCHIVE,	"Quantos sabres, os mais próximos, iluminam o cenário ao mesmo tempo: com muitos, é o que mais pesa no FPS (0 = todos)" )
 RS_CVAR( rs_ragdoll,			"1",	CVAR_ARCHIVE,	"Corpo solto (ragdoll) na morte de personagens humanos, empurrado pelo golpe (1 = ligado)" )
 RS_CVAR( rs_ragdollPush,		"1.0",	CVAR_ARCHIVE,	"Força do empurrão do golpe no corpo solto (0 = nenhuma, 1.0 = normal, até 3.0)" )
 RS_CVAR( rs_dismemberView,	"2",	CVAR_ARCHIVE,	"Desmembramento que você vê: 0 = nada, 1 = só braços, mãos e pernas, 2 = tudo; o servidor decide se há corte (rs_dismember)" )

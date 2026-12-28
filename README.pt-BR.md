@@ -206,6 +206,8 @@ do sabre.
   onde o Jedi Academy manda.
 - **Defender tiros custa Postura**: um quinto do dano deles, quase o triplo disso com a guarda no vermelho, e metade na
   guarda pesada. Um segundo de tiros nunca custa mais que um golpe de sabre.
+- **Defesa de sabre 3 segura o Relâmpago da Força**: de frente, com a guarda erguida ou no swingblock, ele não causa dano.
+  Gasta 10 pontos de Força por segundo; sem Força, ele passa.
 - **Coldre sozinho**: 8 segundos sem mirar nem atirar e a pistola vai para a perna, as outras armas para as costas. Mirar
   traz de volta na hora.
 - **HUD**: nome, munição em segmentos e uma tira de troca de armas, poderes e itens no estilo do Resolve.
@@ -299,7 +301,8 @@ percebem as suas fintas nos níveis altos e usam o swingblock para voltar à gua
 `/addbot`, ou fica fixo com `/rs_botSkill 1-4`.
 
 Eles também defendem tiros, e os tiros também custam a Postura deles. O Aprendiz insiste até a guarda quebrar. Os
-outros param antes e desviam até a Postura baixar (`/rs_botShots 0` desliga).
+outros param antes e desviam até a Postura baixar (`/rs_botShots 0` desliga). Com a Postura alta, recuam contornando as
+paredes, e lutam quando não há saída. Contra o Relâmpago da Força, erguem a guarda ou saem da frente.
 
 ### Sabre: visual, rastro e cor
 

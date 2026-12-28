@@ -114,6 +114,7 @@ qboolean CG_RsParseRGB( const char *s, vec3_t rgb );
 void CG_RsTrailNote( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, const vec3_t dir, float len, qboolean thrown, qboolean attacking );
 qboolean CG_RsBladeMotion( int entNum, vec3_t tip, vec3_t vel );
 int CG_RsTrailPolys( void );
+float CG_RsSaberLight( const vec3_t mid );
 void CG_RsBlade( centity_t *cent, int saberNum, int bladeNum, const vec3_t org, const vec3_t dir, float len, float lenMax, float radius, const vec3_t rgb, int rfx, qboolean trail, qboolean doLight );
 void CG_RsClassicShaders( qhandle_t *glow, qhandle_t *core );
 

@@ -101,7 +101,7 @@ MENUS = [
 	 "ui_saber_type=dual;ui_saber_color=rgb;ui_saber2_color=rgb;ui_rsRgbShow=d12;ui_rsR2=255;ui_rsG2=110;ui_rsB2=180"),
 	("menu_duels", "en", "resolve.menu", "resolve", ["duel_1", "-rs_rules", "rs_duel"], "rs_duelGlow=1;rs_duelCalm=5000;rs_duelDistance=1024"),
 	("menu_guard", "en", "resolve.menu", "resolve", ["feel_1", "-rs_rules", "rs_feel"]),
-	("menu_effects", "en", "resolve.menu", "resolve", ["fx_7", "-rs_rules", "rs_fx"]),
+	("menu_effects", "en", "resolve.menu", "resolve", ["fx_8", "-rs_rules", "rs_fx"]),
 	("menu_keys", "en", "settings.menu", "controlsMenu", ["rs_defaultkeys", "-keys_move", "keys_resolve"]),
 ]
 

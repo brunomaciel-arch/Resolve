@@ -65,6 +65,8 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_pistolRate` | `130` | Saber & Blaster Pistol: cadência da pistola, em % da pistola comum (130 = um tiro a cada 615 ms em vez de 800) |
 | `rs_pistolSpeed` | `130` | Saber & Blaster Pistol: velocidade do tiro, em % da pistola comum (130 = 2080 unidades por segundo em vez de 1600) |
 | `rs_gunRunSpread` | `3` | Dispersão a mais, em graus, ao atirar no ar ou ainda correndo (parado ou andando não muda; 0 = nenhuma) |
+| `rs_lightningBlock` | `3` | Defesa de sabre que segura o Relâmpago da Força na guarda erguida ou no swingblock, de frente, sem dano nenhum (0 = nunca, como no JKA) |
+| `rs_lightningForce` | `10` | Pontos de Força por segundo que defender o Relâmpago gasta. Sem Força, ele passa (0 = de graça) |
 | `rs_shotPosture` | `20` | Defender tiros: Postura cobrada, em % do dano do tiro (ruim, perfeito e pesada mudam como nos golpes). Em 1 s, nunca mais que um golpe (0 = de graça) |
 | `rs_gunPerfectMult` | `150` | Dano, em %, do tiro devolvido pelo sabre com a guarda na janela do perfeito (100 = igual ao tiro comum) |
 | `rs_gunPerfectAim` | `1` | Tiro devolvido no perfeito vai para a mira de quem defendeu: todos com Defesa de sabre 3, um por guarda com 1 ou 2 (0 = rumo do JKA) |
@@ -263,6 +265,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_trailTimeSharp` | `10` | Duração do rastro preciso (rs_trail 3), em ms (3 a 40; igual em qualquer taxa de quadros) |
 | `rs_bladeGlow` | `1.0` | Tamanho do brilho em volta da lâmina do Resolve (0.2 a 3.0) |
 | `rs_bladeCore` | `1.0` | Grossura do núcleo branco da lâmina do Resolve (0.3 a 3.0) |
+| `rs_saberLights` | `8` | Quantos sabres, os mais próximos, iluminam o cenário ao mesmo tempo: com muitos, é o que mais pesa no FPS (0 = todos) |
 | `rs_ragdoll` | `1` | Corpo solto (ragdoll) na morte de personagens humanos, empurrado pelo golpe (1 = ligado) |
 | `rs_ragdollPush` | `1.0` | Força do empurrão do golpe no corpo solto (0 = nenhuma, 1.0 = normal, até 3.0) |
 | `rs_dismemberView` | `2` | Desmembramento que você vê: 0 = nada, 1 = só braços, mãos e pernas, 2 = tudo; o servidor decide se há corte (rs_dismember) |

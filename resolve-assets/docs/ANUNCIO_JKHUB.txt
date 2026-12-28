@@ -245,6 +245,10 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 [*]A broken guard leaves you open for 1.5 s instead of 3.
 [*]A broken guard no longer empties your bar: 1 s after the break it falls 15 points per second, even when wounded, or half that while you swing. Being attacked, or having your swing blocked, freezes it for 3 s.
 [*]Bots use all of it: they vary their swings, bait with feints and choose between striking and kicking.
+[*]Saber Defense 3 blocks Force Lightning from the front, spending Force.
+[*]Fixed: the camera could spin in the Shoulder and Cinematic presets.
+[*]Fixed: bots with high posture walked backwards into walls. They now go along them, or fight when cornered.
+[*]More FPS with many bots: settled bodies are no longer calculated and only the nearest sabers light the scene.
 [*]New Combat tab in the F7 menu, with a switch for each rule.
 [/list]
 

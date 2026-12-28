@@ -134,6 +134,12 @@ RS_CB_KROLL	Roll after a kick	Rolar depois do chute
 RS_CB_KROLL_D	How soon whoever fell to a kick can roll away. Other falls: 0.7 s.	Em quanto tempo quem caiu por um chute pode sair rolando. Outras quedas: 0,7 s.
 RS_CB_KWAIT	Wait between kicks	Espera entre chutes
 RS_CB_KWAIT_D	Also counts when the kick misses.	Conta também quando o chute erra.
+RS_CB_LG0	Never (JKA)	Nunca (JKA)
+RS_CB_LG1	Any Saber Defense	Qualquer Defesa
+RS_CB_LG2	Saber Defense 2+	Defesa de sabre 2+
+RS_CB_LG3	Saber Defense 3	Defesa de sabre 3
+RS_CB_LIGHT	Blocks Lightning	Defende o Relâmpago
+RS_CB_LIGHT_D	Facing it with the guard up, or in a swingblock, Force Lightning deals no damage. It spends 10 Force points per second; with no Force left, it hurts.	De frente, com a guarda erguida ou no swingblock, o Relâmpago da Força não causa dano. Gasta 10 pontos de Força por segundo; sem Força, ele passa.
 RS_CB_M10	-10% Posture	-10% de Postura
 RS_CB_M20	-20% Posture	-20% de Postura
 RS_CB_M30	-30% Posture	-30% de Postura
@@ -365,6 +371,12 @@ RS_FX_HHOLD_D	Holding the saber key puts the saber away and frees your hands: at
 RS_FX_HOLS	Holstered saber	Sabre guardado à mostra
 RS_FX_HOLSTER	Holster	Coldre
 RS_FX_HOLS_D	When the saber is not in your hand, the hilt hangs on the belt. Two sabers: one on each side. It falls with the body on death.	Com o sabre fora da mão, o cabo fica no cinto. Dois sabres: um de cada lado. Na morte, cai junto com o corpo.
+RS_FX_L0	All	Todos
+RS_FX_L16	The 16 nearest	Os 16 mais próximos
+RS_FX_L4	The 4 nearest	Os 4 mais próximos
+RS_FX_L8	The 8 nearest	Os 8 mais próximos
+RS_FX_LIGHTS	Sabers that light the scene	Sabres que iluminam o cenário
+RS_FX_LIGHTS_D	Only the light on walls and floor; the blades always glow. With many sabers on screen, fewer lights give more FPS.	Só a luz nas paredes e no chão; as lâminas brilham sempre. Com muitos sabres na tela, menos luzes dão mais FPS.
 RS_FX_NOTE	Blade color, including your own RGB color: Character > Saber.	Cor da lâmina, inclusive a cor livre em RGB: Personagem > Sabre.
 RS_FX_PUSH	Ragdoll push	Empurrão no corpo
 RS_FX_PUSH_D	How hard the blow throws the limbs of the body.	Com que força o golpe joga os membros do corpo.

@@ -207,6 +207,8 @@ aiming the gun stays lowered: attack punches and alternate attack kicks. Aiming 
   that window it goes where Jedi Academy sends it.
 - **Blocking shots costs Posture**: a fifth of their damage, nearly three times that once the guard is in the red, and half
   in the heavy guard. One second of fire never costs more than one saber blow.
+- **Saber Defense 3 blocks Force Lightning**: face it with the guard up, or in a swingblock, and it deals no damage. It
+  spends 10 Force points per second; with no Force left, it hurts.
 - **Holsters by itself**: 8 seconds without aiming or shooting and the pistol goes to the leg, bigger guns to the back.
   Aiming brings it back at once.
 - **HUD**: name, segmented ammo and a strip for weapons, Force powers and items in the Resolve style.
@@ -300,7 +302,8 @@ early, see through your feints at high skill and use swingblock to recover their
 the `/addbot` level, or can be fixed with `/rs_botSkill 1-4`.
 
 They also block shots, and shots cost them Posture too. An Apprentice holds on until the guard breaks. The others
-stop before that and dodge until their Posture recovers (`/rs_botShots 0` turns it off).
+stop before that and dodge until their Posture recovers (`/rs_botShots 0` turns it off). With high Posture they back off along
+the walls, and fight when there is no way out. They raise the guard against Force Lightning, or step aside.
 
 ### Saber look, trail and color
 

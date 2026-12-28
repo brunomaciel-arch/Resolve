@@ -626,7 +626,7 @@ extern vmCvar_t cg_thirdPersonHorzOffset;
 extern qboolean BG_UnrestrainedPitchRoll( playerState_t *ps, Vehicle_t *pVeh );
 static void CG_OffsetThirdPersonView( void )
 {
-	vec3_t diff;
+	vec3_t diff, view;
 	float thirdPersonHorzOffset = CG_RsCamSide( CG_RsAimSide( cg_thirdPersonHorzOffset.value ) );	// RESOLVE 1.0.4: limite do servidor (rs_camMaxSide)
 	float deltayaw;
 
@@ -807,6 +807,11 @@ static void CG_OffsetThirdPersonView( void )
 		vectoangles(diff, cg.refdef.viewangles);
 	}
 
+	// RESOLVE 1.3.2: daqui em diante so muda o que se ve (view), nunca cameraCurLoc, que e de onde a suavizacao
+	// parte no quadro seguinte. O JKA somava o ombro nela a cada quadro: com FPS alto e camera suave, ela fugia
+	// centenas de unidades para o lado e a vista girava (relato do Dixxxie nos presets Ombro e Cinematica).
+	VectorCopy( cameraCurLoc, view );
+
 	// Temp: just move the camera to the side a bit
 	if ( thirdPersonHorzOffset != 0.0f )
 	{
@@ -816,11 +821,11 @@ static void CG_OffsetThirdPersonView( void )
 		AnglesToAxis( cg.refdef.viewangles, cg.refdef.viewaxis );
 		VectorMA( cameraCurLoc, thirdPersonHorzOffset, cg.refdef.viewaxis[1], side );
 		CG_Trace( &trace, cameraCurLoc, cameramins, cameramaxs, side, cg.snap->ps.clientNum, MASK_CAMERACLIP );
-		VectorCopy( trace.endpos, cameraCurLoc );
+		VectorCopy( trace.endpos, view );
 	}
 
 	// ...and of course we should copy the new view location to the proper spot too.
-	VectorCopy(cameraCurLoc, cg.refdef.vieworg);
+	VectorCopy(view, cg.refdef.vieworg);
 
 	// RESOLVE 1.2.0: por cima do ombro na mira. Fora da suavização, para a vista não virar
 	if ( CG_RsAimShoulder() != 0.0f )
@@ -828,8 +833,8 @@ static void CG_OffsetThirdPersonView( void )
 		trace_t trace;
 		vec3_t side;
 		AnglesToAxis( cg.refdef.viewangles, cg.refdef.viewaxis );
-		VectorMA( cameraCurLoc, CG_RsAimShoulder(), cg.refdef.viewaxis[1], side );
-		CG_Trace( &trace, cameraCurLoc, cameramins, cameramaxs, side, cg.snap->ps.clientNum, MASK_CAMERACLIP );
+		VectorMA( view, CG_RsAimShoulder(), cg.refdef.viewaxis[1], side );
+		CG_Trace( &trace, view, cameramins, cameramaxs, side, cg.snap->ps.clientNum, MASK_CAMERACLIP );
 		VectorCopy( trace.endpos, cg.refdef.vieworg );
 	}
 	CG_RsAimView( cg.refdef.vieworg, cg.refdef.viewangles );	// RESOLVE 1.2.0: aponta para a linha do tiro

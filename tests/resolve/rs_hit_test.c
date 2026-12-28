@@ -134,6 +134,21 @@ static gclient_t clients[2];
 static gentity_t *def, *atk;
 static vec3_t hitPoint = { 20, 0, 0 };
 
+/* sala com o bot olhando para +X: parede atrás (-X), à esquerda (+Y) e à direita (-Y), chão em toda parte */
+static float room[3];
+static void Room_Trace( trace_t *r, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int pass, int mask, int cap, int tl, int lod ) {
+	float f = 1.0f, d[3], lim[3]; int i;
+	(void)mins; (void)maxs; (void)pass; (void)mask; (void)cap; (void)tl; (void)lod;
+	memset( r, 0, sizeof( *r ) );
+	if ( end[2] < start[2] - 50 ) { r->fraction = 0.4f; r->entityNum = ENTITYNUM_WORLD; return; }
+	d[0] = -( end[0] - start[0] ); lim[0] = room[0] + start[0];
+	d[1] = end[1] - start[1]; lim[1] = room[1] - start[1];
+	d[2] = -( end[1] - start[1] ); lim[2] = room[2] + start[1];
+	for ( i = 0; i < 3; i++ ) if ( d[i] > 0.01f && lim[i] < d[i] ) { float g = lim[i] / d[i]; if ( g < f ) f = g < 0 ? 0 : g; }
+	r->fraction = f; r->entityNum = f < 1.0f ? ENTITYNUM_WORLD : ENTITYNUM_NONE;
+	VectorCopy( end, r->endpos );
+}
+
 static void scene( int guardMs, int defPosture ) {
 	memset( clients, 0, sizeof( clients ) );
 	def = &g_entities[0]; atk = &g_entities[1];
@@ -1604,6 +1619,68 @@ int main( void ) {
 
 	/* ---------------- 1.3.2 ---------------- */
 	RS_UpdateParams();
+	{	/* Relâmpago: Defesa 3, guarda ou swingblock, de frente, com Força */
+		static const struct { int def, guard, swing, behind, broken, force, on; qboolean want; const char *what; } c[] = {
+			{ 3, 1000, 0, 0, 0, 100, 3, qtrue, "Defesa 3 na guarda" }, { 2, 1000, 0, 0, 0, 100, 3, qfalse, "Defesa 2" }, { 2, 1000, 0, 0, 0, 100, 2, qtrue, "Defesa 2 com rs_lightningBlock 2" },
+			{ 3, -1, 0, 0, 0, 100, 3, qfalse, "sem guarda" }, { 3, -1, 1, 0, 0, 100, 3, qtrue, "swingblock" }, { 3, 1000, 0, 1, 0, 100, 3, qfalse, "pelas costas" },
+			{ 3, 1000, 0, 0, 1, 100, 3, qfalse, "Postura quebrada" }, { 3, 1000, 0, 0, 0, 0, 3, qfalse, "sem Força" }, { 3, 6000, 0, 0, 0, 100, 3, qtrue, "guarda velha também segura" }, { 3, 1000, 0, 0, 0, 100, 0, qfalse, "desligado" } };
+		int k, i, n;
+		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
+			playerState_t *t;
+			scene( c[k].guard, 0 ); t = &def->client->ps; rsParams.rs_lightningBlock = c[k].on; t->fd.forcePowerLevel[FP_SABER_DEFENSE] = c[k].def; t->fd.forcePower = c[k].force; t->groundEntityNum = 0;
+			if ( c[k].swing ) t->stats[STAT_RS_FLAGS2] |= RS_FLAG2_SWINGBLOCK;
+			if ( c[k].behind ) VectorSet( atk->client->ps.origin, -200, 0, 0 );
+			if ( c[k].broken ) { t->stats[STAT_RS_FLAGS] |= RS_FLAG_BROKEN; t->stats[STAT_RS_BREAK] = 1000; }
+			CHECK( RS_GuardStopsLightning( atk, def, 50, qfalse ) == c[k].want, "relâmpago, %s", c[k].what );
+			CHECK( t->stats[STAT_RS_POSTURE] == 0, "não mexe na Postura" );
+		}
+		/* gasta 10 de Força por segundo, sem voltar; 100 acabam em 10 s, e aí o raio passa. Com Absorver, de graça */
+		RS_UpdateParams(); scene( 1000, 0 ); def->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE] = 3; def->client->ps.fd.forcePower = 100;
+		for ( i = 0; i < 20; i++ ) { RS_GuardStopsLightning( atk, def, 50, qfalse ); level.time += 50; }
+		CHECK( def->client->ps.fd.forcePower == 90 && def->client->ps.fd.forcePowerRegenDebounceTime > level.time, "1 s: %d de Força", def->client->ps.fd.forcePower );
+		for ( n = 20; n < 400 && RS_GuardStopsLightning( atk, def, 50, qfalse ); n++ ) level.time += 50;
+		CHECK( n == 200 && def->client->ps.fd.forcePower == 0, "acaba em %d ms", n * 50 );
+		def->client->ps.fd.forcePower = 50; for ( i = 0; i < 40; i++ ) RS_GuardStopsLightning( atk, def, 50, qtrue ); CHECK( def->client->ps.fd.forcePower == 50, "Absorver ligado: não cobra" );
+	}
+	{	/* bots e o Relâmpago: do Cavaleiro em diante quase sempre seguram, com Defesa 3; nunca largam no meio */
+		int lvl, d, k, t; usercmd_t uc;
+		for ( lvl = 1; lvl <= 4; lvl++ ) for ( d = 2; d <= 3; d++ ) {
+			int safe = 0, total = 0;
+			for ( k = 0; k < 40; k++ ) {
+				scene( -1, 0 ); RS_UpdateParams(); rsParams.rs_botSkill = lvl; RS_AIReset( 0 ); level.time += 100000 + k * 5000; level.num_entities = 2;
+				def->inuse = atk->inuse = qtrue; def->health = atk->health = 100; def->client->ps.groundEntityNum = 0; def->client->ps.fd.forcePower = 100; def->client->ps.fd.forcePowerLevel[FP_SABER_DEFENSE] = d;
+				atk->client->ps.saberMove = LS_NONE; atk->client->ps.weapon = WP_MELEE; VectorSet( atk->client->ps.origin, 200, 0, 0 ); VectorSet( atk->client->ps.viewangles, 0, 180, 0 );
+				atk->client->ps.fd.forcePowersActive = 1 << FP_LIGHTNING; atk->client->ps.fd.forcePowerLevel[FP_LIGHTNING] = 3;
+				for ( t = 0; t < 2000; t += 25 ) { level.time += 25; memset( &uc, 0, sizeof( uc ) ); botFrame( def, &uc, 25 ); if ( t >= 700 ) { total++; if ( RS_GuardStopsLightning( atk, def, 25, qfalse ) ) safe++; } }
+			}
+			CHECK( d == 2 ? safe == 0 : safe * 100 >= total * ( lvl == 4 ? 95 : lvl == 3 ? 75 : lvl == 2 ? 55 : 35 ), "nível %d, Defesa %d: seguro em %d%% do tempo", lvl, d, safe * 100 / total );
+		}
+		level.num_entities = 0; RS_UpdateParams();
+	}
+	{	/* recuo com a Postura alta: contorna a parede; no canto, volta a lutar (relato do Dixxxie) */
+		void *before = (void *)fakeImport.Trace; int k; usercmd_t uc;
+		static const struct { float back, left, right; qboolean retreats; const char *what; } c[] = {
+			{ 999, 999, 999, qtrue, "aberto" }, { 20, 999, 999, qtrue, "parede atrás" }, { 20, 20, 999, qtrue, "canto, livre de um lado" }, { 20, 999, 20, qtrue, "canto, livre do outro" }, { 20, 20, 20, qfalse, "encurralado" } };
+		fakeImport.Trace = Room_Trace;
+		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
+			int t; float x = 0, y = 0, moved = 0; int stuck = 0, attackOk = 0;
+			scene( -1, RS_PostureMax() * 80 / 100 ); RS_UpdateParams(); rsParams.rs_botSkill = 3; rsParams.rs_botDuel = 0; RS_AIReset( 0 ); level.time += 200000 + k * 20000; level.num_entities = 1;
+			def->inuse = qtrue; def->health = 100; def->client->ps.groundEntityNum = 0; VectorSet( def->client->ps.origin, 0, 0, 0 );
+			room[0] = c[k].back; room[1] = c[k].left; room[2] = c[k].right;
+			for ( t = 0; t < 3000; t += 25 ) {
+				float fx, fy, l;
+				level.time += 25; memset( &uc, 0, sizeof( uc ) ); uc.buttons = BUTTON_ATTACK; def->client->ps.stats[STAT_RS_POSTURE] = RS_PostureMax() * 80 / 100; botFrame( def, &uc, 25 );
+				fx = uc.forwardmove; fy = -uc.rightmove; l = sqrtf( fx * fx + fy * fy ); if ( l > 0 ) { fx *= 6.0f / l; fy *= 6.0f / l; }	/* 240 por segundo */
+				if ( x + fx < -c[k].back ) fx = -c[k].back - x;
+				if ( y + fy > c[k].left ) fy = c[k].left - y;
+				if ( y + fy < -c[k].right ) fy = -c[k].right - y;
+				x += fx; y += fy; moved += sqrtf( fx * fx + fy * fy ); if ( l > 0 && fabsf( fx ) + fabsf( fy ) < 1.0f ) stuck++;
+				VectorSet( def->client->ps.origin, x, y, 0 ); if ( uc.buttons & BUTTON_ATTACK ) attackOk++;
+			}
+			CHECK( c[k].retreats ? ( moved > 400 && stuck < 20 ) : attackOk > 60, "recuo, %s: andou %.0f, preso %d quadros, livre para atacar %d de 120", c[k].what, moved, stuck, attackOk );
+		}
+		fakeImport.Trace = before; level.num_entities = 0; RS_UpdateParams();
+	}
 	{	/* golpes na mesma direção: 15, 12, 9, 6; pesada 7, 6, 4, 3; ruim na mesma proporção */
 		static const int want[4][5] = { { 15, 12, 9, 6, 6 }, { 7, 6, 4, 3, 3 }, { 40, 32, 24, 16, 16 }, { 20, 16, 12, 8, 8 } };
 		int m, i;

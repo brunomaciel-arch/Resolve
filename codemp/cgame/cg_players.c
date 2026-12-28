@@ -5455,10 +5455,13 @@ void CG_DoSaber( vec3_t origin, vec3_t dir, float length, float lengthMax, float
 	if (doLight)
 	{	// always add a light because sabers cast a nice glow before they slice you in half!!  or something...
 		vec3_t rgb={1,1,1};
+		float lit;
 		CG_RGBForSaberColor( color, rgb );
 		if ( rsSaberRGB )	// RESOLVE 1.0.4
 			VectorCopy( rsSaberRGB, rgb );
-		trap->R_AddLightToScene( mid, (length*1.4f) + (Q_flrand(0.0f, 1.0f)*3.0f), rgb[0], rgb[1], rgb[2] );
+		lit = CG_RsSaberLight( mid );	// RESOLVE 1.3.2: so os sabres mais proximos iluminam o cenario
+		if ( lit > 0.0f )
+			trap->R_AddLightToScene( mid, ((length*1.4f) + (Q_flrand(0.0f, 1.0f)*3.0f)) * lit, rgb[0], rgb[1], rgb[2] );
 	}
 
 	memset( &saber, 0, sizeof( refEntity_t ));

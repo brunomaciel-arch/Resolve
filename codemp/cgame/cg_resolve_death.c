@@ -36,6 +36,8 @@ Licença: GPLv2, a mesma do OpenJK.
 #define RS_RAG_STEP			10		// ms mínimos entre passos do cálculo
 #define RS_RAG_WINDOW		2500	// ms em que um corpo costuma assentar
 #define RS_RAG_MAX			8		// corpos caindo ao mesmo tempo
+#define RS_RAG_SETTLE		3000	// 1.3.2: depois disso, parado, o corpo não é mais calculado
+#define RS_RAG_FAR			1500.0f	// mais longe que isso, fica a animação de morte do JKA
 #define RS_CUT_MS			4000	// tempo para o corte esfriar
 
 typedef enum { RS_LIFE_UNSEEN, RS_LIFE_ALIVE, RS_LIFE_DYING, RS_LIFE_RAG, RS_LIFE_SKIP } rsLife_t;
@@ -47,6 +49,8 @@ typedef struct {
 	int			ragStart;
 	int			lastStep;
 	int			lastKick;
+	int			stillSince;	// 1.3.2: desde quando está parado
+	vec3_t		stillOrg;
 	int			hardTime;	// golpe decisivo recebido
 	float		force;		// força do empurrão (1 = golpe normal)
 	vec3_t		dir;
@@ -182,6 +186,10 @@ qboolean CG_RsRagNow( centity_t *cent ) {
 		return qfalse;
 	if ( cg.time - d->deathTime < ( d->hardTime && d->deathTime - d->hardTime < 300 ? RS_RAG_DELAY_HARD : RS_RAG_DELAY ) )
 		return qfalse;
+	if ( DistanceSquared( cent->lerpOrigin, cg.refdef.vieworg ) > RS_RAG_FAR * RS_RAG_FAR ) {
+		d->life = RS_LIFE_SKIP;
+		return qfalse;
+	}
 	if ( !RsRagSlot() )
 		return qfalse;
 	return qtrue;
@@ -193,6 +201,8 @@ void CG_RsRagBegin( centity_t *cent ) {
 	d->ragStart = cg.time;
 	d->lastStep = -1;
 	d->lastKick = cg.time;
+	d->stillSince = cg.time;
+	VectorCopy( cent->lerpOrigin, d->stillOrg );
 	if ( cent->currentState.eType == ET_BODY )
 		d->force = 0.0f;
 	d->life = RS_LIFE_RAG;
@@ -203,6 +213,16 @@ qboolean CG_RsRagSkip( centity_t *cent ) {
 	rsDeath_t *d = &rsDeath[cent->currentState.number];
 	if ( d->lastStep > 0 && cg.time >= d->lastStep && cg.time - d->lastStep < RS_RAG_STEP )
 		return qtrue;
+	// 1.3.2: já assentou. Cada corpo solto custa dezenas de colisões por quadro enquanto existir, e
+	// com muitos bots há sempre vários no chão. Se algo o mover (elevador, empurrão), volta a calcular.
+	if ( cg.time < d->stillSince || DistanceSquared( cent->lerpOrigin, d->stillOrg ) > 1.0f ) {
+		d->stillSince = cg.time;
+		VectorCopy( cent->lerpOrigin, d->stillOrg );
+	}
+	if ( cg.time - d->ragStart > RS_RAG_SETTLE && cg.time - d->stillSince > 1000 && !( cent->currentState.eFlags & EF_RAG ) ) {
+		d->lastStep = cg.time;
+		return qtrue;
+	}
 	d->lastStep = cg.time;
 	return qfalse;
 }
