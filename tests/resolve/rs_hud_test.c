@@ -494,6 +494,13 @@ int main( void ) {
 		cg_entities[1].currentState.trickedentindex = 1 << 3; draw();
 		CHECK( strstr( allText, "Mon Mothma" ) != NULL, "truque em outra pessoa: eu continuo vendo" );
 		cg_entities[1].currentState.trickedentindex = 0;
+		/* camuflagem: a mesma coisa, até ele a retirar (o aviso que sobe já é o segundo) */
+		ev( RS_EV_BREAK, 1, 0, 0, 0, 0, 0 ); cg_entities[1].currentState.powerups = 1 << PW_CLOAKED; draw();
+		CHECK( !strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden, "camuflado: nada sobre ele (%s)", allText );
+		snap.ps.fd.forcePowersActive = 1 << FP_SEE; draw();
+		CHECK( strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden + 3, "camuflado, com o Sentir da Força: aparece (%s)", allText );
+		snap.ps.fd.forcePowersActive = 0; cg_entities[1].currentState.powerups = 0; draw();
+		CHECK( strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden + 3, "camuflagem retirada: aparece (%s)", allText );
 		snap.numEntities = 0; cg.time += 2000;
 	}
 

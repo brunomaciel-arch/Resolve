@@ -30,7 +30,7 @@ The whole HUD and interface redrawn. What remains of the original is what the en
 - `rs_hudStyle` 0 (the original HUD) and `rs_hudSelect` are gone.
 
 ### Fixed
-- **Mind trick**: whoever is hidden from you by it no longer has the Posture bar, name, warnings, rocket lock or grapple rope
+- **Mind trick and cloaking**: whoever is hidden from you by them no longer has the Posture bar, name, warnings, rocket lock or grapple rope
   drawn over them. With Force Sense on, all of it shows, like the player.
 - **Saber menu**: the sabers no longer sit behind your own color (RGB) sliders, and the list opens on the hilt in use.
 - In the main menu, before the first match, some options showed the wrong value (crosshair size, radar, field of view).

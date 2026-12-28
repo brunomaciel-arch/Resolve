@@ -204,9 +204,9 @@ static qboolean RS_HudPT( void ) {
 #define RS_L( pt, en )	( RS_HudPT() ? ( pt ) : ( en ) )
 
 /*
-Truque mental (1.3.3): quem está invisível para mim não pode ser entregue pela HUD. Vale a
-mesma regra que esconde o corpo (CG_IsMindTricked): com o Sentir da Força ligado, tudo
-volta a aparecer. O jogo já escondia o nome na mira; aqui é o que o Resolve desenha sobre ele.
+Truque mental e camuflagem (1.3.3): quem está invisível para mim não pode ser entregue pela
+HUD. Vale a mesma regra que esconde o corpo (CG_IsMindTricked e PW_CLOAKED em CG_Player):
+com o Sentir da Força ligado, tudo volta a aparecer. O jogo já escondia o nome na mira; aqui é o que o Resolve desenha sobre ele.
 */
 qboolean CG_RsUnseen( int num ) {
 	const entityState_t *es;
@@ -216,6 +216,8 @@ qboolean CG_RsUnseen( int num ) {
 	es = &cg_entities[num].currentState;
 	if ( es->eType != ET_PLAYER && es->eType != ET_NPC )
 		return qfalse;
+	if ( ( es->powerups & ( 1 << PW_CLOAKED ) ) && !( cg.snap->ps.fd.forcePowersActive & ( 1 << FP_SEE ) ) )
+		return qtrue;
 	return CG_IsMindTricked( es->trickedentindex, es->trickedentindex2, es->trickedentindex3, es->trickedentindex4, cg.snap->ps.clientNum ) ? qtrue : qfalse;
 }
 
