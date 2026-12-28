@@ -26,6 +26,7 @@ static int failures, checks;
 
 #include "ui/rs_draw.h"
 #include "tests/resolve/rs_draw_fake.inc"
+void CG_RsVehicleReset( void ) {}
 static int sounds;
 static sfxHandle_t F_Reg( const char *n, ... ) { (void)n; return 7; }
 static void F_Start( const vec3_t o, int e, int c, sfxHandle_t s ) { (void)o;(void)e;(void)c; if ( s ) sounds++; }

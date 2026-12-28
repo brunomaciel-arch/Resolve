@@ -18,10 +18,14 @@ static char cmds[8][400], argv0[8][64], cvEnter[256], cvStart[256], cvWin[256];
 #define CHECK( cond, ... ) do { checks++; if ( !( cond ) ) { failures++; printf( "FALHOU (linha %d): ", __LINE__ ); printf( __VA_ARGS__ ); printf( "\n" ); } } while ( 0 )
 
 const char *CG_Argv( int n ) { return argv0[n]; }
-float CG_RsTextWidth( const char *t, float s ) { return strlen( t ) * 10 * s; }
-void CG_RsTextPaint( float x, float y, float s, vec4_t c, const char *t ) { (void)x; (void)y; (void)s; (void)c; (void)t; }
-void CG_FillRect( float x, float y, float w, float h, const float *c ) { (void)x; (void)y; (void)w; (void)h; (void)c; }
+#include <stdlib.h>
+#include "tests/resolve/rs_draw_fake.inc"
+void CG_RsIcon( int i, float x, float y, float s, const vec4_t c, float a ) { (void)i; (void)x; (void)y; (void)s; (void)c; (void)a; }
+const char *CG_RsKeyName( int k ) { (void)k; return "K"; }
+float CG_RsTop( float h ) { (void)h; return 60; }
+vmCvar_t rs_kickHint;
 static int Fake_Ms( void ) { return now; }
+static int Fake_Key( const char *b ) { (void)b; return 107; }
 static int Fake_Catcher( void ) { return 0; }
 static void Fake_Cmd( const char *s ) { Q_strncpyz( cmds[numCmds++ & 7], s, 400 ); }
 static void Fake_Cvar( const char *n, char *b, int size ) {
@@ -56,8 +60,10 @@ static char arenaCs[16];
 const char *CG_ConfigString( int n ) { return n == CS_RS_ARENA ? arenaCs : ""; }
 
 int main( void ) {
-	fakeImport.Cvar_VariableStringBuffer = Fake_Cvar; fakeImport.Milliseconds = Fake_Ms; fakeImport.Key_GetCatcher = Fake_Catcher; fakeImport.SendClientCommand = Fake_Cmd;
+	fakeImport.Cvar_VariableStringBuffer = Fake_Cvar; fakeImport.Milliseconds = Fake_Ms; fakeImport.Key_GetCatcher = Fake_Catcher; fakeImport.SendClientCommand = Fake_Cmd; fakeImport.Key_GetKey = Fake_Key;
+	DF_INSTALL( fakeImport );
 	trap = &fakeImport;
+	cgs.glconfig.vidWidth = 1920; cgs.glconfig.vidHeight = 1080;
 	rsParams.rs_enable = rsParams.rs_duelIsolate = 1; rs_hudDuel.integer = 1; rs_hudScale.value = 1;
 	cg.snap = &s;
 

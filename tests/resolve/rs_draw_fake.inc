@@ -43,6 +43,8 @@ static void DF_Rot( float x, float y, float w, float h, float s1, float t1, floa
 }
 void RSD_Trace( const char *t ) { texts++; Q_strcat( allText, sizeof( allText ), t ); Q_strcat( allText, sizeof( allText ), "|" ); }
 
+void RSD_Stretched( const char *font, float px ) { printf( "FALHOU: letra ampliada (%s em %.0f px)\n", font, px ); exit( 1 ); }
+
 static int DF_Open( const char *n, fileHandle_t *f, fsMode_t mode ) {
 	char path[1024];
 	const char *root = getenv( "RS_PK3" );
@@ -60,5 +62,5 @@ static void DF_Read( void *b, int len, fileHandle_t f ) { if ( f > 0 && f < 16 &
 static void DF_Close( fileHandle_t f ) { if ( f > 0 && f < 16 && dfFiles[f] ) { fclose( dfFiles[f] ); dfFiles[f] = NULL; } }
 
 #define DF_INSTALL( t ) do { \
-	(t).R_RegisterShaderNoMip = (void *)DF_Reg; (t).R_SetColor = (void *)DF_Color; (t).R_DrawStretchPic = (void *)DF_Pic; \
+	(t).R_RegisterShaderNoMip = (void *)DF_Reg; (t).R_SetColor = (void *)DF_Color; (t).R_DrawStretchPic = (void *)DF_Pic; (t).R_DrawRotatePic2 = (void *)DF_Rot; \
 	(t).FS_Open = (void *)DF_Open; (t).FS_Read = (void *)DF_Read; (t).FS_Close = (void *)DF_Close; } while ( 0 )

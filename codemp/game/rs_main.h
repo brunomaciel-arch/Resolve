@@ -10,6 +10,7 @@ RESOLVE — funções do servidor usadas pelos arquivos do jogo base
 void	RS_Init( void );
 void	RS_ClientSpawn( gentity_t *ent );
 void	RS_UpdateParams( void );
+void	RS_UpdatePublic( void );
 
 // combate (rs_main.c)
 #define RS_HIT_REPEAT		100		// o mesmo golpe, já defendido: não faz mais nada

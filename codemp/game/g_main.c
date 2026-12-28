@@ -3066,6 +3066,7 @@ void G_RunFrame( int levelTime ) {
 	// get any cvar changes
 	G_UpdateCvars();
 	RS_UpdateParams();	// RESOLVE: cvars -> parâmetros usados pelo pmove e pelo combate
+	RS_UpdatePublic();
 
 
 

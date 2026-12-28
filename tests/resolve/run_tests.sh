@@ -95,8 +95,8 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o
 	"$ROOT/tests/resolve/rs_dim_test.c" "$ROOT/codemp/game/rs_dim.c" "$ROOT/codemp/game/rs_grapple.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_dim_test
-gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_dim_cg_test" \
-	"$ROOT/tests/resolve/rs_dim_cg_test.c" "$ROOT/codemp/cgame/cg_resolve_duel.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRSD_TEST $INC -I"$ROOT" -I"$ROOT/codemp/cgame" -o "$OUT/rs_dim_cg_test" \
+	"$ROOT/tests/resolve/rs_dim_cg_test.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/cgame/cg_resolve_duel.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_dim_cg_test
 
