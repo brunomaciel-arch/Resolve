@@ -203,6 +203,14 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 
 # Version history
 1.0.3 was the first public release. 1.0.0 to 1.0.2 were test builds.
+## 1.3.3
+- The whole HUD and every menu redrawn, sharp from 640x480 to 4K, with a vehicle HUD that shows the game's own 3D models.
+- Blades meet on a block: the sabers touch, with sparks and new sounds where they cross, a short pause and a recoil of the whole body.
+- A poor block lets 25% of the damage through instead of half, and a heavy guard 12.5%.
+- Posture recovers at 5 points per second instead of 3.
+- Private duels start with full health for both.
+- The Posture bar and name no longer give away someone hidden by Mind Trick or cloaking, unless you use Force Sense.
+- One settings file, resolve.cfg, shared by OpenJK and EternalJK when you start with Resolve.exe.
 ## 1.3.2
 - Kicks have their own key and work in every style. After your perfect block they add 15 posture and knock down; whoever falls can roll away after 0.4 s, diagonals included.
 - The staff can be thrown, with both blades lit and the damage of a single saber.

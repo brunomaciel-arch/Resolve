@@ -1,6 +1,6 @@
 # RESOLVE — histórico de versões
 
-## 1.3.3 — em teste
+## 1.3.3 — 28/12/2026
 HUD e interface refinadas, com a prévia aprovada pelo Bruno em 28/12 como alvo, e `resolve.cfg`.
 
 - **Desenho próprio** (`codemp/ui/rs_draw.c/.h`, no cgame e no ui): medidas de 1920x1080, bordas lisas (texturas de `gen_hud_art.py`), linhas retas presas ao pixel, letra por letra com o avanço exato. Cada tamanho de letra é uma imagem (`gen_fonts.py`, 12 a 180 px); a menor que serve é a usada, e o texto nunca é ampliado nem esticado. Acabaram as versões de fonte por proporção de tela e a escolha do motor (`rs_fontpick.h`).

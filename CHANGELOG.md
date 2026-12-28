@@ -5,9 +5,9 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
-## [1.3.3] - Unreleased
+## [1.3.3] - 2026-12-28
 
-The whole HUD and interface redrawn. What remains of the original is what the engine itself draws, such as the console.
+The whole HUD and interface redrawn, and blades that really meet. What remains of the original is what the engine itself draws, such as the console.
 
 ### Added
 - **Vehicle HUD** for speeders, ships, walkers and mounts: the game's own 3D model, live, with the damage on each side; speed,
