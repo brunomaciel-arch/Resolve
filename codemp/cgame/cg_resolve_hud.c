@@ -1631,6 +1631,7 @@ Entrada: chamado em CG_Draw2D, com o jogador vivo e sem placar aberto
 void CG_RsDrawHUD( void ) {
 	const playerState_t	*ps = &cg.predictedPlayerState;
 	float				rx, ry;
+	qboolean			inside = qfalse;
 
 	if ( !rsParams.rs_enable || !cg.snap )
 		return;
@@ -1640,8 +1641,14 @@ void CG_RsDrawHUD( void ) {
 	RS_TrackHealth( cg.snap->ps.stats[STAT_HEALTH] );
 	RS_RingPlace( &rx, &ry );
 	RS_DrawPlates();
-	RS_DrawRing( ps, rx, ry );
-	RS_DrawCounterRing( rx, ry );
+	if ( ps->m_iVehicleNum ) {	// dentro da nave ou do AT-ST não há guarda
+		const Vehicle_t *v = cg_entities[ps->m_iVehicleNum].m_pVehicle;
+		inside = ( v && v->m_pVehicleInfo && ( v->m_pVehicleInfo->type == VH_FIGHTER || v->m_pVehicleInfo->type == VH_WALKER ) ) ? qtrue : qfalse;
+	}
+	if ( !inside ) {
+		RS_DrawRing( ps, rx, ry );
+		RS_DrawCounterRing( rx, ry );
+	}
 	if ( rs_hudPosture.integer && rs_hudStyle.integer != 1 && !ps->m_iVehicleNum && !ps->zoomMode )	// num veículo, o lugar é da velocidade
 		RS_DrawPostureCenter( ps );
 	if ( rs_hudEnemy.integer )
@@ -1663,4 +1670,5 @@ void CG_RsResetHUD( void ) {
 	rsHud.mediaLoaded = loaded;
 	rsHud.lastActive = -100000;
 	rsHud.riseTime = rsHud.breakEnd = -100000;
+	CG_RsVehicleReset();
 }

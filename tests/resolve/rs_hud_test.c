@@ -112,10 +112,10 @@ static void enemy( int posture, qboolean broken, const char *name ) {
 /* 1.3.3: o resto da tela (cg_resolve_screen.c) */
 vehWeaponInfo_t g_vehWeaponInfo[MAX_VEH_WEAPONS]; float CG_RadiusForCent( centity_t *c ) { return 90; }
 int sortedTeamPlayers[TEAM_MAXOVERLAY], numSortedTeamPlayers;
-int cg_genericTimerBar, cg_genericTimerDur; vec4_t cg_genericTimerColor; float zoomFov = 20; vmCvar_t cg_chatBox, cg_chatBoxHeight, cg_centerTime, cg_drawTimer, cg_drawFPS, cg_drawSnapshot, cg_drawEnemyInfo, cg_drawScores, cg_drawTeamOverlay, cg_lagometer, cg_drawRadar, cg_drawVehLeadIndicator, cg_noPredict, g_synchronousClients; int cg_vehicleAmmoWarning, cg_vehicleAmmoWarningTime; float cg_radarRange = 2500;
+int cg_genericTimerBar, cg_genericTimerDur; vec4_t cg_genericTimerColor; float zoomFov = 20; vmCvar_t cg_scoreboardBots, cl_paused, cg_chatBox, cg_chatBoxHeight, cg_centerTime, cg_drawTimer, cg_drawFPS, cg_drawSnapshot, cg_drawEnemyInfo, cg_drawScores, cg_drawTeamOverlay, cg_lagometer, cg_drawRadar, cg_drawVehLeadIndicator, cg_noPredict, g_synchronousClients; int cg_vehicleAmmoWarning, cg_vehicleAmmoWarningTime; float cg_radarRange = 2500;
 void CG_RsLagSample( int back, int *frame, int *snapv, int *flags ) { *frame = (int)( 180 * sinf( back * 0.31f ) ); *snapv = back == 20 ? -1 : 60 + ( back * 37 ) % 70; *flags = 0; }
 const char *CG_GetLocationString( const char *l ) { return l; }
-const char *CG_ConfigString( int i ) { return i == CS_LOCATIONS + 1 ? "Sala do trono" : ""; }
+const char *CG_ConfigString( int i ) { return i == CS_LOCATIONS + 1 ? "Sala do trono" : i == CS_SERVERINFO ? "\\mapname\\mp/ffa3\\sv_hostname\\^5Yavin ^7Saber Club\\sv_maxclients\\16\\timelimit\\15\\fraglimit\\20\\g_maxForceRank\\7" : i == CS_MESSAGE ? "Yavin Temple" : i == CS_MOTD ? "Regras: sem ataque pelas costas" : i >= CS_PLAYERS && i < CS_PLAYERS + 9 ? "n" : ""; }
 int CG_RsCmdBackup( int c ) { return 60; }
 float *CG_FadeColor( int start, int total ) { static vec4_t c = { 1, 1, 1, 1 }; return cg.time - start < total ? c : NULL; }
 static int F_CmdNumber( void ) { return 100; }
@@ -156,6 +156,19 @@ static void screen_scenes( void ) {
 	begin( "23_aquecimento", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; sync(); cg.warmup = cg.time + 2600; screen_all(); cg.warmup = 0;
 	begin( "24_disruptor", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; snap.ps.zoomMode = 1; snap.ps.weapon = WP_DISRUPTOR; snap.ps.ammo[weaponData[WP_DISRUPTOR].ammoIndex] = 180; snap.ps.weaponstate = WEAPON_CHARGING_ALT; snap.ps.weaponChargeTime = cg.time - 900; sync(); screen_all();
 	begin( "25_binoculo", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; snap.ps.zoomMode = 2; snap.ps.zoomFov = 24; cg.refdef.viewangles[YAW] = 37; sync(); screen_all(); snap.ps.zoomMode = 0;
+}
+/* placar e carregamento (cg_resolve_load.c) */
+void CG_LoadDeferredPlayers( void ) {}
+static void load_scenes( void ) {
+	static const char *names[] = { "Nevan", "Rosh", "^1Tav^7ion", "Desann", "Kyle", "Luke", "Jan", "Alora", "Cultist", "Boba", "Mara" };
+	int i, k;
+	for ( k = 0; k < 2; k++ ) {
+		begin( k ? "41_placar_equipes" : "40_placar", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); cgs.gametype = k ? GT_TEAM : GT_FFA; cgs.maxclients = 16; cg.numScores = 11; setcv( &cg_scoreboardBots, "1" );
+		for ( i = 0; i < 11; i++ ) { client( i, names[i], i > 8 ? TEAM_SPECTATOR : k ? ( i & 1 ? TEAM_RED : TEAM_BLUE ) : TEAM_FREE, 100, 0, WP_SABER ); cgs.clientinfo[i].botSkill = i % 3 == 1 ? 4 : -1; cg.scores[i].client = i; cg.scores[i].score = 24 - i * 2; cg.scores[i].ping = 12 + i * 25; cg.scores[i].time = 9; cg_entities[i].currentState.bolt1 = i == 3; cg_entities[i].currentValid = qtrue; }
+		snap.ps.persistant[PERS_SCORE] = 24; snap.ps.persistant[PERS_RANK] = 0; sync(); cg.teamScores[0] = 18; cg.teamScores[1] = 22; Q_strncpyz( cg.killerName, "Tavion", sizeof( cg.killerName ) ); cg.showScores = qtrue; cg.warmup = 0;
+		fprintf( dump, "FRAME\n" ); CG_DrawOldScoreboard(); cg.showScores = qfalse;
+	}
+	begin( "42_carregando", 1920, 1080 ); cgs.gametype = GT_FFA; cg.loadLCARSStage = 6; fprintf( dump, "FRAME\n" ); CG_DrawInformation();
 }
 static void vehicle_scenes( void ) {
 	static vehicleInfo_t info; static Vehicle_t car; int i;
@@ -219,6 +232,7 @@ static void scene_dump( const char *path ) {
 	begin( "13_21x9", 2560, 1080 ); player( 84, 42, 88, 38, 641 ); enemy( 45, qfalse, "Reborn" ); frames( 20, 16 ); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
 	screen_scenes();
 	vehicle_scenes();
+	load_scenes();
 	fclose( dump );
 	dump = NULL;
 	headX = 380; headY = 190;
@@ -469,12 +483,6 @@ int main( void ) {
 	setcv( &rs_hudStyle, "1" );
 	RS_ParamsDefault( &rsParams );
 
-	if ( getenv( "RS_HUD_DUMP" ) ) {
-		if ( getenv( "RS_HUD_LANG" ) )
-			fakeLang = getenv( "RS_HUD_LANG" );	/* idioma da prévia (pt ou en) */
-		scene_dump( getenv( "RS_HUD_DUMP" ) );
-	}
-
 	/* 1.3.1: tremor da guarda */
 	{
 		float a0, a50, a79, a80, a100, peak[4]; int k, t; static const int kinds[] = { RS_EV_NORMAL, RS_EV_NORMAL, RS_EV_PERFECT, RS_EV_BREAK }, post[] = { 10, 85, 10, 100 };
@@ -526,6 +534,12 @@ int main( void ) {
 		profile[0] = 0; rs_profile.string[0] = 0; rs_profile.modificationCount++; CG_RsProfileFrame(); CG_RsProfileObituary( 1, 0, MOD_SABER ); CHECK( prof( 0 ) == 1 && prof( 9 ) == 0, "zerar pelo menu no meio da partida (%s)", profile );
 		cg.demoPlayback = qtrue; CG_RsProfileObituary( 1, 0, MOD_SABER ); cg.demoPlayback = qfalse; snap.ps.pm_flags |= PMF_FOLLOW; CG_RsProfileObituary( 1, 0, MOD_SABER ); CHECK( prof( 0 ) == 1, "demo e assistindo não contam" );
 		{ int i; char big[256] = "1"; for ( i = 0; i < 30; i++ ) Q_strcat( big, sizeof( big ), " 9999999" ); CHECK( strlen( big ) < 256, "o maior perfil cabe na cvar (%d)", (int)strlen( big ) ); }
+	}
+
+	if ( getenv( "RS_HUD_DUMP" ) ) {
+		if ( getenv( "RS_HUD_LANG" ) )
+			fakeLang = getenv( "RS_HUD_LANG" );	/* idioma da prévia (pt ou en) */
+		scene_dump( getenv( "RS_HUD_DUMP" ) );
 	}
 
 	printf( "%d verificações, %d falhas\n", checks, failures );

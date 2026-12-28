@@ -1003,7 +1003,7 @@ Textos: avisos no centro e chat
 Quebra um texto para caber em width, sem cortar palavra, e chama draw em cada
 linha. A cor (^1, ^2...) continua na linha de baixo. Devolve quantas linhas.
 */
-static int SC_Wrap( rsdFont_t font, float size, const char *text, float width, int maxLines, char out[][512] ) {
+int CG_RsWrap( int font, float size, const char *text, float width, int maxLines, char out[][512] ) {
 	char	line[512], color[3] = "";
 	int		n = 0;
 
@@ -1058,7 +1058,7 @@ void CG_RsCenterString( void ) {
 		return;
 	SC_View( RSD_MID, RSD_MID );
 	RSD_View( RSD_MID, RSD_MID, 1.0f, 0.0f, 0.0f );
-	n = SC_Wrap( RSF_TEXTB, 26.0f, cg.centerPrint, 900.0f, 8, lines );
+	n = CG_RsWrap( RSF_TEXTB, 26.0f, cg.centerPrint, 900.0f, 8, lines );
 	while ( n > 0 && !lines[n - 1][0] )
 		n--;
 	if ( !n )
@@ -1103,7 +1103,7 @@ void CG_RsChat( void ) {
 	y = cg.scoreBoardShowing ? 1050.0f : cg_chatBoxHeight.integer * 2.25f;
 	// de baixo para cima: a mais nova embaixo
 	for ( i = n - 1; i >= 0; i-- ) {
-		const int	left = show[i]->time - cg.time, count = SC_Wrap( RSF_TEXTB, size, show[i]->string, 820.0f, SC_CHATLINES, lines );
+		const int	left = show[i]->time - cg.time, count = CG_RsWrap( RSF_TEXTB, size, show[i]->string, 820.0f, SC_CHATLINES, lines );
 		const float	alpha = left < 600 ? left / 600.0f : 1.0f;
 
 		for ( j = count - 1; j >= 0; j--, y -= pitch ) {

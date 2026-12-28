@@ -99,23 +99,16 @@ int MenuFontToHandle(int iMenuFont)
 }
 
 
-int CG_RsTextFont( int iMenuFont, float *scale );	// RESOLVE: fontes novas com a interface nova (cg_resolve_load.c)
 
 int CG_Text_Width(const char *text, float scale, int iMenuFont)
 {
-	int iFontIndex = CG_RsTextFont( iMenuFont, &scale );	// RESOLVE
-
-	if ( !iFontIndex )
-		iFontIndex = MenuFontToHandle(iMenuFont);
+	int iFontIndex = MenuFontToHandle(iMenuFont);
 	return trap->R_Font_StrLenPixels(text, iFontIndex, scale);
 }
 
 int CG_Text_Height(const char *text, float scale, int iMenuFont)
 {
-	int iFontIndex = CG_RsTextFont( iMenuFont, &scale );	// RESOLVE
-
-	if ( !iFontIndex )
-		iFontIndex = MenuFontToHandle(iMenuFont);
+	int iFontIndex = MenuFontToHandle(iMenuFont);
 	return trap->R_Font_HeightPixels(iFontIndex, scale);
 }
 
@@ -123,10 +116,7 @@ int CG_Text_Height(const char *text, float scale, int iMenuFont)
 void CG_Text_Paint(float x, float y, float scale, vec4_t color, const char *text, float adjust, int limit, int style, int iMenuFont)
 {
 	int iStyleOR = 0;
-	int iFontIndex = CG_RsTextFont( iMenuFont, &scale );	// RESOLVE: fontes novas
-
-	if ( !iFontIndex )
-		iFontIndex = MenuFontToHandle(iMenuFont);
+	int iFontIndex = MenuFontToHandle(iMenuFont);
 	switch (style)
 	{
 	case  ITEM_TEXTSTYLE_NORMAL:			iStyleOR = 0;break;					// JK2 normal text
@@ -1406,6 +1396,11 @@ static void CG_DrawCrosshairNames( void ) {
 
 	if (cg.crosshairClientNum >= MAX_CLIENTS)
 	{
+		return;
+	}
+
+	if (cg.crosshairClientNum == cg.snap->ps.clientNum)
+	{ // RESOLVE: a mira pegou o proprio veiculo
 		return;
 	}
 

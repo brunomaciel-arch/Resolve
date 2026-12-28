@@ -1,41 +1,27 @@
 /*
 ===========================================================================
-RESOLVE — tela de carregamento do mapa (cgame)
+RESOLVE — tela de carregamento do mapa e placar (cgame)
 
-Substitui CG_DrawInformation enquanto a interface nova (ui_rsTheme) estiver ligada:
-foto do mapa cobrindo a tela, nome e modo de jogo, regras do servidor em etiquetas,
-dica do Resolve e a barra de progresso fina na base, no mesmo estilo dos menus.
+Foto do mapa cobrindo a tela, nome e modo de jogo, regras do servidor, dica do
+Resolve e a barra de progresso; e o placar (TAB). Refeitos na 1.3.3, em medidas de
+1920x1080 (ui/rs_draw.c).
 Os textos vêm de ui/rs/strings.txt (o mesmo arquivo dos menus), no idioma de ui_rsLang.
 
 Licença: GPLv2, a mesma do OpenJK.
 ===========================================================================
 */
 #include "cg_local.h"
-#include "../ui/rs_fontpick.h"	// e rs_fonts.h
+#include "ui/rs_draw.h"
+#include "ui/rs_icons.h"
 #include "game/bg_saga.h"	// bgSiegeClasses (sinal da classe no placar)
-
-#define RS_LD_FONTS		6	// rs_disp, rs_dispb, rs_text, rs_textb, rs_mono, rs_caps (ordem de rsFontInfo)
-enum { LDF_DISP, LDF_DISPB, LDF_TEXT, LDF_TEXTB, LDF_MONO, LDF_CAPS };
 
 #define RS_LD_STR_MAX	160
 #define RS_LD_BUF		36000
 #define RS_LD_TIPS		14	// RESOLVE 1.0.4: dica do Photo mode
 #define RS_LD_TIP_MS	7000
-#define LD_MIN( a, b ) ( ( a ) < ( b ) ? ( a ) : ( b ) )
-
-static const vec4_t ldInk	= { 0.043f, 0.059f, 0.078f, 1.0f };
-static const vec4_t ldDeep	= { 0.024f, 0.039f, 0.078f, 1.0f };
-static const vec4_t ldCyan	= { 0.247f, 0.878f, 1.000f, 1.0f };
-static const vec4_t ldWhite	= { 0.949f, 0.965f, 0.980f, 1.0f };
-static const vec4_t ldAmber	= { 1.000f, 0.690f, 0.125f, 1.0f };
-static const vec4_t ldRed	= { 1.000f, 0.231f, 0.306f, 1.0f };
 
 static struct {
 	qboolean	init;
-	int			fontKey;
-	rsFontSet_t	font[RS_LD_FONTS];
-	qhandle_t	white, gradH, gradV, vignette, diamond, diamondLine;
-	float		vw, xs, sx, sy;			// largura virtual (unid. de altura), 640/vw, pixels por unidade
 	int			start;
 	char		lang[8];
 	// textos: só as chaves RS_LD_*, RS_GT_*, RS_RULES_*, RS_FM_* e RS_TIP_* do strings.txt
@@ -115,648 +101,381 @@ static const char *LD_Str( const char *key, const char *fallback ) {
 	return fallback;
 }
 
-static void LD_Upper( char *s ) {
-	for ( ; *s; s++ ) {
-		unsigned char c = (unsigned char)*s;
-		if ( ( c >= 'a' && c <= 'z' ) || ( c >= 0xE0 && c <= 0xFE && c != 0xF7 ) )
-			*s = (char)( c - 32 );
+static void LD_Begin( void ) {
+	if ( !ld.init ) {
+		ld.init = qtrue;
+		ld.start = trap->Milliseconds();
+		LD_LoadStrings();
 	}
-}
-
-// ---------------------------------------------------------------- tela e fontes
-
-static void LD_Screen( void ) {
-	float aspect = cgs.glconfig.vidHeight > 0 ? (float)cgs.glconfig.vidWidth / cgs.glconfig.vidHeight : 4.0f / 3.0f;
-	int i, best = 0, key;
-
-	ld.vw = 480.0f * aspect;
-	ld.xs = 640.0f / ld.vw;
-	ld.sx = cgs.glconfig.vidWidth > 0 ? cgs.glconfig.vidWidth / 640.0f : 1.0f;
-	ld.sy = cgs.glconfig.vidHeight > 0 ? cgs.glconfig.vidHeight / 480.0f : 1.0f;
-	key = cgs.glconfig.vidWidth * 10000 + cgs.glconfig.vidHeight;
-	if ( key == ld.fontKey )
-		return;
-	ld.fontKey = key;
-	for ( i = 1; i < RS_FONT_BUCKETS; i++ ) {
-		if ( fabsf( rsFontBuckets[i] - 100.0f * ld.xs ) < fabsf( rsFontBuckets[best] - 100.0f * ld.xs ) )
-			best = i;
-	}
-	for ( i = 0; i < RS_LD_FONTS; i++ )
-		RS_FontLoad( &ld.font[i], &rsFontInfo[i], rsFontBuckets[best] );
-}
-
-static qboolean LD_Init( void ) {
-	if ( ld.init )
-		return ld.font[LDF_TEXT].h[0] ? qtrue : qfalse;
-	ld.init = qtrue;
-	ld.white = trap->R_RegisterShaderNoMip( "white" );
-	ld.gradH = trap->R_RegisterShaderNoMip( "gfx/rs/grad_h" );
-	ld.gradV = trap->R_RegisterShaderNoMip( "gfx/rs/grad_v" );
-	ld.vignette = trap->R_RegisterShaderNoMip( "gfx/rs/vignette" );
-	ld.diamond = trap->R_RegisterShaderNoMip( "gfx/rs/diamond" );
-	ld.diamondLine = trap->R_RegisterShaderNoMip( "gfx/rs/diamond_line" );
-	ld.fontKey = -1;
-	LD_Screen();
-	LD_LoadStrings();
-	ld.start = trap->Milliseconds();
-	return ld.font[LDF_TEXT].h[0] ? qtrue : qfalse;
-}
-
-static int LD_Pick( int font, float *scale ) {
-	char buf[16];
-
-	trap->Cvar_VariableStringBuffer( "r_fontSharpness", buf, sizeof( buf ) );
-	return RS_FontPick( &ld.font[font], &rsFontInfo[font], scale, ld.sy, atof( buf ) );
-}
-
-static float LD_TextW( const char *text, int font, float em ) {
-	float scale = em / rsFontInfo[font].em;
-	qhandle_t h;
-	if ( !text || !text[0] )
-		return 0;
-	h = ld.font[font].h[LD_Pick( font, &scale )];
-	if ( trap->ext.R_Font_StrLenPixels )
-		return trap->ext.R_Font_StrLenPixels( text, h, scale );
-	return (float)trap->R_Font_StrLenPixels( text, h, scale );
-}
-
-// y = linha de base; align 0 esquerda, 1 centro, 2 direita
-static float LD_Text( float x, float y, int font, float em, const vec4_t color, const char *text, int align ) {
-	const rsFontInfo_t *fi = &rsFontInfo[font];
-	float scale = em / fi->em, w;
-	vec4_t c;
-	int n;
-	if ( !text || !text[0] )
-		return 0;
-	w = LD_TextW( text, font, em );
-	if ( align == 1 )
-		x -= w * 0.5f;
-	else if ( align == 2 )
-		x -= w;
-	VectorCopy4( color, c );
-	n = LD_Pick( font, &scale );
-	trap->R_Font_DrawString( (int)floorf( x + 0.5f ), (int)floorf( y - fi->voff[n] * scale + 0.5f ), text, c, ld.font[font].h[n], -1, scale );
-	return w;
-}
-
-static float LD_TextFit( float x, float y, int font, float em, const vec4_t color, const char *text, int align, float maxW ) {
-	char buf[256];
-	int n;
-	if ( LD_TextW( text, font, em ) <= maxW )
-		return LD_Text( x, y, font, em, color, text, align );
-	Q_strncpyz( buf, text, sizeof( buf ) - 4 );
-	for ( n = strlen( buf ); n > 0; n-- ) {
-		buf[n] = 0;
-		Q_strcat( buf, sizeof( buf ), "..." );
-		if ( LD_TextW( buf, font, em ) <= maxW )
-			break;
-		buf[n] = 0;
-	}
-	return LD_Text( x, y, font, em, color, buf, align );
-}
-
-static void LD_TextWrap( float x, float y, float w, float lineH, int font, float em, const vec4_t color, const char *text, int maxLines ) {
-	char line[256];
-	const char *p = text;
-	int lines = 0;
-	while ( *p && lines < maxLines ) {
-		const char *best = NULL, *q;
-		while ( *p == ' ' )
-			p++;
-		for ( q = p; ; ) {
-			const char *e = q;
-			int n;
-			while ( *e && *e != ' ' )
-				e++;
-			n = e - p;
-			if ( n >= (int)sizeof( line ) )
-				n = sizeof( line ) - 1;
-			Q_strncpyz( line, p, n + 1 );
-			if ( best && LD_TextW( line, font, em ) > w )
-				break;
-			best = e;
-			if ( !*e )
-				break;
-			q = e + 1;
-		}
-		Q_strncpyz( line, p, LD_MIN( (int)sizeof( line ), (int)( best - p ) + 1 ) );
-		LD_Text( x, y + lines * lineH, font, em, color, line, 0 );
-		lines++;
-		p = best;
-	}
-}
-
-static void LD_Color( const vec4_t c, float a, vec4_t out ) {
-	out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; out[3] = c[3] * a;
-}
-
-static void LD_Pic( float x, float y, float w, float h, const vec4_t c, float a, qhandle_t sh, float s0, float t0, float s1, float t1 ) {
-	vec4_t col;
-	LD_Color( c, a, col );
-	trap->R_SetColor( col );
-	trap->R_DrawStretchPic( x, y, w, h, s0, t0, s1, t1, sh );
-	trap->R_SetColor( NULL );
-}
-
-// retângulo alinhado aos pixels
-static void LD_Fill( float x, float y, float w, float h, const vec4_t c, float a ) {
-	float x0 = floorf( x * ld.sx + 0.5f ), y0 = floorf( y * ld.sy + 0.5f );
-	float x1 = floorf( ( x + w ) * ld.sx + 0.5f ), y1 = floorf( ( y + h ) * ld.sy + 0.5f );
-	if ( x1 <= x0 ) x1 = x0 + 1;
-	if ( y1 <= y0 ) y1 = y0 + 1;
-	LD_Pic( x0 / ld.sx, y0 / ld.sy, ( x1 - x0 ) / ld.sx, ( y1 - y0 ) / ld.sy, c, a, ld.white, 0, 0, 0, 0 );
-}
-
-static void LD_Diamond( float cx, float cy, float r, const vec4_t c, float a, qboolean line ) {
-	LD_Pic( cx - r * ld.xs, cy - r, 2 * r * ld.xs, 2 * r, c, a, line ? ld.diamondLine : ld.diamond, 0, 0, 1, 1 );
-}
-
-static void LD_Emblem( float cx, float cy, float r, float a ) {
-	LD_Diamond( cx, cy, r, ldCyan, a, qtrue );
-	LD_Diamond( cx, cy, r * 0.6f, ldRed, a, qfalse );
-	LD_Fill( cx - r * 1.15f * ld.xs, cy - 1.2f, r * 2.3f * ld.xs, 2.4f, ldWhite, a );
-}
-
-// etiqueta "rótulo valor" com contorno fino; devolve a largura
-static float LD_Chip( float x, float y, const char *label, const char *value, const vec4_t accent ) {
-	float pad = 7.0f * ld.xs, h = 17.0f, w, lw = 0;
-	vec4_t c;
-	char up[128];
-	Q_strncpyz( up, label, sizeof( up ) );
-	LD_Upper( up );
-	if ( up[0] )
-		lw = LD_TextW( up, LDF_CAPS, 6.6f ) + ( value && value[0] ? 5.0f * ld.xs : 0 );
-	w = pad * 2 + lw + ( value ? LD_TextW( value, LDF_TEXTB, 8.0f ) : 0 );
-	LD_Fill( x, y, w, h, ldInk, 0.62f );
-	LD_Fill( x, y, 1.0f / ld.sx * 2.0f, h, accent, 0.9f );
-	LD_Color( accent, 0.95f, c );
-	if ( up[0] )
-		LD_Text( x + pad, y + 11.6f, LDF_CAPS, 6.6f, c, up, 0 );
-	if ( value && value[0] ) {
-		LD_Color( ldWhite, 0.95f, c );
-		LD_Text( x + pad + lw, y + 12.0f, LDF_TEXTB, 8.0f, c, value, 0 );
-	}
-	return w;
-}
-
-// foto 4:3 cobrindo a tela sem distorcer, com aproximação lenta
-static void LD_Cover( qhandle_t sh, float imgAspect, float zoom ) {
-	float scrA = ld.vw / 480.0f, s0 = 0, t0 = 0, s1 = 1, t1 = 1, cs, ct, hs, ht;
-	if ( scrA > imgAspect ) {
-		float vis = imgAspect / scrA;
-		t0 = ( 1 - vis ) * 0.5f;
-		t1 = t0 + vis;
-	} else {
-		float vis = scrA / imgAspect;
-		s0 = ( 1 - vis ) * 0.5f;
-		s1 = s0 + vis;
-	}
-	cs = ( s0 + s1 ) * 0.5f; ct = ( t0 + t1 ) * 0.5f;
-	hs = ( s1 - s0 ) * 0.5f / zoom; ht = ( t1 - t0 ) * 0.5f / zoom;
-	LD_Pic( 0, 0, 640, 480, ldWhite, 1.0f, sh, cs - hs, ct - ht, cs + hs, ct + ht );
-}
-
-static const char *LD_GametypeKey( int gt, const char *prefix ) {
-	static const char *names[] = { "FFA", "HOLOCRON", "JEDIMASTER", "DUEL", "POWERDUEL", "SINGLE", "TEAM", "SIEGE", "CTF", "CTY" };
-	if ( gt < 0 || gt >= (int)ARRAY_LEN( names ) )
-		gt = 0;
-	return va( "%s%s", prefix, names[gt] );
+	trap->Cvar_VariableStringBuffer( "ui_rsLang", ld.lang, sizeof( ld.lang ) );
+	RSD_Screen( cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, qfalse );
 }
 
 /*
-==================
-CG_RsDrawLoading
-
-Devolve qfalse com a interface clássica (o CG_DrawInformation original desenha).
-==================
+===========================================================================
+Carregamento
+===========================================================================
 */
-qboolean CG_RsDrawLoading( void ) {
-	const char *info, *sysInfo, *s;
-	char buf[1024], title[256], mapfile[MAX_QPATH];
-	qhandle_t shot;
-	float x, right, cx, y, t, frac;
-	int now, value, valueNOFP, gt = cgs.gametype;
-	vec4_t c;
 
-	trap->Cvar_VariableStringBuffer( "ui_rsTheme", buf, sizeof( buf ) );
-	if ( !atoi( buf ) )
-		return qfalse;
-	if ( !LD_Init() )
-		return qfalse;
-	LD_Screen();
-	trap->Cvar_VariableStringBuffer( "ui_rsLang", ld.lang, sizeof( ld.lang ) );
+// foto cobrindo a tela sem distorcer, com aproximação lenta
+static void LD_Cover( qhandle_t image, float imageAspect, float zoom ) {
+	const float	screen = cgs.glconfig.vidHeight > 0 ? (float)cgs.glconfig.vidWidth / cgs.glconfig.vidHeight : 16.0f / 9.0f;
+	const float	hs = 0.5f / zoom * ( screen > imageAspect ? 1.0f : screen / imageAspect ), ht = 0.5f / zoom * ( screen > imageAspect ? imageAspect / screen : 1.0f );
 
+	trap->R_SetColor( NULL );
+	trap->R_DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0.5f - hs, 0.5f - ht, 0.5f + hs, 0.5f + ht, image );
+}
+
+// losango ciano, miolo vermelho e a lâmina branca
+void CG_RsEmblem( float cx, float cy, float r, float alpha ) {
+	RSD_DiaLine( cx, cy, r, r, r * 0.17f, rsdCyan, alpha );
+	RSD_Dia( cx, cy, r * 0.55f, r * 0.55f, rsdRed, alpha );
+	RSD_Para( cx - r * 1.13f, cy - r * 0.10f, r * 2.26f, r * 0.20f, r * 0.2f, rsdWhite, alpha );
+}
+
+// legenda em cima, valor embaixo; devolve onde começa o próximo
+static float LD_Fact( float x, const char *label, const char *value, const vec4_t color ) {
+	float a = RSD_TextWidth( RSF_TEXT, 18.0f, 0.0f, 0, label ), b = RSD_TextWidth( RSF_TEXTB, 24.0f, 0.0f, 0, value );
+
+	RSD_Text( RSF_TEXT, 18.0f, x, 917.0f, RSD_LEFT, 0.0f, rsdWhite, 0.62f, 0, label );
+	RSD_Text( RSF_TEXTB, 24.0f, x, 950.0f, RSD_LEFT, 0.0f, color, 1.0f, 0, value );
+	return x + ( a > b ? a : b ) + 45.0f;
+}
+
+// o que o jogo está carregando, pela etapa (cg.loadLCARSStage)
+static const char *LD_Stage( void ) {
+	static const struct { const char *pt, *en; } stages[] = {
+		{ "Esperando o servidor", "Waiting for the server" }, { "Sons", "Sounds" }, { "Mapa", "Map" }, { "Texturas", "Textures" }, { "Efeitos", "Effects" },
+		{ "Itens", "Items" }, { "Armas", "Weapons" }, { "Modelos", "Models" }, { "Personagens", "Characters" }, { "Jogadores", "Players" },
+	};
+	const int n = Com_Clampi( 0, (int)ARRAY_LEN( stages ) - 1, cg.loadLCARSStage );
+
+	return !Q_stricmp( ld.lang, "pt" ) ? stages[n].pt : stages[n].en;
+}
+
+void CG_DrawInformation( void ) {
+	static const char	*force[] = { "", "RS_FM_1", "RS_FM_2", "RS_FM_3", "RS_FM_4", "RS_FM_5", "RS_FM_6", "RS_FM_7" };
+	const char			*info = CG_ConfigString( CS_SERVERINFO ), *sys = CG_ConfigString( CS_SYSTEMINFO ), *s;
+	const qboolean		pt = !Q_stricmp( ld.lang, "pt" ) ? qtrue : qfalse;
+	const int			gt = cgs.gametype;
+	const qboolean		duel = ( gt == GT_DUEL || gt == GT_POWERDUEL ) ? qtrue : qfalse;
+	char				buf[1024], map[MAX_QPATH];
+	qhandle_t			shot;
+	float				x = 96.0f, frac, l, r;
+	int					now, value, i, n;
+
+	LD_Begin();
 	now = trap->Milliseconds();
-	t = ( now - ld.start ) / 1000.0f;
-	x = 40.0f * ld.xs;
-	right = 640.0f - 40.0f * ld.xs;
 
-	info = CG_ConfigString( CS_SERVERINFO );
-	sysInfo = CG_ConfigString( CS_SYSTEMINFO );
+	Q_strncpyz( map, Info_ValueForKey( info, "mapname" ), sizeof( map ) );
+	RSD_Full( rsdImg.white, rsdInk, 1.0f );
+	shot = trap->R_RegisterShaderNoMip( va( "levelshots/%s", map ) );
+	if ( shot )
+		LD_Cover( shot, 4.0f / 3.0f, 1.04f + 0.04f * Com_Clamp( 0.0f, 1.0f, ( now - ld.start ) / 30000.0f ) );
+	else if ( ( shot = trap->R_RegisterShaderNoMip( "gfx/rs/load/duel" ) ) != 0 )	// mapa sem foto: a arte do Resolve
+		LD_Cover( shot, 16.0f / 9.0f, 1.02f );
+	l = RSD_Left(); r = RSD_RightEdge();
+	RSD_Full( rsdImg.white, rsdInk, 0.22f );
+	RSD_Pic( l, RSD_Top(), ( r - l ) * 0.62f, RSD_Bottom() - RSD_Top(), rsdImg.gradH, rsdInk, 0.80f );
+	RSD_PicST( l, 420.0f, r - l, RSD_Bottom() - 420.0f, 0, 1, 1, 0, rsdImg.gradV, rsdInk, 0.96f );
 
-	// foto do mapa
-	Q_strncpyz( mapfile, Info_ValueForKey( info, "mapname" ), sizeof( mapfile ) );
-	shot = trap->R_RegisterShaderNoMip( va( "levelshots/%s", mapfile ) );
-	LD_Fill( 0, 0, 640, 480, ldDeep, 1.0f );
-	if ( shot ) {
-		LD_Cover( shot, 4.0f / 3.0f, 1.04f + 0.04f * LD_MIN( 1.0f, t / 30.0f ) );
-	} else {
-		shot = trap->R_RegisterShaderNoMip( "gfx/rs/load/duel" );	// mapa sem foto: a arte do Resolve
-		if ( shot )
-			LD_Cover( shot, 16.0f / 9.0f, 1.02f );
-	}
-	LD_Pic( 0, 0, 640 * 0.62f, 480, ldInk, 0.88f, ld.gradH, 0, 0, 1, 1 );
-	LD_Pic( 0, 480 * 0.45f, 640, 480 * 0.55f, ldInk, 0.95f, ld.gradV, 0, 0, 1, 1 );
-	LD_Pic( 0, 0, 640, 480, ldWhite, 0.9f, ld.vignette, 0, 0, 1, 1 );
+	// marca
+	RSD_View( RSD_LEFT, RSD_LEFT, 1.0f, 0.0f, 0.0f );
+	CG_RsEmblem( 137.0f, 107.0f, 36.0f, 1.0f );
+	RSD_Text( RSF_CAPS, 17.0f, 195.0f, 80.0f, RSD_LEFT, 0.16f, rsdWhite, 0.7f, 0, "STAR WARS  ·  JEDI ACADEMY" );
+	RSD_Text( RSF_BOLD, 62.0f, 194.0f, 138.0f, RSD_LEFT, 0.02f, rsdWhite, 1.0f, 0, "RESOLVE" );
 
-	// marca no alto
-	LD_Emblem( x + 8.0f * ld.xs, 40.0f, 9.0f, 1.0f );
-	LD_Color( ldWhite, 0.95f, c );
-	LD_Text( x + 22.0f * ld.xs, 44.0f, LDF_DISPB, 13.0f, c, "RESOLVE", 0 );
-
-	// servidor e mensagem do dia (jogo pela rede)
+	// servidor, quando é de outra pessoa
 	trap->Cvar_VariableStringBuffer( "sv_running", buf, sizeof( buf ) );
+	RSD_View( RSD_RIGHT, RSD_LEFT, 1.0f, 0.0f, 0.0f );
 	if ( !atoi( buf ) ) {
-		Q_strncpyz( buf, Info_ValueForKey( info, "sv_hostname" ), sizeof( buf ) );
-		Q_CleanStr( buf );
-		LD_Color( ldWhite, 0.9f, c );
-		LD_TextFit( right, 40.0f, LDF_TEXTB, 9.0f, c, buf, 2, 320.0f * ld.xs );
+		RSD_Text( RSF_TEXTB, 24.0f, 1824.0f, 103.0f, RSD_RIGHT, 0.0f, rsdWhite, 1.0f, RSD_STRIP, RSD_Fit( RSF_TEXTB, 24.0f, 0.0f, RSD_STRIP, Info_ValueForKey( info, "sv_hostname" ), 760.0f ) );
+		for ( i = n = 0; i < MAX_CLIENTS; i++ )
+			n += CG_ConfigString( CS_PLAYERS + i )[0] ? 1 : 0;
+		value = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
 		s = CG_ConfigString( CS_MOTD );
-		if ( s[0] ) {
-			Q_strncpyz( buf, s, sizeof( buf ) );
-			Q_CleanStr( buf );
-			LD_Color( ldWhite, 0.6f, c );
-			LD_TextFit( right, 53.0f, LDF_TEXT, 7.5f, c, buf, 2, 320.0f * ld.xs );
-		}
+		RSD_Text( RSF_TEXT, 20.0f, 1824.0f, 134.0f, RSD_RIGHT, 0.0f, rsdWhite, 0.78f, 0, va( pt ? "%d de %d jogadores" : "%d of %d players", n, value ) );
+		RSD_Text( RSF_TEXT, 18.0f, 1824.0f, 164.0f, RSD_RIGHT, 0.0f, rsdWhite, 0.62f, RSD_STRIP, RSD_Fit( RSF_TEXT, 18.0f, 0.0f, RSD_STRIP, s, 760.0f ) );
 	}
 
-	// bloco do mapa: CARREGANDO · MODO / nome longo / arquivo
-	Q_strncpyz( buf, LD_Str( "RS_LD_LOADING", "Loading" ), sizeof( buf ) );
-	LD_Upper( buf );
-	LD_Diamond( x + 3.0f * ld.xs, 307.0f, 3.0f, ldCyan, 1.0f, qfalse );
-	LD_Color( ldCyan, 1.0f, c );
-	cx = x + 11.0f * ld.xs + LD_Text( x + 11.0f * ld.xs, 310.0f, LDF_CAPS, 8.0f, c, buf, 0 );
-	Q_strncpyz( buf, LD_Str( LD_GametypeKey( gt, "RS_GT_" ), BG_GetGametypeString( gt ) ), sizeof( buf ) );
-	LD_Upper( buf );
-	LD_Color( ldWhite, 0.6f, c );
-	LD_Text( cx + 8.0f * ld.xs, 310.0f, LDF_CAPS, 8.0f, c, va( "\xb7  %s", buf ), 0 );
-
+	// mapa
+	RSD_View( RSD_LEFT, RSD_RIGHT, 1.0f, 0.0f, 0.0f );
+	RSD_Text( RSF_CAPS, 19.0f, 96.0f, 771.0f, RSD_LEFT, 0.14f, rsdCyan, 1.0f, RSD_UPPER, va( "%s  ·  %s", LD_Str( "RS_LD_LOADING", "Loading" ), CG_RsGametypeName( gt ) ) );
 	s = CG_ConfigString( CS_MESSAGE );
-	Q_strncpyz( title, s[0] ? s : mapfile, sizeof( title ) );
-	Q_CleanStr( title );
-	LD_Upper( title );
-	LD_Color( ldWhite, 1.0f, c );
-	LD_TextFit( x - 1.0f * ld.xs, 344.0f, LDF_DISPB, 30.0f, c, title, 0, 460.0f * ld.xs );
-	LD_Color( ldWhite, 0.45f, c );
-	LD_Text( x, 362.0f, LDF_MONO, 7.5f, c, mapfile, 0 );
+	if ( !s[0] ) {
+		const char *slash = strrchr( map, '/' );
+		s = slash ? slash + 1 : map;
+	}
+	RSD_Text( RSF_BOLD, 88.0f, 93.0f, 857.0f, RSD_LEFT, 0.0f, rsdWhite, 1.0f, RSD_STRIP, RSD_Fit( RSF_BOLD, 88.0f, 0.0f, RSD_STRIP, s, 1080.0f ) );
 
-	// regras em etiquetas
-	y = 374.0f;
-	cx = x;
+	// regras da partida
+	if ( gt != GT_SIEGE && ( value = atoi( Info_ValueForKey( info, "timelimit" ) ) ) > 0 )
+		x = LD_Fact( x, pt ? "Tempo" : "Time", va( "%d min", value ), rsdWhite );
+	if ( gt < GT_CTF && ( value = atoi( Info_ValueForKey( info, duel ? "duel_fraglimit" : "fraglimit" ) ) ) > 0 )
+		x = LD_Fact( x, duel ? ( pt ? "Vitórias" : "Wins" ) : ( pt ? "Pontos" : "Points" ), va( "%d", value ), rsdWhite );
+	if ( gt >= GT_CTF && ( value = atoi( Info_ValueForKey( info, "capturelimit" ) ) ) > 0 )
+		x = LD_Fact( x, pt ? "Capturas" : "Captures", va( "%d", value ), rsdWhite );
 	if ( gt != GT_SIEGE ) {
-		value = atoi( Info_ValueForKey( info, "timelimit" ) );
-		if ( value )
-			cx += 5.0f * ld.xs + LD_Chip( cx, y, LD_Str( "RS_LD_TIMELIMIT", "Time limit" ), va( LD_Str( "RS_LD_MIN", "%i min" ), value ), ldCyan );
-		if ( gt < GT_CTF ) {
-			value = atoi( Info_ValueForKey( info, ( gt == GT_DUEL || gt == GT_POWERDUEL ) ? "duel_fraglimit" : "fraglimit" ) );
-			if ( value )
-				cx += 5.0f * ld.xs + LD_Chip( cx, y, LD_Str( ( gt == GT_DUEL || gt == GT_POWERDUEL ) ? "RS_LD_WINS" : "RS_LD_KILLS", "Limit" ), va( "%i", value ), ldCyan );
-		}
-	}
-	if ( gt >= GT_CTF ) {
-		value = atoi( Info_ValueForKey( info, "capturelimit" ) );
-		if ( value )
-			cx += 5.0f * ld.xs + LD_Chip( cx, y, LD_Str( "RS_LD_CAPS", "Capture limit" ), va( "%i", value ), ldCyan );
-	}
-	if ( gt != GT_SIEGE ) {
-		valueNOFP = atoi( Info_ValueForKey( info, "g_forcePowerDisable" ) );
-		value = atoi( Info_ValueForKey( info, "g_maxForceRank" ) );
-		if ( !valueNOFP ) {
+		if ( atoi( Info_ValueForKey( info, "g_forcePowerDisable" ) ) )
+			x = LD_Fact( x, pt ? "Força" : "Force", pt ? "Sem poderes" : "No powers", rsdAmber );
+		else {
+			value = atoi( Info_ValueForKey( info, "g_maxForceRank" ) );
 			if ( value <= 0 || value >= NUM_FORCE_MASTERY_LEVELS )
 				value = NUM_FORCE_MASTERY_LEVELS - 1;
-			cx += 5.0f * ld.xs + LD_Chip( cx, y, LD_Str( "RS_LD_FORCE", "Force" ), LD_Str( va( "RS_FM_%d", value ), "" ), ldCyan );
-		} else {
-			cx += 5.0f * ld.xs + LD_Chip( cx, y, "", LD_Str( "RS_LD_NOFORCE", "No Force powers" ), ldAmber );
+			x = LD_Fact( x, pt ? "Força" : "Force", LD_Str( force[value], "Jedi Master" ), rsdWhite );
 		}
-		value = atoi( Info_ValueForKey( info, ( gt == GT_DUEL || gt == GT_POWERDUEL ) ? "g_duelWeaponDisable" : "g_weaponDisable" ) );
-		if ( gt != GT_JEDIMASTER && value )
-			cx += 5.0f * ld.xs + LD_Chip( cx, y, "", LD_Str( "RS_LD_SABERONLY", "Sabers only" ), ldCyan );
+		if ( gt != GT_JEDIMASTER && atoi( Info_ValueForKey( info, duel ? "g_duelWeaponDisable" : "g_weaponDisable" ) ) )
+			x = LD_Fact( x, pt ? "Armas" : "Weapons", pt ? "Só sabres" : "Sabers only", rsdWhite );
 	}
-	if ( gt >= GT_TEAM && atoi( Info_ValueForKey( info, "g_forceBasedTeams" ) ) )
-		cx += 5.0f * ld.xs + LD_Chip( cx, y, "", LD_Str( "RS_LD_TEAMFORCE", "Force-based teams" ), ldCyan );
-	if ( Info_ValueForKey( sysInfo, "sv_cheats" )[0] == '1' )
-		cx += 5.0f * ld.xs + LD_Chip( cx, y, "", LD_Str( "RS_LD_CHEATS", "Cheats enabled" ), ldAmber );
-	(void)cx;
+	if ( rsParams.rs_enable && rsParams.rs_pbWindow > 0 )
+		x = LD_Fact( x, pt ? "Perfeito" : "Perfect", va( "%d ms", rsParams.rs_pbWindow ), rsdWhite );
+	if ( Info_ValueForKey( sys, "sv_cheats" )[0] == '1' )
+		LD_Fact( x, "Cheats", pt ? "Ligados" : "On", rsdAmber );
 
-	// objetivo do modo
-	s = LD_Str( LD_GametypeKey( gt, "RS_RULES_" ), "" );
-	if ( s[0] ) {
-		LD_Color( ldWhite, 0.78f, c );
-		LD_TextWrap( x, 410.0f, 330.0f * ld.xs, 11.0f, LDF_TEXT, 8.6f, c, s, 2 );
-	}
-
-	// dica do Resolve
+	// dica
+	RSD_View( RSD_RIGHT, RSD_RIGHT, 1.0f, 0.0f, 0.0f );
 	{
-		int tip = ( ( now / RS_LD_TIP_MS ) % RS_LD_TIPS ) + 1;
-		float tw = 250.0f * ld.xs, tx = right - tw, fade = 1.0f, ph = ( now % RS_LD_TIP_MS ) / (float)RS_LD_TIP_MS;
-		const char *tipText = LD_Str( va( "RS_TIP_%d", tip ), "" );
-		if ( ph < 0.06f ) fade = ph / 0.06f;
-		else if ( ph > 0.94f ) fade = ( 1.0f - ph ) / 0.06f;
-		if ( tipText[0] ) {
-			LD_Fill( tx - 10.0f * ld.xs, 372.0f, 1.0f / ld.sx, 52.0f, ldCyan, 0.5f );
-			Q_strncpyz( buf, LD_Str( "RS_LD_TIP", "Tip" ), sizeof( buf ) );
-			LD_Upper( buf );
-			LD_Color( ldCyan, 0.9f, c );
-			LD_Text( tx, 380.0f, LDF_CAPS, 7.0f, c, buf, 0 );
-			LD_Color( ldWhite, 0.82f * fade, c );
-			LD_TextWrap( tx, 395.0f, tw, 11.0f, LDF_TEXT, 8.2f, c, tipText, 3 );
+		const float	phase = ( now % RS_LD_TIP_MS ) / (float)RS_LD_TIP_MS, fade = phase < 0.06f ? phase / 0.06f : phase > 0.94f ? ( 1.0f - phase ) / 0.06f : 1.0f;
+		const char	*tip = LD_Str( va( "RS_TIP_%d", ( now / RS_LD_TIP_MS ) % RS_LD_TIPS + 1 ), "" );
+		static char	lines[4][512];
+
+		n = CG_RsWrap( RSF_TEXT, 24.0f, tip, 530.0f, 4, lines );
+		if ( n ) {
+			const float top = 960.0f - 32.0f - n * 33.0f;
+
+			RSD_Rect( 1264.0f, top, 4.0f, 960.0f - top, rsdCyan, 1.0f );
+			RSD_Text( RSF_CAPS, 17.0f, 1294.0f, top + 17.0f, RSD_LEFT, 0.16f, rsdCyan, 1.0f, RSD_UPPER, LD_Str( "RS_LD_TIP", "Tip" ) );
+			for ( i = 0; i < n; i++ )
+				RSD_Text( RSF_TEXT, 24.0f, 1294.0f, top + 56.0f + i * 33.0f, RSD_LEFT, 0.0f, rsdWhite, 0.95f * fade, 0, lines[i] );
 		}
 	}
 
-	// progresso: o jogo avisa cada etapa (cg.loadLCARSStage de 0 a 9) e o nome do que está carregando
-	frac = cg.loadLCARSStage / 8.6f;	// o jogo vai até a etapa 8 e ainda carrega os jogadores depois
-	if ( frac > 1.0f )
-		frac = 1.0f;
-	LD_Fill( 0, 458.0f, 640, 2.0f, ldWhite, 0.10f );
-	LD_Fill( 0, 458.0f, 640 * frac, 2.0f, ldCyan, 0.95f );
-	LD_Diamond( 640 * frac, 459.0f, 4.0f, ldWhite, 1.0f, qfalse );
-	Q_strncpyz( buf, cg.infoScreenText[0] ? cg.infoScreenText : LD_Str( "RS_LD_WAITSNAP", "Waiting for the first snapshot" ), sizeof( buf ) );
-	LD_Color( ldWhite, 0.5f, c );
-	LD_TextFit( right, 448.0f, LDF_MONO, 7.0f, c, buf, 2, 300.0f * ld.xs );
-	LD_Color( ldCyan, 0.9f, c );
-	LD_Text( x, 448.0f, LDF_MONO, 7.0f, c, va( "%3i%%", (int)( frac * 100 + 0.5f ) ), 0 );
-	return qtrue;
+	// andamento
+	frac = Com_Clamp( 0.0f, 1.0f, cg.loadLCARSStage / 8.6f );	// vai até a etapa 8, e ainda carrega os jogadores depois
+	RSD_View( RSD_LEFT, RSD_RIGHT, 1.0f, 0.0f, 0.0f );
+	r = RSD_RightEdge() - 96.0f;
+	RSD_Rect( 96.0f, 1010.0f, r - 96.0f, 4.0f, rsdWhite, 0.18f );
+	RSD_Para( 96.0f, 1008.0f, 8.0f + ( r - 104.0f ) * frac, 8.0f, 7.0f, rsdCyan, 1.0f );
+	RSD_Dia( 100.0f + ( r - 104.0f ) * frac, 1012.0f, 11.0f, 11.0f, rsdWhite, 1.0f );
+	RSD_Text( RSF_TEXT, 18.0f, 96.0f, 1050.0f, RSD_LEFT, 0.0f, rsdWhite, 0.85f, 0, LD_Stage() );
+	RSD_Text( RSF_MONO, 18.0f, r, 1050.0f, RSD_RIGHT, 0.0f, rsdWhite, 1.0f, 0, va( "%d%%", (int)( frac * 100.0f + 0.5f ) ) );
 }
-
 
 /*
 ===========================================================================
-Placar (TAB) do Resolve
-
-Chamado no CG_DrawOldScoreboard depois das mesmas regras do original (quando aparece e o
-esmaecer). Com a interface clássica (ui_rsTheme 0) devolve qfalse e o placar do JKA desenha.
-Em unidades de altura: o conteúdo fica numa coluna de 560 no centro, em qualquer proporção.
+Placar (TAB, morte e fim de partida)
 ===========================================================================
 */
 
-extern int cg_siegeWinTeam;	// cg_scoreboard.c
+int cg_siegeWinTeam = 0;	// cg_servercmds.c e cg_saga.c
 
-static float SC_X( float u ) {	// u em unidades de altura a partir do centro da tela
-	return 320.0f + u * ld.xs;
+#define SB_LEFT		420.0f
+#define SB_RIGHT	1500.0f
+
+static qboolean SB_Valid( int i ) {
+	return ( cg.scores[i].client >= 0 && cg.scores[i].client < cgs.maxclients && cgs.clientinfo[cg.scores[i].client].infoValid ) ? qtrue : qfalse;
 }
 
-static void SC_TeamCounts( int *red, int *blue, int *free, int *spec ) {
-	int i;
-	*red = *blue = *free = *spec = 0;
-	for ( i = 0; i < cg.numScores; i++ ) {
-		clientInfo_t *ci = &cgs.clientinfo[cg.scores[i].client];
-		if ( cg.scores[i].client < 0 || cg.scores[i].client >= cgs.maxclients )
-			continue;
-		switch ( ci->team ) {
-		case TEAM_RED:		( *red )++; break;
-		case TEAM_BLUE:		( *blue )++; break;
-		case TEAM_SPECTATOR:( *spec )++; break;
-		default:			( *free )++; break;
-		}
-	}
+static int SB_Count( int team ) {
+	int i, n = 0;
+
+	for ( i = 0; i < cg.numScores; i++ )
+		n += SB_Valid( i ) && (int)cgs.clientinfo[cg.scores[i].client].team == team;
+	return n;
 }
 
-static void SC_Row( float y, float h, score_t *score, float a ) {
-	clientInfo_t *ci = &cgs.clientinfo[score->client];
-	qboolean me = score->client == cg.snap->ps.clientNum;
-	qboolean duel = cgs.gametype == GT_DUEL || cgs.gametype == GT_POWERDUEL;
-	float l = SC_X( -280 ), r = SC_X( 280 ), em = h >= 16.0f ? 8.6f : 7.2f, base = y + h * 0.5f + em * 0.36f;
-	vec4_t c;
-	const vec4_t *accent = &ldCyan;
+static void SB_Row( float y, float h, const score_t *score, int rank, float a ) {
+	const clientInfo_t	*ci = &cgs.clientinfo[score->client];
+	const qboolean		me = score->client == cg.snap->ps.clientNum ? qtrue : qfalse, duel = ( cgs.gametype == GT_DUEL || cgs.gametype == GT_POWERDUEL ) ? qtrue : qfalse;
+	const float			k = h / 46.0f, size = 20.0f * ( k > 0.72f ? k : 0.72f ), num = size * 1.18f, base = y + h * 0.5f + size * 0.36f;
+	const char			*tag = NULL, *name;
+	float				x;
 
-	if ( ci->team == TEAM_RED )
-		accent = &ldRed;
-	else if ( ci->team == TEAM_BLUE )
-		accent = &ldCyan;
 	if ( me ) {
-		LD_Fill( l, y, r - l, h - 1.0f, ldCyan, 0.16f * a );
-		LD_Fill( l, y, 2.0f / ld.sx, h - 1.0f, ldCyan, a );
-	} else {
-		LD_Fill( l, y, r - l, h - 1.0f, ldInk, 0.55f * a );
-	}
-	// bandeira, duelista ou classe do Siege: um sinal pequeno antes do nome
+		RSD_Rect( SB_LEFT, y, SB_RIGHT - SB_LEFT, h, rsdCyan, 0.17f * a );
+		RSD_Rect( SB_LEFT, y, 4.0f, h, rsdCyan, a );
+	} else
+		RSD_Rect( SB_LEFT, y + h - 1.0f, SB_RIGHT - SB_LEFT, 1.0f, rsdWhite, 0.08f * a );
+	RSD_Text( RSF_MONO, size * 0.9f, SB_LEFT + 18.0f, base, RSD_LEFT, 0.0f, rsdWhite, 0.65f * a, 0, va( "%d", rank ) );
+
+	x = SB_LEFT + 88.0f;
+	name = RSD_Fit( RSF_TEXTB, size, 0.0f, RSD_COLORS, ci->name, 430.0f );
+	RSD_Text( RSF_TEXTB, size, x, base, RSD_LEFT, 0.0f, rsdWhite, a, RSD_COLORS, name );
+	x += RSD_TextWidth( RSF_TEXTB, size, 0.0f, RSD_COLORS, name ) + 16.0f;
 	if ( ci->powerups & ( ( 1 << PW_REDFLAG ) | ( 1 << PW_BLUEFLAG ) | ( 1 << PW_NEUTRALFLAG ) ) ) {
-		LD_Diamond( SC_X( -268 ), y + h * 0.5f, 3.2f, ( ci->powerups & ( 1 << PW_REDFLAG ) ) ? ldRed : ( ci->powerups & ( 1 << PW_BLUEFLAG ) ) ? ldCyan : ldAmber, a, qfalse );
-	} else if ( cgs.gametype == GT_POWERDUEL && ( ci->duelTeam == DUELTEAM_LONE || ci->duelTeam == DUELTEAM_DOUBLE ) ) {
-		LD_Diamond( SC_X( -268 ), y + h * 0.5f, 3.2f, ci->duelTeam == DUELTEAM_LONE ? ldAmber : ldCyan, a, qtrue );
-	} else if ( cgs.gametype == GT_SIEGE && ci->siegeIndex != -1 && bgSiegeClasses[ci->siegeIndex].classShader ) {
-		LD_Pic( SC_X( -274 ), y + h * 0.5f - 5.0f, 10.0f * ld.xs, 10.0f, ldWhite, a, bgSiegeClasses[ci->siegeIndex].classShader, 0, 0, 1, 1 );
-	} else {
-		LD_Fill( SC_X( -270 ), y + h * 0.5f - 1.0f, 3.0f * ld.xs, 2.0f, *accent, ( ci->team == TEAM_SPECTATOR ? 0.3f : 0.8f ) * a );
+		CG_RsIcon( RS_ICON_FLAG, x + 10.0f, y + h * 0.5f, size * 1.2f, ( ci->powerups & ( 1 << PW_REDFLAG ) ) ? rsdRed : ( ci->powerups & ( 1 << PW_BLUEFLAG ) ) ? rsdBlue : rsdAmber, a );
+		x += 30.0f;
 	}
-	LD_Color( ldWhite, ( ci->team == TEAM_SPECTATOR ? 0.6f : 1.0f ) * a, c );
-	LD_TextFit( SC_X( -256 ), base, me ? LDF_TEXTB : LDF_TEXT, em, c, ci->name, 0, 250.0f * ld.xs );
-	if ( cg.snap->ps.stats[STAT_CLIENTS_READY] & ( 1 << score->client ) ) {
-		vec4_t am;
-		char up[64];
-		Q_strncpyz( up, LD_Str( "RS_SC_READY", "READY" ), sizeof( up ) );
-		LD_Upper( up );
-		LD_Color( ldAmber, a, am );
-		LD_Text( SC_X( 4 ), base, LDF_CAPS, 6.4f, am, up, 0 );
-	}
-	LD_Color( ldWhite, a, c );
+	if ( cg.snap->ps.stats[STAT_CLIENTS_READY] & ( 1 << score->client ) )
+		tag = LD_Str( "RS_SC_READY", "ready" );
+	else if ( cgs.gametype == GT_POWERDUEL && ci->duelTeam == DUELTEAM_LONE )
+		tag = CG_RsPT() ? "sozinho" : "alone";
+	else if ( cgs.gametype == GT_POWERDUEL && ci->duelTeam == DUELTEAM_DOUBLE )
+		tag = CG_RsPT() ? "dupla" : "pair";
+	else if ( cgs.gametype == GT_SIEGE && ci->siegeIndex >= 0 && bgSiegeClasses[ci->siegeIndex].name[0] )
+		tag = bgSiegeClasses[ci->siegeIndex].name;
+	else if ( cg_entities[score->client].currentState.bolt1 && cg_entities[score->client].currentValid )
+		tag = CG_RsPT() ? "em duelo" : "in a duel";
+	if ( tag )
+		RSD_Text( RSF_TEXT, size * 0.86f, x, base, RSD_LEFT, 0.0f, rsdAmber, a, 0, tag );
+
 	if ( score->ping == -1 ) {
-		LD_Text( SC_X( 130 ), base, LDF_MONO, em, c, "-", 2 );
-		LD_Text( SC_X( 200 ), base, LDF_MONO, em, c, "-", 2 );
-		LD_Text( SC_X( 270 ), base, LDF_MONO, em, c, "-", 2 );
+		RSD_Text( RSF_TEXT, size * 0.86f, SB_RIGHT - 19.0f, base, RSD_RIGHT, 0.0f, rsdWhite, 0.6f * a, 0, CG_RsPT() ? "entrando..." : "connecting..." );
 		return;
 	}
-	if ( ci->team != TEAM_SPECTATOR || duel )
-		LD_Text( SC_X( 130 ), base, LDF_MONO, em * 1.05f, c, duel ? va( "%i/%i", ci->wins, ci->losses ) : va( "%i", score->score ), 2 );
-	LD_Color( ldWhite, 0.75f * a, c );
+	RSD_Text( RSF_MONO, num, 1148.0f, base + 1.0f, RSD_RIGHT, 0.0f, rsdWhite, a, 0, duel ? va( "%d/%d", ci->wins, ci->losses ) : va( "%d", score->score ) );
 	if ( cg_scoreboardBots.integer && ci->botSkill != -1 )
-		LD_Text( SC_X( 200 ), base, LDF_CAPS, 6.4f, c, LD_Str( "RS_SC_BOT", "BOT" ), 2 );
+		RSD_Text( RSF_MONO, size * 0.94f, 1325.0f, base, RSD_RIGHT, 0.0f, rsdWhite, 0.5f * a, 0, "BOT" );
 	else
-		LD_Text( SC_X( 200 ), base, LDF_MONO, em, c, va( "%i", score->ping ), 2 );
-	LD_Text( SC_X( 270 ), base, LDF_MONO, em, c, va( "%i", score->time ), 2 );
+		RSD_Text( RSF_MONO, size * 0.94f, 1325.0f, base, RSD_RIGHT, 0.0f, score->ping >= 200 ? rsdRed : score->ping >= 120 ? rsdAmber : rsdWhite, a, 0, va( "%d", score->ping ) );
+	RSD_Text( RSF_MONO, size * 0.94f, 1481.0f, base, RSD_RIGHT, 0.0f, rsdWhite, 0.85f * a, 0, va( "%d", score->time ) );
 }
 
-// um bloco: título com o placar da equipe (opcional) e as linhas de quem é da equipe
-static float SC_Block( float y, float rowH, int team, const char *label, const vec4_t accent, const char *score, float a ) {
-	int i, n = 0;
-	vec4_t c;
-	char up[128];
-	for ( i = 0; i < cg.numScores; i++ ) {
-		if ( cg.scores[i].client >= 0 && cg.scores[i].client < cgs.maxclients && cgs.clientinfo[cg.scores[i].client].team == team )
-			n++;
+static float SB_Team( float y, float h, int team, const char *title, const vec4_t color, int score, float a ) {
+	int i, rank = 0;
+
+	if ( title ) {
+		RSD_Rect( SB_LEFT, y, SB_RIGHT - SB_LEFT, 40.0f, color, 0.16f * a );
+		RSD_Rect( SB_LEFT, y, 4.0f, 40.0f, color, a );
+		RSD_Text( RSF_BOLD, 24.0f, SB_LEFT + 18.0f, y + 28.5f, RSD_LEFT, 0.1f, color, a, RSD_UPPER, title );
+		if ( score != SCORE_NOT_PRESENT )
+			RSD_Text( RSF_BOLD, 32.0f, 1148.0f, y + 31.0f, RSD_RIGHT, 0.0f, rsdWhite, a, 0, va( "%d", score ) );
+		y += 40.0f;
 	}
-	if ( !n )
-		return y;
-	Q_strncpyz( up, label, sizeof( up ) );
-	LD_Upper( up );
-	LD_Color( accent, a, c );
-	LD_Text( SC_X( -280 ), y + 10.0f, LDF_CAPS, 6.8f, c, up, 0 );
-	if ( score )
-		LD_Text( SC_X( 130 ), y + 11.0f, LDF_DISPB, 12.0f, c, score, 2 );
-	LD_Fill( SC_X( -280 ), y + 14.0f, 560.0f * ld.xs, 1.0f / ld.sy, accent, 0.5f * a );
-	y += 18.0f;
 	for ( i = 0; i < cg.numScores; i++ ) {
-		score_t *sc = &cg.scores[i];
-		if ( sc->client < 0 || sc->client >= cgs.maxclients || cgs.clientinfo[sc->client].team != team )
+		if ( !SB_Valid( i ) || (int)cgs.clientinfo[cg.scores[i].client].team != team )
 			continue;
-		SC_Row( y, rowH, sc, a );
-		y += rowH;
+		SB_Row( y, h, &cg.scores[i], ++rank, a );
+		y += h;
 	}
-	return y + 8.0f;
+	return y + ( title ? 16.0f : 0.0f );
 }
 
-qboolean CG_RsDrawScoreboard( float fade ) {
-	char buf[256], title[256], sub[256];
-	const char *info;
-	float y, rowH, a = fade;
-	int red, blue, free, spec, blocks, gt = cgs.gametype;
-	vec4_t c;
+static void SB_Title( char *big, int size, char *rest, int restSize ) {
+	const int gt = cgs.gametype, end = cg.predictedPlayerState.pm_type == PM_INTERMISSION;
 
-	trap->Cvar_VariableStringBuffer( "ui_rsTheme", buf, sizeof( buf ) );
-	if ( !atoi( buf ) || !LD_Init() )
-		return qfalse;
-	LD_Screen();
-	trap->Cvar_VariableStringBuffer( "ui_rsLang", ld.lang, sizeof( ld.lang ) );
-
-	// véu atrás de tudo
-	LD_Pic( 0, 0, 640, 480, ldInk, 0.72f * a, ld.white, 0, 0, 0, 0 );
-	LD_Pic( 0, 0, 640, 480, ldWhite, 0.8f * a, ld.vignette, 0, 0, 1, 1 );
-
-	// cabeçalho: modo e mapa, e a linha principal (colocação, equipes, vencedor do duelo)
-	info = CG_ConfigString( CS_SERVERINFO );
-	Q_strncpyz( sub, LD_Str( LD_GametypeKey( gt, "RS_GT_" ), "" ), sizeof( sub ) );
-	{
-		const char *map = Info_ValueForKey( info, "mapname" ), *slash = strrchr( map, '/' );
-		Q_strcat( sub, sizeof( sub ), va( "  \xb7  %s", slash ? slash + 1 : map ) );
-	}
-	LD_Upper( sub );
-	LD_Emblem( SC_X( -272 ), 44.0f, 7.0f, a );
-	LD_Color( ldCyan, 0.95f * a, c );
-	LD_Text( SC_X( -258 ), 47.0f, LDF_CAPS, 6.8f, c, sub, 0 );
-
-	title[0] = 0;
-	if ( ( gt == GT_DUEL || gt == GT_POWERDUEL ) && cgs.duelWinner != -1 && cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
-		Com_sprintf( title, sizeof( title ), LD_Str( "RS_SC_DUELWIN", "%s^7 wins the duel" ), cgs.clientinfo[cgs.duelWinner].name );
-	} else if ( ( gt == GT_DUEL || gt == GT_POWERDUEL ) && cgs.duelist1 != -1 && cgs.duelist2 != -1 && cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
-		const char *vs = LD_Str( "RS_SC_VERSUS", "vs" );
-		if ( gt == GT_POWERDUEL && cgs.duelist3 != -1 )
-			Com_sprintf( title, sizeof( title ), "%s^7 %s %s^7 + %s", cgs.clientinfo[cgs.duelist1].name, vs, cgs.clientinfo[cgs.duelist2].name, cgs.clientinfo[cgs.duelist3].name );
-		else
-			Com_sprintf( title, sizeof( title ), "%s^7 %s %s", cgs.clientinfo[cgs.duelist1].name, vs, cgs.clientinfo[cgs.duelist2].name );
-	} else if ( gt == GT_SIEGE ) {
-		if ( cg_siegeWinTeam == 1 || cg_siegeWinTeam == 2 )
-			Q_strncpyz( title, LD_Str( cg_siegeWinTeam == 1 ? "RS_SC_SIEGE1" : "RS_SC_SIEGE2", "" ), sizeof( title ) );
-	} else if ( gt >= GT_TEAM ) {
+	big[0] = rest[0] = 0;
+	if ( ( gt == GT_DUEL || gt == GT_POWERDUEL ) && end && cgs.duelWinner >= 0 && cgs.duelWinner < MAX_CLIENTS )
+		Com_sprintf( big, size, LD_Str( "RS_SC_DUELWIN", "%s^7 wins the duel" ), cgs.clientinfo[cgs.duelWinner].name );
+	else if ( ( gt == GT_DUEL || gt == GT_POWERDUEL ) && cgs.duelist1 >= 0 && cgs.duelist2 >= 0 && cgs.duelist1 < MAX_CLIENTS && cgs.duelist2 < MAX_CLIENTS )
+		Com_sprintf( big, size, "%s^7 x %s%s%s", cgs.clientinfo[cgs.duelist1].name, cgs.clientinfo[cgs.duelist2].name,
+			gt == GT_POWERDUEL && cgs.duelist3 >= 0 && cgs.duelist3 < MAX_CLIENTS ? "^7 + " : "", gt == GT_POWERDUEL && cgs.duelist3 >= 0 && cgs.duelist3 < MAX_CLIENTS ? cgs.clientinfo[cgs.duelist3].name : "" );
+	else if ( gt == GT_SIEGE )
+		Q_strncpyz( big, cg_siegeWinTeam == 1 ? LD_Str( "RS_SC_SIEGE1", "Team 1 wins" ) : cg_siegeWinTeam == 2 ? LD_Str( "RS_SC_SIEGE2", "Team 2 wins" ) : CG_RsGametypeName( gt ), size );
+	else if ( gt >= GT_TEAM ) {
 		if ( cg.teamScores[0] == cg.teamScores[1] )
-			Com_sprintf( title, sizeof( title ), LD_Str( "RS_SC_TIED", "Tied at %i" ), cg.teamScores[0] );
-		else
-			Q_strncpyz( title, LD_Str( cg.teamScores[0] > cg.teamScores[1] ? "RS_SC_REDLEADS" : "RS_SC_BLUELEADS", "" ), sizeof( title ) );
-	} else if ( gt != GT_POWERDUEL && cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR ) {
-		Com_sprintf( title, sizeof( title ), LD_Str( "RS_SC_PLACE", "#%i of %i  \xb7  %i points" ),
-			( cg.snap->ps.persistant[PERS_RANK] & ~RANK_TIED_FLAG ) + 1, cg.numScores, cg.snap->ps.persistant[PERS_SCORE] );
-	}
-	LD_Color( ldWhite, a, c );
-	if ( title[0] )
-		LD_TextFit( SC_X( -280 ), 74.0f, LDF_DISPB, 21.0f, c, title, 0, 560.0f * ld.xs );
-	if ( cg.killerName[0] && cg.predictedPlayerState.pm_type != PM_INTERMISSION ) {
-		vec4_t am;
-		LD_Color( ldAmber, a, am );
-		LD_TextFit( SC_X( 280 ), 74.0f, LDF_TEXTB, 9.0f, am, va( "%s %s", LD_Str( "RS_SC_KILLEDBY", "Defeated by" ), cg.killerName ), 2, 240.0f * ld.xs );
-	}
-
-	// cabeçalho das colunas
-	y = 92.0f;
-	LD_Color( ldWhite, 0.55f * a, c );
-	LD_Text( SC_X( -256 ), y + 8.0f, LDF_CAPS, 6.2f, c, LD_Str( "RS_SC_NAME", "PLAYER" ), 0 );
-	LD_Text( SC_X( 130 ), y + 8.0f, LDF_CAPS, 6.2f, c, LD_Str( ( gt == GT_DUEL || gt == GT_POWERDUEL ) ? "RS_SC_WL" : "RS_SC_SCORE", "SCORE" ), 2 );
-	LD_Text( SC_X( 200 ), y + 8.0f, LDF_CAPS, 6.2f, c, LD_Str( "RS_SC_PING", "PING" ), 2 );
-	LD_Text( SC_X( 270 ), y + 8.0f, LDF_CAPS, 6.2f, c, LD_Str( "RS_SC_TIME", "TIME" ), 2 );
-	y += 14.0f;
-
-	// altura das linhas: todos cabem entre o cabeçalho e o pé da tela
-	SC_TeamCounts( &red, &blue, &free, &spec );
-	blocks = ( red ? 1 : 0 ) + ( blue ? 1 : 0 ) + ( free ? 1 : 0 ) + ( spec ? 1 : 0 );
-	rowH = ( 456.0f - y - blocks * 26.0f ) / (float)( cg.numScores > 0 ? cg.numScores : 1 );
-	if ( rowH > 18.0f )
-		rowH = 18.0f;
-	if ( rowH < 9.0f )
-		rowH = 9.0f;
-
-	if ( gt >= GT_TEAM ) {
-		const char *rs = va( "%i", cg.teamScores[0] ), *bs = va( "%i", cg.teamScores[1] );
-		char rsb[16], bsb[16];
-		Q_strncpyz( rsb, rs, sizeof( rsb ) );
-		Q_strncpyz( bsb, bs, sizeof( bsb ) );
-		if ( gt == GT_SIEGE )
-			rsb[0] = bsb[0] = 0;
-		if ( cg.teamScores[1] > cg.teamScores[0] ) {	// quem lidera vem primeiro, como no original
-			y = SC_Block( y, rowH, TEAM_BLUE, LD_Str( "RS_SC_BLUE", "Blue team" ), ldCyan, bsb[0] ? bsb : NULL, a );
-			y = SC_Block( y, rowH, TEAM_RED, LD_Str( "RS_SC_RED", "Red team" ), ldRed, rsb[0] ? rsb : NULL, a );
-		} else {
-			y = SC_Block( y, rowH, TEAM_RED, LD_Str( "RS_SC_RED", "Red team" ), ldRed, rsb[0] ? rsb : NULL, a );
-			y = SC_Block( y, rowH, TEAM_BLUE, LD_Str( "RS_SC_BLUE", "Blue team" ), ldCyan, bsb[0] ? bsb : NULL, a );
+			Com_sprintf( big, size, LD_Str( "RS_SC_TIED", "Tied at %i" ), cg.teamScores[0] );
+		else {
+			Q_strncpyz( big, LD_Str( cg.teamScores[0] > cg.teamScores[1] ? "RS_SC_REDLEADS" : "RS_SC_BLUELEADS", "" ), size );
+			Com_sprintf( rest, restSize, "%d a %d", cg.teamScores[0] > cg.teamScores[1] ? cg.teamScores[0] : cg.teamScores[1], cg.teamScores[0] > cg.teamScores[1] ? cg.teamScores[1] : cg.teamScores[0] );
+			if ( !CG_RsPT() )
+				Com_sprintf( rest, restSize, "%d to %d", cg.teamScores[0] > cg.teamScores[1] ? cg.teamScores[0] : cg.teamScores[1], cg.teamScores[0] > cg.teamScores[1] ? cg.teamScores[1] : cg.teamScores[0] );
 		}
-	} else {
-		y = SC_Block( y, rowH, TEAM_FREE, LD_Str( "RS_SC_PLAYERS", "Players" ), ldCyan, NULL, a );
 	}
-	SC_Block( y, rowH, TEAM_SPECTATOR, LD_Str( "RS_SC_SPECTATORS", "Spectators" ), ldWhite, NULL, a * 0.8f );
+	else if ( cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR ) {
+		Com_sprintf( big, size, CG_RsPT() ? "#%d de %d" : "#%d of %d", ( cg.snap->ps.persistant[PERS_RANK] & ~RANK_TIED_FLAG ) + 1, SB_Count( TEAM_FREE ) );
+		Com_sprintf( rest, restSize, CG_RsPT() ? "%d pontos" : "%d points", cg.snap->ps.persistant[PERS_SCORE] );
+	}
+	else
+		Q_strncpyz( big, CG_RsPT() ? "Assistindo" : "Spectating", size );
+}
+
+static void CG_RsDrawScoreboard( float a ) {
+	const int		gt = cgs.gametype;
+	const qboolean	teams = gt >= GT_TEAM ? qtrue : qfalse, duel = ( gt == GT_DUEL || gt == GT_POWERDUEL ) ? qtrue : qfalse;
+	const char		*map = Info_ValueForKey( CG_ConfigString( CS_SERVERINFO ), "mapname" ), *slash = strrchr( map, '/' );
+	char			big[256], rest[64], names[1024], server[128];
+	int				players, spectators, i;
+	float			y = 262.0f, h, w;
+
+	LD_Begin();
+	RSD_Full( rsdImg.white, rsdInk, 0.80f * a );
+	Q_strncpyz( server, Info_ValueForKey( CG_ConfigString( CS_SERVERINFO ), "sv_hostname" ), sizeof( server ) );
+
+	RSD_Text( RSF_CAPS, 17.0f, SB_LEFT, 130.0f, RSD_LEFT, 0.14f, rsdCyan, a, RSD_UPPER | RSD_STRIP, va( "%s  ·  %s%s%s", CG_RsGametypeName( gt ), slash ? slash + 1 : map, server[0] ? "  ·  " : "", server ) );
+	SB_Title( big, sizeof( big ), rest, sizeof( rest ) );
+	RSD_Text( RSF_BOLD, 56.0f, SB_LEFT, 190.0f, RSD_LEFT, 0.0f, rsdWhite, a, RSD_COLORS, RSD_Fit( RSF_BOLD, 56.0f, 0.0f, RSD_COLORS, big, 800.0f ) );
+	if ( rest[0] ) {
+		w = RSD_TextWidth( RSF_BOLD, 56.0f, 0.0f, RSD_COLORS, big );
+		RSD_Text( RSF_BOLD, 56.0f, SB_LEFT + w + 16.0f, 190.0f, RSD_LEFT, 0.0f, rsdWhite, 0.78f * a, 0, va( "·  %s", rest ) );
+	}
+	if ( cg.killerName[0] && cg.predictedPlayerState.pm_type != PM_INTERMISSION ) {
+		RSD_Text( RSF_TEXT, 20.0f, SB_RIGHT, 160.0f, RSD_RIGHT, 0.0f, rsdWhite, 0.78f * a, 0, LD_Str( "RS_SC_KILLEDBY", "Defeated by" ) );
+		RSD_Text( RSF_TEXTB, 24.0f, SB_RIGHT, 193.0f, RSD_RIGHT, 0.0f, rsdAmber, a, RSD_COLORS, RSD_Fit( RSF_TEXTB, 24.0f, 0.0f, RSD_COLORS, cg.killerName, 380.0f ) );
+	}
+
+	RSD_Text( RSF_CAPS, 17.0f, SB_LEFT + 88.0f, 247.0f, RSD_LEFT, 0.14f, rsdWhite, 0.75f * a, RSD_UPPER, LD_Str( "RS_SC_NAME", "Player" ) );
+	RSD_Text( RSF_CAPS, 17.0f, 1150.0f, 247.0f, RSD_RIGHT, 0.14f, rsdWhite, 0.75f * a, RSD_UPPER, LD_Str( duel ? "RS_SC_WL" : "RS_SC_SCORE", "Points" ) );
+	RSD_Text( RSF_CAPS, 17.0f, 1327.0f, 247.0f, RSD_RIGHT, 0.14f, rsdWhite, 0.75f * a, RSD_UPPER, "Ping" );
+	RSD_Text( RSF_CAPS, 17.0f, 1483.0f, 247.0f, RSD_RIGHT, 0.14f, rsdWhite, 0.75f * a, RSD_UPPER, "Min" );
+
+	// todo mundo cabe entre o cabeçalho e o pé
+	spectators = SB_Count( TEAM_SPECTATOR );
+	players = teams ? SB_Count( TEAM_RED ) + SB_Count( TEAM_BLUE ) : SB_Count( TEAM_FREE );
+	h = ( 1040.0f - y - ( teams ? 112.0f : 0.0f ) - ( spectators ? 100.0f : 0.0f ) ) / ( players > 0 ? players : 1 );
+	h = h > 46.0f ? 46.0f : h < 20.0f ? 20.0f : h;
+
+	if ( teams ) {
+		const int first = cg.teamScores[1] > cg.teamScores[0] ? TEAM_BLUE : TEAM_RED;	// quem lidera vem primeiro
+
+		for ( i = 0; i < 2; i++ ) {
+			const int team = i ? ( first == TEAM_RED ? TEAM_BLUE : TEAM_RED ) : first;
+			if ( SB_Count( team ) )
+				y = SB_Team( y, h, team, LD_Str( team == TEAM_RED ? "RS_SC_RED" : "RS_SC_BLUE", team == TEAM_RED ? "Red team" : "Blue team" ), team == TEAM_RED ? rsdRed : rsdBlue,
+					gt == GT_SIEGE ? SCORE_NOT_PRESENT : cg.teamScores[team == TEAM_RED ? 0 : 1], a );
+		}
+	} else
+		y = SB_Team( y, h, TEAM_FREE, NULL, rsdCyan, SCORE_NOT_PRESENT, a ) + 16.0f;
+
+	if ( spectators ) {
+		static char lines[3][512];
+		const char	*title = LD_Str( "RS_SC_SPECTATORS", "Spectators" );
+		int			n;
+
+		w = RSD_TextWidth( RSF_CAPS, 18.0f, 0.16f, RSD_UPPER, title );
+		RSD_Text( RSF_CAPS, 18.0f, SB_LEFT, y + 33.0f, RSD_LEFT, 0.16f, rsdCyan, a, RSD_UPPER, title );
+		RSD_Rect( SB_LEFT + w + 18.0f, y + 27.0f, SB_RIGHT - SB_LEFT - w - 18.0f, 1.0f, rsdWhite, 0.18f * a );
+		names[0] = 0;
+		for ( i = 0; i < cg.numScores; i++ )
+			if ( SB_Valid( i ) && cgs.clientinfo[cg.scores[i].client].team == TEAM_SPECTATOR ) {
+				if ( names[0] )
+					Q_strcat( names, sizeof( names ), "^7 - " );
+				Q_strcat( names, sizeof( names ), cgs.clientinfo[cg.scores[i].client].name );
+				if ( duel )
+					Q_strcat( names, sizeof( names ), va( "^7 (%d/%d)", cgs.clientinfo[cg.scores[i].client].wins, cgs.clientinfo[cg.scores[i].client].losses ) );
+			}
+		n = CG_RsWrap( RSF_TEXT, 20.0f, names, SB_RIGHT - SB_LEFT - 36.0f, 3, lines );
+		for ( i = 0; i < n; i++ )
+			RSD_Text( RSF_TEXT, 20.0f, SB_LEFT + 18.0f, y + 70.0f + i * 28.0f, RSD_LEFT, 0.0f, rsdWhite, 0.85f * a, RSD_COLORS, lines[i] );
+	}
+}
+
+/*
+Quando o placar aparece: segurando a tecla, morto, no fim da partida, e sumindo
+aos poucos ao soltar. qtrue = está na tela.
+*/
+qboolean CG_DrawOldScoreboard( void ) {
+	float *fade;
+
+	if ( cl_paused.integer ) {
+		cg.deferredPlayerLoading = 0;
+		return qfalse;
+	}
+	if ( cg.warmup && !cg.showScores )
+		return qfalse;
+	if ( cg.showScores || cg.predictedPlayerState.pm_type == PM_DEAD || cg.predictedPlayerState.pm_type == PM_INTERMISSION )
+		CG_RsDrawScoreboard( 1.0f );
+	else {
+		fade = CG_FadeColor( cg.scoreFadeTime, FADE_TIME );
+		if ( !fade ) {
+			cg.deferredPlayerLoading = 0;
+			cg.killerName[0] = 0;	// na próxima vez que abrir, não diz mais quem derrotou
+			return qfalse;
+		}
+		CG_RsDrawScoreboard( fade[3] );
+	}
+	// modelos que ficaram para depois
+	if ( ++cg.deferredPlayerLoading > 10 )
+		CG_LoadDeferredPlayers();
 	return qtrue;
-}
-
-
-/*
-==================
-CG_RsChatScale (1.0.3)
-
-Tamanho do texto do chat. O jogo usava 0,65 fixo com a ocr_a; na mesma
-escala, a fonte de texto do Resolve sai bem menor, então com a interface
-nova o tamanho base sobe (RS_CHAT_THEME_SCALE). rs_hudChatScale multiplica
-por cima, nas duas interfaces.
-==================
-*/
-int CG_RsTextFont( int iMenuFont, float *scale );	// logo abaixo
-
-#define RS_CHAT_BASE_SCALE	0.65f
-#define RS_CHAT_THEME_SCALE	1.5f
-
-float CG_RsChatScale( void ) {
-	float	s = rs_hudChatScale.value, d = 1.0f;
-
-	if ( s < 0.5f )
-		s = 0.5f;
-	else if ( s > 3.0f )
-		s = 3.0f;
-	if ( CG_RsTextFont( FONT_SMALL, &d ) )
-		s *= RS_CHAT_THEME_SCALE;
-	return RS_CHAT_BASE_SCALE * s;
-}
-
-/*
-==================
-CG_RsTextFont
-
-Com a interface nova, os textos do cgame que usam as fontes do jogo (CG_Text_Paint: FPS, nome e
-placar do duelo, chat, avisos no centro) passam para as fontes do Resolve, nos mesmos tamanhos que
-o módulo de menus usa nos menus originais (RS_UI_FontHandle). Devolve 0 com a interface clássica.
-==================
-*/
-int CG_RsTextFont( int iMenuFont, float *scale ) {
-	static int checked = -1;
-	static qboolean on;
-	if ( checked != cg.time || checked < 0 ) {
-		char b[16];
-		trap->Cvar_VariableStringBuffer( "ui_rsTheme", b, sizeof( b ) );
-		on = atoi( b ) ? qtrue : qfalse;
-		checked = cg.time;
-	}
-	if ( !on || !LD_Init() )
-		return 0;
-	LD_Screen();
-	switch ( iMenuFont ) {
-	case FONT_SMALL:	*scale *= 1.05f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
-	case FONT_MEDIUM:	*scale *= 1.10f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
-	case FONT_LARGE:	*scale *= 0.92f; return ld.font[LDF_DISP].h[LD_Pick( LDF_DISP, scale )];
-	case FONT_SMALL2:	*scale *= 0.95f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
-	default:			*scale *= 1.10f; return ld.font[LDF_TEXT].h[LD_Pick( LDF_TEXT, scale )];
-	}
 }

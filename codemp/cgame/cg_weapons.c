@@ -919,17 +919,6 @@ WEAPON SELECTION
 #define ICON_INVENTORY	2
 
 
-qboolean CG_WeaponCheck(int weap)
-{
-	if (cg.snap->ps.ammo[weaponData[weap].ammoIndex] < weaponData[weap].energyPerShot &&
-		cg.snap->ps.ammo[weaponData[weap].ammoIndex] < weaponData[weap].altEnergyPerShot)
-	{
-		return qfalse;
-	}
-
-	return qtrue;
-}
-
 /*
 ===============
 CG_WeaponSelectable

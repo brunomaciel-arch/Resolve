@@ -71,6 +71,8 @@ const char *CG_RsItemName( int holdable );
 qboolean CG_RsPT( void );
 const char *CG_RsKeyName( int key );
 float CG_RsTop( float height );
+int CG_RsWrap( int font, float size, const char *text, float width, int maxLines, char out[][512] );
+void CG_RsEmblem( float cx, float cy, float r, float alpha );	// cg_resolve_load.c
 float CG_RsKeyCap( float x, float y, float h, int key, float alpha );
 void CG_RsTint( const vec4_t color );
 void CG_RsZoomMask( void );
