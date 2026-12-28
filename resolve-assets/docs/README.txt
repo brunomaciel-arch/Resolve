@@ -408,14 +408,15 @@ duels can run at once. Doors, lifts and chat stay shared.
 - The screen shows the change of dimension and your score against that
   opponent (/rs_hudDuel 0 turns it off).
 - The glow around you and your opponent: F7 > Duels, or /rs_duelGlow 0.
-- Nothing hurts during the 2 s countdown.
+- Nothing hurts during the 2 s countdown, and both healths fill up.
 AUTOMATIC MESSAGES in the chat, empty by default (F7 > Duels or console):
   /rs_msg enter Hi all          when you join the server
   /rs_msg duel Good luck, {name}
   /rs_msg win Good fight, {name}!
   /rs_msg lose Well played      /rs_msg lose clear  removes it
   /rs_msgDuelTo 1               only the opponent reads the duel ones
-Server: /rs_duelIsolate 0 (as in JKA), /rs_duelCalm 5000 (ms without
+Server: /rs_duelHeal 0 (with the health each one had),
+/rs_duelIsolate 0 (as in JKA), /rs_duelCalm 5000 (ms without
 fighting), /rs_duelDistance 1024 (distance that cancels; 0 = never).
 
 

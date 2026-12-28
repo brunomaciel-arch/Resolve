@@ -35,6 +35,8 @@ The whole HUD and interface redrawn. What remains of the original is what the en
 - `rs_hudStyle` 0 (the original HUD) and `rs_hudSelect` are gone.
 
 ### Fixed
+- **Private duels start with full health** for both: it fills up during the countdown. Someone hit just as the duel was accepted
+  used to start it nearly dead. A challenged bot also stops attacking while it answers (`rs_duelHeal`).
 - **Mind trick and cloaking**: whoever is hidden from you by them no longer has the Posture bar, name, warnings, rocket lock or grapple rope
   drawn over them. With Force Sense on, all of it shows, like the player.
 - **Saber menu**: the sabers no longer sit behind your own color (RGB) sliders, and the list opens on the hilt in use.

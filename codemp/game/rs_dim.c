@@ -30,10 +30,12 @@ alguém de outra camada é refeito com essa entidade sem conteúdo.
 
 void Cmd_EngageDuel_f( gentity_t *ent );
 static void RS_DuelBotAnswer( gentity_t *bot );
+static void RS_DuelRefill( gentity_t *ent );
 
 #define RS_DIM_ANY		-1		// do mapa: existe em todas as camadas
 #define RS_DIM_MAIN		0		// a Principal
 #define RS_DIM_ARENA	1		// a Arena (1.3.1)
+#define RS_DUEL_FULL		300		// 1.3.3: a vida fica cheia estes ms antes de a contagem acabar
 #define RS_DUEL_PREPARE	2000	// ms de contagem entre aceitar e começar (o mesmo do JKA)
 #define RS_DIM_DUEL		100		// + o menor número da dupla
 
@@ -456,6 +458,8 @@ void RS_DimFrame( void ) {
 
 		if ( a->inuse && a->client && ( a->r.svFlags & SVF_BOT ) )
 			RS_DuelBotAnswer( a );
+		if ( a->inuse && a->client )
+			RS_DuelRefill( a );
 		if ( !a->inuse || !a->client || !RS_IsGhost( a ) )
 			continue;
 		for ( j = 0; j < level.num_entities; j++ ) {
@@ -549,6 +553,40 @@ static void RS_DuelBotAnswer( gentity_t *bot ) {
 	vectoangles( dir, bot->client->ps.viewangles );
 	Cmd_EngageDuel_f( bot );
 	VectorCopy( saved, bot->client->ps.viewangles );
+}
+
+// desafiado, o bot só espera para aceitar: nada de golpear nesse meio tempo (1.3.3)
+void RS_DuelBotWaits( gentity_t *ent, usercmd_t *ucmd ) {
+	if ( rsParams.rs_enable && ent->client->rsBotAnswer > level.time )
+		ucmd->buttons &= ~( BUTTON_ATTACK | BUTTON_ALT_ATTACK | BUTTON_FORCEPOWER | BUTTON_FORCEGRIP | BUTTON_FORCE_LIGHTNING | BUTTON_FORCE_DRAIN | BUTTON_RS_KICK );
+}
+
+/*
+A vida enche durante a contagem (rs_duelHeal, 1.3.3; pedido do Bruno). Quem aceitou logo
+depois de apanhar, ou no mesmo quadro de um golpe, entrava no duelo quase morto. Se o
+duelo é cancelado, cada um volta com a vida de antes (RS_DuelCancelled).
+*/
+static void RS_DuelRefill( gentity_t *ent ) {
+	gclient_t	*c = ent->client;
+	const int	from = c->rsDuelRefill - 1, full = c->ps.stats[STAT_MAX_HEALTH];
+	int			now = full;
+
+	if ( !c->rsDuelRefill )
+		return;
+	if ( !c->ps.duelInProgress || ent->health <= 0 ) {
+		c->rsDuelRefill = 0;
+		return;
+	}
+	if ( RS_DuelPreparing( &c->ps, level.time ) ) {
+		const int past = RS_DUEL_PREPARE - ( c->ps.duelTime - level.time );
+
+		if ( past < RS_DUEL_PREPARE - RS_DUEL_FULL )
+			now = from + ( full - from ) * past / ( RS_DUEL_PREPARE - RS_DUEL_FULL );
+	}
+	else
+		c->rsDuelRefill = 0;	// começou: a última conferência
+	if ( ent->health < now )
+		ent->health = c->ps.stats[STAT_HEALTH] = now;
 }
 
 static void RS_DuelTell( gentity_t *ent, const char *what, gentity_t *opp ) {
@@ -667,6 +705,7 @@ void RS_DuelPrepare( gentity_t *a, gentity_t *b ) {
 		ps->stats[STAT_RS_FLAGS] &= ( RS_FLAG_BTN_BLOCK | RS_FLAG_BTN_FEINT );
 		ps->stats[STAT_RS_FLAGS2] &= ~( RS_FLAG2_SWINGBLOCK | RS_FLAG2_GUARDWAIT | RS_FLAG2_PISTOLAIM );
 		who[i]->client->rs.openEnd = 0;
+		who[i]->client->rsDuelRefill = rsParams.rs_duelHeal ? 1 + who[i]->health : 0;
 	}
 }
 
@@ -689,6 +728,7 @@ qboolean RS_DuelCancelled( gentity_t *ent, gentity_t *opp ) {
 			e->client->ps.stats[STAT_ARMOR] = e->client->rsDuelArmor;
 		}
 		e->client->rsDuelHealth = 0;
+		e->client->rsDuelRefill = 0;
 		e->client->rsLastFight = 0;
 		RS_DuelTell( e, "cancel", who[1 - i] && who[1 - i]->inuse ? who[1 - i] : NULL );
 		RS_DuelLeave( e );

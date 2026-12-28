@@ -2024,6 +2024,7 @@ void ClientThink_real( gentity_t *ent ) {
 	// RESOLVE: bots e NPCs apertam o bloqueio sozinhos, com erro de propósito
 	if ( ( ent->r.svFlags & SVF_BOT ) || ent->s.eType == ET_NPC )
 		RS_AIUserCmd( ent, ucmd );
+	RS_DuelBotWaits( ent, ucmd );	// RESOLVE 1.3.3
 	RS_PistolThink( ent );	// RESOLVE 1.2.2: leva a pistola?
 
 	if ( client && !isFollowing && (client->ps.eFlags2&EF2_HELD_BY_MONSTER) )

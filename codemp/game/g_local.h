@@ -808,6 +808,7 @@ struct gclient_s {
 	int			rsBotAnswerTo;	// de quem
 	int			rsCalmNotice;	// level.time em que o aviso de "espere" pode sair de novo
 	int			rsDuelHealth;	// vida e escudo de quando o duelo começou
+	int			rsDuelRefill;	// 1.3.3: 1 + a vida de quando a contagem começou, enquanto ela enche; 0 = nada a encher
 	int			rsDuelArmor;
 
 	// RESOLVE 1.3.0: gancho (rs_grapple.c)

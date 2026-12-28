@@ -235,6 +235,7 @@ Jedi Academy; it takes **5 seconds without fighting** before you can challenge o
 
 - **Outside**, you see the duelists and walk through them, so you can watch from up close without getting in the way.
   You can also make them translucent or hide them, with their sounds.
+- **Both start with full health**: it fills up during the countdown, and nobody can be hurt until the duel begins (`rs_duelHeal`).
 - **The winner** returns with full health and Force, the shield from before the duel and clean Posture. A canceled duel
   (too far apart, or someone left) gives both the health and shield they had.
 - **Bots accept**, even in the middle of a fight with them.
@@ -246,7 +247,7 @@ Jedi Academy; it takes **5 seconds without fighting** before you can challenge o
 <p align="center"><img src="docs/images/menu_duels.jpg" alt="Duels tab in the F7 menu" width="80%"></p>
 
 It is all in the **Duels tab** of the F7 menu, or in the console: `/rs_duelView 0-2`, `/rs_msg win Good fight, {name}!`.
-Server: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+Server: `/rs_duelIsolate`, `/rs_duelHeal`, `/rs_duelCalm`, `/rs_duelDistance`.
 
 ### Arena
 

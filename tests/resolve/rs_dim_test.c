@@ -215,6 +215,7 @@ int main( void ) {
 	CHECK( !RS_DuelMayEngage( a, o ), "lutando com outra pessoa, o bot não serve de fuga" );
 	a->client->ps.duelIndex = 2; a->client->ps.duelTime = level.time + 5000;
 	RS_DuelChallenged( a, o ); RS_DimFrame(); CHECK( engaged == -1, "ainda não" );
+	{ usercmd_t u; memset( &u, 0, sizeof( u ) ); u.buttons = BUTTON_ATTACK | BUTTON_RS_BLOCK; RS_DuelBotWaits( o, &u ); CHECK( u.buttons == BUTTON_RS_BLOCK, "desafiado: guarda, mas não golpeia" ); u.buttons = BUTTON_ATTACK; RS_DuelBotWaits( c, &u ); CHECK( u.buttons == BUTTON_ATTACK, "os outros bots seguem" ); }
 	level.time += 800; RS_DimFrame();
 	CHECK( engaged == 2 && fabs( engagedYaw - 180 ) < 1 && o->client->ps.viewangles[YAW] == 0, "aceita (yaw %.0f)", engagedYaw );
 	engaged = -1; RS_DimFrame(); CHECK( engaged == -1, "uma vez só" );
@@ -240,6 +241,22 @@ int main( void ) {
 	CHECK( a->client->ps.duelTime == level.time + 2000 && b->client->ps.duelTime == level.time + 2000, "contagem igual para os dois" );
 	CHECK( a->client->ps.saberMove == LS_READY && a->client->ps.stats[STAT_RS_SWING] == 0 && a->client->ps.stats[STAT_RS_POSTURE] == 0 && a->client->ps.weaponTime <= 400, "o golpe em andamento some" );
 	CHECK( b->client->ps.stats[STAT_RS_BREAK] == 0 && b->client->ps.stats[STAT_RS_FLAGS] == RS_FLAG_BTN_BLOCK && b->client->ps.stats[STAT_RS_GUARD] < 0, "quebra e guarda também" );
+	/* 1.3.3: a vida enche na contagem e o duelo começa cheio para os dois */
+	{
+		int k, was = 0, up = 1; const int t0 = level.time;
+		rsParams.rs_duelHeal = 1; a->health = a->client->ps.stats[STAT_HEALTH] = 15; b->health = b->client->ps.stats[STAT_HEALTH] = 100; a->client->rsDuelHealth = 15; b->client->rsDuelHealth = 100;
+		RS_DuelPrepare( a, b );
+		for ( k = 0; k <= 1700; k += 25 ) { level.time = t0 + k; RS_DimFrame(); if ( a->health < was ) up = 0; was = a->health; if ( k == 850 ) CHECK( a->health > 50 && a->health < 65 && a->client->ps.stats[STAT_HEALTH] == a->health, "no meio da contagem: %d", a->health ); }
+		CHECK( up && a->health == 100 && b->health == 100, "cheia antes de começar (%d, %d)", a->health, b->health );
+		a->health = a->client->ps.stats[STAT_HEALTH] = 40; level.time = t0 + 2001; RS_DimFrame(); CHECK( a->health == 100, "conferida no começo (%d)", a->health );
+		a->health = a->client->ps.stats[STAT_HEALTH] = 60; level.time += 25; RS_DimFrame(); CHECK( a->health == 60, "no duelo não enche mais (%d)", a->health );
+		/* cancelado na contagem: volta a vida de antes, sem ganhar nada com isso */
+		a->health = a->client->ps.stats[STAT_HEALTH] = 15; a->client->rsDuelHealth = 15; RS_DuelPrepare( a, b ); level.time += 1000; RS_DimFrame(); CHECK( a->health > 50, "enchendo (%d)", a->health );
+		RS_DuelCancelled( a, b ); a->client->ps.duelInProgress = b->client->ps.duelInProgress = qfalse; level.time += 25; RS_DimFrame(); CHECK( a->health == 15, "cancelado: %d", a->health );
+		/* desligado, como no JKA */
+		a->client->ps.duelInProgress = b->client->ps.duelInProgress = qtrue; rsParams.rs_duelHeal = 0; RS_DuelPrepare( a, b ); level.time += 1900; RS_DimFrame(); CHECK( a->health == 15, "rs_duelHeal 0: %d", a->health ); rsParams.rs_duelHeal = 1;
+		a->health = a->client->ps.stats[STAT_HEALTH] = 100; level.time = t0; RS_DuelPrepare( a, b );
+	}
 	CHECK( RS_DuelPreparing( &a->client->ps, level.time + 1999 ) && !RS_DuelPreparing( &a->client->ps, level.time + 2001 ), "a contagem acaba" );
 	a->client->ps.duelInProgress = b->client->ps.duelInProgress = qfalse;
 

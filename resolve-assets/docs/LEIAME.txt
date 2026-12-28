@@ -411,14 +411,15 @@ acontecem ao mesmo tempo. Portas, elevadores e chat continuam de todos.
 - A tela mostra a troca de dimensao e o seu placar contra aquele adversario
   (/rs_hudDuel 0 desliga).
 - O brilho em volta de voce e do adversario: F7 > Duelos, ou /rs_duelGlow 0.
-- Na contagem de 2 s nada machuca.
+- Na contagem de 2 s nada machuca, e a vida dos dois sobe ate ficar cheia.
 MENSAGENS AUTOMATICAS no chat, vazias de fabrica (F7 > Duelos ou console):
   /rs_msg entrar Oi, pessoal    ao entrar no servidor
   /rs_msg duelo Boa sorte, {nome}
   /rs_msg vencer Boa luta, {nome}!
   /rs_msg perder Jogou bem      /rs_msg perder limpar  apaga
   /rs_msgDuelTo 1               so o adversario le as de duelo
-Servidor: /rs_duelIsolate 0 (como no JKA), /rs_duelCalm 5000 (ms sem lutar),
+Servidor: /rs_duelHeal 0 (com a vida que cada um tinha),
+/rs_duelIsolate 0 (como no JKA), /rs_duelCalm 5000 (ms sem lutar),
 /rs_duelDistance 1024 (distancia que cancela; 0 = nunca).
 
 

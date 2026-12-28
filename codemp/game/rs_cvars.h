@@ -151,6 +151,7 @@ RS_CVAR( rs_duelIsolate,			"1",		RS_RULE,	"Duelo privado isolado: a dupla fica n
 RS_CVAR( rs_arena,				"1",		RS_RULE,	"Dimensão Arena: outra camada do mesmo mapa, só para quem entrar nela com /rs_dim. FFA e Team FFA (0 = desligada)" )
 RS_CVAR( rs_arenaCalm,			"5000",		RS_RULE,	"Arena: ms sem lutar com outro jogador para poder trocar de dimensão (0 = a qualquer hora)" )
 RS_CVAR( rs_arenaBots,			"1",		RS_RULE,	"Arena: 1 = os bots só trocam de dimensão quando alguém os leva (/rs_dim arena 3 leva os 3 mais perto); 2 = também seguem quem fica sozinho; 0 = ninguém os leva" )
+RS_CVAR( rs_duelHeal,				"1",		RS_RULE,	"Duelo privado: na contagem, a vida dos dois sobe até ficar cheia; o duelo começa igual para ambos (0 = com a vida que cada um tinha, como no JKA)" )
 RS_CVAR( rs_duelCalm,				"5000",		RS_RULE,	"Só dá para desafiar ou aceitar um duelo depois destes ms sem bater nem apanhar (0 = a qualquer momento)" )
 RS_CVAR( rs_duelDistance,			"1024",		RS_RULE,	"Distância, em unidades do jogo, que cancela o duelo privado; cada um volta com a vida de antes (0 = nunca cancela)" )
 RS_CVAR( rs_duelBots,				"1",		RS_BOT,		"Bots aceitam duelo privado quando você os desafia, mesmo no meio da luta com eles (0 = só com o sabre apagado, como no JKA)" )

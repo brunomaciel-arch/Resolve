@@ -1093,8 +1093,8 @@ def duel_rows():
 
 
 SERVER_RULES = tr("G_RULES", "Server rules", "Regras do servidor")
-DUEL_NOTE = tr("D_DIM2", "Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.",
-			   "Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.")
+DUEL_NOTE = tr("D_DIM2", "Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. Both start with full health, and the winner returns with it full.",
+			   "Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Os dois começam com a vida cheia, e quem vence volta com ela cheia.")
 
 
 def arena_rows():

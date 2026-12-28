@@ -226,7 +226,7 @@ RS_DM_PLAY	Play demo	Assistir
 RS_DONE	Done	Pronto
 RS_D_DIM	Dimensions	Dimensões
 RS_D_DIM1	Main: the map's open combat, with everyone.	Principal: o combate livre do mapa, com todo mundo.
-RS_D_DIM2	Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. The winner returns with full health.	Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Quem vence volta com a vida cheia.
+RS_D_DIM2	Duel: a copy of the map just for the two who accepted. Nobody else's blows, shots, Force or sounds reach them. Both start with full health, and the winner returns with it full.	Duelo: o mesmo mapa, só para os dois que aceitaram. Golpes, tiros, Força e sons dos outros não chegam lá. Os dois começam com a vida cheia, e quem vence volta com ela cheia.
 RS_D_DIM3	Arena: free combat too, but only with those who came in. The Main one can't see, hear or hit it. FFA and Team FFA.	Arena: também é combate livre, mas só com quem entrou. A Principal não vê, não ouve e não acerta. FFA e Team FFA.
 RS_D_GLOW	Glow on the duelists	Brilho nos duelistas
 RS_D_GLOW_D	The glow around you and your opponent during your own duel.	O brilho em volta de você e do adversário durante o seu duelo.

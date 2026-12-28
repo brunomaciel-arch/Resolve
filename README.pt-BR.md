@@ -231,6 +231,8 @@ Academy; só dá para desafiar ou aceitar depois de **5 segundos sem lutar**.
 
 - **De fora**, você vê os duelistas e passa por eles, então dá para assistir de perto sem atrapalhar. Também dá para
   deixá-los translúcidos ou escondê-los, com os sons.
+- **Os dois começam com a vida cheia**: ela sobe durante a contagem, e ninguém se machuca até o duelo começar
+  (`rs_duelHeal`).
 - **Quem vence** volta com a vida e a Força cheias, o escudo de antes do duelo e a Postura zerada. Um duelo cancelado
   (longe demais, ou alguém saiu) devolve aos dois a vida e o escudo de antes.
 - **Bots aceitam**, mesmo no meio da luta com eles.
@@ -242,7 +244,7 @@ Academy; só dá para desafiar ou aceitar depois de **5 segundos sem lutar**.
 <p align="center"><img src="docs/images/menu_duels.jpg" alt="Aba Duelos do menu F7" width="80%"></p>
 
 Tudo fica na **aba Duelos** do menu F7, ou no console: `/rs_duelView 0-2`, `/rs_msg vencer Boa luta, {nome}!`.
-Servidor: `/rs_duelIsolate`, `/rs_duelCalm`, `/rs_duelDistance`.
+Servidor: `/rs_duelIsolate`, `/rs_duelHeal`, `/rs_duelCalm`, `/rs_duelDistance`.
 
 ### Arena
 

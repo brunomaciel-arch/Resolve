@@ -22,6 +22,7 @@ HUD e interface refinadas, com a prévia aprovada pelo Bruno em 28/12 como alvo,
 
 ### Regras (testes do Bruno em 28/12)
 
+- **Duelo privado começa com a vida cheia** (`rs_duelHeal` 1; relato e ideia do Bruno): na contagem, a vida dos dois sobe até o máximo, cheia 300 ms antes do fim e conferida no começo. O JKA começava com a vida que cada um tinha, e quem apanhava no instante do aceite entrava quase morto. O bot desafiado também para de golpear nos 0,7 s até aceitar (`RS_DuelBotWaits`). Duelo cancelado devolve a vida de antes.
 - **Bloqueio ruim deixa passar 25% do dano** (era 50%; `rs_blockPoorDamage`). Na guarda pesada, 12,5% (era 25%; `rs_heavyPoorDamage`). As duas cvars aceitam décimos e vão em décimos em `rsParams` (`RS_ParamValue`).
 
 ### Contato das lâminas

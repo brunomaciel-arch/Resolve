@@ -83,6 +83,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/duel_dimension.gif[/img][/center]
 [list]
 [*][b]The duel takes place in its own dimension:[/b] the same map, only for the two who accepted. Nobody else's bodies, blades, shots, Force or sounds get in, and several duels can run at once.
+[*][b]Both start with full health:[/b] it fills up during the countdown, and nobody can be hurt until the duel begins.
 [*][b]Watch without getting in the way:[/b] outside, you see the duelists and walk through them. You can also make them translucent or hide them, with their sounds.
 [*][b]5 seconds without fighting[/b] before you can challenge or accept.
 [*][b]The winner[/b] returns with full health and Force. A canceled duel gives both the health and shield they had.
