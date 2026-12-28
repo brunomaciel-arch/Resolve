@@ -119,10 +119,11 @@ static void scene_dump( const char *path ) {
 	CG_RsResetHUD(); cg.time = 50000; screen( 1920, 1080 ); cgs.gametype = GT_DUEL; cgs.fraglimit = 5;
 	player( 72, 40, 64, 48, -1 );
 	for ( i = 0; i < 10; i++ ) { cg.time += 50; draw(); }
-	snap.ps.stats[STAT_RS_POSTURE] = 63; cg.predictedPlayerState = snap.ps;
 	for ( i = 0; i < 6; i++ ) { int k = i % 3 == 0 ? RS_EV_PERFECT : ( i % 3 == 1 ? RS_EV_NORMAL : RS_EV_POOR ); ev( k, 0, 1, 120 + i * 400, 15, 0, 0 ); }
 	ev( RS_EV_NORMAL, 0, 1, 840, 15, 0, RS_EVF_HEAVY );
 	ev( RS_EV_PERFECT, 1, 0, 90, 3, 20, 0 );	/* meu golpe aparado: +3 sobre ele */
+	for ( i = 0; i < 14; i++ ) { cg.time += 50; draw(); }	/* o anel do contra-ataque dos perfeitos acima se fecha */
+	snap.ps.stats[STAT_RS_POSTURE] = 63; cg.predictedPlayerState = snap.ps;
 	ev( RS_EV_NORMAL, 0, 1, 840, 15, 0, RS_EVF_HEAVY );
 	cg.time += 60;
 	snap.ps.stats[STAT_HEALTH] = 58; snap.ps.stats[STAT_RS_GUARD] = 121; cg.predictedPlayerState = snap.ps;

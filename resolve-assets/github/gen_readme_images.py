@@ -251,7 +251,7 @@ def hud(tmp):
 			x += c.text_extents(ch_).x_advance + 1.6
 
 	# cenas do teste: 0 HUD completa, 1 barra central, 2 postura quebrada, 4 estilo 2 com perfeito
-	panel(4, (760, 470, 400, 210), (60, 36), 1.0, "Perfect block (quick attack armed)")
+	panel(4, (760, 470, 400, 210), (60, 36), 1.0, "Perfect block: counter ring, quick attack armed")
 	panel(0, (760, 470, 400, 210), (600, 36), 1.0, "Block result and guard time")
 	panel(2, (720, 590, 480, 90), (1140, 96), 0.85, "Posture broken")
 	panel(0, (30, 955, 600, 100), (60, 352), 1.0, "Posture, health and Force (full HUD)")
