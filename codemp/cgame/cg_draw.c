@@ -872,7 +872,7 @@ static void CG_DrawRocketLocking( int lockEntNum, int lockTime )
 	//FIXME: if in a vehicle, use the vehicle's lockOnTime...
 	int dif = (cg.time - cg.snap->ps.rocketLockTime)/lockTimeInterval;
 
-	if (!cg.snap->ps.rocketLockTime)
+	if (!cg.snap->ps.rocketLockTime || CG_RsUnseen(lockEntNum))	// RESOLVE 1.3.3
 	{
 		return;
 	}
@@ -1401,6 +1401,11 @@ static void CG_DrawCrosshairNames( void ) {
 
 	if (cg.crosshairClientNum == cg.snap->ps.clientNum)
 	{ // RESOLVE: a mira pegou o proprio veiculo
+		return;
+	}
+
+	if (CG_RsUnseen(cg.crosshairClientNum))
+	{ // RESOLVE 1.3.3: acabou de sumir no truque mental; o nome nao fica para tras
 		return;
 	}
 

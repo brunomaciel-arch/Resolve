@@ -50,7 +50,7 @@ typedef struct rsLabel_s {
 
 typedef struct rsFloater_s {
 	int		entityNum;
-	char	text[16];
+	char	text[32];
 	vec4_t	color;
 	int		startTime;
 } rsFloater_t;
@@ -202,6 +202,22 @@ static qboolean RS_HudPT( void ) {
 }
 
 #define RS_L( pt, en )	( RS_HudPT() ? ( pt ) : ( en ) )
+
+/*
+Truque mental (1.3.3): quem está invisível para mim não pode ser entregue pela HUD. Vale a
+mesma regra que esconde o corpo (CG_IsMindTricked): com o Sentir da Força ligado, tudo
+volta a aparecer. O jogo já escondia o nome na mira; aqui é o que o Resolve desenha sobre ele.
+*/
+qboolean CG_RsUnseen( int num ) {
+	const entityState_t *es;
+
+	if ( !cg.snap || num < 0 || num >= ENTITYNUM_WORLD || num == cg.snap->ps.clientNum )
+		return qfalse;
+	es = &cg_entities[num].currentState;
+	if ( es->eType != ET_PLAYER && es->eType != ET_NPC )
+		return qfalse;
+	return CG_IsMindTricked( es->trickedentindex, es->trickedentindex2, es->trickedentindex3, es->trickedentindex4, cg.snap->ps.clientNum ) ? qtrue : qfalse;
+}
 
 static void RS_SetLabel( const char *text, const char *detail, const vec4_t color, qboolean blink ) {
 	Q_strncpyz( rsHud.label.text, text, sizeof( rsHud.label.text ) );
@@ -1366,7 +1382,7 @@ static void RS_DrawFloaters( void ) {
 		vec3_t		org;
 		float		x, y, alpha;
 
-		if ( !f->text[0] || age < 0 || age > 900 )
+		if ( !f->text[0] || age < 0 || age > 900 || CG_RsUnseen( f->entityNum ) )
 			continue;
 		VectorCopy( cg_entities[f->entityNum].lerpOrigin, org );
 		org[2] += 50.0f;
@@ -1463,7 +1479,7 @@ static void RS_DrawEnemyBars( void ) {
 		qboolean			broken;
 		const float			*col;
 
-		if ( ( es->eType != ET_PLAYER && es->eType != ET_NPC ) || es->number == me || ( es->eFlags & EF_DEAD ) )
+		if ( ( es->eType != ET_PLAYER && es->eType != ET_NPC ) || es->number == me || ( es->eFlags & EF_DEAD ) || CG_RsUnseen( es->number ) )
 			continue;
 		cent = &cg_entities[es->number];
 		broken = cent->currentState.userInt1 ? qtrue : qfalse;

@@ -14,6 +14,9 @@ HUD e interface refinadas, com a prévia aprovada pelo Bruno em 28/12 como alvo,
 - Servidores: losango em quem roda o Resolve e as regras dele no cartão (`rs_public`, feita pelo servidor; servidores antigos só mostram o resto).
 - Janela de desafio de duelo (`rsd challenge`).
 - Antes da primeira partida, o menu mostrava 0 ou Não em opções do cgame original (tamanho da mira, radar, campo de visão): o ui agora as registra com o mesmo padrão.
+- **Truque mental** (relato do Bruno): a barra de Postura, o nome, o QUEBRADA e os números que sobem entregavam quem estava invisível. `CG_RsUnseen` usa a mesma regra que esconde o corpo (`CG_IsMindTricked`): com o Sentir da Força, aparecem. Vale também para o nome que ficava 1 s na mira, a trava do foguete e a corda do gancho. Conferido no motor com um bot com o truque ligado e desligado a cada 4 s.
+- O aviso que sobe de quem quebra a Postura saía cortado em português ("POSTURA QUEBRAD"): cabiam 15 letras.
+- **Menu do sabre** (relato do Bruno): os sabres em 3D subiram, para não ficarem atrás das barras da cor livre. A lista de cabos marcava "em uso" sempre no primeiro ao abrir; agora marca o de verdade e abre nele (`UI_RsSyncHilts`).
 - Saíram: `rs_hudStyle` 0, `rs_hudSelect`, a interface clássica, 17 imagens e os geradores dos menus antigos.
 - Testes: os 38 menus nos 2 idiomas e em 9 telas, de 640x480 a 3840x2160, acusando letra ampliada; grade de imagens com o mouse; HUD, placar e carregamento desenhados fora do jogo (`draw_view.py`).
 

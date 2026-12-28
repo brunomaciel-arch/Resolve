@@ -439,7 +439,7 @@
 		{
 			name		"saber"
 			type			7
-			rect			760 -157 1395 1395
+			rect			760 -490 1395 1395
 			asset_model		"models/weapons2/saber_reborn/saber_w.glm"
 			isSaber			1
 			model_angle		180
@@ -455,7 +455,7 @@
 		{
 			name		"saber2"
 			type			7
-			rect			760 -90 1395 1395
+			rect			760 -380 1395 1395
 			cvarTest		"ui_saber_type"
 			hideCvar		{ "single" ; "staff" }
 			asset_model		"models/weapons2/saber_reborn/saber_w.glm"
@@ -538,7 +538,7 @@
 			text		@RS_SB2_SINGLE
 			rsSel			"ui_saber_type=single"
 			visible			1
-			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "single" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
+			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "single" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; uiScript "rsSyncHilts" ; }
 		}
 		itemDef
 		{
@@ -549,7 +549,7 @@
 			text		@RS_SB2_DUAL
 			rsSel			"ui_saber_type=dual"
 			visible			1
-			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "dual" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "single_1" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
+			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "dual" ; uiScript "saber_type" ; setcvar ui_saber "single_1" ; setcvar ui_saber2 "single_1" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; uiScript "rsSyncHilts" ; }
 		}
 		itemDef
 		{
@@ -560,7 +560,7 @@
 			text		@RS_SB2_STAFF
 			rsSel			"ui_saber_type=staff"
 			visible			1
-			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "staff" ; uiScript "saber_type" ; setcvar ui_saber "dual_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; }
+			action { play "sound/interface/choose_saber.wav" ; setcvar ui_saber_type "staff" ; uiScript "saber_type" ; setcvar ui_saber "dual_1" ; setcvar ui_saber2 "none" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; uiScript "rsSyncHilts" ; }
 		}
 		itemDef
 		{

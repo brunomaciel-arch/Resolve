@@ -5552,6 +5552,34 @@ static void UI_ResetCharacterListBoxes( void )
 const char *saberSingleHiltInfo [MAX_SABER_HILTS];
 const char *saberStaffHiltInfo [MAX_SABER_HILTS];
 
+// RESOLVE 1.3.3: as listas de cabos marcam o que esta em uso, e abrem nele, em vez de sempre no primeiro
+static void UI_RsSyncHilts( void )
+{
+	static const struct { const char *item, *cvar; const char **list; } lists[] = {
+		{ "hiltbut", "ui_saber", saberSingleHiltInfo }, { "hiltbut1", "ui_saber", saberSingleHiltInfo },
+		{ "hiltbut2", "ui_saber2", saberSingleHiltInfo }, { "hiltbut_staves", "ui_saber", saberStaffHiltInfo } };
+	menuDef_t	*menu = Menu_GetFocused();
+	size_t		n;
+	int			i;
+
+	for ( n = 0; menu && n < ARRAY_LEN( lists ); n++ )
+	{
+		itemDef_t *item = Menu_FindItemByName( menu, lists[n].item );
+
+		if ( !item || item->type != ITEM_TYPE_LISTBOX || !item->typeData.listbox )
+			continue;
+		for ( i = 0; i < MAX_SABER_HILTS && lists[n].list[i]; i++ )
+		{
+			if ( !Q_stricmp( lists[n].list[i], UI_Cvar_VariableString( lists[n].cvar ) ) )
+			{
+				item->cursorPos = item->typeData.listbox->cursorPos = i;
+				item->typeData.listbox->startPos = i > 2 ? i - 2 : 0;
+				break;
+			}
+		}
+	}
+}
+
 qboolean UI_SaberProperNameForSaber( const char *saberName, char *saberProperName );
 void WP_SaberGetHiltInfo( const char *singleHilts[MAX_SABER_HILTS], const char *staffHilts[MAX_SABER_HILTS] );
 
@@ -6162,6 +6190,7 @@ static void UI_RunMenuScript(char **args)
 		else if (Q_stricmp(name, "getsaberhiltinfo") == 0)
 		{
 			WP_SaberGetHiltInfo(saberSingleHiltInfo, saberStaffHiltInfo);
+			UI_RsSyncHilts();	// RESOLVE 1.3.3
 		}
 		// On the solo game creation screen, we can't see siege maps
 		else if (Q_stricmp(name, "checkforsiege") == 0)
@@ -6743,6 +6772,10 @@ static void UI_RunMenuScript(char **args)
 		else if (Q_stricmp(name, "saber_type") == 0)
 		{
 			UI_UpdateSaberType();
+		}
+		else if (Q_stricmp(name, "rsSyncHilts") == 0)	// RESOLVE 1.3.3: depois de trocar o tipo
+		{
+			UI_RsSyncHilts();
 		}
 		else if (Q_stricmp(name, "saber_hilt") == 0)
 		{

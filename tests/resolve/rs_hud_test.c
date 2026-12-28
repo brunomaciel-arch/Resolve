@@ -26,6 +26,13 @@ static int failures, checks;
 
 #include "ui/rs_draw.h"
 #include "tests/resolve/rs_draw_fake.inc"
+static int count( const char *what ) { int n = 0; const char *p = allText; while ( ( p = strstr( p, what ) ) != NULL ) { n++; p++; } return n; }
+/* a regra do jogo (cg_players.c): o bit do meu número, e o Sentir da Força desfaz */
+int CG_IsMindTricked( int t1, int t2, int t3, int t4, int client ) {
+	const int t[4] = { t1, t2, t3, t4 };
+	if ( cg_entities[client].currentState.forcePowersActive & ( 1 << FP_SEE ) ) return 0;
+	return ( t[client > 47 ? 3 : client > 31 ? 2 : client > 15 ? 1 : 0] >> ( client % 16 ) ) & 1;
+}
 __attribute__( ( weak ) ) void CG_RsVehicleReset( void ) {}	// gen_readme_images.py compila junto com o arquivo dos veículos
 static int sounds;
 static sfxHandle_t F_Reg( const char *n, ... ) { (void)n; return 7; }
@@ -449,7 +456,7 @@ int main( void ) {
 	/* barra de postura sobre a cabeça do adversário */
 	{
 		playerState_t other;
-		int before;
+		int before, hidden;
 		snap.ps.weapon = WP_SABER; cg.predictedPlayerState = snap.ps;
 		memset( &other, 0, sizeof( other ) );
 		other.stats[STAT_RS_POSTURE] = 60;
@@ -473,7 +480,21 @@ int main( void ) {
 		CHECK( pics == before, "postura 0: sem barra" );
 		cg_entities[1].currentState.userInt1 = 1; draw();
 		CHECK( pics > before && strstr( allText, "QUEBRADA" ), "postura quebrada: barra cheia e aviso (%s)", allText );
-		snap.numEntities = 0;
+		/* truque mental: some a barra, o aviso, o nome e o número que sobe; com o Sentir da Força, tudo volta */
+		cg_entities[1].currentValid = qtrue;
+		Q_strncpyz( cgs.clientinfo[1].name, "Mon Mothma", sizeof( cgs.clientinfo[1].name ) ); cgs.clientinfo[1].infoValid = qtrue;
+		snap.numEntities = 0; draw(); hidden = count( "QUEBRADA|" ); snap.numEntities = 1;	/* o que é da minha própria Postura */
+		ev( RS_EV_BREAK, 1, 0, 0, 0, 0, 0 ); draw();
+		CHECK( strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden + 2, "à vista: nome, aviso da barra e o que sobe (%s)", allText );
+		cg_entities[1].currentState.trickedentindex = 1 << 0; draw();
+		CHECK( !strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden, "truque mental em mim: nada sobre ele (%s)", allText );
+		cg_entities[0].currentState.forcePowersActive = 1 << FP_SEE; draw();
+		CHECK( strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden + 2, "com o Sentir da Força: aparece (%s)", allText );
+		cg_entities[0].currentState.forcePowersActive = 0;
+		cg_entities[1].currentState.trickedentindex = 1 << 3; draw();
+		CHECK( strstr( allText, "Mon Mothma" ) != NULL, "truque em outra pessoa: eu continuo vendo" );
+		cg_entities[1].currentState.trickedentindex = 0;
+		snap.numEntities = 0; cg.time += 2000;
 	}
 
 	/* eventos inválidos e servidor sem o mod */

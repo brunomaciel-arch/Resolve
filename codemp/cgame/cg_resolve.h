@@ -70,6 +70,7 @@ const char *CG_RsItemName( int holdable );
 // RESOLVE 1.3.3: o resto da tela de jogo (cg_resolve_screen.c)
 qboolean CG_RsPT( void );
 const char *CG_RsKeyName( int key );
+qboolean CG_RsUnseen( int num );
 float CG_RsTop( float height );
 void CG_RsEmblem( float cx, float cy, float r, float alpha );	// cg_resolve_load.c
 float CG_RsKeyCap( float x, float y, float h, int key, float alpha );

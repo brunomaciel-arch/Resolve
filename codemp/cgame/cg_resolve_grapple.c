@@ -44,7 +44,7 @@ qboolean CG_RsGrapple( centity_t *cent ) {
 	if ( num < 0 || num >= MAX_CLIENTS )
 		return qtrue;
 	own = &cg_entities[num];
-	if ( num != cg.snap->ps.clientNum && !own->currentValid )
+	if ( ( num != cg.snap->ps.clientNum && !own->currentValid ) || CG_RsUnseen( num ) )	// a corda sai da mão dele
 		return qtrue;
 	if ( num == cg.snap->ps.clientNum )
 		own = &cg_entities[cg.snap->ps.clientNum];

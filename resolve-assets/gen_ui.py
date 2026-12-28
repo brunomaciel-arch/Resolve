@@ -1712,16 +1712,16 @@ def saber_menu(N=CHAR_MAIN):
 	esc = [ESC, 'uiScript "updatesabercvars"', "close " + N["saber"], "open " + N["model"]]
 	m.onESC = esc
 	background(m, ing, "model")
-	# lâminas em 3D à direita (o jogo monta o cabo e a cor pelas cvars ui_saber*)
+	# lâminas em 3D à direita, acima das barras da cor livre (o jogo monta o cabo e a cor pelas cvars ui_saber*)
 	common = ["model_angle\t\t180", "model_rotation\t\t20", "model_g2mins\t\t0 0 0", "model_g2maxs\t\t20 20 20", "model_fovx\t\t75", "model_fovy\t\t75"]
-	m.add(name="saber", type=7, r=(760, -157, 1395, 1395), decoration=True, raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber\t\t\t1"] + common)
-	m.add(name="saber2", type=7, r=(760, -90, 1395, 1395), decoration=True, cvarTest="ui_saber_type", hideCvar=["single", "staff"],
+	m.add(name="saber", type=7, r=(760, -490, 1395, 1395), decoration=True, raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber\t\t\t1"] + common)
+	m.add(name="saber2", type=7, r=(760, -380, 1395, 1395), decoration=True, cvarTest="ui_saber_type", hideCvar=["single", "staff"],
 		  raw=['asset_model\t\t"models/weapons2/saber_reborn/saber_w.glm"', "isSaber2\t\t1"] + common)
 	char_head(m, N["saber"], N, esc[1:])
 	x, w = L, 760
 	st = "ui_saber_type"
 	section(m, x, 236, w, tr("SB2_TYPE", "Type", "Tipo"))
-	refresh = ['uiScript "saber_type"', 'uiScript "saber_hilt"', 'uiScript "saber_color"', 'uiScript "saber2_hilt"', 'uiScript "saber2_color"']
+	refresh = ['uiScript "saber_type"', 'uiScript "saber_hilt"', 'uiScript "saber_color"', 'uiScript "saber2_hilt"', 'uiScript "saber2_color"', 'uiScript "rsSyncHilts"']
 	segments(m, x, 270, w, [(val, label, dict(rsSel=(st, val), action=['play "sound/interface/choose_saber.wav"', 'setcvar ui_saber_type "%s"' % val] + refresh[:1] + extra + refresh[1:])) for val, label, extra in (
 		("single", tr("SB2_SINGLE", "One saber", "Um sabre"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "none"']),
 		("dual", tr("SB2_DUAL", "Two sabers", "Dois sabres"), ['setcvar ui_saber "single_1"', 'setcvar ui_saber2 "single_1"']),
