@@ -124,6 +124,8 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" 
 run rs_engine_cg_test
 gcc -std=gnu99 -Wall -Wextra -I"$ROOT/tests/resolve/fakewin" -o "$OUT/rs_launcher_test" "$ROOT/tests/resolve/rs_launcher_test.c"
 run rs_launcher_test
+gcc -std=gnu99 -Wall -Wextra -g -fsanitize=address,undefined -o "$OUT/rs_cfg_test" "$ROOT/tests/resolve/rs_cfg_test.c"
+run rs_cfg_test
 
 # módulos compilados sem função faltando (o motor recusaria carregar)
 echo "== símbolos dos módulos"

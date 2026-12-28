@@ -5,6 +5,13 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.3.3] - Unreleased
+
+### Added
+- **`resolve.cfg`**: keys, video, sound and mod options in one file inside the `resolve` folder, the same for OpenJK and
+  EternalJK, for whoever starts with `Resolve.exe` on Windows. The latest change wins, passwords are left out, and the settings
+  each engine had before are kept in `openjk_antes.cfg` or `eternaljk_antes.cfg`.
+
 ## [1.3.2] - 2026-12-27
 
 Combat with a higher skill ceiling. Every rule has its own cvar and a place in the new **Combat** tab of the F7 menu.
@@ -357,6 +364,7 @@ First complete version.
 - New HUD, menus, loading screens and startup screen in English and Portuguese, rule presets,
   `Resolve.exe` launcher.
 
+[1.3.3]: ../../releases/tag/v1.3.3
 [1.3.2]: ../../releases/tag/v1.3.2
 [1.3.1]: ../../releases/tag/v1.3.1
 [1.3.0]: ../../releases/tag/v1.3.0

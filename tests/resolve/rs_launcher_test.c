@@ -14,7 +14,7 @@ static int rsSwprintf( wchar_t *b, size_t n, const wchar_t *f, ... ) {
 #include "../../resolve-assets/launcher/resolve_launcher.c"
 
 wchar_t fwCmdLine[9000], fwRan[300], fwRanCmd[9000], fwFiles[8][64];
-char fwSaved[64]; int fwNumFiles, fwShift, fwAnswer, fwAsked, fwErrors, fwHasSaved;
+char fwSaved[64]; int fwNumFiles, fwShift, fwAnswer, fwAsked, fwErrors, fwHasSaved, fwWaited;
 static int checks, fails;
 
 DWORD GetFileAttributesW( const wchar_t *p ) {
@@ -26,6 +26,7 @@ DWORD GetFileAttributesW( const wchar_t *p ) {
 int MessageBoxW( HWND h, const wchar_t *t, const wchar_t *c, int f ) { (void)h; (void)t; (void)c; if ( f & MB_ICONQUESTION && !( f & MB_ICONERROR ) ) { fwAsked++; return fwAnswer; } fwErrors++; return 0; }
 HANDLE CreateFileW( const wchar_t *p, DWORD a, DWORD s, void *q, DWORD m, DWORD f, void *t ) {
 	(void)s; (void)q; (void)m; (void)f; (void)t;
+	if ( wcsstr( p, L"\\resolve\\resolve.cfg" ) || wcsstr( p, L"jk.cfg" ) ) return INVALID_HANDLE_VALUE;
 	if ( !wcsstr( p, L"\\resolve\\resolve_motor.txt" ) ) abort();
 	if ( a == GENERIC_WRITE ) { fwHasSaved = 1; return (HANDLE)1; }
 	return fwHasSaved ? (HANDLE)1 : INVALID_HANDLE_VALUE;
@@ -67,6 +68,10 @@ int main( void ) {
 	run( L"", NULL, NULL );					want( "nenhum motor", L"", L"", 0, 1 );
 	run( L"", L"eternaljk.x86.exe", NULL );	want( "só 32 bits", L"", L"", 0, 1 );
 	run( L"-openjkx", OJK, NULL );			want( "parâmetro parecido", OJK, G L" -openjkx", 0, 0 );
+	fwWaited = 0; run( L"", OJK, NULL );		want( "espera o jogo fechar", OJK, G, 0, 0 );
+	checks++; if ( fwWaited != 1 ) { fails++; printf( "FALHOU: não esperou o jogo\n" ); }
+	run( L"+set fs_homepath D:\\x", OJK, NULL ); want( "outra pasta", OJK, G L" +set fs_homepath D:\\x", 0, 0 );
+	checks++; if ( fwWaited != 1 ) { fails++; printf( "FALHOU: outra pasta não devia mexer no resolve.cfg\n" ); }
 	printf( "lançador: %d verificações, %d falhas\n", checks, fails );
 	return fails != 0;
 }

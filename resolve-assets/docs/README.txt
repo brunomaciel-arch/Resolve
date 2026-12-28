@@ -1,4 +1,4 @@
-RESOLVE 1.3.2 - timed saber combat for Jedi Academy
+RESOLVE 1.3.3 - timed saber combat for Jedi Academy
 (OpenJK and EternalJK)
 ===================================================
 An SDG project.                            (Portugues: LEIAME.txt)
@@ -48,6 +48,18 @@ INSTALL (WINDOWS)
 6. First time: main menu > Settings > Keys, RESOLVE tab, "Use recommended
    keys" (block on the right mouse button, alt attack on the wheel,
    kick on X if it is free, Resolve menu on F7).
+
+YOUR SETTINGS: GameData\resolve\resolve.cfg keeps your keys, video, sound and
+mod options in one file, the same for OpenJK and EternalJK, as long as you
+start with Resolve.exe. Your changes go into it when you quit the game.
+- Edit it with the game closed. The latest change wins.
+- To put the mod back to its defaults, delete only the lines of the RESOLVE
+  part: keys, video and sound stay.
+- To play on another PC, copy the file into its "resolve" folder. Passwords
+  are left out.
+- The settings each engine had before stay in openjk_antes.cfg or
+  eternaljk_antes.cfg, next to its own file.
+- UPDATING: copy the new files over the old ones. Do not delete the folder.
 
 The game window shows OpenJK's name and icon: that comes from the engine,
 which the mod does not change. The .so files are for Linux; Windows

@@ -35,6 +35,31 @@ typedef unsigned int DWORD; typedef unsigned short WORD; typedef int BOOL; typed
 typedef struct { DWORD cb; } STARTUPINFOW;
 typedef struct { HANDLE hProcess, hThread; DWORD dwProcessId; } PROCESS_INFORMATION;
 
+// resolve.cfg (1.3.3): aqui nenhum arquivo existe; as regras estão em rs_cfg_test.c e a troca de
+// arquivos de verdade em launcher_wine.sh
+#define FILE_SHARE_WRITE 2
+#define INFINITE 0xFFFFFFFFu
+#define MOVEFILE_REPLACE_EXISTING 1
+#define MOVEFILE_WRITE_THROUGH 8
+#define CSIDL_PERSONAL 5
+#define S_OK 0
+typedef struct { DWORD dwLowDateTime, dwHighDateTime; } FILETIME;
+typedef union { struct { DWORD LowPart, HighPart; }; unsigned long long QuadPart; } ULARGE_INTEGER;
+typedef struct { DWORD dwFileAttributes; FILETIME ftLastWriteTime; } WIN32_FILE_ATTRIBUTE_DATA;
+enum { GetFileExInfoStandard };
+extern int fwWaited;
+static inline DWORD GetFileSize( HANDLE h, DWORD *hi ) { (void)h; (void)hi; return 0; }
+static inline BOOL GetFileTime( HANDLE h, FILETIME *a, FILETIME *b, FILETIME *c ) { (void)h; (void)a; (void)b; (void)c; return 0; }
+static inline BOOL SetFileTime( HANDLE h, const FILETIME *a, const FILETIME *b, const FILETIME *c ) { (void)h; (void)a; (void)b; (void)c; return 0; }
+static inline BOOL FlushFileBuffers( HANDLE h ) { (void)h; return 0; }
+static inline BOOL MoveFileExW( const wchar_t *a, const wchar_t *b, DWORD f ) { (void)a; (void)b; (void)f; return 0; }
+static inline BOOL DeleteFileW( const wchar_t *a ) { (void)a; return 0; }
+static inline BOOL CopyFileW( const wchar_t *a, const wchar_t *b, BOOL f ) { (void)a; (void)b; (void)f; return 0; }
+static inline BOOL CreateDirectoryW( const wchar_t *a, void *s ) { (void)a; (void)s; return 0; }
+static inline BOOL GetFileAttributesExW( const wchar_t *a, int l, void *d ) { (void)a; (void)l; (void)d; return 0; }
+static inline int SHGetFolderPathW( HWND h, int c, HANDLE t, DWORD f, wchar_t *p ) { (void)h; (void)c; (void)t; (void)f; wcscpy( p, L"C:\\Docs" ); return S_OK; }
+static inline DWORD WaitForSingleObject( HANDLE h, DWORD ms ) { (void)h; (void)ms; fwWaited++; return 0; }
+
 extern wchar_t fwCmdLine[], fwRan[], fwRanCmd[], fwFiles[8][64];
 extern char fwSaved[]; extern int fwNumFiles, fwShift, fwAnswer, fwAsked, fwErrors, fwHasSaved;
 DWORD GetFileAttributesW( const wchar_t *p );

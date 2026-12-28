@@ -391,7 +391,7 @@ can turn the mode off (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Download `RESOLVE-1.3.2.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.3.3.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.
@@ -414,6 +414,10 @@ The release zip also contains `LEIAME.txt` / `README.txt` with every option and 
   bots and keys.
 - Every rule is a server cvar (`rs_*`). `/rs_info` shows the current values and explains each one.
   The full list is in [docs/CVARS.md](docs/CVARS.md).
+- **`GameData\resolve\resolve.cfg`** (Windows, starting with **Resolve.exe**) keeps your keys, video, sound and mod options in
+  one file, the same for OpenJK and EternalJK. Resolve.exe hands it to the engine before the window opens and brings your
+  changes back when you quit. Edit it with the game closed, or copy it to another PC. When updating, copy the new files over
+  the old ones instead of deleting the folder. Started without Resolve.exe, each engine uses only its own file.
 - `/rs_debug 1` prints every block result in the console (2 also shows the bots' decisions).
 - `/rs_enable 0` turns the mod off and brings back Jedi Academy's original combat.
 

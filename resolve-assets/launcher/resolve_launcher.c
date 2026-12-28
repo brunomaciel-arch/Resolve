@@ -11,6 +11,10 @@ Para trocar: segure Shift ao abrir, ou use Resolve.exe -openjk / Resolve.exe -et
 O EternalJK ignora a pasta do mod por padrão (fs_globalcfg 1); aqui ele abre com fs_globalcfg 0.
 cl_ratioFix 0: as letras do Resolve já vêm na proporção da tela, e ele as apertaria de novo.
 
+1.3.3: teclas, vídeo, som e opções do mod ficam em resolve\resolve.cfg, igual nos dois motores
+(resolve_cfg.h). O Resolve.exe espera o jogo fechar para guardar o que mudou; se não der para gravar
+na pasta, tudo segue como antes, no arquivo de cada motor.
+
 Compilar (Linux, MinGW): sh resolve-assets/launcher/build.sh
 */
 #define WIN32_LEAN_AND_MEAN
@@ -21,7 +25,9 @@ Compilar (Linux, MinGW): sh resolve-assets/launcher/build.sh
 #define _UNICODE
 #endif
 #include <windows.h>
+#include <shlobj.h>
 #include <wchar.h>
+#include "resolve_cfg.h"
 
 #define RS_MOD		L"resolve"
 #define RS_CMDMAX	8192
@@ -117,13 +123,169 @@ static void RS_SaveChoice( const wchar_t *file, int which ) {
 	CloseHandle( h );
 }
 
+/*
+===========================================================================
+resolve.cfg (1.3.3)
+===========================================================================
+*/
+#define RS_CFGMAX	( 4 * 1024 * 1024 )
+
+static const wchar_t *rsHome[RS_NUMENGINES] = { L"OpenJK", L"EternalJK" };
+
+/* o arquivo inteiro, como texto (free), e a data dele; NULL = não existe ou não dá para ler */
+static char *RS_ReadText( const wchar_t *file, FILETIME *when ) {
+	HANDLE h = CreateFileW( file, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL );
+	DWORD size, n = 0;
+	char *text;
+
+	if ( h == INVALID_HANDLE_VALUE )
+		return NULL;
+	size = GetFileSize( h, NULL );
+	text = size < RS_CFGMAX ? (char *)malloc( size + 1 ) : NULL;
+	if ( text && ( !ReadFile( h, text, size, &n, NULL ) || n != size || !GetFileTime( h, NULL, NULL, when ) ) ) {
+		free( text );
+		text = NULL;
+	}
+	CloseHandle( h );
+	if ( text )
+		text[n] = 0;
+	return text;
+}
+
+/* grava num arquivo ao lado e troca de uma vez, para nunca ficar pela metade; when NULL = agora */
+static int RS_WriteText( const wchar_t *file, const char *text, const FILETIME *when ) {
+	wchar_t tmp[MAX_PATH + 8];
+	DWORD n = 0, len = (DWORD)strlen( text );
+	HANDLE h;
+	int ok;
+
+	_snwprintf( tmp, MAX_PATH + 8, L"%s.tmp", file );
+	tmp[MAX_PATH + 7] = 0;
+	h = CreateFileW( tmp, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
+	if ( h == INVALID_HANDLE_VALUE )
+		return 0;
+	ok = WriteFile( h, text, len, &n, NULL ) && n == len && FlushFileBuffers( h );
+	if ( ok && when )
+		ok = SetFileTime( h, NULL, NULL, when );
+	CloseHandle( h );
+	if ( ok )
+		ok = MoveFileExW( tmp, file, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH );
+	if ( !ok )
+		DeleteFileW( tmp );
+	return ok;
+}
+
+/* a - b em segundos */
+static double RS_Newer( const FILETIME *a, const FILETIME *b ) {
+	ULARGE_INTEGER x, y;
+	x.LowPart = a->dwLowDateTime; x.HighPart = a->dwHighDateTime;
+	y.LowPart = b->dwLowDateTime; y.HighPart = b->dwHighDateTime;
+	return ( (double)x.QuadPart - (double)y.QuadPart ) / 1e7;
+}
+
+/*
+Onde o motor guarda o arquivo dele: o OpenJK em Documentos\My Games\OpenJK\resolve, o EternalJK na
+própria pasta do jogo. Os dois podem ser compilados do outro jeito, então vale o mais novo que existir.
+*/
+static int RS_EngineCfg( int engine, const wchar_t *dir, wchar_t *file ) {
+	wchar_t docs[MAX_PATH], path[2][MAX_PATH];
+	WIN32_FILE_ATTRIBUTE_DATA a[2];
+	int i, have[2], usual = engine == RS_OPENJK ? 0 : 1;
+
+	path[0][0] = 0;
+	if ( SHGetFolderPathW( NULL, CSIDL_PERSONAL, NULL, 0, docs ) == S_OK ) {
+		_snwprintf( path[0], MAX_PATH, L"%s\\My Games\\%s\\" RS_MOD L"\\%s.cfg", docs, rsHome[engine], rsNames[engine] );
+		path[0][MAX_PATH - 1] = 0;
+	}
+	_snwprintf( path[1], MAX_PATH, L"%s\\" RS_MOD L"\\%s.cfg", dir, rsNames[engine] );
+	path[1][MAX_PATH - 1] = 0;
+	for ( i = 0; i < 2; i++ )
+		have[i] = path[i][0] && GetFileAttributesExW( path[i], GetFileExInfoStandard, &a[i] );
+	if ( have[0] && have[1] )
+		usual = RS_Newer( &a[1].ftLastWriteTime, &a[0].ftLastWriteTime ) > 0;
+	else if ( have[0] || have[1] )
+		usual = have[1];
+	else if ( !path[usual][0] )
+		return 0;
+	wcscpy( file, path[usual] );
+	return 1;
+}
+
+/* cria as pastas até o arquivo */
+static void RS_MakeDirs( const wchar_t *file ) {
+	wchar_t path[MAX_PATH], *p;
+	wcscpy( path, file );
+	for ( p = wcschr( path, L'\\' ); p; p = wcschr( p + 1, L'\\' ) ) {
+		*p = 0;
+		if ( p[-1] != L':' )
+			CreateDirectoryW( path, NULL );
+		*p = L'\\';
+	}
+}
+
+/* junta os dois arquivos: o que mudou por último vale. opening = antes de abrir o jogo */
+static void RS_SyncCfg( int engine, const wchar_t *dir, int opening ) {
+	wchar_t mine[MAX_PATH], his[MAX_PATH], old[MAX_PATH + 32];
+	char *r, *e, *out = NULL;
+	FILETIME rt, et;
+
+	_snwprintf( mine, MAX_PATH, L"%s\\" RS_MOD L"\\resolve.cfg", dir );
+	mine[MAX_PATH - 1] = 0;
+	if ( !RS_EngineCfg( engine, dir, his ) )
+		return;
+	r = RS_ReadText( mine, &rt );
+	e = RS_ReadText( his, &et );
+	if ( r && !RS_ResolveCfgOk( r ) ) {
+		free( r );
+		r = NULL;
+	}
+	if ( e && !RS_EngineCfgOk( e ) && r ) {		/* cortado no meio: fica o resolve.cfg */
+		free( e );
+		e = NULL;
+	}
+	if ( !r ) {
+		if ( e && RS_EngineCfgOk( e ) && ( out = RS_CfgFromEngine( e ) ) != NULL )
+			RS_WriteText( mine, out, opening ? NULL : &et );	/* o primeiro é o motor aberto agora, não o mais antigo */
+	} else if ( e && RS_Newer( &et, &rt ) > 2 ) {
+		if ( ( out = RS_CfgFromEngine( e ) ) != NULL )
+			RS_WriteText( mine, out, &et );
+	} else if ( opening && ( !e || RS_Newer( &rt, &et ) > 2 ) ) {
+		if ( ( out = RS_CfgToEngine( r, e ) ) != NULL ) {
+			if ( e ) {	/* o arquivo de antes do resolve.cfg fica guardado, uma vez */
+				_snwprintf( old, MAX_PATH + 32, L"%.*s_antes.cfg", (int)( wcslen( his ) - 4 ), his );
+				old[MAX_PATH + 31] = 0;
+				CopyFileW( his, old, TRUE );
+			} else
+				RS_MakeDirs( his );
+			RS_WriteText( his, out, &rt );
+		}
+	}
+	free( out );
+	free( r );
+	free( e );
+}
+
+/* com a pasta ou o mod trocados na linha de comando, os arquivos não são estes */
+static int RS_OwnFolders( const wchar_t *args ) {
+	static const wchar_t *words[] = { L"fs_homepath", L"com_homepath", L"fs_basepath", L"fs_portable", L"fs_game", L"fs_globalcfg", NULL };
+	size_t n;
+	int i;
+	for ( ; *args; args++ )
+		for ( i = 0; words[i]; i++ ) {
+			n = wcslen( words[i] );
+			if ( !_wcsnicmp( args, words[i], n ) )
+				return 0;
+		}
+	return 1;
+}
+
 int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
 	wchar_t dir[MAX_PATH], path[MAX_PATH], engine[RS_NUMENGINES][MAX_PATH], choice[MAX_PATH], cmd[RS_CMDMAX];
 	wchar_t *slash;
 	const wchar_t *args;
 	STARTUPINFOW si;
 	PROCESS_INFORMATION pi;
-	int i, k, use = -1, shift = GetAsyncKeyState( VK_SHIFT ) & 0x8000;
+	int i, k, sync, use = -1, shift = GetAsyncKeyState( VK_SHIFT ) & 0x8000;
 
 	(void)inst; (void)prev; (void)cmdLine; (void)show;
 
@@ -200,6 +362,10 @@ int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
 	}
 	cmd[RS_CMDMAX - 1] = 0;
 
+	sync = RS_OwnFolders( args );
+	if ( sync )
+		RS_SyncCfg( use, dir, 1 );
+
 	ZeroMemory( &si, sizeof( si ) );
 	si.cb = sizeof( si );
 	ZeroMemory( &pi, sizeof( pi ) );
@@ -210,6 +376,10 @@ int WINAPI wWinMain( HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show ) {
 	/* o motor assume o primeiro plano no lugar do lançador */
 	AllowSetForegroundWindow( pi.dwProcessId );
 	CloseHandle( pi.hThread );
+	if ( sync ) {	/* o motor grava as mudanças enquanto roda; aqui elas vão para o resolve.cfg */
+		WaitForSingleObject( pi.hProcess, INFINITE );
+		RS_SyncCfg( use, dir, 0 );
+	}
 	CloseHandle( pi.hProcess );
 	return 0;
 }

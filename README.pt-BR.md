@@ -390,7 +390,7 @@ fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.3.2.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.3.3.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.
@@ -413,6 +413,10 @@ O zip também traz o `LEIAME.txt` / `README.txt` com todas as opções e comando
   bots e teclas.
 - Cada regra é uma cvar do servidor (`rs_*`). `/rs_info` mostra os valores e explica cada uma. A lista
   completa está em [docs/CVARS.md](docs/CVARS.md).
+- **`GameData\resolve\resolve.cfg`** (Windows, abrindo pelo **Resolve.exe**) guarda teclas, vídeo, som e opções do mod num
+  arquivo só, igual no OpenJK e no EternalJK. O Resolve.exe o entrega ao motor antes de a janela abrir e traz as suas
+  mudanças de volta quando você sai. Edite com o jogo fechado, ou copie para outro PC. Ao atualizar, copie os arquivos novos
+  por cima, sem apagar a pasta. Sem o Resolve.exe, cada motor usa só o arquivo dele.
 - `/rs_debug 1` mostra no console o resultado de cada bloqueio (2 mostra também as decisões dos bots).
 - `/rs_enable 0` desliga o mod e traz de volta o combate original do Jedi Academy.
 

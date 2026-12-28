@@ -1,5 +1,16 @@
 # RESOLVE — histórico de versões
 
+## 1.3.3 — em teste
+HUD e interface refinadas (a fazer) e `resolve.cfg`.
+
+- **`resolve.cfg`** (`launcher/resolve_cfg.h`, `resolve_launcher.c`): o motor lê e grava só o arquivo dele, antes de qualquer módulo existir, então quem junta é o Resolve.exe. Ao abrir, `resolve.cfg` por cima do arquivo do motor; ao fechar (ele espera), o do motor volta para o `resolve.cfg`. Vale o de data mais nova: serve para jogo aberto direto, PC desligado no meio e arquivo editado à mão.
+- Fica em `GameData\resolve`. O EternalJK já guarda o dele ali (`fs_portable` 1); o OpenJK, em `Documentos\My Games\OpenJK\resolve`.
+- Opções do mod (`rs_*`, `ui_rs*`): só as do `resolve.cfg`, porque o que está no padrão não é salvo; se o motor mantivesse as dele, uma opção de volta ao padrão num motor ressuscitaria pelo outro. As outras: a que só o motor tem fica.
+- Ficam em cada motor as de mesmo nome e outro sentido ou padrão (`cl_renderer`, `r_DynamicGlowWidth`, `sv_snaps*`...; lista `rsOwn`) e as senhas.
+- Arquivo do motor cortado no meio não vale; gravação num temporário e troca de uma vez; se a pasta não deixa gravar, tudo segue como antes.
+- Com `fs_homepath`, `fs_game` e parecidos na linha de comando, não mexe em nada.
+- Testes: `rs_cfg_test` (regras) e `launcher_wine.sh` (o Resolve.exe de verdade no Wine, com motores de mentira). No OpenJK de Windows, no Wine: a janela já abre na resolução escrita só no `resolve.cfg`.
+
 ## 1.3.2 — 27/12/2026
 Combate com teto de habilidade mais alto. Tudo em game, cgame e ui, sem mexer no motor. Cada regra tem a sua cvar e lugar na aba nova Combate do F7.
 
