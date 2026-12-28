@@ -118,8 +118,8 @@ shows the map's artwork, and the Character menus show your 3D character and sabe
 - **Your guard has a memory.** Letting go and pressing again within 0.4 s after blocking nothing does not renew it: its
   time goes on, with no perfect. Block a saber blow, though, and you can press again at once with a fresh guard, perfect
   included.
-- **Heavy guard.** Walking with the walk key while guarding halves the posture cost,
-  extends the normal block to 3 s and lets only 25% through on a poor block. Running with the guard
+- **Heavy guard.** Walking with the walk key while guarding halves the posture cost
+  and extends the normal block to 3 s. Running with the guard
   up slows you to a walk, but without the heavy guard.
 - **Swingblock** (as in *Movie Battles II*). Hold block during your own swing and the guard comes up
   the moment the swing ends. Meanwhile kicks and punches from the front do not get through. It does

@@ -369,7 +369,7 @@ int main( void ) {
 		scene( 2500, 0 );
 		atk->client->ps.stats[STAT_RS_SWING] = 200;
 		for ( i = 0; i < 10; i++ ) { hit( 3, qfalse, &dmg ); total += dmg; }
-		CHECK( total == 15 && def->client->ps.stats[STAT_RS_POSTURE] == 40, "ruim: 15 de 30, +40 uma vez (%d, %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
+		CHECK( total == 7 && def->client->ps.stats[STAT_RS_POSTURE] == 40, "ruim: 7 de 30, +40 uma vez (%d, %d)", total, def->client->ps.stats[STAT_RS_POSTURE] );
 	}
 
 	/* sabre arremessado: mesma regra, e o lado é o do sabre */
@@ -410,7 +410,7 @@ int main( void ) {
 	/* ruim */
 	scene( 2500, 50 );
 	r = hit( 60, qfalse, &dmg );
-	CHECK( r == RS_BLOCK_POOR && dmg == 30, "ruim: metade do dano (veio %d)", dmg );
+	CHECK( r == RS_BLOCK_POOR && dmg == 15, "ruim: 25%% do dano (veio %d)", dmg );
 	CHECK( def->client->ps.stats[STAT_RS_POSTURE] == 90, "ruim: +40 (veio %d)", def->client->ps.stats[STAT_RS_POSTURE] );
 	CHECK( atk->client->ps.saberBlocked == BLOCKED_NONE, "ruim: o golpe não quica" );
 	CHECK( parryCalls == 1, "ruim: defensor ainda apara" );

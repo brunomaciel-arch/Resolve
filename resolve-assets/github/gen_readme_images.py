@@ -182,7 +182,7 @@ def timing():
 
 	zones = [(0, 150, WHITE, "PERFECT", "no damage · attacker +20 posture"),
 			 (150, 2000, CYAN, "BLOCK", "no damage · your posture +15"),
-			 (2000, 3400, RED, "POOR", "half damage · your posture +40")]
+			 (2000, 3400, RED, "POOR", "25% damage · your posture +40")]
 	for a, b, col, name, sub in zones:
 		xa, xb = X(a), X(b)
 		c.set_source_rgba(*col, 0.16)

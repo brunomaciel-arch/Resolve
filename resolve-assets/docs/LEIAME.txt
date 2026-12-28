@@ -93,7 +93,7 @@ COMO O BLOQUEIO FUNCIONA
                         quem atacou sobe +20, e ele fica 1,2 s sem poder
                         atacar nem defender (com um ou dois sabres).
       ate 2 s ......... BLOQUEIO: sem dano, sua postura sobe +15.
-      mais de 2 s ..... RUIM: metade do dano passa, sua postura sobe +40.
+      mais de 2 s ..... RUIM: 25% do dano passa, sua postura sobe +40.
       tecla solta ..... SEM BLOQUEIO: dano inteiro.
 - Anti-spam: soltar e apertar de novo em menos de 0,4 s, depois de uma guarda
   que nao defendeu nada, nao a renova: o tempo dela continua, sem perfeito
@@ -109,8 +109,7 @@ COMO O BLOQUEIO FUNCIONA
 - DESARME: um perfeito contra quem esta com a postura acima de 80 arranca
   o sabre dele por 3 s.
 - GUARDA PESADA: na guarda, andando com a tecla de andar, os bloqueios enchem
-  metade da postura, o "normal" vai ate 3 s e o "ruim" deixa passar so 25% do
-  dano.
+  metade da postura e o "normal" vai ate 3 s.
 - CORRER NA GUARDA: correndo com a guarda erguida, o personagem passa a andar,
   mas a guarda e a normal. So a tecla de andar da a guarda pesada
   (/rs_heavyStill 1 = parado tambem, como antes da 1.3.2).

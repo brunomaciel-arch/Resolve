@@ -93,7 +93,7 @@ HOW BLOCKING WORKS
                         the attacker's goes +20 and he cannot attack or
                         guard for 1.2 s (with one saber or two).
       up to 2 s ....... BLOCK: no damage, your posture +15.
-      over 2 s ........ POOR: half the damage gets through, posture +40.
+      over 2 s ........ POOR: 25% of the damage gets through, posture +40.
       key released .... NO BLOCK: full damage.
 - Anti-spam: releasing and pressing again within 0.4 s, after a guard that
   blocked nothing, does not renew it: its time goes on, with no perfect
@@ -108,7 +108,7 @@ HOW BLOCKING WORKS
 - DISARM: a perfect against someone above 80 posture knocks their saber
   away for 3 s.
 - HEAVY GUARD: guarding while walking with the walk key, blocks fill half the
-  posture, "block" lasts up to 3 s and "poor" lets only 25% through.
+  posture and "block" lasts up to 3 s.
 - RUNNING IN GUARD: running with the guard up slows you to a walk, but it is a
   normal guard. Only the walk key gives the heavy guard (/rs_heavyStill 1 =
   standing still too, as before 1.3.2).

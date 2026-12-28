@@ -34,7 +34,7 @@ It runs on **OpenJK** and **EternalJK** (64-bit, Windows and Linux) with the eng
 Hold block (right mouse button with the recommended keys). What happens depends on how long your guard has been up when the hit lands:
 - **Perfect** (up to 150 ms): no damage. The attacker is staggered for 0.4 s and gains 20 posture; you gain only 3.
 - **Normal** (up to 2 s): no damage, but you gain 15 posture.
-- **Poor** (longer than that): half the damage gets through and you gain 40 posture.
+- **Poor** (longer than that): 25% of the damage gets through and you gain 40 posture.
 - **No spamming:** releasing and pressing again too fast gives no perfects.
 The saber follows the incoming swing on its own, so blocking is about timing and not aim. The guard covers 240 degrees: the front and the sides. Hits from behind always land.
 
@@ -43,7 +43,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 - **A full bar breaks your guard:** you are open for 1.5 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away. Your bar stays full, starts to drain 1 s later at 15 points per second, and freezes for 3 s whenever you are attacked or your own swing is blocked. With a full bar any gain breaks you again, except your own perfect block.
 - **Blades meet:** on a block, the two sabers really touch, with sparks and sound where they cross, a short pause and a recoil of the whole body. All optional.
 - **You feel the guard:** the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
-- **Heavy guard:** guarding while you walk with the walk key halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
+- **Heavy guard:** guarding while you walk with the walk key halves the posture cost and stretches the normal block to 3 s. Running with the guard up slows you to a walk.
 ! menu_combat.jpg
 ! menu_guard.jpg
 

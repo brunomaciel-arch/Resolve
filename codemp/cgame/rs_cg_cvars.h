@@ -49,7 +49,7 @@ RS_CVAR( rs_perfectBlade,		"1",	CVAR_ARCHIVE,	"A lâmina de quem fez o perfeito 
 RS_CVAR( rs_perfectTone,		"1",	CVAR_ARCHIVE,	"Um tom que sobe a cada perfeito seguido (1 = ligado)" )
 
 // 1.3.3: contato das lâminas (cg_resolve_contact.c)
-RS_CVAR( rs_contact,			"1",	CVAR_ARCHIVE,	"Ao defender, as lâminas se encostam, o golpe para por um instante e a faísca e o som saem do cruzamento (1 = ligado, 0 = como antes). O tempo da guarda não muda" )
+RS_CVAR( rs_contact,			"1",	CVAR_ARCHIVE,	"Ao defender, as lâminas se encostam, o golpe para por um instante e a faísca sai do cruzamento (1 = ligado, 0 = como antes). O tempo da guarda não muda" )
 RS_CVAR( rs_contactStop,		"1",	CVAR_ARCHIVE,	"Quanto o golpe defendido para na tela (0 = não para, 1 = normal, 2 = o dobro). Só a animação; o tempo da guarda é o mesmo" )
 RS_CVAR( rs_contactBody,		"1",	CVAR_ARCHIVE,	"Tranco do corpo quando as lâminas se chocam (0 = nenhum, 1 = normal, 2 = o dobro)" )
 RS_CVAR( rs_contactDebug,		"0",	0,	"Para testes: 1 = distância entre as lâminas no console; 2 = e foto de lado; 3 = o mesmo sem corrigir; 4 = só a câmera de lado" )

@@ -45,7 +45,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 |---|---|---|
 | `rs_blockNormalMax` | `2000` | Tempo de guarda máximo, em ms, para o bloqueio normal. Acima disso o bloqueio é ruim |
 | `rs_blockNormalPosture` | `15` | Postura que o defensor ganha num bloqueio normal |
-| `rs_blockPoorDamage` | `50` | Porcentagem do dano que passa num bloqueio ruim (0 a 100) |
+| `rs_blockPoorDamage` | `25` | Porcentagem do dano que passa num bloqueio ruim (0 a 100) |
 | `rs_blockPoorPosture` | `40` | Postura que o defensor ganha num bloqueio ruim |
 | `rs_guardEnterPosture` | `0` | Postura que o jogador ganha toda vez que aperta a tecla de bloqueio (0 = de graça) |
 | `rs_heavyGuardPosture` | `50` | Guarda pesada (andando com a tecla de andar): porcentagem da postura dos bloqueios que ainda é cobrada |
@@ -242,7 +242,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_perfectRing` | `1` | Depois de um perfeito, um anel se fecha na mira enquanto vale o dano a mais do contra-ataque (1 = ligado) |
 | `rs_perfectBlade` | `1` | A lâmina de quem fez o perfeito fica branca por um instante (1 = ligado; não vale na lâmina do JKA, rs_trail 1) |
 | `rs_perfectTone` | `1` | Um tom que sobe a cada perfeito seguido (1 = ligado) |
-| `rs_contact` | `1` | Ao defender, as lâminas se encostam, o golpe para por um instante e a faísca e o som saem do cruzamento (1 = ligado, 0 = como antes). O tempo da guarda não muda |
+| `rs_contact` | `1` | Ao defender, as lâminas se encostam, o golpe para por um instante e a faísca sai do cruzamento (1 = ligado, 0 = como antes). O tempo da guarda não muda |
 | `rs_contactStop` | `1` | Quanto o golpe defendido para na tela (0 = não para, 1 = normal, 2 = o dobro). Só a animação; o tempo da guarda é o mesmo |
 | `rs_contactBody` | `1` | Tranco do corpo quando as lâminas se chocam (0 = nenhum, 1 = normal, 2 = o dobro) |
 | `rs_contactDebug` | `0` | Para testes: 1 = distância entre as lâminas no console; 2 = e foto de lado; 3 = o mesmo sem corrigir; 4 = só a câmera de lado |

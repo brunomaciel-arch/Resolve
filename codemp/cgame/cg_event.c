@@ -2362,7 +2362,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 					{
 						fxDir[1] = 1;
 					}
-					if ( CG_RsContactSpark( es->otherEntityNum2, es->origin, fxDir, blockFXID, !noFlare, es->number, blockSound ) )
+					if ( CG_RsContactSpark( es->otherEntityNum2, es->origin, fxDir, blockFXID, !noFlare ) )
 						break;	// RESOLVE 1.3.3: a faísca sai no cruzamento das lâminas, com o som delas
 					trap->S_StartSound(es->origin, es->number, CHAN_AUTO, blockSound );
 					trap->FX_PlayEffectID( blockFXID, es->origin, fxDir, -1, -1, qfalse );

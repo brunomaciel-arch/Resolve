@@ -104,7 +104,7 @@ static void test_outcome( void ) {
 		"normal: dano %d, def %+d, atk %+d", o.damagePercent, o.defenderPosture, o.attackerPosture );
 
 	o = RS_BlockOutcome( RS_BLOCK_POOR, &p );
-	CHECK( o.damagePercent == 50 && o.defenderPosture == 40 && o.attackerPosture == 0 && !o.attackerBounce && o.defenderParry,
+	CHECK( o.damagePercent == 25 && o.defenderPosture == 40 && o.attackerPosture == 0 && !o.attackerBounce && o.defenderParry,
 		"ruim: dano %d, def %+d, atk %+d", o.damagePercent, o.defenderPosture, o.attackerPosture );
 
 	o = RS_BlockOutcome( RS_BLOCK_NONE, &p );

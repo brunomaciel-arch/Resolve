@@ -513,7 +513,7 @@ int main( void ) {
 		snap.numEntities = 0; cg.time += 2000;
 	}
 
-	/* o som do choque: um para cada resultado, sem repetir a variação; nada de lâmina em tiro, chute ou com a opção desligada */
+	/* o som do choque: um para cada resultado, sem repetir a variação; nada de lâmina em tiro ou chute */
 	{
 		static const int kinds[4] = { RS_EV_PERFECT, RS_EV_NORMAL, RS_EV_POOR, RS_EV_CLASH };
 		int k, n, last;
@@ -531,7 +531,7 @@ int main( void ) {
 		cg_entities[1].currentState.saberMove = 0; cg_entities[1].currentState.weapon = WP_MELEE; CG_RsCombatStrike( RS_EV_NORMAL, 0, 1, 0, vec3_origin );
 		CHECK( !bladeSound && !sounded, "soco na guarda: sem som de lâmina" );
 		cg_entities[1].currentState.weapon = WP_SABER; setcv( &rs_contact, "0" ); CG_RsCombatStrike( RS_EV_CLASH, 0, 1, 0, vec3_origin );
-		CHECK( !bladeSound && !sounded, "rs_contact 0: os sons de antes" );
+		CHECK( bladeSound >= 131 && sounded == 1, "rs_contact 0: o som das lâminas também" );
 		setcv( &rs_contact, "1" );
 	}
 

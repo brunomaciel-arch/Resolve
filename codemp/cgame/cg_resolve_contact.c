@@ -140,8 +140,6 @@ typedef struct {	// faísca do servidor esperando o fim do quadro
 	vec3_t		org, dir;
 	int			fx;
 	qboolean	flare;
-	int			soundEnt;
-	sfxHandle_t	sound;		// o do JKA: só toca se o choque não teve o nosso
 } rsSpark_t;
 
 static rsContact_t	rcList[RC_MAX];
@@ -1759,10 +1757,11 @@ void CG_RsContactSounded( int def, int atk ) {
 		rcSounded[atk] = cg.time;
 }
 
-qboolean CG_RsContactSpark( int attacker, const vec3_t org, const vec3_t dir, int fx, qboolean flare, int soundEnt, sfxHandle_t sound ) {
+// a faísca e o som saem no fim do quadro, quando já se sabe se houve contato
+qboolean CG_RsContactSpark( int attacker, const vec3_t org, const vec3_t dir, int fx, qboolean flare ) {
 	rsSpark_t *s;
 
-	if ( !rs_contact.integer || !rsParams.rs_enable || rcSparks >= RC_PENDING || CG_RsSimulating() )
+	if ( !rsParams.rs_enable || rcSparks >= RC_PENDING || CG_RsSimulating() )
 		return qfalse;
 	s = &rcSpark[rcSparks++];
 	s->atk = attacker;
@@ -1770,8 +1769,6 @@ qboolean CG_RsContactSpark( int attacker, const vec3_t org, const vec3_t dir, in
 	VectorCopy( dir, s->dir );
 	s->fx = fx;
 	s->flare = flare;
-	s->soundEnt = soundEnt;
-	s->sound = sound;
 	return qtrue;
 }
 
@@ -1863,8 +1860,16 @@ void CG_RsContactFrame( void ) {
 		rsSpark_t	*s = &rcSpark[i];
 		rsContact_t	*c = ( s->atk >= 0 && s->atk < MAX_GENTITIES ) ? RcOf( s->atk ) : NULL;
 
-		if ( s->sound && ( s->atk < 0 || s->atk >= MAX_GENTITIES || !rcSounded[s->atk] || cg.time < rcSounded[s->atk] || cg.time - rcSounded[s->atk] > 200 ) )
-			trap->S_StartSound( s->org, s->soundEnt, CHAN_AUTO, s->sound );
+		// lâmina contra lâmina sem resultado (guarda quebrada, sabre no ar): o som das lâminas também, nunca o
+		// "saberblock" metálico que o JKA sorteava (pedido do Bruno)
+		if ( s->atk >= 0 && s->atk < MAX_GENTITIES && ( !rcSounded[s->atk] || cg.time < rcSounded[s->atk] || cg.time - rcSounded[s->atk] > 200 ) ) {
+			const sfxHandle_t sound = CG_RsBladeSound( RS_EV_NORMAL, s->atk, 0 );
+
+			if ( sound ) {
+				trap->S_StartSound( s->org, ENTITYNUM_WORLD, CHAN_AUTO, sound );
+				rcSounded[s->atk] = cg.time;
+			}
+		}
 		if ( c && c->ready && c->kind != RS_EV_NONE && cg.time - c->start <= c->hold ) {
 			if ( !c->waiting && !c->sparked ) {	// os dois sabres avisam o mesmo choque: uma faísca só
 				c->waiting = qtrue;

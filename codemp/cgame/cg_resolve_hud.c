@@ -269,11 +269,11 @@ static void RS_AddHistory( int kind, int guardMs ) {
 }
 
 // o som de duas lâminas se chocando, sem repetir o último; 0 = não foram duas lâminas (tiro, chute, soco)
-static sfxHandle_t RS_BladeSound( int kind, int attacker, int flags ) {
+sfxHandle_t CG_RsBladeSound( int kind, int attacker, int flags ) {
 	const entityState_t	*es;
 	int					n;
 
-	if ( !rs_contact.integer || ( flags & RS_EVF_SHOT ) || attacker < 0 || attacker >= ENTITYNUM_WORLD || !rsHud.blade[kind][0] )
+	if ( ( flags & RS_EVF_SHOT ) || attacker < 0 || attacker >= ENTITYNUM_WORLD || !rsHud.blade[kind][0] )
 		return 0;
 	es = &cg_entities[attacker].currentState;
 	if ( es->weapon != WP_SABER || BG_KickMove( es->saberMove ) || BG_KickingAnim( es->legsAnim ) || BG_KickingAnim( es->torsoAnim ) )
@@ -288,12 +288,12 @@ static sfxHandle_t RS_BladeSound( int kind, int attacker, int flags ) {
 void CG_RsCombatStrike( int kind, int subject, int other, int flags, const vec3_t at ) {
 	vec3_t org;
 
-	const sfxHandle_t blade = RS_BladeSound( kind, other, flags );
+	const sfxHandle_t blade = CG_RsBladeSound( kind, other, flags );
 
 	VectorCopy( at, org );
 	if ( blade ) {
 		trap->S_StartSound( org, ENTITYNUM_WORLD, CHAN_AUTO, blade );
-		CG_RsContactSounded( subject, other );	// o som metálico do JKA não toca por cima
+		CG_RsContactSounded( subject, other );
 	}
 	else if ( rsHud.sounds[kind] && !( kind == RS_EV_NORMAL && ( flags & RS_EVF_SHOT ) ) )
 		trap->S_StartSound( org, ENTITYNUM_WORLD, CHAN_AUTO, rsHud.sounds[kind] );

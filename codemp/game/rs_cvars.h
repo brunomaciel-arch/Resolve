@@ -51,7 +51,7 @@ RS_CVAR( rs_pbReaction,			"1",		RS_RULE,	"Reação de quem leva um bloqueio perf
 // --- Bloqueio normal e ruim --------------------------------------------------
 RS_CVAR( rs_blockNormalMax,		"2000",		RS_RULE,	"Tempo de guarda máximo, em ms, para o bloqueio normal. Acima disso o bloqueio é ruim" )
 RS_CVAR( rs_blockNormalPosture,	"15",		RS_RULE,	"Postura que o defensor ganha num bloqueio normal" )
-RS_CVAR( rs_blockPoorDamage,		"50",		RS_RULE,	"Porcentagem do dano que passa num bloqueio ruim (0 a 100)" )
+RS_CVAR( rs_blockPoorDamage,		"25",		RS_RULE,	"Porcentagem do dano que passa num bloqueio ruim (0 a 100)" )
 RS_CVAR( rs_blockPoorPosture,		"40",		RS_RULE,	"Postura que o defensor ganha num bloqueio ruim" )
 RS_CVAR( rs_guardEnterPosture,	"0",		RS_RULE,	"Postura que o jogador ganha toda vez que aperta a tecla de bloqueio (0 = de graça)" )
 RS_CVAR( rs_heavyGuardPosture,	"50",		RS_RULE,	"Guarda pesada (andando com a tecla de andar): porcentagem da postura dos bloqueios que ainda é cobrada" )

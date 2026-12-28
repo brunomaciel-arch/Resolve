@@ -29,9 +29,10 @@ static int fails, checks, played;
 qboolean BG_KickMove( int m ) { return m == LS_KICK_F ? qtrue : qfalse; }
 qboolean BG_KickingAnim( int a ) { return qfalse; }
 qboolean CG_RsSimulating( void ) { return qfalse; }
-static int unseen = -1, metal;
+static int unseen = -1, blades;
+sfxHandle_t CG_RsBladeSound( int kind, int attacker, int flags ) { return 88; }
 qboolean CG_RsUnseen( int e ) { return e == unseen ? qtrue : qfalse; }
-static void soundPlay( const vec3_t o, int e, int ch, sfxHandle_t s ) { if ( s == 77 ) metal++; }
+static void soundPlay( const vec3_t o, int e, int ch, sfxHandle_t s ) { if ( s == 88 ) blades++; }
 qboolean CG_RsBladeMotion( int e, vec3_t tip, vec3_t vel ) { VectorSet( vel, 0, 900, 0 ); return qtrue; }
 static void fxPlay( int id, const vec3_t o, const vec3_t d, int v, int r, qboolean p ) { played++; }
 static void lightAdd( const vec3_t o, float i, float r, float g, float b ) {}
@@ -87,7 +88,7 @@ static void math( void ) {
 
 static int waiting( void ) {	// a faísca saiu na hora (o JKA desenha), ou ficou esperando o contato?
 	vec3_t o = { 0, 0, 0 }, d = { 0, 0, 1 };
-	return CG_RsContactSpark( 2, o, d, 5, qtrue, 2, 77 ) ? 1 : 0;
+	return CG_RsContactSpark( 2, o, d, 5, qtrue ) ? 1 : 0;
 }
 
 static void ready( int n ) {
@@ -112,6 +113,8 @@ static int accepted( int kind, int flags ) {	// sem esqueleto: só se vê se o a
 }
 
 static void rules( void ) {
+	rsParams.rs_enable = 0;
+	CHECK( !waiting(), "servidor sem o mod: a faisca e o som do JKA" );
 	rsParams.rs_enable = 1;
 	rs_contact.integer = 1;
 	rs_contactStop.value = 1.0f;
@@ -142,7 +145,8 @@ static void rules( void ) {
 	CHECK( accepted( RS_EV_NORMAL, 0 ) == 0, "morto" );
 	rs_contact.integer = 0;
 	CHECK( accepted( RS_EV_PERFECT, 0 ) == 0, "desligado" );
-	CHECK( !waiting(), "desligado, a faisca e a do JKA" );
+	CG_RsContactReset(); played = blades = 0; waiting(); CG_RsContactFrame();
+	CHECK( played == 1 && blades == 1, "desligado: faisca onde o servidor mandou, com o som das laminas (%d, %d)", played, blades );
 	rs_contact.integer = 1;
 
 	CHECK( CG_RsContactHold( RS_EV_PERFECT ) > CG_RsContactHold( RS_EV_NORMAL ) && CG_RsContactHold( RS_EV_NORMAL ) > CG_RsContactHold( RS_EV_POOR ), "ordem das paradas" );
@@ -155,25 +159,25 @@ static void rules( void ) {
 
 	// faísca sem contato: sai no mesmo quadro, uma vez, onde o servidor mandou
 	CG_RsContactReset();
-	played = 0;
+	played = blades = 0;
 	CHECK( waiting(), "espera o fim do quadro" );
 	CG_RsContactFrame();
 	CHECK( played == 1, "faisca perdida ou repetida: %d", played );
 	CG_RsContactFrame();
 	CHECK( played == 1, "faisca repetida: %d", played );
-	CHECK( metal == 1, "sem contato, toca o som do JKA uma vez: %d", metal );
+	CHECK( blades == 1, "sem contato, o som das laminas uma vez: %d", blades );
 
-	// choque com o som das lâminas: o metálico do JKA não toca por cima
+	// o choque já teve o som das lâminas: não toca outro por cima
 	CG_RsContactReset();
-	metal = 0;
+	blades = 0;
 	waiting();
 	CG_RsContactSounded( 1, 2 );
 	CG_RsContactFrame();
-	CHECK( metal == 0, "som do JKA por cima do das laminas" );
+	CHECK( blades == 0, "dois sons no mesmo choque" );
 	cg.time += 400;
 	waiting();
 	CG_RsContactFrame();
-	CHECK( metal == 1, "o silencio dura so aquele choque: %d", metal );
+	CHECK( blades == 1, "o silencio dura so aquele choque: %d", blades );
 }
 
 int main( void ) {

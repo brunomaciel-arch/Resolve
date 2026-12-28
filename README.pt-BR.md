@@ -101,7 +101,7 @@ principal mostra as fotos dos mapas, e os menus de Personagem, o seu personagem 
   pode ser defendido; golpes pelas costas sempre acertam.
 - **Perfeito** (até 150 ms de guarda): sem dano, sua postura sobe só +3 e a de quem atacou sobe +20,
   com 0,4 s de desequilíbrio. **Bloqueio** (até 2 s): sem dano, +15 de postura. **Ruim** (mais de
-  2 s): metade do dano passa, +40 de postura. Soltar e apertar de novo em menos de 0,4 s sem
+  2 s): 25% do dano passa, +40 de postura. Soltar e apertar de novo em menos de 0,4 s sem
   ter defendido nada não renova a guarda: o tempo dela continua, sem perfeito. Quem defendeu um golpe de sabre pode reapertar
   na hora, com a guarda nova e direito ao perfeito.
 - **Postura.** Defender enche a sua barra; atacar é de graça. Ela volta a cair 3 s depois do último
@@ -115,8 +115,8 @@ principal mostra as fotos dos mapas, e os menus de Personagem, o seu personagem 
   seu sabre zumbe instável, uma batida grave acelera e a barra treme. Depois de um perfeito, a lâmina fica branca, um anel se
   fecha enquanto o seu contra-ataque causa dano a mais, e cada um seguido soa uma nota mais alto. Tudo opcional em
   **F7 › Guarda e Postura**.
-- **Guarda pesada.** Andando com a tecla de andar na guarda, os bloqueios custam metade, o
-  normal vai até 3 s e o ruim deixa passar só 25%. Correndo com a guarda erguida o personagem passa a
+- **Guarda pesada.** Andando com a tecla de andar na guarda, os bloqueios custam metade e o
+  normal vai até 3 s. Correndo com a guarda erguida o personagem passa a
   andar, mas sem a guarda pesada.
 - **Swingblock** (como no *Movie Battles II*). Segure o bloqueio durante o seu golpe e a guarda sobe
   assim que ele acaba. Nesse tempo, chutes e socos pela frente não entram. No ar não vale.
