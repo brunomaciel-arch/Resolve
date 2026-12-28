@@ -123,7 +123,6 @@ systemctl daemon-reload
 systemctl enable -q $SVC
 systemctl stop $SVC
 CODEF="$HOMEDIR/data/resolve/rs_owner_code.txt"
-rm -f "$CODEF"	# o de uma abertura anterior ja nao vale
 systemctl start $SVC
 
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do

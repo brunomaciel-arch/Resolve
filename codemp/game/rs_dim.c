@@ -35,6 +35,7 @@ static void RS_DuelRefill( gentity_t *ent );
 #define RS_DIM_ANY		-1		// do mapa: existe em todas as camadas
 #define RS_DIM_MAIN		0		// a Principal
 #define RS_DIM_ARENA	1		// a Arena (1.3.1)
+#define RS_DIM_VANISH	200		// 1.3.4: + o número de quem está invisível: não esbarra em ninguém, não acerta nem é acertado
 #define RS_DUEL_FULL		300		// 1.3.3: a vida fica cheia estes ms antes de a contagem acabar
 #define RS_DUEL_PREPARE	2000	// ms de contagem entre aceitar e começar (o mesmo do JKA)
 #define RS_DIM_DUEL		100		// + o menor número da dupla
@@ -87,6 +88,8 @@ static int RS_DimOf( const gentity_t *ent ) {
 	owner = &g_entities[tag - 1];
 	if ( !owner->client )
 		return RS_DIM_MAIN;
+	if ( RS_AdminVanished( tag - 1 ) )
+		return RS_DIM_VANISH + tag - 1;
 	if ( !RS_DuelIsolated( owner ) )
 		return RS_ArenaOf( owner );
 	return RS_DIM_DUEL + ( owner->client->ps.duelIndex < owner->s.number ? owner->client->ps.duelIndex : owner->s.number );
@@ -229,7 +232,7 @@ static void RS_DimRefresh( void ) {
 	rsDimActive = qfalse;
 	for ( i = 0; i < level.maxclients; i++ ) {
 		gentity_t *e = &g_entities[i];
-		if ( e->inuse && e->client && ( RS_DuelIsolated( e ) || RS_IsGhost( e ) || RS_ArenaOf( e ) != RS_DIM_MAIN ) ) {
+		if ( e->inuse && e->client && ( RS_DuelIsolated( e ) || RS_IsGhost( e ) || RS_AdminVanished( i ) || RS_ArenaOf( e ) != RS_DIM_MAIN ) ) {
 			rsDimActive = qtrue;
 			return;
 		}
@@ -469,6 +472,10 @@ void RS_DimFrame( void ) {
 			RS_DuelBotAnswer( a );
 		if ( a->inuse && a->client )
 			RS_DuelRefill( a );
+		if ( a->inuse && a->client && RS_AdminVanished( i ) ) {	// 1.3.4: quem o vê também o atravessa
+			a->client->ps.stats[STAT_RS_FLAGS2] |= RS_FLAG2_GHOST;
+			continue;
+		}
 		if ( !a->inuse || !a->client || !RS_IsGhost( a ) )
 			continue;
 		for ( j = 0; j < level.num_entities; j++ ) {
@@ -492,6 +499,12 @@ void RS_DimEndFrame( void ) {
 		if ( !e->inuse || e->client || e->s.eType == ET_NPC || e->s.eType == ET_BODY || e->s.eType >= ET_EVENTS )
 			continue;
 		RS_PackDimTag( &e->s, RS_DimTag( e ) );
+	}
+	// 1.3.4: quem está invisível, e o que é dele, só vai para quem administra
+	for ( i = 0; i < level.num_entities; i++ ) {
+		gentity_t *e = &g_entities[i];
+		if ( e->inuse && ( i >= MAX_CLIENTS || e->client ) && e->s.eType != ET_NPC )
+			RS_AdminVeil( e, i < MAX_CLIENTS ? i : RS_UnpackDimTag( &e->s ) - 1 );
 	}
 	rsActor = 0;
 }

@@ -530,8 +530,8 @@ FOR PLAYERS
                                (again = back)
   The combat rules belong to the owner: /rs_info shows only your own options,
   unless the staff opens the server's.
-  Without Resolve, or with another version, people only watch (the owner's
-  choice).
+  With another version of Resolve, people only watch; without it, they cannot
+  stay (the owner's choice).
 FOR THE STAFF
   /rs_code code account password   creates your account with the code you got
   /rs_login account password       signs in (the game remembers); /rs_logout
@@ -539,8 +539,10 @@ FOR THE STAFF
   /rs_admin                        every command your level can use
   Examples: /rs_admin mute someone 10m reason   /rs_admin noduel someone 7d
             /rs_admin ban someone 30d           /rs_admin map mp/ffa5
+            /rs_admin god (invincible)          /rs_admin vanish (invisible)
   moderator  warns, mutes, freezes, kicks, forbids duels, moves people
-  admin      also bans, brings, changes map and mode, bots, votes
+  admin      also bans, brings, changes map and mode, bots, votes, and turns
+             invincible or invisible (only the staff sees them)
   owner      also edits the rules (F7) and looks after the accounts
 IN YOUR OWN GAME you already are the owner, no account needed.
 24-HOUR SERVER: the "server" folder of the zip installs one on a VPS or on your

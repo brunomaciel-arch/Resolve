@@ -1396,6 +1396,9 @@ void Cmd_Follow_f( gentity_t *ent ) {
 		return;
 	}
 
+	if ( RS_AdminHides( i, ent ) )	// RESOLVE 1.3.4: invisível
+		return;
+
 	if ( level.clients[ i ].tempSpectate >= level.time ) {
 		return;
 	}
@@ -1488,6 +1491,9 @@ void Cmd_FollowCycle_f( gentity_t *ent, int dir ) {
 		if ( level.clients[ clientnum ].pers.connected != CON_CONNECTED ) {
 			continue;
 		}
+
+		if ( RS_AdminHides( clientnum, ent ) )	// RESOLVE 1.3.4: invisível
+			continue;
 
 		// can't follow another spectator
 		if ( level.clients[ clientnum ].sess.sessionTeam == TEAM_SPECTATOR ) {

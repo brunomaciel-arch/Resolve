@@ -4452,6 +4452,8 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec3_
 		return;
 	if ( RS_AdminFrozen( targ ) )
 		return;	// RESOLVE 1.3.4: congelado por quem administra: não apanha
+	if ( RS_AdminGod( targ ) && !( ( dflags & DAMAGE_NO_PROTECTION ) && ( mod == MOD_TRIGGER_HURT || mod == MOD_FALLING || mod == MOD_SUICIDE ) ) )
+		return;	// RESOLVE 1.3.4: rs_admin god. Só abismo e /kill passam: preso no fundo seria pior
 
 	if (targ && targ->damageRedirect)
 	{

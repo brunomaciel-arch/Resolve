@@ -391,8 +391,9 @@ fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 **Esc › Servidor** tem tudo para cuidar de um servidor de dentro do jogo, e cada botão também é um comando (`/rs_admin` lista todos).
 
 - **Contas por convite**, em três níveis. Moderadores avisam, silenciam, congelam, expulsam e proíbem alguém de duelar. Admins também
-  banem, trocam o mapa e põem bots. Donos também editam as regras do combate e cuidam das contas. A senha nunca viaja nem fica guardada.
+  banem, trocam o mapa, põem bots e ficam invencíveis ou invisíveis para quem não administra. Donos também editam as regras do combate e cuidam das contas. A senha nunca viaja nem fica guardada.
 - **Punições** com prazo e motivo, que resistem a troca de mapa, reinício e nome novo.
+- **Outra versão do Resolve só assiste**, e quem não tem o mod não entra (`rs_needMod`).
 - **As regras ficam com a administração**, a não ser que ela decida mostrar (`rs_infoPublic`).
 - **Jogadores** podem chamar a administração (`/rs_report`) e esconder alguém só para si (`/rs_ignore`).
 - Antispam do chat, boas-vindas, ausentes para espectador e rotação de mapas por número de jogadores.

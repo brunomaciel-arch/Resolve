@@ -2347,6 +2347,7 @@ static void CG_Draw2D( void ) {
 
 	// always draw chat
 	CG_RsDrawNotice();	// RESOLVE 1.3.4: avisos do servidor
+	CG_RsDrawState();	// RESOLVE 1.3.4: lembrete de invencivel e invisivel
 	CG_RsChat();	// RESOLVE 1.3.3
 }
 

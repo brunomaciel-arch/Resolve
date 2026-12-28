@@ -25,6 +25,9 @@ const char *G_GetStringEdString( char *a, char *b ) { (void)a; return b; }
 static int engaged = -1; static float engagedYaw;
 void Cmd_EngageDuel_f( gentity_t *e ) { engaged = e->s.number; engagedYaw = e->client->ps.viewangles[YAW]; }
 static gentity_t *botFoe, *fakeFoe;
+static unsigned vanished; static int veiled[8];	/* rs_admin vanish (rs_admin.c) */
+qboolean RS_AdminVanished( int n ) { return n >= 0 && n < 32 && ( vanished & ( 1u << n ) ) ? qtrue : qfalse; }
+void RS_AdminVeil( gentity_t *e, int owner ) { if ( RS_AdminVanished( owner ) && e->s.number < 8 ) veiled[e->s.number]++; else if ( RS_AdminVanished( owner ) ) veiled[7]++; }
 qboolean OnSameTeam( gentity_t *a, gentity_t *b ) { (void)a; (void)b; return qfalse; }
 void RS_BotSetEnemy( int n, gentity_t *e ) { (void)n; botFoe = e; }
 gentity_t *RS_BotEnemyOf( int n ) { (void)n; return fakeFoe; }
@@ -302,6 +305,16 @@ int main( void ) {
 		rsParams.rs_arena = 0; RS_DimFrame(); CHECK( !strcmp( arenaCs, "0" ) && p[0]->client->pers.rsDim == 0, "rs_arena 0 devolve todos (%s)", arenaCs );
 		a = player( 0, 0 ); b = player( 1, 300 ); o = player( 2, 100 ); player( 3, 200 ); player( 4, 400 ); g_entities[5].inuse = g_entities[41].inuse = g_entities[42].inuse = qfalse;
 	}
+
+	/* 1.3.4: invisível: atravessa e é atravessado, não acerta nem é acertado, e o mapa continua valendo */
+	rsParams.rs_arena = 1; a->client->ps.duelInProgress = b->client->ps.duelInProgress = o->client->ps.duelInProgress = qfalse;
+	vanished = 1u << o->s.number; RS_DimFrame();
+	CHECK( !RS_SameDim( a, o ) && !RS_SameDim( o, a ) && RS_SameDim( a, b ) && RS_SameDim( o, &g_entities[40] ), "invisível: numa camada só dele" );
+	CHECK( hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ) != 2 && hitFrom( 2, 100, 1000, MASK_PLAYERSOLID ) == 40, "ninguém esbarra nele, nem ele nos outros; na parede, sim (%d, %d)", hitFrom( 0, 0, 1000, MASK_PLAYERSOLID ), hitFrom( 2, 100, 1000, MASK_PLAYERSOLID ) );
+	CHECK( ( o->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST ) && !( a->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST ), "e o jogo de quem o vê também o atravessa" );
+	{ gentity_t *shot = thing( 43, ET_MISSILE, 2, 0, 150 ); memset( veiled, 0, sizeof( veiled ) ); RS_DimEndFrame(); CHECK( veiled[2] == 1 && veiled[7] == 1 && !veiled[0] && !veiled[1], "ele e o tiro dele ficam escondidos, os outros não (%d %d %d %d)", veiled[2], veiled[7], veiled[0], veiled[1] ); shot->inuse = qfalse; }
+	vanished = 0; o->r.currentOrigin[0] = 5000; RS_DimFrame(); CHECK( RS_SameDim( a, o ) && !( o->client->ps.stats[STAT_RS_FLAGS2] & RS_FLAG2_GHOST ), "voltou a aparecer: tudo normal" );
+	o->r.currentOrigin[0] = 100;
 
 	/* desligado: tudo como no JKA */
 	rsParams.rs_duelIsolate = 0; a->health = b->health = 100; duel( 0, 1 );

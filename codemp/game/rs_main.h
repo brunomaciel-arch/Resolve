@@ -109,6 +109,10 @@ qboolean	RS_AdminExitLevel( void );
 void		Cmd_RsQueue_f( gentity_t *ent );
 int			RS_AdminRulesAccess( int n );		// 0 = não vê as regras; 1 = vê; 2 = edita
 void		RS_AdminRulesHidden( int n );
+qboolean	RS_AdminGod( const gentity_t *ent );		// não leva dano (fora de duelo)
+qboolean	RS_AdminVanished( int n );
+qboolean	RS_AdminHides( int n, const gentity_t *from );	// invisível para esta pessoa
+void		RS_AdminVeil( gentity_t *e, int owner );	// no fim do quadro: a quem o motor manda a entidade
 qboolean	RS_AdminDim( gentity_t *ent, int dim );	// rs_dim.c; qfalse: não há Arena agora
 qboolean	RS_RuleAt( int i, const char **name, const char **def, const char **value, int *flags );	// rs_main.c
 int			RS_VoteAll( void );					// g_cmds.c: todas as votações que este modo aceita

@@ -6,6 +6,8 @@
 level_locals_t	level;
 gentity_t		g_entities[MAX_GENTITIES];
 vmCvar_t		dedicated, rs_lang, rs_welcome, g_allowVote;
+static int stopped;
+void StopFollowing( gentity_t *e ) { e->client->sess.spectatorState = SPECTATOR_FREE; stopped++; }
 void RS_GrappleDrop( gentity_t *e ) { (void)e; }
 qboolean RS_DuelCancelled( gentity_t *a, gentity_t *b ) { (void)a; (void)b; return qfalse; }
 qboolean RS_AdminDim( gentity_t *e, int d ) { (void)e; (void)d; return qtrue; }
@@ -33,7 +35,7 @@ qboolean RS_RuleAt( int i, const char **name, const char **def, const char **val
 		#undef RS_CVAR
 	};
 	if ( i < 0 || i >= (int)ARRAY_LEN( r ) ) return qfalse;
-	*name = r[i].n; *def = r[i].d; *value = cvOf( r[i].n ); if ( !( *value )[0] ) *value = r[i].d; *flags = r[i].f;
+	*name = r[i].n; *def = r[i].d; *value = cvOf( r[i].n ); if ( !( *value )[0] ) *value = r[i].d; if ( flags ) *flags = r[i].f;
 	return qtrue;
 }
 static void F_Set( const char *n, const char *v ) { Q_strncpyz( cvOf( n ), v, 300 ); }
@@ -204,6 +206,45 @@ int main( int argc, char **argv ) {
 	/* bloquear alguém só para si */
 	quiet(); args( "rs_ignore 3" ); Cmd_RsIgnore_f( &g_entities[0] );
 	CHECK( !RS_AdminHears( &g_entities[0], &g_entities[3] ) && RS_AdminHears( &g_entities[1], &g_entities[3] ), "bloqueado só para um" );
+
+	/* invencível e invisível: só de admin para cima; quem administra vê, os outros nem recebem */
+	level.maxclients = 4; rsMem[1].level = RS_LV_MOD; rsMem[2].level = 0; rsMem[3].level = 0; clients[2].pers.connected = CON_CONNECTED;
+	adm( 1, "vanish" ); CHECK( strstr( out[1], "nolevel" ) && !RS_AdminVanished( 1 ), "moderador não fica invisível" );
+	adm( 0, "god" ); CHECK( RS_AdminGod( &g_entities[0] ) && strstr( out[0], "rsa state 16 0" ), "invencível: %s", out[0] );
+	clients[0].ps.duelInProgress = qtrue; CHECK( !RS_AdminGod( &g_entities[0] ), "no duelo, não" );
+	adm( 0, "vanish" ); CHECK( !RS_AdminVanished( 0 ) && strstr( out[0], "novanish" ), "nem fica invisível no meio de um duelo" ); clients[0].ps.duelInProgress = qfalse;
+	clients[3].sess.spectatorState = SPECTATOR_FOLLOW; clients[3].sess.spectatorClient = 0;
+	adm( 0, "vanish" ); CHECK( RS_AdminVanished( 0 ) && stopped == 1 && strstr( out[0], "rsa state 48 1" ) && strstr( out[1], "rsa state 0 1" ) && strstr( out[2], "rsa state 0 0" ), "invisível: %s|%s|%s", out[0], out[1], out[2] );
+	CHECK( RS_AdminHides( 0, &g_entities[2] ) && !RS_AdminHides( 0, &g_entities[1] ) && !RS_AdminHides( 0, &g_entities[0] ), "some para o jogador, não para o moderador" );
+	g_entities[0].r.broadcastClients[0] = 0xf; RS_AdminVeil( &g_entities[0], 0 );
+	CHECK( ( g_entities[0].r.svFlags & SVF_BROADCASTCLIENTS ) && g_entities[0].r.broadcastClients[0] == 0x3, "o motor só manda para ele e para o moderador (%x)", g_entities[0].r.broadcastClients[0] );
+	CHECK( !RS_AdminMayDuel( &g_entities[0], &g_entities[2] ) && strstr( out[0], "vanishduel" ), "invisível não duela" );
+	person( 3, "Novo", G4, "1.2.3.7:29070" ); CHECK( strstr( out[3], "rsa state 0 0" ) != NULL, "quem entra não fica sabendo" );
+	RS_AdminInit(); memset( &rsMem[0], 0, sizeof( rsMem[0] ) ); RS_AdminBegin( &g_entities[0] ); CHECK( RS_AdminVanished( 0 ) && rsMem[0].god, "continua no mapa seguinte" );
+	adm( 0, "god off" ); CHECK( !RS_AdminGod( &g_entities[0] ), "desliga" );
+	auth( 0, "out" ); CHECK( !RS_AdminVanished( 0 ), "saiu da conta: volta a aparecer" ); RS_AdminVeil( &g_entities[0], 0 ); CHECK( !( g_entities[0].r.svFlags & SVF_BROADCASTCLIENTS ), "o motor manda a todos de novo" );
+	login( 0, "Bruno", "senha forte" ); level.maxclients = 16;
+
+	/* sem esta versão do Resolve: a antiga assiste, quem não tem sai */
+	level.time += 60000; rsParams.rs_needMod = 2; RS_AdminFrame();
+	person( 4, "Antigo", "66666666666666666666666666666666", "1.2.3.8:1" ); person( 5, "Puro", "77777777777777777777777777777777", "1.2.3.9:1" );
+	Q_strncpyz( info[4], "\\name\\Antigo\\rs_styleMain\\0", sizeof( info[4] ) ); Q_strncpyz( info[5], "\\name\\Puro", sizeof( info[5] ) );
+	CHECK( RS_AdminMayPlay( &g_entities[4] ) && !RS_AdminMayPlay( &g_entities[5] ), "nos primeiros segundos: quem não tem o mod não joga" );
+	level.time += 12000; RS_AdminFrame();
+	CHECK( clients[4].pers.connected == CON_CONNECTED && clients[4].sess.sessionTeam == TEAM_SPECTATOR && !RS_AdminMayPlay( &g_entities[4] ), "outra versão: assiste" );
+	CHECK( clients[5].pers.connected == CON_DISCONNECTED, "sem o Resolve: não entra" );
+	CHECK( clients[0].pers.connected == CON_CONNECTED && RS_AdminMayPlay( &g_entities[0] ), "a versão certa joga" );
+	rsParams.rs_needMod = 3; level.time += 2000; RS_AdminFrame(); CHECK( clients[4].pers.connected == CON_DISCONNECTED, "3: nem a outra versão entra" ); rsParams.rs_needMod = 2;
+
+	/* códigos: prazo dos ajustes, e outro quando quiser */
+	rsParams.rs_codeDays = 0; adm( 0, "code mod" ); codeFrom( out[0], code ); CHECK( rsCodes[rsCodeN - 1].until == 0, "sem prazo" );
+	person( 6, "Amigo", "88888888888888888888888888888888", "1.2.3.10:1" ); useCode( 6, code, "Amigo", "segredo" ); CHECK( RS_AdmLevelOf( 6 ) == RS_LV_MOD, "código sem prazo funciona" ); rsParams.rs_codeDays = 7;
+	adm( 0, "code mod" ); codeFrom( out[0], code ); rsCodes[rsCodeN - 1].until = RS_Now() - 1; person( 7, "Tarde", "99999999999999999999999999999999", "1.2.3.11:1" ); useCode( 7, code, "Tarde", "segredo" ); CHECK( RS_AdmLevelOf( 7 ) == 0 && strstr( out[7], "badcode" ), "vencido" );
+	adm( -1, "remove Bruno" ); quiet(); RS_AdmOwnerCode( qfalse ); codeFrom( out[MAX_CLIENTS], first ); CHECK( first[0], "sem dono: outro código na janela" );
+	rsOwnerCode[0] = 0; F_Set( "rs_ownerCode", "" ); quiet(); RS_AdmOwnerCode( qfalse ); CHECK( strstr( out[MAX_CLIENTS], first ) != NULL, "reabrir o servidor não troca o código: %s", out[MAX_CLIENTS] );
+	adm( -1, "code owner" ); codeFrom( out[MAX_CLIENTS], codeB ); CHECK( codeB[0] && strcmp( codeB, first ), "rs_admin code owner na janela gera outro (%s, %s)", first, codeB );
+	useCode( 0, first, "Bruno", "senha forte" ); CHECK( !RS_AdmFind( "Bruno" ), "o antigo deixa de valer" ); useCode( 0, codeB, "Bruno", "senha forte" ); CHECK( RS_AdmLevelOf( 0 ) == RS_LV_OWNER, "o novo vale" );
+	for ( i = 4; i < 8; i++ ) clients[i].pers.connected = CON_DISCONNECTED;
 
 	/* rotação */
 	rotation( "// comentario\nmp/ffa3 0-2\nnao\nmp/ffa5 3+   // grande\nmp/ctf1 ctf\nmp/duel1\n" );

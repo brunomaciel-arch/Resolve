@@ -61,11 +61,21 @@ Players or Accounts) or by command:
      /rs_admin                           the list of every command
 
   mod     warns, mutes, freezes, kicks, forbids duels
-  admin   also bans, changes map and mode, adds bots
+  admin   also bans, changes map and mode, adds bots, turns invincible or invisible
   owner   also edits the combat rules and looks after the accounts
 
-Lost the owner password and there is no other owner? Type in the server's
-window: rs_admin reset account  (VPS: echo 'rs_admin reset account' > data/console).
+The code expired, got lost or was already used? Type in the SERVER WINDOW (the
+one start_server opened), with no slash:
+
+     rs_admin code owner                 another owner code, right away
+     rs_admin code admin                 or admin, or mod
+     rs_admin reset account              for someone who forgot the password
+     rs_admin accounts                   the accounts that exist
+
+On a VPS the window is a file:  echo 'rs_admin code owner' > data/console  and
+see the answer with  journalctl -u resolve-server -n 5
+Invites last 7 days (rs_codeDays; 0 = until used). The first owner's code does
+not expire and stays the same if the server reopens.
 
 
 4. THE FILES (data folder)

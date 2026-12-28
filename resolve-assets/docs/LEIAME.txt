@@ -533,7 +533,8 @@ PARA QUEM JOGA
                                novo = volta)
   As regras do combate pertencem ao dono: /rs_info mostra so as suas opcoes,
   a nao ser que a administracao libere as do servidor.
-  Sem o Resolve, ou com outra versao, a pessoa so assiste (o dono escolhe).
+  Com outra versao do Resolve, a pessoa so assiste; sem ele, nao entra (o
+  dono escolhe).
 PARA QUEM ADMINISTRA
   /rs_code codigo conta senha  cria a sua conta com o codigo que recebeu
   /rs_login conta senha        entra (o jogo lembra); /rs_logout sai
@@ -541,8 +542,10 @@ PARA QUEM ADMINISTRA
   /rs_admin                    todos os comandos que o seu nivel pode usar
   Exemplos: /rs_admin mute fulano 10m motivo   /rs_admin noduel fulano 7d
             /rs_admin ban fulano 30d           /rs_admin map mp/ffa5
+            /rs_admin god (invencivel)         /rs_admin vanish (invisivel)
   moderador  avisa, silencia, congela, expulsa, proibe duelos, move
-  admin      tambem bane, traz, troca mapa e modo, bots, votacoes
+  admin      tambem bane, traz, troca mapa e modo, bots, votacoes, e fica
+             invencivel ou invisivel (so quem administra o ve)
   dono       tambem edita as regras (F7) e cuida das contas
 NO SEU PROPRIO JOGO voce ja e o dono, sem conta.
 SERVIDOR 24 HORAS: a pasta "server" do zip instala um num VPS ou no seu PC.

@@ -2405,6 +2405,11 @@ void Touch_Item (gentity_t *ent, gentity_t *other, trace_t *trace) {
 		return;
 	}
 
+	if ( other && RS_AdminVanished( other->s.number ) )
+	{ // RESOLVE 1.3.4: invisível não recolhe nada: o item sumindo o entregaria
+		return;
+	}
+
 	if (ent->s.eFlags & EF_ITEMPLACEHOLDER)
 	{
 		return;

@@ -45,7 +45,6 @@ static int rsArg0;
 #define RS_MAX_PUN			512
 #define RS_MAX_REPORTS		40
 #define RS_ACC_NAME			24
-#define RS_CODE_DAYS		7
 #define RS_FREEZE_DEFAULT	300		// segundos
 #define RS_MOD_GRACE		10000	// ms para o cliente dizer que versão usa
 
@@ -106,6 +105,7 @@ typedef struct rsMember_s {
 	qboolean	dropped;		// expulso ou banido agora
 	int			rulesSent;		// soma do que já foi mandado das regras (0 = nada)
 	int			listsWanted;	// bits das listas abertas no menu dele
+	qboolean	god, vanish;	// rs_admin god e vanish
 	int			lastSeq;		// último comando da fila dele que rodou
 } rsMember_t;
 
@@ -367,6 +367,14 @@ static qboolean RS_AdmHasMod( int n ) {
 	return !strcmp( Info_ValueForKey( info, "rs_client" ), RS_VERSION ) ? qtrue : qfalse;
 }
 
+// é um Resolve de outra versão? Até a 1.3.3 o cliente não dizia qual, mas toda versão desde a 1.1.0 manda alguma opção rs_*
+static qboolean RS_AdmAnyMod( int n ) {
+	char info[MAX_INFO_STRING];
+
+	trap->GetUserinfo( n, info, sizeof( info ) );
+	return strstr( info, "\\rs_" ) ? qtrue : qfalse;
+}
+
 // quem hospeda a partida no próprio PC
 static qboolean RS_AdmIsHost( int n ) {
 	char info[MAX_INFO_STRING];
@@ -607,7 +615,7 @@ vale na hora.
 static void RS_AdmSessionSave( int n ) {
 	const rsMember_t *m = &rsMem[n];
 
-	trap->Cvar_Set( va( "rs_sess%d", n ), m->account[0] || m->ignores ? va( "%s %u %d", m->account[0] ? m->account : "-", m->ignores, m->activeAt ? 1 : 0 ) : "" );
+	trap->Cvar_Set( va( "rs_sess%d", n ), m->account[0] || m->ignores || m->god || m->vanish ? va( "%s %u %d", m->account[0] ? m->account : "-", m->ignores, ( m->god ? 1 : 0 ) | ( m->vanish ? 2 : 0 ) ) : "" );
 }
 
 static void RS_AdmSessionLoad( int n ) {
@@ -615,12 +623,15 @@ static void RS_AdmSessionLoad( int n ) {
 	char		s[64], acc[64];
 	rsAccount_t	*a;
 	vmCvar_t	c;
+	int			state = 0;
 
 	trap->Cvar_Register( &c, va( "rs_sess%d", n ), "", CVAR_ROM | CVAR_INTERNAL );
 	trap->Cvar_VariableStringBuffer( va( "rs_sess%d", n ), s, sizeof( s ) );
 	acc[0] = 0;
-	if ( sscanf( s, "%63s %u", acc, &m->ignores ) < 1 )
+	if ( sscanf( s, "%63s %u %d", acc, &m->ignores, &state ) < 1 )
 		return;
+	m->god = ( state & 1 ) ? qtrue : qfalse;
+	m->vanish = ( state & 2 ) ? qtrue : qfalse;
 	a = RS_AdmFind( acc );
 	if ( a ) {
 		Q_strncpyz( m->account, a->name, sizeof( m->account ) );
@@ -635,14 +646,69 @@ static void RS_AdmTellMe( int n ) {
 		trap->SendServerCommand( n, va( "rsa me %d \"%s\" %d %d", rsMem[n].level, rsMem[n].account, rsAccN && RS_AdmOwners() ? 1 : 0, rsParams.rs_reports ? 1 : 0 ) );
 }
 
+/*
+Invencível e invisível: a pessoa recebe os dela (o lembrete na tela), e quem administra
+recebe quem está invisível, para vê-lo como um vulto. "rsa state <meus bits> <máscara>"
+*/
+static void RS_AdmTellState( void ) {
+	unsigned	mask = 0;
+	int			i;
+
+	for ( i = 0; i < level.maxclients; i++ )
+		if ( RS_AdmHere( i ) && rsMem[i].vanish )
+			mask |= 1u << i;
+	for ( i = 0; i < level.maxclients; i++ )
+		if ( RS_AdmHere( i ) && !RS_AdmIsBot( &g_entities[i] ) && RS_AdmHasMod( i ) )
+			trap->SendServerCommand( i, va( "rsa state %d %x", ( rsMem[i].god ? RS_ST_GOD : 0 ) | ( rsMem[i].vanish ? RS_ST_VANISH : 0 ), rsMem[i].level >= RS_LV_MOD ? mask : 0u ) );
+}
+
+qboolean RS_AdminVanished( int n ) {
+	return ( n >= 0 && n < MAX_CLIENTS && rsMem[n].vanish ) ? qtrue : qfalse;
+}
+
+qboolean RS_AdminHides( int n, const gentity_t *from ) {
+	const int me = from - g_entities;
+
+	return ( RS_AdminVanished( n ) && n != me && ( me < 0 || me >= MAX_CLIENTS || rsMem[me].level < RS_LV_MOD ) ) ? qtrue : qfalse;
+}
+
+// no duelo, não: seria trapaça contra quem aceitou
+qboolean RS_AdminGod( const gentity_t *ent ) {
+	return ( ent && ent->client && ent->s.number < MAX_CLIENTS && rsMem[ent->s.number].god && !ent->client->ps.duelInProgress ) ? qtrue : qfalse;
+}
+
+/*
+A entidade de quem está invisível, e o que é dele (tiros, sons, efeitos, corpo), só vai para
+quem administra. É o servidor que não manda: nem um cliente alterado vê.
+*/
+void RS_AdminVeil( gentity_t *e, int owner ) {
+	int i;
+
+	if ( !RS_AdminVanished( owner ) ) {
+		if ( e->r.svFlags & SVF_BROADCASTCLIENTS ) {	// deixou de ser
+			e->r.svFlags &= ~SVF_BROADCASTCLIENTS;
+			e->r.broadcastClients[0] = e->r.broadcastClients[1] = 0u;
+		}
+		return;
+	}
+	e->r.svFlags |= SVF_BROADCASTCLIENTS;
+	e->r.broadcastClients[0] = e->r.broadcastClients[1] = 0u;
+	for ( i = 0; i < level.maxclients; i++ )
+		if ( i == owner || ( RS_AdmHere( i ) && rsMem[i].level >= RS_LV_MOD ) )
+			e->r.broadcastClients[i / 32] |= 1u << ( i % 32 );
+}
+
 static void RS_AdmSetLevel( int n, const char *account, int lv ) {
 	rsMember_t *m = &rsMem[n];
 
 	Q_strncpyz( m->account, account, sizeof( m->account ) );
 	m->level = RS_AdmIsHost( n ) ? RS_LV_HOST : lv;
 	m->rulesSent = 0;
+	if ( m->level < RS_LV_ADMIN )
+		m->god = m->vanish = qfalse;	// saiu da conta, ou perdeu o nível
 	RS_AdmSessionSave( n );
 	RS_AdmTellMe( n );
+	RS_AdmTellState();
 }
 
 // a conta mudou de nível ou sumiu: vale na hora para quem está logado nela
@@ -721,7 +787,7 @@ static rsCode_t *RS_AdmFindCode( const char *hash ) {
 	int i;
 
 	for ( i = 0; i < rsCodeN; i++ )
-		if ( !strcmp( rsCodes[i].hash, hash ) && rsCodes[i].until > RS_Now() )
+		if ( !strcmp( rsCodes[i].hash, hash ) && ( !rsCodes[i].until || rsCodes[i].until > RS_Now() ) )
 			return &rsCodes[i];
 	return NULL;
 }
@@ -739,7 +805,7 @@ static void RS_AdmMakeCode( int lv, const char *reset, const char *by, char out[
 	int			i;
 
 	for ( i = 0; i < rsCodeN; ) {	// os vencidos, e o de antes para a mesma conta
-		if ( rsCodes[i].until <= RS_Now() || ( reset[0] && !Q_stricmp( rsCodes[i].reset, reset ) ) )
+		if ( ( rsCodes[i].until && rsCodes[i].until <= RS_Now() ) || ( reset[0] && !Q_stricmp( rsCodes[i].reset, reset ) ) )
 			RS_AdmDropCode( &rsCodes[i] );
 		else
 			i++;
@@ -753,16 +819,17 @@ static void RS_AdmMakeCode( int lv, const char *reset, const char *by, char out[
 	Q_strncpyz( c->reset, reset, sizeof( c->reset ) );
 	Q_strncpyz( c->by, by, sizeof( c->by ) );
 	c->level = lv;
-	c->until = RS_Now() + RS_CODE_DAYS * 86400;
+	c->until = rsParams.rs_codeDays > 0 ? RS_Now() + rsParams.rs_codeDays * 86400 : 0;
 	RS_AdmSaveAccounts();
 }
 
 /*
 Servidor dedicado sem dono: mostra um código na janela dele, em toda abertura de
 mapa, e o deixa num arquivo (servidor sem janela, num VPS). Só na memória e ali:
-quem consegue ler um ou outro já manda no servidor.
+quem consegue ler um ou outro já manda no servidor. Fechar e abrir não troca o
+código; "rs_admin code owner" na janela do servidor troca (fresh).
 */
-static void RS_AdmOwnerCode( void ) {
+static void RS_AdmOwnerCode( qboolean fresh ) {
 	vmCvar_t	c;
 	FILE		*f;
 
@@ -777,7 +844,22 @@ static void RS_AdmOwnerCode( void ) {
 		}
 		return;
 	}
-	if ( c.string[0] )
+	if ( !fresh && !c.string[0] ) {	// servidor reaberto: o de antes, que alguém pode ter anotado
+		char line[32] = "";
+
+		f = RS_AdmRead( "rs_owner_code.txt" );
+		if ( f ) {
+			if ( !fgets( line, sizeof( line ), f ) )
+				line[0] = 0;
+			fclose( f );
+			line[strcspn( line, "\r\n" )] = 0;
+		}
+		if ( strlen( line ) == 9 && line[4] == '-' ) {
+			Q_strncpyz( c.string, line, sizeof( c.string ) );
+			trap->Cvar_Set( "rs_ownerCode", line );
+		}
+	}
+	if ( !fresh && c.string[0] )
 		Q_strncpyz( rsOwnerCode, c.string, sizeof( rsOwnerCode ) );
 	else {
 		RS_AdmNewCode( rsOwnerCode );
@@ -972,7 +1054,7 @@ void Cmd_RsAuth_f( gentity_t *ent ) {
 		m->pendCode[0] = m->pendSalt[0] = m->pendName[0] = 0;
 		RS_AdmTries( n, qfalse );
 		RS_AdmSetLevel( n, acc->name, acc->level );
-		RS_AdmOwnerCode();	// já há dono: o código some
+		RS_AdmOwnerCode( qfalse );	// já há dono: o código some
 		return;
 	}
 }
@@ -1118,7 +1200,7 @@ static int RS_AdmStatusBits( int i ) {
 	const gentity_t *e = &g_entities[i];
 
 	return ( RS_PunIs( e, RS_PUN_MUTE ) ? RS_ST_MUTE : 0 ) | ( RS_PunIs( e, RS_PUN_FREEZE ) ? RS_ST_FREEZE : 0 )
-		| ( RS_PunIs( e, RS_PUN_DUEL ) ? RS_ST_NODUEL : 0 ) | ( RS_AdmHasMod( i ) ? 0 : RS_ST_NOMOD );
+		| ( rsMem[i].god ? RS_ST_GOD : 0 ) | ( rsMem[i].vanish ? RS_ST_VANISH : 0 ) | ( RS_PunIs( e, RS_PUN_DUEL ) ? RS_ST_NODUEL : 0 ) | ( RS_AdmHasMod( i ) ? 0 : RS_ST_NOMOD );
 }
 
 static void RS_AdmSendLists( int n ) {
@@ -1379,6 +1461,7 @@ static qboolean RS_AdmEndDuel( int n ) {
 static qboolean RS_AdmSpotNear( const gentity_t *mover, const gentity_t *near, vec3_t out ) {
 	static const float	yaw[] = { 0, 45, -45, 90, -90, 135, -135, 180 };
 	vec3_t				ang, dir, to, down, mins = { -15, -15, DEFAULT_MINS_2 }, maxs = { 15, 15, DEFAULT_MAXS_2 };
+	const vec3_t		wideMins = { -20, -20, DEFAULT_MINS_2 }, wideMaxs = { 20, 20, DEFAULT_MAXS_2 + 4 };
 	trace_t				tr;
 	int					i, r;
 
@@ -1391,7 +1474,7 @@ static qboolean RS_AdmSpotNear( const gentity_t *mover, const gentity_t *near, v
 			trap->Trace( &tr, near->client->ps.origin, mins, maxs, to, near->s.number, MASK_PLAYERSOLID, qfalse, 0, 0 );
 			if ( tr.startsolid || tr.allsolid || tr.fraction < 1.0f )
 				continue;
-			trap->Trace( &tr, to, mins, maxs, to, mover->s.number, MASK_PLAYERSOLID, qfalse, 0, 0 );
+			trap->Trace( &tr, to, wideMins, wideMaxs, to, mover->s.number, MASK_PLAYERSOLID, qfalse, 0, 0 );	// com folga: o TeleportPlayer mata quem ele encosta
 			if ( tr.startsolid || tr.allsolid )
 				continue;
 			VectorCopy( to, down );
@@ -1425,7 +1508,9 @@ static qboolean RS_AdmMoveTo( int by, int mover, int near ) {
 	VectorSubtract( t->client->ps.origin, spot, dir );
 	vectoangles( dir, ang );
 	ang[PITCH] = ang[ROLL] = 0;
+	RS_DimActor( m );	// o clarão da chegada é dele: de quem está invisível, os outros não veem
 	TeleportPlayer( m, spot, ang );
+	RS_DimActor( NULL );
 	VectorClear( m->client->ps.velocity );
 	return qtrue;
 }
@@ -1634,7 +1719,7 @@ static void RS_AdmLift( int by, int type, const char *who ) {
 typedef enum rsAct_e {
 	A_LIST, A_KICK, A_BAN, A_BANS, A_PARDON, A_MUTE, A_UNMUTE, A_FREEZE, A_UNFREEZE, A_NODUEL, A_DUELOK, A_SPEC, A_TEAM, A_WARN,
 	A_SAY, A_SLAP, A_ENDDUEL, A_DIM, A_REPORTS, A_GOTO, A_BRING, A_MAP, A_MODE, A_RESTART, A_NEXT, A_ADDBOT, A_KICKBOTS, A_VOTES, A_INFO,
-	A_SET, A_PRESET, A_INVITE, A_CODE, A_ACCOUNTS, A_LEVEL, A_REMOVE, A_RESET, A_REVOKE, A_WATCH
+	A_SET, A_PRESET, A_INVITE, A_CODE, A_ACCOUNTS, A_LEVEL, A_REMOVE, A_RESET, A_REVOKE, A_WATCH, A_GOD, A_VANISH
 } rsAct_t;
 
 static const struct {
@@ -1664,6 +1749,8 @@ static const struct {
 	{ "pardon",		A_PARDON,	RS_LV_MOD,		1, "pardon <number>",					"retira uma punicao da lista",						"lifts a penalty from the list" },
 	{ "goto",		A_GOTO,		RS_LV_ADMIN,	1, "goto <player>",						"vai ate o jogador",								"go to the player" },
 	{ "bring",		A_BRING,	RS_LV_ADMIN,	1, "bring <player>",					"traz o jogador",									"brings the player" },
+	{ "god",		A_GOD,		RS_LV_ADMIN,	0, "god [on|off]",						"voce nao leva dano, menos em duelo",				"you take no damage, except in duels" },
+	{ "vanish",		A_VANISH,	RS_LV_ADMIN,	0, "vanish [on|off]",					"so quem administra ve voce",						"only the staff sees you" },
 	{ "map",		A_MAP,		RS_LV_ADMIN,	1, "map <map> [mode]",					"troca o mapa e, se quiser, o modo",				"changes the map and, if you want, the mode" },
 	{ "mode",		A_MODE,		RS_LV_ADMIN,	1, "mode <ffa|team|duel|powerduel|ctf|siege>", "troca o modo, no mesmo mapa",				"changes the mode, same map" },
 	{ "restart",	A_RESTART,	RS_LV_ADMIN,	0, "restart",							"reinicia o mapa",									"restarts the map" },
@@ -1794,6 +1881,41 @@ static void RS_AdmDo( int by ) {
 			RS_AdmSendLists( by );
 		}
 		return;
+	case A_GOD:
+	case A_VANISH: {
+		const qboolean	vanish = rsActs[i].act == A_VANISH ? qtrue : qfalse;
+		qboolean		*flag, want;
+
+		if ( by < 0 ) {	// a janela do servidor não é ninguém no mapa
+			RS_Tell( by, "yourself", NULL, NULL, NULL );
+			return;
+		}
+		flag = vanish ? &rsMem[by].vanish : &rsMem[by].god;
+		want = !Q_stricmp( a, "on" ) || !strcmp( a, "1" ) ? qtrue : !Q_stricmp( a, "off" ) || !strcmp( a, "0" ) ? qfalse : !*flag;
+		if ( want && vanish ) {
+			const playerState_t *ps = &level.clients[by].ps;
+
+			if ( ps->duelInProgress || ps->m_iVehicleNum || ps->powerups[PW_REDFLAG] || ps->powerups[PW_BLUEFLAG] || ps->isJediMaster ) {
+				RS_Tell( by, "novanish", NULL, NULL, NULL );
+				return;
+			}
+		}
+		if ( *flag != want ) {
+			*flag = want;
+			if ( vanish && want ) {
+				RS_GrappleDrop( &g_entities[by] );
+				for ( n = 0; n < level.maxclients; n++ )	// quem assistia pelos olhos dele
+					if ( RS_AdmHere( n ) && level.clients[n].sess.spectatorState == SPECTATOR_FOLLOW && level.clients[n].sess.spectatorClient == by && RS_AdminHides( by, &g_entities[n] ) )
+						StopFollowing( &g_entities[n] );
+			}
+			RS_AdmSessionSave( by );
+			RS_AdmLog( "%s: %s %s", RS_AdmName( by ), rsActs[i].name, want ? "on" : "off" );
+			RS_AdmTellState();
+			RS_AdmListsChanged( RS_LIST_PLAYERS );
+		}
+		RS_Tell( by, vanish ? ( want ? "vanishon" : "vanishoff" ) : ( want ? "godon" : "godoff" ), NULL, NULL, NULL );
+		return;
+	}
 	case A_LIST:
 		for ( n = 0; n < level.maxclients; n++ ) {
 			char ip[48];
@@ -1802,8 +1924,8 @@ static void RS_AdmDo( int by ) {
 				continue;
 			RS_AdmBareIP( level.clients[n].sess.IP, ip, sizeof( ip ) );
 			k = RS_AdmStatusBits( n );
-			RS_AdmLine( by, "%2d  %s^7  %s%s%s%s%s%s%s%s", n, RS_AdmName( n ), RS_AdmIsBot( &g_entities[n] ) ? "bot" : RS_AdmLevel( rsMem[n].level, RS_AdmPt( by ) ),
-				rsMem[n].account[0] ? ", " : "", rsMem[n].account, ( k & RS_ST_MUTE ) ? ", mute" : "", ( k & RS_ST_FREEZE ) ? ", freeze" : "", ( k & RS_ST_NODUEL ) ? ", noduel" : "",
+			RS_AdmLine( by, "%2d  %s^7  %s%s%s%s%s%s%s%s%s%s", n, RS_AdmName( n ), RS_AdmIsBot( &g_entities[n] ) ? "bot" : RS_AdmLevel( rsMem[n].level, RS_AdmPt( by ) ),
+				rsMem[n].account[0] ? ", " : "", rsMem[n].account, ( k & RS_ST_MUTE ) ? ", mute" : "", ( k & RS_ST_FREEZE ) ? ", freeze" : "", ( k & RS_ST_NODUEL ) ? ", noduel" : "", ( k & RS_ST_GOD ) ? ", god" : "", ( k & RS_ST_VANISH ) ? ", vanish" : "",
 				( k & RS_ST_NOMOD ) ? ( RS_AdmPt( by ) ? ", sem o mod" : ", no mod" ) : "", lv >= RS_LV_ADMIN && !RS_AdmIsBot( &g_entities[n] ) ? va( "  [%s]", ip ) : "" );
 		}
 		return;
@@ -2083,6 +2205,11 @@ static void RS_AdmDo( int by ) {
 			return;
 		}
 		n = -1;
+		if ( rsActs[i].act == A_CODE && by < 0 && k == RS_LV_OWNER && dedicated.integer && !RS_AdmOwners() ) {	// ainda sem dono: troca o da abertura
+			RS_AdmOwnerCode( qtrue );
+			RS_AdmLog( "%s: codigo de dono novo", RS_AdmName( by ) );
+			return;
+		}
 		if ( rsActs[i].act == A_INVITE ) {
 			n = RS_AdmPick( by, a );
 			if ( n < 0 )
@@ -2106,7 +2233,7 @@ static void RS_AdmDo( int by ) {
 		else {
 			if ( by >= 0 )
 				trap->SendServerCommand( by, va( "rsa code %s %d", code, k ) );
-			RS_Tell( by, "code", va( "%d", k ), code, va( "%d", RS_CODE_DAYS * 86400 ) );
+			RS_Tell( by, "code", va( "%d", k ), code, va( "%d", rsParams.rs_codeDays * 86400 ) );
 		}
 		return;
 	}
@@ -2164,7 +2291,7 @@ static void RS_AdmDo( int by ) {
 		RS_AdmRefreshAccount( name );
 		RS_AdmLog( "%s: conta removida: %s", RS_AdmName( by ), name );
 		RS_Tell( by, "accgone", name, NULL, NULL );
-		RS_AdmOwnerCode();
+		RS_AdmOwnerCode( qfalse );
 		RS_AdmListsChanged( RS_LIST_ACCOUNTS | RS_LIST_PLAYERS );
 		return;
 	}
@@ -2180,7 +2307,7 @@ static void RS_AdmDo( int by ) {
 		RS_AdmLog( "%s: codigo de senha nova para %s", RS_AdmName( by ), acc->name );
 		if ( by >= 0 )
 			trap->SendServerCommand( by, va( "rsa code %s 0 \"%s\"", code, acc->name ) );
-		RS_Tell( by, "resetcode", acc->name, code, va( "%d", RS_CODE_DAYS * 86400 ) );
+		RS_Tell( by, "resetcode", acc->name, code, va( "%d", rsParams.rs_codeDays * 86400 ) );
 		return;
 	}
 	}
@@ -2360,6 +2487,10 @@ qboolean RS_AdminMaySay( gentity_t *ent, const char *text ) {
 qboolean RS_AdminMayDuel( gentity_t *ent, gentity_t *other ) {
 	const int me = ent - g_entities, him = other - g_entities;
 
+	if ( RS_AdminVanished( me ) ) {
+		RS_Tell( me, "vanishduel", NULL, NULL, NULL );
+		return qfalse;
+	}
 	if ( RS_PunIs( ent, RS_PUN_DUEL ) ) {
 		RS_Tell( me, "youduelban", RS_PunLeft( me, RS_PUN_DUEL ), rsMem[me].reason[RS_PUN_DUEL], NULL );
 		return qfalse;
@@ -2376,11 +2507,11 @@ qboolean RS_AdminMayDuel( gentity_t *ent, gentity_t *other ) {
 qboolean RS_AdminMayPlay( gentity_t *ent ) {
 	const int n = ent - g_entities;
 
-	if ( n >= MAX_CLIENTS || RS_AdmIsBot( ent ) || rsParams.rs_needMod != 1 || !rsParams.rs_enable || RS_AdmHasMod( n ) || RS_AdmIsHost( n ) )
+	if ( n >= MAX_CLIENTS || RS_AdmIsBot( ent ) || rsParams.rs_needMod <= 0 || !rsParams.rs_enable || RS_AdmHasMod( n ) || RS_AdmIsHost( n ) )
 		return qtrue;
-	if ( level.time - rsMem[n].joinedAt < RS_MOD_GRACE )
+	if ( level.time - rsMem[n].joinedAt < RS_MOD_GRACE && RS_AdmAnyMod( n ) )
 		return qtrue;	// ainda pode ser que o cliente diga a versão
-	RS_Tell( n, "nomod", RS_VERSION, NULL, NULL );
+	RS_Tell( n, rsParams.rs_needMod >= 3 || ( rsParams.rs_needMod == 2 && !RS_AdmAnyMod( n ) ) ? "needmod" : "nomod", RS_VERSION, NULL, NULL );
 	return qfalse;
 }
 
@@ -2431,9 +2562,12 @@ void RS_AdminBegin( gentity_t *ent ) {
 	RS_AdmSessionLoad( n );
 	if ( RS_AdmIsHost( n ) )
 		m->level = RS_LV_HOST;
+	if ( m->level < RS_LV_ADMIN )
+		m->god = m->vanish = qfalse;
 	RS_AdmTriesLoad( n );
 	RS_PunApply( n );
 	RS_AdmTellMe( n );
+	RS_AdmTellState();
 	if ( !m->welcomed && rs_welcome.string[0] ) {
 		char text[200];
 
@@ -2520,8 +2654,8 @@ void RS_AdminFrame( void ) {
 		RS_AdmSendRules( i );
 		// sem o mod
 		if ( rsParams.rs_enable && rsParams.rs_needMod && !RS_AdmIsHost( i ) && level.time - m->joinedAt > RS_MOD_GRACE && !RS_AdmHasMod( i ) ) {
-			if ( rsParams.rs_needMod >= 2 ) {
-				RS_AdmLog( "expulso, sem o Resolve " RS_VERSION ": %s [%s]", RS_AdmName( i ), level.clients[i].sess.IP );
+			if ( rsParams.rs_needMod >= 3 || ( rsParams.rs_needMod == 2 && !RS_AdmAnyMod( i ) ) ) {
+				RS_AdmLog( "nao entrou, %s: %s [%s]", RS_AdmAnyMod( i ) ? "Resolve de outra versao" : "sem o Resolve", RS_AdmName( i ), level.clients[i].sess.IP );
 				trap->DropClient( i, "This server needs Resolve " RS_VERSION " / Este servidor precisa do Resolve " RS_VERSION ": github.com/brunomaciel-arch/Resolve" );
 				continue;
 			}
@@ -2567,5 +2701,5 @@ void RS_AdminInit( void ) {
 	RS_AdmLoadAccounts();
 	RS_AdmLoadPenalties();
 	RS_AdmLoadReports();
-	RS_AdmOwnerCode();
+	RS_AdmOwnerCode( qfalse );
 }

@@ -214,13 +214,14 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | Cvar | Default | Descrição (pt-BR) |
 |---|---|---|
 | `rs_infoPublic` | `0` | Jogadores podem ver as regras do servidor, no F7, no /rs_info e na lista de servidores (0 = só admins veem; editar é sempre só do dono) |
-| `rs_needMod` | `1` | Quem entra sem o Resolve, ou com outra versão: 0 = joga assim mesmo, 1 = fica como espectador, 2 = é expulso |
+| `rs_needMod` | `2` | Quem entra sem esta versão do Resolve: 0 = joga assim mesmo, 1 = só assiste, 2 = com outra versão só assiste, sem o Resolve não entra, 3 = não entra |
 | `rs_welcome` | (empty) | Mensagem de boas-vindas, na tela de quem entra (vazia = nenhuma) |
 | `rs_chatSpam` | `5` | Antispam do chat: quantas mensagens cabem em 8 segundos; passou disso, espera cada vez maior (0 = desligado) |
 | `rs_idleSpec` | `0` | Minutos sem mexer em nada até ir para espectador (0 = nunca) |
 | `rs_banIpHours` | `24` | Banimentos valem também pelo endereço de IP por estas horas; depois, só pelo identificador do jogo, porque provedores dão o mesmo IP a várias pessoas (0 = enquanto durar o banimento) |
 | `rs_rotation` | `1` | Troca de mapa pela lista de rs_rotation.txt, conforme o número de jogadores (0 = a do JKA, por nextmap) |
 | `rs_reports` | `1` | Jogadores podem denunciar com /rs_report; vai para quem administra e para o registro (0 = desligado) |
+| `rs_codeDays` | `7` | Dias que um convite ou código de conta vale, se ninguém o usar (0 = até ser usado ou cancelado) |
 | `rs_restartHour` | `-1` | Hora do dia (0 a 23) em que o servidor dedicado fecha, quando não há ninguém, para o script do kit reabrir; só faz sentido com ele, que a define (-1 = nunca) |
 | `rs_lang` | `pt` | Idioma dos avisos de administração na janela do servidor: pt ou en |
 

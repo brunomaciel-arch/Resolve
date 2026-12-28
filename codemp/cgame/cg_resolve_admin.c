@@ -44,6 +44,8 @@ static struct {
 	// comandos a caminho do servidor
 	char		queue[RS_QUEUE][RS_QUEUE_LEN];
 	int			queued, seq, tries, sentAt;
+	int			state;			// RS_ST_GOD e RS_ST_VANISH meus
+	unsigned	vanished;		// quem está invisível (só chega a quem administra)
 	qboolean	hasQueue;		// o servidor entende "rsq"
 } ra;
 
@@ -412,6 +414,13 @@ void CG_RsAdminCommand( void ) {
 		trap->Print( "^3%s^7\n", text );
 		return;
 	}
+	if ( !strcmp( what, "state" ) ) {	// rsa state <meus bits> <máscara de invisíveis>
+		ra.state = atoi( CG_Argv( 2 ) );
+		ra.vanished = (unsigned)strtoul( CG_Argv( 3 ), NULL, 16 );
+		RaCvar( "ui_rsGod", ( ra.state & RS_ST_GOD ) ? "1" : "0" );
+		RaCvar( "ui_rsVanish", ( ra.state & RS_ST_VANISH ) ? "1" : "0" );
+		return;
+	}
 	if ( !strcmp( what, "me" ) ) {
 		char account[24];
 
@@ -548,6 +557,8 @@ void CG_RsAdminReset( void ) {
 		RaCvar( clear[i], "" );
 	RaCvar( "ui_rsLevel", "0" );
 	RaCvar( "ui_rsReports", "0" );
+	RaCvar( "ui_rsGod", "0" );
+	RaCvar( "ui_rsVanish", "0" );
 	RaCvar( "ui_rsOwned", "1" );
 	// até a 1.3.3 (e no JKA comum) o servidor não controla quem vê as regras: -1
 	ra.hasQueue = RS_ParamsUnpack( &p, CG_ConfigString( CS_RS_RULES ) );
@@ -568,6 +579,27 @@ void CG_RsAdminFrame( void ) {
 		trap->Cvar_Set( "rs_clang", pt == 2 ? "pt" : "en" );
 	}
 	RaPump();
+}
+
+// está invisível para os outros? (para mim ele é um vulto)
+qboolean CG_RsVanished( int num ) {
+	return ( num >= 0 && num < MAX_CLIENTS && ( ( ra.vanished & ( 1u << num ) ) || ( cg.snap && num == cg.snap->ps.clientNum && ( ra.state & RS_ST_VANISH ) && !( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) ) ) ? qtrue : qfalse;
+}
+
+// lembrete de que se está invencível ou invisível: fácil de esquecer ligado
+void CG_RsDrawState( void ) {
+	char text[64] = "";
+
+	if ( !ra.state || !cg.snap || ( cg.snap->ps.pm_flags & PMF_FOLLOW ) || cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR )
+		return;
+	if ( ra.state & RS_ST_GOD )
+		Q_strcat( text, sizeof( text ), RA_L( "INVENCÍVEL", "INVINCIBLE" ) );
+	if ( ra.state & RS_ST_VANISH )
+		Q_strcat( text, sizeof( text ), va( "%s%s", text[0] ? "  ·  " : "", RA_L( "INVISÍVEL", "INVISIBLE" ) ) );
+	RSD_Screen( cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, qfalse );
+	RSD_View( RSD_MID, RSD_RIGHT, Com_Clamp( 0.5f, 2.0f, rs_hudScale.value ), 0.0f, 0.0f );
+	RSD_Plate( 960.0f, 1050.0f, RSD_TextWidth( RSF_CAPS, 20.0f, 0.16f, 0, text ) * 0.5f + 60.0f, 34.0f, 0.75f );
+	RSD_Text( RSF_CAPS, 20.0f, 960.0f, 1056.0f, RSD_MID, 0.16f, rsdAmber, 1.0f, RSD_SHADOW, text );
 }
 
 void CG_RsDrawNotice( void ) {

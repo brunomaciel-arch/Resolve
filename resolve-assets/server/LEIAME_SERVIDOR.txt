@@ -60,11 +60,21 @@ ou Contas) ou por comando:
      /rs_admin                           a lista de todos os comandos
 
   mod     avisa, silencia, congela, expulsa, proibe duelos
-  admin   tambem bane, troca mapa e modo, poe bots
+  admin   tambem bane, troca mapa e modo, poe bots, fica invencivel ou invisivel
   owner   tambem edita as regras do combate e cuida das contas
 
-Perdeu a senha de dono e nao ha outro dono? Digite na janela do servidor:
-rs_admin reset conta  (no VPS: echo 'rs_admin reset conta' > data/console).
+O codigo venceu, sumiu ou ja foi usado? Digite na JANELA DO SERVIDOR (a que o
+start_server abriu), sem barra na frente:
+
+     rs_admin code owner                 outro codigo de dono, na hora
+     rs_admin code admin                 ou de admin, ou mod
+     rs_admin reset conta                para quem esqueceu a senha
+     rs_admin accounts                   as contas que existem
+
+No VPS, a janela e um arquivo:  echo 'rs_admin code owner' > data/console  e
+veja a resposta com  journalctl -u resolve-server -n 5
+Convites valem 7 dias (rs_codeDays; 0 = ate o uso). O codigo do primeiro dono
+nao vence e continua o mesmo se o servidor reabrir.
 
 
 4. OS ARQUIVOS (pasta data)

@@ -198,6 +198,13 @@ void CG_RsDimFilter( snapshot_t *s ) {
 
 // como desenhar um duelista visto de fora: qfalse = deixa com o JKA (escuro e com a bolha azul)
 qboolean CG_RsDuelistLook( const centity_t *cent, refEntity_t *body ) {
+	if ( CG_RsVanished( cent->currentState.number ) ) {	// 1.3.4: rs_admin vanish
+		if ( body && !( cent->currentState.eFlags & EF_DEAD ) ) {
+			body->renderfx &= ~( RF_RGB_TINT | RF_FORCE_ENT_ALPHA );
+			body->customShader = trap->R_RegisterShader( "gfx/rs/ghost" );
+		}
+		return qtrue;
+	}
 	if ( !RdIsolated() || cg.snap->ps.duelInProgress || !cent->currentState.bolt1 || cent->currentState.number >= MAX_CLIENTS )
 		return qfalse;
 	if ( body && rs_duelView.integer == 1 && !( cent->currentState.eFlags & EF_DEAD ) ) {

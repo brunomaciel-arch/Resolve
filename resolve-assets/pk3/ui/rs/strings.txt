@@ -929,7 +929,7 @@ RS_SV_AOWN	Level: owner	Nível: dono
 RS_SV_AREMOVE	Revoke access	Revogar o acesso
 RS_SV_AREMOVE_D	Removes the account. Whoever is using it becomes a regular player at once. The last owner cannot be removed.	Remove a conta. Quem estiver nela vira jogador comum na hora. O último dono não pode ser removido.
 RS_SV_ARESET	Code for a new password	Código para senha nova
-RS_SV_ARESET_D	For someone who forgot the password. Send them the code: it works once, for 7 days.	Para quem esqueceu a senha. Mande o código à pessoa: vale uma vez, por 7 dias.
+RS_SV_ARESET_D	For someone who forgot the password. Send them the code: it works once. Press again for another.	Para quem esqueceu a senha. Mande o código à pessoa: vale uma vez. Aperte de novo para gerar outro.
 RS_SV_BLOCKED	blocked for you	bloqueado para você
 RS_SV_BOTN	How many	Quantos
 RS_SV_B_ARENA	To the Arena	Para a Arena
@@ -978,7 +978,9 @@ RS_SV_CREATE	Create account	Criar conta
 RS_SV_EVER	No end	Sem prazo
 RS_SV_FOR	For how long, and why	Por quanto tempo, e por quê
 RS_SV_FOR0	To report someone, say why	Para denunciar, diga por quê
-RS_SV_GEN_D	Creates a code to send by message. Whoever uses it creates an account of this level. It works once, for 7 days.	Cria um código para mandar por mensagem. Quem o usar cria uma conta deste nível. Vale uma vez, por 7 dias.
+RS_SV_GEN_D	Creates a code to send by message. Whoever uses it creates an account of this level. It works once. Press again for another.	Cria um código para mandar por mensagem. Quem o usar cria uma conta deste nível. Vale uma vez. Aperte de novo para gerar outro.
+RS_SV_GOD	Invincible	Invencível
+RS_SV_GOD_D	No hit takes health from you. It does not count in duels. Again to turn it off.	Nenhum golpe tira a sua vida. Em duelo, não vale. De novo desliga.
 RS_SV_GOMAP	Change map	Trocar mapa
 RS_SV_GOMAP_D	Loads the chosen map in the chosen mode, right away and for everyone.	Carrega o mapa escolhido no modo escolhido, na hora e para todos.
 RS_SV_HAVECODE	I have a code	Tenho um código
@@ -997,6 +999,7 @@ RS_SV_LEVEL	Level	Nível
 RS_SV_LIFT	Lift penalty	Retirar punição
 RS_SV_LIFT_D	The chosen one, right away, even if the player is not here. Only admins lift bans.	A escolhida, na hora, mesmo que o jogador não esteja aqui. Banimento, só admin retira.
 RS_SV_MATCH	Match	Partida
+RS_SV_ME_H	While you play	Enquanto você joga
 RS_SV_NAME_D	The name of your account on this server: 2 to 20 letters, digits, - or _. It is not your player name.	O nome da sua conta neste servidor: 2 a 20 letras, números, - ou _. Não é o seu nome de jogador.
 RS_SV_NEWPASS	New password	Senha nova
 RS_SV_NEXT	Next in the rotation	Próximo da rotação
@@ -1015,7 +1018,9 @@ RS_SV_PLAYERS	Players	Jogadores
 RS_SV_P_BAN	banned	banido
 RS_SV_P_DUEL	no duels	sem duelos
 RS_SV_P_FREEZE	frozen	congelado
+RS_SV_P_GOD	invincible	invencível
 RS_SV_P_MUTE	muted	sem chat
+RS_SV_P_VAN	invisible	invisível
 RS_SV_REASON	Reason or message	Motivo ou mensagem
 RS_SV_REASON_D	Goes with the penalty, and everyone reads it. It is also the text of Warn and Report.	Vai junto com a punição, e todos leem. É também o texto de Avisar e de Denunciar.
 RS_SV_REMEMBER	Remember on this computer	Lembrar neste computador
@@ -1037,6 +1042,9 @@ RS_SV_SET_H	Who joins and who sees	Quem entra e quem vê
 RS_SV_SIGNIN	Sign in	Entrar
 RS_SV_SIGNOUT	Sign out	Sair da conta
 RS_SV_SIGNOUT_D	Also forgets the account on this computer.	Também esquece a conta neste computador.
+RS_SV_S_CEVER	Until used	Até o uso
+RS_SV_S_CODE	Invites and codes last	Convites e códigos valem
+RS_SV_S_CODE_D	Each one works once. For another, use the Accounts page, or rs_admin code owner in the server window.	Cada um vale uma vez. Para fazer outro, use a página Contas, ou rs_admin code owner na janela do servidor.
 RS_SV_S_IDLE	Away players to spectator	Ausentes para espectador
 RS_SV_S_IDLE_D	Time without touching anything.	Tempo sem mexer em nada.
 RS_SV_S_INFO	Players see the rules	Jogadores veem as regras
@@ -1045,9 +1053,10 @@ RS_SV_S_IPALL	The whole ban	Todo o banimento
 RS_SV_S_IP_D	After that, only the game's own identifier counts: internet providers give the same address to many people, and a neighbor could be kept out.	Depois, vale só o identificador do jogo: os provedores dão o mesmo endereço a muita gente, e um vizinho poderia ficar de fora.
 RS_SV_S_M0	Plays anyway	Joga assim mesmo
 RS_SV_S_M1	Only watches	Só assiste
-RS_SV_S_M2	Is kicked	É expulso
+RS_SV_S_M3	Stays out	Não entra
+RS_SV_S_M4	Watch / stay out	Assiste / não entra
 RS_SV_S_MOD	Without Resolve, or another version	Sem o Resolve, ou outra versão
-RS_SV_S_MOD_D	Without the mod, guards and Posture do not show up for the player, and movement stutters.	Sem o mod, a guarda e a Postura não aparecem para a pessoa, e o movimento dela treme.
+RS_SV_S_MOD_D	Watch / stay out: another version of Resolve only watches, and whoever does not have it stays out. Without the right version, guards and Posture do not show up, and movement stutters.	Assiste / não entra: outra versão do Resolve só assiste, e quem não o tem não entra. Sem a versão certa, a guarda e a Postura não aparecem, e o movimento treme.
 RS_SV_S_REP	Player reports	Denúncias de jogadores
 RS_SV_S_REP_D	/rs_report, or the Report button in the player list.	/rs_report, ou o botão Denunciar na lista de jogadores.
 RS_SV_S_ROT	Map rotation	Rotação de mapas
@@ -1065,6 +1074,8 @@ RS_SV_TEXT	Text	Texto
 RS_SV_TITLE	Server	Servidor
 RS_SV_TORULES	Combat rules	Regras de combate
 RS_SV_TORULES_D	The same pages as in your own game. Here they change this server.	As mesmas páginas da sua própria partida. Aqui elas mudam este servidor.
+RS_SV_VANISH	Invisible	Invisível
+RS_SV_VANISH_D	Only moderators, admins and owners see you. You pass through everyone, and nobody hits anybody. Your name stays on the scoreboard. Again to turn it off.	Só moderadores, admins e donos veem você. Você atravessa todos, e ninguém acerta ninguém. Seu nome continua no placar. De novo desliga.
 RS_SV_VETO	Cancel the open vote	Cancelar a votação
 RS_SV_VOFF	Turn votes off	Desligar votações
 RS_SV_VON	Allow votes	Liberar votações

@@ -356,6 +356,48 @@
 		}
 		itemDef
 		{
+			group		"sv_acc"
+			type			0
+			rect			460 584 880 18
+			rsStyle			6		// SECTION
+			text		@RS_SV_ME_H
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			decoration
+			visible			0
+		}
+		itemDef
+		{
+			name		"me_god"
+			group		"sv_acc"
+			type			1
+			rect			460 610 443 46
+			rsStyle			17		// SEGMENT
+			text		@RS_SV_GOD
+			rsSel			"ui_rsGod=1"
+			descText		@RS_SV_GOD_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin god" ; }
+		}
+		itemDef
+		{
+			name		"me_vanish"
+			group		"sv_acc"
+			type			1
+			rect			897 610 443 46
+			rsStyle			17		// SEGMENT
+			text		@RS_SV_VANISH
+			rsSel			"ui_rsVanish=1"
+			descText		@RS_SV_VANISH_D
+			cvarTest		"ui_rsLevel"
+			showCvar		{ "2" ; "3" ; "4" }
+			visible			0
+			action { play "sound/interface/button1.wav" ; exec "rs_admin vanish" ; }
+		}
+		itemDef
+		{
 			group		"sv_players"
 			type			0
 			rect			460 190 880 18
@@ -1346,7 +1388,7 @@
 			rsStyle			3		// ROW
 			text		@RS_SV_S_MOD
 			cvar		"rs_needMod"
-			cvarFloatList	{ @RS_SV_S_M0 0 @RS_SV_S_M1 1 @RS_SV_S_M2 2 }
+			cvarFloatList	{ @RS_SV_S_M0 0 @RS_SV_S_M1 1 @RS_SV_S_M4 2 @RS_SV_S_M3 3 }
 			descText		@RS_SV_S_MOD_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }
@@ -1433,9 +1475,23 @@
 		}
 		itemDef
 		{
+			name		"svset_9"
+			group		"sv_set"
+			type			12
+			rect			460 597 880 47
+			rsStyle			3		// ROW
+			text		@RS_SV_S_CODE
+			cvar		"rs_codeDays"
+			cvarFloatList	{ @RS_SV_1D 1 @RS_SV_7D 7 @RS_SV_30D 30 @RS_SV_S_CEVER 0 }
+			descText		@RS_SV_S_CODE_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			group		"sv_set"
 			type			0
-			rect			460 623 880 18
+			rect			460 670 880 18
 			rsStyle			6		// SECTION
 			text		@RS_SB_C_MAP
 			decoration
@@ -1443,10 +1499,10 @@
 		}
 		itemDef
 		{
-			name		"svset_10"
+			name		"svset_11"
 			group		"sv_set"
 			type			11
-			rect			460 649 880 47
+			rect			460 696 880 47
 			rsStyle			3		// ROW
 			text		@RS_SV_S_ROT
 			cvar		"rs_rotation"
@@ -1459,7 +1515,7 @@
 			name		"sv_rules"
 			group		"sv_set"
 			type			1
-			rect			460 720 233 48
+			rect			460 767 233 48
 			rsStyle			5		// GHOST
 			text		@RS_SV_TORULES
 			descText		@RS_SV_TORULES_D

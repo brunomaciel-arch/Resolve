@@ -19,7 +19,7 @@ RS_ADM( "in",			"Você entrou como %l1: %2.",										"You are signed in as %l1
 RS_ADM( "out",			"Você saiu da conta.",												"You signed out." )
 RS_ADM( "badlogin",		"Nome ou senha errados.",											"Wrong name or password." )
 RS_ADM( "locked",		"Muitas tentativas. Espere %d1.",									"Too many tries. Wait %d1." )
-RS_ADM( "badcode",		"Código errado, usado ou vencido.",									"Wrong, used or expired code." )
+RS_ADM( "badcode",		"Código errado, usado ou vencido. Peça outro a um dono, ou digite na janela do servidor: rs_admin code owner",									"Wrong, used or expired code. Ask an owner for another, or type in the server window: rs_admin code owner" )
 RS_ADM( "badname",		"Nome de conta: 2 a 20 letras, números, - ou _.",					"Account name: 2 to 20 letters, digits, - or _." )
 RS_ADM( "taken",		"Já existe uma conta com esse nome.",								"There is already an account with that name." )
 RS_ADM( "shortpass",	"A senha precisa de 6 letras ou mais.",								"The password needs 6 or more characters." )
@@ -29,8 +29,8 @@ RS_ADM( "full",			"Não cabem mais contas.",											"No room for more account
 RS_ADM( "invited",		"%2^7 convidou você para ser %l1 deste servidor. Crie sua conta em F7, Servidor.",
 																							"%2^7 invited you to be %l1 of this server. Create your account in F7, Server." )
 RS_ADM( "invsent",		"Convite de %l1 enviado a %2^7.",									"Sent %2^7 an invite to be %l1." )
-RS_ADM( "code",			"Código de %l1: %2  (vale uma vez, por %d3)",						"Code for %l1: %2  (works once, for %d3)" )
-RS_ADM( "resetcode",	"Código para %1 criar outra senha: %2  (vale uma vez, por %d3)",		"Code for %1 to set a new password: %2  (works once, for %d3)" )
+RS_ADM( "code",			"Código de %l1: %2  (vale uma vez; prazo: %d3)",					"Code for %l1: %2  (works once; time limit: %d3)" )
+RS_ADM( "resetcode",	"Código para %1 criar outra senha: %2  (vale uma vez; prazo: %d3)",		"Code for %1 to set a new password: %2  (works once; time limit: %d3)" )
 RS_ADM( "ownercode",	"Este servidor ainda não tem dono. No jogo: Esc, Servidor, Minha conta (ou /rs_code %1 conta senha). Código: %1",
 																							"This server has no owner yet. In the game: Esc, Server, My account (or /rs_code %1 account password). Code: %1" )
 RS_ADM( "acclevel",		"%1 agora é %l2.",													"%1 is now %l2." )
@@ -90,6 +90,13 @@ RS_ADM( "preset",		"%2^7 aplicou o preset de regras %1.",								"%2^7 applied t
 RS_ADM( "toarena",		"%2^7 levou %1^7 para a Arena.",										"%2^7 moved %1^7 to the Arena." )
 RS_ADM( "tomain",		"%2^7 levou %1^7 para a Principal.",									"%2^7 moved %1^7 to Main." )
 RS_ADM( "noarena",		"Não há Arena agora: ela existe no FFA e no Team FFA, com rs_arena 1.",	"There is no Arena right now: it exists in FFA and Team FFA, with rs_arena 1." )
+RS_ADM( "godon",		"Você está invencível: nenhum golpe tira vida. Em duelo, não vale.",	"You are invincible: no hit takes health. It does not count in duels." )
+RS_ADM( "godoff",		"Você não está mais invencível.",									"You are no longer invincible." )
+RS_ADM( "vanishon",		"Você está invisível: só quem administra vê você. Atravessa todos, e nada acerta você.",
+																							"You are invisible: only the staff sees you. You pass through everyone, and nothing hits you." )
+RS_ADM( "vanishoff",	"Todos veem você de novo.",											"Everyone sees you again." )
+RS_ADM( "vanishduel",	"Invisível, você não desafia nem aceita duelos. /rs_admin vanish para voltar.",	"While invisible you can neither challenge nor accept duels. /rs_admin vanish to come back." )
+RS_ADM( "novanish",		"Agora não: saia do duelo ou do veículo, ou largue a bandeira.",		"Not now: leave the duel or vehicle, or drop the flag." )
 RS_ADM( "idle",			"%1^7 foi para espectador: %d2 sem jogar.",							"%1^7 moved to spectator: %d2 without playing." )
 RS_ADM( "next",			"Próximo mapa: %1",													"Next map: %1" )
 
@@ -99,8 +106,10 @@ RS_ADM( "youfreeze",	"Você foi congelado, %d1{2 . Motivo: %2}",							"You are 
 RS_ADM( "youduelban",	"Você não pode duelar aqui, %d1{2 . Motivo: %2}",						"You cannot duel here, %d1{2 . Reason: %2}" )
 RS_ADM( "heduelban",	"%1^7 não pode duelar neste servidor agora.",							"%1^7 cannot duel on this server right now." )
 RS_ADM( "spam",			"Devagar no chat: espere %d1.",										"Slow down the chat: wait %d1." )
-RS_ADM( "nomod",		"Este servidor usa o Resolve %1. Sem ele, só dá para assistir. github.com/brunomaciel-arch/Resolve",
-																							"This server runs Resolve %1. Without it you can only watch. github.com/brunomaciel-arch/Resolve" )
+RS_ADM( "needmod",		"Este servidor usa o Resolve %1: sem o mod, não dá para ficar. github.com/brunomaciel-arch/Resolve",
+																							"This server runs Resolve %1: you cannot stay without the mod. github.com/brunomaciel-arch/Resolve" )
+RS_ADM( "nomod",		"Este servidor usa o Resolve %1. Sem essa versão, só dá para assistir. github.com/brunomaciel-arch/Resolve",
+																							"This server runs Resolve %1. Without that version you can only watch. github.com/brunomaciel-arch/Resolve" )
 RS_ADM( "goto",			"Você está ao lado de %1^7.",										"You are next to %1^7." )
 RS_ADM( "brought",		"%1^7 trouxe você.",													"%1^7 brought you over." )
 RS_ADM( "ignore",		"Bloqueado só para você: %1^7. Nada de chat nem de desafios.",		"Blocked just for you: %1^7. No chat and no challenges." )

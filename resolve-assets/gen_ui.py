@@ -71,6 +71,8 @@ tr("SV_P_BAN", "banned", "banido")
 tr("SV_P_MUTE", "muted", "sem chat")
 tr("SV_P_FREEZE", "frozen", "congelado")
 tr("SV_P_DUEL", "no duels", "sem duelos")
+tr("SV_P_GOD", "invincible", "invencível")
+tr("SV_P_VAN", "invisible", "invisível")
 tr("SI_OFF", "This server is not running Resolve.", "Este servidor não usa o Resolve.")
 # telas de carregamento (ui_rs_paint.c: conexão; cg_resolve_load.c usa a mesma lista de dicas)
 tr("LD_STARTING", "Starting", "Iniciando")
@@ -1395,6 +1397,14 @@ def server_menu():
 	ghost(m, "acc_passwd", tr("SV_CHANGE", "Change password", "Trocar a senha"), sv("passwd"), CX, y + 26 + RH + 16, **on, **g)
 	ghost(m, "acc_logout", tr("SV_SIGNOUT", "Sign out", "Sair da conta"), sv("logout"), CX, y + 26 + RH + 16 + 70, rsColor=RED,
 		  descText=tr("SV_SIGNOUT_D", "Also forgets the account on this computer.", "Também esquece a conta neste computador."), **on, **g)
+	y += 26 + RH + 16 + 70 + 58 + 30
+	section(m, CX, y, CW, tr("SV_ME_H", "While you play", "Enquanto você joga"), **lvl(2), **g)
+	segments(m, CX, y + 26, CW, [
+		("god", tr("SV_GOD", "Invincible", "Invencível"), dict(rsSel=("ui_rsGod", "1"), action=[SND, 'exec "rs_admin god"'],
+			descText=tr("SV_GOD_D", "No hit takes health from you. It does not count in duels. Again to turn it off.", "Nenhum golpe tira a sua vida. Em duelo, não vale. De novo desliga."))),
+		("vanish", tr("SV_VANISH", "Invisible", "Invisível"), dict(rsSel=("ui_rsVanish", "1"), action=[SND, 'exec "rs_admin vanish"'],
+			descText=tr("SV_VANISH_D", "Only moderators, admins and owners see you. You pass through everyone, and nobody hits anybody. Your name stays on the scoreboard. Again to turn it off.",
+				"Só moderadores, admins e donos veem você. Você atravessa todos, e ninguém acerta ninguém. Seu nome continua no placar. De novo desliga.")))], h=46, group="sv_acc", prefix="me", **lvl(2))
 
 	# ---- jogadores
 	g = dict(group="sv_players", visible=0)
@@ -1484,11 +1494,11 @@ def server_menu():
 	y = buttons("sv_accs", CX, y + 26, CW, 3, [
 		("amod", tr("SV_AMOD", "Level: moderator", "Nível: moderador"), "accmod", acc_d, 3, None), ("aadm", tr("SV_AADM", "Level: admin", "Nível: admin"), "accadmin", acc_d, 3, None),
 		("aown", tr("SV_AOWN", "Level: owner", "Nível: dono"), "accowner", "@RS_SV_B_IOWN_D", 3, AMBER),
-		("areset", tr("SV_ARESET", "Code for a new password", "Código para senha nova"), "accreset", tr("SV_ARESET_D", "For someone who forgot the password. Send them the code: it works once, for 7 days.", "Para quem esqueceu a senha. Mande o código à pessoa: vale uma vez, por 7 dias."), 3, None),
+		("areset", tr("SV_ARESET", "Code for a new password", "Código para senha nova"), "accreset", tr("SV_ARESET_D", "For someone who forgot the password. Send them the code: it works once. Press again for another.", "Para quem esqueceu a senha. Mande o código à pessoa: vale uma vez. Aperte de novo para gerar outro."), 3, None),
 		("aremove", tr("SV_AREMOVE", "Revoke access", "Revogar o acesso"), "accremove", tr("SV_AREMOVE_D", "Removes the account. Whoever is using it becomes a regular player at once. The last owner cannot be removed.",
 			"Remove a conta. Quem estiver nela vira jogador comum na hora. O último dono não pode ser removido."), 3, RED)], h=46)
 	section(m, CX, y + 18, CW, tr("SV_INV_H", "Invite someone who is not here", "Convidar quem não está aqui"), **g)
-	code_d = tr("SV_GEN_D", "Creates a code to send by message. Whoever uses it creates an account of this level. It works once, for 7 days.", "Cria um código para mandar por mensagem. Quem o usar cria uma conta deste nível. Vale uma vez, por 7 dias.")
+	code_d = tr("SV_GEN_D", "Creates a code to send by message. Whoever uses it creates an account of this level. It works once. Press again for another.", "Cria um código para mandar por mensagem. Quem o usar cria uma conta deste nível. Vale uma vez. Aperte de novo para gerar outro.")
 	y = buttons("sv_accs", CX, y + 44, CW, 3, [
 		("cmod", tr("SV_CMOD", "Code for moderator", "Código de moderador"), ['exec "rs_admin code mod"'], code_d, 3, None), ("cadm", tr("SV_CADM", "Code for admin", "Código de admin"), ['exec "rs_admin code admin"'], code_d, 3, None),
 		("cown", tr("SV_COWN", "Code for owner", "Código de dono"), ['exec "rs_admin code owner"'], "@RS_SV_B_IOWN_D", 3, AMBER),
@@ -1500,8 +1510,9 @@ def server_menu():
 	sets = [("sec", tr("SV_SET_H", "Who joins and who sees", "Quem entra e quem vê")),
 			(T_MULTI, tr("SV_S_INFO", "Players see the rules", "Jogadores veem as regras"), dict(cvar="rs_infoPublic", cvarFloatList=on_off), info_d),
 			(T_MULTI, tr("SV_S_MOD", "Without Resolve, or another version", "Sem o Resolve, ou outra versão"), dict(cvar="rs_needMod",
-				cvarFloatList=[(tr("SV_S_M0", "Plays anyway", "Joga assim mesmo"), 0), (tr("SV_S_M1", "Only watches", "Só assiste"), 1), (tr("SV_S_M2", "Is kicked", "É expulso"), 2)]),
-			 tr("SV_S_MOD_D", "Without the mod, guards and Posture do not show up for the player, and movement stutters.", "Sem o mod, a guarda e a Postura não aparecem para a pessoa, e o movimento dela treme.")),
+				cvarFloatList=[(tr("SV_S_M0", "Plays anyway", "Joga assim mesmo"), 0), (tr("SV_S_M1", "Only watches", "Só assiste"), 1), (tr("SV_S_M4", "Watch / stay out", "Assiste / não entra"), 2), (tr("SV_S_M3", "Stays out", "Não entra"), 3)]),
+			 tr("SV_S_MOD_D", "Watch / stay out: another version of Resolve only watches, and whoever does not have it stays out. Without the right version, guards and Posture do not show up, and movement stutters.",
+				"Assiste / não entra: outra versão do Resolve só assiste, e quem não o tem não entra. Sem a versão certa, a guarda e a Postura não aparecem, e o movimento treme.")),
 			(T_EDIT, tr("SV_S_WEL", "Welcome message", "Boas-vindas"), dict(cvar="rs_welcome", maxChars=140, maxPaintChars=40), tr("SV_S_WEL_D", "Shows up large for whoever joins. Empty: nothing.", "Aparece grande para quem entra. Vazia: nada.")),
 			(T_MULTI, tr("SV_S_IDLE", "Away players to spectator", "Ausentes para espectador"), dict(cvar="rs_idleSpec", cvarFloatList=[("@RS_OFF", 0)] + [("%d min" % n, n) for n in (2, 3, 5, 10, 15)]),
 			 tr("SV_S_IDLE_D", "Time without touching anything.", "Tempo sem mexer em nada.")),
@@ -1512,6 +1523,8 @@ def server_menu():
 			(T_MULTI, tr("SV_S_IP", "Bans also by IP address for", "Banir também pelo IP por"), dict(cvar="rs_banIpHours", cvarFloatList=[("1 h", 1), ("6 h", 6), ("24 h", 24), ("@RS_SV_7D", 168), (tr("SV_S_IPALL", "The whole ban", "Todo o banimento"), 0)]),
 			 tr("SV_S_IP_D", "After that, only the game's own identifier counts: internet providers give the same address to many people, and a neighbor could be kept out.",
 				"Depois, vale só o identificador do jogo: os provedores dão o mesmo endereço a muita gente, e um vizinho poderia ficar de fora.")),
+			(T_MULTI, tr("SV_S_CODE", "Invites and codes last", "Convites e códigos valem"), dict(cvar="rs_codeDays", cvarFloatList=[(tr("SV_1D", "1 day", "1 dia"), 1), ("@RS_SV_7D", 7), ("@RS_SV_30D", 30), (tr("SV_S_CEVER", "Until used", "Até o uso"), 0)]),
+			 tr("SV_S_CODE_D", "Each one works once. For another, use the Accounts page, or rs_admin code owner in the server window.", "Cada um vale uma vez. Para fazer outro, use a página Contas, ou rs_admin code owner na janela do servidor.")),
 			("sec", tr("SB_C_MAP", "Map", "Mapa")),
 			(T_MULTI, tr("SV_S_ROT", "Map rotation", "Rotação de mapas"), dict(cvar="rs_rotation", cvarFloatList=on_off), tr("SV_S_ROT_D", "At the end of a match, follows rs_rotation.txt, in the mod folder of a dedicated server, by number of players.", "No fim da partida, segue rs_rotation.txt, na pasta do mod de um servidor dedicado, conforme o número de jogadores."))]
 	end = rows(m, CX, 190, CW, sets, group="sv_set", prefix="svset")

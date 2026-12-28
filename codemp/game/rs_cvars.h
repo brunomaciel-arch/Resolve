@@ -194,13 +194,14 @@ RS_CVAR( rs_comboStaff,			"5",		RS_RULE,	"Golpes seguidos, no máximo, com o bas
 
 // --- Servidor (1.3.4) -----------------------------------------------------------
 RS_CVAR( rs_infoPublic,			"0",		RS_HOST,	"Jogadores podem ver as regras do servidor, no F7, no /rs_info e na lista de servidores (0 = só admins veem; editar é sempre só do dono)" )
-RS_CVAR( rs_needMod,				"1",		RS_HOST,	"Quem entra sem o Resolve, ou com outra versão: 0 = joga assim mesmo, 1 = fica como espectador, 2 = é expulso" )
+RS_CVAR( rs_needMod,				"2",		RS_HOST,	"Quem entra sem esta versão do Resolve: 0 = joga assim mesmo, 1 = só assiste, 2 = com outra versão só assiste, sem o Resolve não entra, 3 = não entra" )
 RS_CVAR( rs_welcome,				"",			RS_HOST,	"Mensagem de boas-vindas, na tela de quem entra (vazia = nenhuma)" )
 RS_CVAR( rs_chatSpam,				"5",		RS_HOST,	"Antispam do chat: quantas mensagens cabem em 8 segundos; passou disso, espera cada vez maior (0 = desligado)" )
 RS_CVAR( rs_idleSpec,				"0",		RS_HOST,	"Minutos sem mexer em nada até ir para espectador (0 = nunca)" )
 RS_CVAR( rs_banIpHours,			"24",		RS_HOST,	"Banimentos valem também pelo endereço de IP por estas horas; depois, só pelo identificador do jogo, porque provedores dão o mesmo IP a várias pessoas (0 = enquanto durar o banimento)" )
 RS_CVAR( rs_rotation,				"1",		RS_HOST,	"Troca de mapa pela lista de rs_rotation.txt, conforme o número de jogadores (0 = a do JKA, por nextmap)" )
 RS_CVAR( rs_reports,				"1",		RS_HOST,	"Jogadores podem denunciar com /rs_report; vai para quem administra e para o registro (0 = desligado)" )
+RS_CVAR( rs_codeDays,				"7",		RS_HOST,	"Dias que um convite ou código de conta vale, se ninguém o usar (0 = até ser usado ou cancelado)" )
 RS_CVAR( rs_restartHour,		"-1",		CVAR_NODEFAULT,	"Hora do dia (0 a 23) em que o servidor dedicado fecha, quando não há ninguém, para o script do kit reabrir; só faz sentido com ele, que a define (-1 = nunca)" )
 RS_CVAR( rs_lang,					"pt",		CVAR_ARCHIVE|CVAR_NODEFAULT,	"Idioma dos avisos de administração na janela do servidor: pt ou en" )
 

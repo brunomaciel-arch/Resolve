@@ -335,6 +335,10 @@ const char *UI_RsServerText( int feeder, int row, int col ) {
 			Q_strcat( status, sizeof( status ), va( "%s, ", SvStr( "RS_SV_P_FREEZE" ) ) );
 		if ( bits & RS_ST_NODUEL )
 			Q_strcat( status, sizeof( status ), va( "%s, ", SvStr( "RS_SV_P_DUEL" ) ) );
+		if ( bits & RS_ST_GOD )
+			Q_strcat( status, sizeof( status ), va( "%s, ", SvStr( "RS_SV_P_GOD" ) ) );
+		if ( bits & RS_ST_VANISH )
+			Q_strcat( status, sizeof( status ), va( "%s, ", SvStr( "RS_SV_P_VAN" ) ) );
 		if ( atoi( f[3] ) )
 			Q_strcat( status, sizeof( status ), va( "%s, ", SvStr( "RS_SV_BLOCKED" ) ) );
 		if ( status[0] )
@@ -525,6 +529,8 @@ void RS_UI_ServerInit( void ) {
 	trap->Cvar_Register( &c, "ui_rsTime", "10m", CVAR_TEMP );
 	trap->Cvar_Register( &c, "ui_rsReason", "", CVAR_TEMP );
 	trap->Cvar_Register( &c, "ui_rsSay", "", CVAR_TEMP );
+	trap->Cvar_Register( &c, "ui_rsGod", "0", CVAR_TEMP );
+	trap->Cvar_Register( &c, "ui_rsVanish", "0", CVAR_TEMP );
 	trap->Cvar_Register( &c, "ui_rsBotCount", "1", CVAR_TEMP );
 	trap->Cvar_Register( &c, "ui_rsBotLevel", "3", CVAR_TEMP );
 	trap->Cvar_Register( &c, "ui_rsNewCode", "", CVAR_TEMP );

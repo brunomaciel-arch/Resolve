@@ -1805,6 +1805,8 @@ void RS_ClientThink( gentity_t *ent ) {
 			client->rs.decayMilli %= 1000;
 		}
 	}
+	if ( ps->stats[STAT_RS_POSTURE] > 0 && RS_AdminGod( &g_entities[ps->clientNum] ) )
+		ps->stats[STAT_RS_POSTURE] = 0;	// 1.3.4: rs_admin god
 	client->rs.prevPosture = ps->stats[STAT_RS_POSTURE];
 
 	// 1.3.0: a espera depois de um choque é só do golpe que chocou: o próximo já conta

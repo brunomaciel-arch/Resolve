@@ -394,8 +394,9 @@ can turn the mode off (`rs_photoOnline 0`).
 **Esc › Server** has everything to run a server from inside the game, and every button is also a command (`/rs_admin` lists them).
 
 - **Accounts by invite**, with three levels. Moderators warn, mute, freeze, kick and forbid someone from dueling. Admins also ban,
-  change maps and add bots. Owners also edit the combat rules and look after the accounts. Passwords are never sent or stored.
+  change maps, add bots, and become invincible or invisible to everyone but the staff. Owners also edit the combat rules and look after the accounts. Passwords are never sent or stored.
 - **Penalties** with a time and a reason that survive map changes, restarts and new names.
+- **Another version of Resolve only watches**, and whoever does not have the mod cannot stay (`rs_needMod`).
 - **The rules stay with the staff** unless they decide to show them (`rs_infoPublic`).
 - **Players** can call the staff (`/rs_report`) and hide someone just for themselves (`/rs_ignore`).
 - Chat antispam, welcome message, idle players to spectator and map rotation by number of players.
