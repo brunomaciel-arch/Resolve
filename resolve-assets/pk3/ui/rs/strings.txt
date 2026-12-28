@@ -36,7 +36,6 @@ RS_A_GO_D	The same map in another dimension, only with those who came in. Bots s
 RS_A_MALL	Main with every bot	Principal com todos os bots
 RS_A_MALL_D	Takes you to the Main dimension, if you are not there yet, and brings back every bot left in the Arena.	Leva você à Principal, se ainda não estiver nela, e traz de volta todos os bots que ficaram na Arena.
 RS_A_SEC	Change dimension	Trocar de dimensão
-RS_BACK	Back	Voltar
 RS_BOTS_1	Apprentice	Aprendiz
 RS_BOTS_2	Knight	Cavaleiro
 RS_BOTS_3	Master	Mestre
@@ -637,7 +636,7 @@ RS_L_MAIN	Leave	Sair
 RS_L_QUIT	Close the game	Fechar o jogo
 RS_L_TITLE	Leave the game?	Sair da partida?
 RS_MAIN_STATUS	Current rules	Regras atuais
-RS_MODE_CUSTOM	Custom (r_customwidth)	Personalizada (r_customwidth)
+RS_MODE_CUSTOM	Custom	Personalizada
 RS_MODE_DESKTOP	Desktop resolution	Resolução da área de trabalho
 RS_NAV_CREATE	Create game	Criar partida
 RS_NAV_CREATE_S	map, mode, rules and bots	mapa, modo, regras e bots
@@ -944,14 +943,10 @@ RS_TM_SPEC_D	Watch without playing.	Acompanhe sem jogar.
 RS_TRAIL_JKA	Classic (JKA)	Clássico (JKA)
 RS_TRAIL_OFF	No trail	Sem rastro
 RS_TRAIL_SHARP	Precise	Preciso
-RS_T_DESK	Desktop resolution, full screen	Resolução da área de trabalho, tela cheia
-RS_T_DESK_D	Uses your monitor's resolution, the sharpest option. Restarts the video.	Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.
 RS_T_INFO	Show screen info	Ver informações da tela
 RS_T_INFO_D	Prints the real size the game draws at in the console.	Mostra no console o tamanho real em que o jogo desenha.
 RS_T_SHARP	Sharpest image	Imagem mais nítida
 RS_T_SHARP_D	Full textures, trilinear and anisotropic filter, 4x antialiasing. Restarts the video.	Texturas no máximo, filtro trilinear e anisotrópico, antisserrilhado 4x. Reinicia o vídeo.
-RS_T_WIN	Borderless window	Janela sem borda
-RS_T_WIN_D	Window the size of the screen, with no border. Restarts the video.	Janela do tamanho da tela, sem borda. Reinicia o vídeo.
 RS_UNBOUND	empty	vazia
 RS_VC_ATT	Attack	Atacar
 RS_VC_ATT1	Attack the primary objective	Ataquem o objetivo principal

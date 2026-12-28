@@ -47,12 +47,10 @@ def tr(key, en, pt):
 
 
 # textos usados pelo código (ui_rs_paint.c)
-tr("ON", "On", "Ligado")
 tr("OFF", "Off", "Desligado")
 tr("KEYS", "Keys", "Teclas")
 tr("YES", "Yes", "Sim")
 tr("NO", "No", "Não")
-tr("BACK", "Back", "Voltar")
 tr("TAGLINE", "Timed saber combat", "Combate de sabre por tempo")
 tr("DETAIL_EMPTY", "Point at an option to see what it does.", "Aponte para uma opção para ver o que ela faz.")
 tr("SI_RULES", "Rules of this server", "Regras deste servidor")
@@ -187,8 +185,6 @@ class Menu:
 		o.append("\tfocusColor\t\t1 1 1 1")
 		o.append("\tdisableColor\t0.5 0.5 0.5 1")
 		o.append("\trsWide\t\t\t1\t\t// RESOLVE: desenhado para 1920x1080 (ui_rs.c)")
-		if self.full:
-			o.append('\tbackground\t\t"gfx/rs/ink"')
 		for p in self.props:
 			o.append("\t" + p)
 		for ev, cmds in (("onOpen", self.onOpen), ("onClose", self.onClose), ("onESC", self.onESC)):
@@ -738,7 +734,7 @@ def video_rows():
 	modes = [(tr("MODE_DESKTOP", "Desktop resolution", "Resolução da área de trabalho"), "desktop")]
 	modes += [(r.replace("x", " x "), r) for r in ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160", "2560x1080", "3440x1440",
 			  "1280x800", "1680x1050", "1920x1200", "1024x768", "1280x1024", "1600x1200")]
-	modes += [(tr("MODE_CUSTOM", "Custom (r_customwidth)", "Personalizada (r_customwidth)"), "custom")]
+	modes += [(tr("MODE_CUSTOM", "Custom", "Personalizada"), "custom")]
 	return [
 		dict(kind="sec", text=tr("S_DISPLAY", "Display", "Tela")),
 		dict(kind="multi", text=tr("O_DISP", "Display mode", "Modo de tela"), cvar="ui_rsDisplay",
@@ -1278,15 +1274,11 @@ def resolve_menu():
 	# sistema
 	section(m, CX, 190, CW, tr("C_KEYS", "Keys", "Teclas"), group="rs_keys", visible=0)
 	key_rows(m, "rs_keys", 220, bind_rows()[-1][2], 880, defaults=True)
-	scr = [("desk", tr("T_DESK", "Desktop resolution, full screen", "Resolução da área de trabalho, tela cheia"), "rs_tela",
-			tr("T_DESK_D", "Uses your monitor's resolution, the sharpest option. Restarts the video.", "Usa a resolução do monitor, a opção mais nítida. Reinicia o vídeo.")),
-		   ("win", tr("T_WIN", "Borderless window", "Janela sem borda"), "rs_tela janela",
-			tr("T_WIN_D", "Window the size of the screen, with no border. Restarts the video.", "Janela do tamanho da tela, sem borda. Reinicia o vídeo.")),
-		   ("sharp", tr("T_SHARP", "Sharpest image", "Imagem mais nítida"), "rs_tela nitida",
+	scr = [("sharp", tr("T_SHARP", "Sharpest image", "Imagem mais nítida"), "rs_tela nitida",
 			tr("T_SHARP_D", "Full textures, trilinear and anisotropic filter, 4x antialiasing. Restarts the video.", "Texturas no máximo, filtro trilinear e anisotrópico, antisserrilhado 4x. Reinicia o vídeo.")),
 		   ("info", tr("T_INFO", "Show screen info", "Ver informações da tela"), "rs_tela info",
 			tr("T_INFO_D", "Prints the real size the game draws at in the console.", "Mostra no console o tamanho real em que o jogo desenha."))]
-	rows(m, CX, 190, CW, video_rows() + [dict(kind="button", name="scr_" + k, text=l, descText=d, action=[SND, 'exec "%s"' % c]) for k, l, c, d in scr if k in ("sharp", "info")], group="rs_screen")
+	rows(m, CX, 190, CW, video_rows() + [dict(kind="button", name="scr_" + k, text=l, descText=d, action=[SND, 'exec "%s"' % c]) for k, l, c, d in scr], group="rs_screen")
 	m.add(name="rs_apply", group="rs_screen", type=T_BUTTON, style=PRIMARY, r=(1554, 896, 270, 58), visible=0, text=tr("APPLY", "Apply", "Aplicar"), descText="@RS_APPLY_D", action=[SND, 'exec "vid_restart"'])
 	detail(m)
 	hints(m, tr("HINTS_RESOLVE", "UP DOWN:choose|LEFT RIGHT:change|Esc:back", "UP DOWN:escolher|LEFT RIGHT:mudar|Esc:voltar"))
@@ -1426,8 +1418,8 @@ def vote_menu():
 	panel(m, PX, PY, PW, 352, dark="0.95")
 	m.add(name="vote", style=VOTE, r=(PX + 28, PY + 28, PW - 56, 140), decoration=True)
 	hw = (PW - 56 + 6) / 2
-	primary(m, "yes", tr("YES", "Yes", "Sim"), [SND, 'exec "vote yes"', "uiScript closeingame"], PX + 28, PY + 186, hw)
-	ghost(m, "no", tr("NO", "No", "Não"), [SND, 'exec "vote no"', "uiScript closeingame"], PX + 28 + hw - 6, PY + 186, hw, h=58)
+	primary(m, "yes", tr("YES", "Yes", "Sim"), [SND, 'exec "vote yes"', "uiScript closeingame"], PX + 28, PY + 186, hw, cvarTest="ui_rsVote", enableCvar=["1"])
+	ghost(m, "no", tr("NO", "No", "Não"), [SND, 'exec "vote no"', "uiScript closeingame"], PX + 28 + hw - 6, PY + 186, hw, h=58, cvarTest="ui_rsVote", enableCvar=["1"])
 	ghost(m, "call", tr("IG_CALLVOTE", "Call a vote", "Pedir votação"), [SND, "close ingame_vote", "open ingame_callvote"], PX + 28, PY + 268, PW - 56, h=54)
 	return m
 

@@ -10,7 +10,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript update "ui_GetName" ; uiScript rs_profileModel ; }
 		onClose { uiScript update "ui_SetName" ; }
 		onESC { play "sound/interface/esc.wav" ; close playerMenu ; open main ; }
@@ -177,7 +176,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript "getcharcvars" ; uiScript "character" ; show heads ; hide torso ; hide lower ; }
 		onESC { play "sound/interface/esc.wav" ; close playerMenu2 ; open playerMenu ; }
 		itemDef
@@ -425,7 +423,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript setsaberboxesandhilts ; uiScript "getsabercvars" ; uiScript "saber_hilt" ; uiScript "saber_color" ; uiScript "saber2_hilt" ; uiScript "saber2_color" ; uiScript getsaberhiltinfo ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript "updatesabercvars" ; close saberMenu ; open playerMenu ; }
 		itemDef
@@ -1196,7 +1193,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript rs_profileModel ; hide pf_confirm ; show pf_reset ; }
 		onESC { play "sound/interface/esc.wav" ; close playerProfile ; open main ; }
 		itemDef

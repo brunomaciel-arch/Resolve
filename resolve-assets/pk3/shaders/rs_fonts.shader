@@ -273,19 +273,6 @@ fonts/rs/rs_dispb_180
 	}
 }
 
-fonts/rs/rs_text_7
-{
-	nopicmip
-	nomipmaps
-	noTC
-	{
-		map fonts/rs/rs_text_7.png
-		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
-		rgbGen vertex
-		alphaGen vertex
-	}
-}
-
 fonts/rs/rs_text_12
 {
 	nopicmip
@@ -416,19 +403,6 @@ fonts/rs/rs_text_56
 	}
 }
 
-fonts/rs/rs_textb_7
-{
-	nopicmip
-	nomipmaps
-	noTC
-	{
-		map fonts/rs/rs_textb_7.png
-		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
-		rgbGen vertex
-		alphaGen vertex
-	}
-}
-
 fonts/rs/rs_textb_12
 {
 	nopicmip
@@ -553,19 +527,6 @@ fonts/rs/rs_textb_56
 	noTC
 	{
 		map fonts/rs/rs_textb_56.png
-		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
-		rgbGen vertex
-		alphaGen vertex
-	}
-}
-
-fonts/rs/rs_mono_7
-{
-	nopicmip
-	nomipmaps
-	noTC
-	{
-		map fonts/rs/rs_mono_7.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex

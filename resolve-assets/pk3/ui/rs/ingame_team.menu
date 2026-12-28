@@ -196,6 +196,8 @@
 			rect			728 376 255 58
 			rsStyle			4		// PRIMARY
 			text		@RS_YES
+			cvarTest		"ui_rsVote"
+			enableCvar		{ "1" }
 			visible			1
 			action { play "sound/interface/button1.wav" ; exec "vote yes" ; uiScript closeingame ; }
 		}
@@ -206,6 +208,8 @@
 			rect			977 376 255 58
 			rsStyle			5		// GHOST
 			text		@RS_NO
+			cvarTest		"ui_rsVote"
+			enableCvar		{ "1" }
 			visible			1
 			action { play "sound/interface/button1.wav" ; exec "vote no" ; uiScript closeingame ; }
 		}

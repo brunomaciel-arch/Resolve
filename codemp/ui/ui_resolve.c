@@ -274,8 +274,11 @@ void UI_RsDemoName_f( void ) {
 // /rs_menu: abre o menu de opções do Resolve (no menu principal ou no jogo)
 extern void Menu_ShowItemByName( menuDef_t *menu, const char *p, qboolean bShow );	// ui_shared.c
 
+static qboolean rsMenuFromGame;	// aberto direto do jogo (F7): ao fechar, volta ao jogo; senão, à lista do Esc
+
 void UI_RsMenu_f( void ) {
 	menuDef_t *menu;
+	const qboolean direct = Menu_GetFocused() ? qfalse : qtrue;
 
 	if ( !Menus_FindByName( RS_MENU_NAME ) )
 		UI_RsLoadMenus();
@@ -283,6 +286,7 @@ void UI_RsMenu_f( void ) {
 		trap->Print( "^3RESOLVE^7 menu nao encontrado (" RS_MENU_FILE "): confira se o zz_resolve.pk3 esta na pasta resolve.\n" );
 		return;
 	}
+	rsMenuFromGame = direct;
 	Menus_CloseAll();
 	menu = Menus_ActivateByName( RS_MENU_NAME );
 	if ( !menu )
@@ -301,6 +305,25 @@ void UI_RsMenu_f( void ) {
 			for ( j = 0; j < ARRAY_LEN( tabs ); j++ )
 				Menu_ShowItemByName( menu, va( "rs_%s", tabs[j] ), j == i ? qtrue : qfalse );
 		}
+	}
+}
+
+// Esc no menu do Resolve: um passo para trás, de onde ele foi aberto
+void UI_RsMenuClose( void ) {
+	uiClientState_t	state;
+	const qboolean	direct = rsMenuFromGame;
+
+	trap->GetClientState( &state );
+	rsMenuFromGame = qfalse;
+	Menus_CloseAll();
+	if ( state.connState < CA_ACTIVE )
+		Menus_ActivateByName( "main" );
+	else if ( !direct && Menus_FindByName( "ingame" ) )
+		Menus_ActivateByName( "ingame" );
+	else {
+		trap->Key_SetCatcher( trap->Key_GetCatcher() & ~KEYCATCH_UI );
+		trap->Key_ClearStates();
+		trap->Cvar_Set( "cl_paused", "0" );
 	}
 }
 

@@ -10,7 +10,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		outOfBoundsClick
 		onOpen { uiScript UpdateFilter ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript closeJoin ; open main ; }

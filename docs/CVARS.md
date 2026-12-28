@@ -17,6 +17,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 
 | Cvar | Default | Descrição (pt-BR) |
 |---|---|---|
+| `rs_public` | (empty) | Janela do perfeito (ms) e nível dos bots, para a lista de servidores (somente leitura) |
 | `rs_enable` | `1` | Liga (1) ou desliga (0) o combate do Resolve. Com 0, o jogo volta ao bloqueio automático do JKA |
 | `rs_debug` | `0` | Console: 1 = resultado de cada golpe, anti-spam, postura quebrada, finta; 2 = também cada aperto do bloqueio e cada golpe, com a postura |
 
@@ -211,27 +212,29 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 
 | Cvar | Default | Descrição (pt-BR) |
 |---|---|---|
-| `rs_hudStyle` | `1` | 1 = HUD completa do Resolve (Postura em cima da vida); 2 = HUD completa e a Postura no centro; 0 = HUD do JKA e a Postura no centro |
+| `rs_hudStyle` | `1` | Postura na HUD: 1 = no canto, em cima da vida; 2 = no centro, embaixo |
 | `rs_kickHint` | `0` | De uso interno: 1 = já avisou uma vez que o chute tem tecla própria |
 | `rs_hudRing` | `1` | Anel de guarda em volta da mira enquanto o bloqueio está pressionado (1 = ligado) |
 | `rs_hudPosture` | `1` | Barra de Postura (1 = ligada) |
-| `rs_hudX` | `0` | Desloca a barra de Postura (ou o canto da vida, na HUD completa) na horizontal, em pixels da tela virtual 640x480 |
-| `rs_hudY` | `0` | Desloca a barra de Postura (ou os cantos de baixo, na HUD completa) na vertical, em pixels da tela virtual 640x480 |
+| `rs_hudX` | `0` | Desloca o canto esquerdo da HUD (vida, escudo e Força) na horizontal, em pixels da tela virtual 640x480 |
+| `rs_hudY` | `0` | Desloca a HUD de baixo (os cantos e a Postura) na vertical, em pixels da tela virtual 640x480 |
 | `rs_hudEnemy` | `1` | Barra de Postura pequena sobre a cabeça dos adversários (1 = ligada) |
 | `rs_hudText` | `1` | Etiqueta de resultado abaixo da mira (PERFEITO, BLOQUEIO, RUIM) (1 = ligada) |
 | `rs_hudTextTime` | `600` | Tempo, em ms, que a etiqueta de resultado fica na tela |
 | `rs_hudFlash` | `1` | Flash no bloqueio perfeito e na postura quebrada: 0 = desligado, 1 = na borda da tela, 2 = na mira |
-| `rs_crosshair` | (empty) | Mira: nome de uma imagem de gfx/crosshairs ou caminho sem extensão. Vazio = a do jogo (cg_drawCrosshair 1 a 9). Escolha no F7, Mira |
-| `rs_crosshairColor` | `0` | Cor da mira: 0 = pelo alvo (JKA), 1 = a sua, 2 = a sua, e pelo alvo quando há alguém na mira |
+| `rs_crosshair` | (empty) | Mira: nome de uma imagem de gfx/crosshairs ou caminho sem extensão. Vazio = a do Resolve (cg_drawCrosshair 1) ou uma do jogo (2 a 9). Escolha no F7, Mira |
+| `rs_crosshairColor` | `0` | Cor da mira: 0 = pelo alvo, 1 = a sua, 2 = a sua, e pelo alvo quando há alguém na mira |
 | `rs_crosshairR` | `63` | Vermelho da sua cor de mira (0 a 255) |
 | `rs_crosshairG` | `224` | Verde da sua cor de mira (0 a 255) |
 | `rs_crosshairB` | `255` | Azul da sua cor de mira (0 a 255) |
 | `rs_crosshairAlpha` | `1` | Opacidade da mira (0.05 a 1) |
 | `rs_crosshairAttack` | `1` | Mostra a mira durante o golpe de sabre (0 = esconde) |
+| `rs_hudVehicle` | `1` | Veículo na HUD: 1 = o modelo 3D do próprio jogo, ao vivo; 2 = desenho do Resolve (speeder e nave); 0 = só as barras |
+| `rs_hudLead` | `1` | Num veículo com arma: losango à frente do alvo em movimento, onde o tiro acerta (0 desliga) |
 | `rs_hudTiming` | `0` | Modo treino: mostra o tempo exato de cada bloqueio e o histórico dos últimos 10 (1 = ligado) |
 | `rs_hudTimingHold` | `8` | Modo treino: segundos que o histórico de bloqueios fica na tela depois do último (0 = sempre) |
 | `rs_hudColorblind` | `0` | Modo daltônico: troca cores por padrões (tracejado, cheio, duplo) (1 = ligado) |
-| `rs_hudChatScale` | `1.0` | Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior; vale também na interface clássica) |
+| `rs_hudChatScale` | `1.0` | Tamanho do texto do chat (1.0 = normal; 1.5 = 50% maior) |
 | `rs_hudScale` | `1.0` | Tamanho de todos os elementos da HUD do Resolve (1.0 = normal) |
 | `rs_shake` | `1` | Tremor da câmera ao defender: cresce com a Postura e é maior no perfeito e na quebra (0 = desligado, 0.5 = leve, 1 = normal, 1.5 = forte) |
 | `rs_critSound` | `1` | Postura crítica (a partir de 80): zumbido instável do sabre e uma batida grave que acelera (1 = ligado) |
@@ -284,6 +287,5 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_pistolDebug` | `0` | Escreve no console a distância do cano da pistola à linha do tiro (para testes) |
 | `rs_aimReticle` | `1` | Mira própria de cada arma de fogo em volta do ponto: abre no ar ou correndo e mostra a carga do tiro especial (0 = só o ponto) |
 | `rs_aimDim` | `0.35` | Opacidade do ponto da mira com a arma baixa, sem mirar (1 = igual à da mira erguida) |
-| `rs_hudSelect` | `1` | Troca de armas, poderes e itens no estilo do Resolve, com a HUD completa (0 = a do JKA) |
 | `rs_holsterHold` | `400` | Segurar a tecla do sabre por estes ms guarda o cabo de verdade e deixa as mãos livres (0 = desligado, a tecla só liga e apaga) |
 | `rs_holsterStaff` | `0` | Onde fica o bastão guardado: 0 = nas costas, 1 = na cintura |

@@ -25,14 +25,14 @@ ROOT = os.path.dirname(HERE)
 # Uma imagem por tamanho do em, em pixels da tela. O desenho (codemp/ui/rs_draw.c) usa a menor
 # que seja do tamanho pedido ou maior; com passos de ~20%, a letra sempre sai um pouco reduzida
 # e nunca ampliada: nítida de 480 linhas a 4K.
-TEXT_SIZES = (7, 12, 14, 16, 18, 21, 25, 30, 36, 44, 56)
+TEXT_SIZES = (12, 14, 16, 18, 21, 25, 30, 36, 44, 56)
 DISP_SIZES = (10, 16, 19, 23, 28, 34, 42, 56, 84, 112)
 FONTS = [
 	("rs_disp", "rajdhani-latin-600-normal.ttf", DISP_SIZES),
 	("rs_dispb", "rajdhani-latin-700-normal.ttf", DISP_SIZES + (180,)),
 	("rs_text", "inter-latin-400-normal.ttf", TEXT_SIZES),
 	("rs_textb", "inter-latin-600-normal.ttf", TEXT_SIZES),
-	("rs_mono", "jetbrains-mono-latin-400-normal.ttf", (7, 12, 14, 16, 19, 23, 28, 34, 44, 56)),
+	("rs_mono", "jetbrains-mono-latin-400-normal.ttf", (12, 14, 16, 19, 23, 28, 34, 44, 56)),
 ]
 CHARS = [c for c in range(32, 127)] + [c for c in range(160, 256)]
 PAD = 3

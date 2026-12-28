@@ -2032,6 +2032,9 @@ static void CG_Draw2D( void ) {
 	CG_Draw2DScreenTints();
 	CG_RsDrawFlash();	// RESOLVE: flash de borda (perfeito / postura quebrada)
 
+	if ( trap->Key_GetCatcher() & KEYCATCH_UI )	// RESOLVE 1.3.3: com um menu aberto, a HUD não disputa espaço com ele
+		return;
+
 	if (cg.snap->ps.rocketLockIndex != ENTITYNUM_NONE && (cg.time - cg.snap->ps.rocketLockTime) > 0)
 	{
 		CG_DrawRocketLocking( cg.snap->ps.rocketLockIndex, cg.snap->ps.rocketLockTime );

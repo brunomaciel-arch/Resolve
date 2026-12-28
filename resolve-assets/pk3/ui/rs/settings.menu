@@ -10,7 +10,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_video ; show set_hint ; show set_apply ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; close all ; open main ; }
@@ -1714,7 +1713,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide set_video ; hide set_gfx ; hide set_sound ; hide set_mouse ; hide set_keys ; hide set_game ; hide set_ui ; hide keys_move ; hide keys_action ; hide keys_weapons ; hide keys_force ; hide keys_other ; hide keys_resolve ; hide set_apply ; hide set_hint ; show set_keys ; show set_keys ; show keys_move ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; close all ; open main ; }

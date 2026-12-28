@@ -395,8 +395,11 @@ void RS_UI_Frame( void ) {
 	trap->Cvar_Update( &ui_rsBgCycle );
 }
 
+static qboolean rsInGame;
+
 // conjunto de menus do Resolve: principal (ui/rs/menus.txt) e dentro do jogo (ui/rs/ingame.txt)
 const char *RS_UI_MenuSet( qboolean ingame ) {
+	rsInGame = ingame;
 	return ingame ? "ui/rs/ingame.txt" : "ui/rs/menus.txt";
 }
 
@@ -429,6 +432,8 @@ void RS_UI_MenuPostParse( menuDef_t *menu ) {
 	if ( !menu || !menu->rsWide )
 		return;
 	RS_UI_Page();
+	if ( rsInGame )
+		menu->fullScreen = qfalse;	// dentro do jogo, a partida continua à vista atrás do menu
 	menu->window.rect.x = 0;
 	menu->window.rect.y = 0;
 	menu->window.rect.w = 640;
@@ -441,6 +446,8 @@ void RS_UI_MenuPostParse( menuDef_t *menu ) {
 
 		it->rsIndex = i;
 		if ( it->rsStyle == RSS_BG || it->rsStyle == RSS_SCRIM ) {	// o fundo cobre a tela
+			if ( rsInGame )
+				it->rsStyle = RSS_SCRIM;
 			r->x = r->y = 0;
 			r->w = 640;
 			r->h = 480;

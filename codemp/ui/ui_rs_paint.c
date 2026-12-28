@@ -481,6 +481,8 @@ static void P_Hints( const itemDef_t *item, float a ) {
 	float		x = b.x + b.w;
 	int			n = 0, i, k;
 
+	if ( ( (const menuDef_t *)item->parent )->items[0]->rsStyle != RSS_SCRIM && ( (const menuDef_t *)item->parent )->items[0]->rsStyle != RSS_BG )	// jogo à vista, sem véu: só um escuro embaixo
+		RSD_PicST( RSD_Left(), RSD_Bottom() - 170.0f, RSD_RightEdge() - RSD_Left(), 170.0f, 0, 1, 1, 0, rsdImg.gradV, rsdInk, 0.85f * a );
 	Q_strncpyz( buf, P_Tr( item->text ), sizeof( buf ) );
 	for ( p = buf; p && *p && n < 8; ) {
 		entries[n++] = p;
@@ -1116,7 +1118,7 @@ static void P_Detail( itemDef_t *item, float a ) {
 	title = P_Label( f );
 	body = f->descText ? P_Tr( f->descText ) : "";
 	preview = ( f->cvar && ( !Q_stricmpn( f->cvar, "rs_hud", 6 ) || Q_stristr( f->cvar, "crosshair" ) ) && Q_stricmp( f->cvar, "rs_hudVehicle" )
-		&& Q_stricmp( f->cvar, "rs_hudChatScale" ) && Q_stricmp( f->cvar, "rs_hudDuel" ) && Q_stricmp( f->cvar, "rs_hudSelect" ) ) ? qtrue : qfalse;
+		&& Q_stricmp( f->cvar, "rs_hudChatScale" ) && Q_stricmp( f->cvar, "rs_hudDuel" ) ) ? qtrue : qfalse;
 	keys = ( f->type == ITEM_TYPE_BIND && f->cvar ) ? qtrue : qfalse;
 	code = ( f->cvar && !keys && f->type != ITEM_TYPE_BUTTON && Q_stricmpn( f->cvar, "ui_", 3 ) && f->type != ITEM_TYPE_EDITFIELD ) ? qtrue : qfalse;
 	force = ( f->type == ITEM_TYPE_OWNERDRAW && f->window.ownerDraw >= UI_FORCE_RANK_HEAL && f->window.ownerDraw <= UI_FORCE_RANK_SABERTHROW ) ? qtrue : qfalse;
@@ -1213,8 +1215,8 @@ static void P_ServerInfo( const itemDef_t *item, float a ) {
 	const box_t	b = P_Box( item );
 	const float	x = b.x + 28.0f, w = b.w - 56.0f;
 	static char	info[MAX_INFO_STRING], sys[BIG_INFO_STRING];
-	char		one[MAX_INFO_STRING], name[96];
-	const char	*map, *slash;
+	char		one[MAX_INFO_STRING], name[96], map[MAX_QPATH];	// cópias: Info_ValueForKey repete os mesmos dois espaços
+	const char	*slash;
 	qboolean	on;
 	int			i, n = 0;
 	float		y;
@@ -1225,7 +1227,7 @@ static void P_ServerInfo( const itemDef_t *item, float a ) {
 		n += trap->GetConfigString( CS_PLAYERS + i, one, sizeof( one ) ) && one[0];
 	on = atoi( Info_ValueForKey( sys, "rs_enable" ) ) ? qtrue : qfalse;
 	Q_strncpyz( name, Info_ValueForKey( info, "sv_hostname" ), sizeof( name ) );
-	map = Info_ValueForKey( info, "mapname" );
+	Q_strncpyz( map, Info_ValueForKey( info, "mapname" ), sizeof( map ) );
 	slash = strrchr( map, '/' );
 
 	P_Panel( b.x, b.y, b.w, on ? 156.0f + 4 * 44.0f + 22.0f : 220.0f, rsdCyan, 0.72f, a );
@@ -1255,6 +1257,8 @@ static void P_Vote( const itemDef_t *item, float a ) {
 	trap->GetConfigString( CS_VOTE_STRING, what, sizeof( what ) );
 	if ( trap->GetConfigString( CS_VOTE_TIME, buf, sizeof( buf ) ) )
 		start = atoi( buf );
+	if ( ( start && what[0] ) != ( DC->getCVarValue( "ui_rsVote" ) != 0.0f ) )	// Sim e Não só valem com uma votação aberta
+		trap->Cvar_Set( "ui_rsVote", start && what[0] ? "1" : "0" );
 	if ( !start || !what[0] ) {
 		P_Section( b.x, b.y, w, P_Str( "RS_VT_TITLE" ), rsdCyan, a );
 		RSD_Text( RSF_BOLD, 34.0f, b.x, b.y + 62.0f, RSD_LEFT, 0.0f, rsdWhite, 0.8f * a, 0, P_Str( "RS_VT_NONE" ) );

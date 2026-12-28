@@ -1424,6 +1424,7 @@ void UI_RsLoadMenus( void );	// RESOLVE: ui_resolve.c
 void UI_RsPlayDemo( const char *name );	// RESOLVE 1.2.0
 void UI_RsDefaultKeys( void );	// RESOLVE: ui_resolve.c
 void UI_RsApplyPreset( void );
+void UI_RsMenuClose( void );
 void UI_RsProfileFrame( void );	// RESOLVE 1.3.1: ui_resolve.c
 void UI_RsProfileReset( void );
 void UI_RsProfileModel( void );
@@ -6209,17 +6210,7 @@ static void UI_RunMenuScript(char **args)
 		} else if (Q_stricmp(name, "rs_defaultKeys") == 0) {	// RESOLVE: teclas recomendadas (aba RESOLVE do menu de teclas)
 			UI_RsDefaultKeys();
 		} else if (Q_stricmp(name, "rs_close") == 0) {	// RESOLVE: fecha o menu do Resolve (volta ao jogo ou ao menu principal)
-			uiClientState_t	rsState;
-			trap->GetClientState( &rsState );
-			Menus_CloseAll();
-			if ( rsState.connState >= CA_ACTIVE ) {
-				trap->Key_SetCatcher( trap->Key_GetCatcher() & ~KEYCATCH_UI );
-				trap->Key_ClearStates();
-				trap->Cvar_Set( "cl_paused", "0" );
-			}
-			else {
-				Menus_ActivateByName( "main" );
-			}
+			UI_RsMenuClose();
 		} else if (Q_stricmp(name, "closeingame") == 0) {
 			trap->Key_SetCatcher( trap->Key_GetCatcher() & ~KEYCATCH_UI );
 			trap->Key_ClearStates();
@@ -10124,7 +10115,7 @@ void UI_KeyEvent( int key, qboolean down ) {
 	if (Menu_Count() > 0) {
 		menuDef_t *menu = Menu_GetFocused();
 		if (menu) {
-			if (key == A_ESCAPE && down && !Menus_AnyFullScreenVisible()) {
+			if (key == A_ESCAPE && down && !Menus_AnyFullScreenVisible() && !(menu->rsWide && menu->onESC)) {	// RESOLVE 1.3.3: Esc volta um passo
 				Menus_CloseAll();
 			} else {
 				Menu_HandleKey(menu, key, down );

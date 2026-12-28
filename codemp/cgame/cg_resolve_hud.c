@@ -6,7 +6,7 @@ RESOLVE — HUD a pé e feedback do combate (refinada na 1.3.3)
      normal, ruim), que acendem com o tempo, e uma ponta que mostra onde ele
      está. Losango âmbar em cima = ataque rápido armado. Depois de um perfeito,
      o anel âmbar que se fecha é o tempo do contra-ataque.
-  2. Postura (rs_hudStyle 2, padrão: no centro, embaixo; 1: em cima da vida).
+  2. Postura (rs_hudStyle 1: em cima da vida; 2: no centro, embaixo).
      Zona de 80 a 100 tingida, realce branco do que acabou de subir, e o fio
      de baixo com a espera até ela começar a cair (vermelho = travada).
   3. Canto da esquerda: cristal na cor do estilo de luta, vida, escudo e Força,

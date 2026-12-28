@@ -10,7 +10,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { setcvartocvar password g_password ; uiScript loadArenas ; uiScript setBotButtons ; uiscript clampmaxplayers ; uiscript checkservername ; }
 		onESC { play "sound/interface/esc.wav" ; close createserver ; open main ; }
 		itemDef
@@ -693,7 +692,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript setui_dualforcepower ; }
 		onESC { play "sound/interface/esc.wav" ; close advancedcreateserver ; open createserver ; }
 		itemDef
@@ -1038,7 +1036,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript loadArenas ; uiScript checkforsiege ; }
 		onESC { play "sound/interface/esc.wav" ; close quickgame ; open main ; }
 		itemDef

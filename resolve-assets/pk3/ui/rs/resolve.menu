@@ -10,7 +10,6 @@
 		focusColor		1 1 1 1
 		disableColor	0.5 0.5 0.5 1
 		rsWide			1		// RESOLVE: desenhado para 1920x1080 (ui_rs.c)
-		background		"gfx/rs/ink"
 		onOpen { uiScript loadControls ; uiScript rs_displayGet ; hide rs_rules ; hide rs_combat ; hide rs_feel ; hide rs_guns ; hide rs_pistol ; hide rs_hud ; hide rs_crosshair ; hide rs_fx ; hide rs_camera ; hide rs_duel ; hide rs_arena ; hide rs_keys ; hide rs_screen ; show rs_rules ; }
 		onClose { uiScript saveControls ; }
 		onESC { play "sound/interface/esc.wav" ; uiScript rs_close ; }
