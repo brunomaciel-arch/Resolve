@@ -32,6 +32,7 @@ Server administration: accounts for the staff, tools inside the game, and a kit 
 - In your own game nothing changes: you are the owner, with no account needed.
 
 ### Fixed
+- **"POSTURE BROKEN" and "DISARMED" over other players** no longer show through walls or from far away: they follow the same rule as the Posture bar.
 - **Linux**: the modules now open on Debian 12 and Ubuntu 22.04. Since 1.3.3 they needed a newer system.
 
 ## [1.3.3] - 2026-12-28

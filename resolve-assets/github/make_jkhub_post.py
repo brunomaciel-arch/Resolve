@@ -210,6 +210,7 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 - /rs_report calls the staff, and /rs_ignore hides someone just for you.
 - Chat antispam, welcome message, idle players to spectator and map rotation by number of players.
 - A dedicated server kit: one-script installer for a Linux VPS, and scripts that reopen, back up and update the server.
+- "Posture broken" over other players no longer shows through walls or from far away.
 - Linux: the mod now opens on Debian 12 and Ubuntu 22.04.
 ## 1.3.3
 - The whole HUD and every menu redrawn, sharp from 640x480 to 4K, with a vehicle HUD that shows the game's own 3D models.

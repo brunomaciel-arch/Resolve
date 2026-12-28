@@ -1417,20 +1417,40 @@ static void RS_DrawLabel( void ) {
 	RSD_Text( RSF_TEXT, 18.0f, 960.0f, y + 28.0f, RSD_MID, 0.0f, rsWhite, 0.9f * alpha, RSD_SHADOW, rsHud.label.detail );
 }
 
+/*
+O ponto da tela acima da cabeça de alguém, se EU o vejo: nada do que o Resolve escreve sobre
+os outros passa por parede. maxDist 0 = qualquer distância. O evento de combate vai para o mapa
+inteiro, então quem não está na foto do servidor (longe, em outra dimensão) também fica de fora.
+*/
+#define RS_HEAD_DIST	700.0f
+
+static qboolean RS_OverHead( int num, float maxDist, float *x, float *y ) {
+	const centity_t	*cent = &cg_entities[num];
+	vec3_t			head;
+	trace_t			tr;
+
+	if ( !cent->currentValid || CG_RsUnseen( num ) )
+		return qfalse;
+	VectorCopy( cent->lerpOrigin, head );
+	head[2] += 50.0f;
+	if ( maxDist > 0.0f && Distance( head, cg.refdef.vieworg ) > maxDist )
+		return qfalse;
+	CG_Trace( &tr, cg.refdef.vieworg, NULL, NULL, head, cg.snap->ps.clientNum, CONTENTS_SOLID );
+	return ( tr.fraction >= 1.0f && CG_WorldCoordToScreenCoordFloat( head, x, y ) ) ? qtrue : qfalse;
+}
+
 static void RS_DrawFloaters( void ) {
 	int i;
 
 	for ( i = 0; i < RS_MAX_FLOATERS; i++ ) {
 		rsFloater_t	*f = &rsHud.floaters[i];
 		const int	age = cg.time - f->startTime;
-		vec3_t		org;
 		float		x, y, alpha;
 
-		if ( !f->text[0] || age < 0 || age > 900 || CG_RsUnseen( f->entityNum ) )
+		if ( !f->text[0] || age < 0 || age > 900 )
 			continue;
-		VectorCopy( cg_entities[f->entityNum].lerpOrigin, org );
-		org[2] += 50.0f;
-		if ( !CG_WorldCoordToScreenCoordFloat( org, &x, &y ) )
+		// o "+N" é a resposta do meu próprio golpe ou tiro: vale de longe também; os avisos, não
+		if ( !RS_OverHead( f->entityNum, f->text[0] == '+' ? 0.0f : RS_HEAD_DIST, &x, &y ) )
 			continue;
 		RSD_View( RSD_MID, RSD_MID, 1.0f, 0.0f, 0.0f );
 		RSD_FromVirtual( &x, &y );
@@ -1506,8 +1526,8 @@ static void RS_DrawHistory( void ) {
 Postura sobre a cabeça dos outros (rs_hudEnemy)
 
 O servidor manda a postura de cada jogador e NPC em 7 bits do entityState
-(RS_PackPosture). Só aparece com ela acima de 0 ou quebrada, até 700 unidades,
-e com a cabeça à vista.
+(RS_PackPosture). Só aparece com ela acima de 0 ou quebrada, e com a cabeça à
+vista e perto (RS_OverHead).
 */
 static void RS_DrawEnemyBars( void ) {
 	const int	me = cg.snap->ps.clientNum;
@@ -1517,26 +1537,19 @@ static void RS_DrawEnemyBars( void ) {
 	for ( i = 0; i < cg.snap->numEntities; i++ ) {
 		const entityState_t	*es = &cg.snap->entities[i];
 		centity_t			*cent;
-		vec3_t				head;
-		trace_t				tr;
 		float				x, y, frac, alpha;
 		qboolean			broken;
 		const float			*col;
 
-		if ( ( es->eType != ET_PLAYER && es->eType != ET_NPC ) || es->number == me || ( es->eFlags & EF_DEAD ) || CG_RsUnseen( es->number ) )
+		if ( ( es->eType != ET_PLAYER && es->eType != ET_NPC ) || es->number == me || ( es->eFlags & EF_DEAD ) )
 			continue;
 		cent = &cg_entities[es->number];
 		broken = cent->currentState.userInt1 ? qtrue : qfalse;
 		frac = broken ? 1.0f : RS_UnpackPosture( &cent->currentState );
 		if ( frac <= 0.0f )
 			continue;
-		VectorCopy( cent->lerpOrigin, head );
-		head[2] += 50.0f;
-		if ( Distance( head, cg.refdef.vieworg ) > 700.0f )
+		if ( !RS_OverHead( es->number, RS_HEAD_DIST, &x, &y ) )
 			continue;
-		CG_Trace( &tr, cg.refdef.vieworg, NULL, NULL, head, me, CONTENTS_SOLID );
-		if ( tr.fraction < 1.0f || !CG_WorldCoordToScreenCoordFloat( head, &x, &y ) )
-			continue;	// atrás de uma parede ou fora da tela
 
 		RSD_View( RSD_MID, RSD_MID, 1.0f, 0.0f, 0.0f );
 		RSD_FromVirtual( &x, &y );

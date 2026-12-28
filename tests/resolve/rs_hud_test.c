@@ -283,6 +283,7 @@ int main( void ) {
 	CG_RsResetHUD();
 	CG_RsRegisterMedia();
 	player( 100, 0, 100, 0, -1 );
+	cg_entities[1].currentValid = qtrue;
 
 	/* HUD completa (padrão): vida, Força, cristal e o canto direito */
 	draw();
@@ -473,7 +474,7 @@ int main( void ) {
 		memset( &snap.entities[0], 0, sizeof( entityState_t ) );
 		snap.entities[0].number = 1; snap.entities[0].eType = ET_PLAYER;
 		RS_PackPosture( &snap.entities[0], &other );
-		cg_entities[1].currentState = snap.entities[0];
+		cg_entities[1].currentState = snap.entities[0]; cg_entities[1].currentValid = qtrue;
 		VectorSet( cg_entities[1].lerpOrigin, 100, 0, 0 );
 		VectorClear( cg.refdef.vieworg );
 		setcv( &rs_hudEnemy, "0" ); draw(); before = pics;
@@ -495,6 +496,11 @@ int main( void ) {
 		snap.numEntities = 0; draw(); hidden = count( "QUEBRADA|" ); snap.numEntities = 1;	/* o que é da minha própria Postura */
 		ev( RS_EV_BREAK, 1, 0, 0, 0, 0, 0 ); draw();
 		CHECK( strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden + 2, "à vista: nome, aviso da barra e o que sobe (%s)", allText );
+		/* 1.3.4: o aviso que sobe não passa por parede, nem de longe, nem de quem não está na foto do servidor */
+		traceFraction = 0.5f; draw(); CHECK( !strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden, "atrás de uma parede: nem barra nem aviso (%s)", allText ); traceFraction = 1.0f;
+		VectorSet( cg_entities[1].lerpOrigin, 900, 0, 0 ); draw(); CHECK( count( "QUEBRADA|" ) == hidden, "longe: sem aviso (%s)", allText ); VectorSet( cg_entities[1].lerpOrigin, 100, 0, 0 );
+		cg_entities[1].currentValid = qfalse; draw(); CHECK( count( "QUEBRADA|" ) == hidden, "fora da foto do servidor: sem aviso (%s)", allText ); cg_entities[1].currentValid = qtrue;
+		draw(); CHECK( count( "QUEBRADA|" ) == hidden + 2, "de volta à vista: aparece (%s)", allText );
 		cg_entities[1].currentState.trickedentindex = 1 << 0; draw();
 		CHECK( !strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden, "truque mental em mim: nada sobre ele (%s)", allText );
 		cg_entities[0].currentState.forcePowersActive = 1 << FP_SEE; draw();
