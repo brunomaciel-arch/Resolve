@@ -101,7 +101,7 @@ shows the map's artwork, and the Character menus show your 3D character and sabe
   sides (240°) can be blocked; hits from behind always land.
 - **Posture.** Defending fills your Posture bar; attacking is free. A perfect block barely costs you
   (+3) and pushes the attacker's posture up (+20) while staggering him for 0.4 s. Posture drains
-  again 3 s after the last hit, 3 points per second.
+  again 3 s after the last hit, 5 points per second.
 - **Broken posture.** A full bar leaves you open for 1.5 s: no blocking, no attacking, and the next
   hit is a **decisive blow** (+50% damage). The blow shoves you to the side it was going, and 0.6 s
   later you can walk again and try to get away from it. Your bar **stays full** afterwards: 1 s after the

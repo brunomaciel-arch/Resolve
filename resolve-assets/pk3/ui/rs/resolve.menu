@@ -677,7 +677,7 @@
 			rsStyle			3		// ROW
 			text		@RS_CB_DECAY
 			cvar		"rs_postureDecay"
-			cvarFloatList	{ @RS_CB_D1 1 @RS_CB_D2 2 @RS_CB_D3 3 @RS_CB_D4 4 @RS_CB_D5 5 @RS_CB_D6 6 }
+			cvarFloatList	{ @RS_CB_D1 1 @RS_CB_D2 2 @RS_CB_D3 3 @RS_CB_D4 4 @RS_CB_D5 5 @RS_CB_D6 6 @RS_CB_D7 7 @RS_CB_D8 8 @RS_CB_D9 9 @RS_CB_D10 10 }
 			descText		@RS_CB_DECAY_D
 			visible			0
 			action { play "sound/interface/button1.wav" ; }

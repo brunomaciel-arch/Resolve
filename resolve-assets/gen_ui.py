@@ -954,7 +954,7 @@ def combat_rows():
 			  "Postura com que você sai. 1 s depois ela cai 15 pontos por segundo, metade golpeando. Ser atacado ou defendido trava a queda pela espera abaixo.")),
 		  (T_MULTI, tr("CB_DELAY", "Starts after", "Começa depois de"), dict(cvar="rs_postureDelay", cvarFloatList=secs(1000, 1500, 2000, 2500, 3000, 3500, 4000)),
 		   tr("CB_DELAY_D", "Time without gaining Posture before it starts to fall.", "Tempo sem ganhar Postura até ela começar a cair.")),
-		  (T_MULTI, tr("CB_DECAY", "Falls per second", "Cai por segundo"), dict(cvar="rs_postureDecay", cvarFloatList=[(tr("CB_D%d" % n, str(n), str(n)), n) for n in range(1, 7)]),
+		  (T_MULTI, tr("CB_DECAY", "Falls per second", "Cai por segundo"), dict(cvar="rs_postureDecay", cvarFloatList=[(tr("CB_D%d" % n, str(n), str(n)), n) for n in range(1, 11)]),
 		   tr("CB_DECAY_D", "Faster in guard standing still or walking; slower running, swinging or wounded.", "Mais rápido na guarda, parado ou devagar; mais lento correndo, golpeando ou ferido."))]
 
 

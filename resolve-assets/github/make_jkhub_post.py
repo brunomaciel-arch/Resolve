@@ -39,7 +39,7 @@ Hold block (right mouse button with the recommended keys). What happens depends 
 The saber follows the incoming swing on its own, so blocking is about timing and not aim. The guard covers 240 degrees: the front and the sides. Hits from behind always land.
 
 ## Posture
-- **Blocking fills your bar, and regular attacks are free.** Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 3 s after the last hit, 3 points per second, slower while you run or attack and when you are low on health.
+- **Blocking fills your bar, and regular attacks are free.** Being perfectly blocked, clashes, quick attacks and special moves also add to it. It starts to drain 3 s after the last hit, 5 points per second, slower while you run or attack and when you are low on health.
 - **A full bar breaks your guard:** you are open for 1.5 s, with no blocking, attacking or Force, and the next hit is a **decisive blow** with 50% more damage. The blow shoves you to the side it was going, and after 0.6 s you can walk again and try to get away. Your bar stays full, starts to drain 1 s later at 15 points per second, and freezes for 3 s whenever you are attacked or your own swing is blocked. With a full bar any gain breaks you again, except your own perfect block.
 - **Blades meet:** on a block, the two sabers really touch, with sparks and sound where they cross, a short pause and a recoil of the whole body. All optional.
 - **You feel the guard:** the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.

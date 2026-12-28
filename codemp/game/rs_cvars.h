@@ -90,7 +90,7 @@ RS_CVAR( rs_interrupt,			"1",		RS_RULE,	"Interrupção: golpe que acerta alguém
 // --- Postura -----------------------------------------------------------------
 RS_CVAR( rs_postureMax,			"100",		RS_RULE,	"Postura máxima. O jogador nasce com 0; ao chegar no máximo, a postura quebra" )
 RS_CVAR( rs_attackPosture,		"0",		RS_RULE,	"Postura que um golpe comum dá a quem golpeia (0 = de graça)" )
-RS_CVAR( rs_postureDecay,			"3",		RS_RULE,	"Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar" )
+RS_CVAR( rs_postureDecay,			"5",		RS_RULE,	"Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar" )
 RS_CVAR( rs_postureDelay,			"3000",		RS_RULE,	"Depois de ganhar postura, quantos ms até ela começar a cair" )
 RS_CVAR( rs_postureDecayHeavy,	"150",		RS_RULE,	"Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido" )
 RS_CVAR( rs_postureDecayMoving,	"50",		RS_RULE,	"Porcentagem da queda correndo ou atacando. 50 = cai a metade" )

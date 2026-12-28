@@ -87,7 +87,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 |---|---|---|
 | `rs_postureMax` | `100` | Postura máxima. O jogador nasce com 0; ao chegar no máximo, a postura quebra |
 | `rs_attackPosture` | `0` | Postura que um golpe comum dá a quem golpeia (0 = de graça) |
-| `rs_postureDecay` | `3` | Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar |
+| `rs_postureDecay` | `5` | Pontos de postura que caem por segundo, com vida cheia e sem correr nem atacar |
 | `rs_postureDelay` | `3000` | Depois de ganhar postura, quantos ms até ela começar a cair |
 | `rs_postureDecayHeavy` | `150` | Porcentagem da queda na guarda pesada (andando devagar ou parado). 150 = cai 50% mais rápido |
 | `rs_postureDecayMoving` | `50` | Porcentagem da queda correndo ou atacando. 50 = cai a metade |

@@ -104,7 +104,7 @@ int main( void ) {
 	/* 3. configuração de antes, com tudo salvo, aberta direto numa versão futura */
 	cfg[0] = 0; for ( i = 0; oldRules[i].name; i++ ) Q_strcat( cfg, sizeof( cfg ), va( "%s=%s\n", oldRules[i].name, !strcmp( oldRules[i].name, "rs_pbWindow" ) ? "200" : oldRules[i].def ) );
 	start(); menu( next ); n = RS_DropOldDefaults( next, oldRules );
-	CHECK( n == 4 /* e, na 1.3.3, rs_blockPoorDamage de 50 para 25 e rs_heavyPoorDamage de 25 para 12.5 */ && !strcmp( val( "rs_heavyPoorDamage" ), "12.5" ) && !strcmp( val( "rs_blockPoorDamage" ), "25" ) && !strcmp( val( "rs_breakDecay" ), "20" ) && !strcmp( val( "rs_breakTime" ), "1800" ) && !strcmp( val( "rs_pbWindow" ), "200" ), "antiga para futura: %d, %s, %s, %s", n, val( "rs_breakDecay" ), val( "rs_breakTime" ), val( "rs_pbWindow" ) );
+	CHECK( n == 5 /* e, na 1.3.3, rs_blockPoorDamage de 50 para 25, rs_heavyPoorDamage de 25 para 12.5 e rs_postureDecay de 3 para 5 */ && !strcmp( val( "rs_heavyPoorDamage" ), "12.5" ) && !strcmp( val( "rs_blockPoorDamage" ), "25" ) && !strcmp( val( "rs_breakDecay" ), "20" ) && !strcmp( val( "rs_breakTime" ), "1800" ) && !strcmp( val( "rs_pbWindow" ), "200" ), "antiga para futura: %d, %s, %s, %s", n, val( "rs_breakDecay" ), val( "rs_breakTime" ), val( "rs_pbWindow" ) );
 	RS_RememberRules( next ); quit(); CHECK( !strcmp( cfg, "rs_pbWindow=200\nrs_mine1=rs_pbWindow 200;\n" ), "e fica salvo só o escolhido: %s", cfg );
 
 	/* 4. o mesmo número escrito de outro jeito não é escolha */

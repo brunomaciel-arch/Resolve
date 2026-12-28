@@ -105,7 +105,7 @@ principal mostra as fotos dos mapas, e os menus de Personagem, o seu personagem 
   ter defendido nada não renova a guarda: o tempo dela continua, sem perfeito. Quem defendeu um golpe de sabre pode reapertar
   na hora, com a guarda nova e direito ao perfeito.
 - **Postura.** Defender enche a sua barra; atacar é de graça. Ela volta a cair 3 s depois do último
-  ganho, 3 pontos por segundo.
+  ganho, 5 pontos por segundo.
 - **Postura quebrada.** Barra cheia deixa você aberto por 1,5 s: sem bloquear nem atacar, e o próximo
   golpe é **decisivo** (+50% de dano). O golpe joga você para o lado aonde ia, e 0,6 s depois já dá para
   andar e tentar fugir dele. A barra **continua cheia** depois: 1 s após a quebra ela começa a cair, 15 pontos por

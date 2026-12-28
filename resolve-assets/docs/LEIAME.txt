@@ -164,7 +164,7 @@ POSTURA
 -------
 - Comeca em 0 e vai ate 100. So quem DEFENDE enche a barra; atacar e de
   graca, e golpe no corpo tira vida sem mexer na postura.
-- Ela esvazia sozinha 3 s depois da ultima subida, 3 pontos por segundo (mais
+- Ela esvazia sozinha 3 s depois da ultima subida, 5 pontos por segundo (mais
   rapido na guarda, parado ou devagar, mais devagar correndo, atacando ou com
   pouca vida).
 - Barra cheia = POSTURA QUEBRADA: o sabre e jogado para cima e voce fica
@@ -546,7 +546,7 @@ COMANDOS E AJUSTES
 /rs_cam nome        camera: padrao, ombro, cinematica ou duelo
 Todos os numeros das regras sao cvars rs_* do servidor. Exemplos:
   /rs_pbWindow 200          janela do perfeito maior
-  /rs_postureDecay 6        postura esvazia duas vezes mais rapido
+  /rs_postureDecay 10       postura esvazia duas vezes mais rapido
   /rs_breakTime 2000        postura quebrada dura mais
   /rs_breakMode 1           postura quebrada tambem desarma (2 = queda)
   /rs_quickAttack 0         desliga o ataque rapido

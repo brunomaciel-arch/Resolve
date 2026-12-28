@@ -161,7 +161,7 @@ POSTURE
 -------
 - Starts at 0 and goes up to 100. Only DEFENDING fills it; attacking is
   free, and body hits take health without touching posture.
-- It drains on its own 3 s after the last rise, 3 points per second (faster in
+- It drains on its own 3 s after the last rise, 5 points per second (faster in
   guard, standing or walking slowly, slower while running, attacking or low on
   health).
 - Full bar = POSTURE BROKEN: the saber is thrown up and you are open for
@@ -543,7 +543,7 @@ COMMANDS AND TWEAKS
 /rs_cam name        camera: padrao, ombro, cinematica or duelo
 Every rule number is a server rs_* cvar. Examples:
   /rs_pbWindow 200          bigger perfect window
-  /rs_postureDecay 6        posture drains twice as fast
+  /rs_postureDecay 10       posture drains twice as fast
   /rs_breakTime 2000        broken posture lasts longer
   /rs_breakMode 1           broken posture also disarms (2 = knockdown)
   /rs_quickAttack 0         no quick attack

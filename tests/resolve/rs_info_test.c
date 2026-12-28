@@ -158,8 +158,8 @@ int main( int argc, char **argv ) {
 	/* 1.3.2: recuperação da Postura mais lenta: padrão antigo, par do Hardcore antigo e escolhas da pessoa */
 	{
 		static const struct { const char *delay, *decay, *mark; int wantDelay, wantDecay; } c[] = {
-			{ "2000", "3", "131", 3000, 3 }, { "2500", "2", "131", 3500, 1 }, { "1500", "5", "0", 1500, 5 }, { "4000", "3", "131", 4000, 3 }, { "2500", "3", "131", 2500, 3 },
-			{ "2000", "3", "132", 2000, 3 }, { "3000", "2", "132", 3000, 3 }, { "3000", "2", "132.2", 3000, 3 }, { "3000", "2", "132.3", 3000, 2 }, { "3000", "2", "0", 3000, 2 }, { "3500", "1", "132.2", 3500, 1 },
+			{ "2000", "3", "131", 3000, 5 }, { "2500", "2", "131", 3500, 1 }, { "1500", "5", "0", 1500, 5 }, { "4000", "3", "131", 4000, 5 }, { "2500", "3", "131", 2500, 5 },
+			{ "2000", "3", "132", 2000, 5 }, { "3000", "2", "132", 3000, 5 }, { "3000", "2", "132.2", 3000, 5 }, { "3000", "2", "132.3", 3000, 2 }, { "3000", "2", "0", 3000, 2 }, { "3500", "1", "132.2", 3500, 1 },
 		};
 		int k;
 		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) {
@@ -174,7 +174,7 @@ int main( int argc, char **argv ) {
 		for ( k = 0; k < (int)ARRAY_LEN( c ); k++ ) { svPut( "rs_breakTime", c[k].v ); savedInit( "130", "130", c[k].mark ); CHECK( rsParams.rs_breakTime == c[k].want, "quebra salva %s (marca %s): %d", c[k].v, c[k].mark, rsParams.rs_breakTime ); }
 	}
 	{	/* regras salvas pela 0.3.x (o caso do Bruno, openjk.cfg de 27/12): tudo vai ao padrão. Sem os dois sinais juntos, são escolhas e ficam */
-		static const char *old[][3] = { { "rs_blockArc", "180", "240" }, { "rs_postureDecayHeavy", "200", "150" }, { "rs_postureDecay", "10", "3" }, { "rs_postureDelay", "1000", "3000" },
+		static const char *old[][3] = { { "rs_blockArc", "180", "240" }, { "rs_postureDecayHeavy", "200", "150" }, { "rs_postureDecay", "10", "5" }, { "rs_postureDelay", "1000", "3000" },
 			{ "rs_quickAttackCut", "50", "0" }, { "rs_breakTime", "1500", "1500" }, { "rs_botSkill", "2", "0" } };
 		/* todo padrão que já saiu num pacote e mudou precisa de troca: aqui, o 8 do pacote de 27/12 */
 		svPut( "rs_breakDecay", "8" ); savedInit( "130", "130", "132.2" ); CHECK( rsParams.rs_breakDecay == 15, "queda depois da quebra salva em 8: %d", rsParams.rs_breakDecay );

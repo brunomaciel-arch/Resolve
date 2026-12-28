@@ -84,11 +84,15 @@ RS_CB_C6	6, 12, 18, 24...	6, 12, 18, 24...
 RS_CB_COST	Feint cost	Custo da finta
 RS_CB_COST_D	Posture each feint in a row costs. After 3 s without feinting it goes back to the first.	Postura que cada finta seguida custa. Depois de 3 s sem fintar, volta ao custo da primeira.
 RS_CB_D1	1	1
+RS_CB_D10	10	10
 RS_CB_D2	2	2
 RS_CB_D3	3	3
 RS_CB_D4	4	4
 RS_CB_D5	5	5
 RS_CB_D6	6	6
+RS_CB_D7	7	7
+RS_CB_D8	8	8
+RS_CB_D9	9	9
 RS_CB_DECAY	Falls per second	Cai por segundo
 RS_CB_DECAY_D	Faster in guard standing still or walking; slower running, swinging or wounded.	Mais rápido na guarda, parado ou devagar; mais lento correndo, golpeando ou ferido.
 RS_CB_DELAY	Starts after	Começa depois de

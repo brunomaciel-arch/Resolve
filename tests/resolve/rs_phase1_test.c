@@ -108,7 +108,7 @@ int main( void ) {
 			{ "rs_pbMashLock", "400" }, { "rs_pbSelf", "3" }, { "rs_pbAttacker", "20" },
 			{ "rs_blockNormalPosture", "15" }, { "rs_blockPoorPosture", "40" }, { "rs_blockPoorDamage", "25" }, { "rs_heavyPoorDamage", "12.5" },
 			{ "rs_attackPosture", "0" }, { "rs_postureMax", "100" }, { "rs_breakTime", "1500" }, { "rs_breakMode", "0" },
-			{ "rs_breakDelay", "1000" }, { "rs_breakDecay", "15" }, { "rs_breakDecaySwing", "50" }, { "rs_breakBlocked", "1" }, { "rs_breakPosture", "100" }, { "rs_postureDecay", "3" }, { "rs_postureDelay", "3000" }, { "rs_clashPosture", "10" },
+			{ "rs_breakDelay", "1000" }, { "rs_breakDecay", "15" }, { "rs_breakDecaySwing", "50" }, { "rs_breakBlocked", "1" }, { "rs_breakPosture", "100" }, { "rs_postureDecay", "5" }, { "rs_postureDelay", "3000" }, { "rs_clashPosture", "10" },
 			{ "rs_autoParry", "1" }, { "rs_quickAttack", "1" }, { "rs_quickAttackPosture", "10" }, { "rs_quickAttackCut", "0" }, { "rs_blockArc", "240" },
 			{ "rs_specialPosture", "20" }, { "rs_specialOpening", "1000" }, { "rs_feintLimit", "85" }, { "rs_feintPosture", "4" }, { "rs_kickWait", "5000" }, { "rs_kickPerfect", "15" }, { "rs_kickPosture", "5" }, { "rs_kickRoll", "400" }, { "rs_heavyStill", "0" },
 			{ "rs_counterWindow", "600" }, { "rs_counterBonus", "25" }, { "rs_disarmPosture", "80" },

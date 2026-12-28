@@ -140,7 +140,7 @@ static void test_decay( void ) {
 	rsParams_t p;
 	RS_ParamsDefault( &p );
 
-	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 3000, "padrão: 3/s" );
+	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 5000, "padrão: 5/s" );
 	/* as contas, com 2 pontos por segundo, parado, vida cheia: 2000 milésimos */
 	p.rs_postureDecay = 2;
 	CHECK( RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) == 2000, "parado: 2/s (veio %d)", RS_PostureDecay( 1000, qfalse, qfalse, 100, 100, &p ) );

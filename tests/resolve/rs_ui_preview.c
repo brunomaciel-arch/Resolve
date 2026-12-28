@@ -152,7 +152,7 @@ static int GetConfigString( int idx, char *b, int sz ) {
 		Q_strncpyz( b, idx >= CS_PLAYERS && idx < CS_PLAYERS + 9 ? "n" : "", sz );
 		return b[0] ? 1 : 0;
 	} else
-		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\150\\rs_blockNormalMax\\2000\\rs_postureDecay\\3\\rs_breakTime\\1500", sz );
+		Q_strncpyz( b, "\\rs_enable\\1\\rs_pbWindow\\150\\rs_blockNormalMax\\2000\\rs_postureDecay\\5\\rs_breakTime\\1500", sz );
 	return 1;
 }
 static void PrintImpl( const char *fmt, ... ) { va_list a; if ( strstr( fmt, "neither name or group" ) ) return; va_start( a, fmt ); vfprintf( stderr, fmt, a ); va_end( a ); }
@@ -475,7 +475,7 @@ int main( int argc, char **argv ) {
 	CvSet( "name", "^5Peregrino" );
 	CvSet( "model", "kyle/default" );
 	CvSet( "rs_pbWindow", "150" ); CvSet( "rs_botSkill", "0" ); CvSet( "rs_hudStyle", "2" ); CvSet( "ui_rsPreset", "2" );
-	CvSet( "rs_blockNormalMax", "2000" ); CvSet( "rs_postureDecay", "3" ); CvSet( "rs_breakDamageBonus", "50" );
+	CvSet( "rs_blockNormalMax", "2000" ); CvSet( "rs_postureDecay", "5" ); CvSet( "rs_breakDamageBonus", "50" );
 	CvSet( "rs_hudRing", "1" ); CvSet( "rs_hudPosture", "1" ); CvSet( "rs_hudEnemy", "1" ); CvSet( "rs_hudText", "1" );
 	CvSet( "rs_hudScale", "1" ); CvSet( "rs_hudChatScale", "1" ); CvSet( "r_mode", "-2" ); CvSet( "r_fullscreen", "1" ); CvSet( "com_maxfps", "125" );
 	CvSet( "cg_fov", "97" ); CvSet( "r_gamma", "1.2" ); CvSet( "s_volume", "0.8" ); CvSet( "s_musicvolume", "0.25" );
