@@ -1232,8 +1232,10 @@ static void P_ServerInfo( const itemDef_t *item, float a ) {
 
 	P_Panel( b.x, b.y, b.w, on ? 156.0f + 4 * 44.0f + 22.0f : 220.0f, rsdCyan, 0.72f, a );
 	P_FitText( RSF_BOLD, 30.0f, x, b.y + 52.0f, RSD_LEFT, w, rsdWhite, a, RSD_STRIP, name[0] ? name : "Jedi Academy" );
-	P_FitText( RSF_TEXT, 20.0f, x, b.y + 86.0f, RSD_LEFT, w, rsdWhite, 0.84f * a, 0,
-		va( "%s  ·  %s  ·  %s", slash ? slash + 1 : map, P_Gametype( atoi( Info_ValueForKey( info, "g_gametype" ) ) ), va( P_Str( "RS_SI_PLAYERS" ), n, atoi( Info_ValueForKey( info, "sv_maxclients" ) ) ) ) );
+	Com_sprintf( one, sizeof( one ), "%s  ·  %s", P_Gametype( atoi( Info_ValueForKey( info, "g_gametype" ) ) ), va( P_Str( "RS_SI_PLAYERS" ), n, atoi( Info_ValueForKey( info, "sv_maxclients" ) ) ) );
+	if ( RSD_TextWidth( RSF_TEXT, 20.0f, 0.0f, 0, va( "%s  ·  %s", slash ? slash + 1 : map, one ) ) <= w )	// o mapa entra quando cabe
+		Q_strncpyz( one, va( "%s  ·  %s", slash ? slash + 1 : map, one ), sizeof( one ) );
+	P_FitText( RSF_TEXT, 20.0f, x, b.y + 86.0f, RSD_LEFT, w, rsdWhite, 0.84f * a, 0, one );
 	P_Section( x, b.y + 116.0f, w, P_Str( "RS_SI_RULES" ), rsdCyan, a );
 	y = b.y + 142.0f;
 	if ( !on ) {
