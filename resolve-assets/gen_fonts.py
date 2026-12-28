@@ -46,6 +46,8 @@ FONTS = [
 	("rs_caps", "rajdhani-latin-600-normal.ttf", 10, DISP_SIZES, 0.14),
 ]
 BUCKETS = (100, 83, 75, 56, 42)
+# 1.3.3: tamanho extra, só para o desenho próprio (codemp/ui/rs_draw.c): títulos e textos em 4K
+BIG = {"rs_disp": 112, "rs_dispb": 112, "rs_text": 50, "rs_textb": 50, "rs_mono": 50}
 CHARS = [c for c in range(32, 127)] + [c for c in range(160, 256)]
 PAD = 3
 
@@ -177,9 +179,36 @@ def main():
 				shader += ["fonts/%s" % nm, "{", "\tnopicmip", "\tnomipmaps", "\tnoTC", "\t{",
 						   "\t\tmap %s" % img, "\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA",
 						   "\t\trgbGen vertex", "\t\talphaGen vertex", "\t}", "}", ""]
+		if name in BIG:
+			k = BIG[name]
+			atlas, glyphs, asc, desc, cap = raster(path, k, track)
+			img = "fonts/rs/%s_%d.png" % (name, k)
+			total_px += atlas.size[0] * atlas.size[1]
+			atlas.convert("RGBA").save(os.path.join(PK3, img))
+			with open(os.path.join(PK3, "fonts", "%s_a100_big.fontdat" % name), "wb") as f:
+				f.write(fontdat(glyphs, asc, desc, 1.0))
+			shader += ["fonts/%s_a100_big" % name, "{", "\tnopicmip", "\tnomipmaps", "\tnoTC", "\t{",
+					   "\t\tmap %s" % img, "\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA",
+					   "\t\trgbGen vertex", "\t\talphaGen vertex", "\t}", "}", ""]
 		header.append('\t{ "%s", %d, %d, %d, %d, %d, %.4ff, %d, { %s }, { %s } },' % ((name, size) + info + (base_ratio, len(vpoints),
 					  ", ".join(str(v) for v in vpoints), ", ".join(str(v) for v in voffs))))
 		print("%-9s base %2dpx: pointSize %d, asc %d, desc %d, maiúscula %d" % ((name, size) + info))
+	header += ["};", "",
+			   "// 1.3.3, para rs_draw.c: tamanho do em de cada imagem (base, _sharpN e _big), altura da maiúscula em",
+			   "// milésimos do em e avanço exato de cada letra (32 a 255) em milésimos do em",
+			   "#define RS_GLYPH_SIZES 10",
+			   "typedef struct { const char *name; int num, px[RS_GLYPH_SIZES], cap; short adv[224]; } rsGlyphInfo_t;",
+			   "static const rsGlyphInfo_t rsGlyphInfo[] = {"]
+	for name, fname, size, variants, track in FONTS:
+		if name not in BIG:
+			continue
+		path = os.path.join(SRC, fname)
+		px = (size,) + tuple(variants) + (BIG[name],)
+		adv = [round(advance(path, c, 1000)) if c in CHARS else 0 for c in range(32, 256)]
+		from fontTools.ttLib import TTFont
+		tt = TTFont(path)
+		header.append('\t{ "%s", %d, { %s }, %d,\n\t\t{ %s } },' % (name, len(px), ", ".join(map(str, px)),
+					  round(tt["OS/2"].sCapHeight * 1000 / tt["head"].unitsPerEm), ", ".join(map(str, adv))))
 	header += ["};", ""]
 	with open(os.path.join(PK3, "shaders", "rs_fonts.shader"), "w", newline="\r\n") as f:
 		f.write("\n".join(shader))

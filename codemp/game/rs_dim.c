@@ -558,6 +558,22 @@ static void RS_DuelTell( gentity_t *ent, const char *what, gentity_t *opp ) {
 		him >= 0 && him < MAX_CLIENTS ? rsWins[me][him] : 0, him >= 0 && him < MAX_CLIENTS ? rsWins[him][me] : 0 ) );
 }
 
+/*
+1.3.3: a janela do desafio. Só quem tem o cliente do Resolve a desenha (ele manda
+rs_styleMain no userinfo); os outros continuam com o aviso do JKA.
+*/
+qboolean RS_DuelAskWindow( gentity_t *to, const char *what, gentity_t *who ) {
+	char info[MAX_INFO_STRING];
+
+	if ( to->r.svFlags & SVF_BOT )
+		return qtrue;
+	trap->GetUserinfo( to - g_entities, info, sizeof( info ) );
+	if ( !rsParams.rs_enable || !Info_ValueForKey( info, "rs_styleMain" )[0] )
+		return qfalse;
+	trap->SendServerCommand( to - g_entities, va( "rsd %s %d", what, (int)( who - g_entities ) ) );
+	return qtrue;
+}
+
 void RS_DuelStart( gentity_t *a, gentity_t *b ) {
 	gentity_t	*who[2];
 	int			i;

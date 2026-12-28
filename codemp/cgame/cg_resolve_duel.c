@@ -24,6 +24,8 @@ Licença: GPLv2, a mesma do OpenJK.
 
 #include "cg_local.h"
 #include "cg_resolve.h"
+#include "ui/rs_draw.h"
+#include "ui/rs_icons.h"
 
 typedef enum { RS_MSG_ENTER, RS_MSG_START, RS_MSG_WIN, RS_MSG_LOSE, RS_MSG_COUNT } rsMsg_t;
 
@@ -38,6 +40,8 @@ static struct {
 	qboolean	calmHook;		// o aviso é do gancho, não do duelo
 	qboolean	calmDim;		// o aviso é da troca de dimensão
 	int			wins, losses, opponent;
+	int			askUntil, askFrom;		// 1.3.3: alguém me chamou para um duelo
+	int			sentUntil, sentTo;		// chamei alguém
 	// chat na fila
 	char		queue[4][MAX_SAY_TEXT + 32];
 	int			queueAt[4];
@@ -45,6 +49,7 @@ static struct {
 } rd;
 
 #define RS_BANNER_MS	6500
+#define RS_ASK_MS		5000	// o mesmo tempo que o servidor espera a resposta (Cmd_EngageDuel_f)
 
 static qboolean RdPT( void ) {
 	char lang[8] = "";
@@ -352,7 +357,7 @@ static void RdMain( const char *result ) {
 
 /*
 rsd dim <0|1> <bots que vão> <bots que ficam> | dimbots <n> | dimwait <ms> | dimduel | nodim | dimhelp (1.3.1, Arena)
-rsd <tipo> ...: hello | start <adversário> <vitórias> <derrotas> | win | lose | draw | cancel (iguais) | calm <ms> | hook <ms>
+rsd <tipo> ...: hello | start <adversário> <vitórias> <derrotas> | win | lose | draw | cancel (iguais) | calm <ms> | hook <ms> | ask <quem me chamou> | asked <quem chamei> (1.3.3)
 */
 void CG_RsDuelCommand( void ) {
 	char			what[16], result[128], text[128];
@@ -408,12 +413,25 @@ void CG_RsDuelCommand( void ) {
 		return;
 	}
 
+	if ( !strcmp( what, "ask" ) ) {	// 1.3.3
+		rd.askFrom = opp;
+		rd.askUntil = cg.time + RS_ASK_MS;
+		trap->S_StartLocalSound( cgs.media.talkSound, CHAN_LOCAL_SOUND );
+		return;
+	}
+	if ( !strcmp( what, "asked" ) ) {
+		rd.sentTo = opp;
+		rd.sentUntil = cg.time + RS_ASK_MS;
+		rd.calmUntil = 0;
+		return;
+	}
+
 	CG_RsProfileDuel( what, opp );	// 1.3.1
 	name = RdName( opp );
 	rd.opponent = opp;
 	rd.wins = wins;
 	rd.losses = losses;
-	rd.calmUntil = 0;
+	rd.calmUntil = rd.askUntil = rd.sentUntil = 0;
 	if ( !strcmp( what, "start" ) ) {
 		if ( iso )
 			RdBanner( "", RD_L( "DIMENSÃO DO DUELO", "DUEL DIMENSION" ),
@@ -441,19 +459,6 @@ void CG_RsDuelCommand( void ) {
 		RdMain( result );
 	else
 		RdBanner( result, "", "", "" );
-}
-
-static float RdScale( void ) {
-	const float s = rs_hudScale.value;
-	return s < 0.25f ? 0.25f : s > 4.0f ? 4.0f : s;
-}
-
-static void RdText( float y, float scale, const vec4_t base, float alpha, const char *text ) {
-	vec4_t c;
-
-	VectorCopy4( base, c );
-	c[3] *= alpha;
-	CG_RsTextPaint( SCREEN_WIDTH * 0.5f - CG_RsTextWidth( text, scale ) * 0.5f, y, scale, c, text );
 }
 
 // todo quadro, também como espectador e com a HUD desligada
@@ -489,53 +494,162 @@ void CG_RsDuelFrame( void ) {
 	}
 }
 
+/*
+===========================================================================
+Desenho (1.3.3: medidas de 1920x1080, ui/rs_draw.c)
+===========================================================================
+*/
+
+static float RdScale( void ) {
+	return Com_Clamp( 0.25f, 4.0f, rs_hudScale.value );
+}
+
+// centro do alto da tela, no tamanho da HUD; a prancha não encolhe em 4:3 além do que já encolhe
+static void RdTop( void ) {
+	RSD_Screen( cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, qfalse );
+	RSD_View( RSD_MID, RSD_LEFT, RdScale(), 0.0f, 0.0f );
+}
+
+static void RdText( rsdFont_t font, float size, float y, float track, const vec4_t color, float alpha, const char *text ) {
+	RSD_Text( font, size, 960.0f, y, RSD_MID, track, color, alpha, RSD_SHADOW | RSD_COLORS, text );
+}
+
+// placa do alto: nomes dos dois lados do losango. score NULL = sem placar
+void CG_RsVersus( const char *left, const char *right, const char *scoreL, const char *scoreR, const char *caption ) {
+	const float x = 690.0f, y = 52.0f, w = 540.0f, h = 58.0f, room = scoreL ? 180.0f : 206.0f;
+
+	RdTop();
+	RSD_Para( x, y, w, h, 24.0f, rsdInk, 0.74f );
+	RSD_ParaLine( x, y, w, h, 24.0f, 1.2f, rsdWhite, 0.16f );
+	RSD_Text( RSF_TEXTB, 24.0f, x + 38.0f, y + 38.0f, RSD_LEFT, 0.0f, rsdWhite, 1.0f, RSD_COLORS | RSD_SHADOW, RSD_Fit( RSF_TEXTB, 24.0f, 0.0f, RSD_COLORS, left, room ) );
+	RSD_Text( RSF_TEXTB, 24.0f, x + w - 38.0f, y + 38.0f, RSD_RIGHT, 0.0f, rsdWhite, 1.0f, RSD_COLORS | RSD_SHADOW, RSD_Fit( RSF_TEXTB, 24.0f, 0.0f, RSD_COLORS, right, room ) );
+	if ( scoreL ) {
+		RSD_Text( RSF_BOLD, 38.0f, 925.0f + 9.0f, y + 42.0f, RSD_RIGHT, 0.0f, rsdCyan, 1.0f, RSD_SHADOW, scoreL );
+		RSD_Text( RSF_BOLD, 38.0f, 995.0f - 9.0f, y + 42.0f, RSD_LEFT, 0.0f, rsdWhite, 0.85f, RSD_SHADOW, scoreR );
+	}
+	RSD_Dia( 960.0f, y + 29.0f, 6.0f, 9.0f, rsdWhite, 1.0f );
+	if ( caption && caption[0] )
+		RSD_Text( RSF_CAPS, 16.0f, 960.0f, y + 84.0f, RSD_MID, 0.14f, rsdWhite, 0.85f, RSD_SHADOW | RSD_UPPER, caption );
+}
+
+// janela do desafio: quem chama, a tecla que aceita e o tempo que resta. Some em 5 s ou quando o duelo começa
+static qboolean RdDrawChallenge( void ) {
+	const int	left = rd.askUntil - cg.time;
+	const float	x = 660.0f, y = 120.0f, w = 600.0f, h = 150.0f;
+	const int	key = trap->Key_GetKey( "engage_duel" );
+	const char	*keyName = key > 0 ? CG_RsKeyName( key ) : "";
+	float		in, keyW;
+	char		buf[160];
+
+	if ( !rd.askUntil || left <= 0 || left > RS_ASK_MS || cg.snap->ps.duelInProgress ) {
+		rd.askUntil = 0;
+		return qfalse;
+	}
+	in = Com_Clamp( 0.0f, 1.0f, ( RS_ASK_MS - left ) / 180.0f );
+	if ( left < 250 )
+		in = left / 250.0f;
+	RdTop();
+	RSD_Plate( 960.0f, y + 86.0f, 420.0f, 170.0f, 0.6f * in );
+	RSD_Para( x, y, w, h, 30.0f, rsdInk, 0.86f * in );
+	RSD_ParaLine( x, y, w, h, 30.0f, 1.2f, rsdWhite, 0.18f * in );
+	RSD_Para( x + 29.0f, y, w - 29.0f, 4.0f, 1.0f, rsdCyan, in );
+
+	RSD_Dia( x + 82.0f, y + 62.0f, 27.0f, 34.0f, rsdInk, 0.8f * in );
+	RSD_DiaLine( x + 82.0f, y + 62.0f, 27.0f, 34.0f, 2.5f, rsdCyan, in );
+	CG_RsIcon( RS_ICON_WEAPON + WP_SABER, x + 82.0f, y + 62.0f, 30.0f, rsdWhite, in );
+
+	Com_sprintf( buf, sizeof( buf ), RD_L( "%s^7 chama você para um duelo", "%s^7 calls you to a duel" ), RdName( rd.askFrom ) );
+	RSD_Text( RSF_TEXTB, 24.0f, x + 130.0f, y + 56.0f, RSD_LEFT, 0.0f, rsdWhite, in, RSD_COLORS, RSD_Fit( RSF_TEXTB, 24.0f, 0.0f, RSD_COLORS, buf, w - 160.0f ) );
+	RSD_Text( RSF_TEXT, 18.0f, x + 130.0f, y + 86.0f, RSD_LEFT, 0.0f, rsdWhite, 0.85f * in, 0,
+		RdIsolated() ? RD_L( "Só vocês dois, numa dimensão própria.", "Just the two of you, in your own dimension." ) : RD_L( "Vale até um dos dois cair.", "Until one of you falls." ) );
+
+	if ( keyName[0] ) {
+		keyW = RSD_TextWidth( RSF_MONO, 18.0f, 0.0f, 0, keyName ) + 22.0f;
+		if ( keyW < 34.0f )
+			keyW = 34.0f;
+		RSD_Rect( x + 130.0f, y + 100.0f, keyW, 32.0f, rsdInk, in );
+		RSD_Frame( x + 130.0f, y + 100.0f, keyW, 32.0f, 1.6f, rsdCyan, in );
+		RSD_Text( RSF_MONO, 18.0f, x + 130.0f + keyW * 0.5f, y + 122.5f, RSD_MID, 0.0f, rsdCyan, in, 0, keyName );
+		RSD_Text( RSF_TEXTB, 18.0f, x + 142.0f + keyW, y + 122.5f, RSD_LEFT, 0.0f, rsdWhite, in, 0,
+			cg.snap->ps.weapon != WP_SABER ? RD_L( "aceitar, com o sabre na mão", "accept, with your saber out" ) : RD_L( "aceitar, olhando para ele", "accept, looking at them" ) );
+	}
+	else
+		RSD_Text( RSF_TEXTB, 18.0f, x + 130.0f, y + 122.5f, RSD_LEFT, 0.0f, rsdAmber, in, 0, RD_L( "Sem tecla para aceitar: F7, Teclas", "No key to accept: F7, Keys" ) );
+	RSD_Text( RSF_MONO, 18.0f, x + w - 62.0f, y + 122.5f, RSD_RIGHT, 0.0f, rsdWhite, 0.85f * in, 0, va( "%d s", ( left + 999 ) / 1000 ) );
+	RSD_Para( x, y + h, ( w - 30.0f ) * left / (float)RS_ASK_MS, 5.0f, 3.0f, rsdCyan, in );
+	return qtrue;
+}
+
+static void RdDrawBanner( int age ) {
+	const float	alpha = age < 250 ? age / 250.0f : age > RS_BANNER_MS - 700 ? ( RS_BANNER_MS - age ) / 700.0f : 1.0f;
+	float		y = 178.0f;
+
+	RdTop();
+	RSD_Plate( 960.0f, rd.title[0] ? ( rd.result[0] ? 206.0f : 188.0f ) : 168.0f, 620.0f, rd.title[0] ? 150.0f : 64.0f, 0.72f * alpha );
+	if ( rd.result[0] ) {
+		RdText( RSF_BOLD, 32.0f, y, 0.04f, rsdAmber, alpha, rd.result );
+		y += 46.0f;
+	}
+	if ( rd.title[0] ) {
+		RdText( RSF_BOLD, 34.0f, y, 0.15f, rsdWhite, alpha, rd.title );
+		RSD_Rect( 850.0f, y + 17.0f, 100.0f, 1.5f, rsdCyan, 0.9f * alpha );
+		RSD_Rect( 970.0f, y + 17.0f, 100.0f, 1.5f, rsdCyan, 0.9f * alpha );
+		RSD_Dia( 960.0f, y + 17.5f, 4.5f, 6.5f, rsdCyan, alpha );
+		RdText( RSF_TEXT, 19.0f, y + 48.0f, 0.0f, rsdWhite, 0.92f * alpha, rd.line1 );
+		RdText( RSF_TEXT, 19.0f, y + 76.0f, 0.0f, rsdWhite, 0.80f * alpha, rd.line2 );
+	}
+}
+
 void CG_RsDrawDuel( void ) {
-	static const vec4_t	white = { 0.95f, 0.965f, 0.98f, 1.0f }, dim = { 0.78f, 0.82f, 0.88f, 0.9f };
-	static const vec4_t	amber = { 1.0f, 0.69f, 0.125f, 1.0f }, cyan = { 0.247f, 0.878f, 1.0f, 1.0f };
-	const float			s = RdScale();
 	const int			age = cg.time - rd.bannerTime;
+	const playerState_t	*ps;
 
 	if ( !rs_hudDuel.integer || !cg.snap || ( trap->Key_GetCatcher() & KEYCATCH_UI ) )	// por baixo de um menu, só atrapalha
 		return;
+	ps = &cg.snap->ps;
 
-	if ( rd.bannerTime && age >= 0 && age < RS_BANNER_MS ) {
-		const float	alpha = age < 250 ? age / 250.0f : age > RS_BANNER_MS - 700 ? ( RS_BANNER_MS - age ) / 700.0f : 1.0f;
-		float		y = 66.0f;
-		vec4_t		line;
+	if ( RdDrawChallenge() )
+		;
+	else if ( rd.bannerTime && age >= 0 && age < RS_BANNER_MS && !( ps->duelInProgress && age > 3500 ) )	// no duelo o placar volta logo
+		RdDrawBanner( age );
+	else if ( ps->duelInProgress && rsParams.rs_enable ) {
+		char l[MAX_NETNAME + 4], a[12], b[12];
 
-		if ( rd.result[0] ) {
-			RdText( y, 0.95f * s, amber, alpha, rd.result );
-			y += 25.0f * s;
-		}
-		if ( rd.title[0] ) {
-			RdText( y, 0.95f * s, white, alpha, rd.title );
-			y += 21.0f * s;
-			VectorCopy4( cyan, line );
-			line[3] = alpha;
-			CG_FillRect( SCREEN_WIDTH * 0.5f - 45.0f * s, y, 90.0f * s, 1.0f, line );
-			y += 6.0f * s;
-			RdText( y, 0.72f * s, dim, alpha, rd.line1 );
-			RdText( y + 15.0f * s, 0.72f * s, dim, alpha, rd.line2 );
-		}
+		Q_strncpyz( l, RdName( ps->clientNum ), sizeof( l ) );
+		Com_sprintf( a, sizeof( a ), "%d", rd.wins );
+		Com_sprintf( b, sizeof( b ), "%d", rd.losses );
+		if ( ps->pm_flags & PMF_FOLLOW )	// assistindo: o placar é dos dois, não meu
+			CG_RsVersus( l, RdName( ps->duelIndex ), NULL, NULL, RD_L( "DUELO", "DUEL" ) );
+		else
+			CG_RsVersus( l, RdName( ps->duelIndex ), a, b, RdIsolated() ? RD_L( "DUELO  ·  DIMENSÃO PRÓPRIA", "DUEL  ·  OWN DIMENSION" ) : RD_L( "DUELO", "DUEL" ) );
 	}
-	else if ( cg.snap->ps.duelInProgress && rsParams.rs_enable && ( cg.snap->ps.pm_flags & PMF_FOLLOW ) )	// assistindo: o placar é dos dois, não meu
-		RdText( 34.0f, 0.72f * s, white, 0.9f, va( "%s ^7%s ^7x %s", RD_L( "Duelo:", "Duel:" ), RdName( cg.snap->ps.clientNum ), RdName( cg.snap->ps.duelIndex ) ) );
-	else if ( cg.snap->ps.duelInProgress && rsParams.rs_enable )
-		RdText( 34.0f, 0.72f * s, white, 0.9f, va( "%s ^7%s   %d x %d", RD_L( "Duelo:", "Duel:" ), RdName( cg.snap->ps.duelIndex ), rd.wins, rd.losses ) );
 	else {	// 1.3.1: lembra que está na Arena, e com quantos
 		const unsigned	mask = RdArenaMask();
 		int				i, n = 0;
 
-		if ( RdInArena( mask, cg.snap->ps.clientNum ) ) {
+		if ( RdInArena( mask, ps->clientNum ) ) {
 			for ( i = 0; i < MAX_CLIENTS; i++ )
 				n += ( mask >> i ) & 1;
-			RdText( 34.0f, 0.72f * s, dim, 0.9f, va( n == 1 ? RD_L( "Arena: só você", "Arena: just you" ) : RD_L( "Arena: %d lutadores", "Arena: %d fighters" ), n ) );
+			RdTop();
+			RdText( RSF_CAPS, 18.0f, 78.0f, 0.14f, rsdWhite, 0.9f, va( n == 1 ? RD_L( "ARENA  ·  SÓ VOCÊ", "ARENA  ·  JUST YOU" ) : RD_L( "ARENA  ·  %d LUTADORES", "ARENA  ·  %d FIGHTERS" ), n ) );
 		}
 	}
 
-	if ( rd.calmUntil > cg.time && cg.time - rd.calmShown < 2500 && !cg.snap->ps.duelInProgress ) {
-		RdText( 300.0f, 0.95f * s, amber, 1.0f, va( rd.calmDim ? RD_L( "TROCAR DE DIMENSÃO EM %d S", "CHANGE DIMENSION IN %d S" ) : rd.calmHook ? RD_L( "GANCHO EM %d S", "GRAPPLE IN %d S" ) : RD_L( "DUELO EM %d S", "DUEL IN %d S" ), ( rd.calmUntil - cg.time + 999 ) / 1000 ) );
-		RdText( 300.0f + 20.0f * s, 0.72f * s, dim, 1.0f, rd.calmDim ? RD_L( "Você lutou há pouco: a troca não serve para fugir.", "You were just fighting: changing is not an escape." ) : rd.calmHook ? RD_L( "Você lutou há pouco: o gancho não serve para fugir.", "You were just fighting: the grapple is not an escape." )
+	if ( rd.sentUntil > cg.time && !ps->duelInProgress ) {	// quem desafiou: a quem, e até quando
+		const int left = rd.sentUntil - cg.time;
+
+		RSD_View( RSD_MID, RSD_MID, 1.0f, 0.0f, 0.0f );
+		RSD_Zoom( 960.0f, 780.0f, RdScale() );
+		RSD_Plate( 960.0f, 782.0f, 330.0f, 56.0f, 0.6f );
+		RdText( RSF_TEXTB, 20.0f, 780.0f, 0.0f, rsdWhite, 1.0f, va( RD_L( "Desafio feito a %s^7", "You challenged %s^7" ), RdName( rd.sentTo ) ) );
+		RSD_Rect( 960.0f - 90.0f * left / RS_ASK_MS, 794.0f, 180.0f * left / RS_ASK_MS, 2.0f, rsdCyan, 0.95f );
+	}
+	else if ( rd.calmUntil > cg.time && cg.time - rd.calmShown < 2500 && !ps->duelInProgress ) {
+		RSD_View( RSD_MID, RSD_MID, 1.0f, 0.0f, 0.0f );
+		RSD_Zoom( 960.0f, 780.0f, RdScale() );
+		RSD_Plate( 960.0f, 784.0f, 380.0f, 74.0f, 0.68f );
+		RdText( RSF_BOLD, 30.0f, 776.0f, 0.1f, rsdAmber, 1.0f, va( rd.calmDim ? RD_L( "TROCAR DE DIMENSÃO EM %d S", "CHANGE DIMENSION IN %d S" ) : rd.calmHook ? RD_L( "GANCHO EM %d S", "GRAPPLE IN %d S" ) : RD_L( "DUELO EM %d S", "DUEL IN %d S" ), ( rd.calmUntil - cg.time + 999 ) / 1000 ) );
+		RdText( RSF_TEXT, 18.0f, 804.0f, 0.0f, rsdWhite, 0.9f, rd.calmDim ? RD_L( "Você lutou há pouco: a troca não serve para fugir.", "You were just fighting: changing is not an escape." ) : rd.calmHook ? RD_L( "Você lutou há pouco: o gancho não serve para fugir.", "You were just fighting: the grapple is not an escape." )
 			: RD_L( "Você lutou há pouco: espere e desafie de novo.", "You were just fighting: wait, then challenge again." ) );
 	}
 }

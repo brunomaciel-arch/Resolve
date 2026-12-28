@@ -586,6 +586,19 @@ fonts/rs_disp_a42_sharp8
 	}
 }
 
+fonts/rs_disp_a100_big
+{
+	nopicmip
+	nomipmaps
+	noTC
+	{
+		map fonts/rs/rs_disp_112.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 fonts/rs_dispb_a100
 {
 	nopicmip
@@ -1165,6 +1178,19 @@ fonts/rs_dispb_a42_sharp8
 	noTC
 	{
 		map fonts/rs/rs_dispb_84.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+fonts/rs_dispb_a100_big
+{
+	nopicmip
+	nomipmaps
+	noTC
+	{
+		map fonts/rs/rs_dispb_112.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex
@@ -1756,6 +1782,19 @@ fonts/rs_text_a42_sharp8
 	}
 }
 
+fonts/rs_text_a100_big
+{
+	nopicmip
+	nomipmaps
+	noTC
+	{
+		map fonts/rs/rs_text_50.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 fonts/rs_textb_a100
 {
 	nopicmip
@@ -2341,6 +2380,19 @@ fonts/rs_textb_a42_sharp8
 	}
 }
 
+fonts/rs_textb_a100_big
+{
+	nopicmip
+	nomipmaps
+	noTC
+	{
+		map fonts/rs/rs_textb_50.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 fonts/rs_mono_a100
 {
 	nopicmip
@@ -2855,6 +2907,19 @@ fonts/rs_mono_a42_sharp7
 	noTC
 	{
 		map fonts/rs/rs_mono_34.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+fonts/rs_mono_a100_big
+{
+	nopicmip
+	nomipmaps
+	noTC
+	{
+		map fonts/rs/rs_mono_50.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex

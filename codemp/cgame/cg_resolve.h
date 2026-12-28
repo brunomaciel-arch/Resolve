@@ -55,8 +55,19 @@ void CG_RsProfileDuel( const char *what, int opponent );
 void CG_RsProfileFrame( void );
 void CG_RsProfileShutdown( void );
 
-float CG_RsTextWidth( const char *text, float scale );
-void CG_RsTextPaint( float x, float y, float scale, vec4_t color, const char *text );
+// RESOLVE 1.3.3: peças da HUD usadas por mais de um arquivo (cg_resolve_hud.c)
+void CG_RsIcon( int icon, float cx, float cy, float size, const vec4_t color, float alpha );
+void CG_RsBar( float x, float y, float w, float h, float frac, float ghost, const vec4_t color, const vec4_t ghostColor, int ticks, float alpha, qboolean mirror );
+void CG_RsSegments( float x, float y, float w, float h, float slant, float gap, int n, float frac, const vec4_t color, float partAlpha );
+const char *CG_RsWeaponName( int weapon );
+const char *CG_RsForceName( int power );
+void CG_RsCrosshairAt( float *x, float *y );
+void CG_RsDrawCross( float cx, float cy, float size );
+void CG_RsVersus( const char *left, const char *right, const char *scoreL, const char *scoreR, const char *caption );
+
+// RESOLVE 1.3.3: o resto da tela de jogo (cg_resolve_screen.c)
+qboolean CG_RsPT( void );
+const char *CG_RsKeyName( int key );
 
 // RESOLVE 1.0.4: câmera e Photo mode (cg_resolve_photo.c)
 float CG_RsCamRange( float want );

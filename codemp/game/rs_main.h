@@ -69,6 +69,7 @@ qboolean	RS_DuelMayEngage( gentity_t *ent, gentity_t *challenged );
 void		RS_DuelChallenged( gentity_t *ent, gentity_t *challenged );
 gentity_t	*RS_BotEnemyOf( int clientNum );
 void		RS_BotSetEnemy( int clientNum, gentity_t *enemy );
+qboolean	RS_DuelAskWindow( gentity_t *to, const char *what, gentity_t *who );	// 1.3.3: janela do desafio
 void		RS_DuelStart( gentity_t *a, gentity_t *b );
 qboolean	RS_DuelWon( gentity_t *ent, gentity_t *opp );
 qboolean	RS_DuelCancelled( gentity_t *ent, gentity_t *opp );

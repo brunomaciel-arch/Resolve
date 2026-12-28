@@ -37,7 +37,7 @@ Licença: GPLv2, a mesma do OpenJK.
 
 #include "cg_local.h"
 #include "cg_resolve.h"
-#include "rs_hud.h"
+#include "ui/rs_draw.h"
 #include "ui/keycodes.h"
 
 #define RS_PH_PATHMAX		16
@@ -224,7 +224,7 @@ typedef struct {
 } rsPhSave_t;
 
 static int rsPhFirst;		// primeira hora de cena desta demo
-static qhandle_t rsPhShMul, rsPhShAdd, rsPhShDbl, rsPhShVignette, rsPhShGrain, rsPhShDiamond;
+static qhandle_t rsPhShMul, rsPhShAdd, rsPhShDbl, rsPhShVignette, rsPhShGrain;
 
 /*
 ===========================================================================
@@ -251,30 +251,6 @@ static qboolean RS_PhPT( void ) {
 	return !Q_stricmpn( lang, "pt", 2 ) ? qtrue : qfalse;
 }
 #define RS_PL( pt, en )	( RS_PhPT() ? ( pt ) : ( en ) )
-
-// textos do código estão em UTF-8; as fontes do Resolve desenham Latin-1
-static void RS_PhLatin1( const char *in, char *out, int size ) {
-	int o = 0;
-	const unsigned char *p = (const unsigned char *)in;
-
-	while ( *p && o < size - 1 ) {
-		if ( p[0] == 0xC2 && p[1] ) {
-			out[o++] = (char)p[1];
-			p += 2;
-		} else if ( p[0] == 0xC3 && p[1] ) {
-			out[o++] = (char)( p[1] + 0x40 );
-			p += 2;
-		} else if ( p[0] >= 0x80 ) {
-			// fora do Latin-1: pula a sequência inteira
-			p++;
-			while ( ( *p & 0xC0 ) == 0x80 )
-				p++;
-		} else {
-			out[o++] = (char)*p++;
-		}
-	}
-	out[o] = 0;
-}
 
 static void RS_PhMessage( const char *fmt, ... ) {
 	va_list ap;
@@ -718,7 +694,6 @@ static void RS_PhEnter( void ) {
 	rsPhShDbl		= trap->R_RegisterShaderNoMip( "gfx/rs/photo_dbl" );
 	rsPhShVignette	= trap->R_RegisterShaderNoMip( "gfx/rs/photo_vignette" );
 	rsPhShGrain		= trap->R_RegisterShaderNoMip( "gfx/rs/photo_grain" );
-	rsPhShDiamond	= trap->R_RegisterShaderNoMip( "gfx/rs/diamond" );
 
 	// começa exatamente onde a câmera do jogo estava
 	VectorCopy( cg.refdef.vieworg, ph.org );
@@ -1765,50 +1740,33 @@ qboolean CG_RsPhotoHidePlayer( centity_t *cent ) {
 /*
 ===========================================================================
 Desenho 2D: efeitos da imagem (entram na foto) e o painel (não entra)
+1.3.3: em medidas de 1920x1080, com ui/rs_draw.c
 ===========================================================================
 */
 
-static float rsPhF = 1.0f;	// 4:3 -> tela de verdade
-
-static void RS_PhAspect( void ) {
-	float w = (float)cgs.glconfig.vidWidth, h = (float)cgs.glconfig.vidHeight;
-	rsPhF = ( w > 0.0f && h > 0.0f ) ? ( (float)SCREEN_WIDTH / SCREEN_HEIGHT ) / ( w / h ) : 1.0f;
-	if ( rsPhF < 0.3f ) rsPhF = 0.3f;
-	if ( rsPhF > 1.5f ) rsPhF = 1.5f;
+static void RS_PhScreen( rsdAlign_t ax, rsdAlign_t ay ) {
+	RSD_Screen( cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, qfalse );
+	RSD_View( ax, ay, 1.0f, 0.0f, 0.0f );
 }
 
-static void RS_PhFill( float x, float y, float w, float h, float r, float g, float b, float a ) {
-	vec4_t c;
-	if ( w <= 0.0f || h <= 0.0f || a <= 0.0f )
-		return;
-	c[0] = r; c[1] = g; c[2] = b; c[3] = a;
-	trap->R_SetColor( c );
-	trap->R_DrawStretchPic( x, y, w, h, 0, 0, 1, 1, cgs.media.whiteShader );
+// tela inteira, com repetição da imagem
+static void RS_PhWhole( qhandle_t sh, float s1, float t1, float s2, float t2, const vec4_t color ) {
+	trap->R_SetColor( color );
+	trap->R_DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, s1, t1, s2, t2, sh );
 	trap->R_SetColor( NULL );
 }
 
-static void RS_PhText( float x, float y, float scale, const vec4_t color, const char *text, int align ) {
-	char buf[256];
-	vec4_t c;
-	float w;
-
-	RS_PhLatin1( text, buf, sizeof( buf ) );
-	VectorCopy4( color, c );
-	w = CG_RsTextWidth( buf, scale );
-	if ( align == 1 ) x -= w * 0.5f;
-	else if ( align == 2 ) x -= w;
-	CG_RsTextPaint( x, y, scale, c, buf );
-}
-
 static void RS_PhDrawImageEffects( void ) {
-	int f = Com_Clampi( 0, RS_PH_NUMFILTERS - 1, rs_photoFilter.integer ), i;
-	float vig = Com_Clampi( 0, 100, rs_photoVignette.integer ) / 100.0f;
-	float ratio = rsPhBars[Com_Clampi( 0, RS_PH_NUMBARS - 1, rs_photoBars.integer )].ratio;
+	const int	f = Com_Clampi( 0, RS_PH_NUMFILTERS - 1, rs_photoFilter.integer );
+	const float	vig = Com_Clampi( 0, 100, rs_photoVignette.integer ) / 100.0f;
+	const float	ratio = rsPhBars[Com_Clampi( 0, RS_PH_NUMBARS - 1, rs_photoBars.integer )].ratio;
+	float		barX = 0.0f, barY = 0.0f, l, r, t, b;
+	vec4_t		c;
+	int			i;
 
 	// filtro de cor
 	for ( i = 0; i < 2; i++ ) {
 		qhandle_t sh = 0;
-		vec4_t c;
 		switch ( rsPhFilters[f].pass[i].b ) {
 		case RS_BL_MUL:	sh = rsPhShMul; break;
 		case RS_BL_ADD:	sh = rsPhShAdd; break;
@@ -1817,81 +1775,70 @@ static void RS_PhDrawImageEffects( void ) {
 		}
 		if ( !sh )
 			continue;
-		c[0] = rsPhFilters[f].pass[i].r; c[1] = rsPhFilters[f].pass[i].g; c[2] = rsPhFilters[f].pass[i].bl; c[3] = 1.0f;
-		trap->R_SetColor( c );
-		trap->R_DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 1, 1, sh );
-		trap->R_SetColor( NULL );
+		VectorSet( c, rsPhFilters[f].pass[i].r, rsPhFilters[f].pass[i].g, rsPhFilters[f].pass[i].bl );
+		c[3] = 1.0f;
+		RS_PhWhole( sh, 0, 0, 1, 1, c );
 	}
 
 	// vinheta
+	VectorSet( c, 1, 1, 1 );
 	if ( vig > 0.0f && rsPhShVignette ) {
-		vec4_t c = { 1, 1, 1, 1 };
 		c[3] = vig;
-		trap->R_SetColor( c );
-		trap->R_DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 1, 1, rsPhShVignette );
-		trap->R_SetColor( NULL );
+		RS_PhWhole( rsPhShVignette, 0, 0, 1, 1, c );
 	}
 
 	// grão: a textura de ruído repetida, deslocada a cada quadro
 	if ( rs_photoGrain.integer > 0 && rsPhShGrain ) {
-		vec4_t c = { 1, 1, 1, 1 };
-		float s = ( ( ph.grainSeed * 7919 ) % 997 ) / 997.0f, t = ( ( ph.grainSeed * 104729 ) % 991 ) / 991.0f;
-		float tiles = cgs.glconfig.vidWidth > 0 ? cgs.glconfig.vidWidth / 256.0f : 5.0f;
-		float tilesY = cgs.glconfig.vidHeight > 0 ? cgs.glconfig.vidHeight / 256.0f : 3.0f;
+		const float s = ( ( ph.grainSeed * 7919 ) % 997 ) / 997.0f, tt = ( ( ph.grainSeed * 104729 ) % 991 ) / 991.0f;
+
 		c[3] = rs_photoGrain.integer == 2 ? 0.5f : 0.25f;
-		trap->R_SetColor( c );
-		trap->R_DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, s, t, s + tiles, t + tilesY, rsPhShGrain );
-		trap->R_SetColor( NULL );
+		RS_PhWhole( rsPhShGrain, s, tt, s + ( cgs.glconfig.vidWidth > 0 ? cgs.glconfig.vidWidth / 256.0f : 5.0f ), tt + ( cgs.glconfig.vidHeight > 0 ? cgs.glconfig.vidHeight / 256.0f : 3.0f ), c );
 	}
 
+	RS_PhScreen( RSD_MID, RSD_MID );
+	l = RSD_Left(); r = RSD_RightEdge(); t = RSD_Top(); b = RSD_Bottom();
+
 	// faixas de cinema na proporção da tela de verdade
-	if ( ratio > 0.0f && cgs.glconfig.vidHeight > 0 ) {
-		float screen = (float)cgs.glconfig.vidWidth / cgs.glconfig.vidHeight;
+	if ( ratio > 0.0f && b > t ) {
+		const float screen = ( r - l ) / ( b - t );
+
 		if ( ratio > screen ) {
-			float h = SCREEN_HEIGHT * ( 1.0f - screen / ratio ) * 0.5f;
-			RS_PhFill( 0, 0, SCREEN_WIDTH, h, 0, 0, 0, 1 );
-			RS_PhFill( 0, SCREEN_HEIGHT - h, SCREEN_WIDTH, h, 0, 0, 0, 1 );
+			barY = ( b - t ) * ( 1.0f - screen / ratio ) * 0.5f;
+			RSD_Rect( l, t, r - l, barY, colorBlack, 1.0f );
+			RSD_Rect( l, b - barY, r - l, barY, colorBlack, 1.0f );
 		} else if ( ratio < screen ) {
-			float w = SCREEN_WIDTH * ( 1.0f - ratio / screen ) * 0.5f;
-			RS_PhFill( 0, 0, w, SCREEN_HEIGHT, 0, 0, 0, 1 );
-			RS_PhFill( SCREEN_WIDTH - w, 0, w, SCREEN_HEIGHT, 0, 0, 0, 1 );
+			barX = ( r - l ) * ( 1.0f - ratio / screen ) * 0.5f;
+			RSD_Rect( l, t, barX, b - t, colorBlack, 1.0f );
+			RSD_Rect( r - barX, t, barX, b - t, colorBlack, 1.0f );
 		}
 	}
 
 	// marca d'água
 	if ( rs_photoMark.integer ) {
-		static const vec4_t mark = { 0.949f, 0.965f, 0.980f, 0.78f };
-		float x = SCREEN_WIDTH - 14.0f * rsPhF, y = SCREEN_HEIGHT - 24.0f, w;
-		if ( ratio > 0.0f && cgs.glconfig.vidHeight > 0 ) {
-			float screen = (float)cgs.glconfig.vidWidth / cgs.glconfig.vidHeight;
-			if ( ratio > screen ) y -= SCREEN_HEIGHT * ( 1.0f - screen / ratio ) * 0.5f;
-			else if ( ratio < screen ) x -= SCREEN_WIDTH * ( 1.0f - ratio / screen ) * 0.5f;
-		}
-		w = CG_RsTextWidth( "RESOLVE", 0.42f );
-		RS_PhText( x, y, 0.42f, mark, "RESOLVE", 2 );
-		if ( rsPhShDiamond ) {
-			vec4_t cy = { RS_COL_CYAN };
-			cy[3] = 0.9f;
-			trap->R_SetColor( cy );
-			trap->R_DrawStretchPic( x - w - 12.0f * rsPhF, y + 2.0f, 8.0f * rsPhF, 8.0f, 0, 0, 1, 1, rsPhShDiamond );
-			trap->R_SetColor( NULL );
-		}
+		const float x = r - barX - 44.0f, y = b - barY - 34.0f, w = RSD_TextWidth( RSF_BOLD, 26.0f, 0.18f, 0, "RESOLVE" );
+
+		RSD_Text( RSF_BOLD, 26.0f, x, y, RSD_RIGHT, 0.18f, rsdWhite, 0.8f, RSD_SHADOW, "RESOLVE" );
+		RSD_Dia( x - w - 16.0f, y - 8.5f, 6.0f, 9.0f, rsdCyan, 0.9f );
 	}
 }
 
 static void RS_PhDrawGuide( void ) {
-	int g = rs_photoGuide.integer;
-	float a = 0.35f, t = 0.6f;
+	const int	g = rs_photoGuide.integer;
+	float		l, r, t, b;
 
+	RS_PhScreen( RSD_MID, RSD_MID );
+	l = RSD_Left(); r = RSD_RightEdge(); t = RSD_Top(); b = RSD_Bottom();
 	if ( g == 1 || g == 2 ) {
-		float k = g == 1 ? 1.0f / 3.0f : 0.381966f;
-		RS_PhFill( SCREEN_WIDTH * k, 0, t, SCREEN_HEIGHT, 1, 1, 1, a );
-		RS_PhFill( SCREEN_WIDTH * ( 1.0f - k ), 0, t, SCREEN_HEIGHT, 1, 1, 1, a );
-		RS_PhFill( 0, SCREEN_HEIGHT * k, SCREEN_WIDTH, t, 1, 1, 1, a );
-		RS_PhFill( 0, SCREEN_HEIGHT * ( 1.0f - k ), SCREEN_WIDTH, t, 1, 1, 1, a );
+		const float	k[2] = { g == 1 ? 1.0f / 3.0f : 0.381966f, g == 1 ? 2.0f / 3.0f : 0.618034f };
+		int			i;
+
+		for ( i = 0; i < 2; i++ ) {
+			RSD_Rect( l + ( r - l ) * k[i] - 0.7f, t, 1.4f, b - t, rsdWhite, 0.4f );
+			RSD_Rect( l, t + ( b - t ) * k[i] - 0.7f, r - l, 1.4f, rsdWhite, 0.4f );
+		}
 	} else if ( g == 3 ) {
-		RS_PhFill( SCREEN_WIDTH * 0.5f - 8.0f * rsPhF, SCREEN_HEIGHT * 0.5f, 16.0f * rsPhF, t, 1, 1, 1, 0.6f );
-		RS_PhFill( SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f - 8.0f, t * rsPhF, 16.0f, 1, 1, 1, 0.6f );
+		RSD_Rect( 940.0f, 539.3f, 40.0f, 1.4f, rsdWhite, 0.7f );
+		RSD_Rect( 959.3f, 520.0f, 1.4f, 40.0f, rsdWhite, 0.7f );
 	}
 }
 
@@ -1899,78 +1846,87 @@ static void RS_PhDrawGuide( void ) {
 qboolean CG_WorldCoordToScreenCoordFloat( vec3_t worldCoord, float *x, float *y );
 static void RS_PhDrawPath( void ) {
 	int i;
-	vec4_t amber = { RS_COL_AMBER };
 
+	RS_PhScreen( RSD_MID, RSD_MID );
 	for ( i = 0; i < ph.pathN; i++ ) {
 		float x, y;
 		vec3_t p;
 		VectorCopy( ph.path[i].org, p );
 		if ( !CG_WorldCoordToScreenCoordFloat( p, &x, &y ) )
 			continue;
-		if ( rsPhShDiamond ) {
-			trap->R_SetColor( amber );
-			trap->R_DrawStretchPic( x - 4.0f * rsPhF, y - 4.0f, 8.0f * rsPhF, 8.0f, 0, 0, 1, 1, rsPhShDiamond );
-			trap->R_SetColor( NULL );
-		}
-		RS_PhText( x + 6.0f * rsPhF, y - 6.0f, 0.36f, amber, va( "%d", i + 1 ), 0 );
+		RSD_FromVirtual( &x, &y );
+		RSD_Dia( x, y, 9.0f, 9.0f, rsdInk, 0.6f );
+		RSD_Dia( x, y, 6.5f, 6.5f, rsdAmber, 1.0f );
+		RSD_Text( RSF_MONO, 18.0f, x + 14.0f, y + 6.0f, RSD_LEFT, 0.0f, rsdAmber, 1.0f, RSD_SHADOW, va( "%d", i + 1 ) );
 	}
 }
 
+#define RS_PHROW	23.5f
+
 static void RS_PhDrawPanel( void ) {
-	static const vec4_t white = { RS_COL_WHITE }, dim = { 0.949f, 0.965f, 0.980f, 0.55f }, cyan = { RS_COL_CYAN }, amber = { RS_COL_AMBER }, red = { RS_COL_RED };
 	static const struct { int row; const char *pt, *en; } heads[] = {
 		{ RS_ROW_PLAY, "TEMPO", "TIME" }, { RS_ROW_LENS, "CÂMERA", "CAMERA" }, { RS_ROW_FILTER, "IMAGEM", "IMAGE" }, { RS_ROW_LIGHT, "LUZ", "LIGHT" },
 		{ RS_ROW_SELF, "CENA", "SCENE" }, { RS_ROW_VIDEOCAM, "VÍDEO", "VIDEO" }, { RS_ROW_SHOT, "", "" }
 	};
-	float w = 214.0f * rsPhF, x = SCREEN_WIDTH - w - 10.0f * rsPhF, y = 22.0f, rowH = 11.1f;
-	float pad = 8.0f * rsPhF;
-	int i, h = 0;
-	qboolean pt = RS_PhPT();
-	float top = y;
+	const float		w = 470.0f, x = 1920.0f - w - 24.0f, top = 40.0f, pad = 22.0f;
+	const float		tall = RS_ROW_COUNT * RS_PHROW + 6.0f * 31.0f + 44.0f;
+	const qboolean	pt = RS_PhPT();
+	float			y = top + 6.0f;
+	int				i, h = 0;
 
-	// fundo
-	RS_PhFill( x, top - 6.0f, w, ( RS_ROW_COUNT + 6 ) * rowH + 24.0f, 0.043f, 0.059f, 0.078f, 0.78f );
-	RS_PhFill( x, top - 6.0f, 2.0f * rsPhF, ( RS_ROW_COUNT + 6 ) * rowH + 24.0f, RS_COL_CYAN );
+	RS_PhScreen( RSD_RIGHT, RSD_LEFT );
+	RSD_Rect( x, top, w, tall, rsdInk, 0.86f );
+	RSD_Rect( x, top, w, 3.0f, rsdCyan, 1.0f );
 
 	for ( i = 0; i < RS_ROW_COUNT; i++ ) {
-		const char *label = "";
-		char val[96];
-		qboolean on = RS_PhRowEnabled( i ), sel = ( i == ph.row );
-		vec4_t lc, vc;
+		const char		*label = "";
+		char			val[96];
+		const qboolean	on = RS_PhRowEnabled( i ), sel = ( i == ph.row ) ? qtrue : qfalse;
+		const float		alpha = on ? 1.0f : 0.38f;
 
 		if ( h < (int)ARRAY_LEN( heads ) && heads[h].row == i ) {
 			if ( heads[h].pt[0] ) {
-				y += 3.0f;
-				RS_PhText( x + pad, y, 0.31f, cyan, pt ? heads[h].pt : heads[h].en, 0 );
-				y += rowH;
-			} else {
-				y += 5.0f;
-			}
+				const char	*t = pt ? heads[h].pt : heads[h].en;
+				const float	tw = RSD_TextWidth( RSF_CAPS, 17.0f, 0.16f, 0, t );
+
+				RSD_Text( RSF_CAPS, 17.0f, x + pad, y + 24.0f, RSD_LEFT, 0.16f, rsdCyan, 1.0f, 0, t );
+				RSD_Rect( x + pad + tw + 12.0f, y + 18.0f, w - pad * 2.0f - tw - 12.0f, 1.0f, rsdWhite, 0.18f );
+				y += 31.0f;
+			} else
+				y += 10.0f;
 			h++;
 		}
 		RS_PhRowText( i, &label, val, sizeof( val ) );
-		VectorCopy4( on ? white : dim, lc );
-		VectorCopy4( on ? ( sel ? amber : cyan ) : dim, vc );
-		if ( !on ) { lc[3] = 0.35f; vc[3] = 0.35f; }
-		if ( sel )
-			RS_PhFill( x + 2.0f * rsPhF, y - 1.5f, w - 2.0f * rsPhF, rowH, 0.247f, 0.878f, 1.0f, 0.16f );
 		if ( i == RS_ROW_SHOT ) {
-			RS_PhFill( x + pad, y - 1.0f, w - pad * 2.0f, rowH + 1.0f, sel ? 1.0f : 0.247f, sel ? 0.69f : 0.878f, sel ? 0.125f : 1.0f, sel ? 0.95f : 0.85f );
-			RS_PhText( x + w * 0.5f, y, 0.35f, colorBlack, label, 1 );
+			RSD_Para( x + pad, y, w - pad * 2.0f, 28.0f, 9.0f, sel ? rsdAmber : rsdCyan, sel ? 1.0f : 0.92f );
+			RSD_Text( RSF_BOLD, 19.0f, x + w * 0.5f, y + 20.5f, RSD_MID, 0.08f, rsdInk, 1.0f, RSD_UPPER, label );
 		} else {
-			RS_PhText( x + pad, y, 0.34f, i == RS_ROW_RECORD ? red : lc, label, 0 );
-			if ( val[0] )
-				RS_PhText( x + w - pad, y, 0.34f, vc, val, 2 );
+			const float base = y + 17.5f;
+
+			if ( sel ) {
+				RSD_Rect( x + 8.0f, y, w - 16.0f, RS_PHROW, rsdCyan, 0.15f );
+				RSD_Rect( x + 8.0f, y, 3.0f, RS_PHROW, rsdCyan, 1.0f );
+			}
+			RSD_Text( sel ? RSF_TEXTB : RSF_TEXT, 17.0f, x + pad, base, RSD_LEFT, 0.0f, i == RS_ROW_RECORD ? rsdRed : rsdWhite, ( sel ? 1.0f : 0.88f ) * alpha, 0, label );
+			if ( val[0] ) {
+				const float	right = x + w - pad;
+				if ( sel && on ) {	// as setas mudam o valor
+					const float vw = RSD_TextWidth( RSF_MONO, 16.0f, 0.0f, 0, val );
+					RSD_Tri( right - 4.0f, base - 6.0f, 9.0f, 7.0f, (float)M_PI * 0.5f, rsdAmber, 1.0f );
+					RSD_Tri( right - vw - 26.0f, base - 6.0f, 9.0f, 7.0f, -(float)M_PI * 0.5f, rsdAmber, 1.0f );
+				}
+				RSD_Text( RSF_MONO, 16.0f, right - ( sel && on ? 15.0f : 0.0f ), base, RSD_RIGHT, 0.0f, sel ? rsdAmber : rsdCyan, alpha, 0, val );
+			}
 		}
-		y += rowH;
+		y += RS_PHROW;
 	}
 }
 
 static void RS_PhDrawStatus( void ) {
-	static const vec4_t white = { RS_COL_WHITE }, cyan = { RS_COL_CYAN }, red = { RS_COL_RED }, dim = { 0.949f, 0.965f, 0.980f, 0.7f };
-	qboolean pt = RS_PhPT();
-	const char *state;
-	float x = 12.0f * rsPhF;
+	const qboolean	pt = RS_PhPT();
+	const char		*state;
+	const float		x = 44.0f;
+	float			w, ws;
 
 	if ( !RS_PhCanTime() )
 		state = ph.pauseWait ? ( pt ? "Congelando..." : "Freezing..." ) : ( pt ? "Ao vivo: o jogo continua" : "Live: the game goes on" );
@@ -1979,14 +1935,14 @@ static void RS_PhDrawStatus( void ) {
 	else
 		state = va( "%s  ·  %s", pt ? "Pausado" : "Paused", cg.demoPlayback ? ( pt ? "P toca  ·  ,  .  volta e avança um quadro (Shift 10)" : "P plays  ·  ,  .  back and forward one frame (Shift 10)" )
 			: ( pt ? "P toca  ·  . próximo quadro (Shift 10)" : "P plays  ·  . next frame (Shift 10)" ) );
-	{	// fundo, para ler por cima de qualquer cena
-		const float w = CG_RsTextWidth( "PHOTO MODE", 0.46f ) + 80.0f * rsPhF, ws = CG_RsTextWidth( state, 0.32f ) + 16.0f * rsPhF;
-		RS_PhFill( x - 4.0f * rsPhF, 8.0f, ws > w ? ws : w, 31.0f, 0.043f, 0.059f, 0.078f, 0.66f );
-	}
-	RS_PhText( x, 12.0f, 0.46f, white, "PHOTO MODE", 0 );
+	RS_PhScreen( RSD_LEFT, RSD_LEFT );
+	w = RSD_TextWidth( RSF_BOLD, 34.0f, 0.12f, 0, "PHOTO MODE" ) + ( cg.demoPlayback ? 130.0f : 0.0f );
+	ws = RSD_TextWidth( RSF_TEXT, 18.0f, 0.0f, 0, state );
+	RSD_Para( x - 22.0f, 28.0f, ( ws > w ? ws : w ) + 62.0f, 84.0f, 24.0f, rsdInk, 0.78f );
+	RSD_Text( RSF_BOLD, 34.0f, x + 12.0f, 65.0f, RSD_LEFT, 0.12f, rsdWhite, 1.0f, 0, "PHOTO MODE" );
 	if ( cg.demoPlayback )
-		RS_PhText( x + CG_RsTextWidth( "PHOTO MODE", 0.46f ) + 12.0f * rsPhF, 14.0f, 0.38f, cyan, RS_PhClockText( cg.time - rsPhFirst ), 0 );
-	RS_PhText( x, 26.0f, 0.32f, ph.freeze ? cyan : red, state, 0 );
+		RSD_Text( RSF_MONO, 22.0f, x + 30.0f + RSD_TextWidth( RSF_BOLD, 34.0f, 0.12f, 0, "PHOTO MODE" ), 64.0f, RSD_LEFT, 0.0f, rsdCyan, 1.0f, 0, RS_PhClockText( cg.time - rsPhFirst ) );
+	RSD_Text( RSF_TEXT, 18.0f, x + 4.0f, 95.0f, RSD_LEFT, 0.0f, ph.freeze ? rsdCyan : rsdRed, 1.0f, 0, state );
 
 	if ( ph.panel ) {
 		const char *h1 = pt
@@ -1995,53 +1951,53 @@ static void RS_PhDrawStatus( void ) {
 		const char *h2 = pt
 			? "Clique foto  ·  F órbita  ·  T alvo  ·  1-3 enquadramentos (Ctrl+1-3 guarda)  ·  Setas painel  ·  Botão direito esconde o painel  ·  Esc sair"
 			: "Click photo  ·  F orbit  ·  T target  ·  1-3 framings (Ctrl+1-3 saves)  ·  Arrows panel  ·  Right button hides the panel  ·  Esc leave";
-		RS_PhFill( 0, SCREEN_HEIGHT - 26.0f, SCREEN_WIDTH, 26.0f, 0.043f, 0.059f, 0.078f, 0.72f );
-		RS_PhText( SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT - 23.0f, 0.31f, dim, h1, 1 );
-		RS_PhText( SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT - 12.0f, 0.31f, dim, h2, 1 );
+		RS_PhScreen( RSD_MID, RSD_RIGHT );
+		RSD_Rect( RSD_Left(), 1016.0f, RSD_RightEdge() - RSD_Left(), 64.0f, rsdInk, 0.82f );
+		RSD_Text( RSF_TEXT, 17.0f, 960.0f, 1041.0f, RSD_MID, 0.0f, rsdWhite, 0.85f, 0, h1 );
+		RSD_Text( RSF_TEXT, 17.0f, 960.0f, 1066.0f, RSD_MID, 0.0f, rsdWhite, 0.85f, 0, h2 );
 	}
 
 	if ( ph.msg[0] && trap->Milliseconds() - ph.msgMs < 3500 ) {
-		float a = 1.0f - ( trap->Milliseconds() - ph.msgMs - 2500 ) / 1000.0f;
-		vec4_t c;
-		VectorCopy4( white, c );
-		if ( a < 1.0f ) c[3] = a > 0.0f ? a : 0.0f;
-		RS_PhText( SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT - 60.0f, 0.46f, c, ph.msg, 1 );
+		const float a = Com_Clamp( 0.0f, 1.0f, 1.0f - ( trap->Milliseconds() - ph.msgMs - 2500 ) / 1000.0f );
+
+		RS_PhScreen( RSD_MID, RSD_RIGHT );
+		RSD_Plate( 960.0f, 948.0f, RSD_TextWidth( RSF_TEXTB, 22.0f, 0.0f, 0, ph.msg ) * 0.5f + 120.0f, 56.0f, 0.75f * a );
+		RSD_Text( RSF_TEXTB, 22.0f, 960.0f, 956.0f, RSD_MID, 0.0f, rsdWhite, a, RSD_SHADOW, ph.msg );
 	}
 }
 
 // caixa no centro com barra de andamento
 static void RS_PhDrawBox( const char *title, const char *line1, const char *line2, float frac, qboolean cover ) {
-	static const vec4_t white = { RS_COL_WHITE }, cyan = { RS_COL_CYAN }, dim = { 0.949f, 0.965f, 0.980f, 0.75f };
-	const float w = 330.0f * rsPhF, h = line2 ? 66.0f : 52.0f, x = ( SCREEN_WIDTH - w ) * 0.5f, y = SCREEN_HEIGHT * 0.68f;
+	const float w = 780.0f, h = line2 ? 158.0f : 122.0f, x = 960.0f - w * 0.5f, y = 720.0f;
 
+	RS_PhScreen( RSD_MID, RSD_MID );
 	if ( cover )	// voltando, as cenas passam depressa: não mostra
-		RS_PhFill( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0.043f, 0.059f, 0.078f, 1.0f );
-	RS_PhFill( x, y, w, h, 0.043f, 0.059f, 0.078f, 0.88f );
-	RS_PhText( SCREEN_WIDTH * 0.5f, y + 7.0f, 0.46f, white, title, 1 );
-	RS_PhText( SCREEN_WIDTH * 0.5f, y + 25.0f, 0.38f, cyan, line1, 1 );
+		RSD_Rect( RSD_Left(), RSD_Top(), RSD_RightEdge() - RSD_Left(), RSD_Bottom() - RSD_Top(), rsdInk, 1.0f );
+	RSD_Rect( x, y, w, h, rsdInk, 0.92f );
+	RSD_Frame( x, y, w, h, 1.0f, rsdWhite, 0.16f );
+	RSD_Text( RSF_BOLD, 32.0f, 960.0f, y + 46.0f, RSD_MID, 0.1f, rsdWhite, 1.0f, 0, title );
+	RSD_Text( RSF_TEXTB, 21.0f, 960.0f, y + 84.0f, RSD_MID, 0.0f, rsdCyan, 1.0f, 0, line1 );
 	if ( line2 )
-		RS_PhText( SCREEN_WIDTH * 0.5f, y + 42.0f, 0.31f, dim, line2, 1 );
-	if ( frac < 0.0f ) frac = 0.0f;
-	if ( frac > 1.0f ) frac = 1.0f;
-	RS_PhFill( x, y + h - 3.0f, w, 3.0f, 1, 1, 1, 0.12f );
-	RS_PhFill( x, y + h - 3.0f, w * frac, 3.0f, RS_COL_CYAN );
+		RSD_Text( RSF_TEXT, 18.0f, 960.0f, y + 120.0f, RSD_MID, 0.0f, rsdWhite, 0.85f, 0, line2 );
+	RSD_Rect( x, y + h - 5.0f, w, 5.0f, rsdWhite, 0.14f );
+	RSD_Rect( x, y + h - 5.0f, w * Com_Clamp( 0.0f, 1.0f, frac ), 5.0f, rsdCyan, 1.0f );
 }
 
 static void RS_PhDrawRecPaused( void ) {
-	static const vec4_t red = { RS_COL_RED }, white = { RS_COL_WHITE };
-	const float x = 12.0f * rsPhF, y = 42.0f, w = 232.0f * rsPhF;
+	const float x = 44.0f, y = 128.0f;
 
-	RS_PhFill( x - 4.0f * rsPhF, y, w, 40.0f, 0.043f, 0.059f, 0.078f, 0.80f );
-	RS_PhFill( x - 4.0f * rsPhF, y, 2.0f * rsPhF, 40.0f, RS_COL_RED );
-	RS_PhText( x + 4.0f * rsPhF, y + 6.0f, 0.42f, red, va( "%s  %s", RS_PL( "GRAVAÇÃO PAUSADA", "RECORDING PAUSED" ), RS_PhClockText( (int)( ph.recFrames * 1000.0f / ph.recFps ) ) ), 0 );
-	RS_PhText( x + 4.0f * rsPhF, y + 23.0f, 0.34f, white, RS_PL( "P continua  ·  V termina e salva", "P resumes  ·  V finishes and saves" ), 0 );
+	RS_PhScreen( RSD_LEFT, RSD_LEFT );
+	RSD_Rect( x - 10.0f, y, 560.0f, 82.0f, rsdInk, 0.86f );
+	RSD_Rect( x - 10.0f, y, 4.0f, 82.0f, rsdRed, 1.0f );
+	RSD_Text( RSF_BOLD, 26.0f, x + 12.0f, y + 35.0f, RSD_LEFT, 0.06f, rsdRed, 1.0f, 0, RS_PL( "GRAVAÇÃO PAUSADA", "RECORDING PAUSED" ) );
+	RSD_Text( RSF_MONO, 20.0f, x + 530.0f, y + 34.0f, RSD_RIGHT, 0.0f, rsdRed, 1.0f, 0, RS_PhClockText( (int)( ph.recFrames * 1000.0f / ph.recFps ) ) );
+	RSD_Text( RSF_TEXT, 18.0f, x + 12.0f, y + 65.0f, RSD_LEFT, 0.0f, rsdWhite, 0.9f, 0, RS_PL( "P continua  ·  V termina e salva", "P resumes  ·  V finishes and saves" ) );
 }
 
 // chamada no começo de CG_Draw2D; qtrue = o Photo mode desenhou e o resto da HUD não aparece
 qboolean CG_RsPhotoDraw2D( void ) {
 	if ( !ph.active )
 		return qfalse;
-	RS_PhAspect();
 	RS_PhDrawImageEffects();
 
 	// a foto e o vídeo não levam a interface
@@ -2068,8 +2024,8 @@ qboolean CG_RsPhotoDraw2D( void ) {
 		return qtrue;
 	}
 	if ( ph.preview ) {
-		static const vec4_t amber = { RS_COL_AMBER };
-		RS_PhText( 12.0f * rsPhF, 12.0f, 0.40f, amber, RS_PL( "PRÉVIA DO CAMINHO  ·  qualquer tecla para", "PATH PREVIEW  ·  any key stops" ), 0 );
+		RS_PhScreen( RSD_LEFT, RSD_LEFT );
+		RSD_Text( RSF_BOLD, 26.0f, 44.0f, 64.0f, RSD_LEFT, 0.06f, rsdAmber, 1.0f, RSD_SHADOW, RS_PL( "PRÉVIA DO CAMINHO  ·  qualquer tecla para", "PATH PREVIEW  ·  any key stops" ) );
 		return qtrue;
 	}
 	if ( ph.rec == RS_REC_PAUSED )

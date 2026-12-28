@@ -10,6 +10,7 @@ INC="-I$ROOT/codemp -I$ROOT/shared -I$ROOT/build-linux/shared"
 FLAGS="-std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DARCH_STRING=\"x86_64\" -D_GAME"
 QSHARED="$ROOT/codemp/game/rs_text.c $ROOT/shared/qcommon/q_string.c $ROOT/codemp/qcommon/q_shared.c $ROOT/shared/qcommon/q_math.c $ROOT/shared/qcommon/q_color.c"
 FAIL=0
+export RS_PK3="$ROOT/resolve-assets/pk3"
 
 run() {
 	echo "== $1"
@@ -54,8 +55,8 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o
 run rs_hit_test
 
 # Fase 3: HUD do cliente (eventos, etiquetas, flash, cvars) com um motor falso
-gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_hud_test" \
-	"$ROOT/tests/resolve/rs_hud_test.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" "$ROOT/codemp/cgame/cg_resolve_feel.c" "$ROOT/codemp/cgame/cg_resolve_profile.c" "$ROOT/codemp/cgame/cg_resolve_crosshair.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/bg_weapons.c" $QSHARED \
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME -DRSD_TEST $INC -I"$ROOT" -I"$ROOT/codemp/cgame" -o "$OUT/rs_hud_test" \
+	"$ROOT/tests/resolve/rs_hud_test.c" "$ROOT/codemp/ui/rs_draw.c" "$ROOT/codemp/cgame/cg_resolve_hud.c" "$ROOT/codemp/cgame/cg_resolve_feel.c" "$ROOT/codemp/cgame/cg_resolve_profile.c" "$ROOT/codemp/cgame/cg_resolve_crosshair.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/bg_weapons.c" $QSHARED \
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_hud_test
 

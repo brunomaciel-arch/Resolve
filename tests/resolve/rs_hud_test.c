@@ -22,29 +22,13 @@ cgameImport_t *trap; static cgameImport_t fake;
 static int failures, checks;
 #define CHECK( cond, ... ) do { checks++; if ( !( cond ) ) { failures++; printf( "FALHOU (linha %d): ", __LINE__ ); printf( __VA_ARGS__ ); printf( "\n" ); } } while ( 0 )
 
-static float lastX, lastY, lastW, lastH; static int pics, sounds, texts; static char allText[4096]; static float lastColor[4] = { 1, 1, 1, 1 };
-static float minX, maxX;
-static FILE *dump;
-static float textAspect = 1.0f;
+#include "ui/rs_draw.h"
+#include "tests/resolve/rs_draw_fake.inc"
+static int sounds;
 static sfxHandle_t F_Reg( const char *n, ... ) { (void)n; return 7; }
 static void F_Start( const vec3_t o, int e, int c, sfxHandle_t s ) { (void)o;(void)e;(void)c; if ( s ) sounds++; }
-static float curColor[4] = { 1, 1, 1, 1 };
-static void F_SetColor( const float *c ) { if ( c ) memcpy( curColor, c, sizeof( curColor ) ); else { curColor[0] = curColor[1] = curColor[2] = curColor[3] = 1; } }
-void CG_DrawPic( float x, float y, float w, float h, qhandle_t s ) {
-	lastX = x; lastY = y; lastW = w; lastH = h;
-	(void)s; pics++;
-	memcpy( lastColor, curColor, sizeof( lastColor ) );
-	if ( x < minX ) minX = x;
-	if ( x + w > maxX ) maxX = x + w;
-	if ( dump ) fprintf( dump, "R %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n", x, y, w, h, curColor[0], curColor[1], curColor[2], curColor[3] );
-}
-int CG_Text_Width( const char *t, float s, int f ) { (void)f; return (int)( strlen( t ) * 9 * s * textAspect ); }
-void CG_Text_Paint( float x, float y, float s, vec4_t c, const char *t, float a, int l, int st, int f ) {
-	(void)a;(void)l;(void)f; texts++;
-	Q_strcat( allText, sizeof( allText ), t ); Q_strcat( allText, sizeof( allText ), "|" );
-	if ( dump ) fprintf( dump, "T %.3f %.3f %.3f %.3f %.3f %.3f %.3f %d %s\n", x, y, s, c[0], c[1], c[2], c[3], st, t );
-}
-qboolean CG_WorldCoordToScreenCoordFloat( vec3_t w, float *x, float *y ) { (void)w; *x = 380; *y = 190; return qtrue; }
+static float headX = 380, headY = 190;
+qboolean CG_WorldCoordToScreenCoordFloat( vec3_t w, float *x, float *y ) { (void)w; *x = headX; *y = headY; return qtrue; }
 qboolean BG_SabersOff( playerState_t *ps ) { return ps->saberHolstered ? qtrue : qfalse; }
 static float traceFraction = 1.0f;
 void CG_Trace( trace_t *result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask ) {
@@ -52,8 +36,6 @@ void CG_Trace( trace_t *result, const vec3_t start, const vec3_t mins, const vec
 	memset( result, 0, sizeof( *result ) ); result->fraction = traceFraction;
 }
 
-// fontes novas da HUD: o teste não tem o pk3, então a HUD volta para a fonte do jogo (CG_Text_Paint acima)
-static qhandle_t F_RegFont( const char *n ) { (void)n; return 0; }
 static const char *fakeLang = "pt";
 static char profile[256];
 static void F_CvarBuf( const char *n, char *b, int sz ) { if ( sz > 0 ) b[0] = 0; if ( !strcmp( n, "rs_profile" ) ) Q_strncpyz( b, profile, sz ); if ( !strcmp( n, "ui_rsLang" ) ) Q_strncpyz( b, fakeLang, sz ); }
@@ -64,7 +46,7 @@ static void defaults( void ) {
 	#include "cgame/rs_cg_cvars.h"
 	#undef RS_CVAR
 }
-static void draw( void ) { pics = texts = 0; allText[0] = 0; minX = 9999; maxX = -9999; CG_RsDrawFullHUD( &cg_entities[0] ); CG_RsDrawHUD(); }
+static void draw( void ) { DF_Reset(); CG_RsDrawFullHUD( &cg_entities[0] ); CG_RsDrawHUD(); }
 /* 1.3.1: peso da guarda e perfil */
 qboolean CG_RsPhotoActive( void ) { return qfalse; }
 qboolean CG_RsCamFrozen( void ) { return qfalse; }
@@ -104,74 +86,76 @@ static void player( int health, int armor, int force, int posture, int guardMs )
 	cg.predictedPlayerState = snap.ps;
 }
 
-static void screen( int w, int h ) { cgs.glconfig.vidWidth = w; cgs.glconfig.vidHeight = h; textAspect = ( 640.0f / 480.0f ) / ( (float)w / h ); }
+static void screen( int w, int h ) { cgs.glconfig.vidWidth = w; cgs.glconfig.vidHeight = h; }
 
-/* cenas para a imagem de prévia */
+/* cenas para tests/resolve/draw_view.py: os estados da prévia aprovada */
+static void frames( int n, int ms ) { while ( n-- > 0 ) { cg.time += ms; draw(); } }
+static void begin( const char *name, int w, int h ) {
+	const char *bg = getenv( "RS_HUD_BG" );
+	defaults(); setcv( &rs_hudStyle, "2" ); setcv( &rs_critSound, "0" );
+	CG_RsResetHUD(); CG_RsFeelRegister(); cg.time += 50000; screen( w, h ); cgs.gametype = GT_FFA; snap.numEntities = 0; cg.weaponSelectTime = cg.forceSelectTime = 0;
+	fprintf( dump, "SCENE %s %d %d%s%s\n", name, w, h, bg ? " " : "", bg ? bg : "" );
+}
+static void sync( void ) { cg.predictedPlayerState = snap.ps; }
+static void shoot( void ) { cg.time += 16; CG_RsCrosshairDrawn( 320, 240, 24 ); fprintf( dump, "FRAME\n" ); DF_Reset(); CG_RsDrawFlash(); { vec4_t none = { 0, 0, 0, 0 }; CG_RsCrosshairColor( none ); } CG_RsDrawCross( 320, 240, 1 ); CG_RsDrawFullHUD( &cg_entities[0] ); CG_RsDrawHUD(); }
+static void enemy( int posture, qboolean broken, const char *name ) {
+	playerState_t other;
+	memset( &other, 0, sizeof( other ) ); other.stats[STAT_RS_POSTURE] = posture;
+	snap.numEntities = 1; memset( &snap.entities[0], 0, sizeof( entityState_t ) );
+	snap.entities[0].number = 1; snap.entities[0].eType = ET_PLAYER;
+	RS_PackPosture( &snap.entities[0], &other ); snap.entities[0].userInt1 = broken;
+	cg_entities[1].currentState = snap.entities[0]; VectorSet( cg_entities[1].lerpOrigin, 100, 0, 0 );
+	cgs.clientinfo[1].infoValid = qtrue; Q_strncpyz( cgs.clientinfo[1].name, name, sizeof( cgs.clientinfo[1].name ) );
+}
 static void scene_dump( const char *path ) {
 	int i;
+	static const int list[] = { RS_EV_NORMAL, RS_EV_PERFECT, RS_EV_NORMAL, RS_EV_POOR, RS_EV_PERFECT, RS_EV_PERFECT, RS_EV_PERFECT };
 
 	dump = fopen( path, "w" );
 	if ( !dump ) return;
+	headX = 264; headY = 150;
 
-	/* 1: HUD completa, em guarda, depois de um bloqueio */
-	fprintf( dump, "SCENE HUD completa (rs_hudStyle 1) - guarda erguida, bloqueio normal\n" );
-	defaults(); setcv( &rs_hudTiming, "1" );
-	CG_RsResetHUD(); cg.time = 50000; screen( 1920, 1080 ); cgs.gametype = GT_DUEL; cgs.fraglimit = 5;
-	player( 72, 40, 64, 48, -1 );
-	for ( i = 0; i < 10; i++ ) { cg.time += 50; draw(); }
-	for ( i = 0; i < 6; i++ ) { int k = i % 3 == 0 ? RS_EV_PERFECT : ( i % 3 == 1 ? RS_EV_NORMAL : RS_EV_POOR ); ev( k, 0, 1, 120 + i * 400, 15, 0, 0 ); }
-	ev( RS_EV_NORMAL, 0, 1, 840, 15, 0, RS_EVF_HEAVY );
-	ev( RS_EV_PERFECT, 1, 0, 90, 3, 20, 0 );	/* meu golpe aparado: +3 sobre ele */
-	for ( i = 0; i < 14; i++ ) { cg.time += 50; draw(); }	/* o anel do contra-ataque dos perfeitos acima se fecha */
-	snap.ps.stats[STAT_RS_POSTURE] = 63; cg.predictedPlayerState = snap.ps;
-	ev( RS_EV_NORMAL, 0, 1, 840, 15, 0, RS_EVF_HEAVY );
-	cg.time += 60;
-	snap.ps.stats[STAT_HEALTH] = 58; snap.ps.stats[STAT_RS_GUARD] = 121; cg.predictedPlayerState = snap.ps;
-	draw(); cg.time += 50;
-	fprintf( dump, "FRAME\n" ); draw();
+	begin( "01_combate", 1920, 1080 ); snap.ps.persistant[PERS_SCORE] = 12;
+	player( 97, 42, 88, 23, 200 ); snap.ps.fd.saberAnimLevel = SS_MEDIUM; sync(); frames( 40, 16 );
+	snap.ps.stats[STAT_RS_POSTURE] = 38; snap.ps.stats[STAT_HEALTH] = 84; snap.ps.stats[STAT_RS_GUARD] = 641; sync(); enemy( 45, qfalse, "Reborn" );
+	draw(); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
 
-	/* 2: HUD do JKA + barra central */
-	fprintf( dump, "SCENE Barra central (rs_hudStyle 0) - postura 63, golpe aparado\n" );
-	setcv( &rs_hudStyle, "0" );
-	CG_RsResetHUD(); cg.time = 80000;
-	player( 72, 40, 64, 40, -1 ); draw(); cg.time += 50; draw();
-	snap.ps.stats[STAT_RS_POSTURE] = 63; snap.ps.stats[STAT_RS_GUARD] = 1601; cg.predictedPlayerState = snap.ps;
-	ev( RS_EV_NORMAL, 0, 1, 1600, 15, 0, 0 );
-	cg.time += 60; draw(); cg.time += 40;
-	fprintf( dump, "FRAME\n" ); draw();
+	begin( "02_perfeito", 1920, 1080 ); setcv( &rs_hudTiming, "1" );
+	player( 72, 25, 64, 41, 121 ); snap.ps.fd.saberAnimLevel = SS_DUAL; sync(); enemy( 65, qfalse, "^1Ser^7ath" ); frames( 40, 16 );
+	for ( i = 0; i < 7; i++ ) ev( list[i], 0, 1, list[i] == RS_EV_PERFECT ? 60 + i * 4 : list[i] == RS_EV_NORMAL ? 480 : 2200, 3, i == 6 ? 20 : 0, i == 6 ? RS_EVF_HEAVY : 0 );
+	frames( 5, 16 ); shoot();
 
-	/* 3: postura quebrada, HUD completa */
-	fprintf( dump, "SCENE Postura quebrada (rs_hudStyle 1)\n" );
-	setcv( &rs_hudStyle, "1" ); setcv( &rs_hudTiming, "0" );
-	CG_RsResetHUD(); cg.time = 90001;
-	player( 31, 0, 22, 100, -1 );
-	snap.ps.stats[STAT_RS_BREAK] = 2400; snap.ps.stats[STAT_RS_FLAGS] = RS_FLAG_BROKEN; cg.predictedPlayerState = snap.ps;
-	ev( RS_EV_BREAK, 0, 1, 0, 0, 0, 0 );
-	cg.time += 100;
-	fprintf( dump, "FRAME\n" ); draw();
+	begin( "03_critica", 1920, 1080 ); setcv( &rs_hudTiming, "1" );
+	player( 41, 0, 36, 51, 2241 ); snap.ps.fd.saberAnimLevel = SS_DUAL; sync(); enemy( 28, qfalse, "Serath" ); frames( 40, 16 );
+	for ( i = 0; i < 9; i++ ) ev( i == 0 ? RS_EV_PERFECT : i == 4 ? RS_EV_POOR : RS_EV_NORMAL, 0, 1, 90 + i * 200, 3, 0, 0 );
+	snap.ps.stats[STAT_RS_POSTURE] = 91; snap.ps.stats[STAT_HEALTH] = 22; sync(); ev( RS_EV_POOR, 0, 1, 2200, 40, 0, 0 ); CG_RsFeelFrame(); frames( 9, 16 ); shoot();
 
-	/* 4: atacando com arma de fogo, fora de combate, tela 21:9 */
-	fprintf( dump, "SCENE Tela 21:9 (2560x1080) - pistola, fora de combate\n" );
-	CG_RsResetHUD(); cg.time = 120000; screen( 2560, 1080 ); cgs.gametype = GT_FFA;
-	player( 100, 100, 100, 0, -1 );
-	snap.ps.weapon = WP_BRYAR_PISTOL; snap.ps.ammo[weaponData[WP_BRYAR_PISTOL].ammoIndex] = 210; cg.predictedPlayerState = snap.ps;
-	draw(); cg.time += 50;
-	fprintf( dump, "FRAME\n" ); draw();
+	begin( "04_quebrada", 1920, 1080 );
+	player( 31, 0, 22, 90, -1 ); frames( 20, 16 ); snap.ps.stats[STAT_RS_POSTURE] = 100; snap.ps.stats[STAT_RS_BREAK] = 1400; snap.ps.stats[STAT_RS_FLAGS] = RS_FLAG_BROKEN; sync();
+	enemy( 0, qtrue, "Kyle" ); ev( RS_EV_BREAK, 0, 1, 0, 0, 0, 0 ); cg.time += 300 - cg.time % 300 + 150; draw(); frames( 2, 16 ); shoot();
 
-	/* 5: estilo 2, guarda com ataque rápido carregado */
-	fprintf( dump, "SCENE rs_hudStyle 2 - Postura no centro, ataque rapido carregado\n" );
-	setcv( &rs_hudStyle, "2" ); setcv( &rs_hudTiming, "0" );
-	CG_RsResetHUD(); cg.time = 150000; screen( 1920, 1080 ); cgs.gametype = GT_DUEL;
-	player( 84, 25, 80, 30, -1 ); draw(); cg.time += 50; draw();
-	snap.ps.stats[STAT_RS_POSTURE] = 45; snap.ps.stats[STAT_RS_GUARD] = 701;
-	snap.ps.stats[STAT_RS_FLAGS] = RS_FLAG_QUICKARMED | RS_FLAG_HEAVY; cg.predictedPlayerState = snap.ps;
-	ev( RS_EV_PERFECT, 0, 1, 95, 3, 20, 0 );
-	cg.time += 80;
-	fprintf( dump, "FRAME\n" ); draw();
+	begin( "05_vida_estilo1", 1920, 1080 ); setcv( &rs_hudStyle, "1" );
+	player( 100, 100, 78, 44, 121 ); snap.ps.fd.saberAnimLevel = SS_TAVION; snap.ps.stats[STAT_RS_FLAGS] = RS_FLAG_QUICKARMED; sync(); frames( 40, 16 ); snap.ps.stats[STAT_RS_POSTURE] = 63; sync(); draw(); frames( 8, 16 ); shoot();
 
+	begin( "06_rifle", 1920, 1080 ); player( 100, 88, 92, 0, -1 ); snap.ps.weapon = WP_BLASTER; snap.ps.ammo[weaponData[WP_BLASTER].ammoIndex] = 186; sync(); frames( 20, 16 ); shoot();
+	begin( "07_rifle_acabando", 1920, 1080 ); player( 100, 88, 92, 0, -1 ); snap.ps.weapon = WP_REPEATER; snap.ps.ammo[weaponData[WP_REPEATER].ammoIndex] = 12; sync(); frames( 20, 16 ); shoot();
+	begin( "08_carga", 1920, 1080 ); player( 100, 88, 92, 0, -1 ); snap.ps.weapon = WP_BRYAR_PISTOL; snap.ps.weaponstate = WEAPON_CHARGING_ALT; snap.ps.weaponChargeTime = cg.time + 520 - 1000 + 200; sync(); cg.refdef.fov_y = 60; frames( 20, 16 ); snap.ps.weaponChargeTime = cg.time - 800; sync(); shoot(); CG_RsDrawReticle( 320, 240 );
+
+	begin( "09_armas", 1920, 1080 ); player( 100, 100, 100, 0, -1 );
+	snap.ps.stats[STAT_WEAPONS] = 0x7ffe; for ( i = 0; i < AMMO_MAX; i++ ) snap.ps.ammo[i] = 40 + i * 30; sync(); cg.weaponSelect = WP_BLASTER; cg.weaponSelectTime = cg.time + 340; frames( 20, 16 ); shoot(); CG_RsDrawWeaponSelect();
+	begin( "10_poderes", 1920, 1080 ); player( 100, 100, 78, 0, -1 ); snap.ps.fd.forcePowersKnown = 0x3ffff; sync(); cg.forceSelect = FP_PULL; cg.forceSelectTime = cg.time + 340; frames( 20, 16 ); shoot(); CG_RsDrawForceSelect();
+	begin( "11_720p", 1280, 720 ); player( 84, 42, 88, 38, 641 ); enemy( 45, qfalse, "Reborn" ); frames( 20, 16 ); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
+	begin( "12_4x3", 1024, 768 ); player( 84, 42, 88, 38, 641 ); enemy( 45, qfalse, "Reborn" ); frames( 20, 16 ); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
+	begin( "13_21x9", 2560, 1080 ); player( 84, 42, 88, 38, 641 ); enemy( 45, qfalse, "Reborn" ); frames( 20, 16 ); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
 	fclose( dump );
 	dump = NULL;
+	headX = 380; headY = 190;
 }
+
+/* as listas de poderes do jogo base, que não entra no teste */
+qboolean ForcePower_Valid( int i ) { return ( i != FP_LEVITATION && i < FP_SABER_OFFENSE && ( cg.snap->ps.fd.forcePowersKnown & ( 1 << i ) ) ) ? qtrue : qfalse; }
+int forcePowerSorted[NUM_FORCE_POWERS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 };
+qboolean CG_RsPistolView( void ) { return qfalse; }
 
 void CG_RegisterWeapon( int weaponNum ) { (void)weaponNum; }	/* cg_weapons.c */
 float CG_RsGunAimFrac( void ) { return 1.0f; }
@@ -183,8 +167,8 @@ static qboolean boneAnim( void *g, const int i, const char *b, const int s, cons
 	(void)g; (void)i; (void)b; (void)s; (void)e; (void)fl; (void)t; (void)bl; bone.speed = sp; bone.frame = f; bone.sets++; return qtrue; }
 
 int main( void ) {
-	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.R_SetColor = (void *)F_SetColor; fake.R_RegisterShaderNoMip = (void *)F_Reg;
-	fake.R_RegisterFont = F_RegFont; fake.Cvar_VariableStringBuffer = F_CvarBuf;
+	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.Cvar_VariableStringBuffer = F_CvarBuf;
+	DF_INSTALL( fake ); fake.R_DrawRotatePic2 = (void *)DF_Rot;
 	trap = &fake;
 	fake.S_StartLocalSound = (void *)F_Local; fake.S_AddLoopingSound = (void *)F_Loop; fake.Cvar_Set = (void *)F_CvarSet; fake.Milliseconds = (void *)F_Ms;
 	defaults();
@@ -199,14 +183,11 @@ int main( void ) {
 
 	/* HUD completa (padrão): vida, Força, cristal e o canto direito */
 	draw();
-	CHECK( CG_RsDrawFullHUD( &cg_entities[0] ), "rs_hudStyle 1 toma o lugar da HUD do JKA" );
+	CHECK( CG_RsDrawFullHUD( &cg_entities[0] ), "a HUD do Resolve toma o lugar da do JKA" );
 	CHECK( pics > 50 && strstr( allText, "100" ) && strstr( allText, "FORTE" ) && strstr( allText, "PLACAR 3/10" ), "HUD completa: vida, estilo e placar: %s", allText );
 	setcv( &rs_hudStyle, "0" );
-	CHECK( !CG_RsDrawFullHUD( &cg_entities[0] ), "rs_hudStyle 0 deixa a HUD do JKA" );
-	draw();
-	CHECK( pics > 0 && strstr( allText, "0|" ), "rs_hudStyle 0: barra central com número (%s)", allText );
-	setcv( &rs_hudPosture, "0" ); draw();
-	CHECK( pics == 0 && texts == 0, "rs_hudStyle 0, rs_hudPosture 0 e sem guarda: nada do Resolve na tela" );
+	CHECK( CG_RsDrawFullHUD( &cg_entities[0] ), "1.3.3: rs_hudStyle 0 (configuração antiga) também usa a do Resolve" );
+	{ int with; draw(); with = pics; setcv( &rs_hudPosture, "0" ); draw(); CHECK( pics < with, "rs_hudStyle 0 é a Postura no centro, e rs_hudPosture 0 a tira (%d, %d)", with, pics ); }
 	setcv( &rs_hudPosture, "1" ); setcv( &rs_hudStyle, "1" );
 
 	/* estilo 2: HUD completa e a Postura no centro (não em cima da vida) */
@@ -233,7 +214,7 @@ int main( void ) {
 
 	/* na guarda: anel */
 	snap.ps.stats[STAT_RS_GUARD] = 101; cg.predictedPlayerState = snap.ps;
-	{ int before; draw(); before = pics; setcv( &rs_hudRing, "0" ); draw(); CHECK( before - pics >= RS_RING_SEGMENTS, "anel tem %d pontos e rs_hudRing 0 tira (%d -> %d)", RS_RING_SEGMENTS, before, pics ); }
+	{ int before; draw(); before = pics; setcv( &rs_hudRing, "0" ); draw(); CHECK( before - pics >= 12, "o anel é desenhado, e rs_hudRing 0 o tira (%d -> %d)", before, pics ); }
 	setcv( &rs_hudRing, "1" );
 	snap.ps.stats[STAT_RS_GUARD] = -5; cg.predictedPlayerState = snap.ps;
 
@@ -250,7 +231,7 @@ int main( void ) {
 	cg.time += 50;
 	ev( RS_EV_NORMAL, 0, 1, 840, 15, 0, RS_EVF_HEAVY );
 	draw();
-	CHECK( strstr( allText, "BLOQUEIO +15" ) && strstr( allText, "840 ms - pesada" ), "BLOQUEIO +15 com tempo e pesada: %s", allText );
+	CHECK( strstr( allText, "BLOQUEIO +15" ) && strstr( allText, "840 ms  ·  pesada" ), "BLOQUEIO +15 com tempo e pesada: %s", allText );
 
 	/* a etiqueta some depois de rs_hudTextTime */
 	cg.time += 601;
@@ -287,18 +268,21 @@ int main( void ) {
 	fakeLang = "pt"; cg.time += 1; draw();
 	pics = 0; CG_RsDrawFlash();
 	CHECK( pics > 0 && lastColor[0] > 0.9f && lastColor[1] < 0.3f, "flash vermelho" );
-	cg.time += 251; pics = 0; CG_RsDrawFlash();
-	CHECK( pics == 0, "flash da quebra dura 250 ms" );
+	cg.time += 421; pics = 0; CG_RsDrawFlash();
+	CHECK( pics == 0, "o clarão da quebra acaba em 420 ms" );
 	setcv( &rs_hudFlash, "0" ); ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 ); pics = 0; CG_RsDrawFlash();
 	CHECK( pics == 0, "rs_hudFlash 0 desliga o flash" );
-	/* 1.1.1: na mira: um desenho só, onde a mira estava, abrindo e sumindo */
-	setcv( &rs_hudFlash, "2" ); ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 );
-	CG_RsCrosshairDrawn( 400, 200, 24 ); pics = 0; CG_RsDrawFlash();
-	CHECK( pics == 1 && fabs( lastX + lastW * 0.5f - 400 ) < 0.1f && fabs( lastY + lastH * 0.5f - 200 ) < 0.1f, "clarão na mira (%d desenhos, %.0f %.0f)", pics, lastX + lastW * 0.5f, lastY + lastH * 0.5f );
-	{ float w0 = lastW; cg.time += 140; CG_RsCrosshairDrawn( 400, 200, 24 ); CG_RsDrawFlash(); CHECK( lastW > w0 * 1.5f, "o anel abre" ); }
-	cg.time += 200; pics = 0; CG_RsDrawFlash(); CHECK( pics == 0, "clarão na mira dura 280 ms" );
-	cg.time += 5000; ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 ); CG_RsDrawFlash();
-	CHECK( fabs( lastX + lastW * 0.5f - 320 ) < 0.1f, "sem mira na tela: no centro" );
+	/* 1.1.1: na mira: um anel onde a mira estava, abrindo e sumindo */
+	{
+		float w0, cx;
+		screen( 1920, 1080 ); setcv( &rs_hudFlash, "2" ); ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 );
+		CG_RsCrosshairDrawn( 400, 200, 24 ); DF_Reset(); CG_RsDrawFlash(); w0 = maxX - minX; cx = ( minX + maxX ) * 0.5f;
+		CHECK( pics > 4 && fabs( cx - 400 ) < 0.5f && fabs( ( minY + maxY ) * 0.5f - 200 ) < 0.5f, "clarão na mira (%d desenhos, centro %.1f)", pics, cx );
+		cg.time += 140; CG_RsCrosshairDrawn( 400, 200, 24 ); DF_Reset(); CG_RsDrawFlash(); CHECK( maxX - minX > w0 * 1.5f, "o anel abre (%.1f -> %.1f)", w0, maxX - minX );
+		cg.time += 200; DF_Reset(); CG_RsDrawFlash(); CHECK( pics == 0, "clarão na mira dura 280 ms" );
+		cg.time += 5000; ev( RS_EV_PERFECT, 0, 1, 10, 3, 20, 0 ); DF_Reset(); CG_RsDrawFlash(); CHECK( fabs( ( minX + maxX ) * 0.5f - 320 ) < 0.5f, "sem mira na tela: no centro" );
+		screen( 640, 480 );
+	}
 	setcv( &rs_hudFlash, "1" );
 
 	/* animação do sabre jogado para cima esticada para a quebra toda */
@@ -370,11 +354,9 @@ int main( void ) {
 		int n;
 		snap.ps.stats[STAT_WEAPONS] = ( 1 << WP_SABER ) | ( 1 << WP_BLASTER ) | ( 1 << WP_REPEATER ) | ( 1 << WP_THERMAL ); snap.ps.stats[STAT_HEALTH] = 100;
 		snap.ps.ammo[weaponData[WP_THERMAL].ammoIndex] = 0; cg.predictedPlayerState = snap.ps; cg.weaponSelect = WP_BLASTER; cg.weaponSelectTime = cg.time;
-		setcv( &rs_hudSelect, "1" ); setcv( &rs_hudStyle, "1" ); allText[0] = 0; pics = 0;
+		setcv( &rs_hudStyle, "1" ); DF_Reset();
 		CHECK( CG_RsDrawWeaponSelect() && strstr( allText, "RIFLE E-11" ) && strstr( allText, "42|15|" ), "tira de armas: nome e munição, sem a granada vazia (%s)", allText );
 		n = pics; cg.weaponSelectTime = cg.time - 5000; pics = 0; CHECK( CG_RsDrawWeaponSelect() && pics == 0 && n > 0, "a tira some com o tempo" );
-		setcv( &rs_hudSelect, "0" ); CHECK( !CG_RsDrawWeaponSelect(), "rs_hudSelect 0: a do JKA" );
-		setcv( &rs_hudSelect, "1" ); setcv( &rs_hudStyle, "0" ); CHECK( !CG_RsDrawWeaponSelect(), "HUD do JKA: a do JKA" ); setcv( &rs_hudStyle, "1" );
 	}
 
 	/* barra de postura sobre a cabeça do adversário */
@@ -410,9 +392,9 @@ int main( void ) {
 	/* eventos inválidos e servidor sem o mod */
 	ev( 0, 0, 1, 0, 0, 0, 0 ); ev( 250, 0, 1, 0, 0, 0, 0 ); ev( RS_EV_NORMAL, 0, ENTITYNUM_NONE, 0, 0, 0, 0 );
 	CHECK( 1, "eventos estranhos não travam" );
-	rsParams.rs_enable = 0; draw();
-	CHECK( pics == 0 && texts == 0, "servidor sem o Resolve: nada na tela" );
-	CHECK( !CG_RsDrawFullHUD( &cg_entities[0] ), "servidor sem o Resolve: HUD do JKA" );
+	rsParams.rs_enable = 0; setcv( &rs_hudStyle, "2" ); snap.ps.stats[STAT_RS_POSTURE] = 90; cg.predictedPlayerState = snap.ps; draw();
+	CHECK( strstr( allText, "100|" ) && !strstr( allText, "90|" ) && !strstr( allText, "CHUTE" ), "regras do Resolve desligadas: a HUD continua, sem Postura nem chute (%s)", allText );
+	setcv( &rs_hudStyle, "1" );
 	RS_ParamsDefault( &rsParams );
 
 	if ( getenv( "RS_HUD_DUMP" ) ) {

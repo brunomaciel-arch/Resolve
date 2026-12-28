@@ -5244,7 +5244,7 @@ static void CG_DrawCrosshair( vec3_t worldPoint, int chEntValid ) {
 	{
 		hShader = CG_RsCrosshairImage();	// RESOLVE 1.1.1: a escolhida no menu
 	}
-	if ( !hShader )
+	if ( !hShader && cg_drawCrosshair.integer > 1 )	// RESOLVE 1.3.3: 1 = a mira do Resolve
 	{
 		hShader = cgs.media.crosshairShader[Com_Clampi( 1, NUM_CROSSHAIRS, cg_drawCrosshair.integer ) - 1];
 	}
@@ -5253,7 +5253,10 @@ static void CG_DrawCrosshair( vec3_t worldPoint, int chEntValid ) {
 	w *= CG_RsCrosshairAspect();	// RESOLVE 1.1.1: sem esticar em tela larga
 	chX = x + cg.refdef.x + 0.5 * (640 - w);
 	chY = y + cg.refdef.y + 0.5 * (480 - h);
-	trap->R_DrawStretchPic( chX, chY, w, h, 0, 0, 1, 1, hShader );
+	if ( hShader )
+		trap->R_DrawStretchPic( chX, chY, w, h, 0, 0, 1, 1, hShader );
+	else
+		CG_RsDrawCross( chX + w * 0.5f, chY + h * 0.5f, h / 24.0f );	// RESOLVE 1.3.3
 	CG_RsDrawReticle( chX + w * 0.5f, chY + h * 0.5f );	// RESOLVE 1.2.0: a mira própria da arma
 
 	//draw a health bar directly under the crosshair if we're looking at something

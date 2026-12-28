@@ -1,6 +1,7 @@
 /*
 ===========================================================================
 RESOLVE 1.1.1 — mira: imagem, cor, opacidade e o clarão do bloqueio perfeito
+(1.3.3: a mira própria e o clarão são desenhados por ui/rs_draw.c)
 
 O desenho continua no CG_DrawCrosshair do jogo (posição, mira dinâmica, vida
 do alvo); aqui ficam só as escolhas do jogador. A lista de imagens é montada
@@ -11,14 +12,16 @@ no menu, em ui_rs_crosshair.c.
 #include "cg_local.h"
 #include "cg_resolve.h"
 #include "game/bg_local.h"
+#include "ui/rs_draw.h"
 
 qboolean PM_SaberInTransition( int move );	// bg_saber.c
 
 // Onde a mira foi desenhada por último, para o clarão acompanhar
 static float	rsCrossX, rsCrossY, rsCrossSize;
 static int		rsCrossTime = -1;
+static vec4_t	rsCrossColor;
 
-// Imagem escolhida em rs_crosshair; 0 = a do jogo (cg_drawCrosshair 1 a 9)
+// Imagem escolhida em rs_crosshair; 0 = a do Resolve (cg_drawCrosshair 1), ou uma das nove do jogo (2 a 9)
 qhandle_t CG_RsCrosshairImage( void ) {
 	static char			last[MAX_QPATH];
 	static qhandle_t	image;
@@ -62,6 +65,7 @@ void CG_RsCrosshairColor( const vec4_t target ) {
 		c[3] *= dim + ( 1.0f - dim ) * CG_RsGunAimFrac();
 	}
 	trap->R_SetColor( c );
+	VectorCopy4( c, rsCrossColor );
 }
 
 // rs_crosshairAttack 0: some durante o golpe (como o cg_noCrosshairWhenAttacking do MB2)
@@ -86,21 +90,61 @@ void CG_RsCrosshairDrawn( float cx, float cy, float size ) {
 	rsCrossTime = cg.time;
 }
 
+// Onde a mira está, na tela virtual. Sem mira na tela, no centro.
+void CG_RsCrosshairAt( float *x, float *y ) {
+	const qboolean fresh = ( rsCrossTime >= 0 && cg.time - rsCrossTime >= 0 && cg.time - rsCrossTime < 150 ) ? qtrue : qfalse;
+
+	*x = fresh ? rsCrossX : 320.0f;
+	*y = fresh ? rsCrossY : 240.0f;
+}
+
+/*
+1.3.3: a mira do Resolve, quando nenhuma imagem foi escolhida: um ponto e quatro
+traços, desenhados no tamanho exato da tela. size 1 = cg_crosshairSize 24.
+*/
+void CG_RsDrawCross( float cx, float cy, float size ) {
+	static const float	dir[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
+	const float			alpha = rsCrossColor[3];
+	vec4_t				c;
+	int					i;
+
+	RSD_Screen( cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, qfalse );
+	RSD_FromVirtual( &cx, &cy );
+	{	// no meio de um pixel: o ponto e os traços saem iguais dos quatro lados
+		float px = cx, py = cy;
+		RSD_ToScreen( &px, &py );
+		cx += ( floorf( px ) + 0.5f - px ) / RSD_K();
+		cy += ( floorf( py ) + 0.5f - py ) / RSD_K();
+	}
+	VectorCopy( rsCrossColor, c );
+	c[3] = 1.0f;
+	for ( i = 0; i < 4; i++ ) {
+		const float dx = dir[i][0], dy = dir[i][1];
+
+		RSD_Line( cx + dx * 8.0f * size, cy + dy * 8.0f * size, cx + dx * 18.0f * size, cy + dy * 18.0f * size, 4.0f * size, rsdBlack, 0.45f * alpha );
+		RSD_Line( cx + dx * 9.0f * size, cy + dy * 9.0f * size, cx + dx * 17.0f * size, cy + dy * 17.0f * size, 2.0f * size, c, 0.85f * alpha );
+	}
+	RSD_Disc( cx, cy, 4.4f * size, rsdBlack, 0.55f * alpha );
+	RSD_Disc( cx, cy, 3.2f * size, c, alpha );
+}
+
 /*
 Clarão na mira (rs_hudFlash 2): um anel que abre a partir da mira, onde ela
-estiver, e some. frac vai de 0 (começo) a 1 (fim). Sem mira na tela, no centro.
+estiver, e some. frac vai de 0 (começo) a 1 (fim).
 */
 void CG_RsCrosshairFlash( float frac, const vec4_t color ) {
-	const qboolean	fresh = ( rsCrossTime >= 0 && cg.time - rsCrossTime >= 0 && cg.time - rsCrossTime < 150 ) ? qtrue : qfalse;
-	const float		cx = fresh ? rsCrossX : 320.0f, cy = fresh ? rsCrossY : 240.0f;
-	const float		base = fresh && rsCrossSize > 16.0f ? rsCrossSize : 24.0f, aspect = CG_RsCrosshairAspect();
-	const float		size = base * ( 1.0f + 1.6f * ( 1.0f - ( 1.0f - frac ) * ( 1.0f - frac ) ) );	// abre depressa e assenta
-	qhandle_t		ring = trap->R_RegisterShaderNoMip( "gfx/rs/crosshair_flash" );
-	vec4_t			c;
+	const float	open = 1.0f - ( 1.0f - frac ) * ( 1.0f - frac );	// abre depressa e assenta
+	const float	r = 18.0f + 46.0f * open, alpha = ( 1.0f - frac ) * ( 1.0f - frac * 0.3f );
+	float		cx, cy;
+	int			i;
 
-	VectorCopy( color, c );
-	c[3] = ( 1.0f - frac ) * ( 1.0f - frac * 0.3f );
-	trap->R_SetColor( c );
-	CG_DrawPic( cx - size * aspect * 0.5f, cy - size * 0.5f, size * aspect, size, ring );
-	trap->R_SetColor( NULL );
+	CG_RsCrosshairAt( &cx, &cy );
+	RSD_Screen( cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, qfalse );
+	RSD_FromVirtual( &cx, &cy );
+	RSD_Circle( cx, cy, r, 9.0f, rsdBlack, 0.3f * alpha );
+	RSD_Circle( cx, cy, r, 5.0f - 3.0f * open, color, alpha );
+	for ( i = 0; i < 4; i++ ) {
+		const float a = i * ( (float)M_PI * 0.5f ) + (float)M_PI * 0.25f;
+		RSD_Dia( cx + sinf( a ) * r, cy - cosf( a ) * r, 6.0f, 6.0f, color, alpha );
+	}
 }
