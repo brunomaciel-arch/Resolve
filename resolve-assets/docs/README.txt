@@ -176,6 +176,10 @@ POSTURE
   your own swing is blocked, it freezes where it was until 3 s go by without
   either (/rs_breakBlocked 1). With a full bar any gain breaks you again, except your own
   perfect block, on sabers or shots (/rs_pbSafe 1).
+- On a block, the two blades meet: the swing stops for an instant, the
+  sparks and the sound come from where they cross, and the body gives way.
+  Only what you see and hear changes (/rs_contact 0 = as before;
+  /rs_contactStop, /rs_contactBody).
 - The view shakes with every block, more as the bar fills. From 80 on the
   saber hums unevenly, a low beat speeds up and the bar flickers.
 - After a perfect block the blade goes white, a ring closes while your counter

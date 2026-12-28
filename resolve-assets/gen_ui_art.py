@@ -310,6 +310,14 @@ def saber_art():
 	a = ramp(x, 0.70 * body, 0.22) * np.clip(end / 0.006, 0, 1)
 	put("saber_core", np.repeat(a[..., None], 3, axis=2))
 
+	# fagulha do contato das lâminas (effects/rs/contact_*.efx): esticada pelo efeito, fica um risco de pontas finas
+	n = 32
+	c = np.abs((np.arange(n) + 0.5) / n * 2 - 1)
+	x, y = np.meshgrid(c, c)
+	d = np.hypot(x, y)
+	g = np.clip(1.25 * np.exp(-7.0 * d * d), 0, 1) * np.clip((1.0 - d) / 0.25, 0, 1)
+	put("spark", np.repeat(g[..., None], 3, axis=2))
+
 	# borda do leque: horizontal = de lado a lado da fita, vertical = comprimento, com as
 	# pontas da cápsula no primeiro e no último quarto (1,5 raio cada)
 	w, h = 64, 128
@@ -329,6 +337,7 @@ def saber_art():
 
 	add = "blendFunc GL_ONE GL_ONE"
 	shader("saber_glow", ("clampmap gfx/rs/saber_glow.png", add, "glow", "rgbGen vertex"))
+	shader("spark", ("clampmap gfx/rs/spark.png", add, "glow", "rgbGen vertex"))
 	shader("saber_core", ("clampmap gfx/rs/saber_core.png", add, "rgbGen vertex"))
 	shader("saber_fan", ("map $whiteimage", add, "rgbGen vertex"))
 	shader("ghost", ("map $whiteimage", "blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "rgbGen lightingDiffuse", "alphaGen const 0.28"))	# 1.3.0: duelista visto de fora, translúcido

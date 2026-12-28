@@ -242,6 +242,10 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_perfectRing` | `1` | Depois de um perfeito, um anel se fecha na mira enquanto vale o dano a mais do contra-ataque (1 = ligado) |
 | `rs_perfectBlade` | `1` | A lâmina de quem fez o perfeito fica branca por um instante (1 = ligado; não vale na lâmina do JKA, rs_trail 1) |
 | `rs_perfectTone` | `1` | Um tom que sobe a cada perfeito seguido (1 = ligado) |
+| `rs_contact` | `1` | Ao defender, as lâminas se encostam, o golpe para por um instante e a faísca e o som saem do cruzamento (1 = ligado, 0 = como antes). O tempo da guarda não muda |
+| `rs_contactStop` | `1` | Quanto o golpe defendido para na tela (0 = não para, 1 = normal, 2 = o dobro). Só a animação; o tempo da guarda é o mesmo |
+| `rs_contactBody` | `1` | Tranco do corpo quando as lâminas se chocam (0 = nenhum, 1 = normal, 2 = o dobro) |
+| `rs_contactDebug` | `0` | Para testes: 1 = distância entre as lâminas no console; 2 = e foto de lado; 3 = o mesmo sem corrigir; 4 = só a câmera de lado |
 | `rs_profile` | (empty) | Números do seu perfil, guardados neste computador (kills, duelos, perfeitos...). Veja em Personagem, Perfil; não edite à mão |
 | `rs_duelView` | `0` | Duelos dos outros: 0 = aparecem, 1 = translúcidos, 2 = escondidos (com os sons). Você sempre os atravessa, sem atrapalhar |
 | `rs_duelGlow` | `1` | Brilho em volta de você e do adversário no seu duelo privado (1 = como no JKA; 0 = sem brilho) |

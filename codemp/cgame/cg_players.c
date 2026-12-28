@@ -3249,6 +3249,8 @@ static void CG_RunLerpFrame( centity_t *cent, clientInfo_t *ci, lerpFrame_t *lf,
 		lf->oldFrame = lf->frame = lf->backlerp = 0;
 		return;
 	}
+	if ( CG_RsContactFreeze( cent, lf, newAnimation, torsoOnly ) )	// RESOLVE: golpe defendido, parado um instante
+		return;
 
 	// see if the animation sequence is switching
 	if (cent->currentState.forceFrame)
@@ -6600,7 +6602,7 @@ JustDoIt:
 		else
 			CG_RsSaberColor( scolor, rsRgb );
 		CG_RsBlade( cent, saberNum, bladeNum, org_, axis_[0], saberLen, client->saber[saberNum].blade[bladeNum].lengthMax, client->saber[saberNum].blade[bladeNum].radius,
-			rsRgb, renderfx, (qboolean)( rsStyle == 0 ), (qboolean)(client->saber[saberNum].numBlades < 3 && !(client->saber[saberNum].saberFlags2&SFL2_NO_DLIGHT)) );
+			rsRgb, renderfx, (qboolean)( rsStyle == 0 && !CG_RsContactLive( cent->currentState.number ) ), (qboolean)(client->saber[saberNum].numBlades < 3 && !(client->saber[saberNum].saberFlags2&SFL2_NO_DLIGHT)) );
 		return;
 	}
 	// Pass in the renderfx flags attached to the saber weapon model...this is done so that saber glows
@@ -9487,6 +9489,7 @@ void CG_Player( centity_t *cent ) {
 	CG_PlayerAnimation( cent, &legs.oldframe, &legs.frame, &legs.backlerp,
 		 &torso.oldframe, &torso.frame, &torso.backlerp );
 	CG_RsPistolArm( cent, ci );	// RESOLVE 1.2.2
+	CG_RsContactArm( cent, ci );	// RESOLVE: as lâminas se encostam no bloqueio
 
 	// add the talk baloon or disconnect icon
 	CG_PlayerSprites( cent );

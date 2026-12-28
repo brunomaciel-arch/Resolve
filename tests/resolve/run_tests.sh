@@ -78,6 +78,12 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" 
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_death_test
 
+# 1.3.3: contato das lâminas (contas do encontro, quando vale, quanto para)
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_contact_test" \
+	"$ROOT/tests/resolve/rs_contact_test.c" "$ROOT/codemp/cgame/cg_resolve_contact.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+run rs_contact_test
+
 # 1.1.0: coldre (guardar sozinho, segurar a tecla do sabre)
 gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_CGAME $INC -I"$ROOT/codemp/cgame" -o "$OUT/rs_holster_test" \
 	"$ROOT/tests/resolve/rs_holster_test.c" "$ROOT/codemp/game/rs_shared.c" $QSHARED \

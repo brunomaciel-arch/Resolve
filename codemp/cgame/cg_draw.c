@@ -765,6 +765,7 @@ CG_SaberClashFlare
 */
 int cg_saberFlashTime = 0;
 vec3_t cg_saberFlashPos = {0, 0, 0};
+float cg_saberFlashScale = 1.0f;	// RESOLVE: o clarao muda com o resultado do bloqueio
 void CG_SaberClashFlare( void )
 {
 	int				t, maxTime = 150;
@@ -811,6 +812,7 @@ void CG_SaberClashFlare( void )
 	}
 
 	v = ( 1.0f - ((float)t / maxTime )) * ((1.0f - ( len / 800.0f )) * 2.0f + 0.35f);
+	v *= cg_saberFlashScale;	// RESOLVE
 	if (v < 0.001f)
 	{
 		v = 0.001f;

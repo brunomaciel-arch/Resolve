@@ -248,6 +248,7 @@ static void RsForget( void ) {
 	}
 	CG_InitLocalEntities();
 	CG_RsTrailForget();
+	CG_RsContactReset();
 	cg.damageTime = cg.landTime = cg.duckTime = cg.stepTime = cg.centerPrintTime = cg.rewardTime = 0;
 	cg.weaponSelectTime = cg.crosshairClientTime = cg.itemPickupTime = 0;
 	cg.oldTime = 0;

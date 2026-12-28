@@ -268,8 +268,12 @@ RS_FC_TEMPLATES	Saved setups	Montagens salvas
 RS_FC_TEMPLATES_D	Load a saved setup of powers.	Carrega uma montagem de poderes salva.
 RS_FE_BLADE	Blade turns white	Lâmina fica branca
 RS_FE_BLADE_D	The blade of whoever made the perfect block goes white for an instant. Not with the Classic (JKA) blade.	A lâmina de quem fez o perfeito fica branca por um instante. Não vale na lâmina Clássica (JKA).
+RS_FE_BODY	Body recoil	Tranco do corpo
+RS_FE_BODY_D	The whole body gives way when the blades clash: whoever swings into a perfect block is thrown back, whoever blocks badly yields.	O corpo todo cede quando as lâminas se chocam: quem bate num bloqueio perfeito é jogado para trás, quem defende mal cede.
 RS_FE_CBAR	Posture bar flickers	Barra de Postura treme
 RS_FE_CBAR_D	The Posture bar distorts slightly from 80 on.	A barra de Postura distorce de leve a partir de 80.
+RS_FE_CONTACT	Blades meet on a block	Lâminas se encostam na defesa
+RS_FE_CONTACT_D	When a swing is blocked, the two blades meet, and the sparks and the sound come from where they cross. Only what you see and hear changes: timing, damage and Posture are the same.	Quando um golpe é defendido, as duas lâminas se encostam, e a faísca e o som saem do cruzamento. Só muda o que você vê e ouve: tempo, dano e Postura são os mesmos.
 RS_FE_CRIT	Critical Posture (80 or more)	Postura crítica (80 ou mais)
 RS_FE_CSOUND	Unstable saber and heartbeat	Sabre instável e batida grave
 RS_FE_CSOUND_D	Your saber hums unevenly and a low beat speeds up as the break gets closer. Only you hear it.	O seu sabre zumbe instável e uma batida grave acelera conforme a quebra se aproxima. Só você ouve.
@@ -282,6 +286,8 @@ RS_FE_S2	Normal	Normal
 RS_FE_S3	Strong	Forte
 RS_FE_SHAKE	Camera shake	Tremor da câmera
 RS_FE_SHAKE_D	Every block shakes the view a little, more as your Posture fills up, above all after 80. A perfect block and a broken guard shake it the most. Your aim does not move.	Cada defesa treme um pouco a vista, mais conforme a sua Postura enche, principalmente depois de 80. O perfeito e a guarda quebrada tremem mais. A sua mira não sai do lugar.
+RS_FE_STOP	Impact pause	Parada no impacto
+RS_FE_STOP_D	The blocked swing stops for an instant where the blades meet, longer on a perfect block.	O golpe defendido para por um instante onde as lâminas se encostam, mais tempo no perfeito.
 RS_FE_TONE	Rising tone	Tom que sobe
 RS_FE_TONE_D	Each perfect block in a row sounds one note higher.	Cada perfeito seguido soa uma nota mais alto.
 RS_FLASH_1	Screen edge	Borda da tela

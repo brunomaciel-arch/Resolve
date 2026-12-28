@@ -20,6 +20,13 @@ HUD e interface refinadas, com a prévia aprovada pelo Bruno em 28/12 como alvo,
 - Saíram: `rs_hudStyle` 0, `rs_hudSelect`, a interface clássica, 17 imagens e os geradores dos menus antigos.
 - Testes: os 38 menus nos 2 idiomas e em 9 telas, de 640x480 a 3840x2160, acusando letra ampliada; grade de imagens com o mouse; HUD, placar e carregamento desenhados fora do jogo (`draw_view.py`).
 
+### Contato das lâminas
+
+- **No bloqueio e no choque, as lâminas se encostam** (`cg_resolve_contact.c`, `cg_resolve_bones.h`; versão 4 do protótipo, aprovada pelo Bruno em vídeo em 28/12): um ponto que os dois braços alcançam, giro repartido entre tronco, ombro, cotovelo e pegada dentro do limite de cada junta, golpe parado por 110, 80, 55 ou 100 ms (`rs_contactStop`) e tranco do corpo inteiro (`rs_contactBody`). Só no cgame: servidor, tempo da guarda, dano e Postura não mudam. Não vale para tiro, chute, soco nem sabre arremessado.
+- **Sons próprios** (`gen_contact_sounds.py`, mistura "B1, equilibrado", escolhida pelo Bruno): perfeito, normal, ruim e choque, três variações de cada, sem repetir a última. Saem no quadro do toque. O `saberblock` metálico que o JKA sorteia em todo choque não toca mais por cima. Em 22050 Hz e já filtrados, porque o motor reduz 44100 sem filtro.
+- Quem está invisível ou camuflado fica de fora: o braço de quem defende não denuncia a lâmina.
+- No motor, a mesma demo com e sem: um sabre, 16 defesas, de 4 para 16 com as lâminas a menos de 4 unidades (EternalJK: 16); bastão, de 0 para 14 (JoF: 15).
+
 ### `resolve.cfg`
 
 - **`resolve.cfg`** (`launcher/resolve_cfg.h`, `resolve_launcher.c`): o motor lê e grava só o arquivo dele, antes de qualquer módulo existir, então quem junta é o Resolve.exe. Ao abrir, `resolve.cfg` por cima do arquivo do motor; ao fechar (ele espera), o do motor volta para o `resolve.cfg`. Vale o de data mais nova: serve para jogo aberto direto, PC desligado no meio e arquivo editado à mão.

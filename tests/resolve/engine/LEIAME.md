@@ -18,3 +18,7 @@ são os da máquina de trabalho. Servem de receita.
   jogo. `keys_guns.sh`: mira, tiro, especial, soco, chute, carga e coldre.
 - `duel3.sh` (1.3.0): três jogadores, um de cada motor. Dois duelam (`duel3_a.sh`, `duel3_b.sh`) e o terceiro
   (`duel3_c.sh`) assiste, troca `rs_duelView`, entra no meio deles e golpeia. Fotos em `/tmp/d3`.
+- Contato das lâminas (1.3.3): `contato_br.sh <modo>` põe dois bots lutando com `rs_contactDebug` no modo pedido
+  (1 mede, 2 mede e tira foto, 3 mede sem corrigir). `contato_dm.sh <modo> <nome>` faz o mesmo com uma demo gravada:
+  tocar a mesma demo nos modos 2 e 3 compara os mesmos golpes. `contato_vid.sh <nome> <rs_contact> <demo> <segundos>`
+  grava em AVI com a câmera de lado (modo 4), e `contato_strip.sh <saída> <quadros>` monta as tiras de antes e depois.

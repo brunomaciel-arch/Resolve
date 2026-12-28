@@ -3488,6 +3488,7 @@ void CG_AddPacketEntities( qboolean isPortal ) {
 		veh->bodyHeight = cg.time; //indicate we have already been added
 	}
 
+	CG_RsContactBegin();	// RESOLVE: onde as lâminas se encontram neste quadro
 	CG_AddCEntity( &cg_entities[cg.predictedPlayerState.clientNum] );
 
 	/*

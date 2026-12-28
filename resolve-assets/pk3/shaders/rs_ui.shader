@@ -72,6 +72,19 @@ gfx/rs/saber_glow
 	}
 }
 
+gfx/rs/spark
+{
+	nopicmip
+	noTC
+	cull	twosided
+	{
+		clampmap gfx/rs/spark.png
+		blendFunc GL_ONE GL_ONE
+		glow
+		rgbGen vertex
+	}
+}
+
 gfx/rs/saber_core
 {
 	nopicmip

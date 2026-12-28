@@ -33,6 +33,23 @@ void CG_RsCrosshairDrawn( float cx, float cy, float size );
 void CG_RsCrosshairFlash( float frac, const vec4_t color );
 void CG_RsResetHUD( void );
 qboolean CG_RsDrawFullHUD( centity_t *cent );
+// 1.3.3: contato das lâminas (cg_resolve_contact.c)
+void CG_RsContactRegister( void );
+void CG_RsContactReset( void );
+qboolean CG_RsContactEvent( int kind, int subject, int other, int flags );
+void CG_RsCombatStrike( int kind, int subject, int other, int flags, const vec3_t at );
+qboolean CG_RsContactFreeze( centity_t *cent, lerpFrame_t *lf, int newAnimation, qboolean torsoOnly );
+void CG_RsContactArm( centity_t *cent, clientInfo_t *ci );
+qboolean CG_RsContactSpark( int attacker, const vec3_t org, const vec3_t dir, int fx, qboolean flare, int soundEnt, sfxHandle_t sound );
+void CG_RsContactSounded( int def, int atk );
+void CG_RsContactFrame( void );
+void CG_RsContactView( void );
+qboolean CG_RsContactLive( int entNum );
+void CG_RsContactBegin( void );
+int CG_RsContactHold( int kind );
+int CG_RsContactCount( void );
+float CG_RsBladeGap( const vec3_t aBase, const vec3_t aDir, float aLen, const vec3_t bBase, const vec3_t bDir, float bLen, vec3_t mid );
+float CG_RsBladeReach( const vec3_t pivot, const vec3_t base, const vec3_t dir, float len, const vec3_t at, float *t, vec3_t from, vec3_t to );
 float CG_RsBreakAnimSpeed( centity_t *cent, int anim, animation_t *animData );
 void CG_RsOpenAnimFrame( centity_t *cent, lerpFrame_t *lf, int anim, qboolean torsoOnly );
 

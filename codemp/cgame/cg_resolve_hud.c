@@ -48,6 +48,8 @@ typedef struct rsLabel_s {
 	qboolean blink;
 } rsLabel_t;
 
+#define RS_BLADE_SOUNDS		3	// variações de cada choque de lâminas
+
 typedef struct rsFloater_s {
 	int		entityNum;
 	char	text[32];
@@ -85,6 +87,8 @@ static struct {
 	float		ringX, ringY;	// o anel acompanha a mira
 	int			ringTime;
 	sfxHandle_t	sounds[RS_EV_NUM];
+	sfxHandle_t	blade[RS_EV_NUM][RS_BLADE_SOUNDS];	// lâmina contra lâmina: perfeito, normal, ruim e choque
+	int			bladeLast[RS_EV_NUM];
 	qboolean	mediaLoaded;
 } rsHud;
 
@@ -160,6 +164,16 @@ void CG_RsRegisterMedia( void ) {
 	rsHud.sounds[RS_EV_DISARM]		= trap->S_RegisterSound( "sound/weapons/saber/bounce1.wav" );
 	rsHud.sounds[RS_EV_CLASH]		= trap->S_RegisterSound( "sound/weapons/saber/saberblock5.wav" );
 	rsHud.sounds[RS_EV_DECISIVE]	= trap->S_RegisterSound( "sound/weapons/saber/saberhit3.wav" );
+	{
+		static const struct { int kind; const char *name; } blade[] = {
+			{ RS_EV_PERFECT, "perfect" }, { RS_EV_NORMAL, "normal" }, { RS_EV_POOR, "poor" }, { RS_EV_CLASH, "clash" } };
+		size_t	k;
+		int		n;
+
+		for ( k = 0; k < ARRAY_LEN( blade ); k++ )
+			for ( n = 0; n < RS_BLADE_SOUNDS; n++ )
+				rsHud.blade[blade[k].kind][n] = trap->S_RegisterSound( va( "sound/rs/blade_%s%d.wav", blade[k].name, n + 1 ) );
+	}
 	rsHud.mediaLoaded = qtrue;
 }
 
@@ -254,6 +268,38 @@ static void RS_AddHistory( int kind, int guardMs ) {
 	rsHud.historyTime = cg.time;
 }
 
+// o som de duas lâminas se chocando, sem repetir o último; 0 = não foram duas lâminas (tiro, chute, soco)
+static sfxHandle_t RS_BladeSound( int kind, int attacker, int flags ) {
+	const entityState_t	*es;
+	int					n;
+
+	if ( !rs_contact.integer || ( flags & RS_EVF_SHOT ) || attacker < 0 || attacker >= ENTITYNUM_WORLD || !rsHud.blade[kind][0] )
+		return 0;
+	es = &cg_entities[attacker].currentState;
+	if ( es->weapon != WP_SABER || BG_KickMove( es->saberMove ) || BG_KickingAnim( es->legsAnim ) || BG_KickingAnim( es->torsoAnim ) )
+		return 0;
+	n = ( rsHud.bladeLast[kind] + Q_irand( 1, RS_BLADE_SOUNDS - 1 ) ) % RS_BLADE_SOUNDS;
+	rsHud.bladeLast[kind] = n;
+	return rsHud.blade[kind][n];
+}
+
+// som no lugar do golpe, para todo mundo ouvir, e o tremor. Com o contato das lâminas, sai no toque
+// (o tiro aparado já tem o som do JKA; só o perfeito e o ruim levam o nosso)
+void CG_RsCombatStrike( int kind, int subject, int other, int flags, const vec3_t at ) {
+	vec3_t org;
+
+	const sfxHandle_t blade = RS_BladeSound( kind, other, flags );
+
+	VectorCopy( at, org );
+	if ( blade ) {
+		trap->S_StartSound( org, ENTITYNUM_WORLD, CHAN_AUTO, blade );
+		CG_RsContactSounded( subject, other );	// o som metálico do JKA não toca por cima
+	}
+	else if ( rsHud.sounds[kind] && !( kind == RS_EV_NORMAL && ( flags & RS_EVF_SHOT ) ) )
+		trap->S_StartSound( org, ENTITYNUM_WORLD, CHAN_AUTO, rsHud.sounds[kind] );
+	CG_RsFeelEvent( kind, subject, other, flags );	// 1.3.1
+}
+
 void CG_RsCombatEvent( centity_t *cent ) {
 	entityState_t	*es = &cent->currentState;
 	int				kind = es->eventParm;
@@ -273,12 +319,8 @@ void CG_RsCombatEvent( centity_t *cent ) {
 	if ( !rsHud.mediaLoaded )
 		CG_RsRegisterMedia();
 
-	// som no lugar do golpe, para todo mundo ouvir
-	// (o tiro aparado já tem o som do JKA; só o perfeito e o ruim levam o nosso)
-	if ( rsHud.sounds[kind] && !( kind == RS_EV_NORMAL && ( flags & RS_EVF_SHOT ) ) )
-		trap->S_StartSound( cent->lerpOrigin, ENTITYNUM_WORLD, CHAN_AUTO, rsHud.sounds[kind] );
-
-	CG_RsFeelEvent( kind, subject, other, flags );	// 1.3.1
+	if ( !CG_RsContactEvent( kind, subject, other, flags ) )
+		CG_RsCombatStrike( kind, subject, other, flags, cent->lerpOrigin );
 	CG_RsProfileCombat( kind, subject, other, flags );
 	if ( kind == RS_EV_SHOTHIT )
 		return;

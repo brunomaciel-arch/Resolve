@@ -108,6 +108,9 @@ shows the map's artwork, and the Character menus show your 3D character and sabe
   break it starts to drain, 15 points per second, even while you run or are wounded. Swinging halves that. Get attacked, or
   have your own swing blocked, and it freezes where it was until 3 s go by in peace. With a full bar any gain breaks you again, except a perfect block, which never
   breaks whoever makes it.
+- **Blades meet.** On a block, the two sabers really touch: the swing stops for an instant, the sparks and the sound come from
+  where they cross, and the body gives way. Only what you see and hear: timing, damage and Posture are the same
+  (`rs_contact`, `rs_contactStop`, `rs_contactBody`, in **F7 › Guard and Posture**).
 - **You feel the guard.** The view shakes a little with every block, more as your Posture fills up. From 80 on
   your saber hums unevenly, a low beat speeds up and the bar flickers. After a perfect block the blade goes white, a ring
   closes for as long as your counter deals extra damage, and each one in a row sounds a note higher. All optional in

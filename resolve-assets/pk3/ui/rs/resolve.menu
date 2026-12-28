@@ -708,9 +708,50 @@
 		}
 		itemDef
 		{
+			name		"feel_7"
+			group		"rs_feel"
+			type			11
+			rect			460 503 880 47
+			rsStyle			3		// ROW
+			text		@RS_FE_CONTACT
+			cvar		"rs_contact"
+			descText		@RS_FE_CONTACT_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"feel_8"
+			group		"rs_feel"
+			type			12
+			rect			460 550 880 47
+			rsStyle			3		// ROW
+			text		@RS_FE_STOP
+			cvar		"rs_contactStop"
+			cvarFloatList	{ @RS_OFF 0 @RS_FE_S1 0.5 @RS_FE_S2 1 @RS_FE_S3 1.5 }
+			descText		@RS_FE_STOP_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
+			name		"feel_9"
+			group		"rs_feel"
+			type			12
+			rect			460 597 880 47
+			rsStyle			3		// ROW
+			text		@RS_FE_BODY
+			cvar		"rs_contactBody"
+			cvarFloatList	{ @RS_OFF 0 @RS_FE_S1 0.5 @RS_FE_S2 1 @RS_FE_S3 1.6 }
+			descText		@RS_FE_BODY_D
+			visible			0
+			action { play "sound/interface/button1.wav" ; }
+		}
+		itemDef
+		{
 			group		"rs_feel"
 			type			0
-			rect			460 529 880 18
+			rect			460 670 880 18
 			rsStyle			6		// SECTION
 			text		@RS_FE_CRIT
 			decoration
@@ -718,10 +759,10 @@
 		}
 		itemDef
 		{
-			name		"feel_8"
+			name		"feel_11"
 			group		"rs_feel"
 			type			11
-			rect			460 555 880 47
+			rect			460 696 880 47
 			rsStyle			3		// ROW
 			text		@RS_FE_CSOUND
 			cvar		"rs_critSound"
@@ -731,10 +772,10 @@
 		}
 		itemDef
 		{
-			name		"feel_9"
+			name		"feel_12"
 			group		"rs_feel"
 			type			11
-			rect			460 602 880 47
+			rect			460 743 880 47
 			rsStyle			3		// ROW
 			text		@RS_FE_CBAR
 			cvar		"rs_critBar"
@@ -746,7 +787,7 @@
 		{
 			group		"rs_feel"
 			type			0
-			rect			460 675 880 18
+			rect			460 816 880 18
 			rsStyle			6		// SECTION
 			text		@RS_FE_PERF
 			decoration
@@ -754,10 +795,10 @@
 		}
 		itemDef
 		{
-			name		"feel_11"
+			name		"feel_14"
 			group		"rs_feel"
 			type			11
-			rect			460 701 880 47
+			rect			460 842 880 47
 			rsStyle			3		// ROW
 			text		@RS_FE_RING
 			cvar		"rs_perfectRing"
@@ -767,10 +808,10 @@
 		}
 		itemDef
 		{
-			name		"feel_12"
+			name		"feel_15"
 			group		"rs_feel"
 			type			11
-			rect			460 748 880 47
+			rect			460 889 880 47
 			rsStyle			3		// ROW
 			text		@RS_FE_BLADE
 			cvar		"rs_perfectBlade"
@@ -780,10 +821,10 @@
 		}
 		itemDef
 		{
-			name		"feel_13"
+			name		"feel_16"
 			group		"rs_feel"
 			type			11
-			rect			460 795 880 47
+			rect			460 936 880 47
 			rsStyle			3		// ROW
 			text		@RS_FE_TONE
 			cvar		"rs_perfectTone"

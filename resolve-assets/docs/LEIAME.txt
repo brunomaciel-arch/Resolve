@@ -179,6 +179,9 @@ POSTURA
   defenderem o seu golpe, ela trava no valor em que estava ate passarem 3 s
   sem isso (/rs_breakBlocked 1). Com a barra cheia qualquer ganho quebra de novo, menos o
   seu proprio perfeito, em golpe ou tiro (/rs_pbSafe 1).
+- Na defesa, as duas laminas se encostam: o golpe para por um instante, a
+  faisca e o som saem do cruzamento e o corpo cede. So muda o que se ve e
+  ouve (/rs_contact 0 = como antes; /rs_contactStop, /rs_contactBody).
 - A vista treme a cada defesa, mais conforme a barra enche. A partir de 80 o
   sabre zumbe instavel, uma batida grave acelera e a barra treme.
 - Depois de um perfeito a lamina fica branca, um anel se fecha enquanto o seu

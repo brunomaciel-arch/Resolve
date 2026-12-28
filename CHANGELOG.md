@@ -19,6 +19,10 @@ The whole HUD and interface redrawn. What remains of the original is what the en
 - **`resolve.cfg`**: keys, video, sound and mod options in one file inside the `resolve` folder, the same for OpenJK and
   EternalJK, for whoever starts with `Resolve.exe` on Windows. The latest change wins, passwords are left out, and the settings
   each engine had before are kept in `openjk_antes.cfg` or `eternaljk_antes.cfg`.
+- **Blades meet on a block**: the two sabers really touch, the swing stops for an instant, the sparks come from where they
+  cross, and the whole body gives way. New sounds, made for the mod: one for each result, in three variations. Only what you see
+  and hear changes: timing, damage and Posture are the same (**F7 › Guard and Posture**, `rs_contact`, `rs_contactStop`,
+  `rs_contactBody`).
 
 ### Changed
 - **HUD**: larger and clearer health, armor, Force and Posture, each with its number; the guard ring shows the perfect, normal

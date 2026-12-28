@@ -2580,6 +2580,7 @@ Ghoul2 Insert End
 	CG_RsDuelReset();	// RESOLVE 1.3.0
 	CG_RsRegisterMedia();	// RESOLVE: sons dos resultados
 	CG_RsFeelRegister();	// RESOLVE 1.3.1
+	CG_RsContactRegister();	// RESOLVE: contato das lâminas
 	CG_RsProfileInit();	// RESOLVE 1.3.1
 	CG_RsTrailRegister();	// RESOLVE 1.0.4: lâmina e rastro
 	CG_RsDeathRegister();	// RESOLVE 1.0.4: ragdoll e corte quente
@@ -2710,6 +2711,7 @@ void CG_Shutdown( void )
 	CG_RsPhotoShutdown();	// RESOLVE 1.2.0: termina o vídeo que estava gravando
 	CG_RsRewindReset();
 	CG_RsPistolReset();	// RESOLVE 1.2.2
+	CG_RsContactReset();
 	CG_RsHolsterShutdown();	// RESOLVE 1.1.0: modelos dos cabos guardados
     CG_DestroyAllGhoul2();
 

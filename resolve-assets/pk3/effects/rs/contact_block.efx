@@ -1,0 +1,98 @@
+repeatDelay				1
+
+Tail
+{
+	spawnFlags			rgbComponentInterpolation
+	count				9 13
+	life				110 230
+	velocity			150 -148 -148 270 148 148
+	gravity				-120 -260
+	rgb
+	{
+		start			1 1 0.92 1 0.9 0.65
+		end				1 0.42 0.08
+		flags			linear
+	}
+	alpha
+	{
+		start			1
+		end				0
+		flags			nonlinear
+		parm			55
+	}
+	size
+	{
+		start			0.7 1.2
+		end				0.1
+		flags			linear
+	}
+	length
+	{
+		start			6 13
+		end				1 2
+		flags			linear
+	}
+	shaders
+	[
+		gfx/rs/spark
+	]
+}
+
+Tail
+{
+	spawnFlags			rgbComponentInterpolation
+	count				4 7
+	life				220 460
+	velocity			-30 -99 -99 90 99 99
+	gravity				-420 -620
+	rgb
+	{
+		start			1 1 0.92 1 0.9 0.65
+		end				1 0.42 0.08
+		flags			linear
+	}
+	alpha
+	{
+		start			1
+		end				0
+		flags			nonlinear
+		parm			55
+	}
+	size
+	{
+		start			0.6 0.9
+		end				0.1
+		flags			linear
+	}
+	length
+	{
+		start			2.5 5
+		end				1 2
+		flags			linear
+	}
+	shaders
+	[
+		gfx/rs/spark
+	]
+}
+
+Particle
+{
+	life				70 90
+	rgb
+	{
+		start			1 0.95 0.85
+		end				0.8 0.4 0.15
+		flags			linear
+	}
+	size
+	{
+		start			9 13
+		end				3
+		flags			linear
+	}
+	shaders
+	[
+		gfx/rs/saber_glow
+	]
+}

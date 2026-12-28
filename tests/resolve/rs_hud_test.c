@@ -34,9 +34,16 @@ int CG_IsMindTricked( int t1, int t2, int t3, int t4, int client ) {
 	return ( t[client > 47 ? 3 : client > 31 ? 2 : client > 15 ? 1 : 0] >> ( client % 16 ) ) & 1;
 }
 __attribute__( ( weak ) ) void CG_RsVehicleReset( void ) {}	// gen_readme_images.py compila junto com o arquivo dos veículos
-static int sounds;
-static sfxHandle_t F_Reg( const char *n, ... ) { (void)n; return 7; }
-static void F_Start( const vec3_t o, int e, int c, sfxHandle_t s ) { (void)o;(void)e;(void)c; if ( s ) sounds++; }
+static int sounds, bladeSound, sounded;	/* bladeSound: o último som de lâmina, 100 + 10 x tipo + variação */
+static sfxHandle_t F_Reg( const char *n, ... ) {
+	static const char *kinds[4] = { "perfect", "normal", "poor", "clash" }; int k;
+	if ( !strncmp( n, "sound/rs/blade_", 15 ) ) for ( k = 0; k < 4; k++ ) if ( !strncmp( n + 15, kinds[k], strlen( kinds[k] ) ) ) return 100 + 10 * k + atoi( n + 15 + strlen( kinds[k] ) );
+	return 7;
+}
+static void F_Start( const vec3_t o, int e, int c, sfxHandle_t s ) { (void)o;(void)e;(void)c; if ( s ) sounds++; if ( s >= 100 ) bladeSound = s; }
+void CG_RsContactSounded( int def, int atk ) { (void)def;(void)atk; sounded++; }
+qboolean BG_KickMove( int m ) { return m == LS_KICK_F ? qtrue : qfalse; }
+qboolean BG_KickingAnim( int a ) { (void)a; return qfalse; }
 static float headX = 380, headY = 190;
 qboolean CG_WorldCoordToScreenCoordFloat( vec3_t w, float *x, float *y ) { (void)w; *x = headX; *y = headY; return qtrue; }
 qboolean BG_SabersOff( playerState_t *ps ) { return ps->saberHolstered ? qtrue : qfalse; }
@@ -259,6 +266,8 @@ static struct { float frame, speed; int sets; } bone;
 static qboolean boneFrame( void *g, const char *b, const int t, float *f, int *m, const int i ) { (void)g; (void)b; (void)t; (void)m; (void)i; *f = bone.frame; return qtrue; }
 static qboolean boneAnim( void *g, const int i, const char *b, const int s, const int e, const int fl, const float sp, const int t, const float f, const int bl ) {
 	(void)g; (void)i; (void)b; (void)s; (void)e; (void)fl; (void)t; (void)bl; bone.speed = sp; bone.frame = f; bone.sets++; return qtrue; }
+
+qboolean CG_RsContactEvent( int kind, int subject, int other, int flags ) { return qfalse; }	// tem o teste dele: rs_contact_test
 
 int main( void ) {
 	fake.S_RegisterSound = (void *)F_Reg; fake.S_StartSound = (void *)F_Start; fake.Cvar_VariableStringBuffer = F_CvarBuf;
@@ -502,6 +511,28 @@ int main( void ) {
 		snap.ps.fd.forcePowersActive = 0; cg_entities[1].currentState.powerups = 0; draw();
 		CHECK( strstr( allText, "Mon Mothma" ) && count( "QUEBRADA|" ) == hidden + 3, "camuflagem retirada: aparece (%s)", allText );
 		snap.numEntities = 0; cg.time += 2000;
+	}
+
+	/* o som do choque: um para cada resultado, sem repetir a variação; nada de lâmina em tiro, chute ou com a opção desligada */
+	{
+		static const int kinds[4] = { RS_EV_PERFECT, RS_EV_NORMAL, RS_EV_POOR, RS_EV_CLASH };
+		int k, n, last;
+		CG_RsRegisterMedia(); cg_entities[1].currentState.weapon = WP_SABER; cg_entities[1].currentState.saberMove = 0; setcv( &rs_contact, "1" );
+		for ( k = 0; k < 4; k++ ) for ( n = 0, last = 0; n < 12; n++ ) {
+			bladeSound = sounded = 0; CG_RsCombatStrike( kinds[k], 0, 1, 0, vec3_origin );
+			CHECK( bladeSound >= 101 + 10 * k && bladeSound <= 103 + 10 * k && bladeSound != last && sounded == 1, "som das lâminas do tipo %d: %d (antes %d)", kinds[k], bladeSound, last );
+			last = bladeSound;
+		}
+		bladeSound = sounded = 0;
+		CG_RsCombatStrike( RS_EV_PERFECT, 0, 1, RS_EVF_SHOT, vec3_origin );
+		CHECK( !bladeSound && !sounded, "tiro aparado: sem som de lâmina" );
+		cg_entities[1].currentState.saberMove = LS_KICK_F; CG_RsCombatStrike( RS_EV_NORMAL, 0, 1, 0, vec3_origin );
+		CHECK( !bladeSound && !sounded, "chute na guarda: sem som de lâmina" );
+		cg_entities[1].currentState.saberMove = 0; cg_entities[1].currentState.weapon = WP_MELEE; CG_RsCombatStrike( RS_EV_NORMAL, 0, 1, 0, vec3_origin );
+		CHECK( !bladeSound && !sounded, "soco na guarda: sem som de lâmina" );
+		cg_entities[1].currentState.weapon = WP_SABER; setcv( &rs_contact, "0" ); CG_RsCombatStrike( RS_EV_CLASH, 0, 1, 0, vec3_origin );
+		CHECK( !bladeSound && !sounded, "rs_contact 0: os sons de antes" );
+		setcv( &rs_contact, "1" );
 	}
 
 	/* eventos inválidos e servidor sem o mod */

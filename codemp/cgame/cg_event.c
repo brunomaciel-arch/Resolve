@@ -39,6 +39,7 @@ extern qboolean CG_VehicleWeaponImpact( centity_t *cent );
 extern qboolean CG_InFighter( void );
 extern qboolean CG_InATST( void );
 extern int cg_saberFlashTime;
+extern float cg_saberFlashScale;	// RESOLVE
 extern vec3_t cg_saberFlashPos;
 extern char *showPowersName[];
 
@@ -2361,12 +2362,15 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 					{
 						fxDir[1] = 1;
 					}
+					if ( CG_RsContactSpark( es->otherEntityNum2, es->origin, fxDir, blockFXID, !noFlare, es->number, blockSound ) )
+						break;	// RESOLVE 1.3.3: a faísca sai no cruzamento das lâminas, com o som delas
 					trap->S_StartSound(es->origin, es->number, CHAN_AUTO, blockSound );
 					trap->FX_PlayEffectID( blockFXID, es->origin, fxDir, -1, -1, qfalse );
 
 					if ( !noFlare )
 					{
 						cg_saberFlashTime = cg.time-50;
+						cg_saberFlashScale = 1.0f;	// RESOLVE
 						VectorCopy( es->origin, cg_saberFlashPos );
 					}
 				}
@@ -2388,6 +2392,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		DEBUGNAME("EV_SABER_CLASHFLARE");
 		{
 			cg_saberFlashTime = cg.time-50;
+			cg_saberFlashScale = 1.0f;	// RESOLVE
 			VectorCopy( es->origin, cg_saberFlashPos );
 			trap->S_StartSound ( es->origin, -1, CHAN_WEAPON, trap->S_RegisterSound( va("sound/weapons/saber/saberhitwall%i", Q_irand(1, 3)) ) );
 		}

@@ -2647,6 +2647,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	inwater = CG_CalcViewValues();
 	CG_RsFeelFrame();	// RESOLVE 1.3.1: aviso de Postura crítica
 	CG_RsFeelView();	// RESOLVE 1.3.1: tremor da guarda
+	CG_RsContactView();	// RESOLVE: câmera de teste do contato (rs_contactDebug)
 	CG_RsPhotoView();	// RESOLVE 1.0.4: a vista do Photo mode no lugar da do jogo
 	CG_SetupFrustum();
 
@@ -2685,6 +2686,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		CG_AddPacketEntities(qfalse);			// adter calcViewValues, so predicted player state is correct
 		CG_AddMarks();
 	}
+	CG_RsContactFrame();	// RESOLVE: faísca no cruzamento das lâminas
 	CG_AddViewWeapon( &cg.predictedPlayerState );
 
 	if ( !cg.hyperspace)
