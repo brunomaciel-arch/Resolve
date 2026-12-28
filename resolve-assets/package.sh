@@ -45,6 +45,9 @@ sh "$ROOT/resolve-assets/launcher/build.sh" > /dev/null
 cp "$ROOT/build-win/Resolve.exe" "$PKG/Resolve.exe"
 
 # kit do servidor dedicado: o que o Windows lê vai com CRLF; os scripts do Linux, com LF
+for f in LEIAME_SERVIDOR.txt README_SERVER.txt; do
+	grep -q "v$VER/RESOLVE-$VER.zip" "$ROOT/resolve-assets/server/$f" || { echo "$f: o endereco do zip nao e o da versao $VER" >&2; exit 1; }
+done
 mkdir -p "$PKG/server/data/resolve"
 cp "$ROOT"/resolve-assets/server/*.sh "$PKG/server/"
 chmod 755 "$PKG"/server/*.sh

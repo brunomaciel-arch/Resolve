@@ -7,6 +7,7 @@
 static gameImport_t imp; gameImport_t *trap = &imp;
 #define RS_BUILD "abc1234"
 #define RS_VERSION "x"
+#define RS_WIRE 0
 #include "game/rs_saved.h"
 
 static int checks, fails;

@@ -138,7 +138,7 @@ static void RS_ShaText( const char *a, const char *b, char hex[RS_SHA_HEX] ) {
 	RS_ShaDone( &s, d );
 	RS_ShaHex( d, RS_SHA_BYTES, hex );
 }
-#ifdef _CGAME
+#if defined( _CGAME ) || defined( RS_ADMIN_TEST )
 // a chave de uma conta, a partir da senha
 static void RS_PassKey( const char *salt, const char *password, char key[RS_SHA_HEX] ) {
 	byte	d[RS_SHA_BYTES];

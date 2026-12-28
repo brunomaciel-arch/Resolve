@@ -22,6 +22,11 @@ gameImport_t	*trap = NULL;
 static float botSkillStub = 3.0f;
 float RS_BotSkillOf( int clientNum ) { (void)clientNum; return botSkillStub; }
 
+/* 1.3.4: quem administra (rs_admin.c) decide quem vê as regras */
+static int access134 = 2, hidden134;
+int RS_AdminRulesAccess( int n ) { (void)n; return access134; }
+void RS_AdminRulesHidden( int n ) { (void)n; hidden134++; }
+
 static gameImport_t fakeImport;
 static int failures = 0, checks = 0;
 #define CHECK( cond, ... ) do { checks++; if ( !( cond ) ) { failures++; printf( "FALHOU: " __VA_ARGS__ ); printf( "\n" ); } } while ( 0 )
@@ -210,6 +215,15 @@ int main( int argc, char **argv ) {
 	CHECK( strstr( captured, "Janela do bloqueio perfeito" ) != NULL, "modo tudo sem descrições" );
 	check_ascii( "cliente tudo" );
 	if ( verbose ) printf( "---- /rs_info tudo (cliente, %d prints) ----\n%s", sentCommands, captured );
+
+	/* 1.3.4: jogador comum, num servidor que esconde as regras: nada delas sai */
+	access134 = 0; reset(); fakeArgc = 1;
+	Cmd_RsInfo_f( &g_entities[3] );
+	CHECK( hidden134 == 1 && !strstr( captured, "rs_pbWindow" ), "regras escondidas de quem não administra: %s", captured );
+	reset(); fakeArgs[1] = "rs_pbWindow"; fakeArgc = 2;
+	Cmd_RsInfo_f( &g_entities[3] );
+	CHECK( hidden134 == 2 && !strstr( captured, "150" ), "nem perguntando por uma: %s", captured );
+	access134 = 2;
 
 	/* cvar específica, com valor alterado */
 	rs_pbWindow.integer = 120; Q_strncpyz( rs_pbWindow.string, "120", sizeof( rs_pbWindow.string ) );

@@ -161,7 +161,9 @@ static qboolean P_Selected( const itemDef_t *item ) {
 
 		if ( !Q_stricmp( v, want ) )
 			return qtrue;
-		return ( v[0] && want[0] && atof( v ) == atof( want ) && ( isdigit( (unsigned char)v[0] ) || v[0] == '-' ) ) ? qtrue : qfalse;
+		if ( !v[0] || !want[0] || strspn( v, "0123456789.-" ) != strlen( v ) || strspn( want, "0123456789.-" ) != strlen( want ) )
+			return qfalse;	// 1.3.4: "1h" e "1d" não são o mesmo número
+		return ( atof( v ) == atof( want ) ) ? qtrue : qfalse;
 	}
 	if ( item->rsGroupSel && m ) {
 		for ( i = 0; i < m->itemCount; i++ ) {

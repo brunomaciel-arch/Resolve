@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="Version 1.3.3" src="https://img.shields.io/badge/version-1.3.3-3FE0FF?style=flat-square"></a>
+  <a href="#install"><img alt="Version 1.3.4" src="https://img.shields.io/badge/version-1.3.4-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="License: GPLv2" src="https://img.shields.io/badge/license-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Built on OpenJK" src="https://img.shields.io/badge/built%20on-OpenJK-F2F6FA?style=flat-square"></a>
@@ -382,6 +382,28 @@ screen, `P` pauses the recording and `V` finishes it into a single AVI, with a f
 a path of points. On other people's servers the game goes on, the camera stays close to you and the server
 can turn the mode off (`rs_photoOnline 0`).
 
+### Server
+
+<table>
+  <tr>
+    <td><img src="docs/images/menu_server.jpg" alt="Server menu: players and what the staff can do"></td>
+    <td><img src="docs/images/menu_server_accounts.jpg" alt="Server menu: staff accounts"></td>
+  </tr>
+</table>
+
+**Esc › Server** has everything to run a server from inside the game, and every button is also a command (`/rs_admin` lists them).
+
+- **Accounts by invite**, with three levels. Moderators warn, mute, freeze, kick and forbid someone from dueling. Admins also ban,
+  change maps and add bots. Owners also edit the combat rules and look after the accounts. Passwords are never sent or stored.
+- **Penalties** with a time and a reason that survive map changes, restarts and new names.
+- **The rules stay with the staff** unless they decide to show them (`rs_infoPublic`).
+- **Players** can call the staff (`/rs_report`) and hide someone just for themselves (`/rs_ignore`).
+- Chat antispam, welcome message, idle players to spectator and map rotation by number of players.
+
+**Your own 24-hour server:** the `server` folder of the zip installs it on a Linux VPS with one script, or opens it on your PC. It
+reopens after a crash, backs up accounts and settings every day and updates with one command. Guide:
+[README_SERVER.txt](resolve-assets/server/README_SERVER.txt).
+
 ## Install
 
 **Requirements**
@@ -394,7 +416,7 @@ can turn the mode off (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Download `RESOLVE-1.3.3.zip` from the [Releases](../../releases) page.
+1. Download `RESOLVE-1.3.4.zip` from the [Releases](../../releases) page.
 2. Extract OpenJK (or EternalJK) into the game's `GameData` folder (Steam: right-click the game › Manage › Browse
    local files).
 3. Copy the `resolve` folder and `Resolve.exe` into `GameData`.
@@ -415,7 +437,8 @@ The release zip also contains `LEIAME.txt` / `README.txt` with every option and 
 
 - **F7** (or `/rs_menu`) opens the Resolve menu: rule presets (Training, Standard, Hardcore), HUD,
   bots and keys.
-- Every rule is a server cvar (`rs_*`). `/rs_info` shows the current values and explains each one.
+- Every rule is a server cvar (`rs_*`). `/rs_info` shows the current values and explains each one; on other people's servers, only if
+  the staff allows it.
   The full list is in [docs/CVARS.md](docs/CVARS.md).
 - **`GameData\resolve\resolve.cfg`** (Windows, starting with **Resolve.exe**) keeps your keys, video, sound and mod options in
   one file, the same for OpenJK and EternalJK. Resolve.exe hands it to the engine before the window opens and brings your
@@ -442,6 +465,8 @@ requirements.
 | `codemp/cgame/cg_resolve_*` | HUD, loading screen, scoreboard, Photo mode, saber blade and trail, ragdoll, holster, firearms |
 | `codemp/ui/rs_draw.c` | Drawing library shared by HUD and menus |
 | `codemp/ui/ui_rs_paint.c`, `ui_rs.c`, `ui_resolve.c` | Menus, languages and commands |
+| `codemp/game/rs_admin.c`, `codemp/cgame/cg_resolve_admin.c`, `codemp/ui/ui_rs_server.c` | Server administration |
+| `resolve-assets/server/` | Dedicated server kit |
 | `resolve-assets/` | Menu, font and art generators, `pk3` contents, docs, launcher and packaging |
 | `tests/resolve/` | Test suites and preview renderers that run outside the game |
 | `docs/` | Cvar reference, build guide, images and OpenJK's original docs |
@@ -450,7 +475,7 @@ Every change to OpenJK's files is marked with a `RESOLVE:` comment.
 
 ## Roadmap
 
-- **1.3:** servers. Private isolated duels and the Arena are in; next, a server admin system, more blade styles and emotes.
+- **1.3:** servers. Private isolated duels, the Arena and server administration are in; next, more blade styles and emotes.
 - **1.4:** single player. The Resolve combat in the campaign first, then enemies and bosses, firearms and effects,
   and last its own menus and Photo mode.
 

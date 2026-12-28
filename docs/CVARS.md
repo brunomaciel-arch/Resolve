@@ -209,6 +209,21 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_comboDual` | `5` | Golpes seguidos, no máximo, com dois sabres (0 = sem limite, como no JKA) |
 | `rs_comboStaff` | `5` | Golpes seguidos, no máximo, com o bastão (0 = sem limite, como no JKA) |
 
+### Servidor (1.3.4)
+
+| Cvar | Default | Descrição (pt-BR) |
+|---|---|---|
+| `rs_infoPublic` | `0` | Jogadores podem ver as regras do servidor, no F7, no /rs_info e na lista de servidores (0 = só admins veem; editar é sempre só do dono) |
+| `rs_needMod` | `1` | Quem entra sem o Resolve, ou com outra versão: 0 = joga assim mesmo, 1 = fica como espectador, 2 = é expulso |
+| `rs_welcome` | (empty) | Mensagem de boas-vindas, na tela de quem entra (vazia = nenhuma) |
+| `rs_chatSpam` | `5` | Antispam do chat: quantas mensagens cabem em 8 segundos; passou disso, espera cada vez maior (0 = desligado) |
+| `rs_idleSpec` | `0` | Minutos sem mexer em nada até ir para espectador (0 = nunca) |
+| `rs_banIpHours` | `24` | Banimentos valem também pelo endereço de IP por estas horas; depois, só pelo identificador do jogo, porque provedores dão o mesmo IP a várias pessoas (0 = enquanto durar o banimento) |
+| `rs_rotation` | `1` | Troca de mapa pela lista de rs_rotation.txt, conforme o número de jogadores (0 = a do JKA, por nextmap) |
+| `rs_reports` | `1` | Jogadores podem denunciar com /rs_report; vai para quem administra e para o registro (0 = desligado) |
+| `rs_restartHour` | `-1` | Hora do dia (0 a 23) em que o servidor dedicado fecha, quando não há ninguém, para o script do kit reabrir; só faz sentido com ele, que a define (-1 = nunca) |
+| `rs_lang` | `pt` | Idioma dos avisos de administração na janela do servidor: pt ou en |
+
 ## Client (HUD, camera, saber and death effects)
 
 | Cvar | Default | Descrição (pt-BR) |
@@ -279,6 +294,7 @@ In game: `/rs_info` lists the current values, `/rs_info tudo` explains every one
 | `rs_dismemberView` | `2` | Desmembramento que você vê: 0 = nada, 1 = só braços, mãos e pernas, 2 = tudo; o servidor decide se há corte (rs_dismember) |
 | `rs_rgb1` | (empty) | Cor livre da lâmina do sabre 1, em RRGGBB (exemplo: 00FFC8); vazio = cor normal |
 | `rs_rgb2` | (empty) | Cor livre da lâmina do sabre 2, em RRGGBB; vazio = cor normal |
+| `rs_clang` | `en` | Idioma do menu, para o servidor responder nele (somente leitura) |
 | `rs_styleMain` | `0` | Estilos de luta com um sabre: 0 = Rápido, Médio e Forte; 4 = Desann e mais um; 5 = Tavion e mais um; 6 = Saber & Blaster Pistol (alternativo seguro mira, ataque atira) |
 | `rs_stylePair` | `2` | O estilo que acompanha Desann ou Tavion: 1 = Rápido, 2 = Médio, 3 = Forte |
 | `rs_holster` | `1` | Sabre guardado à mostra quando você está com outra arma: cintura, um de cada lado com dois sabres, costas com o bastão (1 = ligado) |

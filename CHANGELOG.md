@@ -5,6 +5,35 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.3.4] - 2026-12-28
+
+Server administration: accounts for the staff, tools inside the game, and a kit that puts a dedicated server online.
+
+### Added
+- **Staff accounts** with three levels: moderator, admin and owner. The first owner uses a code that the server shows once; everyone
+  else is invited from the menu or with `/rs_admin invite` and `/rs_admin code`. The game remembers the login for each server.
+  Owners can change the level of any account or remove it.
+- **Server menu** (**Esc › Server** or **F7 › Server**): players, penalties, reports, match, accounts and settings. Everything
+  in it can also be done with commands: type `/rs_admin` for the list.
+- **Moderators** warn, mute, freeze, kick, forbid duels (`/rs_admin noduel`), end a duel, and move to spectator, to the Arena or to a team.
+  **Admins** also ban, go to a player or bring one, change map and mode, add bots and control votes. **Owners** also edit the combat rules.
+- Penalties take a time (`10m`, `2h`, `7d`, `0` for no end) and a reason, last through map changes and restarts, and are tied to the
+  game's identifier and, for some hours, to the IP address. Everything the staff does goes to `rs_admin.log`.
+- **For players**: `/rs_report` calls the staff, and `/rs_ignore` hides the chat and the challenges of someone just for you.
+- **Chat antispam**, a **welcome message**, **idle players to spectator**, and a choice for whoever joins without Resolve or with another
+  version: play, only watch (the default) or stay out.
+- **Map rotation** by number of players, with an optional mode for each map (`rs_rotation.txt`).
+- **Dedicated server kit**, in the `server` folder of the zip: installer for a Linux VPS, scripts for Linux and Windows that reopen the
+  server after a crash and renew it once a day while empty, daily backup of accounts and settings, and one command to update.
+
+### Changed
+- **Combat rules belong to the owner.** On other people's servers, `/rs_info` shows only your own options, and F7 shows the rules
+  as hidden, unless the staff makes them public (`rs_infoPublic`). Only owners edit them, from F7 or with `/rs_admin set`.
+- In your own game nothing changes: you are the owner, with no account needed.
+
+### Fixed
+- **Linux**: the modules now open on Debian 12 and Ubuntu 22.04. Since 1.3.3 they needed a newer system.
+
 ## [1.3.3] - 2026-12-28
 
 The whole HUD and interface redrawn, and blades that really meet. What remains of the original is what the engine itself draws, such as the console.

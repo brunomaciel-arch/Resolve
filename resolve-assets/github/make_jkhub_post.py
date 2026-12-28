@@ -203,6 +203,14 @@ Full instructions are in README.txt (English) and LEIAME.txt (Portuguese) inside
 
 # Version history
 1.0.3 was the first public release. 1.0.0 to 1.0.2 were test builds.
+## 1.3.4
+- Server administration inside the game: staff accounts by invite (moderator, admin, owner), a Server menu and the /rs_admin commands.
+- Mute, freeze, kick, ban or forbid someone from dueling, with a time and a reason that survive restarts and new names.
+- The combat rules belong to the server's owner, who decides whether players can see them.
+- /rs_report calls the staff, and /rs_ignore hides someone just for you.
+- Chat antispam, welcome message, idle players to spectator and map rotation by number of players.
+- A dedicated server kit: one-script installer for a Linux VPS, and scripts that reopen, back up and update the server.
+- Linux: the mod now opens on Debian 12 and Ubuntu 22.04.
 ## 1.3.3
 - The whole HUD and every menu redrawn, sharp from 640x480 to 4K, with a vehicle HUD that shows the game's own 3D models.
 - Blades meet on a block: the sabers touch, with sparks and new sounds where they cross, a short pause and a recoil of the whole body.

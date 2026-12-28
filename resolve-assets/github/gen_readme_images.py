@@ -64,6 +64,10 @@ def brand():
 # --------------------------------------------------------------------------
 # menus: mesmo caminho do tests/resolve/ui_previews.sh; no lugar das fotos dos mapas, uma foto do Photo mode
 # --------------------------------------------------------------------------
+# menu do servidor: gente inventada, no formato que o servidor manda (rs_admin.c, RS_AdmSendLists)
+SERVER = ("ui_rsLevel=3;ui_rsLogged=1;ui_rsAccount=Bruno;ui_rsConn=1;ui_rsTime=1d;ui_rsReason=runs from every duel;"
+	"ui_rsList_p=" + "".join("\t".join(map(str, r)) + "\n" for r in ((0, 3, 0, 0, 0), (1, 0, 5, 0, 0), (2, 2, 0, 0, 0), (3, 0, 0, 0, 1), (4, 0, 0, 0, 1), (5, 1, 0, 0, 0), (6, 0, 4, 1, 0), (7, 0, 8, 0, 0)))
+	+ ";ui_rsList_c=" + "".join("\t".join(map(str, r)) + "\n" for r in (("Bruno", 3, 0, 1), ("Kael", 2, 40, 1), ("Yan", 1, 7300, 0), ("Rosh", 1, 900000, 0))))
 MENUS = [
 	("menu_guns", "en", "resolve.menu", "resolve", ["guns_1", "-rs_rules", "rs_guns"], "rs_gunRunSpread=3;rs_gunPerfectMult=150"),
 	# arquivo de saída, idioma, arquivo .menu, menu, foco e grupos
@@ -83,11 +87,13 @@ MENUS = [
 	("menu_combat", "en", "resolve.menu", "resolve", ["combat_8", "-rs_rules", "rs_combat"]),
 	("menu_guard", "en", "resolve.menu", "resolve", ["feel_1", "-rs_rules", "rs_feel"]),
 	("menu_effects", "en", "resolve.menu", "resolve", ["fx_8", "-rs_rules", "rs_fx"]),
+	("menu_server", "en", "server.menu", "rsserver", ["sv_players_noduel", "sv_players"], SERVER),
+	("menu_server_accounts", "en", "server.menu", "rsserver", ["sv_accs_aadm", "sv_accs"], SERVER),
 	("menu_keys", "en", "settings.menu", "controlsMenu", ["rs_defaultkeys", "-keys_move", "keys_resolve"]),
 ]
 
 # dentro do jogo a partida fica à vista: entra uma foto inteira atrás
-BEHIND = {"menu_ingame": "photo_guard.jpg", "menu_profile": "photo_holdout.jpg"}
+BEHIND = {"menu_ingame": "photo_guard.jpg", "menu_server": "photo_block.jpg", "menu_server_accounts": "photo_block.jpg", "menu_profile": "photo_holdout.jpg"}
 
 
 def view(dump, out, extra, bg=None):
@@ -121,7 +127,7 @@ def menus(tmp):
 	inc = ["-I" + os.path.join(ROOT, d) for d in ("codemp", "shared", "build-linux/shared", "codemp/ui")]
 	ub = os.path.join(tmp, "rs_ui_preview")
 	run(["gcc", "-std=gnu99", "-w", "-O1", '-DARCH_STRING="x86_64"', '-DRS_BUILD=""', "-DUI_BUILD", "-DRSD_TEST"] + inc + ["-o", ub]
-		+ sources("tests/resolve/rs_ui_preview.c", "codemp/ui/ui_shared.c", "codemp/ui/ui_rs.c", "codemp/ui/ui_rs_paint.c") + ["-lm", "-Wl,--unresolved-symbols=ignore-all"])
+		+ sources("tests/resolve/rs_ui_preview.c", "codemp/ui/ui_shared.c", "codemp/ui/ui_rs.c", "codemp/ui/ui_rs_paint.c", "codemp/ui/ui_rs_server.c", "codemp/game/rs_admin_text.c") + ["-lm", "-Wl,--unresolved-symbols=ignore-all"])
 	for name, lang, f, menu, rest, *cv in MENUS:
 		dump = os.path.join(tmp, name + ".dump")
 		run([ub, P, dump, "1920", "1080", lang, os.path.join(M, f), menu] + rest, {"RS_CVARS": cv[0]} if cv else {})

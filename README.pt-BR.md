@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.3.3" src="https://img.shields.io/badge/versão-1.3.3-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.3.4" src="https://img.shields.io/badge/versão-1.3.4-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -379,6 +379,28 @@ vezes. `V` grava um vídeo a partir do quadro na tela, `P` pausa a gravação e 
 câmera livre e suave ou por um caminho de pontos. Em servidor de outra pessoa o jogo continua, a câmera
 fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
+### Servidor
+
+<table>
+  <tr>
+    <td><img src="docs/images/menu_server.jpg" alt="Menu Servidor: jogadores e o que a administração pode fazer"></td>
+    <td><img src="docs/images/menu_server_accounts.jpg" alt="Menu Servidor: contas da administração"></td>
+  </tr>
+</table>
+
+**Esc › Servidor** tem tudo para cuidar de um servidor de dentro do jogo, e cada botão também é um comando (`/rs_admin` lista todos).
+
+- **Contas por convite**, em três níveis. Moderadores avisam, silenciam, congelam, expulsam e proíbem alguém de duelar. Admins também
+  banem, trocam o mapa e põem bots. Donos também editam as regras do combate e cuidam das contas. A senha nunca viaja nem fica guardada.
+- **Punições** com prazo e motivo, que resistem a troca de mapa, reinício e nome novo.
+- **As regras ficam com a administração**, a não ser que ela decida mostrar (`rs_infoPublic`).
+- **Jogadores** podem chamar a administração (`/rs_report`) e esconder alguém só para si (`/rs_ignore`).
+- Antispam do chat, boas-vindas, ausentes para espectador e rotação de mapas por número de jogadores.
+
+**O seu servidor 24 horas:** a pasta `server` do zip o instala num VPS Linux com um script só, ou o abre no seu PC. Ele se reabre se
+cair, guarda uma cópia das contas e dos ajustes por dia e se atualiza com um comando. Guia:
+[LEIAME_SERVIDOR.txt](resolve-assets/server/LEIAME_SERVIDOR.txt).
+
 ## Instalação
 
 **Requisitos**
@@ -391,7 +413,7 @@ fica perto de você e o servidor pode desligar o modo (`rs_photoOnline 0`).
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.3.3.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.3.4.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.
@@ -412,8 +434,8 @@ O zip também traz o `LEIAME.txt` / `README.txt` com todas as opções e comando
 
 - **F7** (ou `/rs_menu`) abre o menu do Resolve: presets de regras (Treino, Padrão, Hardcore), HUD,
   bots e teclas.
-- Cada regra é uma cvar do servidor (`rs_*`). `/rs_info` mostra os valores e explica cada uma. A lista
-  completa está em [docs/CVARS.md](docs/CVARS.md).
+- Cada regra é uma cvar do servidor (`rs_*`). `/rs_info` mostra os valores e explica cada uma; no servidor dos outros, só se a
+  administração deixar. A lista completa está em [docs/CVARS.md](docs/CVARS.md).
 - **`GameData\resolve\resolve.cfg`** (Windows, abrindo pelo **Resolve.exe**) guarda teclas, vídeo, som e opções do mod num
   arquivo só, igual no OpenJK e no EternalJK. O Resolve.exe o entrega ao motor antes de a janela abrir e traz as suas
   mudanças de volta quando você sai. Edite com o jogo fechado, ou copie para outro PC. Ao atualizar, copie os arquivos novos
@@ -438,6 +460,8 @@ Configura e compila os módulos para Linux e Windows (MinGW), roda os testes e g
 | `codemp/cgame/cg_resolve_*` | HUD, tela de carregamento, placar, Photo mode, lâmina e rastro do sabre, ragdoll, coldre, armas de fogo |
 | `codemp/ui/rs_draw.c` | Desenho comum da HUD e dos menus |
 | `codemp/ui/ui_rs_paint.c`, `ui_rs.c`, `ui_resolve.c` | Menus, idiomas e comandos |
+| `codemp/game/rs_admin.c`, `codemp/cgame/cg_resolve_admin.c`, `codemp/ui/ui_rs_server.c` | Administração do servidor |
+| `resolve-assets/server/` | Kit do servidor dedicado |
 | `resolve-assets/` | Geradores de menus, fontes e arte, conteúdo do `pk3`, documentos, lançador e pacote |
 | `tests/resolve/` | Testes e geradores de prévias que rodam fora do jogo |
 | `docs/` | Referência das cvars, guia de compilação, imagens e documentos originais do OpenJK |
@@ -446,7 +470,7 @@ Toda mudança em arquivos do OpenJK está marcada com um comentário `RESOLVE:`.
 
 ## Próximos passos
 
-- **1.3:** servidores. Os duelos privados isolados e a Arena já estão aqui; depois, sistema de admin, mais tipos de lâmina e emotes.
+- **1.3:** servidores. Os duelos privados isolados, a Arena e a administração já estão aqui; depois, mais tipos de lâmina e emotes.
 - **1.4:** singleplayer. Primeiro o combate do Resolve na campanha, depois inimigos e chefes, armas de fogo e efeitos, e
   por último os menus próprios e o Photo mode.
 

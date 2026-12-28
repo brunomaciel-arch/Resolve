@@ -43,6 +43,14 @@ gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o
 	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
 run rs_info_test
 
+# 1.3.4: administração (contas, códigos, níveis, punições, antispam, rotação)
+gcc -std=gnu99 -w -DARCH_STRING=\"x86_64\" -D_GAME $INC -I"$ROOT/codemp/game" -o "$OUT/rs_admin_test" \
+	"$ROOT/tests/resolve/rs_admin_test.c" "$ROOT/codemp/game/rs_admin_text.c" "$ROOT/codemp/game/rs_shared.c" "$ROOT/codemp/game/rs_block.c" $QSHARED \
+	-lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error" ; true
+rm -rf "$OUT/adm"; mkdir -p "$OUT/adm/resolve"
+echo "== rs_admin_test"
+[ -x "$OUT/rs_admin_test" ] && "$OUT/rs_admin_test" "$OUT/adm" || { echo "FALHOU: rs_admin_test"; FAIL=1; }
+
 # 1.3.2: o que fica salvo na configuração (só o que a pessoa mudou; regras de outro servidor; pacotes misturados)
 gcc $FLAGS $INC -o "$OUT/rs_saved_test" "$ROOT/tests/resolve/rs_saved_test.c" $QSHARED -lm -Wl,--unresolved-symbols=ignore-all 2>&1 | grep -E "error|warning" ; true
 run rs_saved_test

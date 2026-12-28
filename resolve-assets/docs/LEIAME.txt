@@ -1,4 +1,4 @@
-RESOLVE 1.3.3 - combate de sabre por tempo para Jedi Academy
+RESOLVE 1.3.4 - combate de sabre por tempo para Jedi Academy
 (OpenJK e EternalJK)
 ============================================================
 Um projeto SDG.                                 (English: README.txt)
@@ -524,6 +524,31 @@ Ligados de fabrica; opcoes em F7 > Efeitos.
   0 = desligado).
 
 
+SERVIDOR (1.3.4)
+----------------
+Esc > Servidor, ou F7 > Servidor. Tudo tambem por comando.
+PARA QUEM JOGA
+  /rs_report jogador motivo    chama quem administra
+  /rs_ignore jogador           chat e desafios dele somem so para voce (de
+                               novo = volta)
+  As regras do combate pertencem ao dono: /rs_info mostra so as suas opcoes,
+  a nao ser que a administracao libere as do servidor.
+  Sem o Resolve, ou com outra versao, a pessoa so assiste (o dono escolhe).
+PARA QUEM ADMINISTRA
+  /rs_code codigo conta senha  cria a sua conta com o codigo que recebeu
+  /rs_login conta senha        entra (o jogo lembra); /rs_logout sai
+  /rs_passwd senha_nova        troca a senha
+  /rs_admin                    todos os comandos que o seu nivel pode usar
+  Exemplos: /rs_admin mute fulano 10m motivo   /rs_admin noduel fulano 7d
+            /rs_admin ban fulano 30d           /rs_admin map mp/ffa5
+  moderador  avisa, silencia, congela, expulsa, proibe duelos, move
+  admin      tambem bane, traz, troca mapa e modo, bots, votacoes
+  dono       tambem edita as regras (F7) e cuida das contas
+NO SEU PROPRIO JOGO voce ja e o dono, sem conta.
+SERVIDOR 24 HORAS: a pasta "server" do zip instala um num VPS ou no seu PC.
+Guia: server/LEIAME_SERVIDOR.txt.
+
+
 DEMOS
 -----
 Dentro de uma partida, no console:
@@ -559,9 +584,7 @@ Todos os numeros das regras sao cvars rs_* do servidor. Exemplos:
 
 LIMITES CONHECIDOS
 ------------------
-- As telas do Siege (classe, objetivos, comandos de voz) e os avisos de
-  video ainda sao as do jogo original, com as cores e fontes novas.
-- A HUD do Resolve nao estica em telas mais largas que 16:9.
+- O console e os avisos de erro do motor sao os do jogo original.
 - O nome e o icone da janela sao do OpenJK ou do EternalJK.
 
 
