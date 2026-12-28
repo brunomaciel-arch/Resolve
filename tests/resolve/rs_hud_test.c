@@ -12,6 +12,8 @@ algumas cenas para tests/resolve/hud_preview.py montar uma imagem.
 #include <stdlib.h>
 #include "cgame/cg_local.h"
 #include "cgame/rs_hud.h"
+#include "game/bg_vehicles.h"
+#include "ui/keycodes.h"
 
 cg_t cg; cgs_t cgs; centity_t cg_entities[MAX_GENTITIES];
 cgameImport_t *trap; static cgameImport_t fake;
@@ -107,6 +109,74 @@ static void enemy( int posture, qboolean broken, const char *name ) {
 	cg_entities[1].currentState = snap.entities[0]; VectorSet( cg_entities[1].lerpOrigin, 100, 0, 0 );
 	cgs.clientinfo[1].infoValid = qtrue; Q_strncpyz( cgs.clientinfo[1].name, name, sizeof( cgs.clientinfo[1].name ) );
 }
+/* 1.3.3: o resto da tela (cg_resolve_screen.c) */
+vehWeaponInfo_t g_vehWeaponInfo[MAX_VEH_WEAPONS]; float CG_RadiusForCent( centity_t *c ) { return 90; }
+int sortedTeamPlayers[TEAM_MAXOVERLAY], numSortedTeamPlayers;
+int cg_genericTimerBar, cg_genericTimerDur; vec4_t cg_genericTimerColor; float zoomFov = 20; vmCvar_t cg_chatBox, cg_chatBoxHeight, cg_centerTime, cg_drawTimer, cg_drawFPS, cg_drawSnapshot, cg_drawEnemyInfo, cg_drawScores, cg_drawTeamOverlay, cg_lagometer, cg_drawRadar, cg_drawVehLeadIndicator, cg_noPredict, g_synchronousClients; int cg_vehicleAmmoWarning, cg_vehicleAmmoWarningTime; float cg_radarRange = 2500;
+void CG_RsLagSample( int back, int *frame, int *snapv, int *flags ) { *frame = (int)( 180 * sinf( back * 0.31f ) ); *snapv = back == 20 ? -1 : 60 + ( back * 37 ) % 70; *flags = 0; }
+const char *CG_GetLocationString( const char *l ) { return l; }
+const char *CG_ConfigString( int i ) { return i == CS_LOCATIONS + 1 ? "Sala do trono" : ""; }
+int CG_RsCmdBackup( int c ) { return 60; }
+float *CG_FadeColor( int start, int total ) { static vec4_t c = { 1, 1, 1, 1 }; return cg.time - start < total ? c : NULL; }
+static int F_CmdNumber( void ) { return 100; }
+static void F_UserCmd( int n, usercmd_t *c ) { memset( c, 0, sizeof( *c ) ); }
+static int F_Key( const char *b ) { return !strcmp( b, "vote yes" ) ? A_F1 : !strcmp( b, "vote no" ) ? A_F2 : -1; }
+static void client( int n, const char *name, int team, int health, int armor, int weapon ) {
+	clientInfo_t *ci = &cgs.clientinfo[n];
+	memset( ci, 0, sizeof( *ci ) ); ci->infoValid = qtrue; Q_strncpyz( ci->name, name, sizeof( ci->name ) ); ci->team = team; ci->health = health; ci->armor = armor; ci->curWeapon = weapon; ci->location = 1;
+}
+static void chat( const char *t ) { char b[256]; Q_strncpyz( b, t, sizeof( b ) ); CG_ChatBox_AddString( b ); }
+static void screen_all( void ) {
+	cg.time += 16; cg.clientFrame++; fprintf( dump, "FRAME\n" ); DF_Reset();
+	CG_RsZoomMask(); CG_RsHolocrons(); CG_RsActivePowers(); CG_RsMeters();
+	if ( snap.ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) CG_RsSpectator();
+	else { CG_RsDrawFullHUD( &cg_entities[0] ); CG_RsDrawHUD(); CG_RsPickup(); }
+	CG_RsVotes(); CG_RsLagometer(); CG_RsUpperRight(); CG_RsTopScores();
+	if ( !CG_RsFollow() ) CG_RsWarmup();
+	CG_RsCenterString(); CG_RsChat();
+}
+static void screen_scenes( void ) {
+	setcv( &cg_chatBox, "10000" ); setcv( &cg_chatBoxHeight, "350" ); setcv( &cg_centerTime, "3" ); setcv( &cg_drawTimer, "1" ); setcv( &cg_drawFPS, "1" ); setcv( &cg_drawEnemyInfo, "1" ); setcv( &cg_drawScores, "1" ); setcv( &cg_drawTeamOverlay, "1" ); setcv( &cg_lagometer, "1" );
+	fake.GetCurrentCmdNumber = (void *)F_CmdNumber; fake.GetUserCmd = (void *)F_UserCmd; fake.Key_GetKey = (void *)F_Key;
+	begin( "20_ffa", 1920, 1080 ); player( 88, 25, 40, 0, -1 ); snap.ps.fd.forcePowersActive = ( 1 << FP_SPEED ) | ( 1 << FP_RAGE ); snap.ps.fd.forceRageRecoveryTime = cg.time + 5000; snap.ps.jetpackFuel = 60; snap.ps.cloakFuel = 15; sync(); frames( 10, 16 );
+	client( 0, "Peregrino", TEAM_FREE, 88, 25, WP_SABER ); client( 1, "^1Ser^7ath", TEAM_FREE, 100, 0, WP_SABER ); cgs.duelWinner = 1; cgs.scores1 = 18; cgs.levelStartTime = cg.time - 754000;
+	cgs.voteTime = cg.time - 9000; Q_strncpyz( cgs.voteString, "map mp/ffa3", sizeof( cgs.voteString ) ); cgs.voteYes = 3; cgs.voteNo = 1;
+	chat( "^1Ser^7ath: ^2boa luta, essa foi por pouco" ); chat( "Peregrino^7: ^2de novo? agora com dois sabres, sem For\xe7" "a, l\xe1 perto da ponte do mapa, longe de todo mundo, e quem perder paga a pr\xf3xima rodada para os dois" );
+	Q_strncpyz( cg.centerPrint, "Voc\xea derrotou ^1Ser^7ath\nPrimeiro lugar com 18", sizeof( cg.centerPrint ) ); cg.centerPrintTime = cg.time; cg.centerPrintY = 144;
+	cg.itemPickup = 3; cg.itemPickupTime = cg.time - 300; screen_all(); cgs.voteTime = 0; cg.centerPrintTime = 0; cg.itemPickup = 0; memset( cg.chatItems, 0, sizeof( cg.chatItems ) );
+
+	begin( "21_ctf", 1920, 1080 ); player( 64, 50, 90, 0, -1 ); snap.ps.persistant[PERS_TEAM] = TEAM_BLUE; snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; snap.ps.powerups[PW_REDFLAG] = 0x7fffffff; snap.ps.powerups[PW_FORCE_BOON] = cg.time + 17000; sync(); frames( 10, 16 );
+	cgs.gametype = GT_CTF; cgs.scores1 = 2; cgs.scores2 = 4; cgs.redflag = FLAG_TAKEN; cgs.blueflag = FLAG_ATBASE; numSortedTeamPlayers = 3; sortedTeamPlayers[0] = 1; sortedTeamPlayers[1] = 2; sortedTeamPlayers[2] = 3;
+	client( 1, "Serath", TEAM_BLUE, 22, 0, WP_BLASTER ); client( 2, "Kyle Katarn", TEAM_BLUE, 100, 75, WP_SABER ); cgs.clientinfo[2].powerups = 1 << PW_REDFLAG; client( 3, "Jan Ors", TEAM_BLUE, 80, 10, WP_DISRUPTOR ); screen_all(); numSortedTeamPlayers = 0;
+
+	begin( "22_duelo_espectador", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); snap.ps.persistant[PERS_TEAM] = TEAM_SPECTATOR; sync(); cgs.gametype = GT_DUEL; client( 0, "Eu", TEAM_SPECTATOR, 0, 0, 0 ); client( 1, "^1Ser^7ath", TEAM_FREE, 80, 0, WP_SABER ); client( 2, "Kyle Katarn", TEAM_FREE, 55, 0, WP_SABER );
+	cgs.duelist1 = 1; cgs.duelist2 = 2; cgs.duelist3 = -1; cgs.showDuelHealths = 2; cgs.duelist1health = 80; cgs.duelist2health = 35; cgs.fraglimit = 5; cgs.clientinfo[1].score = 3; cgs.clientinfo[2].score = 1; screen_all();
+	cgs.duelist1 = cgs.duelist2 = -1; cgs.showDuelHealths = 0;
+
+	begin( "23_aquecimento", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; sync(); cg.warmup = cg.time + 2600; screen_all(); cg.warmup = 0;
+	begin( "24_disruptor", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; snap.ps.zoomMode = 1; snap.ps.weapon = WP_DISRUPTOR; snap.ps.ammo[weaponData[WP_DISRUPTOR].ammoIndex] = 180; snap.ps.weaponstate = WEAPON_CHARGING_ALT; snap.ps.weaponChargeTime = cg.time - 900; sync(); screen_all();
+	begin( "25_binoculo", 1920, 1080 ); player( 100, 0, 100, 0, -1 ); snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; snap.ps.zoomMode = 2; snap.ps.zoomFov = 24; cg.refdef.viewangles[YAW] = 37; sync(); screen_all(); snap.ps.zoomMode = 0;
+}
+static void vehicle_scenes( void ) {
+	static vehicleInfo_t info; static Vehicle_t car; int i;
+	centity_t *c = &cg_entities[100], *t = &cg_entities[101];
+	memset( &info, 0, sizeof( info ) ); memset( &car, 0, sizeof( car ) ); car.m_pVehicleInfo = &info;
+	info.name = "swoop_mp"; info.type = VH_SPEEDER; info.armor = 250; info.shields = 0; info.speedMax = 900; info.turboSpeed = 1100; info.turboRecharge = 6000; info.turboDuration = 1500; info.weapon[0].ID = 1; info.weapon[0].ammoMax = 100; info.weapon[0].linkable = 1;
+	g_vehWeaponInfo[1].name = "swoop_cannon"; g_vehWeaponInfo[1].iAmmoPerShot = 1; g_vehWeaponInfo[1].bIsProjectile = qtrue; g_vehWeaponInfo[1].fSpeed = 4000; g_vehWeaponInfo[2].name = "proton_torpedo"; g_vehWeaponInfo[2].fHoming = 0.5f; g_vehWeaponInfo[2].iAmmoPerShot = 1;
+	c->m_pVehicle = &car; c->currentState.number = 100; setcv( &cg_drawRadar, "1" ); setcv( &cg_drawVehLeadIndicator, "1" ); setcv( &rs_hudVehicle, "2" ); setcv( &cg_drawTimer, "0" ); setcv( &cg_drawFPS, "0" ); setcv( &cg_lagometer, "0" );
+	for ( i = 0; i < 2; i++ ) {
+		begin( i ? "31_nave" : "30_speeder", 1920, 1080 ); setcv( &rs_hudVehicle, "2" ); player( 81, 50, 70, 0, -1 ); snap.ps.jetpackFuel = snap.ps.cloakFuel = 100; snap.ps.persistant[PERS_TEAM] = TEAM_FREE; snap.ps.m_iVehicleNum = 100; snap.ps.rocketLockIndex = i ? 101 : ENTITYNUM_NONE; sync(); cg.crosshairClientNum = 101; cgs.duelWinner = -1; cg.latestSnapshotNum = 0;
+		if ( i ) { info.name = "x-wing"; info.type = VH_FIGHTER; info.hideRider = qtrue; info.shields = 100; info.speedMax = 1500; info.turboSpeed = 1800; info.weapon[1].ID = 2; info.weapon[1].ammoMax = 8; info.armor = 400; }
+		memset( &cg.predictedVehicleState, 0, sizeof( cg.predictedVehicleState ) ); cg.predictedVehicleState.stats[STAT_HEALTH] = i ? 344 : 200; cg.predictedVehicleState.stats[STAT_ARMOR] = i ? 62 : 0; cg.predictedVehicleState.speed = i ? 1460 : 842; cg.predictedVehicleState.ammo[0] = 72; cg.predictedVehicleState.ammo[1] = 5; cg.predictedVehicleState.vehWeaponsLinked = 1;
+		car.m_iTurboTime = cg.time - ( i ? 20000 : 3000 ); frames( 6, 16 ); cg.predictedVehicleState.stats[STAT_HEALTH] = i ? 296 : 170; if ( i ) { cg.predictedVehicleState.brokenLimbs = ( 1 << SHIPSURF_DAMAGE_LEFT_LIGHT ) | ( 1 << SHIPSURF_DAMAGE_BACK_HEAVY ); c->damageTime = cg.time + 1900; VectorSet( c->damageAngles, 0, 180, 0 ); }
+		memset( t, 0, sizeof( *t ) ); t->currentState.number = 101; t->currentState.eType = ET_NPC; t->currentState.NPC_class = CLASS_VEHICLE; t->currentState.speed = 500; t->currentState.m_iVehicleNum = 3; t->currentState.health = 55; t->currentState.maxhealth = 100; t->currentState.activeForcePass = i ? 3 : 0; VectorSet( t->lerpOrigin, 1900, 700, 200 ); VectorSet( t->currentState.pos.trDelta, 0, 900, 0 ); client( 2, "Rosh", TEAM_FREE, 100, 0, 0 );
+		cg_entities[102] = *t; cg_entities[102].currentState.number = 102; VectorSet( cg_entities[102].lerpOrigin, -900, -900, 0 ); cg_entities[103] = *t; cg_entities[103].currentState.number = 103; VectorSet( cg_entities[103].lerpOrigin, -5000, 3000, 0 );
+		cg_entities[104] = *t; cg_entities[104].currentState.number = 104; cg_entities[104].currentState.eType = ET_MISSILE; cg_entities[104].currentState.owner = 102; cg_entities[104].currentState.otherEntityNum = 100; VectorSet( cg_entities[104].lerpOrigin, -1800, 200, 0 );
+		cg.radarEntityCount = i ? 4 : 3; cg.radarEntities[0] = 101; cg.radarEntities[1] = 102; cg.radarEntities[2] = 103; cg.radarEntities[3] = 104; cg.bracketedEntityCount = 1; cg.bracketedEntities[0] = 101; VectorClear( cg.refdef.vieworg );
+		headX = 260; headY = 170; cg.time += 480; cg.clientFrame++; fprintf( dump, "FRAME\n" ); DF_Reset(); CG_RsDrawFullHUD( &cg_entities[0] ); if ( i ) CG_RsLock( t->lerpOrigin, 6, 70 ); CG_RsBrackets(); { vec4_t w = { 1, 1, 1, 1 }; CG_RsVehicleReticle( 340, 200, w ); } CG_RsUpperRight(); CG_RsMissileAlarm();
+	}
+	snap.ps.m_iVehicleNum = 0; sync(); cg.radarEntityCount = cg.bracketedEntityCount = 0;
+}
 static void scene_dump( const char *path ) {
 	int i;
 	static const int list[] = { RS_EV_NORMAL, RS_EV_PERFECT, RS_EV_NORMAL, RS_EV_POOR, RS_EV_PERFECT, RS_EV_PERFECT, RS_EV_PERFECT };
@@ -147,14 +217,16 @@ static void scene_dump( const char *path ) {
 	begin( "11_720p", 1280, 720 ); player( 84, 42, 88, 38, 641 ); enemy( 45, qfalse, "Reborn" ); frames( 20, 16 ); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
 	begin( "12_4x3", 1024, 768 ); player( 84, 42, 88, 38, 641 ); enemy( 45, qfalse, "Reborn" ); frames( 20, 16 ); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
 	begin( "13_21x9", 2560, 1080 ); player( 84, 42, 88, 38, 641 ); enemy( 45, qfalse, "Reborn" ); frames( 20, 16 ); ev( RS_EV_NORMAL, 0, 1, 640, 15, 0, 0 ); frames( 8, 16 ); shoot();
+	screen_scenes();
+	vehicle_scenes();
 	fclose( dump );
 	dump = NULL;
 	headX = 380; headY = 190;
+	cgs.gametype = GT_DUEL; defaults();
 }
 
 /* as listas de poderes do jogo base, que não entra no teste */
 qboolean ForcePower_Valid( int i ) { return ( i != FP_LEVITATION && i < FP_SABER_OFFENSE && ( cg.snap->ps.fd.forcePowersKnown & ( 1 << i ) ) ) ? qtrue : qfalse; }
-int forcePowerSorted[NUM_FORCE_POWERS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 };
 qboolean CG_RsPistolView( void ) { return qfalse; }
 
 void CG_RegisterWeapon( int weaponNum ) { (void)weaponNum; }	/* cg_weapons.c */

@@ -49,12 +49,24 @@ def grid(w, h):
 	return np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
 
 
+def vehicles():
+	"""desenhos próprios de speeder e nave (rs_hudVehicle 2), dos originais de 1200 px em art/vehicles"""
+	src = os.path.join(HERE, "art", "vehicles")
+	for f in sorted(os.listdir(src)):
+		im = Image.open(os.path.join(src, f)).convert("RGBa").resize((256, 256), Image.LANCZOS).convert("RGBA")
+		name = "veh_" + f[:-4]
+		im.save(os.path.join(OUT, name + ".png"))
+		shaders.extend(["gfx/rs/" + name, "{", "\tnopicmip", "\tnoTC", "\t{", "\t\tclampmap gfx/rs/%s.png" % name,
+						"\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "\t\trgbGen vertex", "\t\talphaGen vertex", "\t}", "}", ""])
+
+
 def main():
 	save(shape(64, lambda x, y: abs(x - .5) + abs(y - .5) <= .5), "rsd_dia")
 	save(shape(64, lambda x, y: x + y >= 1), "rsd_cap")			# ponta esquerda da lâmina "/"
 	save(shape(64, lambda x, y: x + y <= 1), "rsd_cap2")		# ponta direita
 	save(shape(256, lambda x, y: (x - .5) ** 2 + (y - .5) ** 2 <= .25), "rsd_disc")
 	save(shape(64, lambda x, y: abs(x - .5) <= y * .5), "rsd_tri")	# seta para cima
+	save(shape(64, lambda x, y: abs(y - .5) <= (1 - x) * .5), "rsd_trir")	# para a direita
 	# seta do jogador no radar
 	save(shape(64, lambda x, y: (abs(x - .5) <= y * .5) & (y <= 1 - (0.5 - abs(x - .5)) * .5)), "rsd_ship")
 	# véu de leitura: escuro no meio, some para fora
@@ -79,6 +91,11 @@ def main():
 		dx, dy = x - .5, .5 - y
 		return (np.abs(np.arctan2(dx, np.maximum(dy, 1e-6))) <= .62) & (dy > 0) & (dx * dx + dy * dy <= .25)
 	save(shape(256, beam), "rsd_beam")
+	# luneta: escuro fora do círculo (raio de 1 / 1,28 da meia imagem), com a borda interna suave
+	x, y = grid(512, 512)
+	d = np.sqrt((x - .5) ** 2 + (y - .5) ** 2) / (.5 / 1.28)
+	save(np.clip((d - .90) / .10, 0, 1) ** 2.2, "rsd_scope", mip=False)
+	vehicles()
 	# linhas
 	h, a = 0, np.zeros((512, 8), np.float32)
 	for n in range(2, 31):

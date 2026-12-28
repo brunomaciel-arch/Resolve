@@ -60,6 +60,18 @@ gfx/rs/rsd_tri
 	}
 }
 
+gfx/rs/rsd_trir
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/rsd_trir.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
 gfx/rs/rsd_ship
 {
 	nopicmip
@@ -156,6 +168,91 @@ gfx/rs/rsd_beam
 	noTC
 	{
 		clampmap gfx/rs/rsd_beam.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/rsd_scope
+{
+	nopicmip
+	noTC
+	nomipmaps
+	{
+		clampmap gfx/rs/rsd_scope.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/veh_ship_back
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/veh_ship_back.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/veh_ship_core
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/veh_ship_core.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/veh_ship_front
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/veh_ship_front.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/veh_ship_left
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/veh_ship_left.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/veh_ship_right
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/veh_ship_right.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+gfx/rs/veh_speeder
+{
+	nopicmip
+	noTC
+	{
+		clampmap gfx/rs/veh_speeder.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex

@@ -514,9 +514,9 @@ static void RdText( rsdFont_t font, float size, float y, float track, const vec4
 	RSD_Text( font, size, 960.0f, y, RSD_MID, track, color, alpha, RSD_SHADOW | RSD_COLORS, text );
 }
 
-// placa do alto: nomes dos dois lados do losango. score NULL = sem placar
-void CG_RsVersus( const char *left, const char *right, const char *scoreL, const char *scoreR, const char *caption ) {
-	const float x = 690.0f, y = 52.0f, w = 540.0f, h = 58.0f, room = scoreL ? 180.0f : 206.0f;
+// placa do alto: nomes dos dois lados do losango. score NULL = sem placar. Devolve a altura em que ficou
+float CG_RsVersus( const char *left, const char *right, const char *scoreL, const char *scoreR, const char *caption ) {
+	const float x = 690.0f, y = 52.0f + CG_RsTop( 100.0f ), w = 540.0f, h = 58.0f, room = scoreL ? 180.0f : 206.0f;
 
 	RdTop();
 	RSD_Para( x, y, w, h, 24.0f, rsdInk, 0.74f );
@@ -529,16 +529,17 @@ void CG_RsVersus( const char *left, const char *right, const char *scoreL, const
 	}
 	RSD_Dia( 960.0f, y + 29.0f, 6.0f, 9.0f, rsdWhite, 1.0f );
 	if ( caption && caption[0] )
-		RSD_Text( RSF_CAPS, 16.0f, 960.0f, y + 84.0f, RSD_MID, 0.14f, rsdWhite, 0.85f, RSD_SHADOW | RSD_UPPER, caption );
+		RSD_Text( RSF_CAPS, 16.0f, 960.0f, y + 87.0f, RSD_MID, 0.14f, rsdWhite, 0.85f, RSD_SHADOW | RSD_UPPER, caption );
+	return y;
 }
 
 // janela do desafio: quem chama, a tecla que aceita e o tempo que resta. Some em 5 s ou quando o duelo começa
 static qboolean RdDrawChallenge( void ) {
 	const int	left = rd.askUntil - cg.time;
-	const float	x = 660.0f, y = 120.0f, w = 600.0f, h = 150.0f;
+	const float	x = 660.0f, w = 600.0f, h = 150.0f;
 	const int	key = trap->Key_GetKey( "engage_duel" );
 	const char	*keyName = key > 0 ? CG_RsKeyName( key ) : "";
-	float		in, keyW;
+	float		in, keyW, y;
 	char		buf[160];
 
 	if ( !rd.askUntil || left <= 0 || left > RS_ASK_MS || cg.snap->ps.duelInProgress ) {
@@ -548,6 +549,7 @@ static qboolean RdDrawChallenge( void ) {
 	in = Com_Clamp( 0.0f, 1.0f, ( RS_ASK_MS - left ) / 180.0f );
 	if ( left < 250 )
 		in = left / 250.0f;
+	y = 120.0f + CG_RsTop( 250.0f );
 	RdTop();
 	RSD_Plate( 960.0f, y + 86.0f, 420.0f, 170.0f, 0.6f * in );
 	RSD_Para( x, y, w, h, 30.0f, rsdInk, 0.86f * in );
@@ -582,10 +584,11 @@ static qboolean RdDrawChallenge( void ) {
 
 static void RdDrawBanner( int age ) {
 	const float	alpha = age < 250 ? age / 250.0f : age > RS_BANNER_MS - 700 ? ( RS_BANNER_MS - age ) / 700.0f : 1.0f;
-	float		y = 178.0f;
+	const float	top = CG_RsTop( rd.title[0] ? 230.0f : 130.0f );
+	float		y = 178.0f + top;
 
 	RdTop();
-	RSD_Plate( 960.0f, rd.title[0] ? ( rd.result[0] ? 206.0f : 188.0f ) : 168.0f, 620.0f, rd.title[0] ? 150.0f : 64.0f, 0.72f * alpha );
+	RSD_Plate( 960.0f, top + ( rd.title[0] ? ( rd.result[0] ? 206.0f : 188.0f ) : 168.0f ), 620.0f, rd.title[0] ? 150.0f : 64.0f, 0.72f * alpha );
 	if ( rd.result[0] ) {
 		RdText( RSF_BOLD, 32.0f, y, 0.04f, rsdAmber, alpha, rd.result );
 		y += 46.0f;
@@ -631,7 +634,7 @@ void CG_RsDrawDuel( void ) {
 			for ( i = 0; i < MAX_CLIENTS; i++ )
 				n += ( mask >> i ) & 1;
 			RdTop();
-			RdText( RSF_CAPS, 18.0f, 78.0f, 0.14f, rsdWhite, 0.9f, va( n == 1 ? RD_L( "ARENA  ·  SÓ VOCÊ", "ARENA  ·  JUST YOU" ) : RD_L( "ARENA  ·  %d LUTADORES", "ARENA  ·  %d FIGHTERS" ), n ) );
+			RdText( RSF_CAPS, 18.0f, 78.0f + CG_RsTop( 40.0f ), 0.14f, rsdWhite, 0.9f, va( n == 1 ? RD_L( "ARENA  ·  SÓ VOCÊ", "ARENA  ·  JUST YOU" ) : RD_L( "ARENA  ·  %d LUTADORES", "ARENA  ·  %d FIGHTERS" ), n ) );
 		}
 	}
 

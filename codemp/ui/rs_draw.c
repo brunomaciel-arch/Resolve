@@ -17,6 +17,11 @@ const vec4_t rsdRed		= { 1.000f, 0.231f, 0.306f, 1.0f };	// #FF3B4E
 const vec4_t rsdViolet	= { 0.741f, 0.522f, 1.000f, 1.0f };	// #BD85FF
 const vec4_t rsdOrange	= { 1.000f, 0.478f, 0.161f, 1.0f };	// #FF7A29
 const vec4_t rsdBlue	= { 0.298f, 0.553f, 1.000f, 1.0f };	// #4C8DFF
+// as cores que os jogadores usam nos nomes (^0 a ^9): as mesmas, num tom que se lê sobre qualquer cena
+static const vec4_t rsdCodes[10] = {
+	{ 0.420f, 0.455f, 0.500f, 1.0f }, { 1.000f, 0.260f, 0.300f, 1.0f }, { 0.340f, 0.900f, 0.480f, 1.0f }, { 1.000f, 0.850f, 0.260f, 1.0f }, { 0.360f, 0.560f, 1.000f, 1.0f },
+	{ 0.247f, 0.878f, 1.000f, 1.0f }, { 1.000f, 0.420f, 0.860f, 1.0f }, { 0.949f, 0.965f, 0.980f, 1.0f }, { 1.000f, 0.560f, 0.200f, 1.0f }, { 0.660f, 0.690f, 0.730f, 1.0f },
+};
 const vec4_t rsdBlack	= { 0.020f, 0.031f, 0.047f, 1.0f };	// #05080C (véu, contorno)
 
 rsdImages_t rsdImg;
@@ -101,7 +106,7 @@ static void RSD_LoadImages( void ) {
 	memset( &rsdImg, 0, sizeof( rsdImg ) );
 	#define RSD_IMG( field, name ) rsdImg.field = trap->R_RegisterShaderNoMip( "gfx/rs/" name )
 	RSD_IMG( dia, "rsd_dia" );		RSD_IMG( cap, "rsd_cap" );		RSD_IMG( cap2, "rsd_cap2" );
-	RSD_IMG( disc, "rsd_disc" );	RSD_IMG( tri, "rsd_tri" );		RSD_IMG( ship, "rsd_ship" );
+	RSD_IMG( disc, "rsd_disc" );	RSD_IMG( tri, "rsd_tri" );		RSD_IMG( ship, "rsd_ship" );	RSD_IMG( triR, "rsd_trir" );
 	RSD_IMG( veil, "rsd_veil" );	RSD_IMG( plate, "rsd_plate" );	RSD_IMG( edge, "rsd_edge" );
 	RSD_IMG( tint, "rsd_tint" );	RSD_IMG( gradH, "rsd_gradh" );	RSD_IMG( gradV, "rsd_gradv" );
 	RSD_IMG( beam, "rsd_beam" );	RSD_IMG( line, "rsd_line" );	RSD_IMG( lineV, "rsd_linev" );
@@ -409,8 +414,31 @@ void RSD_Sprite( float cx, float cy, float w, float h, float angle, qhandle_t im
 	trap->R_SetColor( NULL );
 }
 
+/*
+Seta de base w e altura h. Nos quatro lados sai da imagem, sem girar. Em outros ângulos
+(borda do radar) sai de traços: girar uma imagem no motor a entorta em tela larga.
+*/
 void RSD_Tri( float cx, float cy, float w, float h, float angle, const vec4_t color, float alpha ) {
-	RSD_Sprite( cx, cy, w, h, angle, rsdImg.tri, color, alpha );
+	const float	turns = angle / ( (float)M_PI * 0.5f ), side = floorf( turns + 0.5f );
+	const int	dir = ( (int)side % 4 + 4 ) % 4;
+	int			i, n;
+
+	if ( fabsf( turns - side ) < 0.02f ) {
+		if ( dir == 0 )
+			RSD_Pic( cx - w * 0.5f, cy - h * 0.5f, w, h, rsdImg.tri, color, alpha );
+		else if ( dir == 2 )
+			RSD_PicST( cx - w * 0.5f, cy - h * 0.5f, w, h, 0, 1, 1, 0, rsdImg.tri, color, alpha );
+		else if ( dir == 1 )
+			RSD_Pic( cx - h * 0.5f, cy - w * 0.5f, h, w, rsdImg.triR, color, alpha );
+		else
+			RSD_PicST( cx - h * 0.5f, cy - w * 0.5f, h, w, 1, 0, 0, 1, rsdImg.triR, color, alpha );
+		return;
+	}
+	n = 2 + (int)( w * rsdKs / 2.0f );
+	for ( i = 0; i <= n; i++ ) {
+		const float	s = sinf( angle ), c = cosf( angle ), b = ( (float)i / n - 0.5f ) * ( w - 1.6f );
+		RSD_Line( cx + s * h * 0.5f, cy - c * h * 0.5f, cx - s * h * 0.5f + c * b, cy + c * h * 0.5f + s * b, 2.0f, color, alpha );
+	}
 }
 
 void RSD_Veil( float cx, float cy, float rx, float ry, float alpha ) {
@@ -588,7 +616,7 @@ static void RSD_TextRun( int font, rsdGlyphs_t *g, float scale, float px, float 
 		if ( ( flags & RSD_COLORS ) && col != last ) {
 			last = col;
 			if ( col >= 0 )
-				RSD_Color( g_color_table[ColorIndex( '0' + col )], alpha );
+				RSD_Color( rsdCodes[col >= 0 && col < 10 ? col : 7], alpha );
 		}
 		c -= 32;
 		if ( c != 0 && c != 128 && g->h[c] )	// espaços não têm desenho

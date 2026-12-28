@@ -63,11 +63,48 @@ const char *CG_RsWeaponName( int weapon );
 const char *CG_RsForceName( int power );
 void CG_RsCrosshairAt( float *x, float *y );
 void CG_RsDrawCross( float cx, float cy, float size );
-void CG_RsVersus( const char *left, const char *right, const char *scoreL, const char *scoreR, const char *caption );
+float CG_RsVersus( const char *left, const char *right, const char *scoreL, const char *scoreR, const char *caption );
+void CG_RsWings( float cx, float y, float frac, const vec4_t color );
+const char *CG_RsItemName( int holdable );
 
 // RESOLVE 1.3.3: o resto da tela de jogo (cg_resolve_screen.c)
 qboolean CG_RsPT( void );
 const char *CG_RsKeyName( int key );
+float CG_RsTop( float height );
+float CG_RsKeyCap( float x, float y, float h, int key, float alpha );
+void CG_RsTint( const vec4_t color );
+void CG_RsZoomMask( void );
+void CG_RsUpperRight( void );
+void CG_RsTopScores( void );
+qboolean CG_RsFollow( void );
+const char *CG_RsGametypeName( int gametype );
+void CG_RsWarmup( void );
+void CG_RsSpectator( void );
+void CG_RsSiegeTimer( int seconds, qboolean mine );
+void CG_RsSiegeDeathTimer( int seconds );
+void CG_RsSiegeItemFrame( float *x, float *y, float *w, float *h );
+void CG_RsVotes( void );
+void CG_RsHolocrons( void );
+void CG_RsActivePowers( void );
+void CG_RsMeters( void );
+void CG_RsPickup( void );
+void CG_RsCrossBar( float x, float y, int n, float frac, const vec4_t color, int icon );
+const vec_t *CG_RsOwnerColor( int teamowner );
+void CG_RsPushable( float x, float y );
+void CG_RsAimedName( const char *name, int client, int relation, qboolean pilot, float alpha );
+void CG_RsLock( const vec3_t org, int steps, float radius );
+void CG_RsLagSample( int back, int *frame, int *snap, int *flags );	// cg_draw.c
+void CG_RsLagometer( void );
+void CG_RsCenterString( void );
+void CG_RsChat( void );
+
+// RESOLVE 1.3.3: veículos (cg_resolve_vehicle.c)
+qboolean CG_RsVehicleHUD( qboolean *mine );
+qboolean CG_RsVehicleReticle( float x, float y, const vec4_t color );
+void CG_RsBrackets( void );
+float CG_RsRadar( float y );
+void CG_RsMissileAlarm( void );
+void CG_RsVehicleReset( void );
 
 // RESOLVE 1.0.4: câmera e Photo mode (cg_resolve_photo.c)
 float CG_RsCamRange( float want );

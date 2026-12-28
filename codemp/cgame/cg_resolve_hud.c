@@ -594,6 +594,8 @@ static float RS_PostureWait( const playerState_t *ps, qboolean *lock ) {
 	return 1.0f - (float)( cg.time - from ) / span;
 }
 
+static float RS_LabelAlpha( void );
+
 // Fora de combate a barra fica apagada ("menos é mais").
 static float RS_IdleAlpha( void ) {
 	const int idle = cg.time - rsHud.lastActive;
@@ -687,6 +689,17 @@ static void RS_DrawWings( float cx, float y, const rsWings_t *w ) {
 	}
 }
 
+// as mesmas lâminas, para a velocidade dos veículos
+void CG_RsWings( float cx, float y, float frac, const vec4_t color ) {
+	rsWings_t w;
+
+	memset( &w, 0, sizeof( w ) );
+	w.frac = frac;
+	w.color = color;
+	w.alpha = 1.0f;
+	RS_DrawWings( cx, y, &w );
+}
+
 static void RS_DrawPostureCenter( const playerState_t *ps ) {
 	const qboolean	broken = RS_PostureBroken( ps );
 	const float		cx = 960.0f, y = 1004.0f;
@@ -717,7 +730,7 @@ static void RS_DrawPostureCenter( const playerState_t *ps ) {
 		Com_sprintf( num, sizeof( num ), "%d", ps->stats[STAT_RS_POSTURE] );
 		T_NUM( 24.0f, cx + jx, y + 48.0f, RSD_MID, w.color, broken ? 1.0f : w.alpha, num );
 	}
-	if ( broken )
+	if ( broken && RS_LabelAlpha() <= 0.0f )	// uma vez só na tela
 		RSD_Text( RSF_BOLD, 24.0f, cx, y - 22.0f, RSD_MID, 0.14f, rsRed, RS_Blink(), RSD_SHADOW, RS_L( "POSTURA QUEBRADA", "POSTURE BROKEN" ) );
 }
 
@@ -1059,7 +1072,7 @@ static qboolean RS_SelectOn( void ) {
 	return cg.snap ? qtrue : qfalse;
 }
 
-static const char *RS_ItemName( int holdable ) {
+const char *CG_RsItemName( int holdable ) {
 	switch ( holdable ) {
 	case HI_SEEKER:		return RS_L( "Sonda rastreadora", "Seeker drone" );
 	case HI_SHIELD:		return RS_L( "Campo de força", "Force field" );
@@ -1191,7 +1204,7 @@ qboolean CG_RsDrawInvenSelect( void ) {
 		slots[num].count = -1;
 		num++;
 	}
-	RS_DrawSelect( slots, num, RS_ItemName( cg.itemSelect ), cg.invenSelectTime );
+	RS_DrawSelect( slots, num, CG_RsItemName( cg.itemSelect ), cg.invenSelectTime );
 	return qtrue;
 }
 
@@ -1263,21 +1276,27 @@ Os dois cantos de baixo. Vale também com as regras do Resolve desligadas no
 servidor: a HUD do JKA não existe mais.
 */
 qboolean CG_RsDrawFullHUD( centity_t *cent ) {
-	if ( !cg.snap )
-		return qtrue;
-	if ( cg.predictedPlayerState.pm_type == PM_SPECTATOR )
+	qboolean life = qtrue, vehicle = qfalse;
+
+	if ( !cg.snap || cg.predictedPlayerState.pm_type == PM_SPECTATOR )
 		return qtrue;
 
+	if ( cg.predictedPlayerState.m_iVehicleNum )
+		life = CG_RsVehicleHUD( &vehicle );
 	RS_Screen();
 	// véu de leitura: escuro e suave atrás dos números, para lerem sobre neve e clarão de sabre
-	RS_Bottom( RSD_LEFT );
-	RSD_Veil( 190.0f, 1040.0f, 620.0f, 210.0f, 0.72f );
-	RS_Bottom( RSD_RIGHT );
-	RSD_Veil( 1790.0f, 1040.0f, 520.0f, 230.0f, 0.72f );
-	RS_Bottom( RSD_MID );
-	RSD_Veil( 960.0f, 1030.0f, 420.0f, 130.0f, 0.58f );
-	RS_DrawLeftCluster();
-	RS_DrawRightCluster();
+	if ( life ) {
+		RS_Bottom( RSD_LEFT );
+		RSD_Veil( 190.0f, 1040.0f, 620.0f, 210.0f, 0.72f );
+		RS_DrawLeftCluster();
+	}
+	if ( !vehicle ) {
+		RS_Bottom( RSD_RIGHT );
+		RSD_Veil( 1790.0f, 1040.0f, 520.0f, 230.0f, 0.72f );
+		RS_DrawRightCluster();
+		RS_Bottom( RSD_MID );
+		RSD_Veil( 960.0f, 1030.0f, 420.0f, 130.0f, 0.58f );
+	}
 	return qtrue;
 }
 
@@ -1623,7 +1642,7 @@ void CG_RsDrawHUD( void ) {
 	RS_DrawPlates();
 	RS_DrawRing( ps, rx, ry );
 	RS_DrawCounterRing( rx, ry );
-	if ( rs_hudPosture.integer && rs_hudStyle.integer != 1 )
+	if ( rs_hudPosture.integer && rs_hudStyle.integer != 1 && !ps->m_iVehicleNum && !ps->zoomMode )	// num veículo, o lugar é da velocidade
 		RS_DrawPostureCenter( ps );
 	if ( rs_hudEnemy.integer )
 		RS_DrawEnemyBars();

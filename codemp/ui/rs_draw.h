@@ -75,6 +75,6 @@ float RSD_CapHeight( rsdFont_t font, float size );
 const char *RSD_Fit( rsdFont_t font, float size, float track, int flags, const char *text, float width );
 
 typedef struct {
-	qhandle_t white, dia, cap, cap2, disc, tri, ship, veil, plate, edge, tint, gradH, gradV, beam, line, lineV;
+	qhandle_t white, dia, cap, cap2, disc, tri, triR, ship, veil, plate, edge, tint, gradH, gradV, beam, line, lineV;
 } rsdImages_t;
 extern rsdImages_t rsdImg;
