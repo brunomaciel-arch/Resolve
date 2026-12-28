@@ -100,6 +100,7 @@ MENUS = [
 	("menu_saber_rgb", "en", "character.menu", "saberMenu", ["greenicon", "-saber", "-saber2"],
 	 "ui_saber_type=dual;ui_saber_color=rgb;ui_saber2_color=rgb;ui_rsRgbShow=d12;ui_rsR2=255;ui_rsG2=110;ui_rsB2=180"),
 	("menu_duels", "en", "resolve.menu", "resolve", ["duel_1", "-rs_rules", "rs_duel"], "rs_duelGlow=1;rs_duelCalm=5000;rs_duelDistance=1024"),
+	("menu_combat", "en", "resolve.menu", "resolve", ["combat_8", "-rs_rules", "rs_combat"]),
 	("menu_guard", "en", "resolve.menu", "resolve", ["feel_1", "-rs_rules", "rs_feel"]),
 	("menu_effects", "en", "resolve.menu", "resolve", ["fx_8", "-rs_rules", "rs_fx"]),
 	("menu_keys", "en", "settings.menu", "controlsMenu", ["rs_defaultkeys", "-keys_move", "keys_resolve"]),
@@ -111,7 +112,7 @@ def menus(tmp, bg):
 	M = os.path.join(P, "ui", "rs")
 	inc = ["-I" + os.path.join(ROOT, d) for d in ("codemp", "shared", "build-linux/shared", "codemp/ui")]
 	ub = os.path.join(tmp, "rs_ui_preview")
-	run(["gcc", "-std=gnu99", "-w", "-O1", '-DARCH_STRING="x86_64"', "-DUI_BUILD"] + inc + ["-o", ub,
+	run(["gcc", "-std=gnu99", "-w", "-O1", '-DARCH_STRING="x86_64"', '-DRS_BUILD=""', "-DUI_BUILD"] + inc + ["-o", ub,
 		os.path.join(ROOT, "tests/resolve/rs_ui_preview.c"), os.path.join(ROOT, "codemp/ui/ui_shared.c"),
 		os.path.join(ROOT, "codemp/ui/ui_rs.c"), os.path.join(ROOT, "shared/qcommon/q_string.c"),
 		os.path.join(ROOT, "codemp/qcommon/q_shared.c"), os.path.join(ROOT, "shared/qcommon/q_math.c"),

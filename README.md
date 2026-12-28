@@ -139,8 +139,15 @@ models are shown.</sub>
   the guard.
 - **The Force** cannot switch sabers off, and Push only knocks down a player whose posture is 80 or
   higher.
+- **Saber Defense 3 blocks Force Lightning**: face it with the guard up, or in a swingblock, and it deals no damage. It
+  spends 10 Force points per second; with no Force left, it hurts.
 
-<p align="center"><img src="docs/images/menu_guard.jpg" alt="Guard and Posture tab in the F7 menu" width="80%"></p>
+<table>
+  <tr>
+    <td><img src="docs/images/menu_combat.jpg" alt="Combat tab in the F7 menu"></td>
+    <td><img src="docs/images/menu_guard.jpg" alt="Guard and Posture tab in the F7 menu"></td>
+  </tr>
+</table>
 
 ### Fighting styles
 
@@ -207,8 +214,6 @@ aiming the gun stays lowered: attack punches and alternate attack kicks. Aiming 
   that window it goes where Jedi Academy sends it.
 - **Blocking shots costs Posture**: a fifth of their damage, nearly three times that once the guard is in the red, and half
   in the heavy guard. One second of fire never costs more than one saber blow.
-- **Saber Defense 3 blocks Force Lightning**: face it with the guard up, or in a swingblock, and it deals no damage. It
-  spends 10 Force points per second; with no Force left, it hurts.
 - **Holsters by itself**: 8 seconds without aiming or shooting and the pistol goes to the leg, bigger guns to the back.
   Aiming brings it back at once.
 - **HUD**: name, segmented ammo and a strip for weapons, Force powers and items in the Resolve style.

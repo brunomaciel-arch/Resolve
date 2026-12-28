@@ -1,6 +1,6 @@
 # RESOLVE — histórico de versões
 
-## 1.3.2 — em teste
+## 1.3.2 — 27/12/2026
 Combate com teto de habilidade mais alto. Tudo em game, cgame e ui, sem mexer no motor. Cada regra tem a sua cvar e lugar na aba nova Combate do F7.
 
 - **Memória de rede em pedaços** (`RS_MemoGet`, `RS_MemoSet`): as regras novas precisam do mesmo número no servidor e na previsão do cliente, e os slots estavam no fim. Agora 28 bits são divididos em campos: o último slot de `stats` (`STAT_RS_MEMO`) e 12 campos de 1 bit do `playerState` feitos para mods, que o motor já envia. Horas são marcas do relógio do jogador, em unidades tiradas da própria cvar. Conferido com servidor OpenJK e cliente EternalJK. Usa 26 bits; sobram 2.

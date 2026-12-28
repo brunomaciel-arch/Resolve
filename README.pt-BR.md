@@ -136,8 +136,15 @@ sabre. As imagens estão em inglês; tudo existe também em português.</sub>
   quem usa e o deixam aberto por 1 s. O golpe em quem está caído (para a frente e ataque) é de
   graça. **Chutes** são segurados pela guarda.
 - **A Força** não desliga sabres, e o Empurrão só derruba quem está com a postura em 80 ou mais.
+- **Defesa de sabre 3 segura o Relâmpago da Força**: de frente, com a guarda erguida ou no swingblock, ele não causa dano.
+  Gasta 10 pontos de Força por segundo; sem Força, ele passa.
 
-<p align="center"><img src="docs/images/menu_guard.jpg" alt="Aba Guarda e Postura do menu F7" width="80%"></p>
+<table>
+  <tr>
+    <td><img src="docs/images/menu_combat.jpg" alt="Aba Combate do menu F7"></td>
+    <td><img src="docs/images/menu_guard.jpg" alt="Aba Guarda e Postura do menu F7"></td>
+  </tr>
+</table>
 
 ### Estilos de luta
 
@@ -206,8 +213,6 @@ do sabre.
   onde o Jedi Academy manda.
 - **Defender tiros custa Postura**: um quinto do dano deles, quase o triplo disso com a guarda no vermelho, e metade na
   guarda pesada. Um segundo de tiros nunca custa mais que um golpe de sabre.
-- **Defesa de sabre 3 segura o Relâmpago da Força**: de frente, com a guarda erguida ou no swingblock, ele não causa dano.
-  Gasta 10 pontos de Força por segundo; sem Força, ele passa.
 - **Coldre sozinho**: 8 segundos sem mirar nem atirar e a pistola vai para a perna, as outras armas para as costas. Mirar
   traz de volta na hora.
 - **HUD**: nome, munição em segmentos e uma tira de troca de armas, poderes e itens no estilo do Resolve.

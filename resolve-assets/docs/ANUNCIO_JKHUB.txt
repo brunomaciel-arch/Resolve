@@ -34,6 +34,7 @@ The saber follows the incoming swing on its own, so blocking is about timing and
 [*][b]You feel the guard:[/b] the view shakes a little with each block, more as your Posture fills up. From 80 on, your saber hums unevenly and a low beat speeds up. All optional.
 [*][b]Heavy guard:[/b] guarding while you walk with the walk key halves the posture cost, stretches the normal block to 3 s and lets only 25% through on a poor block. Running with the guard up slows you to a walk.
 [/list]
+[center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_combat.jpg[/img][/center]
 [center][img]https://raw.githubusercontent.com/brunomaciel-arch/Resolve/main/docs/images/menu_guard.jpg[/img][/center]
 
 [size=4][b]Attack and defense tools[/b][/size]

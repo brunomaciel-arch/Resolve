@@ -5,7 +5,7 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
-## [1.3.2] - Unreleased
+## [1.3.2] - 2026-12-27
 
 Combat with a higher skill ceiling. Every rule has its own cvar and a place in the new **Combat** tab of the F7 menu.
 
@@ -357,6 +357,10 @@ First complete version.
 - New HUD, menus, loading screens and startup screen in English and Portuguese, rule presets,
   `Resolve.exe` launcher.
 
+[1.3.2]: ../../releases/tag/v1.3.2
+[1.3.1]: ../../releases/tag/v1.3.1
+[1.3.0]: ../../releases/tag/v1.3.0
+[1.2.2]: ../../releases/tag/v1.2.2
 [1.2.1]: ../../releases/tag/v1.2.1
 [1.2.0]: ../../releases/tag/v1.2.0
 [1.1.1]: ../../releases/tag/v1.1.1
