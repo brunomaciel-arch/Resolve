@@ -22,7 +22,8 @@ Server administration: accounts for the staff, tools inside the game, and a kit 
 - **For players**: `/rs_report` calls the staff, and `/rs_ignore` hides the chat and the challenges of someone just for you.
 - **Chat antispam**, a **welcome message**, **idle players to spectator**, and a choice for whoever joins without Resolve or with another
   version. By default another version only watches, and whoever does not have Resolve cannot stay (`rs_needMod`).
-- **Map rotation** by number of players, with an optional mode for each map (`rs_rotation.txt`).
+- **Map rotation** by number of players, with an optional mode for each map (`rs_rotation.txt`). In the server kit, the next map starts by itself a few
+  seconds after the final scoreboard, with no clicks needed (`d_noIntermissionWait`).
 - **Dedicated server kit**, in the `server` folder of the zip: installer for a Linux VPS, scripts for Linux and Windows that reopen the
   server after a crash and renew it once a day while empty, daily backup of accounts and settings, and one command to update.
 
