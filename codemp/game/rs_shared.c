@@ -62,7 +62,7 @@ void RS_ParamsPack( const rsParams_t *p, char *out, int size ) {
 	int			at = 0;
 
 	RS_ParamsDefault( &def );
-	Q_strncpyz( out, RS_VERSION, size );
+	Q_strncpyz( out, RS_NET_VERSION, size );
 	#define RS_CVAR( name, defVal, flags, desc ) \
 		if ( ( flags ) & RS_WIRE ) { \
 			if ( p->name != def.name ) \
@@ -79,7 +79,7 @@ qboolean RS_ParamsUnpack( rsParams_t *p, const char *text ) {
 	const char	*s;
 
 	RS_ParamsDefault( p );
-	if ( !text || strncmp( text, RS_VERSION, strlen( RS_VERSION ) ) || ( text[strlen( RS_VERSION )] && text[strlen( RS_VERSION )] != ' ' ) )
+	if ( !text || strncmp( text, RS_NET_VERSION, strlen( RS_NET_VERSION ) ) || ( text[strlen( RS_NET_VERSION )] && text[strlen( RS_NET_VERSION )] != ' ' ) )
 		return qfalse;
 	memset( known, 0, sizeof( known ) );
 	for ( s = strchr( text, ' ' ); s; s = strchr( s + 1, ' ' ) ) {

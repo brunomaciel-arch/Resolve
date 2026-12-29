@@ -152,7 +152,7 @@ void CG_RsInfo_f( void ) {
 	RS_CgPrint( "^3%s^7 %s ^7- cliente\n", RS_NAME, RS_VERSION );
 	if ( !serverVersion[0] )
 		RS_CgPrint( "^1Aviso:^7 o servidor não está rodando o RESOLVE. Abra o jogo com +set fs_game resolve.\n" );
-	else if ( Q_stricmp( serverVersion, RS_VERSION ) )
+	else if ( Q_stricmp( serverVersion, RS_VERSION ) && Q_stricmp( serverVersion, RS_NET_VERSION ) )	// 1.3.5: as duas jogam juntas
 		RS_CgPrint( "^1Aviso:^7 versão do servidor (%s) diferente da do cliente (%s). Atualize os dois.\n", serverVersion, RS_VERSION );
 
 	RS_CgPrint( "Opções visuais:\n" );

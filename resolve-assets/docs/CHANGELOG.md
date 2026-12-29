@@ -1,5 +1,11 @@
 # RESOLVE — histórico de versões
 
+## 1.3.5 — 29/12/2026
+Correção para Linux. O combate, os menus e as regras são os da 1.3.4.
+
+- **Linux mais antigo**: os `.so` da 1.3.4 ainda pediam a libstdc++ do GCC 13 e não abriam no Ubuntu 22.04 nem no Debian 12, nem no servidor dedicado; a 1.3.4 só tinha resolvido o glibc. Agora pedem a de 2015 (`rs_libstdcxx.cpp`), e o `package.sh` confere as duas bibliotecas e recusa um pacote que passe do limite. Conferido com as bibliotecas do Ubuntu 22.04.
+- **Versão de rede** (`RS_NET_VERSION`): separada da versão do pacote. Servidores e jogadores da 1.3.4 e da 1.3.5 jogam juntos. `tests/resolve/net_version.py` acusa quem mudar uma regra de rede sem mudar a versão.
+
 ## 1.3.4 — 28/12/2026
 Administração do servidor, pedida pelo Bruno em 28/12. Tudo nos três módulos, sem tocar no motor.
 

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalação"><img alt="Versão 1.3.4" src="https://img.shields.io/badge/versão-1.3.4-3FE0FF?style=flat-square"></a>
+  <a href="#instalação"><img alt="Versão 1.3.5" src="https://img.shields.io/badge/versão-1.3.5-3FE0FF?style=flat-square"></a>
   <a href="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml"><img alt="Build" src="https://github.com/brunomaciel-arch/Resolve/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE.txt"><img alt="Licença: GPLv2" src="https://img.shields.io/badge/licença-GPLv2-FFB020?style=flat-square"></a>
   <a href="https://github.com/JACoders/OpenJK"><img alt="Feito sobre o OpenJK" src="https://img.shields.io/badge/feito%20sobre-OpenJK-F2F6FA?style=flat-square"></a>
@@ -414,7 +414,7 @@ cair, guarda uma cópia das contas e dos ajustes por dia e se atualiza com um co
 
 **Windows**
 
-1. Baixe o `RESOLVE-1.3.4.zip` na página de [Releases](../../releases).
+1. Baixe o `RESOLVE-1.3.5.zip` na página de [Releases](../../releases).
 2. Extraia o OpenJK (ou o EternalJK) na pasta `GameData` do jogo (Steam: botão direito no jogo › Gerenciar › Procurar
    arquivos locais).
 3. Copie a pasta `resolve` e o `Resolve.exe` para a `GameData`.

@@ -364,7 +364,7 @@ static qboolean RS_AdmHasMod( int n ) {
 	if ( n < 0 || RS_AdmIsBot( &g_entities[n] ) )
 		return qtrue;
 	trap->GetUserinfo( n, info, sizeof( info ) );
-	return !strcmp( Info_ValueForKey( info, "rs_client" ), RS_VERSION ) ? qtrue : qfalse;
+	return !strcmp( Info_ValueForKey( info, "rs_client" ), RS_NET_VERSION ) ? qtrue : qfalse;
 }
 
 // é um Resolve de outra versão? Até a 1.3.3 o cliente não dizia qual, mas toda versão desde a 1.1.0 manda alguma opção rs_*

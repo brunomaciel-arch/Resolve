@@ -24,6 +24,12 @@ for f in "$MOD"/*.so; do
 		echo "$(basename "$f") exige glibc $NEED (o limite é 2.31)" >&2
 		exit 1
 	fi
+	# 1.3.5: e com a libstdc++ dessa época (GLIBCXX_3.4.28 = GCC 9 e 10; codemp/game/rs_libstdcxx.cpp)
+	NEED=$(objdump -T "$f" | grep -o 'GLIBCXX_[0-9.]*' | sed 's/GLIBCXX_//' | sort -V | tail -1)
+	if [ -n "$NEED" ] && [ "$(printf '%s\n3.4.28\n' "$NEED" | sort -V | tail -1)" != 3.4.28 ]; then
+		echo "$(basename "$f") exige libstdc++ $NEED (o limite é 3.4.28)" >&2
+		exit 1
+	fi
 done
 
 # pk3 (zip renomeado; zz_ faz carregar por último)

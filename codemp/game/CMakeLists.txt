@@ -220,6 +220,8 @@ set(MPGameUiFiles
 source_group("ui" FILES ${MPGameUiFiles})
 set(MPGameFiles ${MPGameFiles} ${MPGameUiFiles})
 
+# RESOLVE 1.3.5: abre também com a libstdc++ de sistemas mais antigos
+set(MPGameFiles ${MPGameFiles} "${CMAKE_SOURCE_DIR}/codemp/game/rs_libstdcxx.cpp")
 add_library(${MPGame} SHARED ${MPGameFiles})
 
 if(NOT MSVC)

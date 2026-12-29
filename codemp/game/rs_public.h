@@ -14,7 +14,11 @@ Licença: GPLv2, a mesma do OpenJK.
 #pragma once
 
 #define RS_NAME				"Resolve"
-#define RS_VERSION		"1.3.4"
+#define RS_VERSION		"1.3.5"
+// 1.3.5: a versão em que as regras que viajam pela rede (RS_WIRE) mudaram pela última vez. Servidor e
+// jogador só precisam ter esta igual: uma versão que não mexe no multiplayer continua jogando com a
+// anterior. Mudou uma regra RS_RULE, mude aqui também (tests/resolve/net_version.py confere).
+#define RS_NET_VERSION		"1.3.4"
 
 // RESOLVE 1.1.0: motor em que o cliente roda (o menu descobre e avisa o cgame por esta cvar)
 #define RS_ENGINE_CVAR		"rs_engine"

@@ -5,6 +5,14 @@ build, is in [resolve-assets/docs/CHANGELOG.md](resolve-assets/docs/CHANGELOG.md
 
 1.0.3 is the first public release; 1.0.0 to 1.0.2 were test builds.
 
+## [1.3.5] - 2026-12-29
+
+A fix for Linux. Combat, menus and rules are the same as in 1.3.4, and the two versions play together.
+
+### Fixed
+- Linux: the game and the dedicated server did not open on Ubuntu 22.04, Debian 12 and other systems of that age, because the
+  modules needed a newer C++ library (`GLIBCXX_3.4.32`).
+
 ## [1.3.4] - 2026-12-28
 
 Server administration: accounts for the staff, tools inside the game, and a kit that puts a dedicated server online.
@@ -35,7 +43,7 @@ Server administration: accounts for the staff, tools inside the game, and a kit 
 
 ### Fixed
 - **"POSTURE BROKEN" and "DISARMED" over other players** no longer show through walls or from far away: they follow the same rule as the Posture bar.
-- **Linux**: the modules now open on Debian 12 and Ubuntu 22.04. Since 1.3.3 they needed a newer system.
+- **Linux**: the modules no longer need the newest glibc. Debian 12 and Ubuntu 22.04 also needed the fix in 1.3.5.
 
 ## [1.3.3] - 2026-12-28
 
@@ -427,6 +435,8 @@ First complete version.
 - New HUD, menus, loading screens and startup screen in English and Portuguese, rule presets,
   `Resolve.exe` launcher.
 
+[1.3.5]: ../../releases/tag/v1.3.5
+[1.3.4]: ../../releases/tag/v1.3.4
 [1.3.3]: ../../releases/tag/v1.3.3
 [1.3.2]: ../../releases/tag/v1.3.2
 [1.3.1]: ../../releases/tag/v1.3.1

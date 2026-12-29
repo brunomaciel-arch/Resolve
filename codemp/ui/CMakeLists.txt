@@ -105,6 +105,8 @@ set(MPUIRendererFiles
 source_group("rd-common" FILES ${MPUIRendererFiles})
 set(MPUIFiles ${MPUIFiles} ${MPUIRendererFiles})
 
+# RESOLVE 1.3.5: abre também com a libstdc++ de sistemas mais antigos
+set(MPUIFiles ${MPUIFiles} "${CMAKE_SOURCE_DIR}/codemp/game/rs_libstdcxx.cpp")
 add_library(${MPUI} SHARED ${MPUIFiles})
 
 if(NOT MSVC)

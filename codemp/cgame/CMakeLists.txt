@@ -168,6 +168,8 @@ set(MPCGameGFiles
 source_group("ghoul2" FILES ${MPCGameG2Files})
 set(MPCGameFiles ${MPCGameFiles} ${MPCGameG2Files})
 
+# RESOLVE 1.3.5: abre também com a libstdc++ de sistemas mais antigos
+set(MPCGameFiles ${MPCGameFiles} "${CMAKE_SOURCE_DIR}/codemp/game/rs_libstdcxx.cpp")
 add_library(${MPCGame} SHARED ${MPCGameFiles})
 
 if(NOT MSVC)

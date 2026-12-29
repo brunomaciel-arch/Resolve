@@ -207,4 +207,7 @@ sys.exit(bad)
 PYEOF
 
 
+echo "== net_version (regras que viajam pela rede)"
+python3 "$ROOT/tests/resolve/net_version.py" || FAIL=1
+
 [ "$FAIL" = 0 ] && echo "TUDO OK" || { echo "HOUVE FALHAS"; exit 1; }

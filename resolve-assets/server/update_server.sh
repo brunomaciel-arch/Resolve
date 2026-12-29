@@ -2,7 +2,7 @@
 # RESOLVE - atualiza o mod no servidor (contas, punicoes e ajustes ficam em data/ e nao mudam)
 # RESOLVE - updates the mod on the server (accounts, penalties and settings live in data/ and stay as they are)
 #   sh update_server.sh                     baixa a ultima versao do GitHub / downloads the latest from GitHub
-#   sh update_server.sh RESOLVE-1.3.4.zip   usa este arquivo / uses this file
+#   sh update_server.sh RESOLVE-1.3.5.zip   usa este arquivo / uses this file
 #   sh update_server.sh openjk              atualiza o OpenJK / updates OpenJK
 set -e
 cd "$(dirname "$0")"

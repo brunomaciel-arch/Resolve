@@ -62,7 +62,7 @@ static void person( int n, const char *name, const char *guid, const char *ip ) 
 	gentity_t *e = &g_entities[n];
 	memset( &clients[n], 0, sizeof( clients[n] ) );
 	e->inuse = qtrue; e->client = &clients[n]; e->s.number = n; e->health = 100;
-	Com_sprintf( info[n], sizeof( info[n] ), "\\name\\%s\\rs_client\\%s\\ip\\%s", name, RS_VERSION, ip );
+	Com_sprintf( info[n], sizeof( info[n] ), "\\name\\%s\\rs_client\\%s\\ip\\%s", name, RS_NET_VERSION, ip );
 	Q_strncpyz( clients[n].pers.guid, guid, sizeof( clients[n].pers.guid ) );
 	why = RS_AdminConnect( n, qtrue, qfalse, guid, ip );
 	clients[n].pers.connected = why ? CON_DISCONNECTED : CON_CONNECTED;

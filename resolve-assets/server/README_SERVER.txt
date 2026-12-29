@@ -17,9 +17,9 @@ a) Enter the VPS from your PC's terminal (the Windows cmd works):
      ssh root@VPS_IP
 b) Paste this, changing the version if there is a newer one:
      apt-get update && apt-get install -y curl unzip
-     curl -LO https://github.com/brunomaciel-arch/resolve/releases/download/v1.3.4/RESOLVE-1.3.4.zip
-     unzip RESOLVE-1.3.4.zip
-     cd RESOLVE-1.3.4/server
+     curl -LO https://github.com/brunomaciel-arch/resolve/releases/download/v1.3.5/RESOLVE-1.3.5.zip
+     unzip RESOLVE-1.3.5.zip
+     cd RESOLVE-1.3.5/server
      sh install_server.sh
 c) It asks for the four files of YOUR game (assets0 to assets3.pk3) and shows
    the command that sends them. Send them and run  sh install_server.sh  again.
