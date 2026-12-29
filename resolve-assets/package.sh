@@ -61,8 +61,10 @@ done )
 BASE=$(cat "$ROOT/resolve-assets/OPENJK_BASE" 2>/dev/null || true)
 ( cd "$ROOT" && git cat-file -e "$BASE^{commit}" 2>/dev/null ) || \
 	BASE=$(cd "$ROOT" && { git merge-base HEAD origin/HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1; })
-# as imagens do README (docs/images) ficam de fora: não são código e pesariam no pacote
-( cd "$ROOT" && git format-patch -q --stdout "$BASE"..HEAD -- . ':(exclude)docs/images' > "$PKG/fonte/resolve.patch" )
+# as imagens do README e as fotos do carregamento ficam de fora: não são código e pesariam no pacote
+# (as fotos prontas já vão no zz_resolve.pk3; as originais, no repositório)
+( cd "$ROOT" && git format-patch -q --stdout "$BASE"..HEAD -- . ':(exclude)docs/images' \
+	':(exclude)resolve-assets/art/load' ':(exclude)resolve-assets/pk3/gfx/rs/load' > "$PKG/fonte/resolve.patch" )
 ( cd "$ROOT" && git log -1 --format='Base OpenJK: %H' "$BASE" > "$PKG/fonte/BASE.txt" )
 
 ( cd "$OUT" && zip -q -X -r "RESOLVE-$VER.zip" "RESOLVE-$VER" )

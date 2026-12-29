@@ -27,6 +27,7 @@ Server administration: accounts for the staff, tools inside the game, and a kit 
   server after a crash and renew it once a day while empty, daily backup of accounts and settings, and one command to update.
 
 ### Changed
+- **Connection and loading screens** show 19 pictures taken in the game with Photo mode, a different one each time. The drawn artwork is gone.
 - **Combat rules belong to the owner.** On other people's servers, `/rs_info` shows only your own options, and F7 shows the rules
   as hidden, unless the staff makes them public (`rs_infoPublic`). Only owners edit them, from F7 or with `/rs_admin set`.
 - In your own game nothing changes: you are the owner, with no account needed.

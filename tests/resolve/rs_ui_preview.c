@@ -541,12 +541,13 @@ int main( int argc, char **argv ) {
 		Info_SetValueForKey( cs.updateInfoString, "motd", "Welcome to OpenJK" );
 		{	// primeiro quadro (começa a contar o tempo da tela) fora do arquivo; depois, 9 s adiante
 			FILE *real = dump;
+			int k;
 			dump = fopen( "/dev/null", "w" );
 			dc.realTime = 1000 + 7000 * ( lang[0] == 'p' ? 1 : 0 );
-			RS_UI_DrawConnect( &cs, qfalse );
+			for ( k = 0; k < 9; k++, dc.realTime += 1000 )
+				RS_UI_DrawConnect( &cs, qfalse );
 			fclose( dump );
 			dump = real;
-			dc.realTime += 9000;
 		}
 		RS_UI_DrawConnect( &cs, qfalse );
 		fclose( dump );

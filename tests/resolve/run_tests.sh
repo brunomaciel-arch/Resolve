@@ -181,7 +181,7 @@ done
 "$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 en "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @rgb || UIOK=1	# 1.0.4: cor livre
 for lang in en pt; do	# 0.6.1: tela de conexão
 	"$OUT/rs_ui_preview" "$ROOT/resolve-assets/pk3" "$OUT/ui.dump" 1920 1080 $lang "$ROOT/resolve-assets/pk3/ui/rs/main.menu" @connect >/dev/null 2>&1 \
-		&& grep -q "gfx/rs/load/duel" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
+		&& grep -q "gfx/rs/load/photo" "$OUT/ui.dump" || { echo "FALHOU: tela de conexão ($lang)"; UIOK=1; }
 done
 for spec in resolve.menu:resolve character.menu:playerMenu character.menu:playerMenu2 ingame_char.menu:ingame_player ingame_char.menu:ingame_player2; do	# 1.2.1: grade de imagens com o mouse
 	for res in "1920 1080" "1600 900" "1366 768" "1280 720" "3840 2160" "1024 768" "2560 1080" "1280 800" "3440 1440"; do

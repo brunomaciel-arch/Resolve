@@ -87,3 +87,5 @@ Preview images of every menu: `sh tests/resolve/ui_previews.sh /tmp/previews`.
 
 `package.sh` puts the whole change set as `fonte/resolve.patch` in the release zip, made against the
 OpenJK commit in `resolve-assets/OPENJK_BASE`, so the GPL source always travels with the binaries.
+The README images and the loading photos stay out of it: they are not code, and the photos are already
+in `zz_resolve.pk3`.

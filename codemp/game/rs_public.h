@@ -221,6 +221,8 @@ typedef enum rsLevel_e {
 #define RS_ST_MUTE			0x01
 #define RS_ST_FREEZE		0x02
 #define RS_ST_NODUEL		0x04
+#define RS_LOAD_PHOTOS		64	// quantas fotos de carregamento cabem (gfx/rs/load/photo1...)
+
 #define RS_ST_GOD			0x10	// invencível (rs_admin god)
 #define RS_ST_VANISH		0x20	// invisível a quem não administra (rs_admin vanish)
 #define RS_ST_NOMOD			0x08	// sem o Resolve, ou com outra versão

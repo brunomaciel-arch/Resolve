@@ -2004,9 +2004,59 @@ static const char *P_Size( float bytes ) {
 	return buf[at];
 }
 
+/*
+Fotos do Photo mode atrás da conexão e do carregamento: gfx/rs/load/photo1, photo2... (resolve-assets/art/gen_load_photos.py).
+Uma por conexão, sem repetir a última. O número fica em ui_rsLoadPhoto, para o cgame continuar com a mesma.
+*/
+static int P_LoadPhotoCount( void ) {
+	static int	count = -1;
+	char		list[2048], *f;
+	int			n, i;
+
+	if ( count < 0 ) {
+		count = 0;
+		n = trap->FS_GetFileList( "gfx/rs/load", ".jpg", list, sizeof( list ) );
+		for ( i = 0, f = list; i < n; i++, f += strlen( f ) + 1 )
+			if ( !Q_stricmpn( f, "photo", 5 ) )
+				count++;
+		count = Q_min( count, RS_LOAD_PHOTOS );
+	}
+	return count;
+}
+
+// só a foto sorteada vai para a memória. A cvar guarda "número hora": o motor recria a interface no meio da
+// conexão, e a mesma conexão tem de continuar com a mesma foto
+static qhandle_t P_LoadPhoto( qboolean pick, qboolean midway ) {
+	static qhandle_t	photo;
+	static int			seed;
+	const int			count = P_LoadPhotoCount(), when = (int)time( NULL );
+	char				buf[32] = "";
+	int					at, last = 0, then = 0;
+
+	if ( !count )
+		return 0;
+	if ( !pick )
+		return photo;
+	trap->Cvar_VariableStringBuffer( "ui_rsLoadPhoto", buf, sizeof( buf ) );
+	sscanf( buf, "%d %d", &last, &then );
+	if ( midway && last >= 1 && last <= count && when >= then && when - then < 20 ) {
+		at = last;
+	} else {
+		vmCvar_t c;
+
+		at = 1 + ( ( trap->Milliseconds() / 7 + when + 5 * seed++ ) & 0x7fffffff ) % count;
+		if ( at == last )
+			at = at % count + 1;
+		trap->Cvar_Register( &c, "ui_rsLoadPhoto", "0", CVAR_ARCHIVE );
+		trap->Cvar_Set( "ui_rsLoadPhoto", va( "%d %d", at, when ) );
+	}
+	photo = trap->R_RegisterShaderNoMip( va( "gfx/rs/load/photo%d", at ) );
+	return photo;
+}
+
 void RS_UI_DrawConnect( const uiClientState_t *cs, qboolean downloading ) {
-	static qhandle_t	art;
-	static int			start;
+	static int			start, last;
+	qhandle_t			art;
 	static char			lines[4][512];
 	const qboolean		local = !Q_stricmp( cs->servername, "localhost" ) ? qtrue : qfalse;
 	const int			now = DC->realTime ? DC->realTime : trap->Milliseconds();
@@ -2016,10 +2066,11 @@ void RS_UI_DrawConnect( const uiClientState_t *cs, qboolean downloading ) {
 	int					n, i;
 
 	RS_UI_Page();
-	if ( !art )
-		art = trap->R_RegisterShaderNoMip( "gfx/rs/load/duel" );
-	if ( !start || now < start || now - start > 600000 )
+	art = P_LoadPhoto( ( !last || now < last || now - last > 2000 ) ? qtrue : qfalse,	// tela aberta de novo: outra foto
+		( !last && cs->connState > CA_CONNECTING ) ? qtrue : qfalse );
+	if ( !last || now < last || now - last > 2000 )
 		start = now;
+	last = now;
 	t = ( now - start ) / 1000.0f;
 
 	RSD_Full( rsdImg.white, rsdInk, 1.0f );
@@ -2027,8 +2078,9 @@ void RS_UI_DrawConnect( const uiClientState_t *cs, qboolean downloading ) {
 	l = RSD_Left(); r = RSD_RightEdge();
 	if ( art )
 		P_Cover( l, RSD_Top(), r - l, RSD_Bottom() - RSD_Top(), art, 16.0f / 9.0f, 1.0f + 0.05f * Q_min( 1.0f, t / 25.0f ), 0.0f, 0.0f, colorWhite, Q_min( 1.0f, t / 0.5f ) );
-	RSD_Full( rsdImg.white, rsdInk, 0.22f );
-	RSD_Pic( l, RSD_Top(), ( r - l ) * 0.62f, RSD_Bottom() - RSD_Top(), rsdImg.gradH, rsdInk, 0.80f );
+	RSD_Full( rsdImg.white, rsdInk, 0.06f );	// as fotos já vêm com o acabamento: só o que o texto precisa
+	RSD_Pic( l, RSD_Top(), ( r - l ) * 0.55f, RSD_Bottom() - RSD_Top(), rsdImg.gradH, rsdInk, 0.62f );
+	RSD_Pic( l, RSD_Top(), r - l, 260.0f, rsdImg.gradV, rsdInk, 0.80f );	// marca e servidor, em cima, sobre qualquer foto
 	RSD_PicST( l, 420.0f, r - l, RSD_Bottom() - 420.0f, 0, 1, 1, 0, rsdImg.gradV, rsdInk, 0.96f );
 
 	RSD_View( RSD_LEFT, RSD_LEFT, RSD_PageScale(), 0.0f, 0.0f );

@@ -153,18 +153,27 @@ static const char *LD_Stage( void ) {
 	return !Q_stricmp( ld.lang, "pt" ) ? stages[n].pt : stages[n].en;
 }
 
+static int LD_Photo( void ) {
+	char n[32];	// "número hora"
+
+	trap->Cvar_VariableStringBuffer( "ui_rsLoadPhoto", n, sizeof( n ) );
+	return Com_Clampi( 1, RS_LOAD_PHOTOS, atoi( n ) );
+}
+
 void CG_DrawInformation( void ) {
 	static const char	*force[] = { "", "RS_FM_1", "RS_FM_2", "RS_FM_3", "RS_FM_4", "RS_FM_5", "RS_FM_6", "RS_FM_7" };
 	const char			*info = CG_ConfigString( CS_SERVERINFO ), *sys = CG_ConfigString( CS_SYSTEMINFO ), *s;
-	const qboolean		pt = !Q_stricmp( ld.lang, "pt" ) ? qtrue : qfalse;
+	qboolean			pt;
 	const int			gt = cgs.gametype;
 	const qboolean		duel = ( gt == GT_DUEL || gt == GT_POWERDUEL ) ? qtrue : qfalse;
 	char				buf[1024], map[MAX_QPATH];
 	qhandle_t			shot;
+	qboolean			photo = qfalse;
 	float				x = 96.0f, frac, l, r;
 	int					now, value, i, n;
 
-	LD_Begin();
+	LD_Begin();	// lê o idioma
+	pt = !Q_stricmp( ld.lang, "pt" ) ? qtrue : qfalse;
 	now = trap->Milliseconds();
 
 	Q_strncpyz( map, Info_ValueForKey( info, "mapname" ), sizeof( map ) );
@@ -172,11 +181,14 @@ void CG_DrawInformation( void ) {
 	shot = trap->R_RegisterShaderNoMip( va( "levelshots/%s", map ) );
 	if ( shot )
 		LD_Cover( shot, 4.0f / 3.0f, 1.04f + 0.04f * Com_Clamp( 0.0f, 1.0f, ( now - ld.start ) / 30000.0f ) );
-	else if ( ( shot = trap->R_RegisterShaderNoMip( "gfx/rs/load/duel" ) ) != 0 )	// mapa sem foto: a arte do Resolve
+	else if ( ( shot = trap->R_RegisterShaderNoMip( va( "gfx/rs/load/photo%d", LD_Photo() ) ) ) != 0 ) {	// mapa sem foto: a mesma da tela de conexão
 		LD_Cover( shot, 16.0f / 9.0f, 1.02f );
+		photo = qtrue;
+	}
 	l = RSD_Left(); r = RSD_RightEdge();
-	RSD_Full( rsdImg.white, rsdInk, 0.22f );
-	RSD_Pic( l, RSD_Top(), ( r - l ) * 0.62f, RSD_Bottom() - RSD_Top(), rsdImg.gradH, rsdInk, 0.80f );
+	RSD_Full( rsdImg.white, rsdInk, photo ? 0.06f : 0.22f );	// as fotos já vêm com o acabamento
+	RSD_Pic( l, RSD_Top(), ( r - l ) * ( photo ? 0.55f : 0.62f ), RSD_Bottom() - RSD_Top(), rsdImg.gradH, rsdInk, photo ? 0.62f : 0.80f );
+	RSD_Pic( l, RSD_Top(), r - l, 260.0f, rsdImg.gradV, rsdInk, 0.80f );	// marca e servidor, em cima, sobre qualquer foto
 	RSD_PicST( l, 420.0f, r - l, RSD_Bottom() - 420.0f, 0, 1, 1, 0, rsdImg.gradV, rsdInk, 0.96f );
 
 	// marca
